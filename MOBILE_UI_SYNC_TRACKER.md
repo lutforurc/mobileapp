@@ -9,12 +9,33 @@ place to resume.
 | | |
 |---|---|
 | **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `475c6ce5` (2026-11-19). Previous checkpoint was `9698fc1b` (2026-11-17) |
-| **API reviewed** | `cashbook_api` branch `Reseller` @ `851b9686` (2026-11-10). Not re-read — that repo is not present on this machine |
+| **API reviewed** | `cashbook_api` branch `Language-API` @ `ed343899` (2026-11-24) — first local read; the repo is at `F:\All_Database\www\cashbook_api` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
 | **Pass date** | 2026-11-19 |
 | **Last verified on a device** | Nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All |
+
+### Known gap: no Bangla name fields on Product (and other master data)
+
+**Phase 6 is now implemented for Product** (2026-11-24) — `Add New Product` has
+"Name (Bangla)" and "Description (Bangla)" boxes, both save, both read back on
+edit, and the list prints the Bangla name under the English one. The remaining
+master-data tables (Category, Brand, Unit, Group) have the columns, but their
+own forms do not show the boxes yet.
+
+Design + verified file/line references:
+`cashbookbd_react/docs/mult-language/multi-language-phase-6-master-data.md`.
+
+Two things worth knowing:
+
+1. `product_items` already carries **Bijoy-encoded** `bangla` and
+   `description_bangla`, written by `apiItem()` and read by the product print
+   and every `item` select. Those two are left exactly as they are: the new
+   `name_local` / `description_local` are Unicode and sit beside them. The old
+   data's conversion is `--bangla-convert`'s job, not this phase's.
+2. `ItemController::update()` line 2206 has a latent bug (`has('bangla')` then
+   writes `$item->description`). Untouched — separate ticket.
 
 Both repos above are the **live demo branches and are to be treated as
 read-only**; no file in either was modified by the 2026-11-10 pass or by this
