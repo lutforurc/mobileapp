@@ -115,6 +115,8 @@ data class AppListUiState(
      */
     val sortKey: String = "",
     val sortDir: String = "",
+    /** When set, that column's cell is a link opening another screen for the row. */
+    val cellLink: com.example.cashbookbd.applist.ListCellLink? = null,
 ) {
     val canPrev: Boolean get() = isPaginated && currentPage > 1 && !isLoading && !isPageLoading
     val canNext: Boolean get() = isPaginated && currentPage < lastPage && !isLoading && !isPageLoading

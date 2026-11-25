@@ -14,7 +14,39 @@ place to resume.
 | **Pass date** | 2026-11-19 |
 | **Last verified on a device** | Nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
-| **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All |
+| **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
+
+### The two delivery reports (2026-11-25)
+
+The Orders list's red column held four figures in one cell — Order Qty,
+Contract Qty, Delivered Qty and Remaining Qty — and the owner asked for them
+split into two reports. Both are built on **both platforms**, and neither
+needed a backend change:
+
+| Report | Reads | Answers |
+|---|---|---|
+| **Undelivery** | `GET invoice/order/list` → `items[].delivered_qty` / `items[].remaining_qty` | Every product line still to come, across every order, with value at its own rate |
+| **Delivery History** | `GET invoice/order/transaction/{id}` → rows carrying a qty/rate/amount | One order: ordered, contract, every delivery, how many, and what was left |
+
+Web: `OrdersUndelivery.tsx` and `OrdersDeliveryHistory.tsx`, two tabs in
+`ORDER_TABS`, routes `/orders/undelivery` and `/orders/delivery-history`, and
+the Orders list's **Order No. is now a link** that opens that order's history
+(`?order=<id>&order_no=<number>`).
+
+Android: `OrderDeliveryRepository.kt` (both endpoints, one paging walk for the
+undelivered set), `OrderDeliveryViewModel.kt`, `UndeliveryReportScreen.kt`,
+`DeliveryHistoryScreen.kt`, a shared `OrderReportTabs.kt` strip, routes
+`orders/undelivery` and `orders/delivery-history` (+ the deep link
+`orders/delivery-history/{orderId}/{orderNo}`), and a new config-driven
+`ListCellLink` on `AppListSpec` so the Orders list's Order No. opens the
+history the same way the web's does.
+
+Both are **not device-verified**; `compileDebugKotlin`, `testDebugUnitTest`
+(55 cases, 3 new), `lintDebug` and `assembleDebug` are green, and the web
+`vite build`, `help:check` and `i18n:check` all pass.
+
+The same red column's other half — linked orders and their quantities — is
+untouched.
 
 ### Known gap: no Bangla name fields on Product (and other master data)
 

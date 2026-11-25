@@ -122,6 +122,7 @@ class AppListViewModel(
             filterOptions = spec?.filterOptions.orEmpty(),
             searchable = spec?.searchable == true,
             selectorFilters = spec?.selectorFilters.orEmpty(),
+            cellLink = spec?.cellLink,
             selectorOptions = spec?.selectorFilters.orEmpty().associate {
                 it.paramKey to listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", it.allLabel))
             },

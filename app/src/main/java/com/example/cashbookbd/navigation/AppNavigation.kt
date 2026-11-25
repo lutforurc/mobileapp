@@ -89,6 +89,8 @@ import com.example.cashbookbd.ui.admin.SoftwareInfoScreen
 import com.example.cashbookbd.ui.orders.AddOrderScreen
 import com.example.cashbookbd.ui.orders.AveragePriceScreen
 import com.example.cashbookbd.ui.orders.OrderWithTransactionScreen
+import com.example.cashbookbd.ui.orders.UndeliveryReportScreen
+import com.example.cashbookbd.ui.orders.DeliveryHistoryScreen
 import com.example.cashbookbd.ui.sms.SmsLogsScreen
 import com.example.cashbookbd.ui.sms.SmsTemplateFormScreen
 import com.example.cashbookbd.ui.admin.AdminNotificationsScreen
@@ -447,6 +449,19 @@ object Routes {
 
     /** Average landed price of an order (costs + other expenses per unit). */
     const val AVERAGE_PRICE = "orders/avg-price"
+
+    /** Undelivery report: every product line still to come, across all orders. */
+    const val ORDER_UNDELIVERY = "orders/undelivery"
+
+    /** Delivery history: one order's deliveries, opened from its own tab or the list. */
+    const val ORDER_DELIVERY_HISTORY = "orders/delivery-history"
+
+    /** The two query arguments the Orders list passes when it opens a history. */
+    const val ORDER_HISTORY_ID_ARG = "orderId"
+    const val ORDER_HISTORY_NO_ARG = "orderNo"
+
+    /** Deep link: `orders/delivery-history/{orderId}/{orderNo}`. */
+    const val ORDER_DELIVERY_HISTORY_DEEP = "orders/delivery-history/{$ORDER_HISTORY_ID_ARG}/{$ORDER_HISTORY_NO_ARG}"
 
     // SMS module: the sent-log list and the template create/edit form.
     const val SMS_LOGS = "admin/sms/logs"
@@ -1326,6 +1341,37 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         composable(Routes.AVERAGE_PRICE) {
             PermissionGate(anyOf = listOf("order.avg.price")) {
                 AveragePriceScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+
+        composable(Routes.ORDER_UNDELIVERY) {
+            PermissionGate(anyOf = listOf("order.view")) {
+                UndeliveryReportScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+
+        composable(Routes.ORDER_DELIVERY_HISTORY) {
+            PermissionGate(anyOf = listOf("order.transaction.view")) {
+                DeliveryHistoryScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+
+        // Opened from the Orders list's Order No.: the id is in the path, so the
+        // history loads without the reader picking the order again.
+        composable(
+            route = Routes.ORDER_DELIVERY_HISTORY_DEEP,
+            arguments = listOf(
+                navArgument(Routes.ORDER_HISTORY_ID_ARG) { type = NavType.StringType },
+                navArgument(Routes.ORDER_HISTORY_NO_ARG) { type = NavType.StringType },
+            ),
+        ) { entry ->
+            PermissionGate(anyOf = listOf("order.transaction.view")) {
+                DeliveryHistoryScreen(
+                    navController = navController,
+                    onLogout = backToLogin,
+                    initialOrderId = entry.arguments?.getString(Routes.ORDER_HISTORY_ID_ARG),
+                    initialOrderLabel = entry.arguments?.getString(Routes.ORDER_HISTORY_NO_ARG),
+                )
             }
         }
 

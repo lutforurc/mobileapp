@@ -76,6 +76,18 @@ data class AppListColumn(
 )
 
 /**
+ * A column that opens a screen for its row, the way the web's Orders list makes
+ * its Order No. a link. [routePrefix] is followed by the row's [idKey] and
+ * [labelKey], URL-encoded — e.g. `orders/delivery-history/{id}/{order_number}`.
+ */
+data class ListCellLink(
+    val columnKey: String,
+    val routePrefix: String,
+    val idKey: String = "id",
+    val labelKey: String = "order_number",
+)
+
+/**
  * The list toolbar's "+ Add" button: [label] opens [route]. Declaring it here
  * keeps the toolbar config-driven — no per-list branching in the screen.
  */
@@ -248,6 +260,8 @@ data class AppListSpec(
      */
     val sortParam: String? = null,
     val dirParam: String? = null,
+    /** When set, that column's cell is a link opening another screen for the row. */
+    val cellLink: ListCellLink? = null,
 )
 
 /** One server-side dropdown filter: `{paramKey: picked id}`, blank = all. */
@@ -457,6 +471,13 @@ object AppLists {
             anyOf = listOf("order.view"),
             paginated = true,
             addAction = ListAddAction(label = "Create Order", route = Routes.ORDER_ADD),
+            // The Order No. opens that order's delivery history, as the web's
+            // order number does. The id and the number both travel, so the
+            // screen opens on the right order without a second pick.
+            cellLink = ListCellLink(
+                columnKey = "order_number",
+                routePrefix = Routes.ORDER_DELIVERY_HISTORY,
+            ),
             // The nine totals, always all nine in this order whatever the
             // order-type filter says (react bb088adf / 7fd5edbc): filtered to
             // purchases, the DO tiles simply read nought.

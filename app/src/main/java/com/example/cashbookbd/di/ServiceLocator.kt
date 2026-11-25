@@ -75,6 +75,7 @@ import com.example.cashbookbd.data.repository.DashboardPreferencesRepository
 import com.example.cashbookbd.data.repository.SmsRepository
 import com.example.cashbookbd.data.repository.CompanyRepository
 import com.example.cashbookbd.data.repository.OrderReportsRepository
+import com.example.cashbookbd.data.repository.OrderDeliveryRepository
 import com.example.cashbookbd.data.remote.AdminNotificationsApiService
 import com.example.cashbookbd.data.repository.AdminExtrasRepository
 import com.example.cashbookbd.data.repository.SubscriptionAdminRepository
@@ -219,6 +220,9 @@ object ServiceLocator {
 
     @Volatile
     private var orderReportsRepository: OrderReportsRepository? = null
+
+    @Volatile
+    private var orderDeliveryRepository: OrderDeliveryRepository? = null
 
     @Volatile
     private var adminNotificationsApiService: AdminNotificationsApiService? = null
@@ -647,6 +651,14 @@ object ServiceLocator {
                 reportApi = provideReportApiService(context),
                 transactionApi = provideTransactionApiService(context),
             ).also { orderReportsRepository = it }
+        }
+
+    /** The two delivery reports: Undelivery and Delivery History. */
+    fun provideOrderDeliveryRepository(context: Context): OrderDeliveryRepository =
+        orderDeliveryRepository ?: synchronized(this) {
+            orderDeliveryRepository ?: OrderDeliveryRepository(
+                api = provideReportApiService(context),
+            ).also { orderDeliveryRepository = it }
         }
 
     fun provideCompanyRepository(context: Context): CompanyRepository =

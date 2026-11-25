@@ -35,6 +35,12 @@ data class AppListRow(
     val historyId: String? = null,
     /** The opening-stock entry's raw fields, when the spec declares it. */
     val opening: OpeningStockRow? = null,
+    /**
+     * The values a [com.example.cashbookbd.applist.ListCellLink] appends to its
+     * route — the row's id and its label, already read off the payload.
+     */
+    val linkId: String? = null,
+    val linkLabel: String? = null,
 )
 
 /**
@@ -314,6 +320,8 @@ class AppListRepository(
                 deleteId = delete?.let { dotGet(obj, it.idKey)?.asString },
                 historyId = history?.let { dotGet(obj, it.idKey)?.asString },
                 opening = if (spec.openingStock) obj.toOpeningStockRow() else null,
+                linkId = spec.cellLink?.let { dotGet(obj, it.idKey)?.asString },
+                linkLabel = spec.cellLink?.let { dotGet(obj, it.labelKey)?.asString },
             )
         }
         return if (paginator != null) {

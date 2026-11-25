@@ -101,6 +101,8 @@ fun AdminHomeScreen(
                             item.key == "inAppMessages" -> Routes.IN_APP_MESSAGES
                             item.key == "orderWithTransaction" -> Routes.ORDER_WITH_TRANSACTION
                             item.key == "averagePrice" -> Routes.AVERAGE_PRICE
+                            item.key == "orderUndelivery" -> Routes.ORDER_UNDELIVERY
+                            item.key == "orderDeliveryHistory" -> Routes.ORDER_DELIVERY_HISTORY
                             item.key == "smsLogs" -> Routes.SMS_LOGS
                             item.key == "adminNotifications" -> Routes.ADMIN_NOTIFICATIONS
                             item.key == "addPermission" -> Routes.ADD_PERMISSION

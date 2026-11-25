@@ -67,6 +67,53 @@ class ParitySmokeTest {
     @Before
     fun twoDecimals() = AmountFormat.setDecimalPlaces(2)
 
+    // ---- Delivery reports (Undelivery / Delivery History) ----
+
+    @Test
+    fun `delivery history - the remaining is what was ordered less what went out`() {
+        val history = com.example.cashbookbd.data.repository.DeliveryHistory(
+            orderNumber = "Or-6408",
+            orderType = "2",
+            orderFor = "Ariful Islam Vai",
+            productName = "Marco Polo 12*18",
+            unit = "Pcs",
+            orderDate = "22/11/2026",
+            contractQty = 20.0,
+            orderQty = 84.0,
+            deliveredQty = 30.0,
+            lines = emptyList(),
+        )
+
+        assertEquals(54.0, history.remainingQty, 0.001)
+        assertEquals("Sales", history.orderTypeLabel)
+        assertEquals(0, history.deliveryCount)
+    }
+
+    @Test
+    fun `undelivery line - the remaining value is quantity times its own rate`() {
+        val line = com.example.cashbookbd.data.repository.UndeliveryLine(
+            orderId = "7",
+            orderNumber = "Or-6408",
+            orderDate = "22/11/2026",
+            orderFor = "Ariful Islam Vai",
+            productName = "Marco Polo 12*18",
+            unit = "Pcs",
+            orderQty = 84.0,
+            contractQty = 20.0,
+            deliveredQty = 30.0,
+            remainingQty = 54.0,
+            orderRate = 82.246,
+        )
+
+        assertEquals(54.0 * 82.246, line.remainingAmount, 0.001)
+    }
+
+    @Test
+    fun `order date - the wire date is shown day first, a bad value is left alone`() {
+        assertEquals("22/11/2026", com.example.cashbookbd.ui.orders.orderDisplayDate("2026-11-22"))
+        assertEquals("-", com.example.cashbookbd.ui.orders.orderDisplayDate("-"))
+    }
+
     // ---- Voucher Date Change (web voucherNumber.ts) ----
 
     @Test

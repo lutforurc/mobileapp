@@ -102,6 +102,10 @@ object AdminMenu {
         AdminItem("orders", "Orders", listOf("order.view"), supported = true),
         AdminItem("orderWithTransaction", "Order With Transaction", listOf("order.view"), supported = true),
         AdminItem("averagePrice", "Average Price", listOf("order.avg.price"), supported = true),
+        // The two delivery reports: what is still owed, and one order's
+        // deliveries. Both read endpoints the app already calls.
+        AdminItem("orderUndelivery", "Pending Deliveries", listOf("order.view"), supported = true),
+        AdminItem("orderDeliveryHistory", "Delivery History", listOf("order.transaction.view"), supported = true),
         AdminItem("approvalCenter", "Approval Center", listOf("approval.center"), supported = true),
         AdminItem("voucherApproval", "Voucher Approval", listOf("voucher.approval"), supported = true),
         AdminItem("approvalRemove", "Approval Remove", listOf("remove.approval"), supported = true),

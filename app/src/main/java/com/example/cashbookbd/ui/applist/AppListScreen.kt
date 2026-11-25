@@ -3,6 +3,7 @@ package com.example.cashbookbd.ui.applist
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -210,6 +212,14 @@ fun AppListScreen(
                     onDeepDelete = viewModel::requestDeepDelete,
                     onMeasureEdit = viewModel::startMeasureEdit,
                     onSort = viewModel::onSort,
+                    onCellLink = { row ->
+                        val link = state.cellLink ?: return@ListBody
+                        val id = row.linkId ?: return@ListBody
+                        val label = row.linkLabel.orEmpty()
+                        navController.navigate(
+                            "${link.routePrefix}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label)}"
+                        )
+                    },
                 )
                 // A page turn keeps the table on screen; the only sign the next
                 // page is on its way is this spinner floating over it on a
@@ -603,6 +613,7 @@ private fun ListBody(
     onDeepDelete: (AppListRow) -> Unit = {},
     onMeasureEdit: (AppListRow) -> Unit = {},
     onSort: (com.example.cashbookbd.ui.reports.TableSortChoice?) -> Unit = {},
+    onCellLink: (AppListRow) -> Unit = {},
 ) {
     when {
         state.isLoading -> Center { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
@@ -629,9 +640,9 @@ private fun ListBody(
                 state.historyAction, state.togglingIds, state.openingEnabled, state.deepDeleteAction, state.measureEnabled,
                 // The serial column bakes in the page offset, so a page turn
                 // (or page-size change) must rebuild the columns.
-                state.currentPage, state.perPage,
+                state.currentPage, state.perPage, state.cellLink,
             ) {
-                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit)
+                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink)
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 if (state.summary.isNotEmpty()) {
@@ -713,6 +724,7 @@ private fun buildColumns(
     onHistory: (AppListRow) -> Unit,
     onDeepDelete: (AppListRow) -> Unit = {},
     onMeasureEdit: (AppListRow) -> Unit = {},
+    onCellLink: (AppListRow) -> Unit = {},
 ): List<ReportColumn<AppListRow>> = buildList {
     // Serials continue across pages, as on the web: page 2 of 10 starts at 11.
     // Unpaginated lists sit on page 1, so their offset is zero.
@@ -733,7 +745,25 @@ private fun buildColumns(
             ) { row, _ ->
                 // The three-line money cell needs its three lines.
                 val lines = if (col.format == com.example.cashbookbd.applist.CellFormat.ORDER_OUTSTANDING) 3 else 2
-                cellText(row.cells.getOrNull(ci).orEmpty(), align = align, maxLines = lines)
+                val text = row.cells.getOrNull(ci).orEmpty()
+                // A column the spec makes a link (the web's clickable Order No.)
+                // draws underlined and hands the tap to the screen's navigator.
+                if (state.cellLink?.columnKey == col.key) {
+                    ReportTableCell.Slot {
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = TextDecoration.Underline,
+                            maxLines = lines,
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp, vertical = 8.dp)
+                                .clickable { onCellLink(row) },
+                        )
+                    }
+                } else {
+                    cellText(text, align = align, maxLines = lines)
+                }
             },
         )
     }
