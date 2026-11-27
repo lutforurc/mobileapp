@@ -11,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 
@@ -71,7 +73,7 @@ fun ErrorState(
             style = MaterialTheme.typography.bodyMedium,
         )
         if (onRetry != null) {
-            PrimaryButton(text = "Retry", onClick = onRetry)
+            PrimaryButton(text = stringResource(R.string.common_retry), onClick = onRetry)
         }
     }
 }

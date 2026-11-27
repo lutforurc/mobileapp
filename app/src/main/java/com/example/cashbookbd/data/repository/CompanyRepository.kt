@@ -22,11 +22,16 @@ import java.io.IOException
 data class CompanyEditData(
     val hashedId: String,
     val name: String,
+    /** Bangla name, shown only while the company runs a local language. */
+    val nameLocal: String,
     val contactPerson: String,
+    val contactPersonLocal: String,
     val phone: String,
     val email: String,
     val address: String,
+    val addressLocal: String,
     val notes: String,
+    val notesLocal: String,
     /** 1–12; the month the company's financial year starts in. Defaults to July (7). */
     val fyStartMonth: Int,
     val yearClosingEnabled: Boolean,
@@ -61,11 +66,15 @@ class CompanyRepository(
             CompanyEditData(
                 hashedId = record.str("company_id") ?: companyId,
                 name = record.str("name").orEmpty(),
+                nameLocal = record.str("name_local").orEmpty(),
                 contactPerson = record.str("contact_person").orEmpty(),
+                contactPersonLocal = record.str("contact_person_local").orEmpty(),
                 phone = record.str("phone").orEmpty(),
                 email = record.str("email").orEmpty(),
                 address = record.str("address").orEmpty(),
+                addressLocal = record.str("address_local").orEmpty(),
                 notes = record.str("notes").orEmpty(),
+                notesLocal = record.str("notes_local").orEmpty(),
                 fyStartMonth = record.int("fy_start_month")?.takeIf { it in 1..12 } ?: 7,
                 yearClosingEnabled = record.flag("year_closing_enabled"),
             )
@@ -79,11 +88,15 @@ class CompanyRepository(
     suspend fun update(
         companyId: String,
         name: String,
+        nameLocal: String,
         contactPerson: String,
+        contactPersonLocal: String,
         phone: String,
         email: String,
         address: String,
+        addressLocal: String,
         notes: String,
+        notesLocal: String,
         fyStartMonth: Int,
         yearClosingEnabled: Boolean,
         /** JPEG bytes for the light/dark logos; null leaves the stored one. */
@@ -99,12 +112,16 @@ class CompanyRepository(
             val body = JsonObject().apply {
                 addProperty("company_id", companyId)
                 addProperty("name", name.trim())
+                addProperty("name_local", nameLocal.trim())
                 addProperty("contact_person", contactPerson.trim())
+                addProperty("contact_person_local", contactPersonLocal.trim())
                 addProperty("phone", phone.trim())
                 addProperty("mobile", phone.trim())
                 addProperty("email", email.trim())
                 addProperty("address", address.trim())
+                addProperty("address_local", addressLocal.trim())
                 addProperty("notes", notes.trim())
+                addProperty("notes_local", notesLocal.trim())
                 addProperty("fy_start_month", fyStartMonth)
                 addProperty("year_closing_enabled", yearClosingEnabled)
             }
@@ -120,12 +137,16 @@ class CompanyRepository(
         val fields = mapOf(
             "company_id" to text(companyId),
             "name" to text(name.trim()),
+            "name_local" to text(nameLocal.trim()),
             "contact_person" to text(contactPerson.trim()),
+            "contact_person_local" to text(contactPersonLocal.trim()),
             "phone" to text(phone.trim()),
             "mobile" to text(phone.trim()),
             "email" to text(email.trim()),
             "address" to text(address.trim()),
+            "address_local" to text(addressLocal.trim()),
             "notes" to text(notes.trim()),
+            "notes_local" to text(notesLocal.trim()),
             "fy_start_month" to text(fyStartMonth.toString()),
             "year_closing_enabled" to text(if (yearClosingEnabled) "1" else "0"),
         )

@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -431,7 +431,7 @@ fun StockSlipReasonsScreen(
                 item { AppTextField(state.sort, viewModel::onSort, label = "99", caption = "Order", keyboardType = KeyboardType.Number, modifier = Modifier.fillMaxWidth()) }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = state.needsParty, onCheckedChange = { viewModel.toggleNeedsParty() })
+                        Switch(checked = state.needsParty, onCheckedChange = { viewModel.toggleNeedsParty() })
                         Text(
                             if (kind == StockSlipKind.OUT) "This one asks who it went back to" else "This one asks who it came from",
                             style = MaterialTheme.typography.bodySmall,

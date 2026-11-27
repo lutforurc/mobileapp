@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -117,7 +119,7 @@ fun DashboardScreen(
     var showCustomize by remember { androidx.compose.runtime.mutableStateOf(false) }
 
     AuthenticatedShell(
-        title = "Dashboard",
+        title = stringResource(R.string.dashboard_title),
         currentRoute = Routes.HOME,
         navController = navController,
         onLogout = onLogout,
@@ -125,13 +127,13 @@ fun DashboardScreen(
         actions = {
             // The web's Customize panel, as a dialog.
             IconButton(onClick = { showCustomize = true }) {
-                Icon(Icons.Filled.Settings, contentDescription = "Customize dashboard")
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.dashboard_customize))
             }
             IconButton(
                 onClick = viewModel::refresh,
                 enabled = !uiState.isLoading && !uiState.isRefreshing,
             ) {
-                Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
+                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.dashboard_refresh))
             }
         },
     ) {
@@ -164,7 +166,8 @@ fun DashboardScreen(
                         isConstruction = uiState.isConstruction,
                         rowActions = uiState.rowActions,
                         onReceive = viewModel::onReceive,
-                        heading = uiState.heading,
+                        heading = uiState.heading?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.dashboard_title),
                     )
             }
 
@@ -202,7 +205,7 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(20.dp))
-        PrimaryButton(text = "Retry", onClick = onRetry)
+        PrimaryButton(text = stringResource(R.string.common_retry), onClick = onRetry)
     }
 }
 
@@ -275,12 +278,11 @@ private fun DashboardContent(
                 "top-sales" -> if (dashboard.topSales.isNotEmpty()) {
                     item {
                         TopProductsCard(
-                            title = "Top Sales",
+                            title = stringResource(R.string.dashboard_top_sales),
                             products = dashboard.topSales,
-                            days = dashboard.topPurchaseDays,
                             accent = MaterialTheme.appColors.success,
                             showTotal = true,
-                            periodPrefix = "",
+                            periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = false),
                         )
                     }
                 }
@@ -288,13 +290,12 @@ private fun DashboardContent(
                 "top-purchase" -> if (dashboard.topPurchases.isNotEmpty()) {
                     item {
                         TopProductsCard(
-                            title = "Top Purchase",
+                            title = stringResource(R.string.dashboard_top_purchase),
                             products = dashboard.topPurchases,
-                            days = dashboard.topPurchaseDays,
                             accent = MaterialTheme.accents.amber,
                             // Construction shows it without a Total, "Last N days".
                             showTotal = !isConstruction,
-                            periodPrefix = if (isConstruction) "Last " else "",
+                            periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = isConstruction),
                         )
                     }
                 }
@@ -316,15 +317,24 @@ private fun DashboardContent(
 }
 
 /** The web's widget titles, id for id. */
+@Composable
 private fun widgetTitle(id: String): String = when (id) {
-    "kpi-row" -> "Today at a Glance"
-    "summary" -> "Balance Summary"
-    "due-aging" -> "Receivable Ageing"
-    "low-stock" -> "Low Stock"
-    "top-sales" -> "Top Sales Products"
-    "top-purchase" -> "Top Purchase Products"
-    "receive-details" -> "Receive Details"
+    "kpi-row" -> stringResource(R.string.dashboard_widget_kpi)
+    "summary" -> stringResource(R.string.dashboard_widget_summary)
+    "due-aging" -> stringResource(R.string.dashboard_widget_due_aging)
+    "low-stock" -> stringResource(R.string.dashboard_widget_low_stock)
+    "top-sales" -> stringResource(R.string.dashboard_widget_top_sales)
+    "top-purchase" -> stringResource(R.string.dashboard_widget_top_purchase)
+    "receive-details" -> stringResource(R.string.dashboard_widget_receive_details)
     else -> id
+}
+
+/** The top-product badge: "Today", "7 Days", or "Last 7 Days" on Construction. */
+@Composable
+private fun periodLabel(days: Int, lastPrefix: Boolean): String = when {
+    days <= 1 -> stringResource(R.string.dashboard_today)
+    lastPrefix -> stringResource(R.string.dashboard_last_days, days)
+    else -> stringResource(R.string.dashboard_days, days)
 }
 
 /**
@@ -346,17 +356,19 @@ private fun CustomizeDialog(
     val compact = prefs.density == com.example.cashbookbd.data.repository.DashboardPrefs.DENSITY_COMPACT
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Customize") },
+        title = { Text(stringResource(R.string.dashboard_customize_title)) },
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Density",
+                        text = stringResource(R.string.dashboard_density),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
                     com.example.cashbookbd.ui.components.SecondaryButton(
-                        text = if (compact) "Compact ✓" else "Compact",
+                        text = stringResource(
+                            if (compact) R.string.dashboard_compact_selected else R.string.dashboard_compact,
+                        ),
                         onClick = { onDensity(!compact) },
                         compact = true,
                     )
@@ -380,31 +392,42 @@ private fun CustomizeDialog(
                             enabled = index > 0,
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up")
+                            Icon(
+                                Icons.Filled.KeyboardArrowUp,
+                                contentDescription = stringResource(R.string.dashboard_move_up),
+                            )
                         }
                         IconButton(
                             onClick = { onMove(id, false) },
                             enabled = index < ordered.lastIndex,
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down")
+                            Icon(
+                                Icons.Filled.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.dashboard_move_down),
+                            )
                         }
                         com.example.cashbookbd.ui.components.LinkButton(
-                            text = if (hidden) "Show" else "Hide",
+                            text = stringResource(
+                                if (hidden) R.string.dashboard_show else R.string.dashboard_hide,
+                            ),
                             onClick = { onToggle(id) },
                         )
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 com.example.cashbookbd.ui.components.SecondaryButton(
-                    text = "Reset Layout",
+                    text = stringResource(R.string.dashboard_reset_layout),
                     onClick = onReset,
                     compact = true,
                 )
             }
         },
         confirmButton = {
-            com.example.cashbookbd.ui.components.LinkButton(text = "Done", onClick = onDismiss)
+            com.example.cashbookbd.ui.components.LinkButton(
+                text = stringResource(R.string.dashboard_done),
+                onClick = onDismiss,
+            )
         },
     )
 }
@@ -412,7 +435,7 @@ private fun CustomizeDialog(
 @Composable
 private fun LinearRefreshHint() {
     Text(
-        text = "Refreshing…",
+        text = stringResource(R.string.dashboard_refreshing),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.appColors.textOnScreenMuted,
         modifier = Modifier.fillMaxWidth(),
@@ -448,7 +471,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_trx_date,
                 tint = accents.blue,
-                label = "TRANSACTION DATE",
+                label = stringResource(R.string.dashboard_trx_date),
                 value = dashboard.transactionDate,
                 valueColor = MaterialTheme.colorScheme.onSurface,
             )
@@ -456,7 +479,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_received,
                 tint = MaterialTheme.appColors.success,
-                label = "TODAY RECEIVED",
+                label = stringResource(R.string.dashboard_today_received),
                 value = formatMoney(dashboard.todayReceived),
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 spark = summary?.kpis?.get("received")?.spark,
@@ -465,7 +488,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_payment,
                 tint = accents.red,
-                label = "TODAY PAYMENT",
+                label = stringResource(R.string.dashboard_today_payment),
                 value = formatMoney(dashboard.todayPayment),
                 valueColor = accents.red,
                 spark = summary?.kpis?.get("payment")?.spark,
@@ -474,7 +497,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_balance,
                 tint = accents.purple,
-                label = "BALANCE",
+                label = stringResource(R.string.dashboard_balance),
                 value = formatMoney(dashboard.balance),
                 valueColor = accents.blue,
                 spark = summary?.kpis?.get("balance")?.spark,
@@ -496,7 +519,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Last updated: ${dashboard.lastUpdate}",
+                    text = stringResource(R.string.dashboard_last_updated, dashboard.lastUpdate),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -518,15 +541,33 @@ private fun KpiRow(summary: DashboardSummary, isConstruction: Boolean = false) {
     // customers of its own — those two tiles would print a permanent zero.
     val tiles = if (isConstruction) {
         listOf(
-            KpiTileSpec("Today Purchase", "purchase", hues.purchase, money = true),
-            KpiTileSpec("Today Vouchers", "vouchers", hues.vouchers, money = false),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_today_purchase),
+                "purchase", hues.purchase, money = true,
+            ),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_today_vouchers),
+                "vouchers", hues.vouchers, money = false,
+            ),
         )
     } else {
         listOf(
-            KpiTileSpec("Today Sales", "sales", hues.sales, money = true),
-            KpiTileSpec("Today Purchase", "purchase", hues.purchase, money = true),
-            KpiTileSpec("New Customers", "newCustomers", hues.customers, money = false),
-            KpiTileSpec("Today Vouchers", "vouchers", hues.vouchers, money = false),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_today_sales),
+                "sales", hues.sales, money = true,
+            ),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_today_purchase),
+                "purchase", hues.purchase, money = true,
+            ),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_new_customers),
+                "newCustomers", hues.customers, money = false,
+            ),
+            KpiTileSpec(
+                stringResource(R.string.dashboard_today_vouchers),
+                "vouchers", hues.vouchers, money = false,
+            ),
         )
     }
     // No heading row over the tiles: the web took the whole "Today at a
@@ -620,13 +661,13 @@ private fun DueAgingCard(aging: DueAging) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Receivable Ageing",
+                text = stringResource(R.string.dashboard_receivable_ageing),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = AppFontWeight.Bold,
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Outstanding",
+                text = stringResource(R.string.dashboard_outstanding),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -636,7 +677,11 @@ private fun DueAgingCard(aging: DueAging) {
                 fontWeight = AppFontWeight.Bold,
             )
             Text(
-                text = "across ${aging.parties} ${if (aging.parties == 1) "party" else "parties"}",
+                text = pluralStringResource(
+                    R.plurals.dashboard_across_parties,
+                    aging.parties,
+                    aging.parties,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -647,7 +692,7 @@ private fun DueAgingCard(aging: DueAging) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${bucket.label} days",
+                        text = stringResource(R.string.dashboard_days_label, bucket.label),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.width(72.dp),
                     )
@@ -682,7 +727,11 @@ private fun DueAgingCard(aging: DueAging) {
                     }
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "${bucket.parties} ${if (bucket.parties == 1) "party" else "parties"}",
+                        text = pluralStringResource(
+                            R.plurals.dashboard_party_count,
+                            bucket.parties,
+                            bucket.parties,
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.width(64.dp),
@@ -698,7 +747,7 @@ private fun DueAgingCard(aging: DueAging) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Advance received",
+                        text = stringResource(R.string.dashboard_advance_received),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
@@ -721,14 +770,16 @@ private fun LowStockCard(lowStock: LowStock) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = if (orderLevelMode) "Reorder Now" else "Lowest Stock",
+                text = stringResource(
+                    if (orderLevelMode) R.string.dashboard_reorder_now else R.string.dashboard_lowest_stock,
+                ),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = AppFontWeight.Bold,
             )
             Spacer(Modifier.height(6.dp))
             if (lowStock.items.isEmpty()) {
                 Text(
-                    text = "Nothing below its reorder level",
+                    text = stringResource(R.string.dashboard_nothing_below_reorder),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
@@ -775,7 +826,7 @@ private fun LowStockCard(lowStock: LowStock) {
                 if (!orderLevelMode) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "No reorder levels set — showing lowest stock instead",
+                        text = stringResource(R.string.dashboard_no_reorder_levels),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -877,12 +928,11 @@ private fun SummaryStatRow(
 private fun TopProductsCard(
     title: String,
     products: List<TopProduct>,
-    days: Int,
     accent: Color,
     /** Web's ComputerAccessories lists end with a Total row; Construction's doesn't. */
     showTotal: Boolean,
-    /** "7 Days" on the normal dashboard, "Last 7 Days" on Construction. */
-    periodPrefix: String,
+    /** "Today", "7 Days", or "Last 7 Days" on Construction. */
+    periodLabel: String,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column {
@@ -898,7 +948,6 @@ private fun TopProductsCard(
                     fontWeight = AppFontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                val periodLabel = if (days <= 1) "Today" else "$periodPrefix$days Days"
                 Box(
                     modifier = Modifier
                         .background(accent.asTint(), PillShape)
@@ -928,7 +977,11 @@ private fun TopProductsCard(
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Total", style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.Bold)
+                    Text(
+                        stringResource(R.string.dashboard_total),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = AppFontWeight.Bold,
+                    )
                     Text(
                         text = formatBdAmount(products.sumOf { it.quantity }),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1009,7 +1062,7 @@ private fun ReceivedFromHoPanel(
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
-                        text = "Tk. ${formatMoney(total)}",
+                        text = stringResource(R.string.dashboard_tk_amount, formatMoney(total)),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = AppFontWeight.Bold,
                         color = accents.blue,
@@ -1086,7 +1139,7 @@ private fun ReceivedRow(
             when {
                 processed -> Icon(
                     imageVector = Icons.Filled.CheckCircle,
-                    contentDescription = "Received",
+                    contentDescription = stringResource(R.string.dashboard_received),
                     tint = MaterialTheme.appColors.success,
                     modifier = Modifier.size(22.dp),
                 )
@@ -1109,7 +1162,7 @@ private fun ReceivedRow(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                        contentDescription = "Receive this remittance",
+                        contentDescription = stringResource(R.string.dashboard_receive_remittance),
                         tint = accents.red,
                         modifier = Modifier.size(18.dp),
                     )

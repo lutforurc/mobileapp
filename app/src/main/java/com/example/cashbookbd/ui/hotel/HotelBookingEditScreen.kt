@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -701,7 +701,7 @@ private fun RoomPickRow(
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (sellsWhole) {
-                    Checkbox(
+                    Switch(
                         checked = pickedWhole,
                         onCheckedChange = { onToggleRoom() },
                         enabled = enabled && wholePickable,
@@ -741,7 +741,7 @@ private fun RoomPickRow(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(start = 24.dp),
                     ) {
-                        Checkbox(
+                        Switch(
                             checked = seat.id in pickedSeats,
                             onCheckedChange = { onToggleSeat(seat.id) },
                             enabled = enabled && (seat.isFree || own || seat.id in pickedSeats) && !pickedWhole,

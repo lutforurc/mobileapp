@@ -22,7 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -731,7 +731,7 @@ fun ProductTrackingSummaryScreen(
                         viewModel.onIncludeInactive(!state.includeInactive)
                     },
                 ) {
-                    Checkbox(checked = state.includeInactive, onCheckedChange = viewModel::onIncludeInactive)
+                    Switch(checked = state.includeInactive, onCheckedChange = viewModel::onIncludeInactive)
                     Text(
                         text = "Show deactivated products too (to reconcile old figures)",
                         style = MaterialTheme.typography.bodySmall,

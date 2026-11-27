@@ -68,7 +68,6 @@ class DashboardViewModel(
                 }
             }.orEmpty()
             val heading = type.ifBlank { branch?.jStr("name").orEmpty() }
-                .ifBlank { if (isConstruction) "Construction" else "Dashboard" }
             _uiState.update { it.copy(heading = heading) }
         }
     }

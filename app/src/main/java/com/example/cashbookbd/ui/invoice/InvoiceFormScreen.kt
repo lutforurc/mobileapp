@@ -22,7 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -306,7 +306,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = state.isInstallment, onCheckedChange = viewModel::onInstallmentToggle)
+            Switch(checked = state.isInstallment, onCheckedChange = viewModel::onInstallmentToggle)
             Text("Installment Sale", style = MaterialTheme.typography.bodyLarge)
         }
 
@@ -342,7 +342,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = state.isEarlyPayment, onCheckedChange = viewModel::onEarlyPaymentToggle)
+                Switch(checked = state.isEarlyPayment, onCheckedChange = viewModel::onEarlyPaymentToggle)
                 Text("Early Payment", style = MaterialTheme.typography.bodyLarge)
             }
 

@@ -18,6 +18,18 @@ data class Settings(
      */
     val userId: Long? = null,
     /**
+     * The UI language the server resolves for this session, as a code ("bn",
+     * "en"): the user's `lang` choice, then the branch's `ui_language`, then the
+     * company's `local_language` — the web's `resolveLanguageCode`. Null until
+     * settings have loaded.
+     */
+    val serverLanguage: String? = null,
+    /**
+     * The company's local language code ("bn"), or null when it runs in English
+     * only. Master-data forms show their local-language boxes while this is set.
+     */
+    val companyLocalLanguage: String? = null,
+    /**
      * The colours this user picked for themselves (api a7484e3e..f6f353f5,
      * `user_theme_settings`, one row per user, riding the session user in
      * get-settings). Per user, not per branch — taste, not policy. One set

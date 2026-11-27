@@ -57,6 +57,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.DropdownAnchorField
 import com.example.cashbookbd.ui.components.LinkButton
@@ -89,9 +90,10 @@ fun AddBranchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Owner-only switches (user 1), as the web's AddBranch hides them.
     val ownerContext = LocalContext.current
-    val isOwner = remember {
-        com.example.cashbookbd.di.ServiceLocator.provideSessionManager(ownerContext).state.value.settings?.userId == 1L
+    val sessionSettings = remember {
+        com.example.cashbookbd.di.ServiceLocator.provideSessionManager(ownerContext).state.value.settings
     }
+    val isOwner = sessionSettings?.userId == 1L
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.sessionExpired) {
@@ -158,10 +160,20 @@ fun AddBranchScreen(
                         )
                     }
 
+                    if (state.step.title == LANGUAGE_STEP_TITLE) {
+                        BranchLanguageStep(state, viewModel)
+                    } else if (state.step.title == FACE_STEP_TITLE) {
+                        BranchFaceStep(state, viewModel)
+                    } else {
                     state.step.fields.forEach { field ->
                         val ownerOnly = (field as? BranchField.Toggle)?.ownerOnly == true ||
                             (field as? BranchField.Text)?.ownerOnly == true
                         if (ownerOnly && !isOwner) return@forEach
+                        // The Bangla boxes exist only while the company runs a
+                        // local language, as the web's BilingualInput does.
+                        if (field is BranchField.Text && field.localOnly && !state.localLanguageEnabled) {
+                            return@forEach
+                        }
                         val gate = (field as? BranchField.Text)?.visibleWhen
                         if (gate != null && !state.flag(gate)) return@forEach
                         when (field) {
@@ -193,6 +205,7 @@ fun AddBranchScreen(
                                 description = field.description,
                             )
                         }
+                    }
                     }
 
                     // The clears belong beside "Opening ongoing", and this is
@@ -355,6 +368,11 @@ fun AddBranchScreen(
 
 private const val CUSTOM_PAD = "3"
 
+// The two steps whose values live on endpoints of their own rather than on the
+// branch payload, so their panels are drawn by hand instead of from fields.
+private const val LANGUAGE_STEP_TITLE = "Language Settings"
+private const val FACE_STEP_TITLE = "Face Attendance"
+
 // Steps are asked for by name, not by the number they happen to sit at — the
 // list varies per user (the SaaS step), and a numbered check silently renames
 // every panel after an inserted step.
@@ -516,6 +534,181 @@ private fun ChoiceField(
             }
         }
         description?.let { FieldDescription(it) }
+    }
+}
+
+@Composable
+private fun BranchLanguageStep(state: AddBranchUiState, viewModel: AddBranchViewModel) {
+    if (!state.isEditing) {
+        Text(
+            text = "Save the branch first. The language defaults are kept per branch, " +
+                "so there is nothing to set until this one exists.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        return
+    }
+
+    val language = state.language
+    if (language.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+        }
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = "Whether the software also runs in Bangla, and this branch's default " +
+                "screen and print language.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        ToggleField(
+            label = "Run the software in Bangla?",
+            checked = language.localEnabled,
+            onChange = viewModel::onLanguageLocalEnabled,
+            description = "Off leaves every saved branch value as it is; nothing is deleted.",
+        )
+        if (language.localEnabled) {
+            LanguageChoiceField(
+                label = "Screen language",
+                value = language.uiLanguage,
+                localLabel = language.localLabel,
+                onSelected = viewModel::onLanguageUi,
+            )
+            LanguageChoiceField(
+                label = "Print language",
+                value = language.printLanguage,
+                localLabel = language.localLabel,
+                onSelected = viewModel::onLanguagePrint,
+            )
+            val digitOptions = listOf(
+                SelectorOption("auto", "Automatic"),
+                SelectorOption("latin", "Latin (0-9)"),
+                SelectorOption("native", "Native"),
+            )
+            AppSelectDropdown(
+                label = "Digits",
+                options = digitOptions,
+                selected = digitOptions.firstOrNull { it.id == language.digitStyle },
+                onSelected = { viewModel.onLanguageDigits(it.id) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        language.error?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        PrimaryButton(
+            text = "Save Language Settings",
+            onClick = viewModel::saveLanguage,
+            enabled = language.isLoaded,
+            isLoading = language.isSaving,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun LanguageChoiceField(
+    label: String,
+    value: String,
+    localLabel: String,
+    onSelected: (String) -> Unit,
+) {
+    val options = listOf(
+        SelectorOption("en", "English"),
+        SelectorOption("local", localLabel),
+    )
+    AppSelectDropdown(
+        label = label,
+        options = options,
+        selected = options.firstOrNull { it.id == value },
+        onSelected = { onSelected(it.id) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewModel) {
+    if (!state.isEditing) {
+        Text(
+            text = "Save the branch first. The terminal options are kept per branch, " +
+                "so there is nothing to set until this one exists.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        return
+    }
+
+    val face = state.faceAttendance
+    if (face.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+        }
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = "These apply to this branch's face terminals — the ones registered " +
+                "under HRM → Attendance → Attendance Devices. A branch left unset follows " +
+                "the company.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        ToggleField(
+            label = "Approve terminal punches automatically",
+            checked = face.autoApprove,
+            onChange = viewModel::onFaceAutoApprove,
+            description = "On: a punch is approved the moment the terminal sends it. " +
+                "Off: every device row waits in Manual Attendance for an admin.",
+        )
+        AppTextField(
+            value = face.retentionDays,
+            onValueChange = viewModel::onFaceRetention,
+            label = "",
+            caption = "Keep raw punches for (days)",
+            keyboardType = KeyboardType.Number,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "0 keeps every punch forever. A number deletes older raw punches in " +
+                "a nightly job; the attendance rows built from them are never touched.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        face.error?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        face.message?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.success,
+            )
+        }
+        PrimaryButton(
+            text = "Save Terminal Settings",
+            onClick = viewModel::saveFace,
+            enabled = face.isLoaded,
+            isLoading = face.isSaving,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

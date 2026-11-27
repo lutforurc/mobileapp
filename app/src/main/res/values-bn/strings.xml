@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CashBookBD</string>
+
+    <!-- Shared chrome -->
+    <string name="common_retry">আবার চেষ্টা করুন</string>
+    <string name="common_cancel">বাতিল</string>
+    <string name="common_apply">প্রয়োগ করুন</string>
+    <string name="common_reset">রিসেট</string>
+
+    <!-- Account menu -->
+    <string name="account_menu">অ্যাকাউন্ট মেনু</string>
+    <string name="account_dark">ডার্ক মোড</string>
+    <string name="account_light">লাইট মোড</string>
+    <string name="account_full_screen">ফুল স্ক্রিন</string>
+    <string name="account_language_english">ইংরেজি</string>
+    <string name="account_language_bangla">বাংলা</string>
+    <string name="account_log_out">লগ আউট</string>
+    <string name="account_signed_in">সাইন ইন করা আছে</string>
+    <string name="account_trx_date">লেনদেনের তারিখ %1$s</string>
+    <string name="account_dashboard">ড্যাশবোর্ড</string>
+    <string name="account_profile">প্রোফাইল</string>
+    <string name="account_my_tasks">আমার কাজ</string>
+    <string name="account_switch_branch">শাখা পরিবর্তন</string>
+    <string name="account_my_devices">আমার ডিভাইস</string>
+    <string name="account_subscription">সাবস্ক্রিপশন</string>
+    <string name="account_change_password">পাসওয়ার্ড পরিবর্তন</string>
+    <string name="account_request_deletion">অ্যাকাউন্ট ডিলিটের অনুরোধ</string>
+
+    <!-- Login -->
+    <string name="login_welcome">আবার স্বাগতম</string>
+    <string name="login_subtitle">চালিয়ে যেতে CashBookBD-তে সাইন ইন করুন</string>
+    <string name="login_identifier_caption">ইমেইল, ফোন বা ইউজারনেম</string>
+    <string name="login_identifier_label">ইমেইল, ফোন বা ইউজারনেম লিখুন</string>
+    <string name="login_password_caption">পাসওয়ার্ড</string>
+    <string name="login_password_label">পাসওয়ার্ড লিখুন</string>
+    <string name="login_show">দেখান</string>
+    <string name="login_hide">লুকান</string>
+    <string name="login_remember_me">আমাকে মনে রাখুন</string>
+    <string name="login_button">লগ ইন</string>
+    <string name="login_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="login_new_here">নতুন এসেছেন?</string>
+    <string name="login_register_company">আপনার কোম্পানি নিবন্ধন করুন</string>
+    <string name="login_dismiss">বন্ধ করুন</string>
+
+    <!-- Login: device limit panel -->
+    <string name="login_device_limit_title">ডিভাইসের সীমা পূর্ণ হয়েছে</string>
+    <plurals name="login_device_limit_suffix">
+        <item quantity="one">আপনার প্ল্যানে প্রতি ব্যবহারকারীর জন্য %1$dটি ডিভাইস অনুমোদিত।</item>
+        <item quantity="other">আপনার প্ল্যানে প্রতি ব্যবহারকারীর জন্য %1$dটি ডিভাইস অনুমোদিত।</item>
+    </plurals>
+    <string name="login_sign_out">সাইন আউট</string>
+    <string name="login_device_limit_hint">চালিয়ে যেতে একটি ডিভাইস থেকে সাইন আউট করুন, অথবা আরও ডিভাইসের জন্য প্ল্যান আপগ্রেড করুন।</string>
+    <string name="login_never_used">এখনও ব্যবহার হয়নি</string>
+    <string name="login_last_used">শেষ ব্যবহার %1$s</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">ড্যাশবোর্ড</string>
+    <string name="dashboard_customize">ড্যাশবোর্ড সাজান</string>
+    <string name="dashboard_refresh">রিফ্রেশ</string>
+    <string name="dashboard_customize_title">সাজান</string>
+    <string name="dashboard_density">ঘনত্ব</string>
+    <string name="dashboard_compact">কমপ্যাক্ট</string>
+    <string name="dashboard_compact_selected">কমপ্যাক্ট ✓</string>
+    <string name="dashboard_move_up">উপরে সরান</string>
+    <string name="dashboard_move_down">নিচে সরান</string>
+    <string name="dashboard_show">দেখান</string>
+    <string name="dashboard_hide">লুকান</string>
+    <string name="dashboard_reset_layout">লেআউট রিসেট</string>
+    <string name="dashboard_done">সম্পন্ন</string>
+    <string name="dashboard_refreshing">রিফ্রেশ হচ্ছে…</string>
+
+    <string name="dashboard_widget_kpi">আজ এক নজরে</string>
+    <string name="dashboard_widget_summary">ব্যালেন্স সারাংশ</string>
+    <string name="dashboard_widget_due_aging">প্রাপ্য বয়স</string>
+    <string name="dashboard_widget_low_stock">কম স্টক</string>
+    <string name="dashboard_widget_top_sales">সর্বাধিক বিক্রীত পণ্য</string>
+    <string name="dashboard_widget_top_purchase">সর্বাধিক ক্রয়কৃত পণ্য</string>
+    <string name="dashboard_widget_receive_details">প্রাপ্তির বিবরণ</string>
+
+    <string name="dashboard_trx_date">লেনদেনের তারিখ</string>
+    <string name="dashboard_today_received">আজ প্রাপ্ত</string>
+    <string name="dashboard_today_payment">আজ প্রদত্ত</string>
+    <string name="dashboard_balance">ব্যালেন্স</string>
+    <string name="dashboard_last_updated">সর্বশেষ আপডেট: %1$s</string>
+
+    <string name="dashboard_today_sales">আজকের বিক্রয়</string>
+    <string name="dashboard_today_purchase">আজকের ক্রয়</string>
+    <string name="dashboard_new_customers">নতুন গ্রাহক</string>
+    <string name="dashboard_today_vouchers">আজকের ভাউচার</string>
+
+    <string name="dashboard_top_sales">সর্বাধিক বিক্রয়</string>
+    <string name="dashboard_top_purchase">সর্বাধিক ক্রয়</string>
+    <string name="dashboard_today">আজ</string>
+    <string name="dashboard_days">%1$d দিন</string>
+    <string name="dashboard_last_days">শেষ %1$d দিন</string>
+    <string name="dashboard_total">মোট</string>
+
+    <string name="dashboard_receivable_ageing">প্রাপ্য বয়স</string>
+    <string name="dashboard_outstanding">বকেয়া</string>
+    <plurals name="dashboard_across_parties">
+        <item quantity="one">%1$dটি পক্ষ জুড়ে</item>
+        <item quantity="other">%1$dটি পক্ষ জুড়ে</item>
+    </plurals>
+    <string name="dashboard_days_label">%1$s দিন</string>
+    <plurals name="dashboard_party_count">
+        <item quantity="one">%1$dটি পক্ষ</item>
+        <item quantity="other">%1$dটি পক্ষ</item>
+    </plurals>
+    <string name="dashboard_advance_received">অগ্রিম প্রাপ্ত</string>
+
+    <string name="dashboard_reorder_now">এখনই রিঅর্ডার</string>
+    <string name="dashboard_lowest_stock">সর্বনিম্ন স্টক</string>
+    <string name="dashboard_nothing_below_reorder">রিঅর্ডার লেভেলের নিচে কিছু নেই</string>
+    <string name="dashboard_no_reorder_levels">রিঅর্ডার লেভেল সেট করা নেই — এর বদলে সর্বনিম্ন স্টক দেখানো হচ্ছে</string>
+
+    <string name="dashboard_tk_amount">৳ %1$s</string>
+    <string name="dashboard_received">প্রাপ্ত</string>
+    <string name="dashboard_receive_remittance">এই রেমিট্যান্স গ্রহণ করুন</string>
+</resources>

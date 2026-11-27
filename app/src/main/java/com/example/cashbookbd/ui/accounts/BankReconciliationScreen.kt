@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -620,7 +620,7 @@ private fun bankRecColumns(onTick: (BankRecRow) -> Unit): List<ReportColumn<Bank
     ReportColumn("ON THE STATEMENT", ReportColWidth.Fixed(120.dp), TextAlign.Center) { r, _ ->
         ReportTableCell.Slot {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Checkbox(checked = r.cleared, onCheckedChange = { onTick(r) })
+                Switch(checked = r.cleared, onCheckedChange = { onTick(r) })
             }
         }
     },

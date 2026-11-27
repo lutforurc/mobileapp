@@ -71,6 +71,8 @@ data class SettingsPayload(
 data class SettingsCompanyDto(
     /** 1–12; 7 (July, Bangladesh's year) when the company never chose. */
     @SerializedName("fy_start_month") val fyStartMonth: String? = null,
+    /** The company's local language code ("bn", "ar", …); "en" when none. */
+    @SerializedName("local_language") val localLanguage: String? = null,
 )
 
 /** The signed-in user, from `settings/get-settings`. Only the fields the app reads. */
@@ -78,6 +80,12 @@ data class SettingsUserDto(
     @SerializedName("id") val id: Long? = null,
     @SerializedName("name") val name: String? = null,
     @SerializedName("email") val email: String? = null,
+    /**
+     * The user's language CHOICE — "en" or "local" (local = the company's local
+     * language), never a code. The web resolves it with the branch's
+     * `ui_language` and the company's `local_language`.
+     */
+    @SerializedName("lang") val lang: String? = null,
     /**
      * Absolute URL of the user's photo, or null when they never uploaded one.
      * The backend stores the whole URL (built with `asset()` at upload time), so
@@ -128,6 +136,11 @@ data class SettingsBranchDto(
      * back to the branch name when a record predates the field (web e49e28c9).
      */
     @SerializedName("business_type") val businessType: String? = null,
+    /**
+     * The branch's default language CHOICE ("en"/"local"), which applies when
+     * the user has none of their own — the web's `branch.ui_language`.
+     */
+    @SerializedName("ui_language") val uiLanguage: String? = null,
     /**
      * The branch's "Tiles and Sanitary" trade flag. The web reads it off
      * `user/current-branch`; it rides the same `Branch::find()` row this

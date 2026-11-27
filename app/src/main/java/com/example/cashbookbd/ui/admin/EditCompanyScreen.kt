@@ -82,11 +82,20 @@ data class EditCompanyUiState(
     /** The hashed `company_id` the update endpoint resolves on. */
     val hashedId: String = "",
     val name: String = "",
+    val nameLocal: String = "",
     val contactPerson: String = "",
+    val contactPersonLocal: String = "",
     val phone: String = "",
     val email: String = "",
     val address: String = "",
+    val addressLocal: String = "",
     val notes: String = "",
+    val notesLocal: String = "",
+    /**
+     * The company runs a local language (Bangla), so the four Bangla boxes show
+     * beside the English ones — as the web's BilingualInput does.
+     */
+    val localLanguageEnabled: Boolean = false,
     val fyStartMonth: Int = 7,
     val yearClosingEnabled: Boolean = false,
     /** Freshly picked logo bytes (JPEG, ≤2 MB); null leaves the stored one. */
@@ -97,15 +106,19 @@ data class EditCompanyUiState(
     val savedMessage: String? = null,
     val sessionExpired: Boolean = false,
 ) {
-    val canSave: Boolean get() = !isLoading && !isSaving && loadError == null && name.isNotBlank()
+    val canSave: Boolean get() = !isLoading && !isSaving && loadError == null &&
+        name.isNotBlank() && (!localLanguageEnabled || nameLocal.isNotBlank())
 }
 
 class EditCompanyViewModel(
     private val companyId: String,
     private val repository: CompanyRepository,
+    localLanguageEnabled: Boolean = false,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EditCompanyUiState())
+    private val _uiState = MutableStateFlow(
+        EditCompanyUiState(localLanguageEnabled = localLanguageEnabled),
+    )
     val uiState: StateFlow<EditCompanyUiState> = _uiState.asStateFlow()
 
     init {
@@ -121,11 +134,15 @@ class EditCompanyViewModel(
                         isLoading = false,
                         hashedId = result.data.hashedId,
                         name = result.data.name,
+                        nameLocal = result.data.nameLocal,
                         contactPerson = result.data.contactPerson,
+                        contactPersonLocal = result.data.contactPersonLocal,
                         phone = result.data.phone,
                         email = result.data.email,
                         address = result.data.address,
+                        addressLocal = result.data.addressLocal,
                         notes = result.data.notes,
+                        notesLocal = result.data.notesLocal,
                         fyStartMonth = result.data.fyStartMonth,
                         yearClosingEnabled = result.data.yearClosingEnabled,
                     )
@@ -143,11 +160,16 @@ class EditCompanyViewModel(
     }
 
     fun onName(value: String) = _uiState.update { it.copy(name = value.take(NAME_MAX_LENGTH)) }
+    fun onNameLocal(value: String) =
+        _uiState.update { it.copy(nameLocal = value.take(NAME_MAX_LENGTH)) }
     fun onContactPerson(value: String) = _uiState.update { it.copy(contactPerson = value) }
+    fun onContactPersonLocal(value: String) = _uiState.update { it.copy(contactPersonLocal = value) }
     fun onPhone(value: String) = _uiState.update { it.copy(phone = value) }
     fun onEmail(value: String) = _uiState.update { it.copy(email = value) }
     fun onAddress(value: String) = _uiState.update { it.copy(address = value) }
+    fun onAddressLocal(value: String) = _uiState.update { it.copy(addressLocal = value) }
     fun onNotes(value: String) = _uiState.update { it.copy(notes = value) }
+    fun onNotesLocal(value: String) = _uiState.update { it.copy(notesLocal = value) }
     fun onFyStartMonth(month: Int) = _uiState.update { it.copy(fyStartMonth = month) }
     fun onYearClosingEnabled(value: Boolean) = _uiState.update { it.copy(yearClosingEnabled = value) }
 
@@ -177,11 +199,15 @@ class EditCompanyViewModel(
             val result = repository.update(
                 companyId = state.hashedId.ifBlank { companyId },
                 name = state.name,
+                nameLocal = state.nameLocal,
                 contactPerson = state.contactPerson,
+                contactPersonLocal = state.contactPersonLocal,
                 phone = state.phone,
                 email = state.email,
                 address = state.address,
+                addressLocal = state.addressLocal,
                 notes = state.notes,
+                notesLocal = state.notesLocal,
                 fyStartMonth = state.fyStartMonth,
                 yearClosingEnabled = state.yearClosingEnabled,
                 lightLogo = state.lightLogo,
@@ -210,6 +236,9 @@ class EditCompanyViewModel(
                 EditCompanyViewModel(
                     companyId = companyId,
                     repository = ServiceLocator.provideCompanyRepository(context.applicationContext),
+                    localLanguageEnabled = ServiceLocator
+                        .provideSessionManager(context.applicationContext)
+                        .state.value.settings?.companyLocalLanguage != null,
                 )
             }
         }
@@ -322,6 +351,22 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             caption = "Company Name *",
             modifier = Modifier.fillMaxWidth(),
         )
+        if (state.localLanguageEnabled) {
+            AppTextField(
+                value = state.nameLocal,
+                onValueChange = viewModel::onNameLocal,
+                label = "বাংলায় কোম্পানির নাম লিখুন",
+                caption = "Company Name (Bangla) *",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (state.nameLocal.isBlank()) {
+                Text(
+                    text = "Company Name (Bangla) is required while the company runs in Bangla.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
         AppTextField(
             value = state.contactPerson,
             onValueChange = viewModel::onContactPerson,
@@ -329,6 +374,15 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             caption = "Contact Person",
             modifier = Modifier.fillMaxWidth(),
         )
+        if (state.localLanguageEnabled) {
+            AppTextField(
+                value = state.contactPersonLocal,
+                onValueChange = viewModel::onContactPersonLocal,
+                label = "বাংলায় যোগাযোগ ব্যক্তির নাম",
+                caption = "Contact Person (Bangla)",
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         AppTextField(
             value = state.phone,
             onValueChange = viewModel::onPhone,
@@ -353,6 +407,16 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             multiline = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (state.localLanguageEnabled) {
+            AppTextField(
+                value = state.addressLocal,
+                onValueChange = viewModel::onAddressLocal,
+                label = "বাংলায় ঠিকানা লিখুন",
+                caption = "Address (Bangla)",
+                multiline = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AppTextField(
                 value = state.notes,
@@ -366,6 +430,16 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
                 text = "Printed under the company name on letterheads.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+        }
+        if (state.localLanguageEnabled) {
+            AppTextField(
+                value = state.notesLocal,
+                onValueChange = viewModel::onNotesLocal,
+                label = "বাংলায় নোট লিখুন",
+                caption = "Notes (Bangla)",
+                multiline = true,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

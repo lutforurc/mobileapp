@@ -11,7 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -481,7 +481,7 @@ private fun RequestFormCard(
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = confirm, onCheckedChange = onConfirm)
+                Switch(checked = confirm, onCheckedChange = onConfirm)
                 Text(
                     "I confirm this request. Submitting does not delete anything yet.",
                     Modifier.padding(start = 4.dp),

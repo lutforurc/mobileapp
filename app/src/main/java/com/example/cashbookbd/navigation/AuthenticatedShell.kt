@@ -67,6 +67,8 @@ import com.example.cashbookbd.hrm.HrmMenu
 import com.example.cashbookbd.products.ProductsMenu
 import com.example.cashbookbd.subscription.SubscriptionMenu
 import com.example.cashbookbd.core.jRows
+import com.example.cashbookbd.core.AppLanguage
+import com.example.cashbookbd.core.applyLanguageChoice
 import com.example.cashbookbd.data.repository.applyMenuOrder
 import com.example.cashbookbd.data.repository.isMenuDivider
 import com.example.cashbookbd.data.repository.menuDividerLabel
@@ -232,6 +234,13 @@ fun AuthenticatedShell(
         ThemeMode.DARK -> true
     }
 
+    // The language the activity is actually drawing in — the saved choice, or
+    // the phone's own when the choice is "system". Changing it persists the
+    // choice and recreates the activity, so this is read fresh afterwards.
+    val isBangla = remember(context) {
+        context.resources.configuration.locales.get(0).language == "bn"
+    }
+
     // Shared by the drawer and the account menu so both navigate identically.
     // Compare against the ACTUAL current destination, not the drawer-highlight
     // label: report detail screens report currentRoute = REPORTS, so tapping
@@ -328,6 +337,22 @@ fun AuthenticatedShell(
                         },
                         isFullScreen = isFullScreen,
                         onFullScreenChange = fullScreenManager::setEnabled,
+                        isBangla = isBangla,
+                        onLanguageChange = { bangla ->
+                            applyLanguageChoice(
+                                context,
+                                if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
+                            )
+                            // Keep the server's own choice in step, so the web
+                            // and the app do not disagree. "local" means the
+                            // company's local language (Bangla for this app).
+                            scope.launch {
+                                ServiceLocator.provideWebApi(context).postMap(
+                                    "user/language",
+                                    mapOf("lang" to if (bangla) "local" else "en"),
+                                )
+                            }
+                        },
                         items = accountMenuItems(
                             onDashboard = { navigateTo(Routes.HOME) },
                             onProfile = { navigateTo(Routes.PROFILE) },

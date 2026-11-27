@@ -43,8 +43,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.cashbookbd.R
 
 /**
  * One entry in the account menu. Kept as data so the menu's look is defined in a
@@ -86,6 +88,8 @@ fun AccountMenu(
     onThemeChange: (Boolean) -> Unit,
     isFullScreen: Boolean,
     onFullScreenChange: (Boolean) -> Unit,
+    isBangla: Boolean,
+    onLanguageChange: (Boolean) -> Unit,
     items: List<AccountMenuItem>,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -96,7 +100,7 @@ fun AccountMenu(
         IconButton(onClick = { expanded = true }) {
             UserAvatar(
                 photoUrl = photoUrl,
-                contentDescription = "Account menu",
+                contentDescription = stringResource(R.string.account_menu),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
@@ -118,17 +122,26 @@ fun AccountMenu(
             }
 
             SwitchMenuItem(
-                label = if (isDark) "Dark" else "Light",
+                label = stringResource(if (isDark) R.string.account_dark else R.string.account_light),
                 icon = if (isDark) DarkModeIcon else LightModeIcon,
                 checked = isDark,
                 onCheckedChange = onThemeChange,
             )
 
             SwitchMenuItem(
-                label = "Full Screen",
+                label = stringResource(R.string.account_full_screen),
                 icon = FullScreenIcon,
                 checked = isFullScreen,
                 onCheckedChange = onFullScreenChange,
+            )
+
+            SwitchMenuItem(
+                label = stringResource(
+                    if (isBangla) R.string.account_language_bangla else R.string.account_language_english,
+                ),
+                icon = LanguageIcon,
+                checked = isBangla,
+                onCheckedChange = onLanguageChange,
             )
 
             items.filter { it.afterToggles }.forEach { item ->
@@ -138,7 +151,7 @@ fun AccountMenu(
             HorizontalDivider()
 
             DropdownMenuItem(
-                text = { Text("Log Out") },
+                text = { Text(stringResource(R.string.account_log_out)) },
                 leadingIcon = {
                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null)
                 },
@@ -484,6 +497,45 @@ private val LightModeIcon: ImageVector by lazy {
     }.build()
 }
 
+/**
+ * The account menu's language glyph: a globe with its equator and two
+ * meridians. Drawn here for the same reason as [MyTasksIcon] — the core icon
+ * set has no globe — and stroked/colourless so [Icon] tints it with the menu's
+ * ink like every other row.
+ */
+private val LanguageIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "Language",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.8f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            // The globe's outline.
+            moveTo(12f, 3f)
+            arcToRelative(9f, 9f, 0f, true, true, 0f, 18f)
+            arcToRelative(9f, 9f, 0f, true, true, 0f, -18f)
+            close()
+            // Equator.
+            moveTo(3f, 12f)
+            horizontalLineTo(21f)
+            // Two meridians, converging at the poles.
+            moveTo(12f, 3f)
+            quadTo(7.5f, 7.5f, 7.5f, 12f)
+            quadTo(7.5f, 16.5f, 12f, 21f)
+            moveTo(12f, 3f)
+            quadTo(16.5f, 7.5f, 16.5f, 12f)
+            quadTo(16.5f, 16.5f, 12f, 21f)
+        }
+    }.build()
+}
+
 /** Name over transaction date, with the avatar — the web dropdown's header. */
 @Composable
 private fun AccountHeader(userName: String?, transactionDate: String?, photoUrl: String?) {
@@ -502,7 +554,7 @@ private fun AccountHeader(userName: String?, transactionDate: String?, photoUrl:
         )
         Column {
             Text(
-                text = userName?.takeIf { it.isNotBlank() } ?: "Signed in",
+                text = userName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.account_signed_in),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = AppFontWeight.Bold,
             )
@@ -510,7 +562,7 @@ private fun AccountHeader(userName: String?, transactionDate: String?, photoUrl:
             // that have no open transaction date.
             transactionDate?.takeIf { it.isNotBlank() }?.let { date ->
                 Text(
-                    text = "Trx. Dt. $date",
+                    text = stringResource(R.string.account_trx_date, date),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -564,6 +616,7 @@ private fun UserAvatar(
  * Builds the standard entry list. Callers pass only the navigation actions, so
  * the menu's contents and their order stay defined in one place.
  */
+@Composable
 fun accountMenuItems(
     onDashboard: () -> Unit,
     onMyDevices: () -> Unit,
@@ -577,24 +630,47 @@ fun accountMenuItems(
     /** The user's own password. */
     onChangePassword: (() -> Unit)? = null,
     onAccountDeletion: (() -> Unit)? = null,
-): List<AccountMenuItem> = buildList {
-    add(AccountMenuItem("Dashboard", Icons.Filled.Home, onDashboard))
-    onProfile?.let { add(AccountMenuItem("Profile", Icons.Filled.AccountCircle, it)) }
+): List<AccountMenuItem> {
+    val items = mutableListOf<AccountMenuItem>()
+    items += AccountMenuItem(stringResource(R.string.account_dashboard), Icons.Filled.Home, onDashboard)
+    onProfile?.let {
+        items += AccountMenuItem(stringResource(R.string.account_profile), Icons.Filled.AccountCircle, it)
+    }
     // The personal todo board (web 1108dfe puts it in this same user menu).
     onMyTasks?.let {
-        add(AccountMenuItem("My Tasks", MyTasksIcon, it, badgeCount = myTasksNewCount))
+        items += AccountMenuItem(
+            stringResource(R.string.account_my_tasks),
+            MyTasksIcon,
+            it,
+            badgeCount = myTasksNewCount,
+        )
     }
-    onSwitchBranch?.let { add(AccountMenuItem("Switch Branch", Icons.Filled.Share, it)) }
+    onSwitchBranch?.let {
+        items += AccountMenuItem(stringResource(R.string.account_switch_branch), Icons.Filled.Share, it)
+    }
     // Devices and the plan sit with the everyday account actions; the two
     // destructive/security actions come last, in the owner's numbered order.
-    add(AccountMenuItem("My Devices", MyDevicesIcon, onMyDevices))
-    onSubscription?.let { add(AccountMenuItem("Subscription", SubscriptionIcon, it)) }
+    items += AccountMenuItem(stringResource(R.string.account_my_devices), MyDevicesIcon, onMyDevices)
+    onSubscription?.let {
+        items += AccountMenuItem(stringResource(R.string.account_subscription), SubscriptionIcon, it)
+    }
     onChangePassword?.let {
-        add(AccountMenuItem("Change Password", Icons.Filled.Lock, it, afterToggles = true))
+        items += AccountMenuItem(
+            stringResource(R.string.account_change_password),
+            Icons.Filled.Lock,
+            it,
+            afterToggles = true,
+        )
     }
     onAccountDeletion?.let {
-        add(AccountMenuItem("Request Account Deletion", Icons.Filled.Delete, it, afterToggles = true))
+        items += AccountMenuItem(
+            stringResource(R.string.account_request_deletion),
+            Icons.Filled.Delete,
+            it,
+            afterToggles = true,
+        )
     }
+    return items
 }
 
 private val AvatarSize = 32.dp

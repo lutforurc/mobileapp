@@ -36,6 +36,8 @@ sealed interface BranchField {
         val visibleWhen: String? = null,
         /** Only user 1 — the account owner — sees and posts it. */
         val ownerOnly: Boolean = false,
+        /** A local-language (Bangla) box, shown only while the company runs one. */
+        val localOnly: Boolean = false,
     ) : BranchField
 
     /** Pick one from [source]. */
@@ -76,6 +78,17 @@ enum class BranchOptions {
     HOTEL_VAT_MODE,
     HOTEL_DUE_MODE,
     HOTEL_INCOME_MODE,
+    INVOICE_VARIANT_PURCHASE,
+    INVOICE_VARIANT_SALES,
+    INVOICE_VARIANT_PURCHASE_RETURN,
+    INVOICE_VARIANT_SALES_RETURN,
+    INVOICE_VARIANT_COMBINED,
+    FORM_VARIANT_CASH_RECEIVED,
+    FORM_VARIANT_CASH_PAYMENT,
+    FORM_VARIANT_BANK_RECEIVED,
+    FORM_VARIANT_BANK_PAYMENT,
+    RECEIVED_ENTRY_MODE,
+    PAYMENT_ENTRY_MODE,
 }
 
 /**
@@ -106,6 +119,11 @@ object BranchForm {
                     "name", "Branch Name",
                     description = "How the branch is named everywhere it is listed, and on its printed papers.",
                 ),
+                BranchField.Text(
+                    "name_local", "Branch Name (Bangla)",
+                    description = "The branch name in the company's local language, printed beside the English one where the paper needs both.",
+                    localOnly = true,
+                ),
                 BranchField.Choice(
                     "branch_types_id", "Branch Type", BranchOptions.BRANCH_TYPE,
                     description = "Head office or an ordinary branch. The head office sees company-wide figures and lists the others do not.",
@@ -131,12 +149,24 @@ object BranchForm {
                     description = "Who to ask for at this branch — the manager or whoever answers for it.",
                 ),
                 BranchField.Text(
+                    "contact_person_local", "Contact Person (Bangla)",
+                    localOnly = true,
+                ),
+                BranchField.Text(
                     "address", "Address",
                     description = "Where the branch sits. It goes under the heading on its printed papers.",
                 ),
                 BranchField.Text(
+                    "address_local", "Address (Bangla)", multiline = true,
+                    localOnly = true,
+                ),
+                BranchField.Text(
                     "notes", "Notes",
                     description = "For the office's own remarks about this branch. Nothing here is printed.",
+                ),
+                BranchField.Text(
+                    "notes_local", "Notes (Bangla)", multiline = true,
+                    localOnly = true,
                 ),
                 BranchField.Choice(
                     "status", "Status", BranchOptions.STATUS,
@@ -180,6 +210,12 @@ object BranchForm {
                 // editable here so the block still saves from the phone.
                 BranchField.Text("letter_signature", "Letter Signature Block", multiline = true),
             ),
+        ),
+        BranchStep(
+            title = "Language Settings",
+            summary = "Whether the software also runs in Bangla, and this branch's default screen and print language.",
+            fields = emptyList(),
+            anyOf = listOf("language.settings"),
         ),
         BranchStep(
             title = "Invoice Setup",
@@ -247,6 +283,67 @@ object BranchForm {
         // reads `need_customer_mother_name`, `need_customer_contact_person`
         // and `have_customer_nominee` — the shorter names this form once used
         // were dead keys the server silently ignored.
+        BranchStep(
+            title = "Forms Setup",
+            summary = "Which existing form each invoice category opens.",
+            fields = listOf(
+                BranchField.Choice(
+                    "invoice_variant_purchase", "Purchase Invoice",
+                    BranchOptions.INVOICE_VARIANT_PURCHASE,
+                    description = "Which purchase invoice form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "invoice_variant_sales", "Sales Invoice",
+                    BranchOptions.INVOICE_VARIANT_SALES,
+                    description = "Which sales invoice form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "invoice_variant_purchase_return", "Purchase Return",
+                    BranchOptions.INVOICE_VARIANT_PURCHASE_RETURN,
+                    description = "Which purchase return form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "invoice_variant_sales_return", "Sales Return",
+                    BranchOptions.INVOICE_VARIANT_SALES_RETURN,
+                    description = "Which sales return form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "invoice_variant_combined", "Combined Invoice",
+                    BranchOptions.INVOICE_VARIANT_COMBINED,
+                    description = "Which combined invoice form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "received_entry_mode", "Received Mode",
+                    BranchOptions.RECEIVED_ENTRY_MODE,
+                    description = "Automatic offers both ways; Received Entry Form uses the one unified screen; Separate Cash & Bank Forms uses the two beside it.",
+                ),
+                BranchField.Choice(
+                    "form_variant_cash_received", "Cash Received",
+                    BranchOptions.FORM_VARIANT_CASH_RECEIVED,
+                    description = "Which cash received form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "form_variant_bank_received", "Bank Received",
+                    BranchOptions.FORM_VARIANT_BANK_RECEIVED,
+                    description = "Which bank received form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "payment_entry_mode", "Payment Mode",
+                    BranchOptions.PAYMENT_ENTRY_MODE,
+                    description = "Automatic offers both ways; Payment Entry Form uses the one unified screen; Separate Cash & Bank Forms uses the two beside it.",
+                ),
+                BranchField.Choice(
+                    "form_variant_cash_payment", "Cash Payment",
+                    BranchOptions.FORM_VARIANT_CASH_PAYMENT,
+                    description = "Which cash payment form this branch opens.",
+                ),
+                BranchField.Choice(
+                    "form_variant_bank_payment", "Bank Payment",
+                    BranchOptions.FORM_VARIANT_BANK_PAYMENT,
+                    description = "Which bank payment form this branch opens.",
+                ),
+            ),
+        ),
         BranchStep(
             title = "Customer Setup",
             summary = "Customer and supplier related options for this branch.",
@@ -588,6 +685,12 @@ object BranchForm {
                 ),
             ),
         ),
+        BranchStep(
+            title = "Face Attendance",
+            summary = "Face terminals: whether their punches are approved as they land, and how long the raw punch log is kept.",
+            fields = emptyList(),
+            anyOf = listOf("hrm.attendance.device.manage"),
+        ),
         // The platform operator's own step. The settings sit on the branch that
         // runs the platform; set on a customer's branch nothing reads them.
         BranchStep(
@@ -686,5 +789,71 @@ object BranchForm {
     val hotelIncomeModeOptions = listOf(
         SelectorOption(id = "bill", label = "Income at Bill"),
         SelectorOption(id = "settlement", label = "Income at Settlement"),
+    )
+
+    // The web's FORM_VARIANT_OPTIONS: which existing form each invoice/cash/
+    // bank category opens. "Automatic" leaves the choice to the business type,
+    // exactly as it behaved before this setting existed.
+    val invoiceVariantPurchaseOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "both", label = "Both — choose per invoice"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "electronics", label = "Smart"),
+        SelectorOption(id = "construction", label = "Classic"),
+        SelectorOption(id = "trading", label = "Essential"),
+    )
+
+    val invoiceVariantSalesOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "both", label = "Both — choose per invoice"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "electronics", label = "Smart"),
+        SelectorOption(id = "company_scheme", label = "Partner"),
+        SelectorOption(id = "trading", label = "Essential"),
+        SelectorOption(id = "general", label = "Standard"),
+    )
+
+    val invoiceVariantPurchaseReturnOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "standard", label = "Standard"),
+    )
+
+    val invoiceVariantSalesReturnOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "general", label = "Standard"),
+    )
+
+    val invoiceVariantCombinedOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "not_applicable", label = "Not Applicable"),
+        SelectorOption(id = "trading", label = "Essential"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+    )
+
+    val formVariantCashReceivedOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "trading", label = "Essential"),
+        SelectorOption(id = "general", label = "Standard"),
+    )
+
+    val formVariantBankReceivedOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "tiles", label = "Elegant"),
+        SelectorOption(id = "general", label = "Standard"),
+    )
+
+    val receivedEntryModeOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "unified", label = "Received Entry Form"),
+        SelectorOption(id = "separate", label = "Separate Cash & Bank Forms"),
+    )
+
+    val paymentEntryModeOptions = listOf(
+        SelectorOption(id = "", label = "Automatic"),
+        SelectorOption(id = "unified", label = "Payment Entry Form"),
+        SelectorOption(id = "separate", label = "Separate Cash & Bank Forms"),
     )
 }

@@ -1,5 +1,6 @@
 package com.example.cashbookbd
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +17,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cashbookbd.core.withAppLanguage
+import com.example.cashbookbd.core.syncServerLanguage
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AppNavigation
 import com.example.cashbookbd.ui.subscription.SubscriptionBlockGate
@@ -28,6 +31,13 @@ class MainActivity : ComponentActivity() {
     // needs to be reachable from the activity rather than only from setContent.
     private val fullScreenManager by lazy {
         ServiceLocator.provideFullScreenManager(applicationContext)
+    }
+
+    // The chosen UI language goes onto the base context before anything reads a
+    // string, so the first frame is already in that language (no English flash
+    // that flips to Bangla once a state arrives).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppLanguage())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +69,16 @@ class MainActivity : ComponentActivity() {
                 .state.collectAsStateWithLifecycle()
             val userTheme = sessionState.settings?.let {
                 if (darkTheme) it.userThemeDark else it.userThemeLight
+            }
+
+            // Follow the language the SERVER resolved for this user — the same
+            // rule the web applies (users.lang -> branch ui_language -> company
+            // local_language). A choice made with the in-app switch wins; when
+            // there is none, this recreates the activity once if the language
+            // differs, so Settings -> Language reaches the app.
+            val serverLanguage = sessionState.settings?.serverLanguage
+            LaunchedEffect(serverLanguage) {
+                syncServerLanguage(context, serverLanguage)
             }
 
             CashBookbdTheme(darkTheme = darkTheme, userTheme = userTheme) {

@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -540,7 +540,7 @@ fun CompanySchemeReceivableScreen(
                                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
                                     if (state.showPick) {
                                         if (row.balance > 0) {
-                                            Checkbox(checked = state.picked.containsKey(row.id), onCheckedChange = { viewModel.togglePick(row, it) })
+                                            Switch(checked = state.picked.containsKey(row.id), onCheckedChange = { viewModel.togglePick(row, it) })
                                         }
                                     }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -26,6 +26,7 @@ class AddBranchViewModel(
     steps: List<BranchStep> = BranchForm.steps,
     private val sessionRepository: com.example.cashbookbd.data.repository.SessionRepository? = null,
     private val ownBranchId: Long? = null,
+    localLanguageEnabled: Boolean = false,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -35,6 +36,7 @@ class AddBranchViewModel(
             canClearOpening = canClearOpening,
             canClearTransactions = canClearTransactions,
             steps = steps,
+            localLanguageEnabled = localLanguageEnabled,
         ),
     )
     val uiState: StateFlow<AddBranchUiState> = _uiState.asStateFlow()
@@ -79,6 +81,23 @@ class AddBranchViewModel(
             "hotel_vat_mode" to "exclusive",
             "hotel_due_mode" to "customer",
             "hotel_income_mode" to "bill",
+            // Forms Setup: Automatic for every category, as the web starts.
+            "invoice_variant_purchase" to "",
+            "invoice_variant_sales" to "",
+            "invoice_variant_purchase_return" to "",
+            "invoice_variant_sales_return" to "",
+            "invoice_variant_combined" to "",
+            "received_entry_mode" to "",
+            "form_variant_cash_received" to "",
+            "form_variant_bank_received" to "",
+            "payment_entry_mode" to "",
+            "form_variant_cash_payment" to "",
+            "form_variant_bank_payment" to "",
+            // The local-language boxes: empty until the company runs Bangla.
+            "name_local" to "",
+            "contact_person_local" to "",
+            "address_local" to "",
+            "notes_local" to "",
         )
 
     fun load() {
@@ -151,6 +170,7 @@ class AddBranchViewModel(
                         },
                     )
                 }
+                loadLanguageAndFace(id)
             }
             is Resource.Error -> _uiState.update { it.failed(result) }
             Resource.Loading -> Unit
@@ -162,6 +182,190 @@ class AddBranchViewModel(
         optionsError = result.message,
         sessionExpired = sessionExpired || result.isUnauthorized,
     )
+
+    /**
+     * The two steps whose values live on endpoints of their own: Language
+     * Settings (`settings/language`) and Face Attendance
+     * (`hrm/attendance/devices/settings`). Loaded with the branch so their
+     * panels are ready when opened.
+     */
+    private suspend fun loadLanguageAndFace(id: String) {
+        val steps = _uiState.value
+        if (steps.hasLanguageStep) {
+            _uiState.update { it.copy(language = it.language.copy(isLoading = true, error = null)) }
+            when (val result = repository.loadLanguageSettings(id)) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        language = it.language.copy(
+                            isLoaded = true,
+                            isLoading = false,
+                            localLanguage = result.data.localLanguage,
+                            localLabel = result.data.localLabel,
+                            uiLanguage = result.data.uiLanguage,
+                            printLanguage = result.data.printLanguage,
+                            digitStyle = result.data.digitStyle,
+                            fontScale = result.data.fontScale,
+                        ),
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        language = it.language.copy(isLoading = false, error = result.message),
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+        if (steps.hasFaceStep) {
+            _uiState.update {
+                it.copy(faceAttendance = it.faceAttendance.copy(isLoading = true, error = null))
+            }
+            when (val result = repository.loadFaceSettings(id)) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        faceAttendance = it.faceAttendance.copy(
+                            isLoaded = true,
+                            isLoading = false,
+                            autoApprove = result.data.autoApprove,
+                            retentionDays = result.data.retentionDays.toString(),
+                        ),
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        faceAttendance = it.faceAttendance.copy(
+                            isLoading = false,
+                            error = result.message,
+                        ),
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    // ---- Language Settings (its own endpoint) ----
+
+    fun onLanguageLocalEnabled(enabled: Boolean) = _uiState.update { state ->
+        val language = state.language
+        state.copy(
+            language = language.copy(
+                localLanguage = if (enabled) language.localLanguage.ifBlank { "bn" } else "",
+                error = null,
+            ),
+        )
+    }
+
+    fun onLanguageUi(value: String) =
+        _uiState.update { it.copy(language = it.language.copy(uiLanguage = value)) }
+
+    fun onLanguagePrint(value: String) =
+        _uiState.update { it.copy(language = it.language.copy(printLanguage = value)) }
+
+    fun onLanguageDigits(value: String) =
+        _uiState.update { it.copy(language = it.language.copy(digitStyle = value)) }
+
+    fun saveLanguage() {
+        val state = _uiState.value
+        val id = state.numericBranchId()
+        if (!state.isEditing || id.isBlank() || state.language.isSaving) return
+
+        _uiState.update { it.copy(language = it.language.copy(isSaving = true, error = null)) }
+        viewModelScope.launch {
+            when (val result = repository.saveLanguageSettings(
+                branchId = id,
+                localLanguage = state.language.localLanguage,
+                uiLanguage = state.language.uiLanguage,
+                printLanguage = state.language.printLanguage,
+                digitStyle = state.language.digitStyle,
+                fontScale = state.language.fontScale,
+            )) {
+                is Resource.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            language = it.language.copy(isSaving = false),
+                            // Turning the company's local language on/off changes
+                            // whether the Basic Info Bangla boxes show.
+                            localLanguageEnabled = it.language.localLanguage.isNotBlank(),
+                        )
+                    }
+                    // The company switch changes what the app itself offers, so
+                    // refresh the session settings as the web does.
+                    sessionRepository?.refresh()
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        language = it.language.copy(isSaving = false, error = result.message),
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    // ---- Face Attendance (its own endpoint) ----
+
+    fun onFaceAutoApprove(value: Boolean) = _uiState.update {
+        it.copy(faceAttendance = it.faceAttendance.copy(autoApprove = value, error = null))
+    }
+
+    fun onFaceRetention(value: String) = _uiState.update {
+        it.copy(
+            faceAttendance = it.faceAttendance.copy(
+                retentionDays = value.filter { ch -> ch.isDigit() }.take(4),
+                error = null,
+            ),
+        )
+    }
+
+    fun saveFace() {
+        val state = _uiState.value
+        val id = state.numericBranchId()
+        if (!state.isEditing || id.isBlank() || state.faceAttendance.isSaving) return
+
+        _uiState.update {
+            it.copy(
+                faceAttendance = it.faceAttendance.copy(
+                    isSaving = true,
+                    error = null,
+                    message = null,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            when (val result = repository.saveFaceSettings(
+                branchId = id,
+                autoApprove = state.faceAttendance.autoApprove,
+                retentionDays = state.faceAttendance.retentionDays.toIntOrNull() ?: 0,
+            )) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        faceAttendance = it.faceAttendance.copy(
+                            isSaving = false,
+                            message = result.data,
+                        ),
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        faceAttendance = it.faceAttendance.copy(
+                            isSaving = false,
+                            error = result.message,
+                        ),
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /** The API's own numeric branch id (`id`), not the hashed route argument. */
+    private fun AddBranchUiState.numericBranchId(): String =
+        existingFields["id"].orEmpty().ifBlank { branchId.orEmpty() }
 
     fun onValue(key: String, value: String) =
         _uiState.update { it.copy(values = it.values + (key to value)) }
@@ -325,6 +529,7 @@ class AddBranchViewModel(
                     steps = BranchForm.stepsFor(session.permissions),
                     sessionRepository = ServiceLocator.provideSessionRepository(appContext),
                     ownBranchId = session.state.value.settings?.branchId,
+                    localLanguageEnabled = session.state.value.settings?.companyLocalLanguage != null,
                 )
             }
         }

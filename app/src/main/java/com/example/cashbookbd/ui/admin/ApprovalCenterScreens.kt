@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -399,7 +399,7 @@ fun ApprovalCenterScreen(
                 if (state.rows.isNotEmpty()) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = state.selection.size == state.rows.size, onCheckedChange = { viewModel.toggleAll() })
+                            Switch(checked = state.selection.size == state.rows.size, onCheckedChange = { viewModel.toggleAll() })
                             Text("Select all on this page", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreen)
                         }
                     }
@@ -410,7 +410,7 @@ fun ApprovalCenterScreen(
                     else -> items(state.rows, key = { "${state.tab}-${it.id}" }) { row ->
                         Card(Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {
-                                Checkbox(checked = row.id in state.selection, onCheckedChange = { viewModel.toggle(row.id) })
+                                Switch(checked = row.id in state.selection, onCheckedChange = { viewModel.toggle(row.id) })
                                 Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     if (state.tab == ApprovalTab.ATTENDANCE) {
                                         Text(row.employee.ifBlank { "-" }, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)

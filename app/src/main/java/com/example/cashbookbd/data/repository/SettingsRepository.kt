@@ -55,6 +55,17 @@ class SettingsRepository(
                 Settings(
                     permissions = permissions,
                     userId = payload?.user?.id,
+                    // The same choice the web resolves: users.lang -> branch
+                    // ui_language -> the company's local_language.
+                    serverLanguage = resolveServerLanguage(
+                        choice = payload?.user?.lang,
+                        branchDefault = payload?.branch?.uiLanguage,
+                        companyLocal = payload?.company?.localLanguage,
+                    ),
+                    // What the master-data forms read to decide whether to show
+                    // their Bangla boxes ("en" means the company runs in English).
+                    companyLocalLanguage = payload?.company?.localLanguage?.trim()
+                        ?.takeIf { it.isNotEmpty() && !it.equals("en", ignoreCase = true) },
                     businessTypeId = payload?.branch?.businessTypeId,
                     // The branch's trade name, for the dashboard's page heading.
                     branchBusinessType = payload?.branch?.businessType?.trim()
@@ -175,6 +186,24 @@ class SettingsRepository(
             Resource.Error("Something went wrong. Please try again.")
         }
     }
+}
+
+/**
+ * The web's `resolveLanguageCode` (`cashbookbd_react/src/i18n/languages.ts`):
+ * the user's choice, else the branch default, decides whether to use the
+ * company's local language. Anything else — including an unknown choice — is
+ * English.
+ */
+private fun resolveServerLanguage(
+    choice: String?,
+    branchDefault: String?,
+    companyLocal: String?,
+): String {
+    val pick = choice?.trim()?.takeIf { it.isNotEmpty() }
+        ?: branchDefault?.trim()?.takeIf { it.isNotEmpty() }
+    if (pick != "local") return "en"
+    val local = companyLocal?.trim()
+    return if (!local.isNullOrEmpty() && !local.equals("en", ignoreCase = true)) local else "en"
 }
 
 /** The web's toBooleanFlag: true / "true" / 1 / "1" are on; anything else is off. */

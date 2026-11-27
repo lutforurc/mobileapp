@@ -24,8 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.cashbookbd.R
 
 /**
  * Every button in the app, in one place.
@@ -287,12 +289,14 @@ fun FilterActions(
     onReset: (() -> Unit)? = null,
     canApply: Boolean = true,
     isLoading: Boolean = false,
-    applyText: String = "Apply",
-    resetText: String = "Reset",
+    applyText: String? = null,
+    resetText: String? = null,
 ) {
+    val resolvedApply = applyText ?: stringResource(R.string.common_apply)
+    val resolvedReset = resetText ?: stringResource(R.string.common_reset)
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PrimaryButton(
-            text = applyText,
+            text = resolvedApply,
             onClick = onApply,
             enabled = canApply,
             isLoading = isLoading,
@@ -300,7 +304,7 @@ fun FilterActions(
         )
         if (onReset != null) {
             SecondaryButton(
-                text = resetText,
+                text = resolvedReset,
                 onClick = onReset,
                 enabled = !isLoading,
                 modifier = Modifier.weight(1f),

@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -483,7 +483,7 @@ private fun CheckOutBody(
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(
+                        Switch(
                             checked = !room.alreadyLeft && room.roomResourceId in chosen,
                             onCheckedChange = { viewModel.toggleRoom(room.roomResourceId) },
                             enabled = !room.alreadyLeft && !state.isWorking,
@@ -552,7 +552,7 @@ private fun CheckOutBody(
                     // Bill-wise due: the server says whether this user may leave it owing.
                     if (plan.canCheckoutDue && state.party == null && plan.booking.billedToPartyId == null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
+                            Switch(
                                 checked = state.leaveOwing,
                                 onCheckedChange = viewModel::onLeaveOwing,
                                 enabled = !state.isWorking,

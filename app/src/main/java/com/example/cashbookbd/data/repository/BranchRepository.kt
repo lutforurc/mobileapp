@@ -4,8 +4,10 @@ import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.remote.ReportApiService
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.google.gson.JsonElement
+import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,6 +33,25 @@ data class BranchEditData(
     val branchTypes: List<SelectorOption>,
     val businessTypes: List<SelectorOption>,
     val paperSizes: List<SelectorOption>,
+)
+
+/** One branch's Language Settings (`GET/POST settings/language`). */
+data class BranchLanguageSettings(
+    /** "" while the company does not run a local language; otherwise its code ("bn"). */
+    val localLanguage: String,
+    /** The local language's own name ("বাংলা"). */
+    val localLabel: String,
+    val uiLanguage: String,
+    val printLanguage: String,
+    val digitStyle: String,
+    /** Echoed back on save so the panel does not reset a value it does not edit. */
+    val fontScale: Double?,
+)
+
+/** One branch's face-terminal choices (`hrm/attendance/devices/settings`). */
+data class BranchFaceSettings(
+    val autoApprove: Boolean,
+    val retentionDays: Int,
 )
 
 /**
@@ -144,6 +165,114 @@ class BranchRepository(
         }
     }
 
+    /** Loads this branch's language settings (`GET settings/language`). */
+    suspend fun loadLanguageSettings(branchId: String): Resource<BranchLanguageSettings> =
+        withContext(ioDispatcher) {
+            get("settings/language", mapOf("branch_id" to branchId)) { body ->
+                val payload = body?.getAsJsonObject("data")?.getAsJsonObject("data")
+                val languages = payload?.get("languages")?.takeIf { it.isJsonArray }?.asJsonArray
+                val label = languages?.mapNotNull { element ->
+                    val obj = element.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    val code = obj.get("code")?.takeUnless { it.isJsonNull }?.asString.orEmpty()
+                    if (code.isNotBlank() && code != "en") {
+                        obj.get("native_name")?.takeUnless { it.isJsonNull }?.asString
+                            ?.takeIf { it.isNotBlank() }
+                    } else {
+                        null
+                    }
+                }?.firstOrNull().orEmpty().ifBlank { "বাংলা" }
+                BranchLanguageSettings(
+                    localLanguage = payload?.get("local_language")?.takeUnless { it.isJsonNull }
+                        ?.asString.orEmpty(),
+                    localLabel = label,
+                    uiLanguage = choiceOf(payload?.get("ui_language")?.takeUnless { it.isJsonNull }?.asString),
+                    printLanguage = choiceOf(payload?.get("print_language")?.takeUnless { it.isJsonNull }?.asString),
+                    digitStyle = payload?.get("digit_style")?.takeUnless { it.isJsonNull }?.asString
+                        ?.takeIf { it == "latin" || it == "native" } ?: "auto",
+                    fontScale = payload?.get("font_scale")?.takeUnless { it.isJsonNull }
+                        ?.asString?.toDoubleOrNull(),
+                )
+            }
+        }
+
+    /**
+     * Saves this branch's language settings (`POST settings/language`,
+     * permission `language.settings`). `local_language` travels as an explicit
+     * null to turn the company's local language off, exactly as the web sends it.
+     */
+    suspend fun saveLanguageSettings(
+        branchId: String,
+        localLanguage: String,
+        uiLanguage: String,
+        printLanguage: String,
+        digitStyle: String,
+        fontScale: Double?,
+    ): Resource<String> = withContext(ioDispatcher) {
+        val body = JsonObject().apply {
+            add(
+                "local_language",
+                if (localLanguage.isBlank()) JsonNull.INSTANCE else JsonPrimitive(localLanguage),
+            )
+            addNumberOrText("branch_id", branchId)
+            fontScale?.let { addProperty("font_scale", it) }
+            if (localLanguage.isNotBlank()) {
+                addProperty("ui_language", uiLanguage)
+                addProperty("print_language", printLanguage)
+                addProperty("digit_style", digitStyle)
+            }
+        }
+        postJson("settings/language", body) { responseBody ->
+            responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString
+                ?.takeIf { it.isNotBlank() } ?: "Language settings saved"
+        }
+    }
+
+    /** Loads this branch's face-terminal choices. */
+    suspend fun loadFaceSettings(branchId: String): Resource<BranchFaceSettings> =
+        withContext(ioDispatcher) {
+            get("hrms/attendance/devices/settings", mapOf("branch_id" to branchId)) { body ->
+                val payload = body?.getAsJsonObject("data")?.getAsJsonObject("data")
+                    ?.getAsJsonObject("data")
+                BranchFaceSettings(
+                    autoApprove = payload?.get("auto_approve")?.let(::truthy) == true,
+                    retentionDays = payload?.get("retention_days")?.takeUnless { it.isJsonNull }
+                        ?.asString?.toIntOrNull() ?: 0,
+                )
+            }
+        }
+
+    /** Saves this branch's face-terminal choices (`POST hrm/attendance/devices/settings`). */
+    suspend fun saveFaceSettings(
+        branchId: String,
+        autoApprove: Boolean,
+        retentionDays: Int,
+    ): Resource<String> = withContext(ioDispatcher) {
+        val body = JsonObject().apply {
+            addNumberOrText("branch_id", branchId)
+            addProperty("auto_approve", if (autoApprove) 1 else 0)
+            addProperty("retention_days", retentionDays)
+        }
+        postJson("hrms/attendance/devices/settings", body) { responseBody ->
+            responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString
+                ?.takeIf { it.isNotBlank() } ?: "Face terminal settings saved"
+        }
+    }
+
+    /** "local" or "en" — the only two choices the language endpoint stores. */
+    private fun choiceOf(value: String?): String = if (value == "local") "local" else "en"
+
+    private fun truthy(value: JsonElement): Boolean {
+        if (!value.isJsonPrimitive) return false
+        val prim = value.asJsonPrimitive
+        if (prim.isBoolean) return prim.asBoolean
+        val text = prim.asString.trim()
+        return text == "1" || text.equals("true", ignoreCase = true)
+    }
+
+    private fun JsonObject.addNumberOrText(key: String, value: String) {
+        value.trim().toIntOrNull()?.let { addProperty(key, it) } ?: addProperty(key, value)
+    }
+
     private fun Map<String, String>.trimmed(): Map<String, String> =
         mapValues { (_, value) -> value.trim() }
 
@@ -168,6 +297,20 @@ class BranchRepository(
         path: String,
         onSuccess: (JsonObject?) -> T,
     ): Resource<T> = request(onSuccess) { api.get(path, emptyMap()) }
+
+    /** GETs with query parameters (the language and terminal settings). */
+    private suspend fun <T> get(
+        path: String,
+        params: Map<String, String>,
+        onSuccess: (JsonObject?) -> T,
+    ): Resource<T> = request(onSuccess) { api.get(path, params) }
+
+    /** POSTs a JSON object, preserving an explicit null (turning local off). */
+    private suspend fun <T> postJson(
+        path: String,
+        body: JsonObject,
+        onSuccess: (JsonObject?) -> T,
+    ): Resource<T> = request(onSuccess) { api.postObjectRaw(path, body) }
 
     /**
      * POSTs and maps the body via [onSuccess].

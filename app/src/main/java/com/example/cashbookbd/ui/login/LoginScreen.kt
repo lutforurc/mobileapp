@@ -23,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -56,6 +58,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.cashbookbd.R
 import com.example.cashbookbd.data.repository.DeviceLimitBlock
 import com.example.cashbookbd.data.repository.LoginDevice
 import com.example.cashbookbd.ui.components.LinkButton
@@ -112,12 +115,12 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "Welcome back",
+                text = stringResource(R.string.login_welcome),
                 style = MaterialTheme.typography.headlineMedium,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Sign in to continue to CashBookBD",
+                text = stringResource(R.string.login_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -129,8 +132,8 @@ fun LoginScreen(
             AppTextField(
                 value = uiState.identifier,
                 onValueChange = viewModel::onIdentifierChange,
-                label = "Enter email, phone or username",
-                caption = "Email, phone or username",
+                label = stringResource(R.string.login_identifier_label),
+                caption = stringResource(R.string.login_identifier_caption),
                 enabled = !uiState.isLoading,
                 leadingIcon = Icons.Filled.Person,
                 imeAction = ImeAction.Next,
@@ -143,13 +146,15 @@ fun LoginScreen(
             AppTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChange,
-                label = "Enter password",
-                caption = "Password",
+                label = stringResource(R.string.login_password_label),
+                caption = stringResource(R.string.login_password_caption),
                 enabled = !uiState.isLoading,
                 leadingIcon = Icons.Filled.Lock,
                 trailingIcon = {
                     LinkButton(
-                        text = if (uiState.isPasswordVisible) "Hide" else "Show",
+                        text = stringResource(
+                            if (uiState.isPasswordVisible) R.string.login_hide else R.string.login_show,
+                        ),
                         onClick = viewModel::togglePasswordVisibility,
                     )
                 },
@@ -180,13 +185,13 @@ fun LoginScreen(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(
+                Switch(
                     checked = uiState.rememberMe,
                     onCheckedChange = { viewModel.onRememberMeChange(it) },
                     enabled = !uiState.isLoading,
                 )
                 Text(
-                    text = "Remember me",
+                    text = stringResource(R.string.login_remember_me),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -207,7 +212,7 @@ fun LoginScreen(
             Spacer(Modifier.height(20.dp))
 
             PrimaryButton(
-                text = "Log in",
+                text = stringResource(R.string.login_button),
                 onClick = {
                     keyboardController?.hide()
                     viewModel.login()
@@ -221,7 +226,7 @@ fun LoginScreen(
 
             // Password reset by OTP, like the web sign-in's link.
             LinkButton(
-                text = "Forgot password?",
+                text = stringResource(R.string.login_forgot_password),
                 onClick = onForgotPasswordClick,
                 enabled = !uiState.isLoading,
             )
@@ -231,12 +236,12 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "New here?",
+                    text = stringResource(R.string.login_new_here),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 LinkButton(
-                    text = "Register your company",
+                    text = stringResource(R.string.login_register_company),
                     onClick = onRegisterClick,
                     enabled = !uiState.isLoading,
                 )
@@ -268,7 +273,7 @@ private fun DeviceLimitPanel(
             verticalAlignment = Alignment.Top,
         ) {
             Text(
-                text = "Device limit reached",
+                text = stringResource(R.string.login_device_limit_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = AppFontWeight.Bold,
                 modifier = Modifier.weight(1f),
@@ -276,14 +281,14 @@ private fun DeviceLimitPanel(
             IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                 Icon(
                     imageVector = Icons.Filled.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = stringResource(R.string.login_dismiss),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         Spacer(Modifier.height(8.dp))
         val limitSuffix = block.deviceLimit?.let {
-            " Your plan allows $it device${if (it == 1) "" else "s"} per user."
+            " " + pluralStringResource(R.plurals.login_device_limit_suffix, it, it)
         }.orEmpty()
         Text(
             text = block.message + limitSuffix,
@@ -309,7 +314,7 @@ private fun DeviceLimitPanel(
             Spacer(Modifier.height(8.dp))
         }
         Text(
-            text = "Sign out of one device to continue, or upgrade your plan for more devices.",
+            text = stringResource(R.string.login_device_limit_hint),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -354,7 +359,7 @@ private fun DeviceRow(
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {
             LinkButton(
-                text = "Sign out",
+                text = stringResource(R.string.login_sign_out),
                 onClick = onSignOut,
                 enabled = enabled,
                 color = MaterialTheme.colorScheme.error,
@@ -363,8 +368,13 @@ private fun DeviceRow(
     }
 }
 
+@Composable
 private fun deviceSubtitle(device: LoginDevice): String {
     val prefix = device.ip?.takeIf { it.isNotBlank() }?.let { "$it · " }.orEmpty()
-    val used = device.lastUsed?.takeIf { it.isNotBlank() } ?: "Never used"
-    return "${prefix}Last used $used"
+    val used = device.lastUsed?.takeIf { it.isNotBlank() }
+    return if (used == null) {
+        prefix + stringResource(R.string.login_never_used)
+    } else {
+        prefix + stringResource(R.string.login_last_used, used)
+    }
 }

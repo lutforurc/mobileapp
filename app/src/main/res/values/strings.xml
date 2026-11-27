@@ -1,3 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CashBookBD</string>
+
+    <!-- Shared chrome -->
+    <string name="common_retry">Retry</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_apply">Apply</string>
+    <string name="common_reset">Reset</string>
+
+    <!-- Account menu -->
+    <string name="account_menu">Account menu</string>
+    <string name="account_dark">Dark</string>
+    <string name="account_light">Light</string>
+    <string name="account_full_screen">Full Screen</string>
+    <string name="account_language_english">English</string>
+    <string name="account_language_bangla">বাংলা</string>
+    <string name="account_log_out">Log Out</string>
+    <string name="account_signed_in">Signed in</string>
+    <string name="account_trx_date">Trx. Dt. %1$s</string>
+    <string name="account_dashboard">Dashboard</string>
+    <string name="account_profile">Profile</string>
+    <string name="account_my_tasks">My Tasks</string>
+    <string name="account_switch_branch">Switch Branch</string>
+    <string name="account_my_devices">My Devices</string>
+    <string name="account_subscription">Subscription</string>
+    <string name="account_change_password">Change Password</string>
+    <string name="account_request_deletion">Request Account Deletion</string>
+
+    <!-- Login -->
+    <string name="login_welcome">Welcome back</string>
+    <string name="login_subtitle">Sign in to continue to CashBookBD</string>
+    <string name="login_identifier_caption">Email, phone or username</string>
+    <string name="login_identifier_label">Enter email, phone or username</string>
+    <string name="login_password_caption">Password</string>
+    <string name="login_password_label">Enter password</string>
+    <string name="login_show">Show</string>
+    <string name="login_hide">Hide</string>
+    <string name="login_remember_me">Remember me</string>
+    <string name="login_button">Log in</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_new_here">New here?</string>
+    <string name="login_register_company">Register your company</string>
+    <string name="login_dismiss">Dismiss</string>
+
+    <!-- Login: device limit panel -->
+    <string name="login_device_limit_title">Device limit reached</string>
+    <plurals name="login_device_limit_suffix">
+        <item quantity="one">Your plan allows %1$d device per user.</item>
+        <item quantity="other">Your plan allows %1$d devices per user.</item>
+    </plurals>
+    <string name="login_sign_out">Sign out</string>
+    <string name="login_device_limit_hint">Sign out of one device to continue, or upgrade your plan for more devices.</string>
+    <string name="login_never_used">Never used</string>
+    <string name="login_last_used">Last used %1$s</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_customize">Customize dashboard</string>
+    <string name="dashboard_refresh">Refresh</string>
+    <string name="dashboard_customize_title">Customize</string>
+    <string name="dashboard_density">Density</string>
+    <string name="dashboard_compact">Compact</string>
+    <string name="dashboard_compact_selected">Compact ✓</string>
+    <string name="dashboard_move_up">Move up</string>
+    <string name="dashboard_move_down">Move down</string>
+    <string name="dashboard_show">Show</string>
+    <string name="dashboard_hide">Hide</string>
+    <string name="dashboard_reset_layout">Reset Layout</string>
+    <string name="dashboard_done">Done</string>
+    <string name="dashboard_refreshing">Refreshing…</string>
+
+    <string name="dashboard_widget_kpi">Today at a Glance</string>
+    <string name="dashboard_widget_summary">Balance Summary</string>
+    <string name="dashboard_widget_due_aging">Receivable Ageing</string>
+    <string name="dashboard_widget_low_stock">Low Stock</string>
+    <string name="dashboard_widget_top_sales">Top Sales Products</string>
+    <string name="dashboard_widget_top_purchase">Top Purchase Products</string>
+    <string name="dashboard_widget_receive_details">Receive Details</string>
+
+    <string name="dashboard_trx_date">TRANSACTION DATE</string>
+    <string name="dashboard_today_received">TODAY RECEIVED</string>
+    <string name="dashboard_today_payment">TODAY PAYMENT</string>
+    <string name="dashboard_balance">BALANCE</string>
+    <string name="dashboard_last_updated">Last updated: %1$s</string>
+
+    <string name="dashboard_today_sales">Today Sales</string>
+    <string name="dashboard_today_purchase">Today Purchase</string>
+    <string name="dashboard_new_customers">New Customers</string>
+    <string name="dashboard_today_vouchers">Today Vouchers</string>
+
+    <string name="dashboard_top_sales">Top Sales</string>
+    <string name="dashboard_top_purchase">Top Purchase</string>
+    <string name="dashboard_today">Today</string>
+    <string name="dashboard_days">%1$d Days</string>
+    <string name="dashboard_last_days">Last %1$d Days</string>
+    <string name="dashboard_total">Total</string>
+
+    <string name="dashboard_receivable_ageing">Receivable Ageing</string>
+    <string name="dashboard_outstanding">Outstanding</string>
+    <plurals name="dashboard_across_parties">
+        <item quantity="one">across %1$d party</item>
+        <item quantity="other">across %1$d parties</item>
+    </plurals>
+    <string name="dashboard_days_label">%1$s days</string>
+    <plurals name="dashboard_party_count">
+        <item quantity="one">%1$d party</item>
+        <item quantity="other">%1$d parties</item>
+    </plurals>
+    <string name="dashboard_advance_received">Advance received</string>
+
+    <string name="dashboard_reorder_now">Reorder Now</string>
+    <string name="dashboard_lowest_stock">Lowest Stock</string>
+    <string name="dashboard_nothing_below_reorder">Nothing below its reorder level</string>
+    <string name="dashboard_no_reorder_levels">No reorder levels set — showing lowest stock instead</string>
+
+    <string name="dashboard_tk_amount">Tk. %1$s</string>
+    <string name="dashboard_received">Received</string>
+    <string name="dashboard_receive_remittance">Receive this remittance</string>
 </resources>

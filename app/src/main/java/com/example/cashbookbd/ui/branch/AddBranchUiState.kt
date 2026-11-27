@@ -63,8 +63,18 @@ data class AddBranchUiState(
      * for anyone who cannot reach anything on it.
      */
     val steps: List<BranchStep> = BranchForm.steps,
+    /** The company runs a local language, so its Bangla boxes are shown. */
+    val localLanguageEnabled: Boolean = false,
+    /** Language Settings: the company switch and this branch's defaults. */
+    val language: BranchLanguageUiState = BranchLanguageUiState(),
+    /** Face Attendance: this branch's terminal options. */
+    val faceAttendance: BranchFaceUiState = BranchFaceUiState(),
 ) {
     val isEditing: Boolean get() = branchId != null
+
+    /** The two steps whose saves have endpoints of their own. */
+    val hasLanguageStep: Boolean get() = steps.any { it.title == "Language Settings" }
+    val hasFaceStep: Boolean get() = steps.any { it.title == "Face Attendance" }
 
     /**
      * Both clears show under the same two conditions: the permission, and a
@@ -110,6 +120,17 @@ data class AddBranchUiState(
         BranchOptions.HOTEL_VAT_MODE -> BranchForm.hotelVatModeOptions
         BranchOptions.HOTEL_DUE_MODE -> BranchForm.hotelDueModeOptions
         BranchOptions.HOTEL_INCOME_MODE -> BranchForm.hotelIncomeModeOptions
+        BranchOptions.INVOICE_VARIANT_PURCHASE -> BranchForm.invoiceVariantPurchaseOptions
+        BranchOptions.INVOICE_VARIANT_SALES -> BranchForm.invoiceVariantSalesOptions
+        BranchOptions.INVOICE_VARIANT_PURCHASE_RETURN -> BranchForm.invoiceVariantPurchaseReturnOptions
+        BranchOptions.INVOICE_VARIANT_SALES_RETURN -> BranchForm.invoiceVariantSalesReturnOptions
+        BranchOptions.INVOICE_VARIANT_COMBINED -> BranchForm.invoiceVariantCombinedOptions
+        BranchOptions.FORM_VARIANT_CASH_RECEIVED -> BranchForm.formVariantCashReceivedOptions
+        BranchOptions.FORM_VARIANT_CASH_PAYMENT -> BranchForm.formVariantCashReceivedOptions
+        BranchOptions.FORM_VARIANT_BANK_RECEIVED -> BranchForm.formVariantBankReceivedOptions
+        BranchOptions.FORM_VARIANT_BANK_PAYMENT -> BranchForm.formVariantBankReceivedOptions
+        BranchOptions.RECEIVED_ENTRY_MODE -> BranchForm.receivedEntryModeOptions
+        BranchOptions.PAYMENT_ENTRY_MODE -> BranchForm.paymentEntryModeOptions
     }
 
     /**
@@ -120,12 +141,50 @@ data class AddBranchUiState(
     val missingKey: String? get() = BranchForm.requiredKeys.firstOrNull { values[it].isNullOrBlank() }
 
     val missingLabel: String?
-        get() = missingKey?.let { key ->
-            steps.flatMap { it.fields }.firstOrNull { it.key == key }?.label ?: key
+        get() = when {
+            // The web requires the Bangla name too while the company runs Bangla.
+            localLanguageEnabled && text("name_local").isBlank() -> "Branch Name (Bangla)"
+            else -> missingKey?.let { key ->
+                steps.flatMap { it.fields }.firstOrNull { it.key == key }?.label ?: key
+            }
         }
 
-    val canSave: Boolean get() = !isSaving && missingKey == null
+    val canSave: Boolean
+        get() = !isSaving && missingKey == null &&
+            (!localLanguageEnabled || text("name_local").isNotBlank())
 }
+
+/** Language Settings: the company's local-language switch and one branch's defaults. */
+data class BranchLanguageUiState(
+    val isLoaded: Boolean = false,
+    val isLoading: Boolean = false,
+    /** "" while the company does not run a local language; otherwise its code ("bn"). */
+    val localLanguage: String = "",
+    /** The company's local language as it should be written ("বাংলা"). */
+    val localLabel: String = "বাংলা",
+    /** "en" or "local" — the web stores a choice, not a code. */
+    val uiLanguage: String = "en",
+    val printLanguage: String = "en",
+    /** "auto", "latin" or "native". */
+    val digitStyle: String = "auto",
+    /** Echoed back on save so the panel does not reset a size it does not edit. */
+    val fontScale: Double? = null,
+    val isSaving: Boolean = false,
+    val error: String? = null,
+) {
+    val localEnabled: Boolean get() = localLanguage.isNotBlank()
+}
+
+/** Face Attendance: this branch's terminal options (hrm_attendance_settings). */
+data class BranchFaceUiState(
+    val isLoaded: Boolean = false,
+    val isLoading: Boolean = false,
+    val autoApprove: Boolean = false,
+    val retentionDays: String = "0",
+    val isSaving: Boolean = false,
+    val error: String? = null,
+    val message: String? = null,
+)
 
 /** Reads a flag that may arrive as 1/0, "1"/"0" or true/false. */
 internal fun String?.isOn(): Boolean {

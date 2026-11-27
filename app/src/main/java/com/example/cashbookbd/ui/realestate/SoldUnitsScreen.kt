@@ -30,7 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -732,7 +732,7 @@ fun SoldUnitsScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = state.dueOnly, onCheckedChange = viewModel::onDueOnlyToggle)
+                Switch(checked = state.dueOnly, onCheckedChange = viewModel::onDueOnlyToggle)
                 Text(
                     text = "Only units having due",
                     style = MaterialTheme.typography.bodyMedium,
@@ -984,7 +984,7 @@ private fun SaleNomineeDialog(
                                     .fillMaxWidth()
                                     .clickable { onToggle(option) },
                             ) {
-                                Checkbox(checked = pick != null, onCheckedChange = { onToggle(option) })
+                                Switch(checked = pick != null, onCheckedChange = { onToggle(option) })
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(option.name, style = MaterialTheme.typography.bodyMedium)
                                     val detail = listOf(

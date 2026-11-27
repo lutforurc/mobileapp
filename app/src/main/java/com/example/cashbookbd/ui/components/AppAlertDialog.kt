@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.AppFontWeight
 
 /**
@@ -25,7 +27,7 @@ fun AppAlertDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    dismissText: String = "Cancel",
+    dismissText: String? = null,
     destructive: Boolean = false,
     isLoading: Boolean = false,
 ) {
@@ -46,7 +48,10 @@ fun AppAlertDialog(
             )
         },
         dismissButton = {
-            LinkButton(text = dismissText, onClick = onDismiss)
+            LinkButton(
+                text = dismissText ?: stringResource(R.string.common_cancel),
+                onClick = onDismiss,
+            )
         },
     )
 }
