@@ -4,7 +4,9 @@ import com.example.cashbookbd.BuildConfig
 import com.example.cashbookbd.data.remote.dto.PermissionDto
 import com.example.cashbookbd.data.remote.dto.PermissionDtoDeserializer
 import com.google.gson.GsonBuilder
+import com.example.cashbookbd.core.ServerConfig
 import okhttp3.Dns
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
@@ -80,6 +82,7 @@ object NetworkModule {
             // GETs recover via the app's explicit refresh instead.
             .retryOnConnectionFailure(false)
             .dns(VhostDns(BASE_HOST, LOCAL_HOST_IP))
+            .addInterceptor(ServerRewriteInterceptor)
             .addInterceptor(AcceptJsonInterceptor)
             .addInterceptor(DeviceHeadersInterceptor(deviceIdProvider, deviceNameProvider))
             .addInterceptor(AuthInterceptor(tokenProvider))
@@ -89,6 +92,25 @@ object NetworkModule {
             .addInterceptor(SubscriptionBlockInterceptor())
             .addInterceptor(logging)
             .build()
+    }
+
+    /**
+     * Retrofit's baseUrl is fixed at build time; this sends each request bound
+     * for the default host to [ServerConfig.currentBaseUrl] instead (path and
+     * query kept). Runs before AuthInterceptor, so the token always goes to the
+     * server the user is signed in to.
+     */
+    private object ServerRewriteInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val req = chain.request()
+            val target = ServerConfig.currentBaseUrl.toHttpUrlOrNull()
+            if (target == null || !req.url.host.equals(BASE_HOST, ignoreCase = true)) {
+                return chain.proceed(req)
+            }
+            val url = req.url.newBuilder()
+                .scheme(target.scheme).host(target.host).port(target.port).build()
+            return chain.proceed(req.newBuilder().url(url).build())
+        }
     }
 
     /** Always ask the API for JSON. */

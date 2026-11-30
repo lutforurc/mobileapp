@@ -90,6 +90,11 @@ fun AccountMenu(
     onFullScreenChange: (Boolean) -> Unit,
     items: List<AccountMenuItem>,
     onLogout: () -> Unit,
+    /** English | বাংলা row, drawn after Subscription and before the switches. */
+    showLanguage: Boolean = false,
+    isBangla: Boolean = false,
+    localLanguageLabel: String = "বাংলা",
+    onLanguageChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -117,6 +122,21 @@ fun AccountMenu(
 
             items.filterNot { it.afterToggles }.forEach { item ->
                 AccountMenuEntry(item, onDismiss = { expanded = false })
+            }
+
+            // Placed where the owner asked: after Subscription, before Light.
+            if (showLanguage) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.account_language)) },
+                    trailingIcon = {
+                        LanguageSwitcher(
+                            isBangla = isBangla,
+                            localLabel = localLanguageLabel,
+                            onSelect = onLanguageChange,
+                        )
+                    },
+                    onClick = { onLanguageChange(!isBangla) },
+                )
             }
 
             SwitchMenuItem(

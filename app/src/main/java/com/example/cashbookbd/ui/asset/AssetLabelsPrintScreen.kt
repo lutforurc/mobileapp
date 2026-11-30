@@ -165,7 +165,7 @@ fun AssetLabelsPrintScreen(
  * one. The stickers outlive the deployment, and one printed against a
  * developer's machine leads nowhere for the next five years.
  */
-private fun webOrigin(): String = BuildConfig.BASE_URL.trimEnd('/').removeSuffix("/api")
+private fun webOrigin(): String = com.example.cashbookbd.core.ServerConfig.webOrigin
 
 private fun scanLink(origin: String, code: String): String =
     "$origin/asset/setup?tab=register&q=" + urlPart(code)

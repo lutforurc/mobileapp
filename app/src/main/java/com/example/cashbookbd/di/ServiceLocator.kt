@@ -365,6 +365,7 @@ object ServiceLocator {
     private fun provideRetrofit(context: Context): Retrofit =
         retrofit ?: synchronized(this) {
             retrofit ?: run {
+                com.example.cashbookbd.core.ServerConfig.init(context)
                 val tokens = provideTokenManager(context)
                 val device = provideDeviceIdManager(context)
                 NetworkModule.retrofit(

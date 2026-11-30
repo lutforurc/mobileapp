@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.cashbookbd.core.ServerConfig.init(this)
         // The shared English → Bangla label table (the web's dictionary, shipped
         // as an asset). Loaded before the first frame so no screen flashes English.
         UiDictionary.load(applicationContext)

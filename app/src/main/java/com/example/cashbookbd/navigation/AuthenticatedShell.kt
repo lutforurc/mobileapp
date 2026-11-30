@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -87,10 +86,9 @@ import com.example.cashbookbd.vrsettings.VrSettingsMenu
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.components.AccountMenu
 import com.example.cashbookbd.ui.components.InAppMessageOverlay
-import com.example.cashbookbd.ui.components.LanguageSwitcher
 import com.example.cashbookbd.ui.components.NotificationBell
-import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.SubscriptionIcon
+import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
 import com.example.cashbookbd.ui.theme.brand
@@ -248,8 +246,8 @@ fun AuthenticatedShell(
         context.resources.configuration.locales.get(0).language == "bn"
     }
 
-    // The web shows its English | বাংলা pill only while the company runs a local
-    // language (`company.local_language`); so does this header.
+    // English | বাংলা sits in the account menu only while the company runs a
+    // local language (`company.local_language`), as on the web.
     val localLanguageEnabled = sessionState.settings?.companyLocalLanguage != null
 
     // Shared by the drawer and the account menu so both navigate identically.
@@ -371,37 +369,24 @@ fun AuthenticatedShell(
                             },
                         ),
                         onLogout = onLogout,
-                    )
-                }
-
-                // English | বাংলা, as on the web — only when the company runs a
-                // local language. On its own row: on a phone the header's icons
-                // leave no room for it beside the screen title.
-                if (localLanguageEnabled) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(end = 12.dp, bottom = 2.dp),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        LanguageSwitcher(
-                            isBangla = isBangla,
-                            localLabel = stringResource(R.string.account_language_bangla),
-                            onSelect = { bangla ->
-                                applyLanguageChoice(
-                                    context,
-                                    if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
+                        // Always shown in the app (unlike the web, which needs a company local language).
+                        showLanguage = true,
+                        isBangla = isBangla,
+                        localLanguageLabel = stringResource(R.string.account_language_bangla),
+                        onLanguageChange = { bangla ->
+                            applyLanguageChoice(
+                                context,
+                                if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
+                            )
+                            // Without a company local language the server can't store "local"; keep it on the phone only.
+                            if (localLanguageEnabled) scope.launch {
+                                ServiceLocator.provideWebApi(context).postMap(
+                                    "user/language",
+                                    mapOf("lang" to if (bangla) "local" else "en"),
                                 )
-                                scope.launch {
-                                    ServiceLocator.provideWebApi(context).postMap(
-                                        "user/language",
-                                        mapOf("lang" to if (bangla) "local" else "en"),
-                                    )
-                                }
-                            },
-                        )
-                    }
+                            }
+                        },
+                    )
                 }
 
                 Box(modifier = Modifier.weight(1f)) {

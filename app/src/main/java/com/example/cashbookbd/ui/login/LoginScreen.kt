@@ -190,6 +190,7 @@ fun LoginScreen(
                     onCheckedChange = { viewModel.onRememberMeChange(it) },
                     enabled = !uiState.isLoading,
                 )
+                Spacer(Modifier.width(12.dp))
                 Text(
                     text = stringResource(R.string.login_remember_me),
                     style = MaterialTheme.typography.bodyMedium,
@@ -246,6 +247,9 @@ fun LoginScreen(
                     enabled = !uiState.isLoading,
                 )
             }
+
+            Spacer(Modifier.height(16.dp))
+            ServerSelector()
         }
     }
 }

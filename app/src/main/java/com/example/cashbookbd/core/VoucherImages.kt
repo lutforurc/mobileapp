@@ -57,7 +57,7 @@ object VoucherImages {
         "${base(attachment.branchPad, isLocalEnv)}/thumbnail/${attachment.fileName}"
 
     private fun base(branchPad: String, isLocalEnv: Boolean): String {
-        val host = BuildConfig.BASE_URL.trimEnd('/').removeSuffix("/api")
+        val host = com.example.cashbookbd.core.ServerConfig.webOrigin
         val publicSegment = if (isLocalEnv) "" else "/public"
         return "$host$publicSegment/project_voucher/$branchPad"
     }

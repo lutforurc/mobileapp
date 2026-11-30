@@ -120,7 +120,7 @@ fun ChallanPrintScreen(
                                 // (its CDN stylesheet, the letterhead image)
                                 // resolve exactly as they do on the web.
                                 view.loadDataWithBaseURL(
-                                    BuildConfig.BASE_URL.trimEnd('/').removeSuffix("/api"),
+                                    com.example.cashbookbd.core.ServerConfig.webOrigin,
                                     html!!,
                                     "text/html",
                                     "utf-8",

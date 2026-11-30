@@ -15,6 +15,7 @@
     <string name="account_full_screen">ফুল স্ক্রিন</string>
     <string name="account_language_english">ইংরেজি</string>
     <string name="account_language_bangla">বাংলা</string>
+    <string name="account_language">ভাষা</string>
     <string name="account_log_out">লগ আউট</string>
     <string name="account_signed_in">সাইন ইন করা আছে</string>
     <string name="account_trx_date">লেনদেনের তারিখ %1$s</string>
@@ -117,4 +118,11 @@
     <string name="dashboard_tk_amount">৳ %1$s</string>
     <string name="dashboard_received">প্রাপ্ত</string>
     <string name="dashboard_receive_remittance">এই রেমিট্যান্স গ্রহণ করুন</string>
+    <string name="server_change">সার্ভার পরিবর্তন</string>
+    <string name="server_dialog_hint">কোম্পানি কোড (যেমন aft) বা পূর্ণ URL</string>
+    <string name="server_save">সংরক্ষণ</string>
+    <string name="server_reset">ডিফল্টে ফিরুন</string>
+    <string name="server_cancel">বাতিল</string>
+    <string name="server_invalid">URL সঠিক নয়। কোম্পানি কোড বা https ঠিকানা দিন।</string>
+    <string name="server_unreachable">এই ঠিকানায় Cashbook সার্ভার পাওয়া যায়নি।</string>
 </resources>

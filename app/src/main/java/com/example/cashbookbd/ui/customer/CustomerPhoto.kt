@@ -72,7 +72,7 @@ fun encodeCustomerPhoto(context: Context, uri: Uri): String? {
 fun customerPhotoUrl(path: String, isLocalEnv: Boolean): String? {
     if (path.isBlank()) return null
     if (path.startsWith("http") || path.startsWith("data:") || path.startsWith("blob:")) return path
-    val base = BuildConfig.BASE_URL.removeSuffix("/").removeSuffix("/api")
+    val base = com.example.cashbookbd.core.ServerConfig.webOrigin
     val publicSegment = if (isLocalEnv) "" else "/public"
     return "$base$publicSegment/${path.trimStart('/')}"
 }
