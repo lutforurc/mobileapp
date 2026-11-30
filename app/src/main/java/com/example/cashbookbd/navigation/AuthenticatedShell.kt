@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -82,7 +84,9 @@ import com.example.cashbookbd.vrsettings.VrSettingsMenu
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.components.AccountMenu
 import com.example.cashbookbd.ui.components.InAppMessageOverlay
+import com.example.cashbookbd.ui.components.LanguageSwitcher
 import com.example.cashbookbd.ui.components.NotificationBell
+import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.SubscriptionIcon
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
@@ -241,6 +245,10 @@ fun AuthenticatedShell(
         context.resources.configuration.locales.get(0).language == "bn"
     }
 
+    // The web shows its English | বাংলা pill only while the company runs a local
+    // language (`company.local_language`); so does this header.
+    val localLanguageEnabled = sessionState.settings?.companyLocalLanguage != null
+
     // Shared by the drawer and the account menu so both navigate identically.
     // Compare against the ACTUAL current destination, not the drawer-highlight
     // label: report detail screens report currentRoute = REPORTS, so tapping
@@ -312,6 +320,28 @@ fun AuthenticatedShell(
                         modifier = Modifier.weight(1f),
                     )
                     actions()
+                    // English | বাংলা, as on the web — only when the company runs
+                    // a local language. Choosing a side applies it at once and
+                    // writes the same `users.lang` value the web saves.
+                    if (localLanguageEnabled) {
+                        LanguageSwitcher(
+                            isBangla = isBangla,
+                            localLabel = stringResource(R.string.account_language_bangla),
+                            onSelect = { bangla ->
+                                applyLanguageChoice(
+                                    context,
+                                    if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
+                                )
+                                scope.launch {
+                                    ServiceLocator.provideWebApi(context).postMap(
+                                        "user/language",
+                                        mapOf("lang" to if (bangla) "local" else "en"),
+                                    )
+                                }
+                            },
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
                     // The in-app notification center (web's DropdownNotification),
                     // to the left of the account menu.
                     NotificationBell(
@@ -337,22 +367,6 @@ fun AuthenticatedShell(
                         },
                         isFullScreen = isFullScreen,
                         onFullScreenChange = fullScreenManager::setEnabled,
-                        isBangla = isBangla,
-                        onLanguageChange = { bangla ->
-                            applyLanguageChoice(
-                                context,
-                                if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
-                            )
-                            // Keep the server's own choice in step, so the web
-                            // and the app do not disagree. "local" means the
-                            // company's local language (Bangla for this app).
-                            scope.launch {
-                                ServiceLocator.provideWebApi(context).postMap(
-                                    "user/language",
-                                    mapOf("lang" to if (bangla) "local" else "en"),
-                                )
-                            }
-                        },
                         items = accountMenuItems(
                             onDashboard = { navigateTo(Routes.HOME) },
                             onProfile = { navigateTo(Routes.PROFILE) },

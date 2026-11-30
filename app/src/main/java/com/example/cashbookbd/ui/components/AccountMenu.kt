@@ -88,8 +88,6 @@ fun AccountMenu(
     onThemeChange: (Boolean) -> Unit,
     isFullScreen: Boolean,
     onFullScreenChange: (Boolean) -> Unit,
-    isBangla: Boolean,
-    onLanguageChange: (Boolean) -> Unit,
     items: List<AccountMenuItem>,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,15 +131,6 @@ fun AccountMenu(
                 icon = FullScreenIcon,
                 checked = isFullScreen,
                 onCheckedChange = onFullScreenChange,
-            )
-
-            SwitchMenuItem(
-                label = stringResource(
-                    if (isBangla) R.string.account_language_bangla else R.string.account_language_english,
-                ),
-                icon = LanguageIcon,
-                checked = isBangla,
-                onCheckedChange = onLanguageChange,
             )
 
             items.filter { it.afterToggles }.forEach { item ->
@@ -493,45 +482,6 @@ private val LightModeIcon: ImageVector by lazy {
             verticalLineTo(3f)
             moveTo(16.67f, 7.33f)
             lineTo(18.36f, 5.64f)
-        }
-    }.build()
-}
-
-/**
- * The account menu's language glyph: a globe with its equator and two
- * meridians. Drawn here for the same reason as [MyTasksIcon] — the core icon
- * set has no globe — and stroked/colourless so [Icon] tints it with the menu's
- * ink like every other row.
- */
-private val LanguageIcon: ImageVector by lazy {
-    ImageVector.Builder(
-        name = "Language",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply {
-        path(
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 1.8f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ) {
-            // The globe's outline.
-            moveTo(12f, 3f)
-            arcToRelative(9f, 9f, 0f, true, true, 0f, 18f)
-            arcToRelative(9f, 9f, 0f, true, true, 0f, -18f)
-            close()
-            // Equator.
-            moveTo(3f, 12f)
-            horizontalLineTo(21f)
-            // Two meridians, converging at the poles.
-            moveTo(12f, 3f)
-            quadTo(7.5f, 7.5f, 7.5f, 12f)
-            quadTo(7.5f, 16.5f, 12f, 21f)
-            moveTo(12f, 3f)
-            quadTo(16.5f, 7.5f, 16.5f, 12f)
-            quadTo(16.5f, 16.5f, 12f, 21f)
         }
     }.build()
 }
