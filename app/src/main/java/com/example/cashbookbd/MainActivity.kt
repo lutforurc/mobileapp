@@ -19,6 +19,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.cashbookbd.core.withAppLanguage
 import com.example.cashbookbd.core.syncServerLanguage
+import com.example.cashbookbd.core.LocalDigits
+import com.example.cashbookbd.core.UiDictionary
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AppNavigation
 import com.example.cashbookbd.ui.subscription.SubscriptionBlockGate
@@ -37,11 +39,18 @@ class MainActivity : ComponentActivity() {
     // string, so the first frame is already in that language (no English flash
     // that flips to Bangla once a state arrives).
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(newBase.withAppLanguage())
+        val wrapped = newBase.withAppLanguage()
+        // Set before the first frame: amounts and dates format through
+        // AmountFormat/DateFormat, which read this flag.
+        LocalDigits.setBangla(wrapped.resources.configuration.locales.get(0).language == "bn")
+        super.attachBaseContext(wrapped)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The shared English → Bangla label table (the web's dictionary, shipped
+        // as an asset). Loaded before the first frame so no screen flashes English.
+        UiDictionary.load(applicationContext)
         // Honour the last login's "Remember me" choice before any UI reads the
         // stored token: if it was off, this cold start drops the session.
         ServiceLocator.provideAuthRepository(applicationContext).enforceRememberMePolicy()

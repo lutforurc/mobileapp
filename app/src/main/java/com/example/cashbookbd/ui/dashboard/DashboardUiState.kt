@@ -15,6 +15,8 @@ data class DashboardUiState(
     val dashboard: Dashboard? = null,
     /** The page heading: the branch's business type ("Trade Business", …). */
     val heading: String? = null,
+    /** The same heading's local name, when the API sends one; drawn only in Bangla. */
+    val headingLocal: String? = null,
     /**
      * The KPI/ageing/low-stock payload — loaded beside the dashboard, null
      * until it arrives (or on failure); its cards simply don't render then.

@@ -10,11 +10,11 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 
@@ -54,7 +54,7 @@ fun MenuListRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = NavigationLabels.of(title),
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (enabled) {
                         MaterialTheme.colorScheme.onSurface
@@ -64,7 +64,7 @@ fun MenuListRow(
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
-                        text = subtitle,
+                        text = NavigationLabels.of(subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.appColors.textMuted,
                         modifier = Modifier.padding(top = 2.dp),

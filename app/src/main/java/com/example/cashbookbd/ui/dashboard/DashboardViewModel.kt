@@ -67,8 +67,12 @@ class DashboardViewModel(
                     else -> ""
                 }
             }.orEmpty()
-            val heading = type.ifBlank { branch?.jStr("name").orEmpty() }
-            _uiState.update { it.copy(heading = heading) }
+            val local = branch?.jStr("business_type_local")?.takeIf { it.isNotBlank() }
+                ?: branch?.jStr("name_local")?.takeIf { it.isNotBlank() }
+            // Both are kept raw: the screen picks one by the language it is
+            // drawing in, so switching languages cannot leave a stale heading.
+            val english = type.ifBlank { branch?.jStr("name").orEmpty() }
+            _uiState.update { it.copy(heading = english, headingLocal = local) }
         }
     }
 

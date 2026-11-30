@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -48,7 +49,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -70,6 +72,7 @@ import com.example.cashbookbd.products.ProductsMenu
 import com.example.cashbookbd.subscription.SubscriptionMenu
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.AppLanguage
+import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.core.applyLanguageChoice
 import com.example.cashbookbd.data.repository.applyMenuOrder
 import com.example.cashbookbd.data.repository.isMenuDivider
@@ -315,33 +318,13 @@ fun AuthenticatedShell(
                         Icon(Icons.Filled.Menu, contentDescription = "Open menu")
                     }
                     Text(
-                        text = title,
+                        text = NavigationLabels.of(title),
                         style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     actions()
-                    // English | বাংলা, as on the web — only when the company runs
-                    // a local language. Choosing a side applies it at once and
-                    // writes the same `users.lang` value the web saves.
-                    if (localLanguageEnabled) {
-                        LanguageSwitcher(
-                            isBangla = isBangla,
-                            localLabel = stringResource(R.string.account_language_bangla),
-                            onSelect = { bangla ->
-                                applyLanguageChoice(
-                                    context,
-                                    if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
-                                )
-                                scope.launch {
-                                    ServiceLocator.provideWebApi(context).postMap(
-                                        "user/language",
-                                        mapOf("lang" to if (bangla) "local" else "en"),
-                                    )
-                                }
-                            },
-                        )
-                        Spacer(Modifier.width(4.dp))
-                    }
                     // The in-app notification center (web's DropdownNotification),
                     // to the left of the account menu.
                     NotificationBell(
@@ -389,6 +372,36 @@ fun AuthenticatedShell(
                         ),
                         onLogout = onLogout,
                     )
+                }
+
+                // English | বাংলা, as on the web — only when the company runs a
+                // local language. On its own row: on a phone the header's icons
+                // leave no room for it beside the screen title.
+                if (localLanguageEnabled) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 12.dp, bottom = 2.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LanguageSwitcher(
+                            isBangla = isBangla,
+                            localLabel = stringResource(R.string.account_language_bangla),
+                            onSelect = { bangla ->
+                                applyLanguageChoice(
+                                    context,
+                                    if (bangla) AppLanguage.BANGLA else AppLanguage.ENGLISH,
+                                )
+                                scope.launch {
+                                    ServiceLocator.provideWebApi(context).postMap(
+                                        "user/language",
+                                        mapOf("lang" to if (bangla) "local" else "en"),
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
@@ -567,7 +580,7 @@ private fun AppDrawerContent(
                     DrawerSectionDivider(menuDividerLabel(id))
                 } else {
                     byId[id]?.let { entry ->
-                        DrawerItem(entry.label, entry.icon, entry.selected) {
+                        DrawerItem(NavigationLabels.of(entry.label), entry.icon, entry.selected) {
                             onDestinationClick(entry.route)
                         }
                     }

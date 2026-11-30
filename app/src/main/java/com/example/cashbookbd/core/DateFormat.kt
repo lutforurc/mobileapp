@@ -34,16 +34,16 @@ object DateFormat {
 
         ISO.find(date)?.let { m ->
             val (year, month, day) = m.destructured
-            return "${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year"
+            return LocalDigits.of("${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year")
         }
 
         DAY_FIRST.find(date)?.let { m ->
             val (day, month, rawYear) = m.destructured
             val year = if (rawYear.length == 2) "20$rawYear" else rawYear
-            return "${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year"
+            return LocalDigits.of("${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year")
         }
 
-        return text
+        return LocalDigits.of(text)
     }
 
     /**
@@ -66,15 +66,15 @@ object DateFormat {
 
         ISO.find(date)?.let { m ->
             val (year, month, day) = m.destructured
-            return "${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year.takeLast(2)}$time"
+            return LocalDigits.of("${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year.takeLast(2)}$time")
         }
 
         DAY_FIRST.find(date)?.let { m ->
             val (day, month, rawYear) = m.destructured
             val year = if (rawYear.length == 2) rawYear else rawYear.takeLast(2)
-            return "${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year$time"
+            return LocalDigits.of("${day.padStart(2, '0')}/${month.padStart(2, '0')}/$year$time")
         }
 
-        return text
+        return LocalDigits.of(text)
     }
 }

@@ -122,6 +122,7 @@ fun syncServerLanguage(context: Context, code: String?) {
 
     val target = AppLanguage.fromServerCode(value)
     if (target == AppLanguage.SYSTEM) return
+    LocalDigits.setBangla(target == AppLanguage.BANGLA)
 
     val current = context.resources.configuration.locales.get(0).language
     if (target.tag != current) context.findActivity()?.recreate()
@@ -136,6 +137,7 @@ fun syncServerLanguage(context: Context, code: String?) {
 fun applyLanguageChoice(context: Context, language: AppLanguage) {
     if (language == AppLanguage.SYSTEM) return
     LanguagePreference.setServer(context, language.tag)
+    LocalDigits.setBangla(language == AppLanguage.BANGLA)
     val current = context.resources.configuration.locales.get(0).language
     if (language.tag != current) context.findActivity()?.recreate()
 }

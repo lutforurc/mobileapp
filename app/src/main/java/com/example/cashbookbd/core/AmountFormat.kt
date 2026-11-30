@@ -62,7 +62,10 @@ object AmountFormat {
      */
     private fun formatterFor(places: Int): DecimalFormat {
         val pattern = if (places > 0) "#,##0." + "0".repeat(places) else "#,##0"
-        return DecimalFormat(pattern, DecimalFormatSymbols(Locale.US)).apply {
+        // Bangla screens draw Bengali digits; the value itself stays a Double and
+        // every parse still reads ASCII, so only the glyphs change.
+        val locale = if (LocalDigits.isBangla) Locale.forLanguageTag("bn-BD") else Locale.US
+        return DecimalFormat(pattern, DecimalFormatSymbols(locale)).apply {
             roundingMode = RoundingMode.DOWN
         }
     }

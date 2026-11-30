@@ -40,7 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,6 +65,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
+import com.example.cashbookbd.core.KnownLabels
+import com.example.cashbookbd.core.LocalDigits
+import com.example.cashbookbd.core.RelativeTime
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.data.repository.DashboardKpi
 import com.example.cashbookbd.data.repository.DashboardSummary
@@ -166,8 +169,15 @@ fun DashboardScreen(
                         isConstruction = uiState.isConstruction,
                         rowActions = uiState.rowActions,
                         onReceive = viewModel::onReceive,
-                        heading = uiState.heading?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.dashboard_title),
+                        heading = (
+                            if (LocalDigits.isBangla) {
+                                uiState.headingLocal?.takeIf { it.isNotBlank() }
+                                    ?: uiState.heading?.let { KnownLabels.of(it) }
+                                        ?.takeIf { it.isNotBlank() }
+                            } else {
+                                uiState.heading?.takeIf { it.isNotBlank() }
+                            }
+                            ) ?: stringResource(R.string.dashboard_title),
                     )
             }
 
@@ -472,7 +482,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 iconRes = R.drawable.ic_stat_trx_date,
                 tint = accents.blue,
                 label = stringResource(R.string.dashboard_trx_date),
-                value = dashboard.transactionDate,
+                value = LocalDigits.of(dashboard.transactionDate),
                 valueColor = MaterialTheme.colorScheme.onSurface,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -519,7 +529,10 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.dashboard_last_updated, dashboard.lastUpdate),
+                    text = stringResource(
+                        R.string.dashboard_last_updated,
+                        RelativeTime.localize(dashboard.lastUpdate),
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -614,12 +627,14 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
             val delta = if (kpi.previous == 0.0) null
             else (kpi.value - kpi.previous) / kotlin.math.abs(kpi.previous) * 100
             Text(
-                text = when {
-                    delta == null -> "—"
-                    delta > 0 -> "▲ ${kotlin.math.abs(delta).toInt()}%"
-                    delta < 0 -> "▼ ${kotlin.math.abs(delta).toInt()}%"
-                    else -> "— 0%"
-                },
+                text = LocalDigits.of(
+                    when {
+                        delta == null -> "—"
+                        delta > 0 -> "▲ ${kotlin.math.abs(delta).toInt()}%"
+                        delta < 0 -> "▼ ${kotlin.math.abs(delta).toInt()}%"
+                        else -> "— 0%"
+                    },
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -638,11 +653,13 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
 /** KPI figures round first; a rounded zero prints "0" (not the dash). */
 private fun kpiValue(value: Double, money: Boolean): String {
     val rounded = Math.round(value)
-    return when {
-        rounded == 0L -> "0"
-        money -> formatMoney(rounded.toDouble())
-        else -> rounded.toString()
-    }
+    return LocalDigits.of(
+        when {
+            rounded == 0L -> "0"
+            money -> formatMoney(rounded.toDouble())
+            else -> rounded.toString()
+        },
+    )
 }
 
 /** Ageing/stock money: rounded, lakh-grouped, zero as "-" (the web's rule). */

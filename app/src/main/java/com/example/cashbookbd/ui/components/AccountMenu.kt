@@ -27,7 +27,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.cashbookbd.R
+import com.example.cashbookbd.core.LocalDigits
 
 /**
  * One entry in the account menu. Kept as data so the menu's look is defined in a
@@ -512,7 +512,7 @@ private fun AccountHeader(userName: String?, transactionDate: String?, photoUrl:
             // that have no open transaction date.
             transactionDate?.takeIf { it.isNotBlank() }?.let { date ->
                 Text(
-                    text = stringResource(R.string.account_trx_date, date),
+                    text = stringResource(R.string.account_trx_date, LocalDigits.of(date)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.navigation.MenuGroups
 import com.example.cashbookbd.ui.theme.AppFontWeight
 
@@ -64,7 +64,9 @@ fun <T> SectionMenuList(
     ) {
         rows.forEachIndexed { index, row ->
             when (row) {
-                is MenuGroups.Row.Heading -> item(key = "h$index") { SectionHeading(row.title) }
+                is MenuGroups.Row.Heading -> item(key = "h$index") {
+                    SectionHeading(NavigationLabels.of(row.title))
+                }
                 is MenuGroups.Row.Entry -> item(key = "i$index") { itemContent(row.item) }
             }
         }
