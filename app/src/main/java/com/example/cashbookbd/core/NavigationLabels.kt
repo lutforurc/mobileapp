@@ -99,6 +99,15 @@ object NavigationLabels {
         "Corrections" to "সংশোধন",
     )
 
+    private fun lookup(text: String): String? = BANGLA[text] ?: UiDictionary.of(text)
+
+    /** "Loading..." vs "Loading…" — both spellings appear in the source. */
+    private fun variant(text: String): String? = when {
+        text.contains("...") -> lookup(text.replace("...", "…"))
+        text.contains("…") -> lookup(text.replace("…", "..."))
+        else -> null
+    }
+
     fun of(text: String): String {
         if (!LocalDigits.isBangla) return text
         // The local map exists for headings the shared table words differently
@@ -106,6 +115,29 @@ object NavigationLabels {
         // dictionary covers everything else the web already knows.
         BANGLA[text]?.let { return it }
         UiDictionary.of(text)?.let { return it }
+
+        // The same word-order rules the web translator uses: one glossary noun
+        // covers the endless "Select X" / "Enter X" / "Add X" forms.
+        Regex("^Select\\s+(.+)$").find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it নির্বাচন করুন" }
+        }
+        Regex("^Pick\\s+(.+)$").find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it বাছুন" }
+        }
+        Regex("^Enter\\s+(.+)$").find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it লিখুন" }
+        }
+        Regex("^Add\\s+(.+)$").find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it যোগ করুন" }
+        }
+        Regex("^Edit\\s+(.+)$").find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it সম্পাদনা" }
+        }
+        Regex("^(.+)\\s*\\(optional\\)$", RegexOption.IGNORE_CASE).find(text)?.let { m ->
+            lookup(m.groupValues[1])?.let { return "$it (ঐচ্ছিক)" }
+        }
+
+        variant(text)?.let { return it }
         return text
     }
 }
