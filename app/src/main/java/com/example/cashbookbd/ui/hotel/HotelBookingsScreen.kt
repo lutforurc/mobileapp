@@ -5,6 +5,15 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.example.cashbookbd.ui.theme.asTint
+import com.example.cashbookbd.ui.theme.brand
+import com.example.cashbookbd.ui.theme.accents
+import androidx.compose.material.icons.filled.MeetingRoom
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
@@ -520,30 +529,42 @@ private fun BookingCard(
         if (canCancel && r.status != "checked_out") add(BookingAction("Cancel", Icons.Filled.Cancel, onCancel, danger))
     }
 
+    val accents = MaterialTheme.accents
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 3.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .drawBehind { drawRect(stripe, size = androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height)) }
-                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 12.dp),
+                .drawBehind { drawRect(stripe, size = androidx.compose.ui.geometry.Size(5.dp.toPx(), size.height)) },
         ) {
-            // # · Booking no (a link) · status · ⋮
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The header band, washed in the status colour: # · Booking no · status · ⋮
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.horizontalGradient(listOf(stripe.asTint(), Color.Transparent)))
+                    .padding(start = 17.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            ) {
                 if (r.serialNo > 0) {
                     Text(
-                        "#${r.serialNo}",
+                        "${r.serialNo}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                        modifier = Modifier.padding(end = 6.dp),
+                        fontWeight = AppFontWeight.Bold,
+                        color = MaterialTheme.brand.onGradient,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(22.dp)
+                            .background(stripe, CircleShape)
+                            .wrapContentHeight(),
                     )
                 }
                 Text(
                     r.bookingNo,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = AppFontWeight.SemiBold,
+                    fontWeight = AppFontWeight.Bold,
                     color = primary,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                     maxLines = 1,
@@ -554,7 +575,7 @@ private fun BookingCard(
                     var menuOpen by remember { mutableStateOf(false) }
                     Box {
                         androidx.compose.material3.IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Actions", tint = muted)
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Actions", tint = primary)
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             actions.forEach { a ->
@@ -574,100 +595,96 @@ private fun BookingCard(
                 }
             }
 
-            // The guest: the name opens their history where there is a mobile.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .padding(top = 4.dp, end = 12.dp)
-                    .then(if (r.bookerMobile.isNotBlank()) Modifier.clickable(onClick = onHistory) else Modifier),
-            ) {
-                Icon(Icons.Filled.Person, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
-                Text(
-                    r.bookerName.ifBlank { "-" },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.SemiBold,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
-                )
-                if (r.bookerMobile.isNotBlank()) {
-                    Text(
-                        "  ·  ${r.bookerMobile}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                        maxLines = 1,
-                    )
+            Column(modifier = Modifier.padding(start = 17.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)) {
+                // The guest: the name opens their history where there is a mobile.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = if (r.bookerMobile.isNotBlank()) Modifier.clickable(onClick = onHistory) else Modifier,
+                ) {
+                    IconBadge(Icons.Filled.Person, accents.blue)
+                    Column(modifier = Modifier.padding(start = 10.dp)) {
+                        Text(
+                            r.bookerName.ifBlank { "-" },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = AppFontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                        if (r.bookerMobile.isNotBlank()) {
+                            Text(r.bookerMobile, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
+                        }
+                    }
                 }
-            }
 
-            // Booking Information and Holds, each behind its own icon.
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, end = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Filled.DateRange, contentDescription = null, tint = primary, modifier = Modifier.size(18.dp))
-                    Column(modifier = Modifier.padding(start = 6.dp)) {
-                        if (walkIn) {
-                            // A meal, not a stay: the day it was served, and no room.
-                            Text(DateFormat.dayMonthYear(r.checkInDate), style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
-                            Text("Walk-in, no room", style = MaterialTheme.typography.labelSmall, color = muted)
-                        } else {
-                            Text(
-                                "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = AppFontWeight.SemiBold,
-                                maxLines = 1,
-                            )
-                            Text(
-                                if (r.nights == 1) "1 night" else "${r.nights} nights",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = muted,
-                            )
-                            if (r.bookingDate.isNotBlank()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    // Booking Information: the stay, its nights, when it was taken.
+                    Row(modifier = Modifier.weight(1f)) {
+                        IconBadge(Icons.Filled.DateRange, accents.purple)
+                        Column(modifier = Modifier.padding(start = 10.dp)) {
+                            if (walkIn) {
+                                // A meal, not a stay: the day it was served, and no room.
+                                Text(DateFormat.dayMonthYear(r.checkInDate), style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
+                                HotelPill(text = "Walk-in, no room", color = accents.purple, modifier = Modifier.padding(top = 3.dp))
+                            } else {
                                 Text(
-                                    "Booked on ${DateFormat.dayMonthYear(r.bookingDate)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = muted,
+                                    "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = AppFontWeight.SemiBold,
+                                    maxLines = 1,
                                 )
+                                HotelPill(
+                                    text = if (r.nights == 1) "1 night" else "${r.nights} nights",
+                                    color = accents.purple,
+                                    modifier = Modifier.padding(top = 3.dp),
+                                )
+                                if (r.bookingDate.isNotBlank()) {
+                                    Text(
+                                        "Booked on ${DateFormat.dayMonthYear(r.bookingDate)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = muted,
+                                        modifier = Modifier.padding(top = 3.dp),
+                                    )
+                                }
                             }
                         }
                     }
-                }
-                // Holds: rooms and hall sittings said apart, guests under the rooms.
-                Column(horizontalAlignment = Alignment.End) {
+                    // Holds: rooms and hall sittings said apart, guests under the rooms.
                     val rooms = r.roomsHeld
                     val sittings = r.sittingsHeld
-                    if (rooms > 0) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Bed, contentDescription = null, tint = primary, modifier = Modifier.size(16.dp))
-                            Text(
-                                " $rooms ${if (rooms == 1) "Room" else "Rooms"}",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = AppFontWeight.SemiBold,
-                            )
-                        }
-                        if (r.statedAdults > 0) {
-                            Text(
-                                "${r.statedAdults}${if (r.statedChildren > 0) " + ${r.statedChildren}" else ""} Guest",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = muted,
-                            )
+                    Row {
+                        IconBadge(if (sittings > 0 && rooms == 0) Icons.Filled.MeetingRoom else Icons.Filled.Bed, accents.amber)
+                        Column(modifier = Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.Start) {
+                            if (rooms > 0) {
+                                Text(
+                                    "$rooms ${if (rooms == 1) "Room" else "Rooms"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = AppFontWeight.SemiBold,
+                                )
+                                if (r.statedAdults > 0) {
+                                    HotelPill(
+                                        text = "${r.statedAdults}${if (r.statedChildren > 0) " + ${r.statedChildren}" else ""} Guest",
+                                        color = accents.amber,
+                                        modifier = Modifier.padding(top = 3.dp),
+                                    )
+                                }
+                            }
+                            if (sittings > 0) {
+                                Text(
+                                    "$sittings ${if (sittings == 1) "Hall Room" else "Hall Rooms"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = AppFontWeight.SemiBold,
+                                    color = accents.rose,
+                                )
+                                if (r.hallSeats > 0) {
+                                    Text("${r.hallSeats} Seats", style = MaterialTheme.typography.labelSmall, color = muted)
+                                }
+                            }
+                            if (rooms == 0 && sittings == 0) Text("-", style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (sittings > 0) {
-                        Text(
-                            "$sittings ${if (sittings == 1) "Hall Room" else "Hall Rooms"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = AppFontWeight.SemiBold,
-                            color = primary,
-                        )
-                        if (r.hallSeats > 0) {
-                            Text("${r.hallSeats} Seats", style = MaterialTheme.typography.labelSmall, color = muted)
-                        }
-                    }
-                    if (rooms == 0 && sittings == 0) Text("-", style = MaterialTheme.typography.bodySmall)
                 }
-            }
 
             // What the booking is waiting for, and a free stay, under it all.
             val notes = buildList {
@@ -690,6 +707,7 @@ private fun BookingCard(
                     notes.forEach { (text, colour) -> HotelPill(text = text, color = colour) }
                 }
             }
+            }
         }
     }
 }
@@ -710,6 +728,17 @@ private fun pickBookingDate(
         start.month - 1,
         start.day,
     ).show()
+}
+
+/** A small icon on a soft tinted circle — the card's colour, in one place. */
+@Composable
+private fun IconBadge(icon: androidx.compose.ui.graphics.vector.ImageVector, colour: Color) {
+    Box(
+        modifier = Modifier.size(30.dp).background(colour.asTint(), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = colour, modifier = Modifier.size(17.dp))
+    }
 }
 
 private data class BookingAction(
