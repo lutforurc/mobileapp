@@ -17,6 +17,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object MenuIcons {
 
     private val table: List<Pair<List<String>, ImageVector>> = listOf(
+        // Checked first: these titles also carry "sales"/"trail" words that would
+        // otherwise pick a less telling glyph.
+        listOf("referrer", "referer") to Icons.Filled.Handshake,
+        listOf("audit") to Icons.Filled.Policy,
         // The two returns get glyphs of their own: goods coming back from a buyer,
         // and goods going back to a supplier.
         listOf("sales return", "sale return") to Icons.AutoMirrored.Filled.AssignmentReturn,

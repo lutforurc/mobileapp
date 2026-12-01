@@ -874,7 +874,7 @@ object ReportMenu {
         // The web's "Referer": the bills somebody brought, per referrer.
         ReportConfig(
             key = "salesReferrer",
-            title = "Referer",
+            title = "Referrers",
             routeName = "ReportSalesReferrer",
             webPath = "/reports/sales-referrer",
             anyOf = listOf("sales.referrer"),

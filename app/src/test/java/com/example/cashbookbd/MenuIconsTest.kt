@@ -5,6 +5,8 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
@@ -27,6 +29,11 @@ class MenuIconsTest {
     }
 
     @Test fun inOut() = assertSame(Icons.Filled.ImportExport, MenuIcons.forTitle("In Out"))
+
+    @Test fun auditAndReferrers() {
+        assertSame(Icons.Filled.Policy, MenuIcons.forTitle("Audit Trail"))
+        assertSame(Icons.Filled.Handshake, MenuIcons.forTitle("Referrers"))
+    }
 
     @Test fun unknownIsNull() = assertNull(MenuIcons.forTitle("zzz"))
 }
