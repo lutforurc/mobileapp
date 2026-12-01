@@ -16,6 +16,9 @@
     <string name="account_language_english">English</string>
     <string name="account_language_bangla">বাংলা</string>
     <string name="account_language">Language</string>
+    <string name="account_menu_style">Menu</string>
+    <string name="menu_style_normal">Normal</string>
+    <string name="menu_style_modern">Modern</string>
     <string name="account_log_out">Log Out</string>
     <string name="account_signed_in">Signed in</string>
     <string name="account_trx_date">Trx. Dt. %1$s</string>

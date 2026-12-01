@@ -41,6 +41,10 @@ fun MenuListRow(
     enabled: Boolean = true,
     trailing: Boolean = true,
 ) {
+    if (LocalMenuTileMode.current) {
+        MenuGridTile(title = title, onClick = onClick, enabled = enabled, modifier = modifier)
+        return
+    }
     Card(
         modifier = modifier
             .fillMaxWidth()

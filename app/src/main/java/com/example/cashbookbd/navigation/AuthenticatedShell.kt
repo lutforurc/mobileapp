@@ -386,6 +386,9 @@ fun AuthenticatedShell(
                                 )
                             }
                         },
+                        isModernMenu = com.example.cashbookbd.core.MenuStylePref.modern(context)
+                            .collectAsStateWithLifecycle().value,
+                        onMenuStyleChange = { com.example.cashbookbd.core.MenuStylePref.set(context, it) },
                     )
                 }
 

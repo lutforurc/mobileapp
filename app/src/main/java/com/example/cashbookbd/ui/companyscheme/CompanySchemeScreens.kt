@@ -825,10 +825,13 @@ fun CompanySchemeReceiptsScreen(
 @Composable
 fun CompanySchemeHomeScreen(navController: NavHostController, onLogout: () -> Unit) {
     AuthenticatedShell(title = "Company Scheme", currentRoute = ParityRoutes.COMPANY_SCHEME, navController = navController, onLogout = onLogout) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { ParityMenuRow("Receivable") { navController.navigate(ParityRoutes.COMPANY_SCHEME_RECEIVABLE) } }
-            item { ParityMenuRow("Receipts") { navController.navigate(ParityRoutes.COMPANY_SCHEME_RECEIPTS) } }
-        }
+        val entries = listOf(
+            "Receivable" to ParityRoutes.COMPANY_SCHEME_RECEIVABLE,
+            "Receipts" to ParityRoutes.COMPANY_SCHEME_RECEIPTS,
+        )
+        com.example.cashbookbd.ui.components.SectionMenuList(
+            menuId = "company_scheme", items = entries, keyOf = { it.first }, arranged = true,
+        ) { (title, route) -> ParityMenuRow(title) { navController.navigate(route) } }
     }
 }
 

@@ -36,6 +36,8 @@ fun LanguageSwitcher(
     onSelect: (Boolean) -> Unit,
     visible: Boolean = true,
     modifier: Modifier = Modifier,
+    /** The left half; the Menu Style row reuses this pill as Normal | Modern. */
+    firstLabel: String = "English",
 ) {
     if (!visible) return
 
@@ -51,7 +53,7 @@ fun LanguageSwitcher(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         LanguageOption(
-            label = "English",
+            label = firstLabel,
             active = !isBangla,
             onClick = { onSelect(false) },
         )

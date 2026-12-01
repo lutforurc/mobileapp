@@ -69,14 +69,8 @@ fun RequisitionHomeScreen(
             return@AuthenticatedShell
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(items) { item ->
+        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "requisition", items = items, keyOf = { it.title }, arranged = true) { item ->
                 RequisitionRowItem(item = item, onClick = { navController.openRequisition(item) })
-            }
         }
     }
 }

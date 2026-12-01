@@ -16,6 +16,9 @@
     <string name="account_language_english">ইংরেজি</string>
     <string name="account_language_bangla">বাংলা</string>
     <string name="account_language">ভাষা</string>
+    <string name="account_menu_style">মেনু</string>
+    <string name="menu_style_normal">সাধারণ</string>
+    <string name="menu_style_modern">আধুনিক</string>
     <string name="account_log_out">লগ আউট</string>
     <string name="account_signed_in">সাইন ইন করা আছে</string>
     <string name="account_trx_date">লেনদেনের তারিখ %1$s</string>

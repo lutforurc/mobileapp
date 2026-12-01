@@ -12,7 +12,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Card
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cashbookbd.core.MenuStylePref
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.NavigationLabels
@@ -57,6 +66,12 @@ fun <T> SectionMenuList(
         else MenuGroups.rows(menuId, items, keyOf)
     }
 
+    val modern by MenuStylePref.modern(LocalContext.current).collectAsStateWithLifecycle()
+    if (modern) {
+        ModernMenuGrid(rows, modifier, itemContent)
+        return
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -68,6 +83,65 @@ fun <T> SectionMenuList(
                     SectionHeading(NavigationLabels.of(row.title))
                 }
                 is MenuGroups.Row.Entry -> item(key = "i$index") { itemContent(row.item) }
+            }
+        }
+    }
+}
+
+/**
+ * Modern Menu: every heading's items in one card, as a grid of tiles. Items
+ * before the first heading (or a user-arranged flat list) share an untitled card.
+ */
+@Composable
+private fun <T> ModernMenuGrid(
+    rows: List<MenuGroups.Row<T>>,
+    modifier: Modifier,
+    itemContent: @Composable (T) -> Unit,
+) {
+    val sections = remember(rows) {
+        val out = mutableListOf<Pair<String?, MutableList<T>>>()
+        rows.forEach { row ->
+            when (row) {
+                is MenuGroups.Row.Heading -> out += row.title to mutableListOf()
+                is MenuGroups.Row.Entry -> {
+                    if (out.isEmpty()) out += null to mutableListOf()
+                    out.last().second += row.item
+                }
+            }
+        }
+        out.filter { it.second.isNotEmpty() }
+    }
+    val columns = if (LocalConfiguration.current.screenWidthDp < 360) 3 else 4
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        sections.forEachIndexed { index, (title, items) ->
+            item(key = "s$index") {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
+                        if (title != null) {
+                            Text(
+                                text = NavigationLabels.of(title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = AppFontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
+                            )
+                        }
+                        CompositionLocalProvider(LocalMenuTileMode provides true) {
+                            items.chunked(columns).forEach { line ->
+                                Row(Modifier.fillMaxWidth()) {
+                                    line.forEach { Box(Modifier.weight(1f)) { itemContent(it) } }
+                                    // Keep a short last row's tiles the same width as the rest.
+                                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
