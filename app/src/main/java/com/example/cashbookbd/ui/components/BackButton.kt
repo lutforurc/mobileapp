@@ -1,48 +1,51 @@
 package com.example.cashbookbd.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import com.example.cashbookbd.ui.theme.brand
 
 /**
- * The top bar's back button: a white chevron on a soft rounded tile in the
- * brand's signature gradient, so going back reads as a button, not a glyph.
- * One definition — its look changes here for every page.
+ * The top bar's back button: a bold arrow in the app's primary colour, nothing
+ * behind it. One definition — its look changes here for every page.
  */
 @Composable
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier = modifier
-            .padding(horizontal = 8.dp)
-            .size(40.dp)
-            .shadow(4.dp, shape)
-            .clip(shape)
-            .background(Brush.linearGradient(MaterialTheme.brand.gradient))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
+    IconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            Icons.AutoMirrored.Rounded.ArrowBackIos,
+            LongBackArrow,
             contentDescription = "Back",
-            tint = MaterialTheme.brand.onGradient,
-            // The iOS chevron sits left of centre in its box; nudge it back.
-            modifier = Modifier.size(20.dp).padding(start = 4.dp),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(30.dp),
         )
     }
+}
+
+/** A back arrow with a longer shaft than Material's, drawn as round-capped strokes. */
+private val LongBackArrow: ImageVector by lazy {
+    ImageVector.Builder("LongBackArrow", 24.dp, 24.dp, 24f, 24f).apply {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.4f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            // Shaft: almost the full width of the box.
+            moveTo(22.5f, 12f)
+            lineTo(2f, 12f)
+            // Head.
+            moveTo(9f, 5f)
+            lineTo(2f, 12f)
+            lineTo(9f, 19f)
+        }
+    }.build()
 }
