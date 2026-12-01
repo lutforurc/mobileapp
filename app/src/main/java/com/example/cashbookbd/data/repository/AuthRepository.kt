@@ -49,6 +49,8 @@ class AuthRepository(
     private val tokenManager: TokenManager,
     private val dashboardCache: DashboardCache,
     private val sessionManager: SessionManager,
+    /** Drops per-user state kept on the phone (the menu arrangement) when the user changes. */
+    private val clearUserState: () -> Unit = {},
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
@@ -80,6 +82,7 @@ class AuthRepository(
         // last one's bill -- without this, a lapsed tenant's block screen would
         // still be over the top of a paid-up tenant's session.
         com.example.cashbookbd.data.remote.SubscriptionBlockSignal.clear()
+        clearUserState()
     }
 
     suspend fun login(
@@ -119,6 +122,9 @@ class AuthRepository(
 
                     else -> {
                         tokenManager.saveToken(body.data!!.token!!, rememberMe)
+                        // A sign-in without a logout before it (an expired token) must not
+                        // inherit the last account's hidden menus either.
+                        clearUserState()
                         // Fresh session — drop any dashboard cached for a prior user.
                         dashboardCache.clear()
                         // ...and any branch cached for a prior user/company.

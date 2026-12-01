@@ -509,6 +509,7 @@ object ServiceLocator {
                 tokenManager = provideTokenManager(context),
                 dashboardCache = provideDashboardCache(context),
                 sessionManager = provideSessionManager(context),
+                clearUserState = { provideMenuPreferencesRepository(context).clear() },
             ).also { authRepository = it }
         }
 

@@ -158,6 +158,17 @@ class MenuPreferencesRepository(
             .apply()
     }
 
+    /**
+     * Forgets the arrangement kept on this phone. It belongs to one user, and
+     * an empty server answer keeps the local copy, so without this the next
+     * account to sign in inherited the last one's hidden menus.
+     */
+    fun clear() {
+        _state.value = MenuPreferences()
+        _subState.value = MenuPreferences()
+        prefs.edit().remove(KEY_ORDER).remove(KEY_HIDDEN).remove(KEY_SUB_ORDER).remove(KEY_SUB_HIDDEN).apply()
+    }
+
     /** Pulls the server copy; a non-empty answer replaces the local one. */
     fun refresh() {
         if (fetching) return

@@ -19,7 +19,6 @@ data class RealEstateItem(
 object RealEstateMenu {
 
     /** The web sidebar shows the whole section on this single permission. */
-    private const val SECTION_PERMISSION = "real.estate.view"
 
     /** Branches of this business type get the section (web sidebar condition). */
     const val BUSINESS_TYPE_ID = 9
@@ -62,8 +61,7 @@ object RealEstateMenu {
         // reading what every buyer paid is not handed out with the right to
         // enter a sale. Web sidebar order: right before Installment Create.
         RealEstateItem(SALES_SUMMARY_KEY, "Sales Summary", listOf("real.estate.sales.summary")),
-        // The one entry the web left ungated â€” it rides the menu's own base.
-        RealEstateItem(INSTALLMENT_CREATE_KEY, "Installment Create", listOf(SECTION_PERMISSION)),
+        RealEstateItem(INSTALLMENT_CREATE_KEY, "Installment Create", listOf("real.estate.installment.create")),
         // The project-and-building cost batch (web sidebar order: last).
         RealEstateItem(PROJECT_EXPENSE_KEY, "Project Expense", listOf("real.estate.project.expense.view")),
         RealEstateItem(PROJECT_PURCHASE_KEY, "Project Purchase", listOf("real.estate.project.purchase.view")),
