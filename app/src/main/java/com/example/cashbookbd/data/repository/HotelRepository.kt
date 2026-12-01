@@ -30,6 +30,16 @@ data class HotelBookingRow(
     val statedChildren: Int,
     /** How many of the party are actually written down (checked in). */
     val guestsCount: Int,
+    /** The web list's # column. */
+    val serialNo: Int = 0,
+    val bookingDate: String = "",
+    /** Rooms and hall sittings held, said separately as the web does. */
+    val roomsHeld: Int = 0,
+    val sittingsHeld: Int = 0,
+    val hallSeats: Int = 0,
+    /** paid / complimentary / house_use. */
+    val stayKind: String = "",
+    val stayKindReason: String = "",
 )
 
 /** One bed of a room that is sold by the seat. */
@@ -985,6 +995,13 @@ class HotelRepository(
             statedAdults = int("stated_adults") ?: 0,
             statedChildren = int("stated_children") ?: 0,
             guestsCount = int("guests_count") ?: 0,
+            serialNo = int("serial_no") ?: 0,
+            bookingDate = text("booking_date").take(10),
+            roomsHeld = int("rooms_held") ?: int("stated_rooms") ?: 0,
+            sittingsHeld = int("sittings_held") ?: 0,
+            hallSeats = int("hall_seats") ?: 0,
+            stayKind = text("stay_kind"),
+            stayKindReason = text("stay_kind_reason"),
         )
     }
 

@@ -3,6 +3,7 @@ package com.example.cashbookbd.ui.hotel
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.Icon
@@ -487,82 +488,118 @@ private fun BookingCard(
     val walkIn = r.bookingType == "walk_in"
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+            // The web's columns, top to bottom: # and Booking, Status beside
+            // them; then Booking Information and Holds side by side.
+            Row(verticalAlignment = Alignment.Top) {
+                if (r.serialNo > 0) {
                     Text(
-                        r.bookerName.ifBlank { "-" },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = AppFontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        listOf(r.bookingNo, r.bookerMobile).filter { it.isNotBlank() }.joinToString(" · "),
+                        "${r.serialNo}",
                         style = MaterialTheme.typography.labelSmall,
                         color = muted,
-                        maxLines = 1,
+                        modifier = Modifier.padding(end = 8.dp, top = 2.dp),
                     )
                 }
-                HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
+                Column(modifier = Modifier.weight(1f)) {
+                    // The number reads as a link, as on the web; it opens the booking.
+                    Text(
+                        r.bookingNo,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = AppFontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                        maxLines = 1,
+                        modifier = Modifier.clickable(onClick = onEdit),
+                    )
+                    // The name opens the guest's history where there is a mobile to find them by.
+                    Text(
+                        r.bookerName.ifBlank { "-" },
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        modifier = if (r.bookerMobile.isNotBlank()) Modifier.clickable(onClick = onHistory) else Modifier,
+                    )
+                }
+                // Status: the chip, then what it is waiting for, then a free stay.
+                Column(horizontalAlignment = Alignment.End) {
+                    HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
+                    if (r.status == "hold") {
+                        val words = holdCountdown(r.holdUntil, now)
+                        Text(
+                            words.text,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = AppFontWeight.Bold,
+                            color = when (words.tone) {
+                                HoldTone.LAPSED -> danger
+                                HoldTone.URGENT -> warning
+                                else -> muted
+                            },
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    if (r.stayKind.isNotBlank() && r.stayKind != "paid") {
+                        Text(
+                            if (r.stayKind == "house_use") "House use" else "Complimentary",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = AppFontWeight.SemiBold,
+                            color = warning,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.appColors.divider)
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Stay", style = MaterialTheme.typography.labelSmall, color = muted)
-                    Text(
-                        if (walkIn) {
-                            DateFormat.dayMonthYear(r.checkInDate)
-                        } else {
-                            "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = AppFontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        if (walkIn) "Walk-in, no room" else if (r.nights == 1) "1 night" else "${r.nights} nights",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                    )
+                    Text("Booking Information", style = MaterialTheme.typography.labelSmall, color = muted)
+                    if (walkIn) {
+                        // A meal, not a stay: the day it was served, and no room.
+                        Text(DateFormat.dayMonthYear(r.checkInDate), style = MaterialTheme.typography.bodySmall)
+                        Text("Walk-in, no room", style = MaterialTheme.typography.labelSmall, color = muted)
+                    } else {
+                        Text(
+                            "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                        )
+                        Text(
+                            buildString {
+                                append(if (r.nights == 1) "1 night" else "${r.nights} nights")
+                                if (r.bookingDate.isNotBlank()) append(" (Booked on: ${DateFormat.dayMonthYear(r.bookingDate)})")
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
                 }
+                // Holds: rooms and hall sittings said separately, guests under
+                // the rooms, a hall's seats under the hall.
                 Column(horizontalAlignment = Alignment.End) {
-                    val guests = r.statedAdults + r.statedChildren
-                    Text("Party", style = MaterialTheme.typography.labelSmall, color = muted)
-                    Text(
-                        "${r.statedRooms} ${if (r.statedRooms == 1) "room" else "rooms"} · $guests ${if (guests == 1) "guest" else "guests"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = AppFontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        when (r.bookingType) {
-                            "individual" -> "Individual"
-                            "group" -> "Group"
-                            "corporate" -> "Corporate"
-                            "walk_in" -> "Walk-in"
-                            else -> r.bookingType
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                    )
+                    Text("Holds", style = MaterialTheme.typography.labelSmall, color = muted)
+                    val rooms = r.roomsHeld
+                    val sittings = r.sittingsHeld
+                    if (rooms > 0) {
+                        Text("$rooms ${if (rooms == 1) "Room" else "Rooms"}", style = MaterialTheme.typography.bodySmall)
+                        if (r.statedAdults > 0) {
+                            Text(
+                                "${r.statedAdults}${if (r.statedChildren > 0) " + ${r.statedChildren}" else ""} Guest",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = muted,
+                            )
+                        }
+                    }
+                    if (sittings > 0) {
+                        Text(
+                            "$sittings ${if (sittings == 1) "Hall Room" else "Hall Rooms"}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = AppFontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        if (r.hallSeats > 0) {
+                            Text("${r.hallSeats} Seats", style = MaterialTheme.typography.labelSmall, color = muted)
+                        }
+                    }
+                    if (rooms == 0 && sittings == 0) Text("-", style = MaterialTheme.typography.bodySmall)
                 }
-            }
-
-            // Only a hold counts down: how long is LEFT, the number the desk wants.
-            if (r.status == "hold") {
-                val words = holdCountdown(r.holdUntil, now)
-                Text(
-                    "Hold: ${words.text}",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = AppFontWeight.Bold,
-                    color = when (words.tone) {
-                        HoldTone.LAPSED -> danger
-                        HoldTone.URGENT -> warning
-                        else -> muted
-                    },
-                    modifier = Modifier.padding(top = 6.dp),
-                )
             }
 
             // The doors off a booking, in the order the desk uses them; Cancel
