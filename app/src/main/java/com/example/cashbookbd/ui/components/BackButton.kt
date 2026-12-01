@@ -35,7 +35,7 @@ private val LongBackArrow: ImageVector by lazy {
     ImageVector.Builder("LongBackArrow", 24.dp, 24.dp, 24f, 24f).apply {
         path(
             stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2.4f,
+            strokeLineWidth = 2.2f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ) {
@@ -43,9 +43,9 @@ private val LongBackArrow: ImageVector by lazy {
             moveTo(22.5f, 12f)
             lineTo(2f, 12f)
             // Head.
-            moveTo(9f, 5f)
+            moveTo(6.5f, 7.5f)
             lineTo(2f, 12f)
-            lineTo(9f, 19f)
+            lineTo(6.5f, 16.5f)
         }
     }.build()
 }
