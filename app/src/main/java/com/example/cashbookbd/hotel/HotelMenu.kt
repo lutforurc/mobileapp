@@ -74,7 +74,7 @@ object HotelMenu {
         HotelItem(HOUSEKEEPING_KEY, "Housekeeping", listOf("hotel.housekeeping.view")),
         // Either permission opens it — the storekeeper's, or the one that
         // sets the kits themselves. See AmenityKitController::due().
-        HotelItem(AMENITY_ISSUE_KEY, "Amenity Issue & Stock", listOf("material.issue.create", "hotel.resource.view", "hotel.housekeeping.view")),
+        HotelItem(AMENITY_ISSUE_KEY, "Amenity Issue", listOf("material.issue.create", "hotel.resource.view", "hotel.housekeeping.view")),
         // The money side (web 48829576 … a41123c5): what the hotel buys to be
         // furnished with or uses up, and the payments and receipts it writes.
         // The web gates these on the Hotel group alone.
