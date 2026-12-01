@@ -39,8 +39,8 @@ private val LongBackArrow: ImageVector by lazy {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ) {
-            // Shaft: almost the full width of the box.
-            moveTo(22.5f, 12f)
+            // Shaft.
+            moveTo(19.5f, 12f)
             lineTo(2f, 12f)
             // Head.
             moveTo(6.5f, 7.5f)
