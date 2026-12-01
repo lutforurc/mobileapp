@@ -4,6 +4,16 @@ import com.example.cashbookbd.ui.theme.AppShape
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.cashbookbd.ui.theme.asTint
+import com.example.cashbookbd.ui.theme.muted
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -552,26 +562,33 @@ fun HotelNewBookingScreen(
                 }
 
                 val rooms = state.availability?.rooms.orEmpty()
-                val grouped = rooms.groupBy { "${it.buildingName} ${it.floorName}".trim() }
-                grouped.forEach { (where, list) ->
-                    item(key = "head-$where") {
-                        Text(
-                            text = where.ifBlank { "Rooms" },
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = AppFontWeight.Bold,
-                            color = MaterialTheme.appColors.textOnScreenMuted,
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
+                // The web's PropertyGrid, folded for a phone: each building, then
+                // its floors top-down as bands of room blocks. A dormitory's beds
+                // open under its floor, not inside a tile the size of a stamp.
+                rooms.groupBy { it.buildingName }.forEach { (building, inBuilding) ->
+                    if (building.isNotBlank()) {
+                        item(key = "b-$building") {
+                            Text(
+                                text = "$building · ${inBuilding.size} rooms",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = AppFontWeight.Bold,
+                                color = MaterialTheme.appColors.textOnScreenMuted,
+                                modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
                     }
-                    items(list.size, key = { list[it].id }) { index ->
-                        val room = list[index]
-                        RoomCard(
-                            room = room,
-                            pickedRoom = room.id in state.pickedRooms,
-                            pickedSeats = state.pickedSeats,
-                            onRoomTap = { viewModel.toggleRoom(room) },
-                            onSeatTap = { seat -> viewModel.toggleSeat(room, seat) },
-                        )
+                    // Top floor first, the way the building stands.
+                    inBuilding.groupBy { it.floorName }.entries.reversed().forEach { (floor, list) ->
+                        item(key = "f-$building-$floor") {
+                            FloorBand(
+                                floor = floor,
+                                rooms = list,
+                                pickedRooms = state.pickedRooms,
+                                pickedSeats = state.pickedSeats,
+                                onRoomTap = { viewModel.toggleRoom(it) },
+                                onSeatTap = { room, seat -> viewModel.toggleSeat(room, seat) },
+                            )
+                        }
                     }
                 }
 
@@ -806,93 +823,152 @@ fun HotelNewBookingScreen(
     }
 }
 
-@Composable
-private fun RoomCard(
-    room: HotelRoom,
-    pickedRoom: Boolean,
-    pickedSeats: Set<Long>,
-    onRoomTap: () -> Unit,
-    onSeatTap: (HotelSeat) -> Unit,
-) {
-    // A room sold by the bed is never tapped as a room: its beds are what is
-    // for sale, and tapping the whole thing would buy something not offered.
-    val tappable = room.isFree && !room.sellsSeats
+/** "5th Floor" -> "5F", "Ground Floor" -> "G"; anything else stays as written. */
+private fun shortFloor(name: String): String {
+    if (name.isBlank()) return "—"
+    if ("ground" in name.lowercase()) return "G"
+    val digits = Regex("-?\\d+").find(name)?.value ?: return name
+    return if (digits.startsWith("-")) "B${digits.drop(1)}" else "${digits}F"
+}
 
-    Card(
+/** One floor: its marker on the left, its rooms as blocks wrapping on the right. */
+@Composable
+private fun FloorBand(
+    floor: String,
+    rooms: List<HotelRoom>,
+    pickedRooms: Set<Long>,
+    pickedSeats: Set<Long>,
+    onRoomTap: (HotelRoom) -> Unit,
+    onSeatTap: (HotelRoom, HotelSeat) -> Unit,
+) {
+    var openBeds by remember { mutableStateOf<Long?>(null) }
+    val accent = MaterialTheme.colorScheme.primary
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (tappable) Modifier.clickable(onClick = onRoomTap) else Modifier),
+            .clip(AppShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant.asTint())
+            .drawBehind { drawRect(accent, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+            .padding(start = 9.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = room.displayName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = AppFontWeight.SemiBold,
-                    )
-                    Text(
-                        text = buildString {
-                            if (room.roomType.isNotBlank()) append(room.roomType).append(" · ")
-                            append("holds ${room.capacity}")
-                            room.rent?.let { append(" · ").append(it.toLong()).append("/night") }
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.appColors.textMuted,
-                    )
-                    // The reason, in words. "Taken" is a colour; "BK-2026-00042,
-                    // Mr Rahman" is what the clerk repeats down the telephone.
-                    val why = when {
-                        room.blockedReason.isNotBlank() -> room.blockedReason
-                        room.takenBy.isNotBlank() -> "taken by ${room.takenBy}"
-                        else -> ""
-                    }
-                    if (why.isNotBlank()) {
-                        Text(
-                            text = why,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = stateColor(room.state),
-                        )
-                    }
-                }
-                if (pickedRoom) {
-                    Icon(
-                        imageVector = Icons.Filled.Check,
-                        contentDescription = "Picked",
-                        tint = MaterialTheme.appColors.success,
-                    )
-                } else {
-                    Text(
-                        text = roomStateLabel(room),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = stateColor(room.state),
-                    )
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier.width(44.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(shortFloor(floor), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold, color = accent)
+                Text(
+                    "${rooms.size} ${if (rooms.size == 1) "room" else "rooms"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.textMuted,
+                )
             }
-
-            if (room.seats.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    // Beds wrap rather than scroll: a dormitory of twelve is
-                    // read at a glance, not swiped through.
-                    androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        room.seats.forEach { seat ->
-                            SeatChip(
-                                seat = seat,
-                                picked = seat.id in pickedSeats,
-                                onTap = { onSeatTap(seat) },
+            // Three equal blocks to a line, stretched to the full width; a short
+            // last line keeps its blocks the same size as the rest.
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                rooms.chunked(3).forEach { line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        line.forEach { room ->
+                            RoomBlock(
+                                room = room,
+                                picked = room.id in pickedRooms || room.seats.any { it.id in pickedSeats },
+                                open = openBeds == room.id,
+                                modifier = Modifier.weight(1f),
+                                onTap = {
+                                    // Sold by the bed: the tile opens its beds instead of
+                                    // taking the whole room, which is not on offer.
+                                    if (room.sellsSeats) {
+                                        openBeds = if (openBeds == room.id) null else room.id
+                                    } else if (room.isFree || room.id in pickedRooms) {
+                                        onRoomTap(room)
+                                    }
+                                },
                             )
                         }
+                        repeat(3 - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
         }
+        val bedsOf = rooms.firstOrNull { it.id == openBeds }
+        if (bedsOf != null) {
+            Text(
+                "Beds in ${bedsOf.displayName} — pick the ones you want",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.appColors.textMuted,
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+            )
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                bedsOf.seats.forEach { seat ->
+                    SeatChip(seat = seat, picked = seat.id in pickedSeats, onTap = { onSeatTap(bedsOf, seat) })
+                }
+            }
+        }
     }
+}
+
+/**
+ * One room as a block, as on the web: the number, its state badge, and the
+ * beds as pips. Tinted by what the room is doing for these dates; a picked
+ * room wears a thick ring and a tick.
+ */
+@Composable
+private fun RoomBlock(room: HotelRoom, picked: Boolean, open: Boolean, onTap: () -> Unit, modifier: Modifier = Modifier) {
+    val colour = stateColor(room.state)
+    val marked = picked || open
+    val ring = if (marked) MaterialTheme.colorScheme.primary else colour
+    val ink = MaterialTheme.appColors.text
+    Column(
+        modifier = modifier
+            .clip(AppShape)
+            .background(colour.asTint())
+            .border(if (marked) 2.dp else 1.dp, ring, AppShape)
+            .clickable(onClick = onTap)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                room.code.ifBlank { room.displayName },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = AppFontWeight.Bold,
+                color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (picked) {
+                Icon(Icons.Filled.Check, contentDescription = "Picked", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+            } else {
+                Text(roomBadge(room), style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.Bold, color = ink.muted())
+            }
+        }
+        val beds = room.beds.coerceAtLeast(0)
+        if (beds > 8) {
+            Text("$beds beds", style = MaterialTheme.typography.labelSmall, color = ink.muted())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(beds) { Box(Modifier.size(width = 3.dp, height = 8.dp).background(ink.muted(), RoundedCornerShape(1.dp))) }
+                if (beds == 0) Box(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+private fun roomBadge(room: HotelRoom): String = when (room.state) {
+    "free" -> "FREE"
+    "part" -> "PART"
+    "booked" -> "BKD"
+    "in_house", "checked_in" -> "IN"
+    "closed" -> "OFF"
+    else -> room.state.take(4).uppercase()
 }
 
 @Composable
@@ -924,22 +1000,12 @@ private fun SeatChip(seat: HotelSeat, picked: Boolean, onTap: () -> Unit) {
     }
 }
 
-private fun roomStateLabel(room: HotelRoom): String = when {
-    room.sellsSeats && room.state == "free" -> "${room.freeBeds} of ${room.beds} beds free"
-    room.state == "free" -> "Free"
-    room.state == "part" -> "${room.freeBeds} of ${room.beds} beds free"
-    room.state == "booked" -> "Booked"
-    room.state == "in_house" -> "In house"
-    room.state == "closed" -> "Closed"
-    else -> room.state
-}
-
 @Composable
 private fun stateColor(state: String) = when (state) {
     "free" -> MaterialTheme.appColors.success
     "part" -> MaterialTheme.appColors.warning
     "booked" -> MaterialTheme.appColors.info
-    "in_house" -> MaterialTheme.appColors.danger
+    "in_house", "checked_in" -> MaterialTheme.appColors.danger
     else -> MaterialTheme.appColors.textMuted
 }
 
