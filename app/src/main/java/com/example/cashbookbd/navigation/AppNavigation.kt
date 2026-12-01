@@ -2284,7 +2284,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 TrialBalanceScreen(
                     navController = navController,
                     onLogout = backToLogin,
-                    title = "Trial Balance Group",
+                    title = "Trial Balance",
                     reportPath = com.example.cashbookbd.data.repository.TrialBalanceRepository.PATH_LEVEL3,
                 )
             }

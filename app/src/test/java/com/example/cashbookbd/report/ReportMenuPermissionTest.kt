@@ -55,7 +55,7 @@ class ReportMenuPermissionTest {
         val guarded = mapOf(
             "Profit Loss" to "profit.loss",
             "Balance Sheet" to "balancesheet.view",
-            "Trial Balance Group" to "trial.balance.l3",
+            "Trial Balance" to "trial.balance.l3",
             "Trial Balance Details" to "trial.balance.l4",
             "Cash Flow Statement" to "cash.flow.statement",
             "General Ledger" to "general.ledger",

@@ -764,7 +764,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "trialBalanceLevel3",
-            title = "Trial Balance Group",
+            title = "Trial Balance",
             routeName = "ReportTrialBalanceLevel3",
             webPath = "/reports/trialbalance-level3",
             anyOf = listOf("trial.balance.l3"),

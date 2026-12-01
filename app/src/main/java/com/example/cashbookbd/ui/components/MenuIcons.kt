@@ -3,6 +3,7 @@ package com.example.cashbookbd.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -34,7 +35,8 @@ object MenuIcons {
         // Stock coming in and going out, both directions at once.
         listOf("in out", "in-out") to Icons.Filled.ImportExport,
         listOf("profit", "loss") to Icons.Filled.Insights,
-        listOf("trial balance") to Icons.Filled.Scale,
+        listOf("trial balance details") to Icons.AutoMirrored.Filled.FormatListBulleted,
+        listOf("trial balance") to Icons.Filled.Balance,
         listOf("balance sheet", "account") to Icons.Filled.AccountBalanceWallet,
         listOf("cash") to Icons.Filled.Payments,
         listOf("bank") to Icons.Filled.AccountBalance,

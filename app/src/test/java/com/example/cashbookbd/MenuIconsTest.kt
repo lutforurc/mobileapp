@@ -5,6 +5,8 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.PriceCheck
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -42,6 +44,11 @@ class MenuIconsTest {
         assertSame(Icons.Filled.QueryStats, MenuIcons.forTitle("Product Profit Loss"))
         assertSame(Icons.Filled.PriceCheck, MenuIcons.forTitle("Invoice Wise Profit"))
         assertSame(Icons.AutoMirrored.Filled.TrendingUp, MenuIcons.forTitle("Profit Loss"))
+    }
+
+    @Test fun trialBalances() {
+        assertSame(Icons.AutoMirrored.Filled.FormatListBulleted, MenuIcons.forTitle("Trial Balance Details"))
+        assertSame(Icons.Filled.Balance, MenuIcons.forTitle("Trial Balance"))
     }
 
     @Test fun unknownIsNull() = assertNull(MenuIcons.forTitle("zzz"))
