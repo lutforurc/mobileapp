@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
@@ -541,7 +542,7 @@ private fun AppDrawerContent(
                         com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
                     )
                 )
-                if (canRealEstate) add(DrawerEntry("real-estate", "Real Estate", Icons.Filled.Place, currentRoute == Routes.REAL_ESTATE, Routes.REAL_ESTATE))
+                if (canRealEstate) add(DrawerEntry("real-estate", "Real Estate", Icons.Filled.Apartment, currentRoute == Routes.REAL_ESTATE, Routes.REAL_ESTATE))
                 // Beside Real Estate: the other property module, and the web
                 // sidebar keeps them together for the same reason.
                 if (canHotel) add(DrawerEntry("hotel", "Hotel", HotelIcon, currentRoute == Routes.HOTEL, Routes.HOTEL))
