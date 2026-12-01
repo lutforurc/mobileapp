@@ -92,6 +92,8 @@ import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
 import com.example.cashbookbd.ui.theme.brand
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.launch
 
 /**
@@ -568,7 +570,7 @@ private fun AppDrawerContent(
                     DrawerSectionDivider(menuDividerLabel(id))
                 } else {
                     byId[id]?.let { entry ->
-                        DrawerItem(NavigationLabels.of(entry.label), entry.icon, entry.selected) {
+                        DrawerItem(NavigationLabels.of(entry.label), entry.icon, entry.selected, MaterialTheme.brand.menuIcon[entry.id]) {
                             onDestinationClick(entry.route)
                         }
                     }
@@ -1265,13 +1267,23 @@ private fun DrawerItem(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
+    /** The web sidebar's per-menu glyph colour; null keeps the quiet default. */
+    iconTint: Color?,
     onClick: () -> Unit,
 ) {
     NavigationDrawerItem(
         label = {
             Text(label, fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal)
         },
-        icon = { Icon(icon, contentDescription = null) },
+        icon = {
+            Icon(
+                icon,
+                contentDescription = null,
+                // Selected rows keep white ink on the primary block.
+                tint = if (selected || iconTint == null) LocalContentColor.current else iconTint,
+                modifier = Modifier.size(26.dp),
+            )
+        },
         selected = selected,
         onClick = onClick,
         // M3's default drawer item is a full pill, the one shape the theme's

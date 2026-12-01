@@ -144,6 +144,12 @@ data class BrandPalette(
      */
     val unitStatus: Map<Int, List<Color>>,
     /**
+     * Drawer section glyph colours by web menu id, copied from the web
+     * sidebar's per-menu Tailwind classes (web 0840ff52). Tailwind 500/600
+     * reads on both the light and the dark drawer, so both themes share it.
+     */
+    val menuIcon: Map<String, Color>,
+    /**
      * The receivable-ageing bucket ramp (current → watch → chase → overdue),
      * the web's `--c-age-*` tokens. Not green/amber/orange/red on purpose:
      * saturated amber beside a dark card glares under the eye all day, so the
@@ -197,6 +203,33 @@ private val ChartSeriesColors = listOf(
 )
 
 /** The web FlatLayout's tile gradients, shared by both palettes. */
+private val MenuIconColors: Map<String, Color> = mapOf(
+    "dashboard" to Color(0xFF0EA5E9),           // sky-500
+    "delivery_dashboard" to Color(0xFF0EA5E9),  // sky-500, part of the web's Dashboard group
+    "reseller" to Color(0xFFF59E0B),            // amber-500
+    "transaction" to Color(0xFF10B981),         // emerald-500
+    "invoice" to Color(0xFF8B5CF6),             // violet-500
+    "branch-transfer" to Color(0xFF06B6D4),     // cyan-500
+    "reports" to Color(0xFF3B82F6),             // blue-500
+    "financial_statement" to Color(0xFFD946EF), // fuchsia-500
+    "product_tracking" to Color(0xFFF97316),    // orange-500
+    "company_scheme" to Color(0xFFEAB308),      // yellow-500
+    "requisition" to Color(0xFF14B8A6),         // teal-500
+    "production" to Color(0xFF0891B2),          // cyan-600
+    "real-estate" to Color(0xFFF43F5E),         // rose-500
+    "hotel" to Color(0xFFEC4899),               // pink-500
+    "asset" to Color(0xFF6366F1),               // indigo-500
+    "products" to Color(0xFF65A30D),            // lime-600
+    "labour_items" to Color(0xFFEA580C),        // orange-600
+    "admin" to Color(0xFFEF4444),               // red-500
+    "vr_settings" to Color(0xFF6366F1),         // indigo-500
+    "hrm" to Color(0xFF22C55E),                 // green-500
+    "customer-supplier" to Color(0xFFA855F7),   // purple-500
+    "al-charts" to Color(0xFFE11D48),           // rose-600
+    "legacy" to Color(0xFF64748B),              // slate-500 (mobile-only)
+    "subscription" to Color(0xFFD97706),        // amber-600, the web's help/header slot
+)
+
 private val UnitStatusGradients: Map<Int, List<Color>> = mapOf(
     1 to listOf(Color(0xFF34D399), Color(0xFF10B981), Color(0xFF0F766E)),
     2 to listOf(Color(0xFFFBBF24), Color(0xFFF59E0B), Color(0xFFB45309)),
@@ -270,6 +303,7 @@ val LightPalette = BrandPalette(
         Color(0xFFE11D48),
     ),
     unitStatus = UnitStatusGradients,
+    menuIcon = MenuIconColors,
     ageing = listOf(
         Color(0xFF9AA6B4),
         Color(0xFFB8A06A),
@@ -346,6 +380,7 @@ val DarkPalette = BrandPalette(
         Color(0xFFFB7185),
     ),
     unitStatus = UnitStatusGradients,
+    menuIcon = MenuIconColors,
     // The web's dark-mode `--c-age-*` overrides: a colour that reads as muted
     // on white is still bright against a dark card, so the ramp dims with it.
     ageing = listOf(

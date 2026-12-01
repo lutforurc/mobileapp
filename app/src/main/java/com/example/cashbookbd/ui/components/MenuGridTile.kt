@@ -17,12 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import com.example.cashbookbd.ui.theme.brand
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import kotlin.math.absoluteValue
 
 /** True inside a Modern Menu grid cell: [MenuListRow] then draws a [MenuGridTile]. */
 val LocalMenuTileMode = compositionLocalOf { false }
@@ -30,7 +31,8 @@ val LocalMenuTileMode = compositionLocalOf { false }
 /**
  * One Modern Menu tile: the submenu's glyph on a soft rounded square, and its
  * name in up to two centred lines under it. A disabled ("Coming soon") tile is
- * dimmed and cannot be tapped.
+ * dimmed and cannot be tapped. The square takes a vivid colour from
+ * [com.example.cashbookbd.ui.theme.BrandPalette.customerCycle] and draws a white glyph on it.
  */
 @Composable
 fun MenuGridTile(
@@ -39,14 +41,12 @@ fun MenuGridTile(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    // The title picks one of the theme's three container pairs, so a given
-    // menu always gets the same tint and neighbouring tiles differ.
+    // The title picks a colour from the theme's eight-colour cycle, so a given
+    // menu always gets the same colour and neighbouring tiles differ.
+    val cycle = MaterialTheme.brand.customerCycle
+    val tint = cycle[Math.floorMod(title.hashCode(), cycle.size)]
+    val fg = MaterialTheme.brand.onGradient
     val scheme = MaterialTheme.colorScheme
-    val (bg, fg) = when (title.hashCode().absoluteValue % 3) {
-        0 -> scheme.primaryContainer to scheme.onPrimaryContainer
-        1 -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        else -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-    }
     val label = NavigationLabels.of(title)
     val icon = MenuIcons.forTitle(title)
 
@@ -61,7 +61,7 @@ fun MenuGridTile(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(bg),
+            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.7f)))),
             contentAlignment = Alignment.Center,
         ) {
             if (icon != null) {
