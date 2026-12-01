@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -653,17 +656,35 @@ private fun HkRoomCard(
                 )
             }
             Spacer(Modifier.height(6.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                HK_STATES.filter { it.id != room.status }.forEach { s ->
-                    SecondaryButton(
-                        text = s.name,
+            val moves = HK_STATES.filter { it.id != room.status }
+            // "Dirty" keeps its word; the other three are icons on one line.
+            moves.filter { it.id == "dirty" }.forEach { s ->
+                SecondaryButton(
+                    text = s.name,
+                    onClick = { onMove(room, s.id) },
+                    enabled = !saving,
+                    compact = true,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                moves.forEach { s ->
+                    val icon = when (s.id) {
+                        "cleaning" -> Icons.Filled.CleaningServices
+                        "clean" -> Icons.Filled.CheckCircle
+                        "out_of_order" -> Icons.Filled.Block
+                        else -> return@forEach
+                    }
+                    // The word stays as the accessibility label; the eye reads the icon.
+                    androidx.compose.material3.OutlinedIconButton(
                         onClick = { onMove(room, s.id) },
                         enabled = !saving,
-                        compact = true,
-                    )
+                        modifier = Modifier.size(32.dp),
+                        shape = AppShape,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    ) {
+                        Icon(icon, contentDescription = s.name, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    }
                 }
             }
         }

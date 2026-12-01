@@ -24,6 +24,7 @@ object MenuIcons {
         listOf("referrer", "referer") to Icons.Filled.Handshake,
         listOf("audit") to Icons.Filled.Policy,
         listOf("software") to Icons.Filled.Computer,
+        listOf("housekeeping") to Icons.Filled.CleaningServices,
         listOf("average price", "price") to Icons.Filled.PriceChange,
         // The three profit statements, each its own glyph.
         listOf("product profit") to Icons.Filled.QueryStats,
