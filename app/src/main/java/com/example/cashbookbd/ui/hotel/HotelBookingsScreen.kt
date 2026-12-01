@@ -4,6 +4,24 @@ import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.OpenWith
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +36,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.core.DateFormat
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -262,33 +281,37 @@ fun HotelBookingsScreen(
                     )
                 }
             }
+            AppTextField(
+                value = state.search,
+                onValueChange = viewModel::onSearchChange,
+                label = "Booking no, name or mobile",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                AppTextField(
-                    value = state.search,
-                    onValueChange = viewModel::onSearchChange,
-                    label = "Booking no, name or mobile",
-                    modifier = Modifier.weight(1f),
-                )
                 PrimaryButton(
                     text = "Search",
                     onClick = viewModel::search,
                     isLoading = state.isLoading,
+                    modifier = Modifier.weight(1f),
                 )
                 SecondaryButton(
                     text = "New",
                     onClick = { navController.navigate(Routes.HOTEL_NEW_BOOKING) },
+                    modifier = Modifier.weight(1f),
                 )
                 // A meal sold to somebody who is not staying: no room, no
                 // nights — a bill to put charges on.
                 SecondaryButton(
-                    text = "Walk-in sale",
+                    text = "Walk-in",
                     onClick = { navController.navigate(HotelMenu.ROUTE_WALK_IN) },
+                    modifier = Modifier.weight(1f),
                 )
             }
             Row(
@@ -329,6 +352,7 @@ fun HotelBookingsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -362,26 +386,37 @@ fun HotelBookingsScreen(
                 ) { CircularProgressIndicator() }
 
                 else -> Box(modifier = Modifier.weight(1f)) {
-                    ReportTable(
-                        columns = bookingColumns(
-                            canAllot = canAllot,
-                            canCheckOut = canCheckOut,
-                            canCancel = canCancel,
-                            now = now,
-                            onEdit = { row -> navController.navigate(HotelMenu.edit(row.id)) },
-                            onAllot = { row ->
-                                navController.navigate(Routes.hotelAllotment(row.id))
-                            },
-                            onBill = { row -> navController.navigate(HotelMenu.folio(row.id)) },
-                            onCheckOut = { row -> navController.navigate(HotelMenu.checkOut(row.id)) },
-                            onCancel = { row -> navController.navigate(HotelMenu.cancel(row.id)) },
-                            onNoShow = { row -> navController.navigate(HotelMenu.noShow(row.id)) },
-                            onMove = { row -> navController.navigate(HotelMenu.moveRoom(row.id)) },
-                            onHistory = { row -> navController.navigate(HotelMenu.guestProfile("", row.bookerMobile)) },
-                        ),
-                        data = state.rows,
-                        noDataMessage = "No booking found",
-                    )
+                    if (state.rows.isEmpty()) {
+                        Text(
+                            "No booking found",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(state.rows, key = { it.id }) { r ->
+                            BookingCard(
+                                r = r,
+                                now = now,
+                                canAllot = canAllot,
+                                canCheckOut = canCheckOut,
+                                canCancel = canCancel,
+                                onEdit = { navController.navigate(HotelMenu.edit(r.id)) },
+                                onAllot = { navController.navigate(Routes.hotelAllotment(r.id)) },
+                                onBill = { navController.navigate(HotelMenu.folio(r.id)) },
+                                onCheckOut = { navController.navigate(HotelMenu.checkOut(r.id)) },
+                                onCancel = { navController.navigate(HotelMenu.cancel(r.id)) },
+                                onNoShow = { navController.navigate(HotelMenu.noShow(r.id)) },
+                                onMove = { navController.navigate(HotelMenu.moveRoom(r.id)) },
+                                onHistory = { navController.navigate(HotelMenu.guestProfile("", r.bookerMobile)) },
+                            )
+                        }
+                    }
                     // The table stays put while the next page loads — a list
                     // that vanishes on every page turn is a list nobody trusts.
                     if (state.isLoading) {
@@ -424,208 +459,155 @@ fun HotelBookingsScreen(
     }
 }
 
+/**
+ * One booking as a card: who and the status on top, the stay and the party
+ * under it, a hold's countdown where there is one, and the desk's actions as
+ * a wrapping row at the foot. Fits any width — nothing scrolls sideways.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun bookingColumns(
+private fun BookingCard(
+    r: HotelBookingRow,
+    now: Long,
     canAllot: Boolean,
     canCheckOut: Boolean,
     canCancel: Boolean,
-    now: Long,
-    onEdit: (HotelBookingRow) -> Unit,
-    onAllot: (HotelBookingRow) -> Unit,
-    onBill: (HotelBookingRow) -> Unit,
-    onCheckOut: (HotelBookingRow) -> Unit,
-    onCancel: (HotelBookingRow) -> Unit,
-    onNoShow: (HotelBookingRow) -> Unit,
-    onMove: (HotelBookingRow) -> Unit,
-    onHistory: (HotelBookingRow) -> Unit,
-): List<ReportColumn<HotelBookingRow>> {
+    onEdit: () -> Unit,
+    onAllot: () -> Unit,
+    onBill: () -> Unit,
+    onCheckOut: () -> Unit,
+    onCancel: () -> Unit,
+    onNoShow: () -> Unit,
+    onMove: () -> Unit,
+    onHistory: () -> Unit,
+) {
     val muted = MaterialTheme.appColors.textMuted
     val danger = MaterialTheme.appColors.danger
     val warning = MaterialTheme.appColors.warning
-    val columns: List<ReportColumn<HotelBookingRow>> = listOf(
-        ReportColumn("BOOKING", ReportColWidth.Fixed(130.dp)) { r, _ ->
-            ReportTableCell.Slot {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(r.bookingNo, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                    // "(N)" only once somebody has actually been written down.
-                    HotelStatusChip(
-                        status = r.status,
-                        guestsCount = r.guestsCount,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-            }
-        },
-        ReportColumn("GUEST", ReportColWidth.Fixed(150.dp)) { r, _ ->
-            ReportTableCell.Slot {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+    val walkIn = r.bookingType == "walk_in"
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = r.bookerName.ifBlank { "-" },
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
+                        r.bookerName.ifBlank { "-" },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = AppFontWeight.SemiBold,
+                        maxLines = 1,
                     )
-                    if (r.bookerMobile.isNotBlank()) {
-                        Text(
-                            text = r.bookerMobile,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = muted,
-                            maxLines = 1,
-                        )
-                    }
+                    Text(
+                        listOf(r.bookingNo, r.bookerMobile).filter { it.isNotBlank() }.joinToString(" · "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted,
+                        maxLines = 1,
+                    )
+                }
+                HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.appColors.divider)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Stay", style = MaterialTheme.typography.labelSmall, color = muted)
+                    Text(
+                        if (walkIn) {
+                            DateFormat.dayMonthYear(r.checkInDate)
+                        } else {
+                            "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = AppFontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        if (walkIn) "Walk-in, no room" else if (r.nights == 1) "1 night" else "${r.nights} nights",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    val guests = r.statedAdults + r.statedChildren
+                    Text("Party", style = MaterialTheme.typography.labelSmall, color = muted)
+                    Text(
+                        "${r.statedRooms} ${if (r.statedRooms == 1) "room" else "rooms"} · $guests ${if (guests == 1) "guest" else "guests"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = AppFontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        when (r.bookingType) {
+                            "individual" -> "Individual"
+                            "group" -> "Group"
+                            "corporate" -> "Corporate"
+                            "walk_in" -> "Walk-in"
+                            else -> r.bookingType
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted,
+                    )
                 }
             }
-        },
-        ReportColumn("STAY", ReportColWidth.Fixed(160.dp)) { r, _ ->
-            ReportTableCell.Slot {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    if (r.bookingType == "walk_in") {
-                        // A meal, not a stay: the day it was served, and no room.
-                        Text(text = r.checkInDate, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                        Text(
-                            text = "Walk-in, no room",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = muted,
-                            maxLines = 1,
-                        )
-                    } else {
-                        Text(
-                            text = "${r.checkInDate} → ${r.checkOutDate}",
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                        )
-                        Text(
-                            text = if (r.nights == 1) "1 night" else "${r.nights} nights",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = muted,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        },
-        ReportColumn("PARTY", ReportColWidth.Fixed(130.dp)) { r, _ ->
-            // What was said on the telephone, and — once they arrive — how many
-            // of the party are actually written down.
-            val guests = r.statedAdults + r.statedChildren
-            val stated = buildString {
-                append(r.statedRooms)
-                append(if (r.statedRooms == 1) " room, " else " rooms, ")
-                append(guests)
-                append(if (guests == 1) " guest" else " guests")
-            }
-            ReportTableCell.Slot {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(text = stated, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                    if (r.guestsCount > 0) {
-                        Text(
-                            text = "${r.guestsCount} written down",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = muted,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        },
-        ReportColumn("HOLD UNTIL", ReportColWidth.Fixed(130.dp)) { r, _ ->
-            // Only a hold counts down. How long is LEFT, not when it ends —
-            // the property sets its hold in hours, and that is the number the
-            // desk is looking for. Everywhere else a dash rather than a blank,
-            // so an empty cell is never read as a missing deadline.
+
+            // Only a hold counts down: how long is LEFT, the number the desk wants.
             if (r.status == "hold") {
                 val words = holdCountdown(r.holdUntil, now)
-                ReportTableCell.Slot {
-                    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                        Text(
-                            text = words.text,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = if (words.tone == HoldTone.LAPSED || words.tone == HoldTone.URGENT) {
-                                AppFontWeight.Bold
-                            } else {
-                                AppFontWeight.Normal
-                            },
-                            color = when (words.tone) {
-                                HoldTone.LAPSED -> danger
-                                HoldTone.URGENT -> warning
-                                else -> muted
-                            },
-                            maxLines = 1,
-                        )
-                        if (r.holdUntil.isNotBlank()) {
-                            Text(
-                                text = r.holdUntil,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = muted,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            } else {
-                cellText(r.holdUntil.ifBlank { "-" })
+                Text(
+                    "Hold: ${words.text}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = AppFontWeight.Bold,
+                    color = when (words.tone) {
+                        HoldTone.LAPSED -> danger
+                        HoldTone.URGENT -> warning
+                        else -> muted
+                    },
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             }
-        },
-        ReportColumn("TYPE", ReportColWidth.Fixed(100.dp)) { r, _ ->
-            cellText(
-                when (r.bookingType) {
-                    "individual" -> "Individual"
-                    "group" -> "Group"
-                    "corporate" -> "Corporate"
-                    else -> r.bookingType.ifBlank { "-" }
-                }
-            )
-        },
-    )
 
-    // The doors off a row, in the order the desk uses them: Edit, the arrival,
-    // the Bill (always — a cancelled stay may still have money on it), Check
-    // out, and Cancel last because it is the one nobody wants pressed by
-    // accident. A cancelled or lapsed booking is a single dash.
-    return columns + ReportColumn<HotelBookingRow>(
-        "ACTION", ReportColWidth.Fixed(230.dp),
-    ) { r, _ ->
-        val closed = r.status == "cancelled" || r.status == "expired" || r.status == "no_show"
-        if (closed) {
-            cellText("—", align = TextAlign.Center)
-        } else {
-            val open = r.status == "hold" || r.status == "confirmed" || r.status == "checked_in"
-            ReportTableCell.Slot {
-                FlowRow(
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (r.status != "checked_out") {
-                        LinkButton(text = "Edit", onClick = { onEdit(r) })
+            // The doors off a booking, in the order the desk uses them; Cancel
+            // last because nobody wants it pressed by accident. A closed one has none.
+            val closed = r.status == "cancelled" || r.status == "expired" || r.status == "no_show"
+            if (!closed) {
+                val open = r.status == "hold" || r.status == "confirmed" || r.status == "checked_in"
+                // The web's row of icon buttons, folded into one menu: the same
+                // icons, each with its word, in the order the desk uses them.
+                val actions = buildList {
+                    if (r.status != "checked_out") add(BookingAction("Edit", Icons.Filled.Edit, onEdit))
+                    if (canAllot && open && !walkIn) {
+                        if (r.status == "checked_in") add(BookingAction("Guests", Icons.Filled.People, onAllot))
+                        else add(BookingAction("Check in", Icons.AutoMirrored.Filled.Login, onAllot))
                     }
-                    // Only where somebody may record an arrival, on a booking
-                    // that still has one to record — and never on a walk-in,
-                    // which has no room to arrive at.
-                    if (canAllot && open && r.bookingType != "walk_in") {
-                        LinkButton(
-                            text = if (r.status == "checked_in") "Guests" else "Check in",
-                            onClick = { onAllot(r) },
-                        )
-                    }
-                    LinkButton(text = "Bill", onClick = { onBill(r) })
-                    if (canCheckOut && r.status == "checked_in") {
-                        LinkButton(text = "Check out", onClick = { onCheckOut(r) })
-                    }
-                    if (canCancel && r.status != "checked_out") {
-                        LinkButton(text = "Cancel", onClick = { onCancel(r) }, color = danger)
-                    }
+                    add(BookingAction("Bill", Icons.Filled.Description, onBill))
+                    if (canCheckOut && r.status == "checked_in") add(BookingAction("Check out", Icons.AutoMirrored.Filled.Logout, onCheckOut))
+                    if (open && !walkIn) add(BookingAction("Move", Icons.Filled.OpenWith, onMove))
+                    if (r.bookerMobile.isNotBlank()) add(BookingAction("History", Icons.Filled.History, onHistory))
                     // Offered only where the server would accept it: confirmed,
                     // not a walk-in, nobody recorded, the arrival night over.
-                    if (canCancel && r.status == "confirmed" && r.bookingType != "walk_in" &&
+                    if (canCancel && r.status == "confirmed" && !walkIn &&
                         r.guestsCount == 0 && r.checkInDate.take(10) < SimpleDate.today().toApi()
                     ) {
-                        LinkButton(text = "No-show", onClick = { onNoShow(r) }, color = warning)
+                        add(BookingAction("No-show", Icons.Filled.PersonOff, onNoShow, warning))
                     }
-                    if (open && r.bookingType != "walk_in") {
-                        LinkButton(text = "Move", onClick = { onMove(r) })
-                    }
-                    if (r.bookerMobile.isNotBlank()) {
-                        LinkButton(text = "History", onClick = { onHistory(r) })
+                    // Last, so nobody presses it by accident.
+                    if (canCancel && r.status != "checked_out") add(BookingAction("Cancel", Icons.Filled.Cancel, onCancel, danger))
+                }
+                var menuOpen by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                    SecondaryButton(text = "Actions ▾", onClick = { menuOpen = true })
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        actions.forEach { a ->
+                            DropdownMenuItem(
+                                text = { Text(a.label, color = a.tint ?: MaterialTheme.colorScheme.onSurface) },
+                                leadingIcon = {
+                                    Icon(a.icon, contentDescription = null, tint = a.tint ?: MaterialTheme.colorScheme.primary)
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    a.onClick()
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -650,3 +632,10 @@ private fun pickBookingDate(
         start.day,
     ).show()
 }
+
+private data class BookingAction(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val onClick: () -> Unit,
+    val tint: androidx.compose.ui.graphics.Color? = null,
+)

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.theme.AppShape
 
 /** Height of a form field's box, excluding the floating label's overhang. */
-val FormFieldHeight = 52.dp
+val FormFieldHeight = 36.dp
 
 /**
  * A field squeezed beside compact toolbar chrome (buttons at
