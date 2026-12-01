@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -16,6 +17,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 object MenuIcons {
 
     private val table: List<Pair<List<String>, ImageVector>> = listOf(
+        // The two returns get glyphs of their own: goods coming back from a buyer,
+        // and goods going back to a supplier.
+        listOf("sales return", "sale return") to Icons.AutoMirrored.Filled.AssignmentReturn,
+        listOf("purchase return") to Icons.Filled.RemoveShoppingCart,
         listOf("return") to Icons.Filled.Replay,
         listOf("profit", "loss") to Icons.Filled.Insights,
         listOf("trial balance") to Icons.Filled.Scale,

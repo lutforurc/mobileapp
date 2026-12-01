@@ -5,6 +5,8 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.RemoveShoppingCart
+import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
 import com.example.cashbookbd.ui.components.MenuIcons
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -17,7 +19,11 @@ class MenuIconsTest {
         assertSame(Icons.Filled.PointOfSale, MenuIcons.forTitle("Sales Report"))
     }
 
-    @Test fun subjectBeatsKind() = assertSame(Icons.Filled.Replay, MenuIcons.forTitle("Sales Return"))
+    @Test fun returnsHaveTheirOwnGlyphs() {
+        assertSame(Icons.AutoMirrored.Filled.AssignmentReturn, MenuIcons.forTitle("Sales Return"))
+        assertSame(Icons.Filled.RemoveShoppingCart, MenuIcons.forTitle("Purchase Return"))
+        assertSame(Icons.Filled.Replay, MenuIcons.forTitle("Return List"))
+    }
 
     @Test fun unknownIsNull() = assertNull(MenuIcons.forTitle("zzz"))
 }
