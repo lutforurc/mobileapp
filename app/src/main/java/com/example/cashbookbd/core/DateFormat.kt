@@ -25,6 +25,25 @@ object DateFormat {
      * untouched rather than blanked — a date nobody anticipated is still worth
      * more on screen than a dash.
      */
+    /**
+     * [value] as dd/MM/yyyy after moving a UTC timestamp to this phone's zone.
+     * For a date column the API serialises as UTC ("2026-10-05T18:00:00.000000Z"
+     * is midnight 6 Oct in Dhaka): [dayMonthYear] cuts the text and would show
+     * the day before. Anything that is not such a timestamp goes to [dayMonthYear].
+     */
+    fun dayMonthYearLocal(value: String?, blank: String = "-"): String =
+        dayMonthYear(value?.trim()?.let { utcToLocalDate(it) } ?: value, blank)
+
+    private fun utcToLocalDate(text: String): String? {
+        if (text.length < 19 || text[10] != 'T' || !text.endsWith("Z")) return null
+        return runCatching {
+            val utc = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                .parse(text.take(19))!!
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(utc)
+        }.getOrNull()
+    }
+
     fun dayMonthYear(value: String?, blank: String = "-"): String {
         val text = value?.trim().orEmpty()
         if (text.isEmpty()) return blank

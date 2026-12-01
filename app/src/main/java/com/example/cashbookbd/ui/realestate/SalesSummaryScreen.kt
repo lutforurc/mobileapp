@@ -413,7 +413,7 @@ private fun salesSummaryColumns(
         // The buyer, and under them what they bought — all in the one cell. A
         // buyer with two flats gets two pairs rather than a second row, so the
         // amount columns beside them stay one figure per customer.
-        ReportColumn("Customer", ReportColWidth.Weight(1.3f)) { row, _ ->
+        ReportColumn("Customer", ReportColWidth.Fixed(200.dp)) { row, _ ->
             ReportTableCell.Slot {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
                     Text(
@@ -447,13 +447,13 @@ private fun salesSummaryColumns(
                 }
             }
         },
-        ReportColumn("Sales", ReportColWidth.Fixed(82.dp), TextAlign.End) { row, _ ->
+        ReportColumn("Sales", ReportColWidth.Fixed(110.dp), TextAlign.End) { row, _ ->
             cellText(AmountFormat.formatOrDash(row.totalAmount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn("Rcv", ReportColWidth.Fixed(82.dp), TextAlign.End) { row, _ ->
+        ReportColumn("Rcv", ReportColWidth.Fixed(110.dp), TextAlign.End) { row, _ ->
             cellText(AmountFormat.formatOrDash(row.receivedAmount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn("Due", ReportColWidth.Fixed(82.dp), TextAlign.End) { row, _ ->
+        ReportColumn("Due", ReportColWidth.Fixed(110.dp), TextAlign.End) { row, _ ->
             cellText(
                 AmountFormat.formatOrDash(row.dueAmount),
                 align = TextAlign.End,
@@ -592,7 +592,7 @@ private fun PaymentLedgerRow(row: CustomerPaymentRow) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = listOf(row.paymentDate, row.receiptNo).filter { it.isNotBlank() }.joinToString(" · "),
+                text = listOf(com.example.cashbookbd.core.DateFormat.dayMonthYearLocal(row.paymentDate, blank = ""), row.receiptNo).filter { it.isNotBlank() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = onScreen,
                 maxLines = 1,

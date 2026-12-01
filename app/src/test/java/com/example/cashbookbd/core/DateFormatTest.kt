@@ -57,4 +57,16 @@ class DateFormatTest {
         assertEquals("Ongoing", DateFormat.dayMonthYear("Ongoing"))
         assertEquals("10/09/2026", DateFormat.dayMonthYear("  2026-09-10  "))
     }
+
+    @Test
+    fun `a UTC date column reads as the local day`() {
+        val zone = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Dhaka"))
+            assertEquals("06/10/2026", DateFormat.dayMonthYearLocal("2026-10-05T18:00:00.000000Z"))
+            assertEquals("06/10/2026", DateFormat.dayMonthYearLocal("2026-10-06"))
+        } finally {
+            java.util.TimeZone.setDefault(zone)
+        }
+    }
 }

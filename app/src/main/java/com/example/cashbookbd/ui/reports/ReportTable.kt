@@ -420,7 +420,7 @@ private fun <T> GroupedHeader(
         groups.forEachIndexed { gi, group ->
             if (gi > 0) GridVDivider(onHeader = true)
             val members = columns.subList(start, start + group.span)
-            val sectionMod = headerSectionWidth(members, group.span, fixed)
+            val sectionMod = spanWidth(members)
 
             if (group.label.isBlank()) {
                 // Merged cell: the single column's own header, full header height.
@@ -475,20 +475,25 @@ private fun HeaderText(text: String, align: TextAlign) {
     )
 }
 
-/** Total width (fixed) or weight (fluid) for a header section of [span] columns. */
-private fun <T> RowScope.headerSectionWidth(
-    members: List<ReportColumn<T>>,
-    span: Int,
-    fixed: Boolean,
-): Modifier = if (fixed) {
-    var total = 0.dp
-    members.forEach { total += (it.width as ReportColWidth.Fixed).dp }
-    total += GridLine * (span - 1)
-    Modifier.width(total)
-} else {
+/**
+ * The width of a cell spanning [members] — a grouped header or a footer cell.
+ * One column takes that column's own width, so a table that mixes fixed and
+ * weighted columns (Sales Summary) lines up. Before, the span was assumed to be
+ * all-fixed or all-weight, and a mixed table crashed on the cast.
+ */
+private fun <T> RowScope.spanWidth(members: List<ReportColumn<T>>): Modifier {
+    if (members.size == 1) return colWidth(members.first().width)
+    var total = GridLine * (members.size - 1)
     var weight = 0f
-    members.forEach { weight += (it.width as ReportColWidth.Weight).weight }
-    Modifier.weight(weight)
+    members.forEach {
+        when (val w = it.width) {
+            is ReportColWidth.Fixed -> total += w.dp
+            is ReportColWidth.Weight -> weight += w.weight
+        }
+    }
+    // ponytail: a multi-column span mixing both kinds takes its weight share only and
+    // drops the fixed members' width; add a trailing spacer if a report ever needs one.
+    return if (weight == 0f) Modifier.width(total) else Modifier.weight(weight)
 }
 
 /** A footer cell spans [ReportFooterCell.colSpan] columns starting at [start]. */
@@ -501,17 +506,7 @@ private fun <T> RowScope.RenderFooterCell(
 ) {
     val spanned = columns.subList(start, start + footerCell.colSpan)
     val columnAlign = spanned.first().align
-    val base: Modifier = if (fixed) {
-        var total = 0.dp
-        spanned.forEach { total += (it.width as ReportColWidth.Fixed).dp }
-        // Re-absorb the grid lines the spanned columns would have drawn.
-        total += GridLine * (footerCell.colSpan - 1)
-        Modifier.width(total)
-    } else {
-        var weight = 0f
-        spanned.forEach { weight += (it.width as ReportColWidth.Weight).weight }
-        Modifier.weight(weight)
-    }
+    val base: Modifier = spanWidth(spanned)
 
     when (val cell = footerCell.cell) {
         is ReportTableCell.Slot -> Box(modifier = base) { cell.content() }
