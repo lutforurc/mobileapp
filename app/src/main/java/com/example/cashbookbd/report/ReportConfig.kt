@@ -1766,7 +1766,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "dateWiseInOut",
-            title = "Date Wise In Out",
+            title = "In Out",
             routeName = "ReportDateWiseInOut",
             webPath = "/reports/in-out/date-wise",
             anyOf = listOf("product.in.out"),

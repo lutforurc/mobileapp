@@ -22,6 +22,8 @@ object MenuIcons {
         listOf("sales return", "sale return") to Icons.AutoMirrored.Filled.AssignmentReturn,
         listOf("purchase return") to Icons.Filled.RemoveShoppingCart,
         listOf("return") to Icons.Filled.Replay,
+        // Stock coming in and going out, both directions at once.
+        listOf("in out", "in-out") to Icons.Filled.ImportExport,
         listOf("profit", "loss") to Icons.Filled.Insights,
         listOf("trial balance") to Icons.Filled.Scale,
         listOf("balance sheet", "account") to Icons.Filled.AccountBalanceWallet,
@@ -70,6 +72,7 @@ object MenuIcons {
         listOf("branch") to Icons.Filled.Store,
         listOf("company", "business") to Icons.Filled.Domain,
         listOf("chart", "analytics", "comparison") to Icons.Filled.PieChart,
+        listOf("total") to Icons.Filled.Functions,
         listOf("report", "statement", "summary", "register", "list") to Icons.Filled.Assessment,
         listOf("setting", "setup", "config", "menu", "system") to Icons.Filled.Settings,
     )
