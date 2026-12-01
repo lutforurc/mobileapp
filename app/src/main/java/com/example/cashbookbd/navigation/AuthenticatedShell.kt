@@ -315,8 +315,9 @@ fun AuthenticatedShell(
                         .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Every page but the first one gets a way back to where it came from;
-                    // the drawer stays one tap away beside it.
+                    // One button, never two: a page with somewhere to go back to shows
+                    // the back arrow; the first page shows the menu. The drawer still
+                    // opens from the left-edge swipe on every page.
                     if (navController.previousBackStackEntry != null) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(
@@ -325,9 +326,10 @@ fun AuthenticatedShell(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
-                    }
-                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                        Icon(Icons.Filled.Menu, contentDescription = "Open menu")
+                    } else {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Filled.Menu, contentDescription = "Open menu")
+                        }
                     }
                     Text(
                         text = NavigationLabels.of(title),
