@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -21,6 +22,10 @@ object MenuIcons {
         // otherwise pick a less telling glyph.
         listOf("referrer", "referer") to Icons.Filled.Handshake,
         listOf("audit") to Icons.Filled.Policy,
+        // The three profit statements, each its own glyph.
+        listOf("product profit") to Icons.Filled.QueryStats,
+        listOf("invoice wise profit", "invoice profit") to Icons.Filled.PriceCheck,
+        listOf("profit loss", "profit & loss", "profit and loss") to Icons.AutoMirrored.Filled.TrendingUp,
         // The two returns get glyphs of their own: goods coming back from a buyer,
         // and goods going back to a supplier.
         listOf("sales return", "sale return") to Icons.AutoMirrored.Filled.AssignmentReturn,
