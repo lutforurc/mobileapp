@@ -1192,9 +1192,8 @@ private fun ReceivedRow(
 // Quantity, not money — a product count keeps up to two decimals if present and
 // never picks up the branch's money decimal places (a count of "3" must not read
 // as "3.00").
-private val amountFormat = DecimalFormat("#,##0.##")
 
-private fun formatAmount(value: Double): String = amountFormat.format(value)
+private fun formatAmount(value: Double): String = com.example.cashbookbd.core.AmountFormat.format(value)
 
 /**
  * A money figure in the dashboard's lakh style. Keeps the Bangladeshi grouping

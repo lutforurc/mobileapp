@@ -944,7 +944,6 @@ private fun Double.toAmountText(): String =
 
 /** 15000.0 → "15,000"; keeps two decimals when fractional. */
 private fun Double.toAmountDisplay(): String =
-    if (this == toLong().toDouble()) String.format(Locale.US, "%,d", toLong())
-    else String.format(Locale.US, "%,.2f", this)
+    com.example.cashbookbd.core.AmountFormat.format(this, if (this == toLong().toDouble()) 0 else 2)
 
 private fun String.orDash(): String = ifBlank { "-" }

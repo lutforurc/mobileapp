@@ -339,7 +339,7 @@ private fun MatrixContent(state: OvertimeMatrixUiState) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OtTile("OT Hr.", String.format(Locale.US, "%.2f", data.totalOtMinutes / 60.0))
-            OtTile("OT Amount", String.format(Locale.US, "%,.0f", data.totalOtAmount))
+            OtTile("OT Amount", com.example.cashbookbd.core.AmountFormat.format(data.totalOtAmount, 0))
         }
 
         // Header: # + Name frozen; the day columns and Total share one scroll

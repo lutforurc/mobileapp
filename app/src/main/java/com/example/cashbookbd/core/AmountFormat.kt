@@ -45,8 +45,28 @@ object AmountFormat {
      * off extra digits rather than rounding (per the branch setting's intent:
      * decimal_places=0 turns 2,000.99 into 2,000, not 2,001).
      */
-    fun format(value: Double, places: Int = decimalPlaces): String =
-        formatterFor(places).format(value)
+    fun format(value: Double, places: Int = decimalPlaces): String {
+        val f = formatterFor(places)
+        return lakhGroup(f.format(value), f.decimalFormatSymbols.decimalSeparator)
+    }
+
+    /**
+     * The Bangladeshi grouping: the last three digits, then pairs —
+     * 4675000 → 46,75,000, 12345678 → 1,23,45,678. DecimalFormat only groups
+     * evenly, so the formatter writes no separators and the integer part is
+     * grouped here. Works on Bengali digits too: it only counts characters.
+     */
+    private fun lakhGroup(plain: String, decimalSeparator: Char): String {
+        val sign = if (plain.startsWith("-")) "-" else ""
+        val body = plain.removePrefix("-")
+        val dot = body.indexOf(decimalSeparator)
+        val int = if (dot >= 0) body.substring(0, dot) else body
+        val frac = if (dot >= 0) body.substring(dot) else ""
+        if (int.length <= 3) return sign + int + frac
+        val head = int.dropLast(3)
+        val pairs = head.reversed().chunked(2).joinToString(",").reversed()
+        return "$sign$pairs,${int.takeLast(3)}$frac"
+    }
 
     /**
      * As [format], but a zero amount renders as "-". Report and list tables read
@@ -61,7 +81,7 @@ object AmountFormat {
      * trivial next to laying out the row it sits in.
      */
     private fun formatterFor(places: Int): DecimalFormat {
-        val pattern = if (places > 0) "#,##0." + "0".repeat(places) else "#,##0"
+        val pattern = if (places > 0) "0." + "0".repeat(places) else "0"
         // Bangla screens draw Bengali digits; the value itself stays a Double and
         // every parse still reads ASCII, so only the glyphs change.
         val locale = if (LocalDigits.isBangla) Locale.forLanguageTag("bn-BD") else Locale.US

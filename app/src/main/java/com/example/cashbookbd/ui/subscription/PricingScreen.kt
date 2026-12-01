@@ -40,7 +40,6 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.subscription.model.SubscriptionPlan
 import java.text.DecimalFormat
 
-private val amountFormat = DecimalFormat("#,##0.##")
 
 /** Pricing: the purchasable plans as cards (price, trial, quotas, features). */
 @Composable
@@ -101,7 +100,7 @@ private fun PlanCard(plan: SubscriptionPlan) {
                 if (plan.billingInterval.isNotBlank()) Pill(plan.billingInterval.replace('_', ' '))
             }
             Text(
-                text = "${plan.currency} ${amountFormat.format(plan.price)}",
+                text = "${plan.currency} ${com.example.cashbookbd.core.AmountFormat.format(plan.price, if (plan.price % 1.0 == 0.0) 0 else 2)}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = AppFontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,

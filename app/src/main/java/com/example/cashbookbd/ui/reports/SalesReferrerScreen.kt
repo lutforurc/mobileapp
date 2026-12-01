@@ -410,7 +410,7 @@ fun SalesReferrerScreen(
 }
 
 private fun blankZero(v: Double) = if (v == 0.0) "" else kitMoney(v)
-private fun count(v: Double) = if (v == 0.0) "" else String.format(java.util.Locale.US, "%,d", v.toLong())
+private fun count(v: Double) = if (v == 0.0) "" else com.example.cashbookbd.core.AmountFormat.format(v, 0)
 
 @Composable
 private fun AmountLine(label: String, value: String, bold: Boolean = false) {

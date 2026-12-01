@@ -249,7 +249,7 @@ class HotelEntryViewModel(
     }
 }
 
-private fun tk(v: Double) = String.format(Locale.US, "%,.2f", v)
+private fun tk(v: Double) = com.example.cashbookbd.core.AmountFormat.format(v, 2)
 
 @Composable
 fun HotelAccountsEntryScreen(
