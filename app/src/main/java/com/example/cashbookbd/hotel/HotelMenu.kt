@@ -98,8 +98,9 @@ object HotelMenu {
         "hotel.booking.view",
     )
 
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, PARENT_PERMISSIONS + all.flatMap { it.anyOf })
+        visible(permissions).isNotEmpty()
 
     fun visible(permissions: List<Permission>?): List<HotelItem> =
         all.filter { Permissions.hasAny(permissions, it.anyOf) }

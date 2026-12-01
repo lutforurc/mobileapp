@@ -48,8 +48,9 @@ object TransactionMenu {
     fun byKey(key: String?): TransactionItem? = key?.let { byKey[it] }
 
     /** True when the user can see the Transaction parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        MenuPermissions.hasMenu(permissions, "transaction")
+        visible(permissions).isNotEmpty()
 
     /** Transaction entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<TransactionItem> =

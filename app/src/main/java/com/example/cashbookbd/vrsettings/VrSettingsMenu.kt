@@ -35,8 +35,9 @@ object VrSettingsMenu {
     fun byKey(key: String?): VrSettingsItem? = key?.let { byKey[it] }
 
     /** True when the user can see the VR Settings parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        MenuPermissions.hasMenu(permissions, "voucher_settings")
+        visible(permissions).isNotEmpty()
 
     /** VR Settings entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<VrSettingsItem> =

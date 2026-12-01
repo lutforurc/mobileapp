@@ -120,8 +120,9 @@ object ProductionMenu {
         "production.report.view",
     )
 
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, PARENT_PERMISSIONS)
+        visible(permissions).isNotEmpty()
 
     fun visible(permissions: List<Permission>?): List<ProductionItem> =
         all.filter { Permissions.hasAny(permissions, it.anyOf) }

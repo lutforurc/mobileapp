@@ -68,8 +68,9 @@ object InvoiceMenu {
     fun byKey(key: String?): InvoiceItem? = key?.let { byKey[it] }
 
     /** True when the user can see the Invoice parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        MenuPermissions.hasMenu(permissions, "invoice")
+        visible(permissions).isNotEmpty()
 
     /** Invoice entries the user is allowed to open, in registry order. */
     fun visible(

@@ -29,8 +29,9 @@ object LabourMenu {
     fun byKey(key: String?): LabourItem? = key?.let { byKey[it] }
 
     /** The web gates the group on the two view permissions (menuPermissions.ts). */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, all.flatMap { it.anyOf })
+        visible(permissions).isNotEmpty()
 
     /** Entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<LabourItem> =

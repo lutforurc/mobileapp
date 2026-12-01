@@ -44,8 +44,9 @@ object ProductTrackingMenu {
     val PARENT_PERMISSIONS: List<String> =
         listOf("product.tracking.settings.view", "product.tracking.report.view")
 
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, PARENT_PERMISSIONS)
+        visible(permissions).isNotEmpty()
 
     fun visible(permissions: List<Permission>?): List<ProductTrackingItem> =
         all.filter { Permissions.hasAny(permissions, it.anyOf) }

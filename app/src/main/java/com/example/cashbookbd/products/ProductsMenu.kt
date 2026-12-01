@@ -44,8 +44,9 @@ object ProductsMenu {
     fun byKey(key: String?): ProductItem? = key?.let { byKey[it] }
 
     /** True when the user can see the Products parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        MenuPermissions.hasMenu(permissions, "products")
+        visible(permissions).isNotEmpty()
 
     /** Products entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<ProductItem> =

@@ -115,8 +115,9 @@ object AssetMenu {
     /** The web's `asset` menuPermissions key, verbatim. */
     val PARENT_PERMISSIONS: List<String> = listOf(PERM_CATEGORY_VIEW, PERM_REGISTER_VIEW)
 
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, PARENT_PERMISSIONS + all.flatMap { it.anyOf })
+        visible(permissions).isNotEmpty()
 
     fun visible(permissions: List<Permission>?): List<AssetItem> =
         all.filter { Permissions.hasAny(permissions, it.anyOf) }

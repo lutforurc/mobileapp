@@ -70,11 +70,11 @@ object BranchTransferMenu {
         ),
         BranchTransferItem(
             "branchReceiveReport", "Receive Report",
-            listOf("branch.received.create"),
+            listOf("branch.received.report.view"),
         ),
         BranchTransferItem(
             "branchStockReport", "Branch Stock",
-            listOf("product.stock.view"),
+            listOf("branch.stock.view"),
         ),
     )
 
@@ -97,8 +97,9 @@ object BranchTransferMenu {
         "product.in.create", "product.in.report.view", "product.in.approve", "product.in.reason.manage",
     )
 
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, PARENT_PERMISSIONS)
+        visible(permissions).isNotEmpty()
 
     /** Entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<BranchTransferItem> =

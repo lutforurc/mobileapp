@@ -36,7 +36,7 @@ object AdminMenu {
     /** Routes to the Business Types screen (form + list, switch, no delete). */
     const val BUSINESS_TYPES_KEY = "businessTypes"
 
-    private val USER_VIEW = listOf("all.user.view", "user.view")
+    private val USER_VIEW = listOf("all.user.view")
 
     val all: List<AdminItem> = listOf(
         // Each item is gated on its OWN web-sidebar permission, not a broad
@@ -46,48 +46,47 @@ object AdminMenu {
         // Product Tracking moved to its own drawer section (with its two
         // reports), mirroring the web's product_tracking sidebar group.
         AdminItem("softwareInfo", "Software Information", listOf("software.information"), supported = true),
-        // Personal setting — no permission, exactly like the web route.
-        AdminItem("arrangeMenu", "Arrange Menu", emptyList(), supported = true),
+        AdminItem("arrangeMenu", "Arrange Menu", listOf("menu.arrangement"), supported = true),
         AdminItem("userList", "User List", USER_VIEW, supported = true),
-        AdminItem("onlineUsers", "Online Users", listOf("online.users", "user.view"), supported = true),
+        AdminItem("onlineUsers", "Online Users", listOf("online.users"), supported = true),
         // Its own permission, not borrowed from online.users: seeing who is
         // working right now and reading back over someone's hours are different
         // questions to be allowed to ask.
         AdminItem("loginHistory", "Login History", listOf("user.login.log"), supported = true),
-        AdminItem("companyUser", "Company User", listOf("company.user", "user.view"), supported = true),
+        AdminItem("companyUser", "Company User", listOf("company.user"), supported = true),
         AdminItem(
             "resellers", "Resellers",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("reseller.view"), supported = true,
         ),
         // Platform broadcasts; the server additionally restricts to company 1.
         AdminItem(
             "adminNotifications", "Admin Notifications",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("admin.notifications.view"), supported = true,
         ),
         // Platform screens (the server additionally restricts to platform admin).
         AdminItem(
             "inAppMessages", "In-App Messages",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("admin.in.app.messages.view"), supported = true,
         ),
         // The trades a branch may say it is in (web 51b6c5d8) — a switch and
         // no bin: branches store the id, so a freed one would be inherited.
         AdminItem(
             BUSINESS_TYPES_KEY, "Business Types",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("business.create"), supported = true,
         ),
         AdminItem(
             "inventorySystems", "Inventory Systems",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("inventory.systems.view"), supported = true,
         ),
         // The walkthrough-link list this app's tutorial buttons read from.
         AdminItem(
             "tutorialVideos", "Tutorial Videos",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true,
+            listOf("tutorial.videos.manage"), supported = true,
         ),
         // The platform's master website templates (server: platform.admin).
         AdminItem(
             "websiteTemplates", "Website Templates",
-            listOf("reseller.view", "subscription.view", "all.user.view"), supported = true, platformOnly = true,
+            listOf("website.templates.manage"), supported = true, platformOnly = true,
         ),
         AdminItem("smsLogs", "SMS Logs", listOf("sms.logs"), supported = true),
         AdminItem("smsTemplates", "SMS Templates", listOf("sms.templates"), supported = true),
@@ -96,11 +95,11 @@ object AdminMenu {
         AdminItem("roles", "Roles", listOf("roles.view"), supported = true),
         AdminItem("addRoles", "Add Roles", listOf("roles.create"), supported = true),
         // Global Spatie permissions; the server restricts writes to company 1.
-        AdminItem("addPermission", "Add Permission", listOf("roles.create"), supported = true),
+        AdminItem("addPermission", "Add Permission", listOf("permission.create"), supported = true),
         AdminItem("dayClose", "Day Close", listOf("dayclose.create"), supported = true),
-        AdminItem("addGroupReport", "Add Group Report", listOf("group.report"), supported = true),
+        AdminItem("addGroupReport", "Add Group Report", listOf("group.report.setup"), supported = true),
         AdminItem("orders", "Orders", listOf("order.view"), supported = true),
-        AdminItem("orderWithTransaction", "Order With Transaction", listOf("order.view"), supported = true),
+        AdminItem("orderWithTransaction", "Order With Transaction", listOf("order.transaction.view"), supported = true),
         AdminItem("averagePrice", "Average Price", listOf("order.avg.price"), supported = true),
         // The two delivery reports: what is still owed, and one order's
         // deliveries. Both read endpoints the app already calls.
@@ -119,8 +118,9 @@ object AdminMenu {
     fun byKey(key: String?): AdminItem? = key?.let { byKey[it] }
 
     /** True when the user can see the Admin parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        MenuPermissions.hasMenu(permissions, "admin")
+        visible(permissions).isNotEmpty()
 
     /** Admin entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?, isPlatformAdmin: Boolean = false): List<AdminItem> =

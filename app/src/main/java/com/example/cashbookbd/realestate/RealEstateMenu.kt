@@ -49,7 +49,7 @@ object RealEstateMenu {
         RealEstateItem("reCheckRegister", "Check Register", listOf("check.register.view")),
         // The web sidebar has no Location entry â€” this mobile-only list keeps
         // the section's base permission.
-        RealEstateItem("reAreas", "Location", listOf(SECTION_PERMISSION)),
+        RealEstateItem("reAreas", "Location", listOf("real.estate.area.view")),
         RealEstateItem("reProjects", "Projects", listOf("real.estate.project.view")),
         RealEstateItem("reBuildings", "Buildings", listOf("real.estate.building.view")),
         RealEstateItem("reFloors", "Floor List", listOf("real.estate.floor.view")),
@@ -90,8 +90,9 @@ object RealEstateMenu {
      * lives in. real.estate.view stays in the union: it is what opened the
      * whole module before the screens had permissions of their own.
      */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, listOf(SECTION_PERMISSION) + all.flatMap { it.anyOf })
+        visible(permissions).isNotEmpty()
 
     /** True when this branch's business type gets the section (web: type 9 only). */
     fun visibleForBranch(businessTypeId: Int?): Boolean = businessTypeId == BUSINESS_TYPE_ID

@@ -29,8 +29,9 @@ object RequisitionMenu {
     fun byKey(key: String?): RequisitionItem? = key?.let { byKey[it] }
 
     /** True when the user can see the Requisition parent section at all. */
+    // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        Permissions.hasAny(permissions, all.flatMap { it.anyOf })
+        visible(permissions).isNotEmpty()
 
     /** Requisition entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?): List<RequisitionItem> =
