@@ -318,7 +318,7 @@ fun AuthenticatedShell(
                     // One button, never two: a page with somewhere to go back to shows
                     // the back arrow; the first page shows the menu. The drawer still
                     // opens from the left-edge swipe on every page.
-                    if (navController.previousBackStackEntry != null) {
+                    if (currentRoute != Routes.HOME && navController.previousBackStackEntry != null) {
                         com.example.cashbookbd.ui.components.BackButton(
                             onClick = { navController.popBackStack() },
                         )
