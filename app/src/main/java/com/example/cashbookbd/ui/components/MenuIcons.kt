@@ -23,7 +23,8 @@ object MenuIcons {
         // otherwise pick a less telling glyph.
         listOf("referrer", "referer") to Icons.Filled.Handshake,
         listOf("audit") to Icons.Filled.Policy,
-        listOf("software") to Icons.Filled.Info,
+        listOf("software") to Icons.Filled.Computer,
+        listOf("average price", "price") to Icons.Filled.PriceChange,
         // The three profit statements, each its own glyph.
         listOf("product profit") to Icons.Filled.QueryStats,
         listOf("invoice wise profit", "invoice profit") to Icons.Filled.PriceCheck,
