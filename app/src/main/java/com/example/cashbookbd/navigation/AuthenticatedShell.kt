@@ -320,7 +320,6 @@ fun AuthenticatedShell(
                     if (navController.previousBackStackEntry != null) {
                         com.example.cashbookbd.ui.components.BackButton(
                             onClick = { navController.popBackStack() },
-                            modifier = Modifier.padding(end = 4.dp),
                         )
                     } else {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {

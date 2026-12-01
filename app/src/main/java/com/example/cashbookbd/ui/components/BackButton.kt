@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +21,8 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onClick = onClick, modifier = modifier) {
+    // Narrower than the 48dp default so the title sits close to the arrow.
+    IconButton(onClick = onClick, modifier = modifier.width(40.dp)) {
         Icon(
             LongBackArrow,
             contentDescription = "Back",
