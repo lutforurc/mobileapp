@@ -5,6 +5,13 @@ import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.filled.Bed
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenuItem
@@ -461,11 +468,11 @@ fun HotelBookingsScreen(
 }
 
 /**
- * One booking as a card: who and the status on top, the stay and the party
- * under it, a hold's countdown where there is one, and the desk's actions as
- * a wrapping row at the foot. Fits any width — nothing scrolls sideways.
+ * One booking as a card, carrying the web list's columns: # and Booking with
+ * the Status beside them, then Booking Information and Holds. A stripe down
+ * the left in the status colour lets a long list be read by colour; the
+ * desk's actions sit behind the ⋮ in the corner, with the web's icons.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BookingCard(
     r: HotelBookingRow,
@@ -486,99 +493,159 @@ private fun BookingCard(
     val danger = MaterialTheme.appColors.danger
     val warning = MaterialTheme.appColors.warning
     val walkIn = r.bookingType == "walk_in"
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            // The web's columns, top to bottom: # and Booking, Status beside
-            // them; then Booking Information and Holds side by side.
-            Row(verticalAlignment = Alignment.Top) {
+    val stripe = hotelStatusColor(r.status)
+    val primary = MaterialTheme.colorScheme.primary
+
+    val closed = r.status == "cancelled" || r.status == "expired" || r.status == "no_show"
+    val open = r.status == "hold" || r.status == "confirmed" || r.status == "checked_in"
+    // The web's row of icon buttons, folded into one menu: the same icons,
+    // each with its word, in the order the desk uses them; Cancel last.
+    val actions = if (closed) emptyList() else buildList {
+        if (r.status != "checked_out") add(BookingAction("Edit", Icons.Filled.Edit, onEdit))
+        if (canAllot && open && !walkIn) {
+            if (r.status == "checked_in") add(BookingAction("Guests", Icons.Filled.People, onAllot))
+            else add(BookingAction("Check in", Icons.AutoMirrored.Filled.Login, onAllot))
+        }
+        add(BookingAction("Bill", Icons.Filled.Description, onBill))
+        if (canCheckOut && r.status == "checked_in") add(BookingAction("Check out", Icons.AutoMirrored.Filled.Logout, onCheckOut))
+        if (open && !walkIn) add(BookingAction("Move", Icons.Filled.OpenWith, onMove))
+        if (r.bookerMobile.isNotBlank()) add(BookingAction("History", Icons.Filled.History, onHistory))
+        // Offered only where the server would accept it: confirmed, not a
+        // walk-in, nobody recorded, the arrival night over.
+        if (canCancel && r.status == "confirmed" && !walkIn &&
+            r.guestsCount == 0 && r.checkInDate.take(10) < SimpleDate.today().toApi()
+        ) {
+            add(BookingAction("No-show", Icons.Filled.PersonOff, onNoShow, warning))
+        }
+        if (canCancel && r.status != "checked_out") add(BookingAction("Cancel", Icons.Filled.Cancel, onCancel, danger))
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind { drawRect(stripe, size = androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height)) }
+                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 12.dp),
+        ) {
+            // # · Booking no (a link) · status · ⋮
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (r.serialNo > 0) {
                     Text(
-                        "${r.serialNo}",
+                        "#${r.serialNo}",
                         style = MaterialTheme.typography.labelSmall,
                         color = muted,
-                        modifier = Modifier.padding(end = 8.dp, top = 2.dp),
+                        modifier = Modifier.padding(end = 6.dp),
                     )
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    // The number reads as a link, as on the web; it opens the booking.
-                    Text(
-                        r.bookingNo,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = AppFontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                        maxLines = 1,
-                        modifier = Modifier.clickable(onClick = onEdit),
-                    )
-                    // The name opens the guest's history where there is a mobile to find them by.
-                    Text(
-                        r.bookerName.ifBlank { "-" },
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        modifier = if (r.bookerMobile.isNotBlank()) Modifier.clickable(onClick = onHistory) else Modifier,
-                    )
-                }
-                // Status: the chip, then what it is waiting for, then a free stay.
-                Column(horizontalAlignment = Alignment.End) {
-                    HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
-                    if (r.status == "hold") {
-                        val words = holdCountdown(r.holdUntil, now)
-                        Text(
-                            words.text,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = AppFontWeight.Bold,
-                            color = when (words.tone) {
-                                HoldTone.LAPSED -> danger
-                                HoldTone.URGENT -> warning
-                                else -> muted
-                            },
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
+                Text(
+                    r.bookingNo,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = primary,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f).clickable(onClick = onEdit),
+                )
+                HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
+                if (actions.isNotEmpty()) {
+                    var menuOpen by remember { mutableStateOf(false) }
+                    Box {
+                        androidx.compose.material3.IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Actions", tint = muted)
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            actions.forEach { a ->
+                                DropdownMenuItem(
+                                    text = { Text(a.label, color = a.tint ?: MaterialTheme.colorScheme.onSurface) },
+                                    leadingIcon = { Icon(a.icon, contentDescription = null, tint = a.tint ?: primary) },
+                                    onClick = {
+                                        menuOpen = false
+                                        a.onClick()
+                                    },
+                                )
+                            }
+                        }
                     }
-                    if (r.stayKind.isNotBlank() && r.stayKind != "paid") {
-                        Text(
-                            if (r.stayKind == "house_use") "House use" else "Complimentary",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = AppFontWeight.SemiBold,
-                            color = warning,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
+                } else {
+                    Spacer(Modifier.width(12.dp))
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.appColors.divider)
+            // The guest: the name opens their history where there is a mobile.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .padding(top = 4.dp, end = 12.dp)
+                    .then(if (r.bookerMobile.isNotBlank()) Modifier.clickable(onClick = onHistory) else Modifier),
+            ) {
+                Icon(Icons.Filled.Person, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
+                Text(
+                    r.bookerName.ifBlank { "-" },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.SemiBold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false),
+                )
+                if (r.bookerMobile.isNotBlank()) {
+                    Text(
+                        "  ·  ${r.bookerMobile}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted,
+                        maxLines = 1,
+                    )
+                }
+            }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Booking Information", style = MaterialTheme.typography.labelSmall, color = muted)
-                    if (walkIn) {
-                        // A meal, not a stay: the day it was served, and no room.
-                        Text(DateFormat.dayMonthYear(r.checkInDate), style = MaterialTheme.typography.bodySmall)
-                        Text("Walk-in, no room", style = MaterialTheme.typography.labelSmall, color = muted)
-                    } else {
-                        Text(
-                            "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                        )
-                        Text(
-                            buildString {
-                                append(if (r.nights == 1) "1 night" else "${r.nights} nights")
-                                if (r.bookingDate.isNotBlank()) append(" (Booked on: ${DateFormat.dayMonthYear(r.bookingDate)})")
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                        )
+            // Booking Information and Holds, each behind its own icon.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Filled.DateRange, contentDescription = null, tint = primary, modifier = Modifier.size(18.dp))
+                    Column(modifier = Modifier.padding(start = 6.dp)) {
+                        if (walkIn) {
+                            // A meal, not a stay: the day it was served, and no room.
+                            Text(DateFormat.dayMonthYear(r.checkInDate), style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
+                            Text("Walk-in, no room", style = MaterialTheme.typography.labelSmall, color = muted)
+                        } else {
+                            Text(
+                                "${DateFormat.dayMonthYear(r.checkInDate)} → ${DateFormat.dayMonthYear(r.checkOutDate)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = AppFontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                if (r.nights == 1) "1 night" else "${r.nights} nights",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = muted,
+                            )
+                            if (r.bookingDate.isNotBlank()) {
+                                Text(
+                                    "Booked on ${DateFormat.dayMonthYear(r.bookingDate)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = muted,
+                                )
+                            }
+                        }
                     }
                 }
-                // Holds: rooms and hall sittings said separately, guests under
-                // the rooms, a hall's seats under the hall.
+                // Holds: rooms and hall sittings said apart, guests under the rooms.
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("Holds", style = MaterialTheme.typography.labelSmall, color = muted)
                     val rooms = r.roomsHeld
                     val sittings = r.sittingsHeld
                     if (rooms > 0) {
-                        Text("$rooms ${if (rooms == 1) "Room" else "Rooms"}", style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Bed, contentDescription = null, tint = primary, modifier = Modifier.size(16.dp))
+                            Text(
+                                " $rooms ${if (rooms == 1) "Room" else "Rooms"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = AppFontWeight.SemiBold,
+                            )
+                        }
                         if (r.statedAdults > 0) {
                             Text(
                                 "${r.statedAdults}${if (r.statedChildren > 0) " + ${r.statedChildren}" else ""} Guest",
@@ -592,7 +659,7 @@ private fun BookingCard(
                             "$sittings ${if (sittings == 1) "Hall Room" else "Hall Rooms"}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = AppFontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = primary,
                         )
                         if (r.hallSeats > 0) {
                             Text("${r.hallSeats} Seats", style = MaterialTheme.typography.labelSmall, color = muted)
@@ -602,50 +669,25 @@ private fun BookingCard(
                 }
             }
 
-            // The doors off a booking, in the order the desk uses them; Cancel
-            // last because nobody wants it pressed by accident. A closed one has none.
-            val closed = r.status == "cancelled" || r.status == "expired" || r.status == "no_show"
-            if (!closed) {
-                val open = r.status == "hold" || r.status == "confirmed" || r.status == "checked_in"
-                // The web's row of icon buttons, folded into one menu: the same
-                // icons, each with its word, in the order the desk uses them.
-                val actions = buildList {
-                    if (r.status != "checked_out") add(BookingAction("Edit", Icons.Filled.Edit, onEdit))
-                    if (canAllot && open && !walkIn) {
-                        if (r.status == "checked_in") add(BookingAction("Guests", Icons.Filled.People, onAllot))
-                        else add(BookingAction("Check in", Icons.AutoMirrored.Filled.Login, onAllot))
-                    }
-                    add(BookingAction("Bill", Icons.Filled.Description, onBill))
-                    if (canCheckOut && r.status == "checked_in") add(BookingAction("Check out", Icons.AutoMirrored.Filled.Logout, onCheckOut))
-                    if (open && !walkIn) add(BookingAction("Move", Icons.Filled.OpenWith, onMove))
-                    if (r.bookerMobile.isNotBlank()) add(BookingAction("History", Icons.Filled.History, onHistory))
-                    // Offered only where the server would accept it: confirmed,
-                    // not a walk-in, nobody recorded, the arrival night over.
-                    if (canCancel && r.status == "confirmed" && !walkIn &&
-                        r.guestsCount == 0 && r.checkInDate.take(10) < SimpleDate.today().toApi()
-                    ) {
-                        add(BookingAction("No-show", Icons.Filled.PersonOff, onNoShow, warning))
-                    }
-                    // Last, so nobody presses it by accident.
-                    if (canCancel && r.status != "checked_out") add(BookingAction("Cancel", Icons.Filled.Cancel, onCancel, danger))
+            // What the booking is waiting for, and a free stay, under it all.
+            val notes = buildList {
+                if (r.status == "hold") {
+                    val words = holdCountdown(r.holdUntil, now)
+                    add(
+                        "Hold · ${words.text}" to when (words.tone) {
+                            HoldTone.LAPSED -> danger
+                            HoldTone.URGENT -> warning
+                            else -> muted
+                        },
+                    )
                 }
-                var menuOpen by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.CenterEnd) {
-                    SecondaryButton(text = "Actions ▾", onClick = { menuOpen = true })
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        actions.forEach { a ->
-                            DropdownMenuItem(
-                                text = { Text(a.label, color = a.tint ?: MaterialTheme.colorScheme.onSurface) },
-                                leadingIcon = {
-                                    Icon(a.icon, contentDescription = null, tint = a.tint ?: MaterialTheme.colorScheme.primary)
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    a.onClick()
-                                },
-                            )
-                        }
-                    }
+                if (r.stayKind.isNotBlank() && r.stayKind != "paid") {
+                    add((if (r.stayKind == "house_use") "House use" else "Complimentary") to warning)
+                }
+            }
+            if (notes.isNotEmpty()) {
+                Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    notes.forEach { (text, colour) -> HotelPill(text = text, color = colour) }
                 }
             }
         }

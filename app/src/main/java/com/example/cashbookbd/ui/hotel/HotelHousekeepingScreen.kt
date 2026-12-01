@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -657,19 +658,11 @@ private fun HkRoomCard(
             }
             Spacer(Modifier.height(6.dp))
             val moves = HK_STATES.filter { it.id != room.status }
-            // "Dirty" keeps its word; the other three are icons on one line.
-            moves.filter { it.id == "dirty" }.forEach { s ->
-                SecondaryButton(
-                    text = s.name,
-                    onClick = { onMove(room, s.id) },
-                    enabled = !saving,
-                    compact = true,
-                )
-                Spacer(Modifier.height(4.dp))
-            }
+            // All four states as icons on one line; their words stay as labels.
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 moves.forEach { s ->
                     val icon = when (s.id) {
+                        "dirty" -> Icons.Filled.DeleteSweep
                         "cleaning" -> Icons.Filled.CleaningServices
                         "clean" -> Icons.Filled.CheckCircle
                         "out_of_order" -> Icons.Filled.Block
