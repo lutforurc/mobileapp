@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
@@ -319,13 +318,10 @@ fun AuthenticatedShell(
                     // the back arrow; the first page shows the menu. The drawer still
                     // opens from the left-edge swipe on every page.
                     if (navController.previousBackStackEntry != null) {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                        com.example.cashbookbd.ui.components.BackButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.padding(end = 4.dp),
+                        )
                     } else {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Filled.Menu, contentDescription = "Open menu")
