@@ -120,22 +120,9 @@ fun LoginScreen(
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(R.drawable.logo),
                 contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.width(200.dp),
+                modifier = Modifier.width(150.dp),
             )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.login_welcome),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.login_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(32.dp))
 
             // Identifier: email / phone / username
             AppTextField(

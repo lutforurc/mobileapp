@@ -31,8 +31,6 @@
     <string name="account_request_deletion">Request Account Deletion</string>
 
     <!-- Login -->
-    <string name="login_welcome">Welcome back</string>
-    <string name="login_subtitle">Sign in to continue to CashBookBD</string>
     <string name="login_identifier_caption">Email, phone or username</string>
     <string name="login_identifier_label">Enter email, phone or username</string>
     <string name="login_password_caption">Password</string>

@@ -31,8 +31,6 @@
     <string name="account_request_deletion">অ্যাকাউন্ট ডিলিটের অনুরোধ</string>
 
     <!-- Login -->
-    <string name="login_welcome">আবার স্বাগতম</string>
-    <string name="login_subtitle">চালিয়ে যেতে CashBookBD-তে সাইন ইন করুন</string>
     <string name="login_identifier_caption">ইমেইল, ফোন বা ইউজারনেম</string>
     <string name="login_identifier_label">ইমেইল, ফোন বা ইউজারনেম লিখুন</string>
     <string name="login_password_caption">পাসওয়ার্ড</string>
