@@ -565,6 +565,7 @@ object ServiceLocator {
         reportRepository ?: synchronized(this) {
             reportRepository ?: ReportRepository(
                 api = provideApiService(context),
+                ownBranchId = { provideSessionManager(context).state.value.settings?.branchId },
             ).also { reportRepository = it }
         }
 

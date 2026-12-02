@@ -49,8 +49,8 @@ import com.example.cashbookbd.R
 /** Shared geometry, so every button in the app lines up. */
 private val ButtonHeight = 32.dp
 
-/** Matches an OutlinedTextField, for buttons that sit in a form row. */
-private val FieldHeight = 36.dp
+/** A button in a form row is exactly a field's height — the one [FormFieldHeight]. */
+private val FieldHeight = FormFieldHeight
 
 /**
  * Toolbar sizing. Chrome beside a table — page size, "+ Add …" — reads as heavy

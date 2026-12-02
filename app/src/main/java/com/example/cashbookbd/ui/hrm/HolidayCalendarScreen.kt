@@ -124,7 +124,11 @@ class HolidayCalendarViewModel(
                 is Resource.Success -> _uiState.update {
                     it.copy(
                         isBranchesLoading = false,
-                        branches = listOf(ALL_BRANCHES) + result.data.branches,
+                        // "All" only for Head Office (the server lists one branch
+                        // otherwise); the user's own branch (listed first) is the default.
+                        branches = (if (result.data.branches.size > 1) listOf(ALL_BRANCHES) else emptyList()) +
+                            result.data.branches,
+                        selectedBranch = result.data.branches.firstOrNull() ?: it.selectedBranch,
                     )
                 }
                 is Resource.Error -> _uiState.update {

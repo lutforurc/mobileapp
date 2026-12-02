@@ -126,15 +126,20 @@ class ProductTrackingSettingsViewModel(
             val result = reportRepository.getBranches()
             if (result is Resource.Success) {
                 _uiState.update { state ->
+                    // "All Branch" only for Head Office; own branch (listed first) by default.
+                    val own = result.data.branches.map { SelectorOption(id = it.id.toString(), label = it.name) }
                     state.copy(
-                        branches = listOf(ALL_BRANCHES) + result.data.branches.map {
-                            SelectorOption(id = it.id.toString(), label = it.name)
-                        },
+                        branches = (if (own.size > 1) listOf(ALL_BRANCHES) else emptyList()) + own,
+                        branch = if (state.editingId == null) own.firstOrNull() ?: state.branch else state.branch,
                     )
                 }
+                loadProducts()
             }
         }
     }
+
+    // The latest scope wins: a slower answer for the previous branch must not land last.
+    private var productsJob: kotlinx.coroutines.Job? = null
 
     /**
      * The Product dropdown offers only what is NOT yet configured for exactly
@@ -143,7 +148,8 @@ class ProductTrackingSettingsViewModel(
     private fun loadProducts() {
         val state = _uiState.value
         if (!state.canManage) return
-        viewModelScope.launch {
+        productsJob?.cancel()
+        productsJob = viewModelScope.launch {
             val result = repository.fetchAvailableProducts(
                 branchId = state.branch.id.toLongOrNull() ?: 0L,
                 coa4Id = state.party?.id?.toLong() ?: 0L,
@@ -234,7 +240,8 @@ class ProductTrackingSettingsViewModel(
 
     fun cancelEdit() = _uiState.update {
         it.copy(
-            editingId = null, product = null, party = null, branch = ALL_BRANCHES,
+            editingId = null, product = null, party = null,
+            branch = it.branches.firstOrNull { b -> b != ALL_BRANCHES } ?: ALL_BRANCHES,
             trackSalesBill = true, trackPurchaseBill = true,
             trackCashReceived = true, trackCashPayment = true, isActive = true,
         )

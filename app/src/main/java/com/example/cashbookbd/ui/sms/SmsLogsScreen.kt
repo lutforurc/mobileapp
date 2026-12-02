@@ -105,7 +105,16 @@ class SmsLogsViewModel(
     private fun loadBranches() {
         viewModelScope.launch {
             when (val result = reportRepository.getBranches()) {
-                is Resource.Success -> _uiState.update { it.copy(branches = result.data.branches) }
+                is Resource.Success -> {
+                    // Default to the user's own branch (listed first); reload for it.
+                    _uiState.update {
+                        it.copy(
+                            branches = result.data.branches,
+                            selectedBranchId = result.data.branches.firstOrNull()?.id ?: it.selectedBranchId,
+                        )
+                    }
+                    load(page = 1)
+                }
                 is Resource.Error -> _uiState.update {
                     // The dropdown just stays "All Branches"; only a 401 matters.
                     it.copy(sessionExpired = it.sessionExpired || result.isUnauthorized)
@@ -251,8 +260,9 @@ fun SmsLogsScreen(
 @Composable
 private fun SmsLogsFilters(state: SmsLogsUiState, viewModel: SmsLogsViewModel) {
     // "All Branches" first, like the web's optional branch filter.
+    // ("All Branches" only for Head Office: the server lists one branch otherwise.)
     val branchOptions = remember(state.branches) {
-        listOf(SelectorOption("", "All Branches")) +
+        (if (state.branches.size > 1) listOf(SelectorOption("", "All Branches")) else emptyList()) +
             state.branches.map { SelectorOption(it.id.toString(), it.name) }
     }
     AppSelectDropdown(

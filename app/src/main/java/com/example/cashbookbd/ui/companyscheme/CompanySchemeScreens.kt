@@ -97,6 +97,9 @@ import kotlin.math.roundToLong
 
 private val ALL_BRANCH = SelectorOption("0", "All Branch")
 
+/** "All Branch" only for Head Office — the server lists just the user's own branch otherwise. */
+private fun withAllBranch(list: List<SelectorOption>) = (if (list.size > 1) listOf(ALL_BRANCH) else emptyList()) + list
+
 private fun dmy(value: String): String = SimpleDate.fromApi(value.take(10))?.toDisplay() ?: value.ifBlank { "-" }
 
 /** The web's money(): a nought is a dash. */
@@ -199,7 +202,7 @@ class SchemeReceivableViewModel(
     init {
         viewModelScope.launch {
             val list = reports.branchOptions()
-            _uiState.update { it.copy(branches = listOf(ALL_BRANCH) + list) }
+            _uiState.update { it.copy(branches = withAllBranch(list), branch = list.firstOrNull() ?: ALL_BRANCH) }
         }
         // The bank heads (CoA L3 2).
         viewModelScope.launch {
@@ -236,7 +239,7 @@ class SchemeReceivableViewModel(
 
     fun reset() = _uiState.update {
         it.copy(
-            party = null, branch = ALL_BRANCH, status = STATUSES.first(), search = "", rows = null,
+            party = null, branch = it.branches.firstOrNull { b -> b != ALL_BRANCH } ?: ALL_BRANCH, status = STATUSES.first(), search = "", rows = null,
             summary = null, reconcile = null, picked = emptyMap(), fillAmount = "", resetKey = it.resetKey + 1,
         )
     }
@@ -675,7 +678,7 @@ class SchemeReceiptsViewModel(
     init {
         viewModelScope.launch {
             val list = reports.branchOptions()
-            _uiState.update { it.copy(branches = listOf(ALL_BRANCH) + list) }
+            _uiState.update { it.copy(branches = withAllBranch(list), branch = list.firstOrNull() ?: ALL_BRANCH) }
         }
     }
 
@@ -687,7 +690,7 @@ class SchemeReceiptsViewModel(
 
     fun reset() = _uiState.update {
         it.copy(
-            party = null, branch = ALL_BRANCH, startDate = SimpleDate.today(), endDate = SimpleDate.today(),
+            party = null, branch = it.branches.firstOrNull { b -> b != ALL_BRANCH } ?: ALL_BRANCH, startDate = SimpleDate.today(), endDate = SimpleDate.today(),
             lines = null, total = 0.0, resetKey = it.resetKey + 1,
         )
     }

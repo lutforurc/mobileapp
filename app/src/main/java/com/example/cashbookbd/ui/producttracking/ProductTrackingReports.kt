@@ -83,6 +83,17 @@ import kotlinx.coroutines.launch
 
 private val ALL_BRANCHES = SelectorOption(id = "0", label = "All Branch")
 
+/**
+ * "All Branch" only for Head Office (the server lists one branch otherwise),
+ * with the user's own branch — listed first by ReportRepository — as default.
+ */
+private class BranchChoices(val list: List<SelectorOption>, val default: SelectorOption?)
+
+private fun branchOptions(branches: List<com.example.cashbookbd.ui.reports.model.BranchOption>): BranchChoices {
+    val own = branches.map { SelectorOption(id = it.id.toString(), label = it.name) }
+    return BranchChoices((if (own.size > 1) listOf(ALL_BRANCHES) else emptyList()) + own, own.firstOrNull())
+}
+
 /** The web's line_type → label table; unknown values pass through raw. */
 private val LINE_TYPE_LABELS = mapOf(
     "sales_bill" to "Sales Bill",
@@ -141,21 +152,23 @@ class ProductStatementViewModel(
         viewModelScope.launch {
             val result = reportRepository.getBranches()
             if (result is Resource.Success) {
+                val own = branchOptions(result.data.branches)
                 _uiState.update { state ->
-                    state.copy(
-                        branches = listOf(ALL_BRANCHES) + result.data.branches.map {
-                            SelectorOption(id = it.id.toString(), label = it.name)
-                        },
-                    )
+                    state.copy(branches = own.list, branch = own.default ?: state.branch)
                 }
+                loadProducts()
             }
         }
     }
 
+    // The latest scope wins: a slower answer for the previous branch must not land last.
+    private var productsJob: kotlinx.coroutines.Job? = null
+
     /** The tracked products for the picked scope; refetched on scope change. */
     private fun loadProducts() {
         val state = _uiState.value
-        viewModelScope.launch {
+        productsJob?.cancel()
+        productsJob = viewModelScope.launch {
             val result = repository.fetchTrackedProducts(
                 branchId = state.branch.id.toLongOrNull() ?: 0L,
                 coa4Id = state.party?.id?.toLong() ?: 0L,
@@ -579,12 +592,9 @@ class TrackingSummaryViewModel(
         viewModelScope.launch {
             val result = reportRepository.getBranches()
             if (result is Resource.Success) {
+                val own = branchOptions(result.data.branches)
                 _uiState.update { state ->
-                    state.copy(
-                        branches = listOf(ALL_BRANCHES) + result.data.branches.map {
-                            SelectorOption(id = it.id.toString(), label = it.name)
-                        },
-                    )
+                    state.copy(branches = own.list, branch = own.default ?: state.branch)
                 }
             }
         }

@@ -72,6 +72,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private val ALL_BRANCHES = SelectorOption("", "All Branches")
+
+/** "All Branches" only for Head Office — the server lists just the user's own branch otherwise. */
+private fun withAllBranches(list: List<SelectorOption>) = (if (list.size > 1) listOf(ALL_BRANCHES) else emptyList()) + list
 private val PER_PAGE = listOf(10, 25, 50, 100, 200).map { SelectorOption(it.toString(), it.toString()) }
 
 private fun chartDate(v: String) = SimpleDate.fromApi(v.take(10))?.toDisplay() ?: v.ifBlank { "-" }
@@ -154,9 +157,10 @@ class ApprovalCenterViewModel(
     init {
         viewModelScope.launch {
             val list = reports.branchOptions()
-            _uiState.update { it.copy(branches = listOf(ALL_BRANCHES) + list) }
+            // Own branch (listed first) by default; load once it is set.
+            _uiState.update { it.copy(branches = withAllBranches(list), branch = list.firstOrNull() ?: ALL_BRANCHES) }
+            load()
         }
-        load()
     }
 
     fun onTab(t: ApprovalTab) = _uiState.update { it.copy(tab = t) }
@@ -513,9 +517,10 @@ class ApprovalAuditViewModel(private val api: WebApi, private val reports: Repor
     init {
         viewModelScope.launch {
             val list = reports.branchOptions()
-            _uiState.update { it.copy(branches = listOf(ALL_BRANCHES) + list) }
+            // Own branch (listed first) by default; load once it is set.
+            _uiState.update { it.copy(branches = withAllBranches(list), branch = list.firstOrNull() ?: ALL_BRANCHES) }
+            load()
         }
-        load()
     }
 
     fun onBranch(o: SelectorOption) = _uiState.update { it.copy(branch = o, page = 1) }

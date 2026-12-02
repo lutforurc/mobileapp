@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import com.example.cashbookbd.ui.components.FieldButton
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,7 +76,6 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
-import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.reports.PickerField
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
@@ -585,7 +585,7 @@ private fun TasksBoard(state: MyTasksUiState, viewModel: MyTasksViewModel, conte
                     onSelected = viewModel::onToDate,
                     modifier = Modifier.weight(1f),
                 )
-                SecondaryButton(text = "Search", onClick = viewModel::runSearch, compact = true)
+                FieldButton(text = "Search", onClick = viewModel::runSearch)
             }
             if (state.searching) {
                 Spacer(Modifier.height(6.dp))
@@ -873,11 +873,8 @@ private fun TaskDateField(
     PickerField(
         label = label,
         value = value?.toDisplay().orEmpty(),
-        // Compact drops the floating label to line up with the Search
-        // button beside it, so the empty-state hint carries the label instead.
-        placeholder = label,
+        placeholder = "dd/mm/yyyy",
         trailingIcon = Icons.Filled.DateRange,
-        compact = true,
         modifier = modifier,
         onClick = {
             val seed = value ?: today()

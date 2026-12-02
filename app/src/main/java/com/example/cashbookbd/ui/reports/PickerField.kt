@@ -29,21 +29,17 @@ internal fun PickerField(
     trailingIcon: ImageVector,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    /** Shrinks to line up beside compact toolbar buttons — see [FieldFrame]. */
-    compact: Boolean = false,
     onClick: () -> Unit,
 ) {
     FieldFrame(
         label = label,
         modifier = modifier,
         onClick = onClick,
-        compact = compact,
         trailingIcon = {
             Icon(
                 imageVector = trailingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = if (compact) Modifier.size(15.dp) else Modifier,
             )
         },
     ) {

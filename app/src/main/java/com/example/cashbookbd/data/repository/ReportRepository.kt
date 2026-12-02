@@ -22,6 +22,8 @@ import java.io.IOException
 class ReportRepository(
     private val api: ApiService,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** The signed-in user's own branch — listed first, so it is every picker's default. */
+    private val ownBranchId: () -> Long? = { null },
 ) {
 
     companion object {
@@ -50,7 +52,13 @@ class ReportRepository(
             }
 
             val payload = body.data?.payload
+            // The server already narrows the list (all branches for Head Office,
+            // only the user's own otherwise). The user's own branch goes first,
+            // so every screen that preselects the first branch defaults to it,
+            // as the web does with setBranchId(user.branch_id).
+            val own = ownBranchId()
             val branches = payload?.items.orEmpty().mapNotNull { it.toBranchOption() }
+                .sortedByDescending { it.id == own }
             // Backend's current business date (dd/MM/yyyy) — used as the default range.
             val transactionDate = SimpleDate.fromDisplay(payload?.transactionDate)
             Resource.Success(BranchList(branches = branches, transactionDate = transactionDate))

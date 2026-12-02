@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.account
 
+import com.example.cashbookbd.ui.components.AppTextField
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -472,12 +472,13 @@ private fun RequestFormCard(
                 )
             }
 
-            OutlinedTextField(
+            AppTextField(
                 value = reason,
                 onValueChange = onReason,
-                label = { Text("Reason (optional)") },
+                label = "Reason (optional)",
+                caption = "Reason",
                 modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
+                multiline = true,
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
