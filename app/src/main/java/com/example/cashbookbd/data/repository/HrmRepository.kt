@@ -4,6 +4,8 @@ import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.remote.HrmApiService
 import com.example.cashbookbd.ui.hrm.model.AttendanceDayRow
 import com.example.cashbookbd.ui.hrm.model.AttendanceEntry
+import com.example.cashbookbd.ui.hrm.model.AttendanceSaveResult
+import com.example.cashbookbd.ui.hrm.model.ExistingAttendance
 import com.example.cashbookbd.ui.hrm.model.AttendanceSummary
 import com.example.cashbookbd.ui.hrm.model.BranchAttendanceRow
 import com.example.cashbookbd.ui.hrm.model.HolidayRecord
@@ -344,7 +346,8 @@ class HrmRepository(
         remarks: String?,
         employmentType: String?,
         overtimeMinutes: Int?,
-    ): Resource<String> = request {
+        replaceExisting: Boolean = false,
+    ): Resource<AttendanceSaveResult> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
             addProperty("employee_id", employeeId)
@@ -356,10 +359,31 @@ class HrmRepository(
             addNullable("remarks", remarks)
             addNullable("employment_type", employmentType)
             overtimeMinutes?.let { addProperty("overtime_minutes", it) }
-            addProperty("update_existing", true)
+            // The server never overwrites a day silently: without this it
+            // answers code=entry_exists with the day as it stands.
+            addProperty("update_existing", replaceExisting)
         }
         val response = api.post("hrms/attendance/entries/store", body)
-        parseMessage(response, fallback = "Attendance saved successfully")
+        val root = response.body()?.asObjectOrNull()
+        if (root?.text("code") == "entry_exists") {
+            val e = root.getAsJsonObject("data")?.getAsJsonObject("data")?.getAsJsonObject("existing")
+            return@request Resource.Success(
+                AttendanceSaveResult.Exists(
+                    ExistingAttendance(
+                        employeeName = e?.text("employee_name").orEmpty(),
+                        date = e?.text("attendance_date") ?: date,
+                        inTime = e?.text("in_time"),
+                        outTime = e?.text("out_time"),
+                        approvalStatus = e?.text("approval_status").orEmpty(),
+                    )
+                )
+            )
+        }
+        when (val saved = parseMessage(response, fallback = "Attendance saved successfully")) {
+            is Resource.Success -> Resource.Success(AttendanceSaveResult.Saved(saved.data))
+            is Resource.Error -> saved
+            Resource.Loading -> Resource.Loading
+        }
     }
 
     /**

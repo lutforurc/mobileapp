@@ -77,6 +77,8 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.hrm.model.AttendanceEntry
+import com.example.cashbookbd.ui.hrm.model.AttendanceSaveResult
+import com.example.cashbookbd.ui.hrm.model.ExistingAttendance
 import com.example.cashbookbd.ui.hrm.model.HrmOption
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -143,6 +145,8 @@ data class ManualAttendanceUiState(
     val remarks: String = "",
 
     val isSaving: Boolean = false,
+    /** The day already on file: asked about before it is replaced. */
+    val existingAttendance: ExistingAttendance? = null,
     val showBulkConfirm: Boolean = false,
     val isBulkSaving: Boolean = false,
     val saveMessage: String? = null,
@@ -406,7 +410,16 @@ class ManualAttendanceViewModel(
             branchId = _uiState.value.selectedBranch?.id,
         )
 
-    fun save() {
+    fun onReplaceDismiss() = _uiState.update { it.copy(existingAttendance = null) }
+
+    fun onReplaceConfirm() {
+        _uiState.update { it.copy(existingAttendance = null) }
+        save(replaceExisting = true)
+    }
+
+    fun save() = save(replaceExisting = false)
+
+    private fun save(replaceExisting: Boolean) {
         val state = _uiState.value
         val branch = state.selectedBranch ?: return
         val employeeId = state.employee?.id?.toLongOrNull() ?: return
@@ -425,21 +438,28 @@ class ManualAttendanceViewModel(
                 remarks = state.remarks,
                 employmentType = state.employmentType.id,
                 overtimeMinutes = state.overtimeMinutes,
+                replaceExisting = replaceExisting,
             )
             when (result) {
-                is Resource.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isSaving = false,
-                            saveMessage = result.data,
-                            employee = null,
-                            inTime = "",
-                            outTime = "",
-                            otHours = "",
-                            remarks = "",
-                        )
+                is Resource.Success -> when (val outcome = result.data) {
+                    // The day already has an entry: ask before replacing it.
+                    is AttendanceSaveResult.Exists -> _uiState.update {
+                        it.copy(isSaving = false, existingAttendance = outcome.existing)
                     }
-                    loadEntries()
+                    is AttendanceSaveResult.Saved -> {
+                        _uiState.update {
+                            it.copy(
+                                isSaving = false,
+                                saveMessage = outcome.message,
+                                employee = null,
+                                inTime = "",
+                                outTime = "",
+                                otHours = "",
+                                remarks = "",
+                            )
+                        }
+                        loadEntries()
+                    }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -768,6 +788,27 @@ fun ManualAttendanceScreen(
             },
             confirmButton = { LinkButton(text = "Save All", onClick = viewModel::bulkSave) },
             dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onBulkDismiss) },
+        )
+    }
+
+    state.existingAttendance?.let { existing ->
+        val approval = when (existing.approvalStatus) {
+            "approved" -> "Approved"
+            "rejected" -> "Rejected"
+            else -> "Pending"
+        }
+        AlertDialog(
+            onDismissRequest = viewModel::onReplaceDismiss,
+            title = { Text("Attendance already exists") },
+            text = {
+                Text(
+                    "Attendance for ${existing.employeeName} on " +
+                        "${SimpleDate.fromApi(existing.date)?.toDisplay() ?: existing.date} already exists " +
+                        "(In ${existing.inTime ?: "—"}, Out ${existing.outTime ?: "—"}, $approval). Replace it?",
+                )
+            },
+            confirmButton = { LinkButton(text = "Yes, replace", onClick = viewModel::onReplaceConfirm) },
+            dismissButton = { LinkButton(text = "No", onClick = viewModel::onReplaceDismiss) },
         )
     }
 

@@ -302,3 +302,18 @@ data class EmployeeDetail(
     val standardWorkMinutes: String,
     val employeeSerial: String,
 )
+
+/** The day already on file when a single manual store is refused (entry_exists). */
+data class ExistingAttendance(
+    val employeeName: String,
+    val date: String,
+    val inTime: String?,
+    val outTime: String?,
+    val approvalStatus: String,
+)
+
+/** A single manual store either saved, or found the day already has an entry. */
+sealed interface AttendanceSaveResult {
+    data class Saved(val message: String) : AttendanceSaveResult
+    data class Exists(val existing: ExistingAttendance) : AttendanceSaveResult
+}

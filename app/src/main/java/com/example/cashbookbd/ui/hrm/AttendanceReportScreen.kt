@@ -117,6 +117,10 @@ data class AttendanceReportUiState(
     val employees: List<JsonObject> = emptyList(),
     val leaves: List<JsonObject> = emptyList(),
     val serverActive: Int = 0,
+    /** The report's `holidays`: declared dates, weekly dates (or days as a fallback). */
+    val holidayDates: Set<String> = emptySet(),
+    val weeklyDates: Set<String>? = null,
+    val weeklyDays: Set<Int> = emptySet(),
     val sessionExpired: Boolean = false,
 )
 
@@ -183,8 +187,11 @@ class AttendanceReportViewModel(
                 api.get(
                     "hrms/attendance/entries/report",
                     mapOf(
+                        // No status: the absent rows are made up on this side for
+                        // every employee-day without a row, so every real row must
+                        // come back. The status filter runs locally (buildRows).
                         "date_from" to s.from.toApi(), "date_to" to s.to.toApi(), "branch_id" to branchId,
-                        "status" to s.status.id, "approval_status" to s.approval.id,
+                        "approval_status" to s.approval.id,
                     ),
                 )
             }
@@ -200,11 +207,21 @@ class AttendanceReportViewModel(
                     val payload = r.data.get("data").jAsObj()?.get("data").jAsObj() ?: r.data.get("data").jAsObj() ?: JsonObject()
                     val entries = rowsOf(payload.get("rows")).map { it.toRow() }
                     val active = payload.get("summary").jAsObj()?.jStr("active_employees")?.toDoubleOrNull()?.toInt() ?: 0
+                    val holidays = payload.get("holidays").jAsObj()
+                    // `dates` is a {date: name} map, or [] when PHP had none.
+                    val holidayDates = holidays?.get("dates").jAsObj()?.keySet().orEmpty()
+                    val weeklyDates = holidays?.get("weekly_dates")?.takeIf { it.isJsonArray }?.asJsonArray
+                        ?.mapNotNull { d -> d.takeIf { it.isJsonPrimitive }?.asString?.take(10) }?.toSet()
+                    val weeklyDays = holidays?.get("weekly_days")?.takeIf { it.isJsonArray }?.asJsonArray
+                        ?.mapNotNull { d -> d.takeIf { it.isJsonPrimitive }?.asString?.toIntOrNull() }?.toSet().orEmpty()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             entries = entries,
                             serverActive = active,
+                            holidayDates = holidayDates,
+                            weeklyDates = weeklyDates,
+                            weeklyDays = weeklyDays,
                             employees = (employees.await() as? Resource.Success)?.data?.let { e -> rowsOf(e) }.orEmpty(),
                             leaves = (leaves.await() as? Resource.Success)?.data?.let { l -> rowsOf(l) }.orEmpty(),
                         )
@@ -259,18 +276,40 @@ private fun daysOf(from: SimpleDate, to: SimpleDate): List<String> {
     return out
 }
 
+/** yyyy-MM-dd → 0 (Sunday) .. 6, as JavaScript's getDay(); -1 when malformed. */
+private fun weekdayOf(day: String): Int {
+    val p = day.split("-").mapNotNull { it.toIntOrNull() }
+    if (p.size != 3) return -1
+    val c = java.util.Calendar.getInstance()
+    c.clear()
+    c.set(p[0], p[1] - 1, p[2])
+    return c.get(java.util.Calendar.DAY_OF_WEEK) - 1
+}
+
 private fun buildRows(s: AttendanceReportUiState): List<AttendanceRow> {
     val keys = s.entries.map { "${it.employeeId}-${it.date}" }.toSet()
     val branchId = s.branch.selectedId?.toString().orEmpty()
     val branchName = s.branch.selected?.name.orEmpty()
     val approvedLeaves = s.leaves.filter { it.jStr("approval_status") == "approved" }
+    // No made-up absence on a day nobody works or could have worked: a
+    // holiday, a weekly holiday in force that date, a day not yet lived, or a
+    // day before the employee joined -- as AttendanceReport.tsx.
+    val today = SimpleDate.today().toApi()
+    val isWeekly = { day: String -> s.weeklyDates?.contains(day) ?: (weekdayOf(day) in s.weeklyDays) }
+    val workDays = daysOf(s.from, s.to).filter { it <= today && it !in s.holidayDates && !isWeekly(it) }
     val generated = s.employees
         .filter { it.isActiveEmployee() }
-        .filter { branchId.isEmpty() || it.jStr("branch_id") == branchId }
+        .filter { branchId.isEmpty() || it.jStr("project_id").ifEmpty { it.jStr("branch_id") } == branchId }
         .flatMap { e ->
             val id = e.employeeKey()
-            daysOf(s.from, s.to).mapNotNull { day ->
+            // joning_dt is Y-m-d on some databases and DD/MM/YYYY on others: compare as Y-m-d.
+            val joined = e.jStr("joning_dt").take(10).let { raw ->
+                Regex("""^(\d{2})[/-](\d{2})[/-](\d{4})$""").find(raw)?.destructured?.let { (d, m, y) -> "$y-$m-$d" }
+                    ?: raw.takeIf { Regex("""^\d{4}-\d{2}-\d{2}$""").matches(it) } ?: ""
+            }
+            workDays.mapNotNull { day ->
                 if (id.isEmpty() || "$id-$day" in keys) return@mapNotNull null
+                if (joined.isNotEmpty() && day < joined) return@mapNotNull null
                 val leave = approvedLeaves.firstOrNull { l ->
                     l.employeeKey() == id && l.jStr("from_date").take(10) <= day && l.jStr("to_date").take(10) >= day
                 }
