@@ -114,6 +114,15 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            // The tenant's own logo (src/tenants/<key>/res/drawable/logo.png).
+            // Not logo_dark: only the default tenant ships one, so another
+            // tenant in dark mode would show CashBookBD's mark instead of its own.
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.width(200.dp),
+            )
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.login_welcome),
                 style = MaterialTheme.typography.headlineMedium,
