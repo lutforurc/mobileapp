@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -205,21 +206,23 @@ fun AuthenticatedShell(
     // Tasks newly handed to this user, for the account menu's badge — the
     // web sidebar's own count (user-todos/summary). Fetched once per screen,
     // best-effort: a failed count shows no badge, never an error.
-    var myTasksNewCount by remember { androidx.compose.runtime.mutableStateOf(0) }
+    var myTasksNewCount by remember { androidx.compose.runtime.mutableStateOf(ShellCounts.tasksNew ?: 0) }
     LaunchedEffect(Unit) {
+        if (!ShellCounts.tasksStale()) return@LaunchedEffect
         (ServiceLocator.provideUserTodoRepository(context)
             .summary() as? com.example.cashbookbd.core.Resource.Success)
-            ?.let { myTasksNewCount = it.data.assignedNew }
+            ?.let { ShellCounts.setTasks(it.data.assignedNew); myTasksNewCount = it.data.assignedNew }
     }
     // "Switch Branch" only matters when the user's own company has more than
     // one branch (web DropdownUser). Hidden until the count says so; a failed
     // fetch keeps it hidden.
-    var branchCount by remember { androidx.compose.runtime.mutableStateOf(0) }
+    var branchCount by remember { androidx.compose.runtime.mutableStateOf(ShellCounts.branchCount ?: 0) }
     LaunchedEffect(Unit) {
+        if (ShellCounts.branchCount != null) return@LaunchedEffect
         (ServiceLocator.provideWebApi(context)
             .get("branch/ddl/all-branch", mapOf("own_company" to "1"))
             as? com.example.cashbookbd.core.Resource.Success)
-            ?.let { branchCount = it.data.jRows().size }
+            ?.let { branchCount = it.data.jRows().size; ShellCounts.branchCount = branchCount }
     }
     // "Product Tracking" — the web's group for the settings + two reports.
     val canProductTracking = com.example.cashbookbd.producttracking.ProductTrackingMenu
@@ -245,9 +248,7 @@ fun AuthenticatedShell(
     // The language the activity is actually drawing in — the saved choice, or
     // the phone's own when the choice is "system". Changing it persists the
     // choice and recreates the activity, so this is read fresh afterwards.
-    val isBangla = remember(context) {
-        context.resources.configuration.locales.get(0).language == "bn"
-    }
+    val isBangla = LocalConfiguration.current.locales.get(0).language == "bn"
 
     // English | বাংলা sits in the account menu only while the company runs a
     // local language (`company.local_language`), as on the web.
@@ -1309,4 +1310,30 @@ private fun DrawerItem(
         ),
         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
     )
+}
+
+/**
+ * The shell's two header counts, kept for the session instead of re-fetched by
+ * every screen's shell. The branch count does not change mid-session; the task
+ * badge is re-read at most once a minute. Cleared on logout.
+ */
+object ShellCounts {
+    @Volatile var branchCount: Int? = null
+    @Volatile var tasksNew: Int? = null
+    @Volatile private var tasksAt = 0L
+
+    fun tasksStale(): Boolean = System.currentTimeMillis() - tasksAt > TASKS_TTL_MS
+
+    fun setTasks(count: Int) {
+        tasksNew = count
+        tasksAt = System.currentTimeMillis()
+    }
+
+    fun clear() {
+        branchCount = null
+        tasksNew = null
+        tasksAt = 0L
+    }
+
+    private const val TASKS_TTL_MS = 60_000L
 }

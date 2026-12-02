@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -93,6 +94,8 @@ fun InvoiceFormScreen(
             onContinue = viewModel::confirmShortage,
         )
     }
+
+    UnsavedChangesGuard(dirty = !state.isSubmitting && (state.lines.isNotEmpty() || state.notes.isNotBlank()))
 
     AuthenticatedShell(
         title = state.title,

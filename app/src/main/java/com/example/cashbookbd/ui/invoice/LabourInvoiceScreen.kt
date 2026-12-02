@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.app.DatePickerDialog
@@ -75,6 +76,8 @@ fun LabourInvoiceScreen(
             onLogout()
         }
     }
+
+    UnsavedChangesGuard(dirty = !state.isSubmitting && (state.lines.isNotEmpty() || state.notes.isNotBlank()))
 
     AuthenticatedShell(
         title = "Labour Invoice",

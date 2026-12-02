@@ -164,18 +164,25 @@ class MenuPreferencesRepository(
      * account to sign in inherited the last one's hidden menus.
      */
     fun clear() {
+        fetchedOnce = false
         _state.value = MenuPreferences()
         _subState.value = MenuPreferences()
         prefs.edit().remove(KEY_ORDER).remove(KEY_HIDDEN).remove(KEY_SUB_ORDER).remove(KEY_SUB_HIDDEN).apply()
     }
 
+    @Volatile
+    private var fetchedOnce = false
+
     /** Pulls the server copy; a non-empty answer replaces the local one. */
     fun refresh() {
-        if (fetching) return
+        // Once per session: the drawer is on every screen, and this phone's own
+        // edits are already local. Another device's edits arrive next sign-in.
+        if (fetching || fetchedOnce) return
         fetching = true
         scope.launch {
             try {
                 val remote = fetchRemote("sidebar")
+                if (remote != null) fetchedOnce = true
                 if (remote != null && !remote.isEmpty && remote != _state.value) {
                     _state.value = remote
                     writeLocal(remote)

@@ -7,6 +7,7 @@ import com.example.cashbookbd.core.jStr
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,6 +59,9 @@ class WebApi(
                 ?: response.errorBody()?.string()?.let { raw -> runCatching { JsonParser.parseString(raw).jAsObj() }.getOrNull() }
             obj?.let { Resource.Success(it) }
                 ?: Resource.Error("Server error (${response.code()}). Please try again later.")
+        } catch (e: CancellationException) {
+            // Leaving the screen is not a failure: let structured cancellation through.
+            throw e
         } catch (e: InterruptedIOException) {
             Resource.Error("The server took too long to answer. Please check and try again.", isAmbiguous = true)
         } catch (e: IOException) {
@@ -117,6 +121,9 @@ class WebApi(
                 body == null -> Resource.Error("Server error ($code). Please try again later.")
                 else -> Resource.Success(body)
             }
+        } catch (e: CancellationException) {
+            // Leaving the screen is not a failure: let structured cancellation through.
+            throw e
         } catch (e: InterruptedIOException) {
             Resource.Error("The server took too long to answer. Please check and try again.", isAmbiguous = true)
         } catch (e: IOException) {

@@ -12,6 +12,9 @@ import com.example.cashbookbd.data.remote.dto.RevokeDeviceResponse
 import com.example.cashbookbd.session.SessionManager
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -54,6 +57,8 @@ class AuthRepository(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
+    private val revokeScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
     /**
@@ -69,7 +74,16 @@ class AuthRepository(
     }
 
     fun logout() {
+        val token = tokenManager.getToken()
         tokenManager.clear()
+        // Revoke the token on the server too, so a copied token stops working and
+        // the plan's device slot is freed. Fire-and-forget: logging out on the
+        // phone must never wait on (or fail with) the network.
+        if (!token.isNullOrBlank()) {
+            revokeScope.launch { runCatching { api.logout("Bearer $token") } }
+        }
+        com.example.cashbookbd.data.remote.SessionExpiredSignal.clear()
+        com.example.cashbookbd.navigation.ShellCounts.clear()
         // Don't let the next user (or the login screen) see the previous session's data.
         dashboardCache.clear()
         // Drop the previous user's permissions so nothing leaks across sessions.

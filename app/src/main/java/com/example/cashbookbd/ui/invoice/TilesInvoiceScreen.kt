@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -724,6 +725,8 @@ fun TilesInvoiceScreen(
     if (showReferrer) {
         ReferrerPickerDialog(state.referrerId, viewModel::onReferrer) { showReferrer = false }
     }
+
+    UnsavedChangesGuard(dirty = !state.isSaving && (state.lines.isNotEmpty() || state.notes.isNotBlank()))
 
     AuthenticatedShell(title = kind.title, currentRoute = Routes.INVOICES, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {

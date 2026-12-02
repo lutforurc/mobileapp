@@ -64,7 +64,12 @@ object NetworkModule {
         deviceIdProvider: () -> String,
         deviceNameProvider: () -> String,
     ): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
+        // Never put a bearer token or a password into logcat: debug logs end up
+        // in bug reports. Lines carrying a "password" field are dropped whole.
+        val logging = HttpLoggingInterceptor { msg ->
+            if (!msg.contains("password", ignoreCase = true)) HttpLoggingInterceptor.Logger.DEFAULT.log(msg)
+        }.apply {
+            redactHeader("Authorization")
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BODY
             } else {

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
@@ -534,6 +535,8 @@ fun CombinedInvoiceScreen(
             popUpTo(Routes.COMBINED_INVOICE) { inclusive = true }
         }
     }
+
+    UnsavedChangesGuard(dirty = !state.isSubmitting && (state.lines.isNotEmpty() || state.notes.isNotBlank()))
 
     AuthenticatedShell(
         title = "Combined Invoice",

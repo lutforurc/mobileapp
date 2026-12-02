@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +32,9 @@ import com.example.cashbookbd.report.ReportMenu
 import com.example.cashbookbd.transaction.TransactionMenu
 import com.example.cashbookbd.vrsettings.VrSettingsMenu
 import com.example.cashbookbd.ui.common.PermissionGate
+import com.example.cashbookbd.ui.components.ErrorState
+import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.data.remote.SessionExpiredSignal
 import com.example.cashbookbd.ui.dashboard.DashboardScreen
 import com.example.cashbookbd.ui.reseller.ResellerDashboardScreen
 import com.example.cashbookbd.ui.login.LoginScreen
@@ -632,23 +636,39 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val sessionRepository = remember { ServiceLocator.provideSessionRepository(context) }
 
     // Skip the login screen if a token is already stored.
-    val loggedIn = authRepository.isLoggedIn()
+    var loggedIn by remember { mutableStateOf(authRepository.isLoggedIn()) }
     val startDestination = if (loggedIn) Routes.HOME else Routes.LOGIN
 
     // Cold start with a stored token: reload permissions before showing the
     // authenticated UI so menus/screens gate correctly. Permissions are held in
-    // memory only, so they must be re-fetched on every launch.
+    // memory only, so they must be re-fetched on every launch. An expired token
+    // goes to LOGIN; any other failure waits on Retry instead of entering the
+    // app with no permissions (every screen would say "No Access").
     var booting by remember { mutableStateOf(loggedIn) }
-    LaunchedEffect(Unit) {
-        if (loggedIn) {
-            sessionRepository.refresh()
-            booting = false
+    var bootError by remember { mutableStateOf<String?>(null) }
+    var bootAttempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(bootAttempt) {
+        if (!booting) return@LaunchedEffect
+        val result = sessionRepository.refresh()
+        when {
+            result is Resource.Error && result.isUnauthorized -> {
+                authRepository.logout()
+                loggedIn = false
+                booting = false
+            }
+            result is Resource.Error -> bootError = result.message
+            else -> booting = false
         }
     }
 
     if (booting) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            val error = bootError
+            if (error == null) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            } else {
+                ErrorState(text = error, onRetry = { bootError = null; bootAttempt++ })
+            }
         }
         return
     }
@@ -2413,6 +2433,18 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onSessionExpired = backToLogin,
                 )
             }
+        }
+    }
+
+    // Any 401 anywhere (see AuthInterceptor) ends the session here, once — so a
+    // screen that does not plumb `sessionExpired` still lands on LOGIN.
+    val sessionExpired by SessionExpiredSignal.expired.collectAsStateWithLifecycle()
+    LaunchedEffect(sessionExpired) {
+        if (!sessionExpired) return@LaunchedEffect
+        authRepository.logout() // also clears the signal
+        navController.navigate(Routes.LOGIN) {
+            popUpTo(0) { inclusive = true }
+            launchSingleTop = true
         }
     }
 }

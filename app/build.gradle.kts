@@ -17,8 +17,9 @@ val devLoginProps = Properties().apply {
 
 // Release signing, sourced from keystore.properties (untracked, alongside the
 // keystore itself) so the credentials never enter source control. Absent on a
-// fresh clone, in which case the release build stays unsigned rather than
-// failing the whole configuration phase Ã¢â‚¬â€ debug builds are unaffected.
+// fresh clone: configuration still succeeds and debug builds are unaffected,
+// but packaging a release stops with an error (see the end of this file) rather
+// than quietly producing an unsigned APK/AAB that Play would reject.
 //
 // Losing the keystore or its password means the published app can never be
 // updated again: Android rejects an update signed by a different key. Back both
@@ -49,7 +50,7 @@ val baseUrl = "https://my.cashbookbd.com/api/"
 
 /**
  * Per-tenant branding. The tenant key is the base URL's subdomain, so switching
- * `baseUrl` above also switches the branding Ã¢â‚¬â€ no second place to keep in step.
+ * `baseUrl` above also switches the branding — no second place to keep in step.
  *
  * Assets live in `src/tenants/<key>/res` and are named identically for every
  * tenant (drawable/logo.png, and ic_launcher in the mipmap density folders), so
@@ -58,7 +59,7 @@ val baseUrl = "https://my.cashbookbd.com/api/"
  *
  * `src/tenants/default/res` is laid down first and the tenant's files are copied
  * over it, so a tenant overrides only what it actually ships and inherits the
- * rest Ã¢â‚¬â€ a tenant with just a logo keeps the stock launcher icon rather than
+ * rest — a tenant with just a logo keeps the stock launcher icon rather than
  * losing it, or worse, inheriting another tenant's. These must NOT live in
  * `src/main/res`: a resource declared there as well would collide, and anything
  * tenant-specific left there would ship to every tenant.
@@ -246,3 +247,16 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
+
+// A release without the release key is useless (Play rejects it, and a phone
+// refuses it as an update), so say so at build time instead of at upload time.
+tasks.matching { it.name == "packageRelease" || it.name == "signReleaseBundle" }
+    .configureEach {
+        val signed = hasReleaseSigning
+        doFirst {
+            if (!signed) throw GradleException(
+                "Release signing is not configured: keystore.properties (with storeFile, " +
+                    "storePassword, keyAlias, keyPassword) and the keystore it names must exist."
+            )
+        }
+    }

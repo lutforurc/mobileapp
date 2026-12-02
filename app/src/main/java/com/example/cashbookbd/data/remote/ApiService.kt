@@ -33,6 +33,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -259,4 +260,12 @@ interface ApiService {
      */
     @DELETE("devices/{tokenId}")
     suspend fun revokeDevice(@Path("tokenId") tokenId: Long): Response<RevokeDeviceResponse>
+
+    /**
+     * POST {BASE_URL}/logout — deletes this phone's token on the server, freeing
+     * its device slot. The token is passed explicitly: logout clears it on the
+     * phone first, so AuthInterceptor has nothing to attach by the time this runs.
+     */
+    @POST("logout")
+    suspend fun logout(@Header("Authorization") bearer: String): Response<okhttp3.ResponseBody>
 }

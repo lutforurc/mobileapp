@@ -13,7 +13,6 @@
     <string name="account_dark">Dark</string>
     <string name="account_light">Light</string>
     <string name="account_full_screen">Full Screen</string>
-    <string name="account_language_english">English</string>
     <string name="account_language_bangla">বাংলা</string>
     <string name="account_language">Language</string>
     <string name="account_menu_style">Menu</string>
@@ -128,4 +127,7 @@
     <string name="server_cancel">Cancel</string>
     <string name="server_invalid">Invalid URL. Use a company code or an https address.</string>
     <string name="server_unreachable">Could not reach a Cashbook server at that address.</string>
+    <string name="unsaved_title">Discard changes?</string>
+    <string name="unsaved_message">What you have entered on this form has not been saved.</string>
+    <string name="unsaved_discard">Discard</string>
 </resources>

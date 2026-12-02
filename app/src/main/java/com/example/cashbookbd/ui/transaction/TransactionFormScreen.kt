@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.transaction
 
+import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -86,6 +87,8 @@ fun TransactionFormScreen(
             onLogout()
         }
     }
+
+    UnsavedChangesGuard(dirty = !state.isSubmitting && (state.amount.isNotBlank() || state.remarks.isNotBlank() || state.lines.isNotEmpty()))
 
     AuthenticatedShell(
         title = state.title,

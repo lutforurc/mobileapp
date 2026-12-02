@@ -24,6 +24,10 @@ class SubscriptionBlockInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val response = chain.proceed(chain.request())
 
+        // Only a signed-in call can be refused for the company's bill. Login,
+        // register and forgot-password carry no token, and must never trip the
+        // app-wide block (it would cover the login screen with no way in).
+        if (chain.request().header("Authorization") == null) return response
         if (response.code != HTTP_FORBIDDEN) return response
 
         runCatching {

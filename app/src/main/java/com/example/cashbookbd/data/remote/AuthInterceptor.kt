@@ -15,12 +15,20 @@ class AuthInterceptor(
     private val tokenProvider: () -> String?,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
+        // A call that names its own token (logout revoking the previous one)
+        // keeps it — never swap in whoever has signed in since.
+        if (chain.request().header("Authorization") != null) return chain.proceed(chain.request())
         val token = tokenProvider()?.takeIf { it.isNotBlank() }
             ?: return chain.proceed(chain.request())
 
         val authorized = chain.request().newBuilder()
             .header("Authorization", "Bearer $token")
             .build()
-        return chain.proceed(authorized)
+        val response = chain.proceed(authorized)
+        // The token this request carried was refused, and it is still the one
+        // on the phone: the session is over, wherever the call came from. (A
+        // token already replaced or cleared - e.g. by logout - is ignored.)
+        if (response.code == 401 && tokenProvider() == token) SessionExpiredSignal.raise()
+        return response
     }
 }

@@ -13,7 +13,6 @@
     <string name="account_dark">ডার্ক মোড</string>
     <string name="account_light">লাইট মোড</string>
     <string name="account_full_screen">ফুল স্ক্রিন</string>
-    <string name="account_language_english">ইংরেজি</string>
     <string name="account_language_bangla">বাংলা</string>
     <string name="account_language">ভাষা</string>
     <string name="account_menu_style">মেনু</string>
@@ -128,4 +127,7 @@
     <string name="server_cancel">বাতিল</string>
     <string name="server_invalid">URL সঠিক নয়। কোম্পানি কোড বা https ঠিকানা দিন।</string>
     <string name="server_unreachable">এই ঠিকানায় Cashbook সার্ভার পাওয়া যায়নি।</string>
+    <string name="unsaved_title">পরিবর্তন বাতিল করবেন?</string>
+    <string name="unsaved_message">এই ফর্মে যা লিখেছেন তা এখনো সেভ হয়নি।</string>
+    <string name="unsaved_discard">বাতিল করুন</string>
 </resources>

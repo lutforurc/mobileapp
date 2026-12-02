@@ -19,7 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.MaterialTheme
@@ -173,7 +174,6 @@ fun <T> ReportTable(
 ) {
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
-    val vScroll = rememberScrollState()
 
     // A HorizontalDivider fills its max width, but a horizontally-scrolling table
     // gives its children an *unbounded* width — so the divider collapses to 0 and
@@ -263,76 +263,85 @@ fun <T> ReportTable(
         }
         HorizontalDivider(modifier = dividerModifier, color = gridLineColor())
 
-        val bodyModifier = if (scrollable) {
-            Modifier.weight(1f).verticalScroll(vScroll)
-        } else {
-            Modifier
-        }
-        Column(modifier = bodyModifier) {
-            if (data.isEmpty() && footerRows.isEmpty()) {
+        val bodyRow: @Composable (Int, T) -> Unit = { index, row ->
+            val bg = rowBackground?.invoke(row, index)
+            // Tinted rows (summary/total bands) rule in their own on-colour
+            // so the lines stay visible; plain rows keep the white body rule.
+            val lineColor = gridLineColorFor(bg)
+            val band = bandRow?.invoke(row, index)
+            if (band != null) {
                 Box(
-                    modifier = rowWidth(fixed).padding(horizontal = 16.dp, vertical = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = noDataMessage,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    modifier = dividerModifier
+                        .then(rowWidth(fixed))
+                        .background(bg ?: MaterialTheme.colorScheme.surfaceVariant),
+                ) { band() }
             } else {
-                data.forEachIndexed { index, row ->
-                    val bg = rowBackground?.invoke(row, index)
-                    // Tinted rows (summary/total bands) rule in their own on-colour
-                    // so the lines stay visible; plain rows keep the white body rule.
-                    val lineColor = gridLineColorFor(bg)
-                    val band = bandRow?.invoke(row, index)
-                    if (band != null) {
-                        Box(
-                            modifier = dividerModifier
-                                .then(rowWidth(fixed))
-                                .background(bg ?: MaterialTheme.colorScheme.surfaceVariant),
-                        ) { band() }
-                        HorizontalDivider(modifier = dividerModifier, color = lineColor)
-                        return@forEachIndexed
-                    }
-                    var rowMod = rowWidth(fixed)
-                    if (bg != null) rowMod = rowMod.background(bg)
-                    Row(modifier = rowMod.height(IntrinsicSize.Min)) {
-                        columns.forEachIndexed { i, col ->
-                            if (i > 0) GridVDivider(color = lineColor)
-                            RenderCell(col.width, col.align, col.render(row, index))
-                        }
-                    }
-                    HorizontalDivider(modifier = dividerModifier, color = lineColor)
-                }
-
-                if (footerRows.isNotEmpty()) {
-                    HorizontalDivider(
-                        modifier = dividerModifier,
-                        thickness = 2.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                    val footerBg = MaterialTheme.colorScheme.surfaceVariant
-                    val footerLine = gridLineColorFor(footerBg)
-                    footerRows.forEach { footer ->
-                        Row(
-                            modifier = rowWidth(fixed)
-                                .background(footerBg)
-                                .height(IntrinsicSize.Min),
-                        ) {
-                            var colIndex = 0
-                            footer.forEachIndexed { i, fc ->
-                                if (i > 0) GridVDivider(color = footerLine)
-                                RenderFooterCell(columns, colIndex, fc, fixed)
-                                colIndex += fc.colSpan
-                            }
-                        }
-                        HorizontalDivider(modifier = dividerModifier, color = footerLine)
+                var rowMod = rowWidth(fixed)
+                if (bg != null) rowMod = rowMod.background(bg)
+                Row(modifier = rowMod.height(IntrinsicSize.Min)) {
+                    columns.forEachIndexed { i, col ->
+                        if (i > 0) GridVDivider(color = lineColor)
+                        RenderCell(col.width, col.align, col.render(row, index))
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(modifier = dividerModifier, color = lineColor)
+        }
+
+        val footer: @Composable () -> Unit = {
+            if (footerRows.isNotEmpty()) {
+                HorizontalDivider(
+                    modifier = dividerModifier,
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+                val footerBg = MaterialTheme.colorScheme.surfaceVariant
+                val footerLine = gridLineColorFor(footerBg)
+                footerRows.forEach { footer ->
+                    Row(
+                        modifier = rowWidth(fixed)
+                            .background(footerBg)
+                            .height(IntrinsicSize.Min),
+                    ) {
+                        var colIndex = 0
+                        footer.forEachIndexed { i, fc ->
+                            if (i > 0) GridVDivider(color = footerLine)
+                            RenderFooterCell(columns, colIndex, fc, fixed)
+                            colIndex += fc.colSpan
+                        }
+                    }
+                    HorizontalDivider(modifier = dividerModifier, color = footerLine)
+                }
+            }
+        }
+
+        if (data.isEmpty() && footerRows.isEmpty()) {
+            Box(
+                modifier = rowWidth(fixed).padding(horizontal = 16.dp, vertical = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = noDataMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else if (scrollable) {
+            // Lazy: a ledger of thousands of rows composes only what is on screen.
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                itemsIndexed(data) { index, row -> bodyRow(index, row) }
+                item {
+                    footer()
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+        } else {
+            // Embedded in a parent's scroll (P&L, Balance Sheet): plain Column.
+            Column {
+                data.forEachIndexed { index, row -> bodyRow(index, row) }
+                footer()
+                Spacer(Modifier.height(16.dp))
+            }
         }
     }
 }

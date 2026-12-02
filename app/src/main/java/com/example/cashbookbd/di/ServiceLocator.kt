@@ -182,16 +182,27 @@ object ServiceLocator {
 
     @Volatile
     private var inventoryMovementRepository: InventoryMovementRepository? = null
+    @Volatile
     private var productTrackingRepository: ProductTrackingRepository? = null
+    @Volatile
     private var tradeLedgerRepository: TradeLedgerRepository? = null
+    @Volatile
     private var hotelRepository: HotelRepository? = null
+    @Volatile
     private var groupReportRepository: GroupReportRepository? = null
+    @Volatile
     private var connectedMemberRepository: ConnectedMemberRepository? = null
+    @Volatile
     private var menuPreferencesRepository: MenuPreferencesRepository? = null
+    @Volatile
     private var expenseReportRepository: ExpenseReportRepository? = null
+    @Volatile
     private var voucherRegisterRepository: VoucherRegisterRepository? = null
+    @Volatile
     private var cashBankBookRepository: CashBankBookRepository? = null
+    @Volatile
     private var changeLogRepository: ChangeLogRepository? = null
+    @Volatile
     private var dashboardPreferencesRepository: DashboardPreferencesRepository? = null
 
     @Volatile
@@ -266,6 +277,7 @@ object ServiceLocator {
 
     @Volatile
     private var projectCostRepository: ProjectCostRepository? = null
+    @Volatile
     private var userTodoRepository: UserTodoRepository? = null
 
     @Volatile
@@ -277,6 +289,7 @@ object ServiceLocator {
     @Volatile
     private var subscriptionRepository: SubscriptionRepository? = null
 
+    @Volatile
     private var deviceRepository: DeviceRepository? = null
 
     @Volatile
@@ -320,8 +333,11 @@ object ServiceLocator {
 
     @Volatile
     private var notificationCenter: NotificationCenter? = null
+    @Volatile
     private var inAppEventQueue: InAppEventQueue? = null
+    @Volatile
     private var inAppMessageRepository: InAppMessageRepository? = null
+    @Volatile
     private var inAppMessageManager: InAppMessageManager? = null
 
     fun provideTokenManager(context: Context): TokenManager =
