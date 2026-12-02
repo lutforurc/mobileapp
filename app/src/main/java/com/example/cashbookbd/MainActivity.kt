@@ -101,8 +101,11 @@ class MainActivity : ComponentActivity() {
                     // block drawn per screen would be the same message on every
                     // screen in turn with nothing working in between. One gate
                     // at the top, and the app simply is not there.
+                    // Outermost: a mandatory app update blocks even login.
+                    com.example.cashbookbd.ui.update.AppUpdateGate {
                     SubscriptionBlockGate {
                         AppNavigation()
+                    }
                     }
                 }
             }

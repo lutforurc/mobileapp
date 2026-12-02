@@ -77,6 +77,12 @@ interface ApiService {
     @POST("register/verify-otp")
     suspend fun verifyRegistrationOtp(@Body request: VerifyOtpRequest): Response<VerifyOtpResponse>
 
+    /** POST {BASE_URL}/app-version/check — public (no token); is this build still current? */
+    @POST("app-version/check")
+    suspend fun checkAppVersion(
+        @Body request: com.example.cashbookbd.data.remote.dto.AppVersionCheckRequest,
+    ): Response<com.example.cashbookbd.data.remote.dto.AppVersionCheckResponse>
+
     /**
      * GET {BASE_URL}/dashboard/data
      *

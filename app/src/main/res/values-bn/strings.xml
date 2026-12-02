@@ -130,4 +130,10 @@
     <string name="unsaved_title">পরিবর্তন বাতিল করবেন?</string>
     <string name="unsaved_message">এই ফর্মে যা লিখেছেন তা এখনো সেভ হয়নি।</string>
     <string name="unsaved_discard">বাতিল করুন</string>
+    <string name="app_update_title">নতুন আপডেট এসেছে</string>
+    <string name="app_update_message">অ্যাপের নতুন ভার্সন %1$s এসেছে।</string>
+    <string name="app_update_required_title">আপডেট করা জরুরি</string>
+    <string name="app_update_required_message">অ্যাপের এই ভার্সন আর ব্যবহার করা যাবে না। চালিয়ে যেতে ভার্সন %1$s-এ আপডেট করুন।</string>
+    <string name="app_update_button">আপডেট করুন</string>
+    <string name="app_update_later">পরে</string>
 </resources>
