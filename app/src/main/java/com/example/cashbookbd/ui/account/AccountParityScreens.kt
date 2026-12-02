@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.account
 
+import com.example.cashbookbd.ui.components.PasswordToggle
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -394,11 +395,7 @@ private fun PasswordBox(value: String, onChange: (String) -> Unit, caption: Stri
         keyboardType = KeyboardType.Password,
         visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         leadingIcon = Icons.Filled.Lock,
-        trailingIcon = {
-            IconButton(onClick = { shown = !shown }) {
-                Text(if (shown) "Hide" else "Show", style = MaterialTheme.typography.labelSmall)
-            }
-        },
+        trailingIcon = { PasswordToggle(shown) { shown = !shown } },
         modifier = Modifier.fillMaxWidth(),
     )
 }

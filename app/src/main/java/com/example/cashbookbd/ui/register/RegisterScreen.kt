@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.register
 
+import com.example.cashbookbd.ui.components.PasswordToggle
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.components.AppTextField
@@ -411,9 +412,8 @@ private fun PasswordField(
         label = "Enter password",
         caption = label,
         enabled = enabled,
-        // "Show"/"Hide" text, the same password toggle the login screen uses, so
-        // the affordance is identical across the app.
-        trailingIcon = { LinkButton(text = if (visible) "Hide" else "Show", onClick = onToggle) },
+        // The shared eye toggle, the same as the login screen's.
+        trailingIcon = { PasswordToggle(visible, onToggle) },
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardType = KeyboardType.Password,
         imeAction = imeAction,

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.login
 
+import com.example.cashbookbd.ui.components.PasswordToggle
 import com.example.cashbookbd.ui.theme.faint
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -59,6 +60,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.cashbookbd.R
+import androidx.compose.ui.graphics.graphicsLayer
 import com.example.cashbookbd.data.repository.DeviceLimitBlock
 import com.example.cashbookbd.data.repository.LoginDevice
 import com.example.cashbookbd.ui.components.LinkButton
@@ -147,12 +149,7 @@ fun LoginScreen(
                 enabled = !uiState.isLoading,
                 leadingIcon = Icons.Filled.Lock,
                 trailingIcon = {
-                    LinkButton(
-                        text = stringResource(
-                            if (uiState.isPasswordVisible) R.string.login_hide else R.string.login_show,
-                        ),
-                        onClick = viewModel::togglePasswordVisibility,
-                    )
+                    PasswordToggle(uiState.isPasswordVisible, viewModel::togglePasswordVisibility)
                 },
                 visualTransformation = if (uiState.isPasswordVisible) {
                     VisualTransformation.None
@@ -181,12 +178,18 @@ fun LoginScreen(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Drawn at 3/4 size, anchored on its left edge so it still lines
+                // up with the fields above; the freed width stands in for the gap.
                 Switch(
                     checked = uiState.rememberMe,
                     onCheckedChange = { viewModel.onRememberMeChange(it) },
                     enabled = !uiState.isLoading,
+                    modifier = Modifier.graphicsLayer(
+                        scaleX = 0.75f,
+                        scaleY = 0.75f,
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f),
+                    ),
                 )
-                Spacer(Modifier.width(12.dp))
                 Text(
                     text = stringResource(R.string.login_remember_me),
                     style = MaterialTheme.typography.bodyMedium,
