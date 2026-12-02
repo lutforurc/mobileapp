@@ -320,8 +320,11 @@ fun AuthenticatedShell(
                     // the back arrow; the first page shows the menu. The drawer still
                     // opens from the left-edge swipe on every page.
                     if (currentRoute != Routes.HOME && navController.previousBackStackEntry != null) {
+                        // Same path as system Back, so a screen's BackHandler (the
+                        // unsaved-form guard) sees the arrow too.
+                        val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
                         com.example.cashbookbd.ui.components.BackButton(
-                            onClick = { navController.popBackStack() },
+                            onClick = { backDispatcher?.onBackPressed() ?: navController.popBackStack() },
                         )
                     } else {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
