@@ -139,10 +139,13 @@ fun AddBranchScreen(
                     onStepClick = viewModel::goToStep,
                 )
 
+                // A scroll position per step, so each step opens at its top
+                // instead of wherever the last one was left.
+                val stepScroll = androidx.compose.runtime.key(state.currentStep) { rememberScrollState() }
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(stepScroll)
                         .padding(horizontal = ScreenGutter, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
