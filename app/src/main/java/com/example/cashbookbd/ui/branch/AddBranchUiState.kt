@@ -69,6 +69,11 @@ data class AddBranchUiState(
     val language: BranchLanguageUiState = BranchLanguageUiState(),
     /** Face Attendance: this branch's terminal options. */
     val faceAttendance: BranchFaceUiState = BranchFaceUiState(),
+    /** Payroll's "Salary from Pay Heads?" — its own endpoint, saved at once. */
+    val salaryEngine: SalaryEngineUiState = SalaryEngineUiState(),
+    /** A letterhead image picked on this phone, sent with the next save. */
+    val padHeaderUri: android.net.Uri? = null,
+    val padHeaderName: String? = null,
 ) {
     val isEditing: Boolean get() = branchId != null
 
@@ -103,7 +108,7 @@ data class AddBranchUiState(
     fun flag(key: String): Boolean = values[key].isOn()
 
     fun option(key: String, from: List<SelectorOption>): SelectorOption? =
-        from.firstOrNull { it.id == values[key] }
+        from.firstOrNull { it.id == values[key].orEmpty() }
 
     fun options(source: BranchOptions): List<SelectorOption> = when (source) {
         BranchOptions.BRANCH_TYPE -> branchTypes
@@ -131,6 +136,10 @@ data class AddBranchUiState(
         BranchOptions.FORM_VARIANT_BANK_PAYMENT -> BranchForm.formVariantBankReceivedOptions
         BranchOptions.RECEIVED_ENTRY_MODE -> BranchForm.receivedEntryModeOptions
         BranchOptions.PAYMENT_ENTRY_MODE -> BranchForm.paymentEntryModeOptions
+        BranchOptions.PAD_LOGO_POSITION -> BranchForm.padLogoPositionOptions
+        BranchOptions.LEDGER_DISCOUNT_SPLIT -> BranchForm.ledgerDiscountSplitOptions
+        BranchOptions.SCHEME_DUE_WEEKDAY -> BranchForm.schemeDueWeekdayOptions
+        BranchOptions.DATE_FORMAT -> BranchForm.dateFormatOptions
     }
 
     /**
@@ -176,6 +185,13 @@ data class BranchLanguageUiState(
 }
 
 /** Face Attendance: this branch's terminal options (hrm_attendance_settings). */
+/** Shown only to `salary.engine.manage`, and only once the branch exists. */
+data class SalaryEngineUiState(
+    val canManage: Boolean = false,
+    val on: Boolean = false,
+    val saving: Boolean = false,
+)
+
 data class BranchFaceUiState(
     val isLoaded: Boolean = false,
     val isLoading: Boolean = false,

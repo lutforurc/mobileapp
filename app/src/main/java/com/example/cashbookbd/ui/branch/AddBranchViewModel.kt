@@ -27,6 +27,11 @@ class AddBranchViewModel(
     private val sessionRepository: com.example.cashbookbd.data.repository.SessionRepository? = null,
     private val ownBranchId: Long? = null,
     localLanguageEnabled: Boolean = false,
+    /** `hrms/salary/engine` — the Payroll switch that saves on its own. */
+    private val webApi: com.example.cashbookbd.data.remote.WebApi? = null,
+    canManageSalaryEngine: Boolean = false,
+    /** Reads the picked letterhead image. */
+    private val appContext: Context? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -37,6 +42,7 @@ class AddBranchViewModel(
             canClearTransactions = canClearTransactions,
             steps = steps,
             localLanguageEnabled = localLanguageEnabled,
+            salaryEngine = SalaryEngineUiState(canManage = canManageSalaryEngine && branchId != null),
         ),
     )
     val uiState: StateFlow<AddBranchUiState> = _uiState.asStateFlow()
@@ -60,7 +66,8 @@ class AddBranchViewModel(
      * filled in once they arrive.
      */
     private fun defaultValues(): Map<String, String> =
-        BranchForm.toggleKeys.associateWith { "0" } + mapOf(
+        BranchForm.toggleKeys.associateWith { "0" } +
+            BranchForm.onWhenUnset.associateWith { "1" } + mapOf(
             "status" to "1",
             "inventory_system_id" to "1",   // General Inventory
             "pad_heading_print" to "1",     // Branch Pad Heading
@@ -93,6 +100,20 @@ class AddBranchViewModel(
             "payment_entry_mode" to "",
             "form_variant_cash_payment" to "",
             "form_variant_bank_payment" to "",
+            // The web's starting answers for the settings added since.
+            "pad_logo_position" to "right",
+            "pad_logo_width" to "96",
+            "pad_logo_height" to "56",
+            "pad_logo_margin_top" to "8",
+            "pad_logo_margin_right" to "8",
+            "pad_logo_margin_left" to "8",
+            "ledger_discount_split" to "",
+            "decimal_places" to "0",
+            "date_format" to BranchForm.DEFAULT_DATE_FORMAT,
+            "due_list_show_area" to "1",
+            "company_scheme_due_weekday" to "",
+            "wage_split_divisor" to "1.5",
+            "wage_split_house_rent_percent" to "50",
             // The local-language boxes: empty until the company runs Bangla.
             "name_local" to "",
             "contact_person_local" to "",
@@ -167,14 +188,41 @@ class AddBranchViewModel(
                                 // word "false".
                                 if (value == "false") "" else value
                             }
-                        },
+                        } + editFallbacks(data.fields),
                     )
                 }
                 loadLanguageAndFace(id)
+                loadSalaryEngine()
             }
             is Resource.Error -> _uiState.update { it.failed(result) }
             Resource.Loading -> Unit
         }
+    }
+
+    /**
+     * What the web reads into a setting the branch never saved: the switches
+     * that were always on before they existed, and the starting numbers, so an
+     * older branch never opens the screen blank or reads an unsaved module as off.
+     */
+    private fun editFallbacks(fields: Map<String, String>): Map<String, String> {
+        fun unset(key: String) = fields[key].let { it.isNullOrBlank() || it == "null" || it == "false" }
+        val out = mutableMapOf<String, String>()
+        BranchForm.onWhenUnset.forEach { key ->
+            val raw = fields[key]
+            if (raw.isNullOrBlank() || raw == "null") out[key] = "1"
+        }
+        mapOf(
+            "pad_logo_position" to "right",
+            "pad_logo_width" to "96",
+            "pad_logo_height" to "56",
+            "pad_logo_margin_top" to "8",
+            "pad_logo_margin_right" to "8",
+            "pad_logo_margin_left" to "8",
+            "date_format" to BranchForm.DEFAULT_DATE_FORMAT,
+            "wage_split_divisor" to "1.5",
+            "wage_split_house_rent_percent" to "50",
+        ).forEach { (key, fallback) -> if (unset(key)) out[key] = fallback }
+        return out
     }
 
     private fun AddBranchUiState.failed(result: Resource.Error) = copy(
@@ -363,6 +411,49 @@ class AddBranchViewModel(
         }
     }
 
+    // ---- Payroll: Salary from Pay Heads (its own endpoint, saved at once) ----
+
+    private suspend fun loadSalaryEngine() {
+        val api = webApi ?: return
+        if (!_uiState.value.salaryEngine.canManage) return
+        val id = _uiState.value.numericBranchId()
+        val result = api.get("hrms/salary/engine", mapOf("branch_id" to id))
+        if (result is Resource.Success) {
+            val engine = (result.data.get("data") as? com.google.gson.JsonObject)
+                ?.let { (it.get("data") as? com.google.gson.JsonObject) ?: it }
+                ?.get("engine")?.takeIf { it.isJsonPrimitive }?.asString
+            _uiState.update { it.copy(salaryEngine = it.salaryEngine.copy(on = engine == "components")) }
+        }
+    }
+
+    fun onSalaryEngine(on: Boolean) {
+        val api = webApi ?: return
+        val id = _uiState.value.numericBranchId()
+        _uiState.update { it.copy(salaryEngine = it.salaryEngine.copy(saving = true)) }
+        viewModelScope.launch {
+            val body = com.google.gson.JsonObject().apply {
+                addProperty("branch_id", id)
+                addProperty("enabled", if (on) 1 else 0)
+            }
+            when (val result = api.post("hrms/salary/engine", body)) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        salaryEngine = it.salaryEngine.copy(on = on, saving = false),
+                        error = com.example.cashbookbd.data.remote.WebApi.messageOf(result.data).ifBlank { "Saved." },
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        salaryEngine = it.salaryEngine.copy(saving = false),
+                        error = result.message.ifBlank { "Could not change the salary engine." },
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
     /** The API's own numeric branch id (`id`), not the hashed route argument. */
     private fun AddBranchUiState.numericBranchId(): String =
         existingFields["id"].orEmpty().ifBlank { branchId.orEmpty() }
@@ -371,6 +462,14 @@ class AddBranchViewModel(
         _uiState.update { it.copy(values = it.values + (key to value)) }
 
     fun onToggle(key: String, on: Boolean) = onValue(key, if (on) "1" else "0")
+
+    /** The letterhead image for "Custom Image Pad"; sent with the next save. */
+    fun onPadHeaderPicked(uri: android.net.Uri) = _uiState.update {
+        it.copy(
+            padHeaderUri = uri,
+            padHeaderName = appContext?.let { ctx -> com.example.cashbookbd.core.UriParts.displayName(ctx, uri, "image") },
+        )
+    }
 
     fun goToStep(index: Int) = _uiState.update {
         it.copy(currentStep = index.coerceIn(it.steps.indices))
@@ -386,10 +485,17 @@ class AddBranchViewModel(
 
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
+            val padHeader = state.padHeaderUri?.let { uri ->
+                appContext?.let { ctx ->
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.example.cashbookbd.core.UriParts.part(ctx, uri, "pad_header_image")
+                    }
+                }
+            }
             val result = if (state.isEditing) {
-                repository.update(existing = state.existingFields, values = state.values)
+                repository.update(existing = state.existingFields, values = state.values, padHeader = padHeader)
             } else {
-                repository.store(state.values)
+                repository.store(state.values, padHeader)
             }
             when (result) {
                 is Resource.Success -> {
@@ -530,6 +636,12 @@ class AddBranchViewModel(
                     sessionRepository = ServiceLocator.provideSessionRepository(appContext),
                     ownBranchId = session.state.value.settings?.branchId,
                     localLanguageEnabled = session.state.value.settings?.companyLocalLanguage != null,
+                    webApi = ServiceLocator.provideWebApi(appContext),
+                    canManageSalaryEngine = com.example.cashbookbd.session.Permissions.has(
+                        session.permissions,
+                        "salary.engine.manage",
+                    ),
+                    appContext = appContext,
                 )
             }
         }

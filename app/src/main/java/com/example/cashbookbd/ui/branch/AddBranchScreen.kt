@@ -1,5 +1,11 @@
 package com.example.cashbookbd.ui.branch
 
+import androidx.compose.foundation.layout.heightIn
+
+import androidx.compose.material3.HorizontalDivider
+
+import androidx.compose.ui.text.font.FontWeight
+
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.components.AppStepBar
 import com.example.cashbookbd.ui.theme.muted
@@ -166,17 +172,40 @@ fun AddBranchScreen(
                         BranchFaceStep(state, viewModel)
                     } else {
                     state.step.fields.forEach { field ->
-                        val ownerOnly = (field as? BranchField.Toggle)?.ownerOnly == true ||
-                            (field as? BranchField.Text)?.ownerOnly == true
-                        if (ownerOnly && !isOwner) return@forEach
+                        if (field.ownerOnly && !isOwner) return@forEach
+                        // A section the web draws only for a saved branch (Payroll).
+                        if (field.editOnly && !state.isEditing) return@forEach
                         // The Bangla boxes exist only while the company runs a
                         // local language, as the web's BilingualInput does.
                         if (field is BranchField.Text && field.localOnly && !state.localLanguageEnabled) {
                             return@forEach
                         }
-                        val gate = (field as? BranchField.Text)?.visibleWhen
+                        val gate = field.visibleWhen
                         if (gate != null && !state.flag(gate)) return@forEach
                         when (field) {
+                            is BranchField.Section -> SectionHeading(field.label, field.description)
+
+                            is BranchField.Note -> if (!state.flag(field.hiddenWhen)) {
+                                Text(
+                                    text = field.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+
+                            BranchField.SalaryEngine -> if (state.salaryEngine.canManage) {
+                                ToggleField(
+                                    label = field.label,
+                                    checked = state.salaryEngine.on,
+                                    onChange = viewModel::onSalaryEngine,
+                                    description = field.description,
+                                    enabled = !state.salaryEngine.saving,
+                                )
+                            }
+
+                            BranchField.ClearActions -> ClearActions(state, viewModel)
+
                             is BranchField.Text -> Field(
                                 label = field.label,
                                 value = state.text(field.key),
@@ -208,100 +237,13 @@ fun AddBranchScreen(
                     }
                     }
 
-                    // The clears belong beside "Opening ongoing", and this is
-                    // the step that carries it. Each shows only to those
-                    // holding its permission, only when editing, and only while
-                    // the branch is still marked "Opening ongoing".
-                    if (state.step.title == FEATURE_STEP_TITLE &&
-                        (state.showClearOpening || state.showClearTransactions)
+                    // "Custom Image Pad" on a software-drawn head: the image the
+                    // web's Pad Header Image takes, sent with the next save.
+                    if (state.step.title == PRINT_STEP_TITLE &&
+                        state.text("pad_heading_print") == CUSTOM_PAD &&
+                        state.text("pad_print_mode") != "preprinted"
                     ) {
-                        if (state.clearInFlight) {
-                            Text(
-                                text = if (state.isClearingOpening) {
-                                    "Clearing opening balances..."
-                                } else {
-                                    "Clearing transactions..."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            LinearProgressIndicator(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        } else {
-                            // Filled red, not links: they wipe or withdraw
-                            // figures kept nowhere else, and read as ordinary
-                            // text beside Back and Update they were the
-                            // quietest things on the step.
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                if (state.showClearOpening) {
-                                    PrimaryButton(
-                                        text = "Clear Opening",
-                                        onClick = viewModel::onClearOpeningRequested,
-                                        compact = true,
-                                        containerColor = MaterialTheme.accents.red,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                                if (state.showClearTransactions) {
-                                    PrimaryButton(
-                                        text = "Clear Transactions",
-                                        onClick = viewModel::onClearTransactionsRequested,
-                                        compact = true,
-                                        containerColor = MaterialTheme.accents.red,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
-                            }
-                        }
-                        state.clearedOpeningMessage?.let { message ->
-                            Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.textOnScreenMuted,
-                            )
-                        }
-                        state.clearedTransactionsMessage?.let { message ->
-                            Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.textOnScreenMuted,
-                            )
-                        }
-                        // A refusal the server voiced as a notice — "call the
-                        // administrator", not a fault — stays inline in the
-                        // info tone rather than passing by red in the snackbar.
-                        state.clearNotice?.let { message ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Info,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.appColors.info,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Text(
-                                    text = message,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.appColors.info,
-                                )
-                            }
-                        }
-                    }
-
-                    // The letterhead image is the web's one remaining field here;
-                    // it needs a picker and a multipart upload, so for now the
-                    // form says so rather than dropping the choice silently.
-                    if (state.step.title == PRINT_STEP_TITLE && state.text("pad_heading_print") == CUSTOM_PAD) {
-                        Text(
-                            text = "The letterhead image can only be uploaded from the web for now. " +
-                                "Everything else on this page saves normally.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.appColors.textOnScreenMuted,
-                        )
+                        PadHeaderImage(state, viewModel)
                     }
                 }
 
@@ -377,7 +319,6 @@ private const val FACE_STEP_TITLE = "Face Attendance"
 // list varies per user (the SaaS step), and a numbered check silently renames
 // every panel after an inserted step.
 private const val PRINT_STEP_TITLE = "Print Setup"
-private const val FEATURE_STEP_TITLE = "Feature Controls"
 
 /**
  * Back / Next, with Save replacing Next on the last step.
@@ -437,6 +378,145 @@ private fun StepActions(
 }
 
 /** What a setting does, said under the field itself. */
+/**
+ * Clear Opening / Clear Transactions, drawn where [BranchField.ClearActions]
+ * sits in Feature Controls. Each shows only to those holding its permission,
+ * only when editing, and only while the branch is still "Opening ongoing".
+ */
+@Composable
+private fun ClearActions(state: AddBranchUiState, viewModel: AddBranchViewModel) {
+    if (!state.showClearOpening && !state.showClearTransactions) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (state.clearInFlight) {
+            Text(
+                text = if (state.isClearingOpening) {
+                    "Clearing opening balances..."
+                } else {
+                    "Clearing transactions..."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else {
+            // Filled red, not links: they wipe or withdraw
+            // figures kept nowhere else, and read as ordinary
+            // text beside Back and Update they were the
+            // quietest things on the step.
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (state.showClearOpening) {
+                    PrimaryButton(
+                        text = "Clear Opening",
+                        onClick = viewModel::onClearOpeningRequested,
+                        compact = true,
+                        containerColor = MaterialTheme.accents.red,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (state.showClearTransactions) {
+                    PrimaryButton(
+                        text = "Clear Transactions",
+                        onClick = viewModel::onClearTransactionsRequested,
+                        compact = true,
+                        containerColor = MaterialTheme.accents.red,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+        state.clearedOpeningMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+        }
+        state.clearedTransactionsMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+        }
+        // A refusal the server voiced as a notice — "call the
+        // administrator", not a fault — stays inline in the
+        // info tone rather than passing by red in the snackbar.
+        state.clearNotice?.let { message ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.appColors.info,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.info,
+                )
+            }
+        }
+    }
+}
+
+/** The letterhead image: what is on file (or just picked) and a button to choose another. */
+@Composable
+private fun PadHeaderImage(state: AddBranchUiState, viewModel: AddBranchViewModel) {
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent(),
+    ) { uri -> uri?.let(viewModel::onPadHeaderPicked) }
+    val stored = state.text("pad_header_image")
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Pad Header Image", style = MaterialTheme.typography.bodyMedium)
+        val preview: Any? = state.padHeaderUri ?: stored.takeIf { it.isNotBlank() }?.let(::padImageUrl)
+        if (preview != null) {
+            coil.compose.AsyncImage(
+                model = preview,
+                contentDescription = "Pad header image",
+                modifier = Modifier.fillMaxWidth().heightIn(max = 120.dp),
+            )
+        }
+        state.padHeaderName?.let { FieldDescription("Chosen: $it — uploaded with Update.") }
+        com.example.cashbookbd.ui.components.SecondaryButton(
+            text = if (preview == null) "Choose image" else "Change image",
+            onClick = { pick.launch("image/*") },
+            compact = true,
+        )
+    }
+}
+
+/** A stored path as a URL, as the web's resolveImageUrl: `public/` is dropped only on a local server. */
+private fun padImageUrl(path: String): String {
+    if (Regex("^(https?:|data:)", RegexOption.IGNORE_CASE).containsMatchIn(path)) return path
+    val origin = com.example.cashbookbd.core.ServerConfig.webOrigin
+    val local = Regex("//(localhost|127\\.0\\.0\\.1|10\\.0\\.2\\.2|cashbook_api\\.test)(:\\d+)?$").containsMatchIn(origin)
+    var clean = path.trimStart('/')
+    if (local) clean = clean.removePrefix("public/")
+    return "$origin/$clean"
+}
+
+/** A ruled-off heading inside a step, as the web's section headings. */
+@Composable
+private fun SectionHeading(title: String, description: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = title.uppercase(),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        description?.let { FieldDescription(it) }
+    }
+}
+
 @Composable
 private fun FieldDescription(text: String) {
     Text(
@@ -479,12 +559,13 @@ private fun ToggleField(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     description: String? = null,
+    enabled: Boolean = true,
 ) {
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onChange(!checked) }
+                .clickable(enabled = enabled) { onChange(!checked) }
                 .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -493,7 +574,7 @@ private fun ToggleField(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = checked, onCheckedChange = onChange)
+            Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
         }
         description?.let { FieldDescription(it) }
     }

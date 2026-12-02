@@ -85,8 +85,11 @@ class BranchRepository(
     }
 
     /** Creates a branch from the wizard's values. Returns the server's message. */
-    suspend fun store(values: Map<String, String>): Resource<String> = withContext(ioDispatcher) {
-        call("branch/branch-store", values.trimmed()) { responseBody ->
+    suspend fun store(
+        values: Map<String, String>,
+        padHeader: okhttp3.MultipartBody.Part? = null,
+    ): Resource<String> = withContext(ioDispatcher) {
+        save("branch/branch-store", values.trimmed(), padHeader) { responseBody ->
             responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString
                 ?.takeIf { it.isNotBlank() }
                 ?: "Branch saved successfully"
@@ -119,8 +122,9 @@ class BranchRepository(
     suspend fun update(
         existing: Map<String, String>,
         values: Map<String, String>,
+        padHeader: okhttp3.MultipartBody.Part? = null,
     ): Resource<String> = withContext(ioDispatcher) {
-        call("branch/branch-update", (existing + values).trimmed()) { responseBody ->
+        save("branch/branch-update", (existing + values).trimmed(), padHeader) { responseBody ->
             responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString
                 ?.takeIf { it.isNotBlank() }
                 ?: "Branch updated successfully"
@@ -325,6 +329,28 @@ class BranchRepository(
         body: Map<String, String>,
         onSuccess: (JsonObject?) -> T,
     ): Resource<T> = request(onSuccess) { api.post(path, body) }
+
+    /**
+     * A branch save. With a newly picked letterhead image the whole form goes
+     * as multipart, as the web's buildBranchFormData sends it -- every field a
+     * text part, the stored image path left out, the file as pad_header_image.
+     */
+    private suspend fun <T> save(
+        path: String,
+        body: Map<String, String>,
+        padHeader: okhttp3.MultipartBody.Part?,
+        onSuccess: (JsonObject?) -> T,
+    ): Resource<T> = if (padHeader == null) {
+        call(path, body, onSuccess)
+    } else {
+        request(onSuccess) {
+            api.postMultipart(
+                path,
+                (body - "pad_header_image").mapValues { com.example.cashbookbd.core.UriParts.text(it.value) },
+                listOf(padHeader),
+            )
+        }
+    }
 
     private suspend fun <T> request(
         onSuccess: (JsonObject?) -> T,
