@@ -135,5 +135,6 @@
     <string name="app_update_required_title">আপডেট করা জরুরি</string>
     <string name="app_update_required_message">অ্যাপের এই ভার্সন আর ব্যবহার করা যাবে না। চালিয়ে যেতে ভার্সন %1$s-এ আপডেট করুন।</string>
     <string name="app_update_button">আপডেট করুন</string>
+    <string name="app_update_whats_new">কী নতুন</string>
     <string name="app_update_later">পরে</string>
 </resources>
