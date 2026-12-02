@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Normal Menu (false, the default) or Modern Menu (true), chosen in the
+ * Normal Menu (false) or Modern Menu (true, the default), chosen in the
  * account menu. It is stored on this phone only; the web has no such setting.
  * It is a StateFlow so that pages already open redraw as soon as it changes.
  */
@@ -16,7 +16,7 @@ object MenuStylePref {
 
     private fun flow(context: Context): MutableStateFlow<Boolean> =
         state ?: MutableStateFlow(
-            context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY, false),
+            context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(KEY, true),
         ).also { state = it }
 
     fun modern(context: Context): StateFlow<Boolean> = flow(context)

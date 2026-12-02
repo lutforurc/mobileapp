@@ -7,9 +7,9 @@ import android.content.res.Configuration
 import java.util.Locale
 
 /**
- * The languages the app's own UI is written in. [SYSTEM] keeps whatever the
- * phone is set to, so a Bangla device opens in Bangla before any setting has
- * loaded.
+ * The languages the app's own UI is written in. The app opens in English
+ * until the server says otherwise; [SYSTEM] (the phone's own language) is no
+ * longer chosen by anything.
  *
  * The tag is the resource qualifier: `values-bn/strings.xml` answers [BANGLA].
  */
@@ -24,15 +24,15 @@ enum class AppLanguage(val tag: String) {
          * `users.lang` choice, which is `en`/`local` and is resolved against the
          * company's local language before it reaches here.
          *
-         * Only English and Bangla ship today; a code we have no resources for
-         * falls back to the device's language rather than to blank strings.
+         * Only English and Bangla ship today. Anything else -- including no
+         * answer yet (a fresh install before the first sign-in) -- is English,
+         * the app's default language, whatever the phone is set to.
          */
         fun fromServerCode(code: String?): AppLanguage {
             val value = code?.trim()?.lowercase().orEmpty()
             return when {
                 value.startsWith("bn") -> BANGLA
-                value.startsWith("en") -> ENGLISH
-                else -> SYSTEM
+                else -> ENGLISH
             }
         }
     }
@@ -58,8 +58,7 @@ object LanguagePreference {
     /**
      * The language the UI should draw in. The server's resolved code is the
      * source of truth — the same rule the web follows — so Settings → Language
-     * reaches the app. Blank means no session has reported one yet, and the
-     * device's own language decides.
+     * reaches the app. Blank means no session has reported one yet: English.
      */
     fun get(context: Context): AppLanguage =
         AppLanguage.fromServerCode(prefs(context).getString(KEY_SERVER, "").orEmpty())
