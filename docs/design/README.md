@@ -30,4 +30,23 @@
 - একই UI বারবার এলে একটিই শেয়ার্ড কম্পোনেন্ট (`ui/components`)।
 - বাংলা প্রথম শ্রেণির: `.uppercase()` নয়, লেখা ১২sp-এর নিচে নয়।
 
+## এই ফোল্ডারে আর যা রাখা আছে
+
+২০২৬-১২-০৩-এর কাজের সব নকশা ও ফাইল, পরে কাজে লাগানোর জন্য। সেদিনের পুরো খতিয়ান [design-c.md](design-c.md)-এ।
+
+| ফাইল | কী |
+|---|---|
+| [design-b/index.html](design-b/index.html), [design-d/index.html](design-d/index.html) | বাতিল হওয়া দুই দিক B ও D-র মকআপ (প্ল্যান ফাইল লেখা হয়নি) |
+| [design-login/index.html](design-login/index.html) | লগইন পেজের মকআপ |
+| [logo/proposals/index.html](logo/proposals/index.html) | লোগোর তিনটি প্রস্তাব; মালিক ১ নম্বর "হিসাবের ঘর" বেছেছেন |
+| [logo/cell-options/index.html](logo/cell-options/index.html) | লোগোর ঘরের ভেতরে নকশার বিকল্প — **সিদ্ধান্ত বাকি** |
+| [logo/logo.svg](logo/logo.svg), [logo/logo-white.svg](logo/logo-white.svg) | চূড়ান্ত লোগো (রঙিন ও সাদা) |
+| [logo/store-icon-512-navy.png](logo/store-icon-512-navy.png), [logo/store-icon-512-white.png](logo/store-icon-512-white.png) | Play Store-এর ৫১২px আইকন |
+| [logo/make_logo.py](logo/make_logo.py) | অ্যাপের সব লোগো ও আইকন ফাইল নতুন করে বানায় |
+| [logo/make_splash.py](logo/make_splash.py) | অ্যাপ খোলার চলন্ত স্প্ল্যাশ বানায় |
+| [loader/splash-frames.png](loader/splash-frames.png) | স্প্ল্যাশের গতি, এমুলেটরের রেকর্ডিং থেকে ফ্রেম ধরে |
+| [loader/report-loader-frames.png](loader/report-loader-frames.png) | রিপোর্টে Apply-এর পরের লোডিং, ফ্রেম ধরে |
+
+অ্যাপের স্ক্রিনশটগুলো এখানে রাখা হয়নি, কারণ সেগুলোতে আসল ব্যবসার তথ্য আছে আর এই ফোল্ডার গিটে যায়।
+
 আগের ইতিহাস ও সিদ্ধান্তগুলো: [../app-redesign-v2-plan.md](../app-redesign-v2-plan.md)।

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashBookBD লগইন: চারটি বিকল্প নকশা</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Anek+Latin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#1BAFB3; --teal-deep:#178A9E; --act:#178090; --blue:#1D5379;
+  --ink:#1F2935; --mute:#5A6470; --canvas:#F8F9FB; --danger:#EA4335;
+  --danger-ink:#B3261E; --link:#12697A; --line:#C9D1D9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#ECEEF1;color:var(--ink);font:400 16px/1.7 "Anek Bangla","Anek Latin",sans-serif}
+main{max-width:1220px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.3;margin:0 0 12px;color:var(--blue);font-weight:700}
+.lede{max-width:70ch;margin:0 0 16px}
+.keep{max-width:76ch;margin:0;padding:16px 20px 16px 40px;background:#fff;border-left:4px solid var(--blue);font-size:15px}
+.keep li{margin:2px 0}
+main>section{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+h2{font-size:24px;line-height:1.35;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-weight:700}
+.pill{font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px;background:#DFF2F2;color:#0E5560}
+.pill.no{background:#FDECEA;color:#8C1D18}
+.why{max-width:74ch;margin:8px 0}
+.kb{max-width:74ch;font-size:15px;color:#3B4652;margin:4px 0 0}
+.phones{display:flex;flex-wrap:wrap;gap:32px 24px;margin-top:24px}
+figure{margin:0;max-width:100%}
+figcaption{font-size:14px;font-weight:600;margin-bottom:8px}
+.scroll{max-width:100%;overflow-x:auto}
+.bez{width:372px;border:6px solid #1F2935;border-radius:30px;overflow:hidden}
+.inset{margin-top:12px;width:372px;max-width:100%;border:1px dashed #8A96A3;background:#fff;padding:10px 12px 12px;font-family:"Anek Latin","Anek Bangla",sans-serif}
+.inset>span{display:block;font-size:13px;color:var(--mute);margin-bottom:8px;font-family:"Anek Bangla","Anek Latin",sans-serif}
+.tw{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:680px;background:#fff}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:15px;line-height:1.6}
+th{background:var(--blue);color:#fff;font-weight:600}
+.rec{margin:20px 0 0;padding:16px 20px;background:#fff;border-left:4px solid var(--act);font-weight:600;max-width:80ch}
+
+/* ---------- phone, shared atoms ---------- */
+.ph{width:360px;height:760px;position:relative;overflow:hidden;background:#fff;color:var(--ink);font:400 14px/1.45 "Anek Latin","Anek Bangla",sans-serif}
+.ph[lang=bn]{line-height:1.6}
+.ph h3{margin:0;font-weight:700}
+.ph p{margin:0}
+.sb{position:absolute;top:0;left:0;right:0;height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:600;z-index:3}
+.sb.lt{color:#fff}
+.sb i{width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.sb i::after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:11px;background:currentColor}
+.nav{position:absolute;bottom:8px;left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:#8A96A3;z-index:3}
+.nav.lt{background:#C9D8E3}
+.logo{display:inline-flex;flex-direction:column;align-items:center;gap:2px;vertical-align:top}
+.logo svg{width:var(--mw,64px);height:calc(var(--mw,64px)*.667);display:block}
+.logo b{font-size:var(--ws,20px);line-height:1.2;font-weight:700;color:var(--blue);letter-spacing:-.01em}
+.logo b span{color:var(--teal)}
+.tag{font-size:12px;line-height:18px;color:var(--mute)}
+.sub{color:var(--mute);font-size:14px}
+.ic{width:20px;height:20px;fill:var(--mute);flex:none}
+.f{display:block}
+.lab{display:block;font-size:13px;font-weight:600;line-height:20px;margin-bottom:4px}
+.in{display:flex;align-items:center;gap:10px;height:44px;border:1px solid var(--line);background:#fff;padding-left:12px}
+.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;padding-right:12px}
+.t.p{color:var(--mute)}
+.t.pw{letter-spacing:3px}
+.eye{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.col{display:flex;flex-direction:column;flex:1;min-width:0}
+.col small{font-size:12px;line-height:16px;color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.rem{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk{width:20px;height:20px;border:2px solid var(--mute);flex:none;position:relative;display:block}
+.chk.on{background:var(--act);border-color:var(--act)}
+.chk.on::after{content:"";position:absolute;left:5px;top:1px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lnk{color:var(--link);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.btn{height:44px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:16px;background:var(--act);color:#fff}
+.msg{display:flex;gap:6px;align-items:flex-start;color:var(--danger-ink);font-size:13px;line-height:18px;margin-top:6px}
+.msg svg{width:16px;height:16px;fill:var(--danger);flex:none;margin-top:1px}
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){.spin{animation:sp 1s linear infinite}}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- 1: square, gradient ---------- */
+.ph.v1{background:var(--canvas)}
+.v1 .hero{position:absolute;left:0;right:0;top:0;height:280px;background:linear-gradient(160deg,#1D5379 0%,#178A9E 62%,#1BAFB3 100%)}
+.v1 .bars{position:absolute;right:16px;bottom:0;display:flex;align-items:flex-end;gap:8px}
+.v1 .bars i{width:28px;height:100px;background:rgba(255,255,255,.16)}
+.v1 .bars i:nth-child(2){height:140px;background:rgba(255,255,255,.22)}
+.v1 .bars i:nth-child(3){height:180px;background:rgba(255,255,255,.3)}
+.v1 .plate{position:absolute;left:16px;top:52px;background:#fff;padding:12px 16px 10px;text-align:center;--mw:60px;--ws:20px}
+.v1 .plate .tag{display:block;margin-top:2px}
+.v1 .stack{position:absolute;left:16px;right:16px;top:224px}
+.v1 .card{background:#fff;border:1px solid #DDE3E9;padding:20px}
+.v1 h3{font-size:22px;line-height:28px}
+.v1 .sub{margin:2px 0 18px}
+.v1 .in{background:var(--canvas)}
+.v1 .f+.f{margin-top:14px}
+.v1 .row{margin-top:4px}
+.v1 .btn{margin-top:8px}
+.v1 .ban{display:flex;gap:10px;background:#FDECEA;border-left:4px solid var(--danger);padding:10px 12px;color:#8C1D18;font-size:13px;line-height:18px;margin-bottom:16px}
+.v1 .ban svg{width:18px;height:18px;fill:var(--danger);flex:none}
+.v1 .err .in{border:2px solid var(--danger);padding-left:11px}
+.v1 .sec{margin-top:16px;height:44px;border:1px solid var(--blue);display:flex;align-items:center;justify-content:center;gap:6px;color:var(--blue);font-weight:600;background:#fff}
+.v1 .sec span{color:var(--mute);font-weight:400}
+
+/* ---------- 2: square, white, typographic ---------- */
+.v2 .body{position:absolute;left:0;right:0;top:0;padding:52px 24px 0;--mw:52px;--ws:18px}
+.v2 .tag{margin-top:4px}
+.v2 h3{font-size:36px;line-height:1.15;color:var(--blue);margin:34px 0 6px;letter-spacing:-.02em}
+.v2[lang=bn] h3{font-size:32px;line-height:1.4;letter-spacing:0;margin-top:28px}
+.v2 .sub{font-size:15px;margin-bottom:24px}
+.v2 .in{border-color:#BCC5CE}
+.v2 .f+.f{margin-top:14px}
+.v2 .rem{margin-top:4px}
+.v2 .chk.on{background:var(--blue);border-color:var(--blue)}
+.v2 .btn{margin-top:8px;background:var(--blue)}
+.v2 .btn.idle{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.v2 .lnk{color:var(--blue)}
+.v2 .err .in{border:2px solid var(--danger);padding-left:11px}
+.v2 .foot{position:absolute;left:0;right:0;bottom:0;height:104px;background:var(--blue);color:#fff;padding:16px 24px 0}
+.v2 .foot span{display:block;font-size:13px;color:#D6E4EE;line-height:18px}
+.v2 .foot b{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* ---------- 3: soft ---------- */
+.ph.v3{background:var(--canvas)}
+.v3 .top{background:#DFF2F2;border-radius:0 0 32px 32px;padding:54px 24px 24px;text-align:center;--mw:72px;--ws:22px}
+.v3 .tag{margin-top:4px}
+.v3 h3{font-size:22px;line-height:28px;margin-top:20px;color:var(--blue)}
+.v3 .sub{margin-top:2px}
+.v3 .body{padding:22px 20px 0}
+.v3 .in{height:56px;border:1.5px solid transparent;border-radius:16px;background:#EDF1F5;padding-left:16px}
+.v3 .f+.f{margin-top:12px}
+.v3 .eye{width:52px;height:56px}
+.v3 .row.end{justify-content:flex-end}
+.v3 .sw{width:44px;height:26px;border-radius:13px;background:var(--act);position:relative;display:block;flex:none}
+.v3 .sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.v3 .btn{height:52px;border-radius:26px;margin-top:10px}
+.v3 .btn.idle{background:#CFEBEC;color:#0E5560}
+.v3 .reg{text-align:center;margin-top:12px;color:var(--mute)}
+.v3 .err .in{border-color:var(--danger);background:#FDF3F2}
+.v3 .msg{padding-left:16px}
+
+/* ---------- 4: ledger page ---------- */
+.ph.v4{display:flex;flex-direction:column}
+.v4 .head{flex:none;padding:46px 20px 12px 76px;border-bottom:2px solid var(--blue);box-shadow:0 3px 0 #fff,0 4px 0 var(--blue);position:relative;z-index:1;--mw:48px;--ws:18px}
+.v4 .tag{margin-top:2px}
+.v4 .led{flex:1;position:relative;padding-top:4px}
+.v4 .led::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:4px;border-left:1px solid var(--teal);border-right:1px solid var(--teal)}
+.v4 .lr{display:flex;min-height:48px;border-bottom:1px solid #D5DCE3}
+.v4 .m{width:56px;flex:none;display:grid;place-items:center}
+.v4 .c{flex:1;min-width:0;display:flex;align-items:center;padding:0 20px 0 20px}
+.v4 .c.blk{display:block;padding-top:16px;padding-bottom:14px}
+.v4 h3{font-size:26px;line-height:32px}
+.v4 .fld{min-height:60px;border-bottom-color:#8A96A3}
+.v4 .fld .c{padding-right:0}
+.v4 .fld .t{font-size:16px}
+.v4 .eye{width:52px;height:58px}
+.v4 .chk.on{background:var(--blue);border-color:var(--blue)}
+.v4 .fld.err{border-bottom:2px solid var(--danger)}
+.v4 .red{color:var(--danger-ink);font-size:13px;line-height:18px;min-height:44px}
+.v4 .red .ic{fill:var(--danger)}
+.v4 .act{padding:20px 20px 0 76px}
+.v4 .btn{height:48px;background:var(--blue)}
+.v4 .foot{position:absolute;left:0;right:0;bottom:0;padding:6px 20px 22px 76px;border-top:1px solid var(--blue);box-shadow:0 -3px 0 #fff,0 -4px 0 var(--blue);color:var(--mute);background:#fff}
+.v4 .foot .lnk{display:flex}
+.v4 .foot::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:4px;border-left:1px solid var(--teal);border-right:1px solid var(--teal)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 60 40">
+    <path d="M31.5 10.4A15 15 0 1 0 31.5 29.6" fill="none" stroke="#1D5379" stroke-width="6"/>
+    <rect x="12.5" y="21" width="4" height="6" fill="#1BAFB3"/>
+    <rect x="18" y="17" width="4" height="10" fill="#1BAFB3"/>
+    <rect x="23.5" y="13" width="4" height="14" fill="#1BAFB3"/>
+    <path fill="#1BAFB3" fill-rule="evenodd" d="M39 5h10.5a7.5 7.5 0 0 1 4.6 13.4A9 9 0 0 1 50 35H39zM45 10.5v6.6h4a3.3 3.3 0 0 0 0-6.6zM45 22.4v7.1h4.6a3.55 3.55 0 0 0 0-7.1z"/>
+  </symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+</svg>
+
+<main>
+<h1>CashBookBD লগইন: চারটি বিকল্প নকশা</h1>
+<p class="lede">একই পর্দা, চার রকম বিন্যাস। প্রতিটির তিনটি অবস্থা দেখানো হয়েছে: খালি (ইংরেজি), পূরণ করা ও প্রস্তুত (বাংলা), এবং ভুল পাসওয়ার্ড (ইংরেজি); তৃতীয়টির নিচে লোডিং অবস্থার বোতাম আলাদা করে দেওয়া আছে। ফ্রেমগুলো ৩৬০×৭৬০ px।</p>
+<ul class="keep">
+  <li>চারটিতেই বর্তমান পর্দার সব উপাদান আছে: টেন্যান্টের লোগো, শিরোনাম ও উপশিরোনাম, দুটি ঘর (আইকন, লেবেল, পাসওয়ার্ড দেখা/লুকানো), মনে রাখুন, পাসওয়ার্ড ভুলে গেছেন, লগ ইন, কোম্পানি নিবন্ধন।</li>
+  <li>লোগোতে পাঁচবার দ্রুত ট্যাপ বা লং-প্রেস করলে "সার্ভার পরিবর্তন" ডায়ালগ খোলে। এটি ইচ্ছা করেই অদৃশ্য, তাই কোনো নকশায় আলাদা লিংক নেই; লোগো সব জায়গায় ট্যাপযোগ্য আকারে রাখা হয়েছে।</li>
+  <li>ত্রুটি এখন স্ন্যাকবারে আসে; এখানে তা ফর্মের ভেতরে, ভুল ঘরের পাশে দেখানো হয়েছে। লাল লেখায় #B3261E ব্যবহার করা হয়েছে, কারণ #EA4335 সাদার ওপর লেখার জন্য যথেষ্ট গাঢ় নয়; #EA4335 শুধু দাগ ও আইকনে।</li>
+  <li>ডিভাইস-সীমার প্যানেল (অন্য ডিভাইস সাইন আউট) আগের মতোই "মনে রাখুন" সারি আর বোতামের মাঝখানে বসবে, সংশ্লিষ্ট নকশার কোনা নিয়ে।</li>
+  <li>লোগোটি অ্যাপে একটি PNG; এখানে SVG দিয়ে আনুমানিক আঁকা। ট্যাগলাইন ১২px-এর নিচে না নামাতে আলাদা লেখা হিসেবে বসানো হয়েছে।</li>
+</ul>
+
+<!-- ======================= 1 ======================= -->
+<section>
+<h2>১. চৌকো, গ্রেডিয়েন্টসহ <span class="pill">চৌকো নিয়ম মানে</span></h2>
+<p class="why">বর্তমান গ্রেডিয়েন্ট থাকছে, কিন্তু বাঁকা কিনারা, গোল টাইল আর ভারী ছায়া বাদ; লোগোর প্লেট, কার্ড, চেকবক্স, বোতাম সবই একই চৌকো পরিবারের। লোগোর তিনটি ঊর্ধ্বমুখী বার বড় হয়ে কার্ডের পেছন থেকে উঠে আসে, তাই সাজটা ব্র্যান্ডেরই অংশ, আলাদা কোনো অলংকার নয়।</p>
+<p class="kb">কিবোর্ড খুললে: গ্রেডিয়েন্ট ও বারগুলো স্থির থাকে; লোগো-প্লেট, কার্ড ও নিবন্ধন বোতাম একসাথে স্ক্রল করে, ফোকাস করা ঘর কিবোর্ডের ওপরে উঠে আসে। খালি অবস্থায় বোতাম পূর্ণ রঙেই থাকে; তখন বোতামে ট্যাপ করলে লগইন চলে না, প্রথম খালি ঘরে ফোকাস যায়।</p>
+<div class="phones">
+
+<figure><figcaption>ক. খালি, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v1" lang="en">
+  <div class="sb lt"><span>9:41</span><i></i></div>
+  <div class="hero"><div class="bars"><i></i><i></i><i></i></div></div>
+  <div class="plate"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><span class="tag">Inventory, Accounting &amp; HRM System</span></div>
+  <div class="stack">
+    <div class="card">
+      <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+      <div class="f"><span class="lab">Email, phone or username</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t p">Enter email, phone or username</span></span></div>
+      <div class="f"><span class="lab">Password</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t p">Enter password</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+      <div class="row"><span class="rem"><i class="chk on"></i>Remember me</span><span class="lnk">Forgot password?</span></div>
+      <div class="btn">Log in</div>
+    </div>
+    <div class="sec"><span>New here?</span> Register your company</div>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>খ. পূরণ করা ও প্রস্তুত, বাংলা</figcaption><div class="scroll"><div class="bez">
+<div class="ph v1" lang="bn">
+  <div class="sb lt"><span>9:41</span><i></i></div>
+  <div class="hero"><div class="bars"><i></i><i></i><i></i></div></div>
+  <div class="plate"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><span class="tag">Inventory, Accounting &amp; HRM System</span></div>
+  <div class="stack">
+    <div class="card">
+      <h3>আবার স্বাগতম</h3><p class="sub">আপনার ব্যবসায় প্রবেশ করতে সাইন ইন করুন</p>
+      <div class="f"><span class="lab">ইমেইল, ফোন বা ইউজারনেম</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t">rahim.traders</span></span></div>
+      <div class="f"><span class="lab">পাসওয়ার্ড</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t pw">••••••••</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+      <div class="row"><span class="rem"><i class="chk on"></i>মনে রাখুন</span><span class="lnk">পাসওয়ার্ড ভুলে গেছেন?</span></div>
+      <div class="btn">লগ ইন</div>
+    </div>
+    <div class="sec"><span>নতুন?</span> আপনার কোম্পানি নিবন্ধন করুন</div>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>গ. ভুল পাসওয়ার্ড, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v1" lang="en">
+  <div class="sb lt"><span>9:41</span><i></i></div>
+  <div class="hero"><div class="bars"><i></i><i></i><i></i></div></div>
+  <div class="plate"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><span class="tag">Inventory, Accounting &amp; HRM System</span></div>
+  <div class="stack">
+    <div class="card">
+      <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+      <div class="ban"><svg><use href="#i-err"/></svg><span>Wrong password. Try again or reset it.</span></div>
+      <div class="f"><span class="lab">Email, phone or username</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t">rahim.traders</span></span></div>
+      <div class="f err"><span class="lab">Password</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t pw">••••••••</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+      <div class="row"><span class="rem"><i class="chk on"></i>Remember me</span><span class="lnk">Forgot password?</span></div>
+      <div class="btn">Log in</div>
+    </div>
+    <div class="sec"><span>New here?</span> Register your company</div>
+  </div>
+  <div class="nav"></div>
+</div></div></div>
+<div class="inset v1"><span>লোডিং অবস্থা: রঙ থাকে, স্পিনার ঘোরে, ট্যাপ ও ঘর দুটো বন্ধ</span><div class="btn" style="margin:0"><i class="spin"></i>Log in</div></div>
+</figure>
+</div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section>
+<h2>২. চৌকো, গ্রেডিয়েন্ট ছাড়া <span class="pill">চৌকো নিয়ম মানে</span></h2>
+<p class="why">কোনো গ্রেডিয়েন্ট নেই: সাদা পাতায় বড় হরফের শিরোনাম আর বাঁ-ঘেঁষা ফর্ম, রঙের একটাই তল নিচের গাঢ় নীল পাটি, যেখানে নিবন্ধনের লিংক থাকে। উপাদান কম বলে সস্তা ফোনেও ঝকঝকে দেখায়, আর "মনে রাখুন" ও "পাসওয়ার্ড ভুলে গেছেন?" আলাদা সারিতে শ্বাস নেওয়ার জায়গা পায়।</p>
+<p class="kb">কিবোর্ড খুললে: সাদা অংশ পুরোটা স্ক্রল করে; নীল পাটি পর্দার তলায় স্থির থাকে এবং কিবোর্ডের আড়ালে চলে যায়, তাই ফর্মের জায়গা কমে না। খালি অবস্থায় বোতাম ২px নীল রেখার; ঘর পূরণ হলে ভরাট নীল হয়।</p>
+<div class="phones">
+
+<figure><figcaption>ক. খালি, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v2" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="body">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+    <div class="f"><span class="lab">Email, phone or username</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t p">Enter email, phone or username</span></span></div>
+    <div class="f"><span class="lab">Password</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t p">Enter password</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+    <span class="rem"><i class="chk on"></i>Remember me</span>
+    <div class="btn idle">Log in</div>
+    <span class="lnk">Forgot password?</span>
+  </div>
+  <div class="foot"><span>New here?</span><b>Register your company</b></div>
+  <div class="nav lt"></div>
+</div></div></div></figure>
+
+<figure><figcaption>খ. পূরণ করা ও প্রস্তুত, বাংলা</figcaption><div class="scroll"><div class="bez">
+<div class="ph v2" lang="bn">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="body">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>আবার স্বাগতম</h3><p class="sub">আপনার ব্যবসায় প্রবেশ করতে সাইন ইন করুন</p>
+    <div class="f"><span class="lab">ইমেইল, ফোন বা ইউজারনেম</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t">rahim.traders</span></span></div>
+    <div class="f"><span class="lab">পাসওয়ার্ড</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t pw">••••••••</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+    <span class="rem"><i class="chk on"></i>মনে রাখুন</span>
+    <div class="btn">লগ ইন</div>
+    <span class="lnk">পাসওয়ার্ড ভুলে গেছেন?</span>
+  </div>
+  <div class="foot"><span>নতুন?</span><b>আপনার কোম্পানি নিবন্ধন করুন</b></div>
+  <div class="nav lt"></div>
+</div></div></div></figure>
+
+<figure><figcaption>গ. ভুল পাসওয়ার্ড, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v2" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="body">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+    <div class="f"><span class="lab">Email, phone or username</span><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t">rahim.traders</span></span></div>
+    <div class="f err"><span class="lab">Password</span><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t pw">••••••••</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span>
+      <span class="msg"><svg><use href="#i-err"/></svg>Wrong password. Try again or reset it.</span></div>
+    <span class="rem"><i class="chk on"></i>Remember me</span>
+    <div class="btn">Log in</div>
+    <span class="lnk">Forgot password?</span>
+  </div>
+  <div class="foot"><span>New here?</span><b>Register your company</b></div>
+  <div class="nav lt"></div>
+</div></div></div>
+<div class="inset v2"><span>লোডিং অবস্থা: ভরাট নীল থাকে, স্পিনার ঘোরে, ট্যাপ ও ঘর দুটো বন্ধ</span><div class="btn" style="margin:0"><i class="spin"></i>Log in</div></div>
+</figure>
+</div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section>
+<h2>৩. নরম <span class="pill no">চৌকো নিয়ম ভাঙে</span></h2>
+<p class="why">গোল কোনা, হালকা টিল ছাউনি আর ঘরের ভেতরেই লেবেল; মোবাইল ওয়ালেট অ্যাপে অভ্যস্ত ব্যবহারকারীর কাছে চেনা ও শান্ত লাগে। এটি চৌকো কোনা ও ৪৪px উচ্চতা দুটো নিয়মই ভাঙে (ঘর ৫৬px, বোতাম ৫২px), তাই এটি নিলে পুরো অ্যাপের আকৃতি নিয়ে আলাদা সিদ্ধান্ত লাগবে।</p>
+<p class="kb">কিবোর্ড খুললে: টিল ছাউনিসহ সবকিছু এক কলামে স্ক্রল করে; "লগ ইন" বোতাম কিবোর্ডের ঠিক ওপরে আটকে থাকে। খালি অবস্থায় বোতাম হালকা টিল ভরাট ও গাঢ় টিল লেখা; ঘর পূরণ হলে গাঢ় ভরাট হয়।</p>
+<div class="phones">
+
+<figure><figcaption>ক. খালি, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v3" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="top">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+  </div>
+  <div class="body">
+    <div class="f"><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="t p">Email, phone or username</span></span></div>
+    <div class="f"><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="t p">Password</span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+    <div class="row end"><span class="lnk">Forgot password?</span></div>
+    <div class="row"><span>Remember me</span><i class="sw"></i></div>
+    <div class="btn idle">Log in</div>
+    <p class="reg">New here? <span class="lnk">Register your company</span></p>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>খ. পূরণ করা ও প্রস্তুত, বাংলা</figcaption><div class="scroll"><div class="bez">
+<div class="ph v3" lang="bn">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="top">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>আবার স্বাগতম</h3><p class="sub">আপনার ব্যবসায় প্রবেশ করতে সাইন ইন করুন</p>
+  </div>
+  <div class="body">
+    <div class="f"><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="col"><small>ইমেইল, ফোন বা ইউজারনেম</small><span class="t">rahim.traders</span></span></span></div>
+    <div class="f"><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="col"><small>পাসওয়ার্ড</small><span class="t pw">••••••••</span></span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span></div>
+    <div class="row end"><span class="lnk">পাসওয়ার্ড ভুলে গেছেন?</span></div>
+    <div class="row"><span>মনে রাখুন</span><i class="sw"></i></div>
+    <div class="btn">লগ ইন</div>
+    <p class="reg">নতুন? <span class="lnk">আপনার কোম্পানি নিবন্ধন করুন</span></p>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>গ. ভুল পাসওয়ার্ড, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v3" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="top">
+    <span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span>
+    <p class="tag">Inventory, Accounting &amp; HRM System</p>
+    <h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p>
+  </div>
+  <div class="body">
+    <div class="f"><span class="in"><svg class="ic"><use href="#i-person"/></svg><span class="col"><small>Email, phone or username</small><span class="t">rahim.traders</span></span></span></div>
+    <div class="f err"><span class="in"><svg class="ic"><use href="#i-lock"/></svg><span class="col"><small>Password</small><span class="t pw">••••••••</span></span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></span>
+      <span class="msg"><svg><use href="#i-err"/></svg>Wrong password. Try again or reset it.</span></div>
+    <div class="row end"><span class="lnk">Forgot password?</span></div>
+    <div class="row"><span>Remember me</span><i class="sw"></i></div>
+    <div class="btn">Log in</div>
+    <p class="reg">New here? <span class="lnk">Register your company</span></p>
+  </div>
+  <div class="nav"></div>
+</div></div></div>
+<div class="inset v3"><span>লোডিং অবস্থা: গাঢ় ভরাট থাকে, স্পিনার ঘোরে, ট্যাপ ও ঘর দুটো বন্ধ</span><div class="btn" style="margin:0"><i class="spin"></i>Log in</div></div>
+</figure>
+</div>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section>
+<h2>৪. খাতার পাতা <span class="pill no">ঘরের বাক্স-নিয়ম বাঁকায়</span></h2>
+<p class="why">নাম যেহেতু ক্যাশবুক, পর্দাটাই খাতার একটি পাতা: বাঁয়ে জোড়া মার্জিন-দাগ, দাগ টানা সারিতে লেখা, ভুল হলে লাল কালিতে টীকা, আর শেষে যোগফলের মতো জোড়া দাগ। ইনপুট এখানে বাক্স নয়, দাগের ওপর লেখা (সারি ৬০px), তাই ঘরের চৌকো-বাক্স ও ৪৪px নিয়ম বাঁকানো হয়েছে; বোতাম চৌকোই আছে, কোথাও গোল কোনা নেই।</p>
+<p class="kb">কিবোর্ড খুললে: লোগোর শিরোনাম-অংশ ওপরে স্থির থাকে; খাতার সারিগুলো তার নিচে স্ক্রল করে, মার্জিন-দাগ স্থির আঁকা থাকে, নিচের নিবন্ধন-পাদটীকা কিবোর্ডের আড়ালে যায়। বোতাম সব অবস্থায় ভরাট গাঢ় নীল; মার্জিনের কলামে আইকন ও চেকবক্স এক সরলরেখায় বসে।</p>
+<div class="phones">
+
+<figure><figcaption>ক. খালি, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v4" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="head"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><p class="tag">Inventory, Accounting &amp; HRM System</p></div>
+  <div class="led">
+    <div class="lr"><span class="m"></span><div class="c blk"><h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p></div></div>
+    <div class="lr fld"><span class="m"><svg class="ic"><use href="#i-person"/></svg></span><div class="c"><span class="col"><small>Email, phone or username</small><span class="t p">Enter email, phone or username</span></span></div></div>
+    <div class="lr fld"><span class="m"><svg class="ic"><use href="#i-lock"/></svg></span><div class="c"><span class="col"><small>Password</small><span class="t p">Enter password</span></span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></div></div>
+    <div class="lr"><span class="m"><i class="chk on"></i></span><div class="c">Remember me</div></div>
+    <div class="lr"><span class="m"></span><div class="c"><span class="lnk">Forgot password?</span></div></div>
+    <div class="act"><div class="btn">Log in</div></div>
+    <div class="foot">New here?<span class="lnk">Register your company</span></div>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>খ. পূরণ করা ও প্রস্তুত, বাংলা</figcaption><div class="scroll"><div class="bez">
+<div class="ph v4" lang="bn">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="head"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><p class="tag">Inventory, Accounting &amp; HRM System</p></div>
+  <div class="led">
+    <div class="lr"><span class="m"></span><div class="c blk"><h3>আবার স্বাগতম</h3><p class="sub">আপনার ব্যবসায় প্রবেশ করতে সাইন ইন করুন</p></div></div>
+    <div class="lr fld"><span class="m"><svg class="ic"><use href="#i-person"/></svg></span><div class="c"><span class="col"><small>ইমেইল, ফোন বা ইউজারনেম</small><span class="t">rahim.traders</span></span></div></div>
+    <div class="lr fld"><span class="m"><svg class="ic"><use href="#i-lock"/></svg></span><div class="c"><span class="col"><small>পাসওয়ার্ড</small><span class="t pw">••••••••</span></span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></div></div>
+    <div class="lr"><span class="m"><i class="chk on"></i></span><div class="c">মনে রাখুন</div></div>
+    <div class="lr"><span class="m"></span><div class="c"><span class="lnk">পাসওয়ার্ড ভুলে গেছেন?</span></div></div>
+    <div class="act"><div class="btn">লগ ইন</div></div>
+    <div class="foot">নতুন?<span class="lnk">আপনার কোম্পানি নিবন্ধন করুন</span></div>
+  </div>
+  <div class="nav"></div>
+</div></div></div></figure>
+
+<figure><figcaption>গ. ভুল পাসওয়ার্ড, ইংরেজি</figcaption><div class="scroll"><div class="bez">
+<div class="ph v4" lang="en">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="head"><span class="logo"><svg viewBox="0 0 60 40"><use href="#mark"/></svg><b>CashBook<span>BD</span></b></span><p class="tag">Inventory, Accounting &amp; HRM System</p></div>
+  <div class="led">
+    <div class="lr"><span class="m"></span><div class="c blk"><h3>Welcome back</h3><p class="sub">Sign in to continue to your business</p></div></div>
+    <div class="lr fld"><span class="m"><svg class="ic"><use href="#i-person"/></svg></span><div class="c"><span class="col"><small>Email, phone or username</small><span class="t">rahim.traders</span></span></div></div>
+    <div class="lr fld err"><span class="m"><svg class="ic"><use href="#i-lock"/></svg></span><div class="c"><span class="col"><small>Password</small><span class="t pw">••••••••</span></span><span class="eye"><svg class="ic"><use href="#i-eye"/></svg></span></div></div>
+    <div class="lr red"><span class="m"><svg class="ic"><use href="#i-err"/></svg></span><div class="c">Wrong password. Try again or reset it.</div></div>
+    <div class="lr"><span class="m"><i class="chk on"></i></span><div class="c">Remember me</div></div>
+    <div class="lr"><span class="m"></span><div class="c"><span class="lnk">Forgot password?</span></div></div>
+    <div class="act"><div class="btn">Log in</div></div>
+    <div class="foot">New here?<span class="lnk">Register your company</span></div>
+  </div>
+  <div class="nav"></div>
+</div></div></div>
+<div class="inset v4"><span>লোডিং অবস্থা: ভরাট নীল থাকে, স্পিনার ঘোরে, ট্যাপ ও সারি দুটো বন্ধ</span><div class="btn"><i class="spin"></i>Log in</div></div>
+</figure>
+</div>
+</section>
+
+<!-- ======================= compare ======================= -->
+<section>
+<h2>তুলনা</h2>
+<div class="tw">
+<table>
+<thead><tr><th>বিকল্প</th><th>চৌকো নিয়ম মানে?</th><th>Compose-এ কাজ</th><th>প্রধান ঝুঁকি</th></tr></thead>
+<tbody>
+<tr><td>১. চৌকো, গ্রেডিয়েন্টসহ</td><td>হ্যাঁ, পুরোপুরি (ঘর ও বোতাম ৪৪px)</td><td>ছোট: হিরোর বাঁক ও বৃত্ত সরিয়ে তিনটি আয়ত, সুইচের বদলে চেকবক্স, ছায়া বাদ</td><td>পরিচিত গ্রেডিয়েন্ট থাকায় মালিকের চোখে "যথেষ্ট নতুন" না-ও লাগতে পারে</td></tr>
+<tr><td>২. চৌকো, গ্রেডিয়েন্ট ছাড়া</td><td>হ্যাঁ, পুরোপুরি</td><td>ছোট: Canvas হিরো পুরো বাদ, একটি কলাম ও একটি নীল বক্স</td><td>বেশি সাদামাটা লাগতে পারে; অ্যাপের ভেতরের গ্রেডিয়েন্ট শেলের সাথে প্রথম পর্দার সুর আলাদা</td></tr>
+<tr><td>৩. নরম</td><td>না: গোল কোনা, ঘর ৫৬px, বোতাম ৫২px</td><td>মাঝারি: AppTextField-এ ভেতরের লেবেলসহ নতুন রূপ, আটকে থাকা বোতাম</td><td>লগইনের পরেই চৌকো অ্যাপ শুরু হয়, তাই আকৃতি হঠাৎ বদলে যায়; নইলে পুরো অ্যাপ বদলাতে হবে</td></tr>
+<tr><td>৪. খাতার পাতা</td><td>আংশিক: কোনা সব চৌকো, তবে ঘর বাক্স নয় এবং সারি ৬০px</td><td>বড়: নিজস্ব সারি-বিন্যাস, দাগ আঁকা, AppTextField এখানে সরাসরি চলে না</td><td>দাগ-টানা ঘর কারও কাছে ইনপুট বলে মনে না-ও হতে পারে; ডার্ক থিমে দাগের রঙ আলাদা করে ঠিক করতে হবে</td></tr>
+</tbody>
+</table>
+</div>
+<p class="rec">সুপারিশ: ১ নম্বর নিন। মালিকের বলা প্রতিটি সমস্যা এটি নিয়মের ভেতরে থেকে ও কম কাজে মেটায়, আর অ্যাপের ভেতরের গ্রেডিয়েন্ট শেলের সাথে মিল রাখে; ৪ নম্বরের লাল-কালির ত্রুটি-সারির ধারণাটি পরে এতে যোগ করা যায়।</p>
+</section>
+</main>
+</body>
+</html>

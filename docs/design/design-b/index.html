@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashBookBD রিডিজাইন — দিক B: খাতা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF; --canvas:#F8F9FB; --fill:#F1F4F7; --tint:#E4F0F2;
+  --ink:#1F2935; --muted:#5A6470; --rule:#DCE1E7; --rule-mid:#7C8894;
+  --teal:#1BAFB3; --teal-deep:#178A9E; --action:#178090; --link:#126B78;
+  --blue:#1D5379; --orange:#E56A35; --ok:#16A34A; --bad:#EA4335;
+  --lat:'IBM Plex Sans','Anek Bangla',system-ui,sans-serif;
+  --ben:'Anek Bangla','IBM Plex Sans',system-ui,sans-serif;
+  --cond:'IBM Plex Sans Condensed','IBM Plex Sans','Anek Bangla',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E7EAEE;color:var(--ink);font:16px/1.6 var(--ben);padding:32px 16px 56px;overflow-x:hidden}
+.wrap{max-width:1240px;margin:0 auto}
+.intro h1{font-size:34px;line-height:1.2;font-weight:700;color:var(--blue)}
+.intro p{max-width:68ch;margin-top:12px;font-size:17px;color:var(--ink)}
+.grid{display:flex;flex-wrap:wrap;gap:40px 32px;justify-content:center;margin:40px 0 56px}
+figure{width:360px;max-width:100%}
+figcaption{margin-top:12px;font-size:14.5px;line-height:1.55;color:#3A4450}
+figcaption b{display:block;font-size:16px;color:var(--ink)}
+h2{font-size:22px;color:var(--blue);margin-bottom:12px}
+
+/* ---------- phone ---------- */
+.phone{width:360px;height:760px;background:var(--paper);border-radius:28px;outline:1px solid #C3CAD2;overflow:hidden;position:relative;display:flex;flex-direction:column;font:14px/1.35 var(--lat);color:var(--ink);text-align:left}
+/* ponytail: fixed zoom step for sub-392px viewports; switch to container-query scaling if exact fit matters */
+@media(max-width:391px){body{padding-left:0;padding-right:0}.intro,.tokens,figcaption{padding:0 12px}.phone{zoom:.88}}
+.n{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.i.s{width:20px;height:20px}
+.sb{height:28px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600}
+.sb span:last-child{display:flex;gap:5px;align-items:center}
+.sb i{display:block;background:var(--ink);border-radius:2px}
+.bar{height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px;border-bottom:1px solid var(--rule)}
+.bar h3{flex:1;font-size:18px;font-weight:600;padding-left:4px}
+.ib{width:44px;height:44px;display:grid;place-items:center;color:var(--ink);flex:none}
+.av{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.stamp{border:1.5px solid var(--blue);border-radius:4px;padding:3px 8px;color:var(--blue);font-weight:600;font-size:14px;line-height:1.25}
+.stamp small{display:block;font-size:11px;font-weight:500}
+.dbl{height:5px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);flex:none}
+.btn{height:52px;border-radius:10px;background:var(--action);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.btn.off{background:var(--tint);color:var(--link);border:1px solid #B5D8DD}
+.btn.line{background:none;color:var(--link);border:1.5px solid var(--action);height:44px;font-size:15px}
+/* field: Material filled text field, tinted body + ink underline */
+.f{display:block}
+.f>span{display:block;font-size:12px;font-weight:500;color:var(--muted);height:17px}
+.f>div{height:44px;background:var(--fill);border-radius:8px 8px 0 0;border-bottom:1.5px solid var(--rule-mid);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;color:var(--ink)}
+.f>div .i{color:var(--muted)}
+.f .ph{color:var(--muted)}
+
+/* ---------- 1/2 login ---------- */
+.login{padding:0 24px 0 48px}
+.login:before,.login:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--teal)}
+.login:before{left:28px}.login:after{left:32px}
+.login .sb{margin:0 -24px 0 -48px;padding-left:48px}
+.brand{display:flex;align-items:center;gap:10px;margin-top:20px}
+.brand b{font:700 22px/1 var(--lat);color:var(--blue);letter-spacing:-.2px}
+.brand b em{font-style:normal;color:var(--teal)}
+.day{display:flex;align-items:flex-end;gap:14px;margin-top:44px;color:var(--blue)}
+.day strong{font-size:104px;line-height:.8;font-weight:600;letter-spacing:-3px}
+.day span{font-size:18px;font-weight:600;line-height:1.3;padding-bottom:2px}
+.day span small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.login .dbl{margin-top:22px}
+.login h4{font-size:26px;font-weight:600;margin-top:24px;line-height:1.2}
+.login h4+p{font-size:14px;color:var(--muted);margin-top:4px}
+.lf{height:56px;background:var(--fill);border-radius:8px 8px 0 0;border-bottom:1.5px solid var(--rule-mid);padding:0 4px 0 12px;display:flex;align-items:center;margin-top:12px}
+.lf>div{flex:1;font-size:16px}
+.lf>div small{display:block;font-size:12px;color:var(--muted)}
+.lf>div.ph{color:var(--muted)}
+.lf.on{border-bottom:2px solid var(--action)}
+.lf.on small{color:var(--link)}
+.rem{display:flex;align-items:center;height:48px;margin-top:4px;font-size:14px}
+.sw{width:44px;height:24px;border-radius:12px;background:var(--action);position:relative;margin-right:10px;flex:none}
+.sw:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.no{background:#fff;border:1.5px solid var(--rule-mid)}
+.sw.no:after{right:auto;left:3px;top:2px;width:17px;height:17px;background:var(--rule-mid)}
+.rem a{margin-left:auto;color:var(--link);font-weight:600;height:44px;display:flex;align-items:center}
+.login .btn{margin-top:8px}
+.reg{margin-top:auto;border-top:1px solid var(--rule);height:64px;display:flex;align-items:center;font-size:14px;color:var(--muted);gap:5px;flex-wrap:wrap;align-content:center}
+.reg a{color:var(--link);font-weight:600}
+.bn{font-family:var(--ben)}
+.bn .day strong{font-weight:600;letter-spacing:-2px;line-height:.86}
+.bn .lf>div,.bn .btn{font-size:17px}
+.bn .rem,.bn .reg,.bn h4+p{font-size:15px}
+
+/* ---------- 3 dashboard ---------- */
+.biz{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.biz b{font-size:16px;font-weight:600;display:block}
+.biz span{font-size:13px;color:var(--muted)}
+.bal{padding:6px 16px 12px}
+.bal span{font-size:13px;color:var(--muted)}
+.bal strong{display:block;font-size:40px;line-height:1.1;font-weight:600;color:var(--blue);letter-spacing:-.6px}
+.two{display:flex;margin:0 16px}
+.two div{flex:1;padding:10px 0 10px 12px;border-left:1px solid var(--rule)}
+.two div:first-child{border:0;padding-left:0}
+.two span,.kp span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.two strong{font-size:22px;font-weight:600;display:block}
+.dot{width:8px;height:8px;border-radius:2px;flex:none}
+.kp{display:grid;grid-template-columns:1fr 1fr;margin:0 16px;border-top:1px solid var(--rule)}
+.kp div{padding:7px 0 7px 12px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.kp div:nth-child(odd){border-left:0;padding-left:0}
+.kp strong{font-size:17px;font-weight:600;display:block}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 16px;padding:12px 0 6px;font-size:14px;font-weight:600}
+.sec span{font-size:13px;font-weight:500;color:var(--muted)}
+.age{display:flex;gap:2px;height:8px;margin:0 16px 4px}
+.age i{display:block;border-radius:2px}
+.row{display:flex;align-items:center;gap:8px;height:38px;margin:0 16px;border-bottom:1px solid var(--rule);font-size:14px}
+.row em{font-style:normal;color:var(--muted);font-size:13px}
+.row strong{margin-left:auto;font-weight:600}
+.row strong small{font-weight:400;color:var(--muted);font-size:13px}
+
+/* ---------- 4 menu ---------- */
+.menu{position:relative;flex:1}
+.menu:before{content:"";position:absolute;left:56px;top:0;bottom:0;width:1px;background:var(--teal)}
+.gh{height:40px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 7px 68px;font-size:13px;font-weight:600;color:var(--blue);border-bottom:1.5px solid var(--ink)}
+.gh span{color:var(--muted);font-weight:500}
+.mi{height:52px;display:flex;align-items:center;font-size:15px;font-weight:500}
+.mi>.i:first-child{margin:0 16px;color:var(--link)}
+.mi>div{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:space-between;margin-left:12px;padding-right:12px;border-bottom:1px solid var(--rule)}
+.mi>div .i{color:var(--rule-mid)}
+
+/* ---------- 5 form ---------- */
+.form{flex:1;display:flex;flex-direction:column;padding:8px 16px 0}
+.g{display:grid;gap:10px;margin-bottom:8px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1.5fr .8fr 1fr}
+.sh{font-size:14px;font-weight:600;color:var(--blue);height:34px;display:flex;align-items:center;border-top:1.5px solid var(--ink);margin-top:2px}
+.li{display:flex;align-items:center;height:52px;border-bottom:1px solid var(--rule);margin-top:6px;border-top:1px solid var(--rule)}
+.li div{flex:1}.li b{font-weight:600;display:block}.li span{font-size:13px;color:var(--muted)}
+.li strong{font-size:16px;font-weight:600}
+.li .ib{margin-right:-12px;color:var(--muted)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:6px;font-size:14px;font-weight:600}
+.tot strong{font-size:24px;font-weight:600;color:var(--blue)}
+.save{margin:auto -16px 0;padding:8px 16px 10px;border-top:1px solid var(--rule)}
+
+/* ---------- 6 report ---------- */
+.flt{padding:8px 12px 10px;border-bottom:1px solid var(--rule)}
+.flt .g{margin-bottom:6px}
+.flt .g3{grid-template-columns:1fr 1fr 84px;align-items:end;margin:0}
+.flt .btn{height:44px;font-size:15px}
+.flt .f>div{font-size:14px;padding:0 8px}
+table{width:344px;margin:0 8px;border-collapse:collapse;table-layout:fixed;font:12px/1.3 var(--cond)}
+th{font-size:11px;font-weight:600;color:var(--ink);height:32px;border-bottom:1.5px solid var(--ink);text-align:left;padding:0 4px}
+td{padding:6px 4px;height:44px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th.r,td.r{text-align:right}
+td.r,th.r{border-left:1px solid var(--rule)}
+td.d{color:var(--muted);white-space:nowrap}
+tr.o td,tr.t td{height:36px;background:var(--fill);font-weight:600}
+tr.t td{border-top:1.5px solid var(--ink);border-bottom:0}
+tr.c td{height:44px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:600;font-size:13px}
+tr.c td.r{color:var(--blue);font-size:15px;border-left:0}
+tr.gap td{height:3px;padding:0;border:0}
+
+/* ---------- tokens ---------- */
+.tokens{background:#fff;border-radius:12px;padding:24px;overflow-x:auto}
+.tokens table{width:100%;min-width:560px;margin:0;font:15px/1.5 var(--ben);table-layout:auto}
+.tokens th{font-size:14px;height:36px;padding:0 10px}
+.tokens td{height:auto;padding:8px 10px;vertical-align:top}
+.tokens td:first-child{font-weight:600;white-space:nowrap}
+.tokens code{font:500 14px var(--lat);color:var(--blue)}
+.swt{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;outline:1px solid #C3CAD2}
+.tokens h3{font-size:17px;margin:22px 0 6px;color:var(--ink)}
+.tokens h3:first-of-type{margin-top:4px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 62 40"><path d="M31.5 10.4A15 15 0 1 0 31.5 29.6" fill="none" stroke="#1D5379" stroke-width="6" stroke-linecap="butt"/><path d="M13 21h4v6h-4zM18.5 18h4v9h-4zM24 15h4v12h-4z" fill="#1BAFB3" stroke="none"/><path d="M39 6h10.5a7 7 0 0 1 4.3 12.6A8 8 0 0 1 50.5 34H39zM45 11.5v5.5h4a2.75 2.75 0 0 0 0-5.5zM45 22v6.5h5a3.25 3.25 0 0 0 0-6.5z" fill="#1BAFB3" fill-rule="evenodd" stroke="none"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="import" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 19.500h14"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.500" r="1.800"/><circle cx="17.500" cy="17.500" r="1.800"/></symbol>
+  <symbol id="ret" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 10.500H18L20 7H7"/><circle cx="9.500" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header class="intro">
+  <h1>দিক B: খাতা</h1>
+  <p>ক্যাশবুকবিডি যে জিনিসটির জায়গা নিচ্ছে, সেই বাঁধানো ক্যাশ খাতা থেকেই এর চেহারা নেওয়া হয়েছে: রুল টানা লাইন, অঙ্কের কলাম, মার্জিন রেখা আর সিল মারা তারিখ। কোনো গ্রেডিয়েন্ট বা ছায়া নেই; সাদা পাতায় কালির রঙের লেখা, আর ব্র্যান্ডের টিল ও গাঢ় নীল শুধু সেখানেই বসেছে যেখানে খাতায় রঙিন কালি পড়ত। সবচেয়ে বড় ও যত্নে বসানো জিনিস হলো সংখ্যা, কারণ দোকানদার বা হিসাবরক্ষক সারাদিন পর্দায় ওটাই খোঁজেন।</p>
+</header>
+
+<div class="grid">
+
+<!-- 1 LOGIN EN -->
+<figure>
+<div class="phone login">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="brand"><svg width="50" height="32"><use href="#logo"/></svg><b>CashBook<em>BD</em></b></div>
+  <div class="day n"><strong>25</strong><span>November 2026<small>Wednesday</small></span></div>
+  <div class="dbl"></div>
+  <h4>Welcome back</h4>
+  <p>Sign in to continue to your business</p>
+  <div class="lf"><div><small>Email, phone or username</small>01711 456 789</div></div>
+  <div class="lf on"><div><small>Password</small>••••••••••</div><span class="ib"><svg class="i"><use href="#eye"/></svg></span></div>
+  <div class="rem"><i class="sw"></i>Remember me<a>Forgot password?</a></div>
+  <div class="btn">Log in</div>
+  <div class="reg">New here? <a>Register your company</a></div>
+</div>
+<figcaption><b>১. লগইন (ইংরেজি)</b>খাতার প্রথম পাতা: বামে দুই দাগের মার্জিন রেখা, লোগো বাম দিকে সারিবদ্ধ, আর আজকের তারিখ বড় অঙ্কে। ঘরগুলো ভরা, তাই বোতাম সক্রিয় টিল রঙে।</figcaption>
+</figure>
+
+<!-- 2 LOGIN BN -->
+<figure>
+<div class="phone login bn">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="brand"><svg width="50" height="32"><use href="#logo"/></svg><b>CashBook<em>BD</em></b></div>
+  <div class="day"><strong>২৫</strong><span>নভেম্বর ২০২৬<small>বুধবার</small></span></div>
+  <div class="dbl"></div>
+  <h4>আবার স্বাগতম</h4>
+  <p>আপনার ব্যবসায় ঢুকতে সাইন ইন করুন</p>
+  <div class="lf"><div class="ph">ইমেইল, ফোন বা ইউজারনেম</div></div>
+  <div class="lf"><div class="ph">পাসওয়ার্ড</div><span class="ib"><svg class="i" style="color:var(--muted)"><use href="#eye"/></svg></span></div>
+  <div class="rem"><i class="sw no"></i>মনে রাখুন<a>পাসওয়ার্ড ভুলে গেছেন?</a></div>
+  <div class="btn off">লগ ইন</div>
+  <div class="reg">নতুন? <a>আপনার কোম্পানি নিবন্ধন করুন</a></div>
+</div>
+<figcaption><b>২. লগইন (বাংলা)</b>একই বিন্যাস, খালি অবস্থায়। নিষ্ক্রিয় বোতাম ধূসর স্ল্যাব নয়; হালকা টিল জমিনে গাঢ় টিল লেখা, তাই পাতাটি মরা দেখায় না।</figcaption>
+</figure>
+
+<!-- 3 DASHBOARD -->
+<figure>
+<div class="phone">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="bar"><span class="ib"><svg class="i"><use href="#menu"/></svg></span><h3>Dashboard</h3><span class="ib"><svg class="i"><use href="#bell"/></svg></span><span class="ib"><span class="av">LR</span></span></div>
+  <div class="biz"><div><b>Trading Business</b><span>Branch: CashBookBD</span></div><div class="stamp n"><small>Transaction Date</small>25/11/2026</div></div>
+  <div class="bal"><span>Balance</span><strong class="n">10,00,00,057</strong></div>
+  <div class="dbl" style="margin:0 16px"></div>
+  <div class="two">
+    <div><span><i class="dot" style="background:var(--ok)"></i>Today Received</span><strong class="n">1,25,400</strong></div>
+    <div><span><i class="dot" style="background:var(--bad)"></i>Today Payment</span><strong class="n">82,150</strong></div>
+  </div>
+  <div class="kp">
+    <div><span>Today Sales</span><strong class="n">3,45,000</strong></div>
+    <div><span>Today Purchase</span><strong class="n">2,10,500</strong></div>
+    <div><span>New Customers</span><strong class="n">4</strong></div>
+    <div><span>Today Vouchers</span><strong class="n">27</strong></div>
+  </div>
+  <div class="sec">Receivable ageing<span class="n">8,85,000</span></div>
+  <div class="age"><i style="flex:420;background:var(--blue)"></i><i style="flex:180;background:var(--teal-deep)"></i><i style="flex:75;background:var(--teal)"></i><i style="flex:210;background:var(--orange)"></i></div>
+  <div class="row"><i class="dot" style="background:var(--blue)"></i>0-30 days <em class="n">12 parties</em><strong class="n">4,20,000</strong></div>
+  <div class="row"><i class="dot" style="background:var(--teal-deep)"></i>31-60 days <em class="n">5 parties</em><strong class="n">1,80,000</strong></div>
+  <div class="row"><i class="dot" style="background:var(--teal)"></i>61-90 days <em class="n">3 parties</em><strong class="n">75,000</strong></div>
+  <div class="row"><i class="dot" style="background:var(--orange)"></i>90+ days <em class="n">6 parties</em><strong class="n">2,10,000</strong></div>
+  <div class="sec">Lowest stock</div>
+  <div class="row" style="border-top:1px solid var(--rule)">Maize<strong class="n">120 <small>Kg</small></strong></div>
+  <div class="row">Rice Bran<strong class="n">45 <small>Bag</small></strong></div>
+</div>
+<figcaption><b>৩. ড্যাশবোর্ড</b>ব্যালেন্স পাতার সবচেয়ে বড় অঙ্ক, তার নিচে খাতার জোড়া দাগ; প্রাপ্তি ও প্রদান পাশাপাশি দুই কলামে। কমলা রং শুধু ৯০ দিনের বেশি পুরোনো পাওনায়।</figcaption>
+</figure>
+
+<!-- 4 MENU -->
+<figure>
+<div class="phone">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="bar"><span class="ib"><svg class="i"><use href="#back"/></svg></span><h3>Invoice</h3><span class="ib"><svg class="i"><use href="#search"/></svg></span></div>
+  <div class="menu">
+    <div class="gh">Sales<span class="n">4</span></div>
+    <div class="mi"><svg class="i"><use href="#receipt"/></svg><div>Sales<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#import"/></svg><div>Sales Import<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#truck"/></svg><div>Delivery<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#ret"/></svg><div>Sales Return<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="gh">Purchase<span class="n">3</span></div>
+    <div class="mi"><svg class="i"><use href="#cart"/></svg><div>Purchase<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#import"/></svg><div>Purchase Import<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#ret"/></svg><div>Purchase Return<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="gh">Other<span class="n">2</span></div>
+    <div class="mi"><svg class="i"><use href="#layers"/></svg><div>Combined Invoice<svg class="i s"><use href="#chev"/></svg></div></div>
+    <div class="mi"><svg class="i"><use href="#person"/></svg><div>Labour Invoice<svg class="i s"><use href="#chev"/></svg></div></div>
+  </div>
+</div>
+<figcaption><b>৪. সেকশন মেনু: Invoice</b>আইকন বসে মার্জিনের ঘরে, নাম মার্জিন রেখার ডানে। টাইল বা কার্ড নেই; গ্রুপের শিরোনামের নিচে গাঢ় দাগ, সারির নিচে হালকা দাগ।</figcaption>
+</figure>
+
+<!-- 5 SALES FORM -->
+<figure>
+<div class="phone">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="bar"><span class="ib"><svg class="i"><use href="#back"/></svg></span><h3>New sale</h3><span class="stamp n" style="margin-right:12px">25/11/2026</span></div>
+  <div class="form">
+    <div class="g"><label class="f"><span>Customer</span><div>Karim Traders<svg class="i s"><use href="#search"/></svg></div></label></div>
+    <div class="g g2">
+      <label class="f"><span>Vehicle Number</span><div>DM-TA 11-4520</div></label>
+      <label class="f"><span>Sales Order</span><div><span class="ph">Search</span><svg class="i s"><use href="#search"/></svg></div></label>
+    </div>
+    <div class="g g2">
+      <label class="f"><span>Received Amount</span><div class="n" style="justify-content:flex-end">50,000</div></label>
+      <label class="f"><span>Discount</span><div class="n" style="justify-content:flex-end"><span class="ph">0</span></div></label>
+    </div>
+    <div class="g"><label class="f"><span>Notes</span><div><span class="ph">Optional</span></div></label></div>
+    <div class="sh">Add product</div>
+    <div class="g"><label class="f"><span>Product</span><div><span class="ph">Search product</span><svg class="i s"><use href="#search"/></svg></div></label></div>
+    <div class="g g3">
+      <label class="f"><span>Warehouse</span><div>Main Godown<svg class="i s"><use href="#down"/></svg></div></label>
+      <label class="f"><span>Qty</span><div class="n" style="justify-content:flex-end"><span class="ph">0</span></div></label>
+      <label class="f"><span>Price</span><div class="n" style="justify-content:flex-end"><span class="ph">0</span></div></label>
+    </div>
+    <div class="btn line"><svg class="i s"><use href="#plus"/></svg>Add item</div>
+    <div class="li"><div><b>Miniket Rice 50kg</b><span class="n">20 Bag × 3,250</span></div><strong class="n">65,000</strong><span class="ib"><svg class="i s"><use href="#close"/></svg></span></div>
+    <div class="tot">Total<strong class="n">65,000</strong></div>
+    <div class="save"><div class="btn">Save invoice</div></div>
+  </div>
+</div>
+<figcaption><b>৫. বিক্রয় এন্ট্রি</b>টাকার ঘরগুলো ডানে সারিবদ্ধ, যেন খাতার অঙ্কের কলাম। যোগ করা পণ্য একটি রুল টানা লাইন; মোট অঙ্ক গাঢ় নীল কালিতে, সেভ বোতাম সবসময় নিচে।</figcaption>
+</figure>
+
+<!-- 6 CASH BOOK -->
+<figure>
+<div class="phone">
+  <div class="sb"><span class="n">9:41</span><span><i style="width:14px;height:9px"></i><i style="width:20px;height:10px"></i></span></div>
+  <div class="bar"><span class="ib"><svg class="i"><use href="#back"/></svg></span><h3>Cash Book</h3><span class="ib"><svg class="i"><use href="#share"/></svg></span></div>
+  <div class="flt">
+    <div class="g"><label class="f"><span>Branch</span><div>CashBookBD<svg class="i s"><use href="#down"/></svg></div></label></div>
+    <div class="g g3">
+      <label class="f"><span>Start Date</span><div class="n">23/11/2026</div></label>
+      <label class="f"><span>End Date</span><div class="n">25/11/2026</div></label>
+      <div class="btn">Apply</div>
+    </div>
+  </div>
+  <table class="n">
+    <colgroup><col style="width:49px"><col style="width:47px"><col><col style="width:52px"><col style="width:52px"><col style="width:62px"></colgroup>
+    <tr><th>Date</th><th>VR No</th><th>Description</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr>
+    <tr class="o"><td colspan="3">Opening Balance</td><td class="r">-</td><td class="r">-</td><td class="r">9,85,400</td></tr>
+    <tr><td class="d">23/11/26</td><td class="d">RV-1041</td><td>Cash sales, Karim Traders</td><td class="r">65,000</td><td class="r">-</td><td class="r">10,50,400</td></tr>
+    <tr><td class="d">23/11/26</td><td class="d">PV-0872</td><td>Paddy, Rahman Agro</td><td class="r">-</td><td class="r">1,20,000</td><td class="r">9,30,400</td></tr>
+    <tr><td class="d">24/11/26</td><td class="d">RV-1042</td><td>Due collection, Ma Enterprise</td><td class="r">2,40,000</td><td class="r">-</td><td class="r">11,70,400</td></tr>
+    <tr><td class="d">24/11/26</td><td class="d">PV-0873</td><td>Labour bill, unloading</td><td class="r">-</td><td class="r">18,500</td><td class="r">11,51,900</td></tr>
+    <tr><td class="d">25/11/26</td><td class="d">RV-1043</td><td>Bran sales, Bhai Store</td><td class="r">1,12,750</td><td class="r">-</td><td class="r">12,64,650</td></tr>
+    <tr><td class="d">25/11/26</td><td class="d">PV-0874</td><td>Electricity bill, November</td><td class="r">-</td><td class="r">16,000</td><td class="r">12,48,650</td></tr>
+    <tr class="t"><td colspan="3">Total</td><td class="r">4,17,750</td><td class="r">1,54,500</td><td class="r">-</td></tr>
+    <tr class="gap"><td colspan="6"></td></tr>
+    <tr class="c"><td colspan="3">Balance</td><td class="r" colspan="3">12,48,650</td></tr>
+  </table>
+</div>
+<figcaption><b>৬. ক্যাশ বুক রিপোর্ট</b>এখানেই খাতা সবচেয়ে স্পষ্ট: অঙ্কের কলামে খাড়া দাগ, সব অঙ্ক ডানে সারিবদ্ধ ও সমান চওড়া, শূন্যের জায়গায় “-”। সরু (Condensed) হরফে ছয় কলাম ৩৬০ পিক্সেলে ধরে।</figcaption>
+</figure>
+
+</div>
+
+<section class="tokens">
+<h2>ডিজাইন টোকেন</h2>
+
+<h3>রং</h3>
+<table>
+<tr><th>টোকেন</th><th>মান</th><th>ব্যবহার</th></tr>
+<tr><td>paper</td><td><i class="swt" style="background:#FFFFFF"></i><code>#FFFFFF</code></td><td>সব পর্দার জমিন, অ্যাপ বার</td></tr>
+<tr><td>canvas</td><td><i class="swt" style="background:#F8F9FB"></i><code>#F8F9FB</code></td><td>স্ক্রল এলাকার পেছন (প্রয়োজনে)</td></tr>
+<tr><td>fill</td><td><i class="swt" style="background:#F1F4F7"></i><code>#F1F4F7</code></td><td>ইনপুট ঘরের জমিন, টেবিলের Opening/Total সারি</td></tr>
+<tr><td>ink</td><td><i class="swt" style="background:#1F2935"></i><code>#1F2935</code></td><td>মূল লেখা, অঙ্ক, গাঢ় দাগ (1.5dp)</td></tr>
+<tr><td>muted ink</td><td><i class="swt" style="background:#5A6470"></i><code>#5A6470</code></td><td>লেবেল, সহায়ক লেখা (সাদার ওপর 6.1:1)</td></tr>
+<tr><td>rule</td><td><i class="swt" style="background:#DCE1E7"></i><code>#DCE1E7</code></td><td>হালকা দাগ 1dp: সারি ও কলাম ভাগ</td></tr>
+<tr><td>rule-mid</td><td><i class="swt" style="background:#7C8894"></i><code>#7C8894</code></td><td>ইনপুটের নিচের দাগ 1.5dp, শেভরন, বন্ধ সুইচ</td></tr>
+<tr><td>teal</td><td><i class="swt" style="background:#1BAFB3"></i><code>#1BAFB3</code></td><td>মার্জিন রেখা, লোগো; লেখায় নয়</td></tr>
+<tr><td>teal-deep</td><td><i class="swt" style="background:#178A9E"></i><code>#178A9E</code></td><td>চার্টের দ্বিতীয় ধাপ</td></tr>
+<tr><td>action</td><td><i class="swt" style="background:#178090"></i><code>#178090</code></td><td>বোতাম, চালু সুইচ, ফোকাস দাগ 2dp (সাদা লেখা 4.6:1)</td></tr>
+<tr><td>link</td><td><i class="swt" style="background:#126B78"></i><code>#126B78</code></td><td>লিংক, মেনু আইকন, নিষ্ক্রিয় বোতামের লেখা</td></tr>
+<tr><td>tint</td><td><i class="swt" style="background:#E4F0F2"></i><code>#E4F0F2</code></td><td>নিষ্ক্রিয় বোতামের জমিন, বর্ডার <code>#B5D8DD</code></td></tr>
+<tr><td>deep blue</td><td><i class="swt" style="background:#1D5379"></i><code>#1D5379</code></td><td>নায়ক অঙ্ক (ব্যালেন্স, মোট, তারিখ), সিল, গ্রুপ শিরোনাম</td></tr>
+<tr><td>orange</td><td><i class="swt" style="background:#E56A35"></i><code>#E56A35</code></td><td>শুধু 90+ দিনের পাওনা</td></tr>
+<tr><td>success / danger</td><td><i class="swt" style="background:#16A34A"></i><code>#16A34A</code> <i class="swt" style="background:#EA4335"></i><code>#EA4335</code></td><td>8dp চিহ্ন (প্রাপ্তি / প্রদান); লেখার রং নয়</td></tr>
+</table>
+
+<h3>কোণা, ফাঁক ও মাপ</h3>
+<table>
+<tr><th>টোকেন</th><th>মান</th><th>ব্যবহার</th></tr>
+<tr><td>কোণা</td><td><code>2 / 4 / 8 / 10 dp</code></td><td>2: চার্ট ও চিহ্ন · 4: তারিখের সিল · 8: ইনপুটের ওপরের দুই কোণা (নিচে 0) · 10: বোতাম</td></tr>
+<tr><td>ফাঁকের স্কেল</td><td><code>4, 8, 12, 16, 24, 32, 48 dp</code></td><td>পর্দার পাশের প্যাডিং 16; লগইনে বামে 48 (মার্জিন), ডানে 24; রিপোর্ট টেবিলে 8</td></tr>
+<tr><td>মার্জিন রেখা</td><td><code>1dp #1BAFB3</code></td><td>লগইনে x=28 ও x=32 (জোড়া); মেনুতে x=56 (একক)</td></tr>
+<tr><td>জোড়া দাগ</td><td><code>1.5dp + 2.5dp ফাঁক + 1dp, ink</code></td><td>নায়ক অঙ্কের নিচে, টেবিলের সমাপনী ব্যালেন্সে</td></tr>
+<tr><td>ইনপুটের উচ্চতা</td><td><code>56dp</code> লগইন · <code>44dp</code> ফর্ম ও ফিল্টার</td><td>Material filled TextField; ফর্মে লেবেল ঘরের ওপরে (12sp, 17dp উঁচু)</td></tr>
+<tr><td>বোতামের উচ্চতা</td><td><code>52dp</code> প্রধান · <code>44dp</code> গৌণ ও Apply</td><td>গৌণ বোতাম: 1.5dp action বর্ডার, স্বচ্ছ জমিন</td></tr>
+<tr><td>সারির উচ্চতা</td><td><code>52dp</code> মেনু · <code>44dp</code> টেবিল · <code>38dp</code> ড্যাশবোর্ড তালিকা</td><td>38dp সারি শুধু পড়ার জন্য; ছোঁয়ার লক্ষ্য সবখানে ≥ 44dp</td></tr>
+<tr><td>অ্যাপ বার</td><td><code>56dp</code>, আইকন বোতাম <code>44dp</code>, আইকন <code>24dp</code></td><td>নিচে 1dp rule, ছায়া নেই</td></tr>
+<tr><td>ছায়া</td><td><code>0</code></td><td>কোথাও elevation নেই</td></tr>
+</table>
+
+<h3>হরফ</h3>
+<table>
+<tr><th>ভূমিকা</th><th>হরফ</th><th>মাপ / ওজন</th></tr>
+<tr><td>লাতিন ও অঙ্ক</td><td><code>IBM Plex Sans</code></td><td>সব অঙ্কে <code>tnum</code> ও <code>lnum</code> চালু</td></tr>
+<tr><td>বাংলা</td><td><code>Anek Bangla</code></td><td>বাংলা পর্দায় প্রথম হরফ; ইংরেজি পর্দায় ফলব্যাক</td></tr>
+<tr><td>রিপোর্ট টেবিল</td><td><code>IBM Plex Sans Condensed</code></td><td>সারি 12sp / 400 · শিরোনাম 11sp / 600 · সমাপনী 15sp / 600</td></tr>
+<tr><td>তারিখের অঙ্ক (লগইন)</td><td>Plex Sans / Anek Bangla</td><td>104sp / 600, letter-spacing -3</td></tr>
+<tr><td>নায়ক অঙ্ক</td><td>Plex Sans</td><td>40sp / 600 (ব্যালেন্স) · 24sp / 600 (মোট) · 22sp / 600 (প্রাপ্তি, প্রদান)</td></tr>
+<tr><td>পর্দার শিরোনাম</td><td>Plex Sans / Anek Bangla</td><td>26sp / 600 (লগইন) · 18sp / 600 (অ্যাপ বার)</td></tr>
+<tr><td>KPI অঙ্ক</td><td>Plex Sans</td><td>17sp / 600</td></tr>
+<tr><td>বোতাম ও ইনপুটের মান</td><td>Plex Sans / Anek Bangla</td><td>16sp / 600 (বোতাম) · 15–16sp / 400 (ইনপুট; বাংলায় 17sp)</td></tr>
+<tr><td>সাধারণ লেখা</td><td>Plex Sans / Anek Bangla</td><td>14sp / 400–500 (বাংলায় 15sp) · মেনু সারি 15sp / 500</td></tr>
+<tr><td>লেবেল</td><td>Plex Sans / Anek Bangla</td><td>12–13sp / 500, muted ink; সর্বনিম্ন 11sp</td></tr>
+</table>
+</section>
+
+</div>
+</body>
+</html>
