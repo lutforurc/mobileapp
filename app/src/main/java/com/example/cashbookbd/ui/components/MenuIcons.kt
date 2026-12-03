@@ -5,6 +5,9 @@ import androidx.compose.material.icons.automirrored.rounded.AssignmentReturn
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -135,7 +138,7 @@ object MenuIcons {
         "roles" to Icons.Rounded.AdminPanelSettings,
         "add roles" to Icons.Rounded.GroupAdd,
         "add permission" to Icons.Rounded.Key,
-        "day close" to Icons.Rounded.Bedtime,
+        "day close" to Icons.Rounded.LockClock,
         "add group report" to Icons.Rounded.LibraryAdd,
         "orders" to Icons.Rounded.Assignment,
         "order with transaction" to Icons.Rounded.AssignmentTurnedIn,
@@ -148,6 +151,20 @@ object MenuIcons {
         "change voucher type" to Icons.Rounded.ChangeCircle,
         "voucher upload" to Icons.Rounded.UploadFile,
         "bulk upload" to Icons.Rounded.CloudUpload,
+        "business types" to Icons.Rounded.BusinessCenter,
+        "highlight rules" to Icons.Rounded.Highlight,
+        // Branch transfer menu
+        "branch issue" to Icons.Rounded.Unarchive,
+        "branch receive" to Icons.Rounded.Archive,
+        "material issue" to Icons.Rounded.Factory,
+        "product out" to Icons.AutoMirrored.Rounded.Logout,
+        "product in" to Icons.AutoMirrored.Rounded.Login,
+        "out reasons" to Icons.Rounded.PlaylistRemove,
+        "in reasons" to Icons.AutoMirrored.Rounded.PlaylistAdd,
+        "write-off register" to Icons.Rounded.DeleteSweep,
+        "stock in register" to Icons.Rounded.Inventory,
+        "transfer list" to Icons.Rounded.SwapHoriz,
+        "receive list" to Icons.Rounded.AllInbox,
         // Customers menu
         "customer & supplier" to Icons.Rounded.People,
         "opening import" to Icons.Rounded.UploadFile,
@@ -191,6 +208,7 @@ object MenuIcons {
         "slow moving" to Icons.Rounded.HourglassEmpty,
         "warehouse difference" to Icons.Rounded.Warehouse,
         "product unit" to Icons.Rounded.Scale,
+        "product statement" to Icons.Rounded.Description,
         // Real estate menu
         "check register" to Icons.Rounded.EditNote,
         "location" to Icons.Rounded.Place,
@@ -199,6 +217,18 @@ object MenuIcons {
         "floor list" to Icons.Rounded.Layers,
         "unit list" to Icons.Rounded.MeetingRoom,
         "charges" to Icons.Rounded.Bolt,
+        "layout" to Icons.Rounded.Dashboard,
+        "unit sales" to Icons.Rounded.PointOfSale,
+        "sold units" to Icons.Rounded.VpnKey,
+        "sales summary" to Icons.Rounded.BarChart,
+        "installment create" to Icons.Rounded.EventRepeat,
+        "project expense" to Icons.Rounded.RequestQuote,
+        "project purchase" to Icons.Rounded.ShoppingCart,
+        "project labour" to Icons.Rounded.Engineering,
+        "project income" to Icons.Rounded.AttachMoney,
+        "project summary" to Icons.Rounded.Summarize,
+        "project cost report" to Icons.Rounded.Calculate,
+        "project income report" to Icons.AutoMirrored.Rounded.TrendingUp,
         // Requisition menu
         "requisitions" to Icons.Rounded.Assignment,
         "create" to Icons.Rounded.AddCircle,
