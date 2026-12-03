@@ -16,6 +16,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.example.cashbookbd.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -150,6 +152,7 @@ fun GoogleSignInButton(
             },
             enabled = enabled && !busy,
             isLoading = busy && askEmail == null && releasingId == null,
+            logo = painterResource(R.drawable.ic_google),
             modifier = Modifier.fillMaxWidth(),
         )
 

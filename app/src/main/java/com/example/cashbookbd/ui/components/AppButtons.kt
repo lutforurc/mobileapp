@@ -3,6 +3,8 @@ package com.example.cashbookbd.ui.components
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.muted
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -144,6 +146,8 @@ fun SecondaryButton(
     trailingIconDescription: String? = null,
     isLoading: Boolean = false,
     compact: Boolean = false,
+    // A full-colour brand mark (Google's "G"), drawn as it is rather than tinted.
+    logo: Painter? = null,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -165,6 +169,7 @@ fun SecondaryButton(
             isLoading = isLoading,
             spinnerColor = MaterialTheme.appColors.action,
             compact = compact,
+            logo = logo,
         )
         if (trailingIcon != null && !isLoading) {
             Icon(
@@ -323,6 +328,7 @@ private fun ButtonContent(
     isLoading: Boolean,
     spinnerColor: androidx.compose.ui.graphics.Color,
     compact: Boolean = false,
+    logo: Painter? = null,
 ) {
     val iconSize = if (compact) CompactIconSize else IconSize
     if (isLoading) {
@@ -331,6 +337,10 @@ private fun ButtonContent(
             color = spinnerColor,
         )
         return
+    }
+    if (logo != null) {
+        Image(logo, contentDescription = null, modifier = Modifier.size(iconSize))
+        Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
     }
     if (icon != null) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize))
