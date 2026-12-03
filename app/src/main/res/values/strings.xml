@@ -37,6 +37,8 @@
     <string name="login_password_label">Enter password</string>
     <string name="login_show">Show</string>
     <string name="login_hide">Hide</string>
+    <string name="login_welcome_title">Welcome back</string>
+    <string name="login_welcome_subtitle">Sign in to continue to your business</string>
     <string name="login_remember_me">Remember me</string>
     <string name="login_button">Log in</string>
     <string name="login_forgot_password">Forgot password?</string>

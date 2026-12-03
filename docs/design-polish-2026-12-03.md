@@ -24,6 +24,9 @@
 | 14 | `colorScheme.error` থিমের নিজস্ব লাল | `ui/theme/Theme.kt` | ডার্ক থিমে দুই রকম লাল ছিল |
 | 15 | ড্রয়ারের sheet-এর নিজস্ব inset বন্ধ | `navigation/AuthenticatedShell.kt` | দ্বিগুণ inset-এর ঝুঁকি দূর; ইমুলেটরে দৃশ্যমান পার্থক্য নেই |
 
+| 16 | লগইন স্ক্রিন নতুন করে: উপরে ব্র্যান্ড gradient (Blue Deep → Teal, বাঁকা নিচের কিনারা, হালকা বৃত্ত), সাদা ব্যাজে লোগো, gradient-এর উপর ভাসমান কার্ডে "Welcome back" + ফিল্ড, Remember me ও Forgot password এক সারিতে, Log in 50dp (ফিল্ডের সমান), কার্ড fade+slide-এ ওঠে, এই স্ক্রিনে status bar আইকন সাদা | `ui/login/LoginScreen.kt`, `strings.xml` (`login_welcome_*`) | লগইন; ডার্ক থিমে দেখা হয়নি |
+| 17 | পাসওয়ার্ডের eye আইকন 12dp ডানে — বাঁয়ের তালার সাথে দুপাশ সমান | `ui/components/PasswordToggle.kt` | অ্যাপের সব পাসওয়ার্ড ফিল্ড |
+
 ### যাচাই
 
 - `gradlew installDebug` সফল; `com.cashbookbd.app` Pixel_Stable ইমুলেটরে চালু।

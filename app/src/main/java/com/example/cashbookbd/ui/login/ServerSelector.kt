@@ -22,18 +22,23 @@ import com.example.cashbookbd.ui.components.Text
 import kotlinx.coroutines.launch
 
 /**
- * A "Change server" link; its dialog asks only for the company code ("krf"),
+ * The "Change server" dialog. It asks only for the company code ("krf"),
  * never the address -- https:// and .cashbookbd.com are the app's business
  * (see ServerConfig.normalize). Saving validates the server first; when it
  * really changes, the old session (token, caches) is wiped so nothing from one
  * server is ever sent to another.
+ *
+ * ⚠️ DELIBERATELY HIDDEN. There is no link on the login screen any more: the
+ * dialog opens from five quick taps on the logo, or a long press on it (see
+ * LoginScreen). Ordinary users never need it and only got confused by it; the
+ * admins who move a phone to their company's server are told the gesture.
+ * Composed only while open, so every opening starts from the current code.
  */
 @Composable
-fun ServerSelector(onServerChanged: () -> Unit = {}) {
+fun ServerSelectorDialog(onClose: () -> Unit, onServerChanged: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var open by remember { mutableStateOf(false) }
-    var input by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(ServerConfig.currentCode) }
     var error by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
 
@@ -46,18 +51,11 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
             ServerConfig.set(url)
             onServerChanged()
         }
-        open = false
+        onClose()
     }
 
-    // Only the link shows; the current server is seen inside the dialog.
-    LinkButton(
-        text = stringResource(R.string.server_change),
-        onClick = { input = ServerConfig.currentCode; error = null; open = true },
-    )
-
-    if (!open) return
     AlertDialog(
-        onDismissRequest = { if (!busy) open = false },
+        onDismissRequest = { if (!busy) onClose() },
         title = { Text(stringResource(R.string.server_change)) },
         text = {
             Column {
@@ -87,7 +85,7 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
                 onClick = {
                     val url = ServerConfig.normalize(input)
                     if (url == null) { error = R.string.server_invalid; return@PrimaryButton }
-                    if (url == ServerConfig.currentBaseUrl) { open = false; return@PrimaryButton }
+                    if (url == ServerConfig.currentBaseUrl) { onClose(); return@PrimaryButton }
                     busy = true
                     scope.launch {
                         val ok = ServerConfig.isReachable(url)
@@ -98,7 +96,7 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
             )
         },
         dismissButton = {
-            LinkButton(text = stringResource(R.string.server_cancel), onClick = { open = false }, enabled = !busy)
+            LinkButton(text = stringResource(R.string.server_cancel), onClick = { onClose() }, enabled = !busy)
         },
     )
 }
