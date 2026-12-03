@@ -114,9 +114,15 @@ interface ApiService {
     @GET("me")
     suspend fun me(): Response<com.example.cashbookbd.data.repository.MeResponse>
 
-    /** POST {BASE_URL}/app-version/check — public (no token); is this build still current? */
-    @POST("app-version/check")
+    /**
+     * Public (no token): is this build still current? Always asked of the one
+     * central list -- [ServerConfig.VERSION_CHECK_URL] -- never the company's own
+     * server, so [pinned] must be sent to keep ServerRewriteInterceptor off it.
+     */
+    @POST
     suspend fun checkAppVersion(
+        @Url url: String,
+        @Header(NetworkModule.PINNED_SERVER_HEADER) pinned: String,
         @Body request: com.example.cashbookbd.data.remote.dto.AppVersionCheckRequest,
     ): Response<com.example.cashbookbd.data.remote.dto.AppVersionCheckResponse>
 

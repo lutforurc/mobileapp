@@ -86,7 +86,7 @@ object NetworkModule {
             // response was lost, or cash gets debited twice. Disabled globally;
             // GETs recover via the app's explicit refresh instead.
             .retryOnConnectionFailure(false)
-            .dns(VhostDns(BASE_HOST, LOCAL_HOST_IP))
+            .dns(VhostDns(LOCAL_HOST_IP))
             .addInterceptor(ServerRewriteInterceptor)
             .addInterceptor(AcceptJsonInterceptor)
             .addInterceptor(DeviceHeadersInterceptor(deviceIdProvider, deviceNameProvider))
@@ -182,12 +182,11 @@ object NetworkModule {
      * falls through to the system resolver. When [overrideIp] is blank, this is a
      * no-op and normal DNS applies (production).
      */
-    private class VhostDns(
-        private val vhost: String,
-        private val overrideIp: String,
-    ) : Dns {
+    private class VhostDns(private val overrideIp: String) : Dns {
         override fun lookup(hostname: String): List<InetAddress> {
-            if (overrideIp.isNotBlank() && hostname.equals(vhost, ignoreCase = true)) {
+            // Any `.test` host, not only the build's own: the server may have been
+            // changed to the local one at runtime, and a real domain is never hijacked.
+            if (overrideIp.isNotBlank() && hostname.endsWith(".test", ignoreCase = true)) {
                 // Keep the original hostname for the Host header, but connect to overrideIp.
                 return listOf(InetAddress.getByName(overrideIp))
             }

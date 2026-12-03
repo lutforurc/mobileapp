@@ -2,6 +2,7 @@ package com.example.cashbookbd.data.repository
 
 import android.content.Context
 import com.example.cashbookbd.BuildConfig
+import com.example.cashbookbd.core.ServerConfig
 import com.example.cashbookbd.data.remote.ApiService
 import com.example.cashbookbd.data.remote.dto.AppVersionCheckRequest
 import com.example.cashbookbd.data.remote.dto.AppVersionInfo
@@ -33,7 +34,7 @@ fun isCheckDue(now: Long, lastCheckAt: Long, mandatoryPending: Boolean): Boolean
     mandatoryPending || lastCheckAt == 0L || now - lastCheckAt >= 24 * 60 * 60 * 1000L
 
 /**
- * Public `POST app-version/check`. Any failure — no network, slow server, non-200,
+ * Public `POST app-version/check`, on my.cashbookbd.com whatever server the user is on. Any failure — no network, slow server, non-200,
  * odd body — returns null and the app simply carries on.
  */
 class AppVersionRepository(private val api: ApiService, context: Context) {
@@ -50,6 +51,8 @@ class AppVersionRepository(private val api: ApiService, context: Context) {
         try {
             withTimeoutOrNull(5_000) {
                 val response = api.checkAppVersion(
+                    ServerConfig.VERSION_CHECK_URL,
+                    "1",
                     AppVersionCheckRequest("android", BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
                 )
                 response.body()?.takeIf { response.isSuccessful && it.success }?.data?.data

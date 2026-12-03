@@ -35,6 +35,12 @@ object ServerConfig {
 
     private const val DOMAIN = "cashbookbd.com"
 
+    /**
+     * The app's version list lives on this one server only (owner's rule): every
+     * company's app asks here, so optional/mandatory is set once, in one place.
+     */
+    const val VERSION_CHECK_URL = "https://my.$DOMAIN/api/app-version/check"
+
     /** A DNS label: lowercase letters, digits and '-', not at either end, at most 63. */
     private val CODE = Regex("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 
