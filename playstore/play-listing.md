@@ -24,7 +24,7 @@ Asset files referenced here live in this same `playstore/` folder.
 |---|---|---|
 | Framework | Native Android — Kotlin + Jetpack Compose, single `MainActivity` | `app/build.gradle.kts`, `MainActivity.kt` |
 | Application ID | `com.cashbookbd.app` (permanent) | `app/build.gradle.kts:126` |
-| Version name / code | `1.0` / `1` | `app/build.gradle.kts:129-130` |
+| Version name / code | `1.0.13` / `13` | `app/build.gradle.kts:129-130` |
 | minSdk / targetSdk / compileSdk | 24 / 36 / 37 | `app/build.gradle.kts:127-128`, `:100` |
 | Release backend | `https://my.cashbookbd.com/api/` (HTTPS) | `app/build.gradle.kts:46,187` |
 | Signing | `cashbookbd-release.keystore` via untracked `keystore.properties` | verified present |
@@ -67,9 +67,9 @@ CashBookBD
 
 **Short description (80 chars max):**
 ```
-Inventory, accounting & HRM for your business — sales, vouchers, reports.
+Accounting, inventory, hotel & HRM for your business — in English and Bangla.
 ```
-(73 characters)
+(77 characters)
 
 **Full description (4000 chars max):**
 ```
@@ -80,7 +80,8 @@ work on the phone; the office sees it instantly on the web.
 DASHBOARD AT A GLANCE
 • Today's sales, purchases, received and payment — with 14-day trend lines
 • Live balance and receivable ageing
-• Light and dark mode
+• Light and dark mode, English and Bangla
+• Two menu styles: a simple list, or colourful icon tiles
 
 ACCOUNTING & VOUCHERS
 • Cash received, cash payment, bank received/payment and journal vouchers
@@ -132,64 +133,31 @@ your account, or you can register a new company from the sign-in screen.
 
 **App icon:** `icon-512.png` (512×512 PNG)
 **Feature graphic:** `feature-graphic-1024x500.png` (1024×500, 24-bit PNG)
-**Phone screenshots — real captures of the signed release (1080×1920, 9:16
-portrait, 24-bit PNG, no alpha).** Candidate final set, dark theme:
-`playstore/screenshots-dark/`. Upload these five, in this order:
-1. `01-navigation-menu-1080x1920.png` — Navigation drawer (every module)
-2. `02-transactions-1080x1920.png` — Transaction (voucher types)
-3. `03-reports-1080x1920.png` — Reports
-4. `04-add-product-1080x1920.png` — Add Product form
-5. `05-sales-invoice-1080x1920.png` — Sales Invoice form
+**Phone screenshots — real captures of the current app (1080×1920, 9:16
+portrait, PNG).** Current set, light theme, Modern menu, shot 2026-12-03:
+`playstore/screenshots-2026-12/`. Upload these five, in this order:
+1. `01-reports.png` — Reports
+2. `02-transaction.png` — Transaction (cash, bank, journal)
+3. `03-invoice.png` — Invoice (sales, purchase)
+4. `04-sales-invoice.png` — Sales Invoice form
+5. `05-hotel.png` — Hotel
 
-Superseded but kept for reference: the light-mode set in
-`playstore/screenshots-v2/`. Its `01-dashboard`, `05-product-list` and
-`08-sales-ledger` files belong to neither upload set — they show the tenant's own
-data and are parked in `screenshots-v2/held-back/` pending your decision.
+Shot on `Pixel_Stable` with `wm size 1080x1920` and `wm density 420` (411dp
+wide, an ordinary phone; 383 made the UI look like a tablet). They show menus
+and an empty form only — no names, figures or credentials.
+`screenshots-2026-12/hold-back/` holds `dashboard.png` and `account-menu.png`:
+they show a company name, a balance and a user name, so they are not in the
+upload set. The older `screenshots-dark/` and `screenshots-v2/` sets show the
+previous design and are superseded.
 
 Extra promotional graphics (optional, for campaigns):
 `promo-controls-1024x500.png`, `promo-products-1024x500.png`,
 `promo-dashboard-1024x500.png`
 
-**✅ These are captures of the running app, not mockups.**
-The four HTML-mockup screenshots and their generator (`screenshots-source.html`)
-were **deleted on 2026-10-26**. Both current sets were shot afterwards from the
-**signed release build installed on the `Pixel_Stable` emulator (API 36)** after
-signing in with the demo account.
-
-- **9:16 portrait**, 1080×1920, 24-bit RGB, no alpha — inside Play's 320–3,840px
-  limit for phone screenshots and under its 2:1 aspect-ratio cap. (The AVD's
-  native 1280×2856 is 2.23:1 and would be rejected, so the display is overridden
-  to `wm size 1080x1920`. The dark set uses one density throughout, `wm density
-  383`; the light set used 380, and 383 for its Sales Invoice so that form fits
-  without cutting the next control. Note the earlier revision of this document
-  called 1080×1920 "16:9" — it is **9:16**, portrait 16:9 being 1920×1080.)
-- **Only the app interface**: no device frames, no added captions, text, graphics
-  or backgrounds — Play forbids those, so these are deliberately plain UI captures
-  rather than marketing compositions.
-- Each capture was opened and inspected for a keyboard, dialog, spinner, error
-  message, mid-glyph clipping and personal information, and the bottom edge of
-  every one was measured pixel-by-pixel so that no row, field or button is sliced
-  at the fold.
-- **One theme throughout, and it is dark.** The dark set uses the app's own dark
-  theme (enabled from the account menu), so no slot is spent on the same screen
-  twice. Measured text contrast is strong — drawer items 14.4:1, app-bar titles
-  15.8:1, list-row labels 8.4:1, placeholders 7.1:1 — with one exception: the
-  accent-coloured field labels on the two forms measure **3.16:1**, under WCAG AA
-  (4.5:1). They are legible but dim, and fixing it means changing the theme's
-  label colour in the app, not the capture.
-
-⚠️ **The demo login is `Talukder Tiles and Sanitary Corner` — a live production
-branch holding real business data, not a sandbox.** An earlier revision of this
-document said the demo company "holds no records" and read `0`; that was wrong
-then and is wrong now. Its product catalogue, vouchers, ledgers and customer
-names are real, so any capture showing them is a disclosure of real customer
-data rather than a demo asset.
-
-That is why three captures are **held out of every upload set**:
-`01-dashboard`, `05-product-list`, `08-sales-ledger` (light), parked in
-`screenshots-v2/held-back/`. The candidate final set in `screenshots-dark/` shows
-only the app's interface — menus and empty forms — and contains no customer
-names, no credentials and no business figures.
+`feature-graphic-*.png` was regenerated on 2026-12-03 from
+`feature-graphic-source.html`, which now frames two of the real captures above.
+⚠️ The three optional `promo-*.png` files still show the previous (teal) design —
+do not upload them.
 
 **Category:** Business
 **Tags:** accounting, inventory, invoice, cashbook
@@ -197,12 +165,12 @@ names, no credentials and no business figures.
 policy, so the address is in use (§2)
 **Website:** `https://cashbookbd.com` — ✅ returns HTTP 200 (checked 2026-10-26)
 
-**Release notes (v1.0, ≤500 chars):**
+**Release notes (v1.0.13, ≤500 chars):**
 ```
-First release. Dashboard, cash & bank vouchers, invoices, inventory and
-stock across branches, customer dues, real-estate sales and installments,
-hotel bookings, HRM/payroll, fixed assets and the full report set —
-with role-based permissions and per-branch feature controls.
+A fresh new look: a cleaner design across every screen. Choose your menu
+style — a simple list or colourful icon tiles — from the account menu.
+Clearer icons for every menu item, a quicker English/Bangla switch, and a
+simpler sign-in screen. The app now tells you when a new version is ready.
 ```
 
 ---
