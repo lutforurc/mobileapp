@@ -99,6 +99,8 @@ fun AccountMenu(
     isModernMenu: Boolean = false,
     onMenuStyleChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** The fallback avatar icon's colour; the shell passes the gradient's ink. */
+    avatarTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -107,7 +109,7 @@ fun AccountMenu(
             UserAvatar(
                 photoUrl = photoUrl,
                 contentDescription = stringResource(R.string.account_menu),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = avatarTint,
             )
         }
 

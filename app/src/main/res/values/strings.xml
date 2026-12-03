@@ -58,6 +58,9 @@
     <string name="login_last_used">Last used %1$s</string>
 
     <!-- Dashboard -->
+    <string name="dashboard_greeting_morning">Good morning, %1$s</string>
+    <string name="dashboard_greeting_afternoon">Good afternoon, %1$s</string>
+    <string name="dashboard_greeting_evening">Good evening, %1$s</string>
     <string name="dashboard_title">Dashboard</string>
     <string name="dashboard_customize">Customize dashboard</string>
     <string name="dashboard_refresh">Refresh</string>

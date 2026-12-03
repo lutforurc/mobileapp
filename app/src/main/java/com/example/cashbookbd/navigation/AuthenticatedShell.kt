@@ -5,10 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -301,19 +307,43 @@ fun AuthenticatedShell(
                     scope.launch { drawerState.close() }
                     navigateTo(route)
                 },
+                userName = sessionState.settings?.userName,
+                userEmail = sessionState.settings?.userEmail,
+                transactionDate = sessionState.settings?.transactionDate,
+                onSwitchBranch = if (branchCount > 1) {
+                    {
+                        scope.launch { drawerState.close() }
+                        navigateTo(ParityRoutes.SWITCH_BRANCH)
+                    }
+                } else {
+                    null
+                },
             )
         },
     ) {
-        Scaffold { innerPadding ->
+        // v2: the top bar is the brand gradient, run up under the status bar,
+        // so the status-bar icons go white with it (see app-redesign-v2-plan.md).
+        com.example.cashbookbd.ui.components.LightStatusBarIcons()
+        val onBar = MaterialTheme.brand.onGradient
+        // Only the navigation bar is left to the Scaffold: the top bar pads
+        // itself for the status bar, inside its own gradient.
+        Scaffold(contentWindowInsets = WindowInsets.navigationBars) { innerPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides onBar,
+                ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+                        .background(
+                            androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient),
+                        )
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // One button, never two: a page with somewhere to go back to shows
@@ -325,6 +355,7 @@ fun AuthenticatedShell(
                         val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
                         com.example.cashbookbd.ui.components.BackButton(
                             onClick = { backDispatcher?.onBackPressed() ?: navController.popBackStack() },
+                            tint = onBar,
                         )
                     } else {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
@@ -334,6 +365,7 @@ fun AuthenticatedShell(
                     Text(
                         text = NavigationLabels.of(title),
                         style = MaterialTheme.typography.titleLarge,
+                        color = onBar,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -351,6 +383,7 @@ fun AuthenticatedShell(
                             if (item.id.startsWith("admin")) notificationCenter.dismiss(item)
                         },
                         onDismiss = { notificationCenter.dismiss(it) },
+                        iconTint = onBar,
                     )
                     // Right-hand account menu, matching the web's DropdownUser:
                     // the drawer stays module navigation, this stays "me".
@@ -405,7 +438,9 @@ fun AuthenticatedShell(
                         isModernMenu = com.example.cashbookbd.core.MenuStylePref.modern(context)
                             .collectAsStateWithLifecycle().value,
                         onMenuStyleChange = { com.example.cashbookbd.core.MenuStylePref.set(context, it) },
+                        avatarTint = onBar,
                     )
+                }
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
@@ -480,6 +515,11 @@ private fun AppDrawerContent(
     canHotel: Boolean,
     canAssets: Boolean,
     onDestinationClick: (String) -> Unit,
+    userName: String? = null,
+    userEmail: String? = null,
+    transactionDate: String? = null,
+    /** Null hides the chip: a company with one branch has nothing to switch to. */
+    onSwitchBranch: (() -> Unit)? = null,
 ) {
     ModalDrawerSheet(
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -492,11 +532,15 @@ private fun AppDrawerContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
         ) {
-            // No branded header: the drawer opens straight onto its destinations.
-            // The top inset still has to be cleared, or the first item sits under
-            // the status bar.
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-            Spacer(Modifier.height(12.dp))
+            // v2: a gradient header with the signed-in user, run up under the
+            // status bar like the top bar beside it.
+            DrawerHeader(
+                userName = userName,
+                userEmail = userEmail,
+                transactionDate = transactionDate,
+                onSwitchBranch = onSwitchBranch,
+            )
+            Spacer(Modifier.height(8.dp))
 
             // Each section is one DrawerItem — child screens live inside the
             // section's own home screen, filtered by permission. Declared in
@@ -1256,6 +1300,99 @@ private data class DrawerEntry(
 )
 
 /**
+ * The drawer's v2 header: the signed-in user on the brand gradient -- initials,
+ * name, email -- with the transaction date and, when the company has more than
+ * one branch, a Switch Branch chip. Runs up under the status bar.
+ */
+@Composable
+private fun DrawerHeader(
+    userName: String?,
+    userEmail: String?,
+    transactionDate: String?,
+    onSwitchBranch: (() -> Unit)?,
+) {
+    val ink = MaterialTheme.brand.onGradient
+    val chipShape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient))
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
+    ) {
+        val initials = userName.orEmpty().trim().split(Regex("\\s+"))
+            .filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(ink),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (initials.isNotEmpty()) {
+                Text(
+                    initials,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = MaterialTheme.brand.headerGradient.first(),
+                )
+            } else {
+                Icon(
+                    Icons.Filled.AccountCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.brand.headerGradient.first(),
+                    modifier = Modifier.size(40.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            userName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.account_signed_in),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = AppFontWeight.SemiBold,
+            color = ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        userEmail?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = ink.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            transactionDate?.takeIf { it.isNotBlank() }?.let { date ->
+                Text(
+                    stringResource(R.string.account_trx_date, date),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ink,
+                    modifier = Modifier
+                        .clip(chipShape)
+                        .background(ink.copy(alpha = 0.18f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+            onSwitchBranch?.let { switch ->
+                Text(
+                    stringResource(R.string.account_switch_branch),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ink,
+                    modifier = Modifier
+                        .clip(chipShape)
+                        .background(ink.copy(alpha = 0.18f))
+                        .clickable(onClick = switch)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
  * A divider the user placed between menus on the Arrange Menu page: a plain
  * rule when unnamed, a small uppercase heading when named — as on the web.
  */
@@ -1278,8 +1415,8 @@ private fun DrawerSectionDivider(label: String) {
 }
 
 /**
- * One drawer destination with the brand colours: the selected item sits in a
- * filled teal (primary) block with white content; unselected items stay quiet.
+ * One drawer destination with the brand colours: the selected item sits on a
+ * soft primary wash with its icon badge drawn solid; unselected items stay quiet.
  */
 @Composable
 private fun DrawerItem(
@@ -1290,18 +1427,26 @@ private fun DrawerItem(
     iconTint: Color?,
     onClick: () -> Unit,
 ) {
+    // v2: every glyph sits on an IconBadge in its own colour; the selected row
+    // is a soft primary wash with the badge drawn solid, instead of the old
+    // full primary block (the drawer item the polish notes asked to soften).
+    val tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
     NavigationDrawerItem(
         label = {
             Text(label, fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal)
         },
         icon = {
-            Icon(
-                icon,
-                contentDescription = null,
-                // Selected rows keep white ink on the primary block.
-                tint = if (selected || iconTint == null) LocalContentColor.current else iconTint,
-                modifier = Modifier.size(26.dp),
-            )
+            if (selected) {
+                com.example.cashbookbd.ui.components.IconBadge(
+                    icon = icon,
+                    color = tint,
+                    size = 34.dp,
+                    background = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            } else {
+                com.example.cashbookbd.ui.components.IconBadge(icon = icon, color = tint, size = 34.dp)
+            }
         },
         selected = selected,
         onClick = onClick,
@@ -1309,9 +1454,9 @@ private fun DrawerItem(
         // `shapes` mapping can't reach — pin it to the app-wide radius token.
         shape = AppShape,
         colors = NavigationDrawerItemDefaults.colors(
-            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
             selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-            selectedTextColor = MaterialTheme.colorScheme.onPrimary,
+            selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
             unselectedContainerColor = Color.Transparent,
             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurface,

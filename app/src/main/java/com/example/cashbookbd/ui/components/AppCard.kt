@@ -30,7 +30,8 @@ import com.example.cashbookbd.ui.theme.appColors
 @Composable
 fun Card(
     modifier: Modifier = Modifier,
-    shape: Shape = CardDefaults.shape,
+    // v2: cards round more than the fields inside them.
+    shape: Shape = com.example.cashbookbd.ui.theme.CardShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surface,
     ),

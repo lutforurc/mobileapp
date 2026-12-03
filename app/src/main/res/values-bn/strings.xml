@@ -58,6 +58,9 @@
     <string name="login_last_used">শেষ ব্যবহার %1$s</string>
 
     <!-- Dashboard -->
+    <string name="dashboard_greeting_morning">শুভ সকাল, %1$s</string>
+    <string name="dashboard_greeting_afternoon">শুভ দুপুর, %1$s</string>
+    <string name="dashboard_greeting_evening">শুভ সন্ধ্যা, %1$s</string>
     <string name="dashboard_title">ড্যাশবোর্ড</string>
     <string name="dashboard_customize">ড্যাশবোর্ড সাজান</string>
     <string name="dashboard_refresh">রিফ্রেশ</string>

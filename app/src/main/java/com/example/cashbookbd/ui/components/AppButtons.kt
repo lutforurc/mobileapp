@@ -47,7 +47,8 @@ import com.example.cashbookbd.R
  */
 
 /** Shared geometry, so every button in the app lines up. */
-private val ButtonHeight = 32.dp
+// v2: a field's height (44dp) -- the main actions are full-size touch targets.
+private val ButtonHeight = FormFieldHeight
 
 /** A button in a form row is exactly a field's height — the one [FormFieldHeight]. */
 private val FieldHeight = FormFieldHeight

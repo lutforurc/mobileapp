@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * they use `RoundedCornerShape(50)`/`CircleShape` because being round is their
  * meaning, not a styling choice.
  */
-val AppCornerRadius = 8.dp
+val AppCornerRadius = 10.dp
 
 /** The shape every rectangular element clips, fills and borders with. */
 val AppShape = RoundedCornerShape(AppCornerRadius)
@@ -24,3 +24,14 @@ val AppShape = RoundedCornerShape(AppCornerRadius)
  * rather than a `RoundedCornerShape(50)` written from memory in each screen.
  */
 val PillShape = RoundedCornerShape(percent = 50)
+
+/**
+ * v2: cards round more than the controls inside them, so a card reads as the
+ * container and its fields as the contents (app-redesign-v2-plan.md). [AppCard]
+ * uses it by default.
+ */
+val CardCornerRadius = 16.dp
+val CardShape = RoundedCornerShape(CardCornerRadius)
+
+/** v2: the large panels -- bottom sheets, the sign-in card's lower edge. */
+val SheetShape = RoundedCornerShape(26.dp)

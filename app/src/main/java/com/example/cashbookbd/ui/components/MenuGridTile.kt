@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import com.example.cashbookbd.ui.theme.brand
+import com.example.cashbookbd.ui.theme.accents
+import com.example.cashbookbd.ui.theme.asTint
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,10 +38,14 @@ val LocalMenuTileMode = compositionLocalOf { false }
 val LocalMenuTileIndex = compositionLocalOf { -1 }
 
 /**
- * One Modern Menu tile: the submenu's glyph on a soft rounded square, and its
- * name in up to two centred lines under it. A disabled ("Coming soon") tile is
- * dimmed and cannot be tapped. The square takes a vivid colour from
- * [com.example.cashbookbd.ui.theme.BrandPalette.customerCycle] and draws a white glyph on it.
+ * One Modern Menu tile: the submenu's glyph on an [IconBadge], and its name in
+ * up to two centred lines under it. A disabled ("Coming soon") tile is dimmed
+ * and cannot be tapped.
+ *
+ * v2 (app-redesign-v2-plan.md): a soft wash with the glyph in colour, instead
+ * of a vivid gradient square with a white glyph; and the colour says what the
+ * item IS ([tileColor]) -- returns red, purchases amber, money in green --
+ * falling back to the position cycle only for a title no rule recognises.
  */
 @Composable
 fun MenuGridTile(
@@ -48,12 +54,8 @@ fun MenuGridTile(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    // Walks the theme's eight-colour cycle by position: with four (or three)
-    // tiles to a row, the tile beside and the tile below are never the same.
-    val cycle = MaterialTheme.brand.customerCycle
     val position = LocalMenuTileIndex.current
-    val tint = cycle[Math.floorMod(if (position >= 0) position else title.hashCode(), cycle.size)]
-    val fg = MaterialTheme.brand.onGradient
+    val tint = tileColor(title, if (position >= 0) position else title.hashCode())
     val scheme = MaterialTheme.colorScheme
     val label = NavigationLabels.of(title)
     val icon = MenuIcons.forTitle(title)
@@ -68,16 +70,16 @@ fun MenuGridTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.7f)))),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(28.dp))
-            } else {
+        if (icon != null) {
+            IconBadge(icon = icon, color = tint, size = 50.dp, iconSize = 26.dp)
+        } else {
+            Box(
+                modifier = Modifier.size(50.dp).clip(RoundedCornerShape(15.dp)).background(tint.asTint()),
+                contentAlignment = Alignment.Center,
+            ) {
                 Text(
                     text = label.take(1).uppercase(),
-                    color = fg,
+                    color = tint,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = AppFontWeight.SemiBold,
                 )
@@ -92,5 +94,29 @@ fun MenuGridTile(
             minLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/**
+ * The tile's colour from what its title names. Order matters: "Sales Return"
+ * must hit "return" before "sale", "Purchase Import" "import" before "purchase".
+ * A title no rule recognises walks the theme's eight-colour cycle by position,
+ * as every tile did before v2, so neighbours still differ.
+ */
+@Composable
+private fun tileColor(title: String, position: Int): androidx.compose.ui.graphics.Color {
+    val t = title.lowercase()
+    val a = MaterialTheme.accents
+    val teal = MaterialTheme.brand.tertiary
+    fun has(vararg words: String) = words.any { it in t }
+    return when {
+        has("return", "refund", "payment", "expense", "loss", "deduct") -> a.red
+        has("import", "bank", "cheque", "transfer", "journal", "reconcil") -> a.blue
+        has("receiv", "cash", "income", "collection", "advance") -> a.green
+        has("purchase", "requisition", "order", "delivery", "stock", "product") -> a.amber
+        has("sale", "invoice", "booking") -> teal
+        has("report", "ledger", "statement", "register", "summary", "book", "ageing") -> a.purple
+        has("employee", "customer", "staff", "member", "labour", "user", "party") -> a.rose
+        else -> MaterialTheme.brand.customerCycle.let { it[Math.floorMod(position, it.size)] }
     }
 }

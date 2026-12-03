@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.cashbookbd.ui.theme.BrandSheet
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.components.LightStatusBarIcons
 import com.example.cashbookbd.ui.components.PasswordToggle
 import com.example.cashbookbd.ui.theme.faint
 import com.example.cashbookbd.ui.theme.asTint
@@ -454,31 +455,6 @@ private fun LoginHero(modifier: Modifier = Modifier) {
                 center = Offset(size.width * 0.18f, size.height * 0.22f),
             )
         }
-    }
-}
-
-/**
- * Light status-bar icons while the sign-in screen is shown; the theme's own
- * choice again once it leaves.
- *
- * ⚠️ Applied AFTER the first frame. MainActivity sets the icons from the theme
- * in a LaunchedEffect of its own, which runs after this screen's effects are
- * set up -- set here straight away, it was simply overwritten.
- */
-@Composable
-private fun LightStatusBarIcons() {
-    val view = LocalView.current
-    if (view.isInEditMode) return
-    val lightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val controller = remember(view) {
-        (view.context as? android.app.Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
-    }
-    LaunchedEffect(controller, lightTheme) {
-        withFrameNanos { }
-        controller?.isAppearanceLightStatusBars = false
-    }
-    DisposableEffect(controller, lightTheme) {
-        onDispose { controller?.isAppearanceLightStatusBars = lightTheme }
     }
 }
 

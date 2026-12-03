@@ -64,6 +64,8 @@ fun NotificationBell(
     onOpen: (AppNotification) -> Unit,
     onDismiss: (AppNotification) -> Unit,
     modifier: Modifier = Modifier,
+    /** The bell's colour; the shell passes the gradient's ink. */
+    iconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onBackground,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -91,7 +93,7 @@ fun NotificationBell(
                     contentDescription = "Notifications",
                     // The bar's on-colour, so the bell matches the menu/refresh/
                     // avatar icons beside it instead of standing out in primary.
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    tint = iconTint,
                 )
             }
         }

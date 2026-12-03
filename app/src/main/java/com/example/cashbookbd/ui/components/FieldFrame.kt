@@ -41,15 +41,16 @@ import com.example.cashbookbd.ui.theme.AppShape
  * and form-row buttons all read this one value — change it here and they all
  * follow. Multiline fields use it as their minimum.
  */
-val FormFieldHeight = 36.dp
+val FormFieldHeight = 44.dp
 
 /**
  * The corner shape of every form control — input, dropdown, date field and
- * the buttons in [AppButtons] — currently square (radius 0). Cards, menus and
+ * the buttons in [AppButtons] — the app-wide radius since the v2 redesign
+ * (was square, radius 0). Cards round more ([CardShape]); menus and
  * dialogs keep the app-wide [AppShape]. Change [FormFieldRadius] here and
  * every field and button follows.
  */
-val FormFieldRadius = 0.dp
+val FormFieldRadius = com.example.cashbookbd.ui.theme.AppCornerRadius
 val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 
 /** Where the floating label starts, from the field's left edge. */

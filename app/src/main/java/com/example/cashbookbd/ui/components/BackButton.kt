@@ -20,13 +20,18 @@ import androidx.compose.ui.unit.dp
  * behind it. One definition — its look changes here for every page.
  */
 @Composable
-fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun BackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** The arrow's colour; the shell passes the gradient's ink. */
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
     // Narrower than the 48dp default so the title sits close to the arrow.
     IconButton(onClick = onClick, modifier = modifier.width(40.dp)) {
         Icon(
             LongBackArrow,
             contentDescription = "Back",
-            tint = MaterialTheme.colorScheme.primary,
+            tint = tint,
             modifier = Modifier.size(30.dp),
         )
     }

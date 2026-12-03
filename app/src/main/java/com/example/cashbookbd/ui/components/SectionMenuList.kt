@@ -127,9 +127,10 @@ private fun <T> ModernMenuGrid(
                         if (title != null) {
                             Text(
                                 text = NavigationLabels.of(title),
-                                style = MaterialTheme.typography.labelLarge,
+                                // v2: the group's name reads as the card's title, not a caption.
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = AppFontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
                             )
                         }

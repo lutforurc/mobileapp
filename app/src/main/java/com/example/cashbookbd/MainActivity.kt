@@ -75,9 +75,15 @@ class MainActivity : ComponentActivity() {
             // enableEdgeToEdge() picks them from the system setting, so a
             // dark-mode phone running the (default) light theme drew white
             // clock and battery icons on the white canvas.
-            LaunchedEffect(darkTheme) {
+            //
+            // v2: a screen drawn on the brand gradient under the status bar
+            // (the sign-in hero, the shell's top bar) asks for white icons
+            // through LightStatusBarIcons; the decision is made HERE, once, so
+            // two screens crossfading in and out cannot overwrite each other.
+            val overGradient = com.example.cashbookbd.ui.components.StatusBarOverGradient.active
+            LaunchedEffect(darkTheme, overGradient) {
                 WindowInsetsControllerCompat(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightStatusBars = !darkTheme && !overGradient
                     isAppearanceLightNavigationBars = !darkTheme
                 }
             }

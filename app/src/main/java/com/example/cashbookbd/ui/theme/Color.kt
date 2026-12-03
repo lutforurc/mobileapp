@@ -122,6 +122,12 @@ data class BrandPalette(
     val gradient: List<Color>,
     /** Text and icons drawn on [gradient]. */
     val onGradient: Color,
+    /**
+     * The top bar's gradient, deep blue into teal (v2 redesign, as on the
+     * sign-in screen). Separate from [gradient], which runs the other way and
+     * still paints the update gate. Ink on it is [onGradient].
+     */
+    val headerGradient: List<Color>,
     /** Status and category colours, chosen to be legible on [card]. */
     val accents: AppAccents,
     /**
@@ -273,6 +279,7 @@ val LightPalette = BrandPalette(
     outlineVariant = BrandSheet.Gray400,
     gradient = listOf(BrandSheet.TealPrimary, BrandSheet.BlueDeep),
     onGradient = BrandSheet.White,
+    headerGradient = listOf(BrandSheet.BlueDeep, BrandSheet.TealDeep, BrandSheet.TealPrimary),
     accents = AppAccents(
         blue = BrandSheet.BlueDeep,
         green = BrandSheet.Success,
@@ -351,6 +358,8 @@ val DarkPalette = BrandPalette(
     outlineVariant = Color(0xFF2B3540),
     gradient = listOf(Color(0xFF17808F), BrandSheet.BlueDeep),
     onGradient = BrandSheet.White,
+    // A step darker than light's, so the bar does not glare over a dark page.
+    headerGradient = listOf(BrandSheet.BlueDeep, Color(0xFF17808F), BrandSheet.TealDeep),
     accents = AppAccents(
         blue = Color(0xFF5AA9E6),
         green = Color(0xFF5FCB72),
@@ -462,6 +471,13 @@ fun BrandPalette.withUserColors(mode: com.example.cashbookbd.session.UserThemeMo
     return copy(
         primary = primary ?: this.primary,
         secondary = secondary ?: this.secondary,
+        // The company's own colours reach the top bar too: their primary into
+        // their secondary, each falling back to the shipped stop it replaces.
+        headerGradient = if (primary == null && secondary == null) {
+            headerGradient
+        } else {
+            listOf(primary ?: headerGradient.first(), secondary ?: headerGradient.last())
+        },
         screen = screen ?: this.screen,
         card = card ?: this.card,
         // Both border weights, like the web (410f2045): once a user names a

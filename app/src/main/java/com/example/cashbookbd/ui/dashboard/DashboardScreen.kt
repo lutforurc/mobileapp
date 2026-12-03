@@ -8,6 +8,12 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.layout.layout
+import androidx.compose.material.icons.filled.PointOfSale
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -98,6 +104,10 @@ fun DashboardScreen(
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // v2 hero greets the signed-in user by name.
+    val dashContext = LocalContext.current
+    val userName = remember { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(dashContext) }
+        .state.collectAsStateWithLifecycle().value.settings?.userName
 
     // Expired/rejected token -> back to login (consume the one-shot flag once).
     LaunchedEffect(uiState.sessionExpired) {
@@ -169,6 +179,7 @@ fun DashboardScreen(
                         isConstruction = uiState.isConstruction,
                         rowActions = uiState.rowActions,
                         onReceive = viewModel::onReceive,
+                        userName = userName,
                         heading = (
                             if (LocalDigits.isBangla) {
                                 uiState.headingLocal?.takeIf { it.isNotBlank() }
@@ -229,6 +240,7 @@ private fun DashboardContent(
     rowActions: Map<Int, RowActionState>,
     onReceive: (ReceivedFromHo) -> Unit,
     heading: String? = null,
+    userName: String? = null,
 ) {
     // The user's saved order over the widgets this dashboard has; the web's
     // Compact density tightens the gaps.
@@ -244,36 +256,38 @@ private fun DashboardContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        // No top padding: the v2 hero joins the top bar with no seam.
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp,
+            start = 16.dp, end = 16.dp, top = 0.dp, bottom = 24.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),
     ) {
+        // v2 hero (app-redesign-v2-plan.md): the top bar's gradient carried on
+        // down with a greeting, the branch, its business type (the heading the
+        // web puts on every dashboard, e49e28c9) and the transaction date; the
+        // KPI tiles float up over its lower edge, as the sign-in card does.
+        val showKpis = summary != null && "kpi-row" !in prefs.hidden
+        item {
+            DashboardHero(
+                userName = userName,
+                branchName = dashboard.branchName,
+                businessType = heading,
+                transactionDate = dashboard.transactionDate,
+                roomForKpis = showKpis,
+            ) {
+                // The web's KPI row sits above the widget grid — only its hidden
+                // flag counts, its saved order position is ignored. A
+                // construction site sells nothing and registers no customers of
+                // its own, so it gets the two figures it does move rather than
+                // a band of zeros (web 863f16b).
+                if (showKpis) KpiRow(summary!!, isConstruction = isConstruction)
+            }
+        }
+
         if (isRefreshing) {
             item {
                 LinearRefreshHint()
             }
-        }
-
-        // Every dashboard is headed with the branch's own business type
-        // (web e49e28c9) — read off the branch, never written into the page.
-        heading?.takeIf { it.isNotBlank() }?.let { title ->
-            item {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = AppFontWeight.Bold,
-                    color = MaterialTheme.appColors.textOnScreen,
-                )
-            }
-        }
-
-        // The web's KPI row sits above the widget grid — only its hidden flag
-        // counts, its saved order position is ignored. A construction site
-        // sells nothing and registers no customers of its own, so it gets the
-        // two figures it does move rather than a band of zeros (web 863f16b).
-        if (summary != null && "kpi-row" !in prefs.hidden) {
-            item { KpiRow(summary, isConstruction = isConstruction) }
         }
 
         ordered.forEach { id ->
@@ -619,6 +633,13 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
     kpi ?: return
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
+            // v2: each figure carries its glyph on an IconBadge in its own hue.
+            com.example.cashbookbd.ui.components.IconBadge(
+                icon = kpiIcon(spec.key),
+                color = spec.hue,
+                size = 32.dp,
+            )
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = spec.label,
                 style = MaterialTheme.typography.labelSmall,
@@ -631,9 +652,11 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
                 fontWeight = AppFontWeight.Bold,
             )
             // The web's delta: previous == 0 answers "—", never ∞; the glyph
-            // says the direction, the ink stays muted either way.
+            // says the direction. ⚠️ Still no green/red: a purchase going up is
+            // not "good" or "bad" -- the pill wears the tile's own hue instead.
             val delta = if (kpi.previous == 0.0) null
             else (kpi.value - kpi.previous) / kotlin.math.abs(kpi.previous) * 100
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = LocalDigits.of(
                     when {
@@ -644,18 +667,135 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
                     },
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = AppFontWeight.SemiBold,
+                color = spec.hue,
+                modifier = Modifier
+                    .clip(com.example.cashbookbd.ui.theme.PillShape)
+                    .background(spec.hue.asTint())
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
             )
             if (kpi.spark.size > 1) {
                 Spacer(Modifier.height(6.dp))
                 Sparkline(
                     values = kpi.spark,
                     color = spec.hue,
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
+                    modifier = Modifier.fillMaxWidth().height(24.dp),
                 )
             }
         }
     }
+}
+
+/** The glyph on each KPI tile's badge. */
+private fun kpiIcon(key: String): androidx.compose.ui.graphics.vector.ImageVector = when (key) {
+    "sales" -> Icons.Filled.PointOfSale
+    "purchase" -> Icons.Filled.ShoppingCart
+    "newCustomers" -> Icons.Filled.PersonAdd
+    else -> Icons.Filled.Receipt
+}
+
+/**
+ * The v2 dashboard hero: a full-bleed band of the top bar's gradient, rounded
+ * at the bottom, with the greeting, branch, business type and transaction
+ * date; [kpis] are drawn below and pulled up so they float over its edge.
+ */
+@Composable
+private fun DashboardHero(
+    userName: String?,
+    branchName: String,
+    businessType: String?,
+    transactionDate: String,
+    roomForKpis: Boolean,
+    kpis: @Composable () -> Unit,
+) {
+    val ink = MaterialTheme.brand.onGradient
+    val brush = androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient)
+    val overlap = if (roomForKpis) HeroKpiOverlap else 0.dp
+    Column(modifier = Modifier.fullBleed(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                .background(brush)
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp + overlap),
+        ) {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            val greeting = when (hour) {
+                in 5..11 -> R.string.dashboard_greeting_morning
+                in 12..16 -> R.string.dashboard_greeting_afternoon
+                else -> R.string.dashboard_greeting_evening
+            }
+            userName?.takeIf { it.isNotBlank() }?.let { name ->
+                Text(
+                    text = stringResource(greeting, name),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ink.copy(alpha = 0.88f),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = branchName,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = AppFontWeight.Bold,
+                color = ink,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            businessType?.takeIf { it.isNotBlank() && it != branchName }?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ink.copy(alpha = 0.85f),
+                )
+            }
+            if (transactionDate.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier
+                        .clip(com.example.cashbookbd.ui.theme.PillShape)
+                        .background(ink.copy(alpha = 0.18f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.DateRange,
+                        contentDescription = null,
+                        tint = ink,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.account_trx_date, LocalDigits.of(transactionDate)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ink,
+                    )
+                }
+            }
+        }
+        if (roomForKpis) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp).pullUp(overlap)) { kpis() }
+        }
+    }
+}
+
+/** How far the KPI tiles reach up into the hero band. */
+private val HeroKpiOverlap = 44.dp
+
+/** Draws past the LazyColumn's side padding, so the hero spans the screen. */
+private fun Modifier.fullBleed(gutter: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
+    val extra = gutter.roundToPx() * 2
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
+    )
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+}
+
+/** Draws [by] higher than laid out, and gives that height back to what follows. */
+private fun Modifier.pullUp(by: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val shift = by.roundToPx()
+    layout(placeable.width, (placeable.height - shift).coerceAtLeast(0)) { placeable.place(0, -shift) }
 }
 
 /** KPI figures round first; a rounded zero prints "0" (not the dash). */
