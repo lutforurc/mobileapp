@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -186,7 +186,7 @@ fun BankOpeningScreen(
                     state.isLoading && state.rows.isEmpty() -> Box(
                         Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
+                    ) { AppLoader() }
 
                     state.error != null && state.rows.isEmpty() -> Column(
                         modifier = Modifier.fillMaxSize().padding(24.dp),

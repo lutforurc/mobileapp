@@ -31,7 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -542,7 +542,7 @@ fun HotelNewBookingScreen(
                 if (state.isLoadingRooms) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                            AppLoader()
                         }
                     }
                 }

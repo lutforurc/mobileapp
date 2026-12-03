@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -288,7 +288,7 @@ fun OvertimeMatrixScreen(
                 state.isLoading -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
                 !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(32.dp),

@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -216,7 +216,7 @@ private fun LoadingState() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = MaterialTheme.appColors.action)
+        AppLoader(color = MaterialTheme.appColors.action)
     }
 }
 
@@ -1075,9 +1075,8 @@ private fun ReceivedRow(
                     modifier = Modifier.size(22.dp),
                 )
 
-                inFlight -> CircularProgressIndicator(
+                inFlight -> AppLoader(
                     modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
                     color = accents.red,
                 )
 

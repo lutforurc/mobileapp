@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -283,7 +283,7 @@ internal fun HotelOpsLoading(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(32.dp),
         contentAlignment = Alignment.Center,
-    ) { CircularProgressIndicator() }
+    ) { AppLoader() }
 }
 
 // ---------------------------------------------------------------------------

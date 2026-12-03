@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -105,7 +105,7 @@ fun HotelBillPaperScreen(
                         .fillMaxWidth()
                         .padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 else -> {
                     Box(modifier = Modifier.weight(1f)) {

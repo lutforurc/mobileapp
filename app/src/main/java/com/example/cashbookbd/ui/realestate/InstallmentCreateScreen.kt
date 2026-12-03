@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import com.example.cashbookbd.ui.components.Text
@@ -591,7 +591,7 @@ fun InstallmentCreateScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = onScreen)
+                    AppLoader(color = onScreen)
                 }
 
                 state.summaryError != null -> Text(
@@ -647,7 +647,7 @@ fun InstallmentCreateScreen(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = onScreen)
+                    AppLoader(color = onScreen)
                 }
             } else if (state.hasSavedSchedule) {
                 Text(

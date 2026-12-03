@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.shape.CircleShape
@@ -231,9 +231,8 @@ fun AppListScreen(
                         color = MaterialTheme.appColors.card,
                         shadowElevation = 4.dp,
                     ) {
-                        CircularProgressIndicator(
+                        AppLoader(
                             modifier = Modifier.padding(10.dp).size(28.dp),
-                            strokeWidth = 3.dp,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -586,7 +585,7 @@ private fun ListBody(
     onCellLink: (AppListRow) -> Unit = {},
 ) {
     when {
-        state.isLoading -> Center { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+        state.isLoading -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.error != null -> Center {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

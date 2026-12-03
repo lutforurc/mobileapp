@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
@@ -301,7 +301,7 @@ fun GroupReportScreen(
                 state.isLoading && state.report == null -> Box(
                     Modifier.fillMaxWidth().padding(32.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 state.report != null -> GroupReportBody(report = state.report!!)
             }

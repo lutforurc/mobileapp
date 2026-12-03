@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -232,7 +232,7 @@ fun LegacyRecordSearchScreen(
                 state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
                 state.error != null -> Box(
                     Modifier.weight(1f).fillMaxWidth().padding(24.dp),

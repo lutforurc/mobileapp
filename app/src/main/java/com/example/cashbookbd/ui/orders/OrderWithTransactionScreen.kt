@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -159,7 +159,7 @@ private fun FilterCard(
 private fun Results(state: OrderWithTransactionUiState, onRetry: () -> Unit) {
     when {
         state.isReportLoading -> CenterBox {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 
         state.reportError != null -> CenterBox {

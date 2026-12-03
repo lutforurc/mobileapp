@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -977,7 +977,7 @@ fun ManualAttendanceScreen(
                 if (state.isBulkSaving) {
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
+                        AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
                         Spacer(Modifier.height(0.dp))
                         Text(
                             "  Saving bulk attendance…",
@@ -1081,7 +1081,7 @@ fun ManualAttendanceScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
                         horizontalArrangement = Arrangement.Center,
-                    ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
                 }
                 state.entriesError != null -> item {
                     Text(

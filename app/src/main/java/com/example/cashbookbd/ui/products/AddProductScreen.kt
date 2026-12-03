@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -86,7 +86,7 @@ fun AddProductScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoadingOptions -> Center {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
                 }
 
                 state.optionsError != null -> Center {

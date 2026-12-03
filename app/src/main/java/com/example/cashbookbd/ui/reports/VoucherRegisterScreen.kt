@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -436,7 +436,7 @@ private fun VoucherRegisterDetail(isLoading: Boolean, rows: List<VoucherRegister
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (isLoading) {
-            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { AppLoader() }
         } else if (rows.isEmpty()) {
             Text("Nothing behind this month.", style = MaterialTheme.typography.labelSmall, color = muted)
         } else {

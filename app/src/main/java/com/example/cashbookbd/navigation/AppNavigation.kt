@@ -2,7 +2,7 @@ package com.example.cashbookbd.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -698,7 +698,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val error = bootError
             if (error == null) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                AppLoader(color = MaterialTheme.colorScheme.onBackground)
             } else {
                 ErrorState(text = error, onRetry = { bootError = null; bootAttempt++ })
             }

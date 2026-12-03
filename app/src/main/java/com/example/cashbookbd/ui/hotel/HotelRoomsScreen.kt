@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -282,7 +282,7 @@ fun HotelRoomsScreen(
                 when {
                     state.isLoading && state.rows.isEmpty() -> Box(
                         Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
+                    ) { AppLoader() }
 
                     state.error != null && state.rows.isEmpty() -> Box(
                         Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = Alignment.Center,

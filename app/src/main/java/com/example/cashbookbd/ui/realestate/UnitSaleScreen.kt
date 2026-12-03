@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -635,7 +635,7 @@ fun UnitSaleScreen(
                 modifier = Modifier.fillMaxSize().padding(vertical = 48.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                CircularProgressIndicator()
+                AppLoader()
             }
 
             state.loadError != null -> Column(

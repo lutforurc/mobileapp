@@ -51,7 +51,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.core.DateFormat
@@ -401,7 +401,7 @@ fun HotelBookingsScreen(
                 state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 else -> Box(modifier = Modifier.weight(1f)) {
                     if (state.rows.isEmpty()) {
@@ -441,7 +441,7 @@ fun HotelBookingsScreen(
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
-                        ) { CircularProgressIndicator() }
+                        ) { AppLoader() }
                     }
                 }
             }

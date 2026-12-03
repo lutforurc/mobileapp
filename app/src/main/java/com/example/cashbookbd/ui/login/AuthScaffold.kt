@@ -30,13 +30,14 @@ import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.components.LightStatusBarIcons
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.LocalAppColors
 import com.example.cashbookbd.ui.theme.SheetShape
 import com.example.cashbookbd.ui.theme.appColors
 
 /**
  * The frame of every signed-out screen (sign in, register, forgot password),
  * design C: a solid `heroZone` on top carrying [hero], and the form ([content])
- * on a white sheet with [SheetShape] below it. The whole thing scrolls, and
+ * on the `authSheet` with [SheetShape] below it. The whole thing scrolls, and
  * shrinks its viewport for the keyboard, so every field stays reachable.
  *
  * Its own frame rather than the shell's HeroSheet: there is no top bar here, so
@@ -71,14 +72,14 @@ fun AuthScaffold(
         // bar; each insets its own content.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { innerPadding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding)) {
-            // Measured outside imePadding: the keyboard shrinks the scroll
-            // viewport, not the layout, so the zone does not collapse under it.
+        BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding).imePadding()) {
+            // Measured inside imePadding: with the keyboard up the zone gives
+            // way and the sheet rises above the keys, so the fields being typed
+            // into stay in view (owner, 2026-12-03 -- the keyboard hid them).
             val viewport = constraints.maxHeight
             Layout(
                 modifier = Modifier
                     .fillMaxSize()
-                    .imePadding()
                     .verticalScroll(rememberScrollState()),
                 content = {
                     Box(propagateMinConstraints = true) {
@@ -92,13 +93,26 @@ fun AuthScaffold(
                             )
                         }
                     }
-                    Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surface) {
-                        Column(
-                            modifier = Modifier
-                                .navigationBarsPadding()
-                                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp),
-                            content = content,
-                        )
+                    // authSheet is not a ColorScheme role, so the ink is named.
+                    Surface(
+                        shape = SheetShape,
+                        color = colors.authSheet,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        // Everything on the sheet that draws a field fill (inputs,
+                        // OTP boxes) takes the sheet's own, so no field is restyled
+                        // elsewhere. A dialog opened from inside [content] would
+                        // inherit it too -- none is today.
+                        CompositionLocalProvider(
+                            LocalAppColors provides colors.copy(fieldFill = colors.authFieldFill),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .navigationBarsPadding()
+                                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp),
+                                content = content,
+                            )
+                        }
                     }
                 },
             ) { measurables, constraints ->

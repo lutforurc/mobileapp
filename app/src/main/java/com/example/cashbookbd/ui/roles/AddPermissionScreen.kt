@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -391,7 +391,7 @@ private fun GroupPermissionList(state: AddPermissionUiState, viewModel: AddPermi
             modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator()
+            AppLoader()
         }
 
         // The company-1 403 message lands here as a clear message.
@@ -445,9 +445,8 @@ private fun PermissionRow(
                 modifier = Modifier.weight(1f),
             )
             if (state.isRenaming) {
-                CircularProgressIndicator(
+                AppLoader(
                     modifier = Modifier.padding(horizontal = 12.dp).size(20.dp),
-                    strokeWidth = 2.dp,
                 )
             } else {
                 IconButton(

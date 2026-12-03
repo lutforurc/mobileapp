@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -207,7 +207,7 @@ fun ProfileScreen(
                             .size(120.dp)
                             .clip(CircleShape),
                     )
-                    if (state.isUploading) CircularProgressIndicator()
+                    if (state.isUploading) AppLoader()
                 }
                 LinkButton(
                     text = if (state.isUploading) "Uploading…" else "Change Photo",

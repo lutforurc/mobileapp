@@ -20,7 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -335,7 +335,7 @@ fun SalesSummaryScreen(
                     state.isLoading -> Box(
                         Modifier.fillMaxWidth().padding(vertical = 48.dp),
                         contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
+                    ) { AppLoader() }
 
                     !state.hasLoaded -> SalesSummaryEmptyState("Loading…")
 
@@ -530,7 +530,7 @@ private fun PaymentLedgerDialog(
                 ledger.isLoading -> Box(
                     Modifier.fillMaxWidth().padding(vertical = 24.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 ledger.error != null -> Text(
                     ledger.error,

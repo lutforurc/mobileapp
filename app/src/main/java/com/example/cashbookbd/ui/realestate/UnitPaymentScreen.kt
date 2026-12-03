@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -485,7 +485,7 @@ fun UnitPaymentScreen(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
                 }
 
                 state.loadError != null -> Column(
@@ -681,9 +681,8 @@ private fun SalePicker(
 
         if (state.isLoadingSummary) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(
+                AppLoader(
                     modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(

@@ -20,6 +20,12 @@ const RULES = [
     allowed: ['ui/components/AppAlertDialog.kt'],
     hint: 'use AppAlertDialog, AppDialog or AppDialogFrame',
   },
+  {
+    name: 'raw CircularProgressIndicator',
+    pattern: /\bCircularProgressIndicator\(/g,
+    allowed: ['ui/components/AppLoader.kt'],
+    hint: 'use AppLoader, the logo spinner',
+  },
 ];
 
 function walk(dir, out = []) {

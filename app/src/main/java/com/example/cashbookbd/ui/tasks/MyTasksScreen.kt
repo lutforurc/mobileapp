@@ -36,7 +36,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -502,7 +502,7 @@ fun MyTasksScreen(
         Box(Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
                 }
                 else -> TasksBoard(state = state, viewModel = viewModel, context = context)
             }
@@ -546,9 +546,8 @@ private fun TasksBoard(state: MyTasksUiState, viewModel: MyTasksViewModel, conte
                 PrimaryButton(text = "New Task", onClick = viewModel::openNew, compact = true)
                 if (state.isRefreshing) {
                     Spacer(Modifier.width(10.dp))
-                    CircularProgressIndicator(
+                    AppLoader(
                         modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }

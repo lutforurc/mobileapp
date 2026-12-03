@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,6 +99,7 @@ import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.MenuIconWell
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.selection.selectable
@@ -124,6 +126,8 @@ import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
 import com.example.cashbookbd.ui.theme.brand
+import com.example.cashbookbd.ui.theme.asTint
+import com.example.cashbookbd.ui.components.IconBadge
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.launch
@@ -511,6 +515,10 @@ fun AuthenticatedShell(
                                 .fillMaxWidth()
                                 // The spacer below already clears the nav bar.
                                 .consumeWindowInsets(WindowInsets.navigationBars)
+                                // The window no longer pans for the keyboard (adjustResize in
+                                // the manifest): every screen shrinks above it instead, so a
+                                // scrolling form brings the focused field into view.
+                                .imePadding()
                                 .background(heroZone)
                                 // Shaped fill, not a clip: an anti-aliased clip left a
                                 // faint arc showing through a HeroSheet's blue zone.
@@ -669,21 +677,24 @@ private fun ShellBottomBar(
                     },
                 ),
         ) {
-            BottomBarItem("Home", Icons.Filled.Home, pointerX, currentRoute == Routes.HOME) { onNavigate(Routes.HOME) }
+            // Each item wears its menu's own colour, as its row does in the drawer
+            // (owner, 2026-12-03: grey and all-navy both looked dull).
+            val menuIcon = MaterialTheme.brand.menuIcon
+            BottomBarItem("Home", Icons.Filled.Home, menuIcon["dashboard"], pointerX, currentRoute == Routes.HOME) { onNavigate(Routes.HOME) }
             if (showInvoice) {
-                BottomBarItem("Invoice", InvoiceIcon, pointerX, currentRoute == Routes.INVOICES) { onNavigate(Routes.INVOICES) }
+                BottomBarItem("Invoice", InvoiceIcon, menuIcon["invoice"], pointerX, currentRoute == Routes.INVOICES) { onNavigate(Routes.INVOICES) }
             }
             if (showNewEntry) {
                 // An action, not a destination: told apart by its glyph alone.
                 BottomBarItem(
-                    "New entry", Icons.Outlined.AddCircle, pointerX,
+                    "New entry", Icons.Outlined.AddCircle, menuIcon["transaction"], pointerX,
                     selected = false, isAction = true, onClick = onNewEntry,
                 )
             }
             if (showReports) {
-                BottomBarItem("Reports", ReportsIcon, pointerX, currentRoute == Routes.REPORTS) { onNavigate(Routes.REPORTS) }
+                BottomBarItem("Reports", ReportsIcon, menuIcon["reports"], pointerX, currentRoute == Routes.REPORTS) { onNavigate(Routes.REPORTS) }
             }
-            BottomBarItem("More", Icons.Filled.Menu, pointerX, selected = false, onClick = onMore)
+            BottomBarItem("More", Icons.Filled.Menu, menuIcon["product_tracking"], pointerX, selected = false, onClick = onMore)
         }
         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
@@ -709,13 +720,19 @@ private fun dockScale(pointerX: Float, centerX: Float, itemWidth: Float): Float 
 private fun RowScope.BottomBarItem(
     label: String,
     icon: ImageVector,
+    /** The menu's colour from `brand.menuIcon`; null falls back to the header navy. */
+    color: Color?,
     pointerX: Float,
     selected: Boolean,
     isAction: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.appColors
-    val ink = if (selected) colors.onActionSoft else colors.textMuted
+    // A tinted well in the item's own colour, like the drawer's rows; the
+    // selected one is drawn solid. Labels stay in the page ink: these hues are
+    // too light to read as 12sp text.
+    val hue = color ?: colors.onButtonSoft
+    val ink = MaterialTheme.colorScheme.onSurface
     // This item's centre and width inside the row, for its distance to the pointer.
     var centerX by remember { androidx.compose.runtime.mutableStateOf(0f) }
     var itemWidth by remember { androidx.compose.runtime.mutableStateOf(0f) }
@@ -755,11 +772,12 @@ private fun RowScope.BottomBarItem(
             },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (isAction) colors.action else ink,
-                modifier = Modifier.size(24.dp),
+            IconBadge(
+                icon = icon,
+                color = hue,
+                size = 32.dp,
+                background = if (selected) hue else hue.asTint(),
+                tint = if (selected) colors.textOnPrimary else hue,
             )
             Spacer(Modifier.height(2.dp))
             Text(

@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -317,7 +317,7 @@ fun HotelAmenityKitsScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading && state.view == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    AppLoader()
                 }
                 state.error != null && state.view == null -> Column(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),

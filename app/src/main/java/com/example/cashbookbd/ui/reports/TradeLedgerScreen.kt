@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -553,7 +553,7 @@ fun TradeLedgerScreen(
                     state.isLoading && state.report == null -> Box(
                         Modifier.fillMaxWidth().padding(32.dp),
                         contentAlignment = Alignment.Center,
-                    ) { CircularProgressIndicator() }
+                    ) { AppLoader() }
 
                     state.report != null -> TradeLedgerTable(
                         state = state,
@@ -897,9 +897,8 @@ private fun ActionIcons(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isBusy) {
-            CircularProgressIndicator(
+            AppLoader(
                 modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
             )
             return@Row
         }

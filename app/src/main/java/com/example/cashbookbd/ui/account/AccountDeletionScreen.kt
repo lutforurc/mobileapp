@@ -14,7 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
@@ -333,7 +333,7 @@ fun AccountDeletionScreen(
         ) {
             if (state.isLoading && state.status == null) {
                 Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                    CircularProgressIndicator()
+                    AppLoader()
                 }
                 return@Column
             }

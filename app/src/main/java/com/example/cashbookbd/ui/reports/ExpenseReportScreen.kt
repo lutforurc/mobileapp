@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
@@ -295,7 +295,7 @@ fun ExpenseReportScreen(
                 state.isLoading && state.report == null -> Box(
                     Modifier.fillMaxWidth().padding(32.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 !state.hasApplied -> Box(
                     Modifier.fillMaxWidth().padding(32.dp),

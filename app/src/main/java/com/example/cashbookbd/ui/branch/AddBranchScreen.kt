@@ -35,7 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -596,7 +596,7 @@ private fun ChoiceField(
                 placeholder = if (isLoading) "Loading…" else "",
                 onClick = { if (options.isNotEmpty()) expanded = true },
                 trailingIcon = if (isLoading && options.isEmpty()) {
-                    { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp) }
+                    { AppLoader(modifier = Modifier.size(18.dp)) }
                 } else {
                     null
                 },
@@ -633,7 +633,7 @@ private fun BranchLanguageStep(state: AddBranchUiState, viewModel: AddBranchView
             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
         return
     }
@@ -732,7 +732,7 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
         return
     }

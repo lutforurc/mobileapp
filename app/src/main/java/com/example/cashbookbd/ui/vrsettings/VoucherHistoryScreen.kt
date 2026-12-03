@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -127,7 +127,7 @@ fun VoucherHistoryScreen(
 private fun HistoryResults(state: VoucherHistoryUiState, onRetry: () -> Unit) {
     when {
         state.isLoading -> ResultsMessage {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 
         state.error != null -> ResultsMessage {

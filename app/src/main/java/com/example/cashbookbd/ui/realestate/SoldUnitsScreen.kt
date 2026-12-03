@@ -32,7 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Switch
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -752,7 +752,7 @@ fun SoldUnitsScreen(
             // ---- Results ----------------------------------------------------
             when {
                 state.isLoading -> CenteredBox {
-                    CircularProgressIndicator(color = onScreen)
+                    AppLoader(color = onScreen)
                 }
 
                 state.loadError != null -> CenteredBox {

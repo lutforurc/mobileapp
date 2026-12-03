@@ -85,6 +85,15 @@ val prepareTenantRes = tasks.register<Sync>("prepareTenantRes") {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
+// Whether the merged `logo_dark` (the mark in white ink, drawn bare on the blue
+// zone of the sign-in screen) really is this tenant's mark. The default set's
+// logo_dark is inherited by everyone, so it only counts when the tenant ships
+// its own, or ships no logo at all and so wears the default mark throughout.
+// False -> the screen keeps the tenant's logo.png on a white plate.
+val tenantDrawables: File = file("src/tenants/$tenantKey/res/drawable")
+val logoHasWhiteInk: Boolean =
+    tenantDrawables.resolve("logo_dark.png").exists() || !tenantDrawables.resolve("logo.png").exists()
+
 /** Wraps a value as a valid Java string literal for buildConfigField. */
 fun javaStringLiteral(value: String): String {
     val escaped = value
@@ -135,6 +144,9 @@ android {
 
         // Backend API base URL (single source of truth: `baseUrl` above).
         buildConfigField("String", "BASE_URL", javaStringLiteral(baseUrl))
+
+        // See logoHasWhiteInk above; read by LoginScreen.
+        buildConfigField("boolean", "LOGO_HAS_WHITE_INK", logoHasWhiteInk.toString())
 
         // Local-dev DNS override for NetworkModule's VhostDns: it maps BASE_URL's
         // host to this IP so an emulator/device can reach a ".test" Valet/Herd vhost

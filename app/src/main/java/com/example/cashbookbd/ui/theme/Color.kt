@@ -197,6 +197,13 @@ data class BrandPalette(
      * a white sheet it is too light, so text takes this deeper tone.
      */
     val dangerText: Color,
+    /**
+     * The form sheet of the signed-out screens. Light: a pale tint of the
+     * header blue rather than pure white (owner, 2026-12-03); dark: the card.
+     */
+    val authSheet: Color,
+    /** A field's fill on [authSheet] -- [fieldFill] would vanish into the tint. */
+    val authFieldFill: Color,
 )
 
 /**
@@ -353,6 +360,9 @@ val LightPalette = BrandPalette(
     actionSoft = Color(0xFFD5ECEE),
     onActionSoft = Color(0xFF0F5F6B),
     dangerText = Color(0xFFC5281C),
+    // White fields on the tint: 1.13:1, the same step fieldFill has on white.
+    authSheet = Color(0xFFEDF2F7),
+    authFieldFill = BrandSheet.White,
 )
 
 /**
@@ -450,6 +460,9 @@ val DarkPalette = BrandPalette(
     onActionSoft = Color(0xFF9FD8DE),
     // The dark accent red already reads as text on dark surfaces.
     dangerText = Color(0xFFFF7A6B),
+    // Dark was never white: the sheet stays the card, fields keep their fill.
+    authSheet = Color(0xFF161D24),
+    authFieldFill = Color(0xFF242E39),
 )
 
 /**

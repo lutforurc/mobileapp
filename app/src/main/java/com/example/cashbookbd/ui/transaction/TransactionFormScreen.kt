@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -446,7 +446,7 @@ private fun BankDropdown(
                 placeholder = if (isLoading) "Loading…" else "",
                 onClick = { if (options.isNotEmpty()) expanded = true },
                 trailingIcon = if (isLoading) {
-                    { CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) }
+                    { AppLoader(modifier = Modifier.size(20.dp)) }
                 } else {
                     null
                 },

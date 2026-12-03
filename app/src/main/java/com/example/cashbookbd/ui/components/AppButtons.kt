@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -326,9 +326,8 @@ private fun ButtonContent(
 ) {
     val iconSize = if (compact) CompactIconSize else IconSize
     if (isLoading) {
-        CircularProgressIndicator(
+        AppLoader(
             modifier = Modifier.size(iconSize),
-            strokeWidth = 2.dp,
             color = spinnerColor,
         )
         return

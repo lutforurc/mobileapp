@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -473,7 +473,7 @@ private fun RulesList(state: HighlightRulesUiState, viewModel: HighlightRulesVie
             modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator()
+            AppLoader()
         }
 
         state.loadError != null -> Column(
@@ -591,7 +591,7 @@ private fun ActionCell(
             )
         }
         if (isDeleting) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            AppLoader(modifier = Modifier.size(20.dp))
         } else {
             IconButton(onClick = { viewModel.requestDelete(row) }) {
                 Icon(

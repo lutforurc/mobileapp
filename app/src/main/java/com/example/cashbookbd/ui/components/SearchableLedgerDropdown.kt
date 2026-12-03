@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
@@ -149,9 +149,8 @@ fun SearchableLedgerDropdown(
                 .fillMaxWidth(),
             trailingIcon = {
                 if (isSearching) {
-                    CircularProgressIndicator(
+                    AppLoader(
                         modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
                     )
                 } else if (query.isNotEmpty() && enabled && onCleared != null) {
                     // Clear: empties the box, and the selection too when the
@@ -224,9 +223,8 @@ fun SearchableLedgerDropdown(
                 }
 
                 isSearching -> AppMenuInfoRow {
-                    CircularProgressIndicator(
+                    AppLoader(
                         modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
                     )
                     Spacer(Modifier.width(12.dp))
                     Text("Searching…", style = MaterialTheme.typography.bodyMedium)

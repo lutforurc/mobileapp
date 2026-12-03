@@ -24,7 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -335,7 +335,7 @@ private fun FilterCard(
 private fun Results(state: CashBankUiState, onRetry: () -> Unit) {
     when {
         state.isReportLoading -> CenterBox {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 
         state.reportError != null -> CenterBox {

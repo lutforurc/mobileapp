@@ -120,6 +120,10 @@ data class AppColors(
     val onActionSoft: Color,
     /** [danger] as small text — validation messages, a field's error label. */
     val dangerText: Color,
+    /** The form sheet of the signed-out screens (sign in, register, forgot password). */
+    val authSheet: Color,
+    /** A field's fill on [authSheet]. */
+    val authFieldFill: Color,
 )
 
 /**
@@ -240,6 +244,8 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     actionSoft = p.actionSoft,
     onActionSoft = p.onActionSoft,
     dangerText = p.dangerText,
+    authSheet = p.authSheet,
+    authFieldFill = p.authFieldFill,
 )
 
 val LocalAppColors = staticCompositionLocalOf { appColorsOf(LightPalette) }

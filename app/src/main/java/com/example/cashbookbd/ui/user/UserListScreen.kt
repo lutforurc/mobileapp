@@ -20,7 +20,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.AppDialog
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -277,7 +277,7 @@ private fun UserListBody(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator()
+            AppLoader()
         }
 
         state.error != null && state.rows.isEmpty() -> Column(
@@ -412,7 +412,7 @@ private fun UserActionCell(
         }
         if (isSuperAdmin) {
             if (isGenerating) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                AppLoader(modifier = Modifier.size(20.dp))
             } else {
                 IconButton(onClick = { onTempPassword(row) }, modifier = Modifier.size(36.dp)) {
                     Icon(

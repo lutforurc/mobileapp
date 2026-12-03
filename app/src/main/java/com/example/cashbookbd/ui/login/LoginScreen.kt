@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cashbookbd.BuildConfig
 import com.example.cashbookbd.R
 import com.example.cashbookbd.data.repository.DeviceLimitBlock
 import com.example.cashbookbd.data.repository.LoginDevice
@@ -116,7 +117,7 @@ fun LoginScreen(
         ServerSelectorDialog(onClose = { showServerDialog = false })
     }
 
-    // Design C: the top half is the brand and the welcome, nothing to tap; the
+    // Design C: the top half is the brand, nothing to tap; the
     // form is a sheet at the bottom, so every input and the button sit in the
     // thumb half.
     AuthScaffold(
@@ -125,25 +126,32 @@ fun LoginScreen(
         heroFills = true,
         backdrop = { LoginBars(Modifier.matchParentSize()) },
         hero = {
-            // The tenant's own logo (src/tenants/<key>/res/drawable/logo.png),
-            // on a white plate: the mark's ink is dark, and the plate keeps it
-            // legible on the blue zone in both themes. Not logo_dark: only the
-            // default tenant ships one, so another tenant in dark mode would
-            // show CashBookBD's mark instead of its own.
+            // The tenant's logo inside a white outline, bare on the blue zone
+            // (owner, 2026-12-03: no white tile behind it). That needs the mark
+            // in white ink, logo_dark -- and the default set's logo_dark is
+            // inherited by every tenant, so BuildConfig.LOGO_HAS_WHITE_INK
+            // (app/build.gradle.kts) says whether it is really this tenant's.
+            // If not, the tenant's full-colour logo.png keeps a white plate:
+            // it was drawn for a light background.
             //
             // ⚠️ ALSO THE HIDDEN DOOR TO "Change server". Five quick taps, or a
             // long press, open the dialog -- the way Android's Developer
             // options open. There is no visible link: ordinary users never
             // need to change server, and the admins who do are told the
             // gesture. No ripple and no countdown toast, so nothing gives it away.
+            val whiteInk = BuildConfig.LOGO_HAS_WHITE_INK
+            val outline = MaterialTheme.appColors.onHeroZone
             Box(
                 modifier = Modifier
                     .clip(SmallShape)
-                    .background(MaterialTheme.appColors.onHeroZone)
-                    .padding(8.dp),
+                    .then(
+                        if (whiteInk) Modifier.border(1.5.dp, outline, SmallShape)
+                        else Modifier.background(outline)
+                    )
+                    .padding(10.dp),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.logo),
+                    painter = painterResource(if (whiteInk) R.drawable.logo_dark else R.drawable.logo),
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier
                         .height(LogoHeight)
@@ -163,15 +171,8 @@ fun LoginScreen(
                         },
                 )
             }
-            // Pushes the welcome down onto the sheet's edge on a tall screen.
-            Spacer(Modifier.weight(1f))
-            Spacer(Modifier.height(24.dp))
-            AuthTitle(
-                title = stringResource(R.string.login_welcome_title),
-                subtitle = stringResource(R.string.login_welcome_subtitle),
-                // Leaves the right of the zone to the bars.
-                modifier = Modifier.widthIn(max = 200.dp),
-            )
+            // No welcome title here (owner, 2026-12-03): it only made the zone taller,
+            // and with the keyboard up that pushed the fields out of sight.
         },
     ) {
         // Identifier: email / phone / username
@@ -311,7 +312,7 @@ fun LoginScreen(
     }
 }
 
-/** The logo's drawn height on its plate -- with the plate's padding, a 64dp tile. */
+/** The logo's drawn height inside its outline -- with the 10dp padding, a 68dp tile. */
 private val LogoHeight = 48.dp
 
 /** A bar is square at the foot, where it stands on the sheet. */
@@ -457,7 +458,7 @@ private fun DeviceRow(
         }
         Spacer(Modifier.width(12.dp))
         if (releasing) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            AppLoader(modifier = Modifier.size(20.dp))
         } else {
             LinkButton(
                 text = stringResource(R.string.login_sign_out),

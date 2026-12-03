@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.cashbookbd.ui.components.AppAlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -334,7 +334,7 @@ fun SalarySheetScreen(
                 state.isLoading || state.isDetailLoading -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
                 !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(32.dp),

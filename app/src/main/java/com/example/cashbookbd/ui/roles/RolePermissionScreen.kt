@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -95,7 +95,7 @@ fun RolePermissionScreen(
                 state.isLoading && state.roles.isEmpty() -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 state.loadError != null && state.roles.isEmpty() -> Column(
                     modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -208,7 +208,7 @@ private fun RolePermissionBody(
             state.isLoadingPermissions -> Box(
                 Modifier.fillMaxWidth().padding(vertical = 32.dp),
                 contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
+            ) { AppLoader() }
 
             groups.isEmpty() -> Text(
                 text = if (state.isReadonly) "This role has no permissions." else "No permissions found.",

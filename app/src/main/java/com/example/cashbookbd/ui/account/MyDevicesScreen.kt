@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.cashbookbd.ui.components.Card
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -85,7 +85,7 @@ fun MyDevicesScreen(
         Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 when {
-                    state.isLoading && state.devices.isEmpty() -> Center { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
+                    state.isLoading && state.devices.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
                     state.error != null && state.devices.isEmpty() -> Center {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -172,7 +172,7 @@ private fun DeviceCard(device: UserDevice, isRevoking: Boolean, onRevoke: () -> 
             // The current device is never revocable — see MyDevicesViewModel.revoke.
             if (!device.isCurrent) {
                 if (isRevoking) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    AppLoader(modifier = Modifier.size(24.dp))
                 } else {
                     SecondaryButton(text = "Sign out", onClick = onRevoke)
                 }

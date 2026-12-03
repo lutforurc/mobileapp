@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -366,7 +366,7 @@ fun HotelBookingEditScreen(
                 state.isLoading && state.detail == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) { AppLoader() }
 
                 state.error != null && state.detail == null -> Column(
                     modifier = Modifier
@@ -540,7 +540,7 @@ private fun EditBody(
         }
         when {
             state.isLoadingRooms -> item {
-                Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) { AppLoader() }
             }
             state.roomsError != null -> item {
                 Text(text = state.roomsError!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.danger)

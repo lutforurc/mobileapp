@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -156,7 +156,7 @@ fun UndeliveryReportScreen(
 private fun UndeliveryResults(state: OrderDeliveryUiState, onRetry: () -> Unit) {
     when {
         state.isUndeliveryLoading && state.lines.isEmpty() -> CenterBox {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+            AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 
         state.undeliveryError != null -> CenterBox {
