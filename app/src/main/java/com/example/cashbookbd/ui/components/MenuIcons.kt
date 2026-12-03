@@ -1,10 +1,11 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.AssignmentReturn
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.rounded.AssignmentReturn
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -15,84 +16,157 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * "Sales Return" is a return and "Bank Book" is a bank. A wrong glyph is a
  * one-line fix in [table]. When nothing matches, the result is null and the
  * tile shows the title's first letter instead.
+ *
+ * Rounded glyphs throughout (softer than Filled, the v2 look). Reports, where
+ * keywords collide most -- three stock reports, two bank ones -- also get an
+ * [exact] glyph each, checked before the keyword table, so no two reports in
+ * the menu share a picture.
  */
 object MenuIcons {
+
+    /** One glyph per report title (lowercase), so neighbours never repeat. */
+    private val exact: Map<String, ImageVector> = mapOf(
+        // Cash & bank
+        "cashbook" to Icons.Rounded.Payments,
+        "cash & bank book" to Icons.Rounded.AccountBalanceWallet,
+        "bank book" to Icons.Rounded.AccountBalance,
+        "cash & bank summary" to Icons.Rounded.Summarize,
+        "bank information" to Icons.Rounded.AssuredWorkload,
+        "daily account book" to Icons.Rounded.Today,
+        "date wise total" to Icons.Rounded.Functions,
+        "voucher register" to Icons.AutoMirrored.Rounded.ReceiptLong,
+        // Ledgers and dues
+        "ledger" to Icons.Rounded.MenuBook,
+        "general ledger" to Icons.Rounded.AutoStories,
+        "labour ledger" to Icons.Rounded.Engineering,
+        "purchase ledger" to Icons.Rounded.ShoppingBag,
+        "sales ledger" to Icons.Rounded.Storefront,
+        "loan ledger" to Icons.Rounded.RequestPage,
+        "customer supplier statement" to Icons.Rounded.ContactPage,
+        "due list" to Icons.Rounded.PendingActions,
+        "due installments" to Icons.Rounded.EventRepeat,
+        "employee installments" to Icons.Rounded.WorkHistory,
+        "ageing" to Icons.Rounded.HourglassBottom,
+        "connected member" to Icons.Rounded.Diversity3,
+        "group report" to Icons.Rounded.Workspaces,
+        "collection sheet" to Icons.Rounded.Savings,
+        "monthly report" to Icons.Rounded.CalendarMonth,
+        // Purchase and sales
+        "purchase return" to Icons.Rounded.RemoveShoppingCart,
+        "sales return" to Icons.AutoMirrored.Rounded.AssignmentReturn,
+        "delivery report" to Icons.Rounded.LocalShipping,
+        "customer sales" to Icons.Rounded.Groups,
+        "referrers" to Icons.Rounded.Handshake,
+        "mitch match" to Icons.Rounded.Rule,
+        // Stock
+        "closing stock" to Icons.Rounded.Inventory2,
+        "stock details" to Icons.Rounded.ViewList,
+        "product stock" to Icons.Rounded.Inventory,
+        "imei stock" to Icons.Rounded.PhoneAndroid,
+        "godown stock" to Icons.Rounded.Warehouse,
+        "branch stock" to Icons.Rounded.Store,
+        "product in out" to Icons.Rounded.ImportExport,
+        "category wise in out" to Icons.Rounded.Category,
+        "date in out" to Icons.Rounded.DateRange,
+        "issue report" to Icons.Rounded.Outbox,
+        "receive report" to Icons.Rounded.MoveToInbox,
+        // Statements
+        "profit loss" to Icons.AutoMirrored.Rounded.TrendingUp,
+        "product profit loss" to Icons.Rounded.QueryStats,
+        "invoice wise profit" to Icons.Rounded.PriceCheck,
+        "balance sheet" to Icons.Rounded.Balance,
+        "trial balance" to Icons.Rounded.Scale,
+        "trial balance details" to Icons.Rounded.FactCheck,
+        "cash flow statement" to Icons.Rounded.WaterfallChart,
+        "expense report" to Icons.Rounded.RequestQuote,
+        // Audit and HR
+        "audit trail" to Icons.Rounded.Policy,
+        "audit history" to Icons.Rounded.History,
+        "attendance report" to Icons.Rounded.EventAvailable,
+        "attendance alerts" to Icons.Rounded.NotificationImportant,
+        "employee attendance" to Icons.Rounded.HowToReg,
+        "loan balance" to Icons.Rounded.CreditCard,
+        "salary mismatch" to Icons.Rounded.ReportProblem,
+        "bonus reports" to Icons.Rounded.Redeem,
+        "comparison" to Icons.Rounded.Compare,
+    )
 
     private val table: List<Pair<List<String>, ImageVector>> = listOf(
         // Checked first: these titles also carry "sales"/"trail" words that would
         // otherwise pick a less telling glyph.
-        listOf("referrer", "referer") to Icons.Filled.Handshake,
-        listOf("audit") to Icons.Filled.Policy,
-        listOf("software") to Icons.Filled.Computer,
-        listOf("housekeeping") to Icons.Filled.CleaningServices,
-        listOf("average price", "price") to Icons.Filled.PriceChange,
+        listOf("referrer", "referer") to Icons.Rounded.Handshake,
+        listOf("audit") to Icons.Rounded.Policy,
+        listOf("software") to Icons.Rounded.Computer,
+        listOf("housekeeping") to Icons.Rounded.CleaningServices,
+        listOf("average price", "price") to Icons.Rounded.PriceChange,
         // The three profit statements, each its own glyph.
-        listOf("product profit") to Icons.Filled.QueryStats,
-        listOf("invoice wise profit", "invoice profit") to Icons.Filled.PriceCheck,
-        listOf("profit loss", "profit & loss", "profit and loss") to Icons.AutoMirrored.Filled.TrendingUp,
+        listOf("product profit") to Icons.Rounded.QueryStats,
+        listOf("invoice wise profit", "invoice profit") to Icons.Rounded.PriceCheck,
+        listOf("profit loss", "profit & loss", "profit and loss") to Icons.AutoMirrored.Rounded.TrendingUp,
         // The two returns get glyphs of their own: goods coming back from a buyer,
         // and goods going back to a supplier.
-        listOf("sales return", "sale return") to Icons.AutoMirrored.Filled.AssignmentReturn,
-        listOf("purchase return") to Icons.Filled.RemoveShoppingCart,
-        listOf("return") to Icons.Filled.Replay,
+        listOf("sales return", "sale return") to Icons.AutoMirrored.Rounded.AssignmentReturn,
+        listOf("purchase return") to Icons.Rounded.RemoveShoppingCart,
+        listOf("return") to Icons.Rounded.Replay,
         // Stock coming in and going out, both directions at once.
-        listOf("in out", "in-out") to Icons.Filled.ImportExport,
-        listOf("profit", "loss") to Icons.Filled.Insights,
-        listOf("trial balance details") to Icons.AutoMirrored.Filled.FormatListBulleted,
-        listOf("trial balance") to Icons.Filled.Balance,
-        listOf("balance sheet", "account") to Icons.Filled.AccountBalanceWallet,
-        listOf("cash") to Icons.Filled.Payments,
-        listOf("bank") to Icons.Filled.AccountBalance,
-        listOf("ledger") to Icons.Filled.MenuBook,
-        listOf("loan", "subscription") to Icons.Filled.CreditCard,
-        listOf("salary", "payroll", "wage", "advance") to Icons.Filled.Paid,
-        listOf("attendance", "leave", "overtime", "holiday", "shift") to Icons.Filled.EventAvailable,
-        listOf("employee", "staff") to Icons.Filled.Badge,
-        listOf("department", "grade", "designation", "structure") to Icons.Filled.Groups,
-        listOf("customer", "supplier", "member", "buyer", "reseller", "party") to Icons.Filled.People,
-        listOf("role", "permission") to Icons.Filled.AdminPanelSettings,
-        listOf("user", "profile") to Icons.Filled.Person,
-        listOf("sms") to Icons.Filled.Sms,
-        listOf("print", "label", "barcode") to Icons.Filled.Print,
-        listOf("purchase") to Icons.Filled.ShoppingCart,
-        listOf("sale", "sell") to Icons.Filled.PointOfSale,
-        listOf("invoice", "voucher", "receipt", "bill") to Icons.Filled.Receipt,
-        listOf("delivery", "order") to Icons.Filled.LocalShipping,
-        listOf("transfer") to Icons.Filled.SwapHoriz,
-        listOf("production", "recipe", "material") to Icons.Filled.Factory,
-        listOf("stock", "inventory", "warehouse") to Icons.Filled.Inventory,
-        listOf("product", "item", "brand", "category") to Icons.Filled.Category,
-        listOf("room", "booking", "hotel", "check-in", "guest") to Icons.Filled.Hotel,
-        listOf("fitting", "handover") to Icons.Filled.HomeWork,
-        listOf("location", "area") to Icons.Filled.Place,
-        listOf("building") to Icons.Filled.Domain,
-        listOf("floor") to Icons.Filled.Layers,
-        listOf("layout") to Icons.Filled.Dashboard,
-        listOf("charge") to Icons.Filled.Bolt,
-        listOf("unit", "project", "flat", "plot", "real estate") to Icons.Filled.Apartment,
-        listOf("asset", "depreciation", "cwip") to Icons.Filled.Business,
-        listOf("labour", "worker") to Icons.Filled.Engineering,
-        listOf("expense", "cost") to Icons.Filled.RequestQuote,
-        listOf("income", "receivable", "due", "installment", "collection") to Icons.Filled.Savings,
-        listOf("scheme", "discount", "offer", "free") to Icons.Filled.LocalOffer,
-        listOf("expiry", "expired") to Icons.Filled.EventBusy,
-        listOf("approval", "verification", "verify") to Icons.Filled.Verified,
-        listOf("requisition", "request") to Icons.Filled.Assignment,
-        listOf("upload", "import", "backup") to Icons.Filled.CloudUpload,
-        listOf("notification", "message") to Icons.Filled.Notifications,
-        listOf("history", "log") to Icons.Filled.History,
-        listOf("video", "tutorial") to Icons.Filled.VideoLibrary,
-        listOf("website", "template") to Icons.Filled.Web,
-        listOf("branch") to Icons.Filled.Store,
-        listOf("company", "business") to Icons.Filled.Domain,
-        listOf("chart", "analytics", "comparison") to Icons.Filled.PieChart,
-        listOf("total") to Icons.Filled.Functions,
-        listOf("report", "statement", "summary", "register", "list") to Icons.Filled.Assessment,
-        listOf("setting", "setup", "config", "menu", "system") to Icons.Filled.Settings,
+        listOf("in out", "in-out") to Icons.Rounded.ImportExport,
+        listOf("profit", "loss") to Icons.Rounded.Insights,
+        listOf("trial balance details") to Icons.AutoMirrored.Rounded.FormatListBulleted,
+        listOf("trial balance") to Icons.Rounded.Balance,
+        listOf("balance sheet", "account") to Icons.Rounded.AccountBalanceWallet,
+        listOf("cash") to Icons.Rounded.Payments,
+        listOf("bank") to Icons.Rounded.AccountBalance,
+        listOf("ledger") to Icons.Rounded.MenuBook,
+        listOf("loan", "subscription") to Icons.Rounded.CreditCard,
+        listOf("salary", "payroll", "wage", "advance") to Icons.Rounded.Paid,
+        listOf("attendance", "leave", "overtime", "holiday", "shift") to Icons.Rounded.EventAvailable,
+        listOf("employee", "staff") to Icons.Rounded.Badge,
+        listOf("department", "grade", "designation", "structure") to Icons.Rounded.Groups,
+        listOf("customer", "supplier", "member", "buyer", "reseller", "party") to Icons.Rounded.People,
+        listOf("role", "permission") to Icons.Rounded.AdminPanelSettings,
+        listOf("user", "profile") to Icons.Rounded.Person,
+        listOf("sms") to Icons.Rounded.Sms,
+        listOf("print", "label", "barcode") to Icons.Rounded.Print,
+        listOf("purchase") to Icons.Rounded.ShoppingCart,
+        listOf("sale", "sell") to Icons.Rounded.PointOfSale,
+        listOf("invoice", "voucher", "receipt", "bill") to Icons.Rounded.Receipt,
+        listOf("delivery", "order") to Icons.Rounded.LocalShipping,
+        listOf("transfer") to Icons.Rounded.SwapHoriz,
+        listOf("production", "recipe", "material") to Icons.Rounded.Factory,
+        listOf("stock", "inventory", "warehouse") to Icons.Rounded.Inventory,
+        listOf("product", "item", "brand", "category") to Icons.Rounded.Category,
+        listOf("room", "booking", "hotel", "check-in", "guest") to Icons.Rounded.Hotel,
+        listOf("fitting", "handover") to Icons.Rounded.HomeWork,
+        listOf("location", "area") to Icons.Rounded.Place,
+        listOf("building") to Icons.Rounded.Domain,
+        listOf("floor") to Icons.Rounded.Layers,
+        listOf("layout") to Icons.Rounded.Dashboard,
+        listOf("charge") to Icons.Rounded.Bolt,
+        listOf("unit", "project", "flat", "plot", "real estate") to Icons.Rounded.Apartment,
+        listOf("asset", "depreciation", "cwip") to Icons.Rounded.Business,
+        listOf("labour", "worker") to Icons.Rounded.Engineering,
+        listOf("expense", "cost") to Icons.Rounded.RequestQuote,
+        listOf("income", "receivable", "due", "installment", "collection") to Icons.Rounded.Savings,
+        listOf("scheme", "discount", "offer", "free") to Icons.Rounded.LocalOffer,
+        listOf("expiry", "expired") to Icons.Rounded.EventBusy,
+        listOf("approval", "verification", "verify") to Icons.Rounded.Verified,
+        listOf("requisition", "request") to Icons.Rounded.Assignment,
+        listOf("upload", "import", "backup") to Icons.Rounded.CloudUpload,
+        listOf("notification", "message") to Icons.Rounded.Notifications,
+        listOf("history", "log") to Icons.Rounded.History,
+        listOf("video", "tutorial") to Icons.Rounded.VideoLibrary,
+        listOf("website", "template") to Icons.Rounded.Web,
+        listOf("branch") to Icons.Rounded.Store,
+        listOf("company", "business") to Icons.Rounded.Domain,
+        listOf("chart", "analytics", "comparison") to Icons.Rounded.PieChart,
+        listOf("total") to Icons.Rounded.Functions,
+        listOf("report", "statement", "summary", "register", "list") to Icons.Rounded.Assessment,
+        listOf("setting", "setup", "config", "menu", "system") to Icons.Rounded.Settings,
     )
 
     fun forTitle(title: String): ImageVector? {
         val t = title.lowercase()
+        exact[t.trim()]?.let { return it }
         return table.firstOrNull { (keys, _) -> keys.any { it in t } }?.second
     }
 }

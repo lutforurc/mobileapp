@@ -412,7 +412,7 @@ private fun InputsPane(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -534,7 +534,7 @@ private fun OutputsPane(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -730,7 +730,7 @@ private fun BatchCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

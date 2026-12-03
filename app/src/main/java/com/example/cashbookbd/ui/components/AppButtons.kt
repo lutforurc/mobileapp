@@ -66,10 +66,10 @@ private val CompactButtonHeight = 32.dp
 private val CompactIconSize = 15.dp
 private val CompactPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
 
-// Buttons share the form fields' corner shape (see [FormFieldShape]) so a
-// button beside a field always carries the same radius — one change, one look.
-private val CompactShape = FormFieldShape
-private val ButtonShape = FormFieldShape
+// Buttons take the one shared corner (Shape.kt `BoxShape`) with inputs,
+// dropdowns and cards: change BoxCornerRadius and all four follow.
+private val CompactShape = com.example.cashbookbd.ui.theme.BoxShape
+private val ButtonShape = com.example.cashbookbd.ui.theme.BoxShape
 private val IconSize = 18.dp
 
 /**

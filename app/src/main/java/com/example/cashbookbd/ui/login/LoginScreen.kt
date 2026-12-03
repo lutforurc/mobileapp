@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.example.cashbookbd.ui.theme.BrandSheet
+import com.example.cashbookbd.ui.theme.CardShape
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.LightStatusBarIcons
 import com.example.cashbookbd.ui.components.PasswordToggle
@@ -410,7 +411,6 @@ private val BadgeHeight = 146.dp
 private val BadgeToCard = 28.dp
 
 private val LoginButtonHeight = 50.dp
-private val CardShape = RoundedCornerShape(24.dp)
 private val BadgeShape = RoundedCornerShape(22.dp)
 private const val EnterMillis = 450
 

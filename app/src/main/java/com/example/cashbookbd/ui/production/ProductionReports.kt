@@ -187,7 +187,7 @@ fun FreeGoodsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -362,7 +362,7 @@ fun ProductionExpiryScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
                             .clickable { navController.navigate(ProductionMenu.costing(row.productionId)) }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {

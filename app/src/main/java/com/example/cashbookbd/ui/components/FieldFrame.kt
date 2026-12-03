@@ -45,12 +45,15 @@ val FormFieldHeight = 44.dp
 
 /**
  * The corner shape of every form control — input, dropdown, date field and
- * the buttons in [AppButtons] — the app-wide radius since the v2 redesign
- * (was square, radius 0). Cards round more ([CardShape]); menus and
+ * — square (radius 0), by the owner's choice. Buttons no longer share it:
+ * they keep the app-wide [AppShape] (see AppButtons). Cards are square too
+ * ([CardShape]); menus and
  * dialogs keep the app-wide [AppShape]. Change [FormFieldRadius] here and
  * every field and button follows.
  */
-val FormFieldRadius = com.example.cashbookbd.ui.theme.AppCornerRadius
+// From the one shared corner (Shape.kt `BoxCornerRadius`) -- inputs, dropdowns,
+// cards and buttons all change together.
+val FormFieldRadius = com.example.cashbookbd.ui.theme.BoxCornerRadius
 val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 
 /** Where the floating label starts, from the field's left edge. */

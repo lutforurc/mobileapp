@@ -114,7 +114,7 @@ fun PurchaseAdvanceScreen(
                             .fillMaxWidth()
                             .background(
                                 MaterialTheme.appColors.danger.copy(alpha = 0.10f),
-                                RoundedCornerShape(6.dp),
+                                com.example.cashbookbd.ui.theme.CardShape,
                             )
                             .padding(10.dp),
                     )
@@ -212,7 +212,7 @@ private fun EntryCard(state: PurchaseAdvanceUiState, viewModel: PurchaseAdvanceV
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -351,7 +351,7 @@ private fun StaffRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -397,7 +397,7 @@ private fun LedgerDialog(state: PurchaseAdvanceUiState, viewModel: PurchaseAdvan
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp),
-            shape = RoundedCornerShape(10.dp),
+            shape = com.example.cashbookbd.ui.theme.CardShape,
         ) {
             Column(Modifier.fillMaxSize().padding(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

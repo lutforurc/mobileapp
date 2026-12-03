@@ -170,3 +170,21 @@ F ও G কেন্দ্রীয় প্ল্যানের সাথে 
 
 - ড্যাশবোর্ডে শাখার নাম দুবার — হিরোতে আর Balance summary কার্ডের মাথায়। কার্ডের মাথার সারি
   সরানো যায় (কার্ড Customize-এ লুকানো গেলে হিরোতে তো থাকছেই)।
+
+## হালনাগাদ — এক কোণ: ইনপুট, ড্রপডাউন, কার্ড, বোতাম (২০২৬-১২-০৩)
+
+মালিকের সিদ্ধান্ত: ইনপুট, ড্রপডাউন, কার্ড আর বোতামের কোণ **0** (চৌকো), আর চারটাই **এক মান**
+থেকে — একটা বদলালে সবগুলো বদলায়। (উপরের "কোণ 10 / কার্ড 16" এই চারটার জন্য আর খাটে না।)
+
+- `ui/theme/Shape.kt` → `BoxCornerRadius` (এখন `0.dp`) আর `BoxShape`। **শুধু এই সংখ্যা বদলালেই চলবে।**
+- এখান থেকে নেয়:
+  - ইনপুট ও ড্রপডাউনের ঘর — `FieldFrame.kt` `FormFieldRadius = BoxCornerRadius`
+  - ড্রপডাউনের খোলা তালিকা — `Theme.kt`-এ Material-এর `extraSmall = BoxShape`
+  - কার্ড — `CardShape = BoxShape` (`AppCard`-এর ডিফল্ট; লগইনের কার্ডও এখন এটা)
+  - বোতাম — `AppButtons.kt` `ButtonShape`/`CompactShape = BoxShape`
+- হাতে বানানো কার্ড-সদৃশ বাক্স `CardShape`-এ আনা হয়েছে: production-এর ৯টা, purchase-advance-এর ৪টা।
+- যাচাই করা হয়েছে যে কোনো স্ক্রিন Material-এর `Card`, `TextField`/`OutlinedTextField`,
+  `ExposedDropdownMenuBox` বা `Button` সরাসরি ব্যবহার করে না — সব শেয়ার্ড কম্পোনেন্ট দিয়ে।
+  ব্যতিক্রম একটা: `register/RegisterScreen.kt:334`-এর OTP বক্স (`BasicTextField`), যা নিজের আকারে আঁকে।
+- **যা এই মানের বাইরে, ইচ্ছা করে:** ডায়ালগ, চিপ, মেনুর টাইল, `IconBadge`, নোটিশ/টাইল `Surface`,
+  লগইনের লোগো ব্যাজ, ড্যাশবোর্ড হিরোর নিচের কোণ — এগুলো `AppCornerRadius` (10) বা নিজের আকারে।

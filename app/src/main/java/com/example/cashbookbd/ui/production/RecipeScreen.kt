@@ -510,7 +510,7 @@ private fun LineRow(
             .fillMaxWidth()
             .background(
                 MaterialTheme.appColors.cardRow,
-                RoundedCornerShape(8.dp),
+                com.example.cashbookbd.ui.theme.CardShape,
             )
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -600,7 +600,7 @@ private fun RecipeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
             .clickable(onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
