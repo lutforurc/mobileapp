@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -319,7 +320,7 @@ fun ResellerAdminScreen(
 
     AuthenticatedShell(title = "Reseller Admin", currentRoute = Routes.ADMIN, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
@@ -266,7 +267,7 @@ fun HotelTaxRatesScreen(
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     if (state.note.isNotBlank()) {
                         item {

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -462,7 +463,7 @@ fun HotelReportsScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 HotelOpsBranchPicker(
                     branches = state.branches,
@@ -658,7 +659,7 @@ private fun CollectionBody(collection: HotelCollection, dimmed: Boolean) {
     val primary = MaterialTheme.colorScheme.primary
     Column(
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HotelOpsFigure("Receipts", totals.count.toString(), modifier = Modifier.weight(1f))
@@ -747,7 +748,7 @@ private fun VatTab(
 private fun VatBody(summary: HotelVatSummary, dimmed: Boolean) {
     Column(
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HotelOpsFigure(
@@ -886,7 +887,7 @@ private fun DueTab(state: HotelReportsUiState, onOpen: (Long) -> Unit, onRetry: 
             val due = state.due
             Column(
                 modifier = Modifier.alpha(if (state.dueLoading) 0.6f else 1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HotelOpsFigure(
@@ -990,7 +991,7 @@ private fun PerformanceBody(run: HotelPerformance, dimmed: Boolean) {
     val totals = run.totals
     Column(
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HotelOpsFigure(

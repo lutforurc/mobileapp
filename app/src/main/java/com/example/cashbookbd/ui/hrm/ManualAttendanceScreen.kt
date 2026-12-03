@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.asStripe
 import com.example.cashbookbd.ui.theme.asTint
@@ -860,7 +861,7 @@ fun ManualAttendanceScreen(
                     label = "Select Employee",
                 )
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         AppSelectDropdown(
                             label = "Shift (optional)",
@@ -881,7 +882,7 @@ fun ManualAttendanceScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     HrmDateField(
                         label = "Date",
                         value = state.date,
@@ -916,7 +917,7 @@ fun ManualAttendanceScreen(
                     onSelected = viewModel::onStatusSelected,
                 )
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(2f)) {
                         FieldFrame(label = "Remarks (optional)") {
                             FieldTextInput(
@@ -939,7 +940,7 @@ fun ManualAttendanceScreen(
                 Spacer(Modifier.height(16.dp))
                 // The web's four-button command row: Save Single, Bulk Entry,
                 // Reset, Load — two per row so the labels stay readable on a phone.
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = "Save Single",
                         onClick = viewModel::save,
@@ -957,7 +958,7 @@ fun ManualAttendanceScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     SecondaryButton(
                         text = "Reset",
                         onClick = viewModel::reset,
@@ -1000,7 +1001,7 @@ fun ManualAttendanceScreen(
                 // list's own branch + date range, then the three bulk actions.
                 FilterApprovalHeader()
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     HrmDateField(
@@ -1020,7 +1021,7 @@ fun ManualAttendanceScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     HrmBranchDropdown(
@@ -1038,7 +1039,7 @@ fun ManualAttendanceScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     // The web's Approve Range sits beside the Load: it reads each
                     // day of the Fill From/To range and approves what is still
                     // pending (web d236bd59).
@@ -1052,7 +1053,7 @@ fun ManualAttendanceScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = "Bulk Approve",
                         onClick = viewModel::bulkApprove,
@@ -1137,7 +1138,7 @@ private fun FilterApprovalHeader() {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Box(
             modifier = Modifier
@@ -1179,7 +1180,7 @@ private fun AttendanceListHeader(count: Int) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Box(
             modifier = Modifier

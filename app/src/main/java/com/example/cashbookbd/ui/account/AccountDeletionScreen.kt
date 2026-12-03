@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.account
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppTextField
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -440,7 +441,7 @@ private fun RequestFormCard(
     )
 
     Card {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             Text(
                 text = if (hasOpenRequest) "New request" else "Request account deletion",
                 style = MaterialTheme.typography.titleSmall,

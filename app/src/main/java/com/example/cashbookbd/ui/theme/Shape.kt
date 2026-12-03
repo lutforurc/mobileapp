@@ -39,6 +39,15 @@ val PillShape = RoundedCornerShape(percent = 50)
 val BoxCornerRadius = 16.dp
 val BoxShape = RoundedCornerShape(BoxCornerRadius)
 
+/**
+ * Inputs, dropdowns and buttons: square. Owner's decision 2026-12-03, after
+ * seeing design C on the device -- the controls lose their rounding, while
+ * cards, the sheet and dialogs keep theirs. Change it here and every control
+ * follows.
+ */
+val ControlCornerRadius = 0.dp
+val ControlShape = RoundedCornerShape(ControlCornerRadius)
+
 /** Cards: the [BoxCornerRadius] -- kept as its own name so screens say "card". */
 val CardCornerRadius = BoxCornerRadius
 val CardShape = BoxShape

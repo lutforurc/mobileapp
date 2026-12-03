@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -222,7 +223,7 @@ fun ProjectSummaryScreen(
                     },
                 )
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     SummaryDateField(
                         label = "Start Date",
                         value = state.startDate,

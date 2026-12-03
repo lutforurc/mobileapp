@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.products
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
@@ -373,7 +374,7 @@ private fun EditForm(state: EditProductUiState, viewModel: EditProductViewModel)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenGutter, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         if (state.showProductGroup) {
             AppSelectDropdown(

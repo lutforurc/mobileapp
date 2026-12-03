@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +166,7 @@ fun ProjectLabourScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.invoiceNo,
                         onValueChange = viewModel::onInvoiceNo,
@@ -185,7 +186,7 @@ fun ProjectLabourScreen(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.discount,
                         onValueChange = viewModel::onDiscount,
@@ -268,7 +269,7 @@ fun ProjectLabourScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.qty,
                         onValueChange = viewModel::onQty,
@@ -287,7 +288,7 @@ fun ProjectLabourScreen(
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = if (state.isRowEditing) "Save Line" else "Add New",
                         onClick = viewModel::saveLine,

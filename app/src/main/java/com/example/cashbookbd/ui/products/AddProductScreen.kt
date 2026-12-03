@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.products
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -114,7 +115,7 @@ private fun ProductForm(state: AddProductUiState, viewModel: AddProductViewModel
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenGutter, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         AppSelectDropdown(
             label = "Brand (optional)",

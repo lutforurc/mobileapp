@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -318,7 +319,7 @@ fun AssetCareScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             if (asset != null && asset.code.isNotBlank()) {
                 Text(
@@ -433,7 +434,7 @@ private fun CustodySection(state: AssetCareUiState, viewModel: AssetCareViewMode
     }
     val issuing = state.hand.action == "issued"
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppSelectDropdown(
             label = "What is happening",
             options = actionOptions,
@@ -537,7 +538,7 @@ private fun CountSection(state: AssetCareUiState, viewModel: AssetCareViewModel)
         )
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AssetDateField(
             label = "Counted on",
             value = state.count.countedOn,
@@ -617,7 +618,7 @@ private fun UpkeepSection(state: AssetCareUiState, viewModel: AssetCareViewModel
         )
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AssetDateField(
             label = "On",
             value = state.visit.onDate,

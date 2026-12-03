@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -514,7 +515,7 @@ private fun RoomForm(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         item {
             AppSelectDropdown(
@@ -557,7 +558,7 @@ private fun RoomForm(
         // Drawn only while making something new: a room that exists is not a run.
         if (state.roomId == null) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Switch(checked = state.several, onCheckedChange = viewModel::onSeveral)
                     Text(
                         "Add a run of rooms — a whole floor at once",
@@ -700,7 +701,7 @@ private fun RoomForm(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                             ) {
                                 Switch(checked = f.value in state.facilityIds, onCheckedChange = { viewModel.toggleFacility(f.value) })
                                 Text(f.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

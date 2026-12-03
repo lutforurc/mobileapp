@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.vrsettings
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -83,7 +84,7 @@ fun VoucherHistoryScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             AppSelectDropdown(
                 label = "Select Branch",
@@ -157,7 +158,7 @@ private fun HistoryResults(state: VoucherHistoryUiState, onRetry: () -> Unit) {
             )
         }
 
-        else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        else -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             val branchName = state.result.firstOrNull()?.branchName.orEmpty()
             if (branchName.isNotBlank()) {
                 Text(

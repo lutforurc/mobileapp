@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.appColors
@@ -655,7 +656,7 @@ fun UnitSaleScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
             TotalsHeader(state)
 
@@ -715,7 +716,7 @@ fun UnitSaleScreen(
                 minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 AppSelectDropdown(
                     label = "Charge Type",
                     options = state.chargeTypes.map { SelectorOption(it.id.toString(), it.name) },
@@ -777,7 +778,7 @@ fun UnitSaleScreen(
                     )
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppSelectDropdown(
                         label = "Payment Mode",
                         options = PAYMENT_MODES,
@@ -814,7 +815,7 @@ fun UnitSaleScreen(
                         label = "Check/Ref. Number",
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             value = state.bankName,
                             onValueChange = viewModel::onBankNameChange,

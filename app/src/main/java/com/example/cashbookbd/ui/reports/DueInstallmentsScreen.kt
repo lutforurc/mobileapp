@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.faint
@@ -335,7 +336,7 @@ fun DueInstallmentsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 AppSelectDropdown(
                     label = "Select Branch",
@@ -357,7 +358,7 @@ fun DueInstallmentsScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Start Date",
                         value = state.startDate.toDisplay(),

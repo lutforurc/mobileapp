@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.transaction
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -801,7 +802,7 @@ fun CashVoucherScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 // The search row is gone (web b2135a8d): a voucher arrives from a
                 // report's Edit, and this note says which one is open.

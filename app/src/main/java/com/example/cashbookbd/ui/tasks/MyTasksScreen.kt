@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.tasks
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.faint
 import com.example.cashbookbd.ui.theme.muted
@@ -569,7 +570,7 @@ private fun TasksBoard(state: MyTasksUiState, viewModel: MyTasksViewModel, conte
             // The board is today and ahead only — a past task is found by
             // asking for its dates.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 TaskDateField(
@@ -928,7 +929,7 @@ private fun TodoFormDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Due Date",
                         value = form.dueDate.toDisplay(),

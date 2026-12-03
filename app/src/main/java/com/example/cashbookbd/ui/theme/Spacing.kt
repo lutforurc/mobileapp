@@ -25,7 +25,9 @@ object Spacing {
     val xs = 4.dp
     /** Between tightly related rows — a label and its field. */
     val sm = 8.dp
-    /** Between fields and list rows. */
+    /** Between one form field and the next, down a form and across a row (owner tightened it 2026-12-03). */
+    val field = 6.dp
+    /** Between list rows. */
     val md = 12.dp
     /** The screen gutter and the space between sections. */
     val lg = 16.dp

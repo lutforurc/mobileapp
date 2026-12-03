@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.AppShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -242,7 +243,7 @@ fun ProjectIncomeScreen(
                 )
 
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = if (state.isRowEditing) "Save Line" else "Add New",
                         onClick = viewModel::saveLine,

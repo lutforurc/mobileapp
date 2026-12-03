@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
@@ -97,7 +98,7 @@ fun AdminFormScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             when (state.kind) {
                 AdminKind.DAY_CLOSE -> {
@@ -120,7 +121,7 @@ fun AdminFormScreen(
                     )
                 }
 
-                AdminKind.VOUCHER_APPROVAL -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AdminKind.VOUCHER_APPROVAL -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     DateField("Start Date", state.startDate, Modifier.weight(1f), viewModel::onStartDate, context)
                     DateField("End Date", state.endDate, Modifier.weight(1f), viewModel::onEndDate, context)
                 }
@@ -153,7 +154,7 @@ fun AdminFormScreen(
                 // Day Close: the day-close action + a Jump Date shortcut, one row.
                 state.kind == AdminKind.DAY_CLOSE && canJumpDate -> Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     PrimaryButton(
                         text = state.actionLabel,
@@ -172,7 +173,7 @@ fun AdminFormScreen(
                 // Jump Date: the jump action + a Back button (returns to Day Close).
                 state.kind == AdminKind.JUMP_DATE -> Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     PrimaryButton(
                         text = state.actionLabel,

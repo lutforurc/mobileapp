@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.settings
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -229,7 +230,7 @@ fun ArrangeMenuScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text(
                 text = "Move a menu with the arrows, hide anything you never " +

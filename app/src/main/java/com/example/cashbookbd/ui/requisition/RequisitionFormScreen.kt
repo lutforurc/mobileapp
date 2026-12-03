@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.requisition
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -92,7 +93,7 @@ fun RequisitionFormScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             AppTextField(
                 value = state.notes,
@@ -101,7 +102,7 @@ fun RequisitionFormScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 FieldButton(
                     text = "Start: ${state.startDate.toDisplay()}",
                     onClick = { showDatePicker(context, state.startDate, viewModel::onStartDateChange) },
@@ -128,7 +129,7 @@ fun RequisitionFormScreen(
 
             ItemEntry(state = state, viewModel = viewModel)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 SecondaryButton(
                     text = "Add New",
                     onClick = viewModel::addLine,
@@ -168,7 +169,7 @@ fun RequisitionFormScreen(
 private fun ItemEntry(state: RequisitionFormUiState, viewModel: RequisitionFormViewModel) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Text("Add Item", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
 
@@ -189,7 +190,7 @@ private fun ItemEntry(state: RequisitionFormUiState, viewModel: RequisitionFormV
         )
 
         val unit = state.selectedItem?.unit?.takeIf { it.isNotBlank() }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = state.day,
                 onValueChange = viewModel::onDayChange,

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.ui.draw.clip
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import androidx.compose.foundation.background
@@ -298,7 +299,7 @@ private fun RecipeForm(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         SectionTitle("Recipe details")
 

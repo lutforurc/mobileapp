@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -308,7 +309,7 @@ fun HotelAssetPurchaseScreen(
 
     AuthenticatedShell(title = "Accounts Transaction", currentRoute = Routes.TRANSACTIONS, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item { Text("Asset & Inventory", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted) }
                 if (state.savedVoucher.isNotBlank()) {
                     item {

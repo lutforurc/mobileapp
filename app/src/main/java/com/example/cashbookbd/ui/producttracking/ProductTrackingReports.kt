@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.producttracking
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.AppShape
 import android.content.Context
 import androidx.compose.foundation.background
@@ -306,7 +307,7 @@ fun ProductStatementScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 AppSelectDropdown(
                     label = "Select Branch",
@@ -337,7 +338,7 @@ fun ProductStatementScreen(
                     placeholder = "-- Select Product --",
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Start Date",
                         value = state.dateFrom?.toDisplay().orEmpty(),
@@ -379,7 +380,7 @@ fun ProductStatementScreen(
 private fun StatementBody(report: ProductStatement) {
     val onScreen = MaterialTheme.colorScheme.onBackground
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text(report.productName, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
             Text(
@@ -701,7 +702,7 @@ fun ProductTrackingSummaryScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 AppSelectDropdown(
                     label = "Select Branch",
@@ -717,7 +718,7 @@ fun ProductTrackingSummaryScreen(
                     label = "Customer / Supplier",
                     placeholder = "All parties",
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Start Date",
                         value = state.dateFrom?.toDisplay().orEmpty(),
@@ -773,7 +774,7 @@ fun ProductTrackingSummaryScreen(
 private fun SummaryBody(report: TrackingSummary, onProduct: (Long) -> Unit) {
     val onScreen = MaterialTheme.colorScheme.onBackground
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = listOf(report.partyName, report.branchName).filter { it.isNotBlank() }.joinToString(" · "),

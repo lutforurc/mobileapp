@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -552,11 +553,11 @@ fun InstallmentCreateScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             // ---- Sale picker ----------------------------------------------
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 AppTextField(
@@ -758,8 +759,8 @@ private fun ScheduleForm(
     // A saved schedule locks the whole form; only the per-row Edit remains.
     val locked = state.hasSavedSchedule
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = state.amountInput,
                 onValueChange = viewModel::onAmountChange,
@@ -809,7 +810,7 @@ private fun ScheduleForm(
         }
 
         if (state.earlyPayment) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 AppTextField(
                     value = state.earlyDiscountInput,
                     onValueChange = viewModel::onEarlyDiscountChange,
@@ -967,7 +968,7 @@ private fun EditInstallmentDialog(
         isLoading = state.isSavingEdit,
         dismissEnabled = true,
         content = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 PickerField(
                     label = "Due Date",
                     value = state.editDate?.toDisplay() ?: "",

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.branch
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import androidx.compose.foundation.layout.heightIn
 
@@ -148,7 +149,7 @@ fun AddBranchScreen(
                         .weight(1f)
                         .verticalScroll(stepScroll)
                         .padding(horizontal = ScreenGutter, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     Text(
                         text = state.step.summary,
@@ -345,7 +346,7 @@ private fun StepActions(
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             SecondaryButton(
                 text = "Back",
                 onClick = onPrevious,
@@ -382,7 +383,7 @@ private fun StepActions(
 @Composable
 private fun ClearActions(state: AddBranchUiState, viewModel: AddBranchViewModel) {
     if (!state.showClearOpening && !state.showClearTransactions) return
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         if (state.clearInFlight) {
             Text(
                 text = if (state.isClearingOpening) {
@@ -402,7 +403,7 @@ private fun ClearActions(state: AddBranchUiState, viewModel: AddBranchViewModel)
             // figures kept nowhere else, and read as ordinary
             // text beside Back and Update they were the
             // quietest things on the step.
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 if (state.showClearOpening) {
                     PrimaryButton(
                         text = "Clear Opening",
@@ -637,7 +638,7 @@ private fun BranchLanguageStep(state: AddBranchUiState, viewModel: AddBranchView
         return
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Text(
             text = "Whether the software also runs in Bangla, and this branch's default " +
                 "screen and print language.",
@@ -736,7 +737,7 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
         return
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Text(
             text = "These apply to this branch's face terminals — the ones registered " +
                 "under HRM → Attendance → Attendance Devices. A branch left unset follows " +

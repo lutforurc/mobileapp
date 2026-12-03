@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -361,7 +362,7 @@ fun PlanFormScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     AppTextField(state.name, viewModel::onName, label = "Plan Name", modifier = Modifier.fillMaxWidth())
                     AppTextField(
@@ -382,7 +383,7 @@ fun PlanFormScreen(
                         onSelected = viewModel::onStatus,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.price, viewModel::onPrice, label = "Price",
                             keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f),
@@ -392,7 +393,7 @@ fun PlanFormScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.trialDays, viewModel::onTrialDays, label = "Trial Days",
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
@@ -402,7 +403,7 @@ fun PlanFormScreen(
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.sortOrder, viewModel::onSortOrder, label = "Sort Order",
                             keyboardType = KeyboardType.Number, modifier = Modifier.fillMaxWidth(0.5f),
@@ -413,7 +414,7 @@ fun PlanFormScreen(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = AppFontWeight.SemiBold,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.maxEmployees, viewModel::onMaxEmployees, label = "Max Employees",
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
@@ -423,7 +424,7 @@ fun PlanFormScreen(
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.maxProducts, viewModel::onMaxProducts, label = "Max Products",
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
@@ -433,7 +434,7 @@ fun PlanFormScreen(
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.maxDevicesPerUser, viewModel::onMaxDevicesPerUser, label = "Max Devices / User",
                             keyboardType = KeyboardType.Number, modifier = Modifier.weight(1f),

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
@@ -526,7 +527,7 @@ private fun PaymentForm(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 if (!state.isEdit) {
                     SalePicker(state, viewModel)
                 } else {
@@ -607,7 +608,7 @@ private fun PaymentForm(
                 )
 
                 Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = if (state.isEdit) "Update" else "Save",
                         onClick = viewModel::save,
@@ -648,9 +649,9 @@ private fun SalePicker(
     state: UnitPaymentUiState,
     viewModel: UnitPaymentViewModel,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.field),
             verticalAlignment = Alignment.Bottom,
         ) {
             AppTextField(
@@ -712,7 +713,7 @@ private fun ChequeFields(
     context: Context,
     viewModel: UnitPaymentViewModel,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.referenceNo,
             onValueChange = viewModel::onReferenceNoChanged,
@@ -785,7 +786,7 @@ private fun BankTransferFields(
     state: UnitPaymentUiState,
     viewModel: UnitPaymentViewModel,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.referenceNo,
             onValueChange = viewModel::onReferenceNoChanged,
@@ -803,7 +804,7 @@ private fun BankNameFields(
     state: UnitPaymentUiState,
     viewModel: UnitPaymentViewModel,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.bankName,
             onValueChange = viewModel::onBankNameChanged,

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -122,7 +123,7 @@ private fun RegisterContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KpiTile("Net Sales", productionAmountText(summary.netSales), Modifier.weight(1f))

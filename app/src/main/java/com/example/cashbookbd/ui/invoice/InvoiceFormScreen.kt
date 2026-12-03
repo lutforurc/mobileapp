@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.invoice.InvoiceForms
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -132,7 +133,7 @@ fun InvoiceFormScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.editLoading) {
                     com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
@@ -202,7 +203,7 @@ fun InvoiceFormScreen(
                 // ---- Payment ----
                 // Electronics sales' extra charges fold into the payable total.
                 if (state.showExtraCharges) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             value = state.serviceCharge,
                             onValueChange = viewModel::onServiceChargeChange,
@@ -230,7 +231,7 @@ fun InvoiceFormScreen(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.amount,
                         onValueChange = viewModel::onAmountChange,
@@ -363,14 +364,14 @@ private fun TradingHeaderFields(state: InvoiceFormUiState, viewModel: InvoiceFor
 @Composable
 private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceFormViewModel) {
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.isInstallment, onCheckedChange = viewModel::onInstallmentToggle)
             Text("Installment Sale", style = MaterialTheme.typography.bodyLarge)
         }
 
         if (state.isInstallment) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 AppTextField(
                     value = state.installmentAmount,
                     onValueChange = viewModel::onInstallmentAmountChange,
@@ -447,7 +448,7 @@ private fun ProductEntry(
     // No Card here — the product entry sits directly on the screen background.
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Text("Add Product", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
 
@@ -482,7 +483,7 @@ private fun ProductEntry(
         )
 
         if (state.isTrading) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 AppTextField(
                     value = state.bag,
                     onValueChange = viewModel::onBagChange,
@@ -511,7 +512,7 @@ private fun ProductEntry(
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = state.qty,
                 onValueChange = onQtyChange,

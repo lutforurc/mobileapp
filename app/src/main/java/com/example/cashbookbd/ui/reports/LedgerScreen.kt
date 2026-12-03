@@ -193,7 +193,7 @@ private fun LedgerFilterForm(
 
         Spacer(Modifier.height(12.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             PickerField(
                 label = "Start Date",
                 value = state.startDate.toDisplay(),

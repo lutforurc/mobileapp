@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -564,7 +565,7 @@ fun CombinedInvoiceScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.editLoading) {
                     com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
@@ -621,7 +622,7 @@ fun CombinedInvoiceScreen(
                 }
 
                 HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.amount,
                         onValueChange = viewModel::onAmountChange,
@@ -743,7 +744,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
         placeholder = "Type to search…",
         emptyText = "No product found",
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.bag,
             onValueChange = viewModel::onBagChange,
@@ -761,7 +762,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             modifier = Modifier.weight(1f),
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.variance,
             onValueChange = viewModel::onVarianceChange,
@@ -782,7 +783,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             modifier = Modifier.weight(1f),
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.purchaseRate,
             onValueChange = viewModel::onPurchaseRateChange,

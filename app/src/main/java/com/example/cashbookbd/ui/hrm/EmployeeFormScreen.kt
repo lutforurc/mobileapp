@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.reports.model.SimpleDate
@@ -398,7 +399,7 @@ fun EmployeeFormScreen(
                 TextRow("Father's Name", state.fatherName) { value ->
                     viewModel.set { it.copy(fatherName = value) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         TextRow("Mobile", state.mobile, placeholder = "01XXXXXXXXX") { value ->
                             viewModel.set { it.copy(mobile = value) }
@@ -410,7 +411,7 @@ fun EmployeeFormScreen(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     OptionalDateField(
                         label = "Date of Birth",
                         value = state.dateOfBirth,
@@ -449,7 +450,7 @@ fun EmployeeFormScreen(
                     selected = state.selectedDesignation,
                 ) { option -> viewModel.set { it.copy(selectedDesignation = option) } }
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                     modifier = Modifier.padding(top = 12.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -466,7 +467,7 @@ fun EmployeeFormScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         StaticDropdownRow("Status", STATUS_OPTIONS, state.selectedStatus) { option ->
                             viewModel.set { it.copy(selectedStatus = option) }
@@ -480,7 +481,7 @@ fun EmployeeFormScreen(
                 }
 
                 SectionHeader("Salary")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         TextRow("Basic Salary", state.basicSalary, spaced = false) { value ->
                             viewModel.set { it.copy(basicSalary = value) }
@@ -493,7 +494,7 @@ fun EmployeeFormScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         TextRow("Medical Allowance", state.medical, spaced = false) { value ->
                             viewModel.set { it.copy(medical = value) }
@@ -506,7 +507,7 @@ fun EmployeeFormScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         TextRow("Loan Deduction", state.loanDeduction, spaced = false) { value ->
                             viewModel.set { it.copy(loanDeduction = value) }
@@ -536,7 +537,7 @@ fun EmployeeFormScreen(
                     selected = state.selectedShift,
                 ) { option -> viewModel.set { it.copy(selectedShift = option) } }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         StaticDropdownRow(
                             "Overtime Eligible", YES_NO_OPTIONS, state.selectedOvertimeEligible,
@@ -549,7 +550,7 @@ fun EmployeeFormScreen(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(Modifier.weight(1f)) {
                         TextRow("Daily Wage", state.dailyWage, spaced = false) { value ->
                             viewModel.set { it.copy(dailyWage = value) }

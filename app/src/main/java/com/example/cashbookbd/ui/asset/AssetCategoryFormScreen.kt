@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -263,7 +264,7 @@ fun AssetCategoryFormScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.note.isNotBlank()) {
                     AssetNotice(text = state.note, tone = AssetTone.Info)
@@ -360,7 +361,7 @@ fun AssetCategoryFormScreen(
                         "charged keeps the rate it was charged at.",
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = "Save",
                         onClick = viewModel::save,

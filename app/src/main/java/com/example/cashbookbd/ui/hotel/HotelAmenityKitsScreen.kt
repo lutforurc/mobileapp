@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -353,7 +354,7 @@ private fun AmenityKitsBody(view: HotelAmenityKitsView, viewModel: HotelAmenityK
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         item {
             Text(view.note, style = MaterialTheme.typography.labelSmall, color = muted)
@@ -401,7 +402,7 @@ private fun AmenityKitEditDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 AppTextField(value = draft.name, onValueChange = viewModel::onName, label = "Kit name", modifier = Modifier.fillMaxWidth())
                 AppTextField(value = draft.notes, onValueChange = viewModel::onNotes, label = "Notes", modifier = Modifier.fillMaxWidth())

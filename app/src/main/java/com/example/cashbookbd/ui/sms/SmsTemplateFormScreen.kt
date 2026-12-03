@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.sms
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
@@ -274,7 +275,7 @@ private fun TemplateForm(state: SmsTemplateFormUiState, viewModel: SmsTemplateFo
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenGutter, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         AppTextField(
             value = state.name,

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.components
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -90,7 +91,7 @@ fun InstallmentReceiveDialog(
         // Cancel stayed live while saving before the shared dialog; keep that.
         dismissEnabled = true,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,

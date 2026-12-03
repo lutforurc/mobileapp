@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.vrsettings
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -87,7 +88,7 @@ fun VrSettingsFormScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             if (state.isDateChange) {
                 DateChangeFields(state = state, viewModel = viewModel)
@@ -141,7 +142,7 @@ private fun DateChangeFields(state: VrSettingsFormUiState, viewModel: VrSettings
         Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         DateField(
             label = "Enter From Date",
             value = state.presentDate,
@@ -158,7 +159,7 @@ private fun DateChangeFields(state: VrSettingsFormUiState, viewModel: VrSettings
         )
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.startVoucher,
             onValueChange = viewModel::onStartVoucher,

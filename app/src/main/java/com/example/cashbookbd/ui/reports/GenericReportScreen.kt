@@ -286,7 +286,7 @@ private fun FilterCard(
 
         if (state.showStartDate || state.showEndDate) {
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 if (state.showStartDate) {
                     PickerField(
                         label = "Start Date",
@@ -698,7 +698,7 @@ private fun SummaryBoxes(cells: List<ReportCell>) {
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             cells.forEach { cell ->
                 SummaryTile {

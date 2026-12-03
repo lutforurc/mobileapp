@@ -72,8 +72,8 @@ private val CompactPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
 
 // Design C: main buttons take the shared 16dp corner (Shape.kt `BoxShape`) with
 // inputs, dropdowns and cards; the compact ones take the small 12dp corner.
-private val CompactShape = com.example.cashbookbd.ui.theme.SmallShape
-private val ButtonShape = com.example.cashbookbd.ui.theme.BoxShape
+private val CompactShape = com.example.cashbookbd.ui.theme.ControlShape
+private val ButtonShape = com.example.cashbookbd.ui.theme.ControlShape
 private val IconSize = 18.dp
 
 /**

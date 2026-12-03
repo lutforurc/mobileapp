@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.analytics
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.Canvas
@@ -268,7 +269,7 @@ fun ComparisonScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 AppSelectDropdown(
                     label = "Select Branch",
@@ -283,7 +284,7 @@ fun ComparisonScreen(
                     searchLedgers = viewModel::searchAccounts,
                     label = "Select Account",
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Start Date (P1)",
                         value = state.p1Start?.toDisplay().orEmpty(),
@@ -299,7 +300,7 @@ fun ComparisonScreen(
                         onClick = { pickDate(context, state.p1End, viewModel::onP1End) },
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Start Date (P2)",
                         value = state.p2Start?.toDisplay().orEmpty(),

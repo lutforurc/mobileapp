@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.HeroSheet
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -189,7 +190,7 @@ fun CashBankBookScreen(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 item {
                     AppSelectDropdown(
@@ -370,7 +371,7 @@ private fun CashBankMoneyLine(
     creditBank: Double,
     bold: Boolean = false,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.field), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (debitCash != 0.0) MoneyTag("Dr Cash", debitCash, bold)
         if (debitBank != 0.0) MoneyTag("Dr Bank", debitBank, bold)
         if (creditCash != 0.0) MoneyTag("Cr Cash", creditCash, bold)

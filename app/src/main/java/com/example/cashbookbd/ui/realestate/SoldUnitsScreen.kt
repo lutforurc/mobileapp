@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -669,7 +670,7 @@ fun SoldUnitsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             // ---- Filters ----------------------------------------------------
             AppSelectDropdown(
@@ -700,7 +701,7 @@ fun SoldUnitsScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 PickerField(
                     label = "From Date",
                     value = state.dateFrom?.toDisplay() ?: "",
@@ -820,7 +821,7 @@ fun SoldUnitsScreen(
             onConfirm = viewModel::confirmGenerate,
             onDismiss = viewModel::cancelGenerate,
             content = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Text(
                         "This saves $paperName $nextCopy for receipt " +
                             "${sale.receiptNo.ifBlank { "(no receipt)" }} as a permanent snapshot. " +
@@ -890,7 +891,7 @@ fun SoldUnitsScreen(
             destructive = true,
             confirmEnabled = reasonOk,
             content = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Text(
                         "Withdraw the sale for receipt " +
                             "${sale.receiptNo.ifBlank { "(no receipt)" }}? The flat goes back " +
@@ -957,7 +958,7 @@ private fun SaleNomineeDialog(
         dismissEnabled = true,
         content = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
                 Text(

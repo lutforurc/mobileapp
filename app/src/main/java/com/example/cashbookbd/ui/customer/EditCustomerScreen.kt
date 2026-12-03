@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.customer
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -504,7 +505,7 @@ private fun EditCustomerForm(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenGutter, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         if (settings?.needCustomerArea == true) {
             AppSelectDropdown(

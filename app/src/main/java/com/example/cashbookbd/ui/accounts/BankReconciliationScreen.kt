@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.R
@@ -374,7 +375,7 @@ fun BankReconciliationScreen(
                     placeholder = if (state.isAccountsLoading) "Loading accounts…" else "Pick the bank",
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PickerField(
                         label = "Statement date",
                         value = state.statementDate.toDisplay(),

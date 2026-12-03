@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.imports
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import android.net.Uri
@@ -423,7 +424,7 @@ fun OpeningImportScreen(
                 if (state.rows.isNotEmpty()) {
                     item {
                         val pending = state.pending
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                             Text("Rows: ${state.rows.size}", style = MaterialTheme.typography.bodySmall)
                             Text("Saved: ${state.rows.size - pending.size}", style = MaterialTheme.typography.bodySmall)
                             Text("New: ${pending.count { it.check?.status == "new" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.info)

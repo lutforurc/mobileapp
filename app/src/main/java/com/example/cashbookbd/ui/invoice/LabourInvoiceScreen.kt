@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -103,7 +104,7 @@ fun LabourInvoiceScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 SearchableLedgerDropdown(
                     selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
@@ -149,7 +150,7 @@ fun LabourInvoiceScreen(
                 }
 
                 HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         value = state.paymentAmt,
                         onValueChange = viewModel::onPaymentChange,
@@ -235,7 +236,7 @@ private fun ItemEntry(state: LabourInvoiceUiState, viewModel: LabourInvoiceViewM
         placeholder = "Type 3+ chars to search…",
         emptyText = "No labour item found",
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.qty,
             onValueChange = viewModel::onQtyChange,

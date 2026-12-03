@@ -38,15 +38,15 @@ import androidx.compose.ui.unit.dp
 /**
  * THE height of every input and dropdown in the app. Text fields, dropdowns,
  * searchable pickers, date fields and form-row buttons all read this one value
- * — change it here and they all follow. 56dp is design C's thumb-sized field
+ * — change it here and they all follow. 44dp (owner trimmed design C's 56dp twice on 2026-12-03): the field
  * (owner, 2026-12-03 — it replaced the earlier 44dp). It is a minimum: a
  * multiline field, or a very large font scale, grows the box instead of
  * clipping the text.
  */
-val FormFieldHeight = 56.dp
+val FormFieldHeight = 44.dp
 
 /**
- * How tall a field (and a button beside it) is drawn. [Regular] is the 56dp
+ * How tall a field (and a button beside it) is drawn. [Regular] is the 44dp
  * form field; [Compact] is the 44dp field of a report's filter bar, where the
  * filters must not push the table off the screen. Same label-above-value
  * layout in both -- 12sp/16 label + 14sp/20 value = 36, which is exactly what
@@ -62,7 +62,7 @@ enum class FieldDensity(
     internal val paddingVertical: Dp,
     internal val gap: Dp,
 ) {
-    Regular(FormFieldHeight, 14.dp, 8.dp, 10.dp),
+    Regular(FormFieldHeight, 14.dp, 4.dp, 8.dp),
     Compact(44.dp, 12.dp, 4.dp, 8.dp),
 }
 
@@ -79,7 +79,7 @@ fun CompactFields(content: @Composable () -> Unit) =
  * shared corner (Shape.kt `BoxCornerRadius`, 16dp), so inputs, dropdowns,
  * cards and buttons all change together.
  */
-val FormFieldRadius = com.example.cashbookbd.ui.theme.BoxCornerRadius
+val FormFieldRadius = com.example.cashbookbd.ui.theme.ControlCornerRadius
 val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 
 /** Design C's focus (and error) ring. */

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.products
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
@@ -213,7 +214,7 @@ fun MasterFormScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     AppTextField(
                         value = state.name,

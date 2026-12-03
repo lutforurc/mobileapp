@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.PillShape
@@ -323,7 +324,7 @@ private fun AdminContent(state: SubscriptionAdminUiState, viewModel: Subscriptio
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         state.overview?.let { overview ->
             item(key = "overview") { OverviewTiles(overview) }
@@ -458,7 +459,7 @@ private fun PaymentRequestCard(
             // Approving grants the tenant full access; only a pending request
             // still carries the decision buttons, like the web console.
             if (payment.paymentStatus.equals("pending", ignoreCase = true)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
                         text = "Approve",
                         onClick = onApprove,
@@ -586,7 +587,7 @@ private fun DecisionDialog(
         onDismiss = onDismiss,
         isLoading = isDeciding,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             Text(
                 text = buildString {
                     append("${decision.payment.companyName.ifBlank { "This company" }} — ")

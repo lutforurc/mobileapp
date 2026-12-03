@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.customer
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +44,7 @@ fun GuarantorPanel(
     onAdd: () -> Unit,
     onRemove: (Int) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Text(
             text = "Guarantors",
             style = MaterialTheme.typography.titleSmall,
@@ -53,7 +54,7 @@ fun GuarantorPanel(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -99,7 +100,7 @@ fun NomineePanel(
     onPickPhoto: (Int) -> Unit,
 ) {
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Text(
             text = "Nominees",
             style = MaterialTheme.typography.titleSmall,
@@ -109,7 +110,7 @@ fun NomineePanel(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -162,7 +163,7 @@ fun NomineePanel(
                     AppTextField(row.presentAddress, { onChange(index, row.copy(presentAddress = it)) }, "Present Address", Modifier.fillMaxWidth())
                     AppTextField(row.permanentAddress, { onChange(index, row.copy(permanentAddress = it)) }, "Permanent Address", Modifier.fillMaxWidth())
                     AppTextField(row.nationalId, { onChange(index, row.copy(nationalId = it)) }, "National ID", Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             row.sharePercentage, { onChange(index, row.copy(sharePercentage = it)) },
                             "Share %", Modifier.weight(1f), keyboardType = KeyboardType.Decimal,

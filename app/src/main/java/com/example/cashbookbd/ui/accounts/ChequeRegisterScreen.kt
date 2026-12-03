@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
@@ -627,7 +628,7 @@ fun ChequeRegisterScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         LinkButton(
@@ -750,7 +751,7 @@ private fun ChequeForm(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = form.bankName,
                 onValueChange = { v -> viewModel.onForm { it.copy(bankName = v) } },
@@ -765,7 +766,7 @@ private fun ChequeForm(
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             PickerField(
                 label = "Dated",
                 value = form.chequeDate.toDisplay(),
@@ -835,7 +836,7 @@ private fun ChequeForm(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             PrimaryButton(
                 text = "Save",
                 onClick = viewModel::saveForm,

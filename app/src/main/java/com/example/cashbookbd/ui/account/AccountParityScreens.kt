@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.account
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.PasswordToggle
 import android.content.Context
 import androidx.compose.foundation.background
@@ -188,7 +189,7 @@ fun SwitchBranchScreen(
     AuthenticatedShell(title = "Switch Branch", currentRoute = Routes.PROFILE, navController = navController, onLogout = onLogout) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text("Working in: ${state.currentName.ifBlank { "—" }}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.appColors.textOnScreenMuted)
             state.formError?.let { FormErrorBox(it) }
@@ -327,7 +328,7 @@ fun ChangePasswordScreen(
         Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 Text(
                     "Confirm who you are with your current password, then choose a new one.",

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
@@ -414,7 +415,7 @@ fun HotelBookingsScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.field),
                     ) {
                         items(state.rows, key = { it.id }) { r ->
                             BookingCard(
@@ -617,7 +618,7 @@ private fun BookingCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     // Booking Information: the stay, its nights, when it was taken.
                     Row(modifier = Modifier.weight(1f)) {

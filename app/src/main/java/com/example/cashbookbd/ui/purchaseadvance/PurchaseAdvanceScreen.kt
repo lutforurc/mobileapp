@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.purchaseadvance
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,7 +98,7 @@ fun PurchaseAdvanceScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 val data = state.data
                 if (data != null && !data.check.agrees) {
@@ -586,7 +587,7 @@ private fun LedgerLine(
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (bold) AppFontWeight.SemiBold else AppFontWeight.Normal,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             if (debit.isNotBlank()) AmountPair("Dr", debit)
             if (credit.isNotBlank()) AmountPair("Cr", credit)
             Spacer(Modifier.weight(1f))

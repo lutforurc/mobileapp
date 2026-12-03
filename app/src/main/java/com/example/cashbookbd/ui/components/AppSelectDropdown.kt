@@ -132,7 +132,7 @@ fun AppSelectDropdown(
  */
 
 /** The corner of an open dropdown list. */
-internal val AppMenuShape = BoxShape
+internal val AppMenuShape = com.example.cashbookbd.ui.theme.ControlShape
 
 /** The hairline round an open list -- what separates it from the page, with the menu's own small shadow. */
 @Composable

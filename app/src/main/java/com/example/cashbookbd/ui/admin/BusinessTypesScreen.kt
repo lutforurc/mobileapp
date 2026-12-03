@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -311,13 +312,13 @@ fun BusinessTypesScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 item {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.field),
                         ) {
                             Text(
                                 text = if (state.editingId == null) "Add Business Type" else "Edit Business Type",
@@ -344,7 +345,7 @@ fun BusinessTypesScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.appColors.textOnScreenMuted,
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                                 PrimaryButton(
                                     text = if (state.editingId == null) "Add" else "Update",
                                     onClick = viewModel::save,

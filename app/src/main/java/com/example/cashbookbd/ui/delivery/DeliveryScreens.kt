@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.delivery
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.border
@@ -347,7 +348,7 @@ fun DeliveryReportScreen(
 
 @Composable
 private fun StatusCounts(rows: List<DeliveryInvoiceRow>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Text("Complete: ${rows.count { it.status == "complete" }}", color = MaterialTheme.appColors.success, style = MaterialTheme.typography.bodySmall)
         Text("Partial: ${rows.count { it.status == "partial" }}", color = MaterialTheme.appColors.warning, style = MaterialTheme.typography.bodySmall)
         Text("Not delivered: ${rows.count { it.status == "none" }}", color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
@@ -455,7 +456,7 @@ fun DeliveryDashboardScreen(
     val openInvoice: (DeliveryInvoiceRow) -> Unit = { navController.navigate(ParityRoutes.delivery(it.vrNo)) }
 
     AuthenticatedShell(title = "Delivery System", currentRoute = Routes.HOME, navController = navController, onLogout = onLogout) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             item {
                 Text(
                     "${from.toDisplay()} – ${to.toDisplay()}" + if (state.refreshedAt.isNotBlank()) " · updated ${state.refreshedAt}" else "",
@@ -1000,7 +1001,7 @@ private fun PendingLineCard(line: DeliveryLine, sl: Int, onQty: (String, String)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("$sl. ${line.label}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 Text("Ordered: ${kitMoney(line.ordered)}", style = MaterialTheme.typography.labelSmall)
                 Text("Delivered: ${kitMoney(line.delivered)}", style = MaterialTheme.typography.labelSmall)
                 Text("Pending: ${kitMoney(line.pending)}", style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.HorizontalDivider
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
@@ -735,7 +736,7 @@ fun TilesInvoiceScreen(
             ) {
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ScreenGutter, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.editLoading) {
                     com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")

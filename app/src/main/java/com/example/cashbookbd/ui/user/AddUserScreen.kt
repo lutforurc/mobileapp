@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.user
 
+import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -92,7 +93,7 @@ fun AddUserScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.optionsError != null) {
                     ErrorState(text = state.optionsError!!, onRetry = viewModel::loadOptions)

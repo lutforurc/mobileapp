@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.companyscheme
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -558,7 +559,7 @@ fun CompanySchemeReceivableScreen(
                                             "Sale Price ${row.salePrice?.let(::schemeMoney) ?: "-"} · Receivable ${schemeMoney(row.amount)} · Received ${schemeMoney(row.paid)}",
                                             style = MaterialTheme.typography.labelSmall,
                                         )
-                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                                             Text("Balance ${schemeMoney(row.balance)}", style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.Bold)
                                             Text("Due ${dmy(row.dueDate)}", style = MaterialTheme.typography.labelSmall)
                                             if (row.daysOverdue > 0) {

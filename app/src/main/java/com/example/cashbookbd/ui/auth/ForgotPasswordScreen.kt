@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.auth
 
+import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -254,7 +255,7 @@ fun ForgotPasswordScreen(
             )
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
             when (state.step) {
                 ResetStep.REQUEST -> {
                     AppTextField(

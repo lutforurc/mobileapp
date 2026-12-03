@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.producttracking
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -406,7 +407,7 @@ fun ProductTrackingSettingsScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 if (state.canManage) {
                     item { SettingForm(state, viewModel) }
@@ -482,7 +483,7 @@ private fun SettingForm(state: TrackingSettingsUiState, viewModel: ProductTracki
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             Text(
                 text = if (state.editingId == null) "Add New Product" else "Edit Setting",
@@ -526,7 +527,7 @@ private fun SettingForm(state: TrackingSettingsUiState, viewModel: ProductTracki
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.appColors.textOnScreenMuted,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 PrimaryButton(
                     text = if (state.editingId == null) "Add" else "Update",
                     onClick = viewModel::save,

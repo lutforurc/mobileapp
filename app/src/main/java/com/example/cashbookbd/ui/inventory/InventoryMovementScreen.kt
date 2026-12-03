@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.inventory
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -120,7 +121,7 @@ fun InventoryMovementScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             FieldButton(
                 text = "${state.dateLabel}: ${state.date.toDisplay()}",
@@ -137,7 +138,7 @@ fun InventoryMovementScreen(
 
             LineEntry(state, viewModel)
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 SecondaryButton(
                     text = "Add Item",
                     onClick = viewModel::addLine,
@@ -327,7 +328,7 @@ private fun LineEntry(
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = state.building,
                 onValueChange = viewModel::onBuildingChange,
@@ -348,7 +349,7 @@ private fun LineEntry(
             modifier = Modifier.fillMaxWidth(),
         )
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             val available = state.availableStock
             AppTextField(
                 value = state.qty,
@@ -380,7 +381,7 @@ private fun LineEntry(
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(
                 value = state.damagedQty,
                 onValueChange = viewModel::onDamagedQtyChange,

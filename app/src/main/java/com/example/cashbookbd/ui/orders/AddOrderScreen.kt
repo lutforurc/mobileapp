@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -97,7 +98,7 @@ fun AddOrderScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
             OrderHeaderFields(state, viewModel, context)
 
@@ -107,7 +108,7 @@ fun AddOrderScreen(
                 SingleProductFields(state, viewModel)
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 if (state.isMultiProduct) {
                     SecondaryButton(
                         text = "Add Product",
@@ -266,7 +267,7 @@ private fun SingleProductFields(
         emptyText = "No product found",
         modifier = Modifier.fillMaxWidth(),
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         // Zero quantity is allowed: an order may be raised against a contract
         // before the figure is agreed. The keyboard can't type a negative.
         AppTextField(
@@ -321,7 +322,7 @@ private fun MultiProductEntry(
         emptyText = "No product found",
         modifier = Modifier.fillMaxWidth(),
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         AppTextField(
             value = state.lineQty,
             onValueChange = viewModel::onLineQtyChange,

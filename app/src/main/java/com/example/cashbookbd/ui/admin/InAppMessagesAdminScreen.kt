@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -293,7 +294,7 @@ fun InAppMessagesAdminScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
                 item {
                     PrimaryButton(
@@ -673,7 +674,7 @@ fun InAppMessageFormScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
                     AppTextField(state.title, viewModel::onTitle, label = "Title", modifier = Modifier.fillMaxWidth())
                     AppTextField(state.body, viewModel::onBody, label = "Body", multiline = true, modifier = Modifier.fillMaxWidth())
@@ -684,11 +685,11 @@ fun InAppMessageFormScreen(
                     )
                     AppSelectDropdown("Layout", LAYOUTS, state.layout, viewModel::onLayout, modifier = Modifier.fillMaxWidth())
                     AppSelectDropdown("Trigger", TRIGGERS, state.trigger, viewModel::onTrigger, modifier = Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(state.primaryLabel, viewModel::onPrimaryLabel, label = "Primary button label", modifier = Modifier.weight(1f))
                         AppTextField(state.primaryAction, viewModel::onPrimaryAction, label = "Primary action", modifier = Modifier.weight(1f))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(state.secondaryLabel, viewModel::onSecondaryLabel, label = "Secondary button label", modifier = Modifier.weight(1f))
                         AppTextField(state.secondaryAction, viewModel::onSecondaryAction, label = "Secondary action", modifier = Modifier.weight(1f))
                     }
@@ -703,7 +704,7 @@ fun InAppMessageFormScreen(
                     }
                     AppSelectDropdown("Platform", PLATFORMS, state.platform, viewModel::onPlatform, modifier = Modifier.fillMaxWidth())
                     AppSelectDropdown("Status", STATUSES, state.status, viewModel::onStatus, modifier = Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.startsAt, viewModel::onStartsAt,
                             label = "Starts at (yyyy-MM-ddTHH:mm, blank = Now)",
@@ -715,7 +716,7 @@ fun InAppMessageFormScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         AppTextField(
                             state.displayLimit, viewModel::onDisplayLimit,
                             label = "Show how many times (blank = unlimited)",
