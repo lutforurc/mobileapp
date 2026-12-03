@@ -212,7 +212,7 @@ private fun HistoryCard(item: VoucherHistoryItem) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (item.changes.isNotEmpty()) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             item.changes.forEach { change ->
                 Text(
                     text = "${change.path}: ${change.oldValue} → ${change.newValue}",

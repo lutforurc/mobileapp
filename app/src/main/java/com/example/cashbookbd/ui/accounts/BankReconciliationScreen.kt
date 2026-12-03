@@ -412,7 +412,7 @@ fun BankReconciliationScreen(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             when {
                 state.isLoading && state.view == null -> CentredBox {
@@ -534,7 +534,7 @@ private fun ReconciliationSummary(
         SummaryLine("so the bank should say", t.expectedBank, bold = true)
         SummaryLine("and the bank says", t.statementBalance, bold = true)
         Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         Spacer(Modifier.height(8.dp))
         Text(
             text = if (t.balanced) {

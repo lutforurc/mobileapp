@@ -508,7 +508,7 @@ private fun padImageUrl(path: String): String {
 @Composable
 private fun SectionHeading(title: String, description: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         Text(
             text = title.uppercase(),
             style = MaterialTheme.typography.labelLarge,

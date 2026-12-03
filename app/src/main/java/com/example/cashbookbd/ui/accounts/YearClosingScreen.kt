@@ -571,7 +571,7 @@ private fun PlanBody(
 
     if (view.history.isNotEmpty()) {
         Spacer(Modifier.height(16.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         Spacer(Modifier.height(8.dp))
         Text(
             text = "Years already closed",

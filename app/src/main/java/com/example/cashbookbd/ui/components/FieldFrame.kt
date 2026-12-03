@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -85,6 +86,9 @@ fun FieldFrame(
     // Measured so the box can be pushed down by exactly half the label height,
     // whatever the font scale.
     var labelSize by remember { mutableStateOf(IntSize.Zero) }
+    // True while the input inside is being typed into: the edge takes the
+    // primary colour, so the user can see which field the keyboard belongs to.
+    var focused by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
         // The box's top border passes through the label's vertical centre.
         val labelOverhang = with(density) { labelSize.height.toDp() / 2 }
@@ -98,6 +102,7 @@ fun FieldFrame(
                         else -> Modifier.height(FormFieldHeight)
                     }
                 )
+                .onFocusChanged { focused = it.hasFocus }
                 .clip(FormFieldShape)
                 // Solid surface, not a translucent tint: the screen behind is
                 // the brand teal, and a see-through box melts into it.
@@ -105,8 +110,12 @@ fun FieldFrame(
                 // The floating label's opaque pill covers the border line where
                 // they overlap, so a plain border needs no gap cut out of it.
                 .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
+                    width = if (focused) 1.5.dp else 1.dp,
+                    color = if (focused) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
                     shape = FormFieldShape,
                 )
                 .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
@@ -127,8 +136,9 @@ fun FieldFrame(
             fontWeight = AppFontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
-                .padding(start = LabelStartInset)
+                .padding(start = LabelStartInset, end = LabelStartInset)
                 .onSizeChanged { labelSize = it }
                 .background(MaterialTheme.colorScheme.surface, FormFieldShape)
                 .padding(horizontal = LabelPillPadding),

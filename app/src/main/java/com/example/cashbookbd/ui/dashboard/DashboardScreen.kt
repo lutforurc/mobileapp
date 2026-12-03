@@ -32,7 +32,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -476,7 +476,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 )
                 IconChip(icon = Icons.Filled.Place, tint = accents.blue)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_trx_date,
@@ -485,7 +485,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 value = LocalDigits.of(dashboard.transactionDate),
                 valueColor = MaterialTheme.colorScheme.onSurface,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_received,
                 tint = MaterialTheme.appColors.success,
@@ -494,7 +494,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 valueColor = MaterialTheme.colorScheme.onSurface,
                 spark = summary?.kpis?.get("received")?.spark,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_payment,
                 tint = accents.red,
@@ -503,7 +503,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 valueColor = accents.red,
                 spark = summary?.kpis?.get("payment")?.spark,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             SummaryStatRow(
                 iconRes = R.drawable.ic_stat_balance,
                 tint = accents.purple,
@@ -512,7 +512,7 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                 valueColor = accents.blue,
                 spark = summary?.kpis?.get("balance")?.spark,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             Row(
                 modifier = Modifier
@@ -758,7 +758,7 @@ private fun DueAgingCard(aging: DueAging) {
             }
             if (aging.advance > 0) {
                 Spacer(Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -804,7 +804,7 @@ private fun LowStockCard(lowStock: LowStock) {
                 )
             } else {
                 lowStock.items.forEachIndexed { index, item ->
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -911,7 +911,6 @@ private fun SummaryStatRow(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.5.sp,
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -978,12 +977,12 @@ private fun TopProductsCard(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             products.forEachIndexed { index, product ->
                 TopProductRow(serial = index + 1, product = product, accent = accent)
                 if (index != products.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.appColors.divider)
                 }
             }
             if (showTotal) {
@@ -1100,7 +1099,7 @@ private fun ReceivedFromHoPanel(
                         inFlight = action.inFlight,
                         onReceive = { onReceive(row) },
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.appColors.divider)
                 }
             }
         }

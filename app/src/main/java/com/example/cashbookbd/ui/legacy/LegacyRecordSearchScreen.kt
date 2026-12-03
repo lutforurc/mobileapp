@@ -226,7 +226,7 @@ fun LegacyRecordSearchScreen(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             when {
                 state.isLoading && state.rows.isEmpty() -> Box(
@@ -259,7 +259,7 @@ fun LegacyRecordSearchScreen(
             }
 
             if (state.lastPage > 1) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,

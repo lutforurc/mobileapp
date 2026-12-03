@@ -90,7 +90,7 @@ fun OrderWithTransactionScreen(
                 onApply = viewModel::apply,
                 onReset = viewModel::reset,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 Results(state = uiState, onRetry = viewModel::apply)
             }

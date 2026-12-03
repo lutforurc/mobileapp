@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.KpiColors
 import com.example.cashbookbd.ui.theme.appColors
@@ -179,7 +181,7 @@ private fun FilterCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 24.dp),
+            .padding(horizontal = ScreenGutter, vertical = Spacing.md),
     ) {
         // The Branch box is drawn only when the report wants a picker. Closing
         // Stock / Stock Details / Product Stock follow the login's own branch

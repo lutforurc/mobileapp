@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -127,7 +129,7 @@ private fun FilterCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 10.dp),
+            .padding(horizontal = ScreenGutter, vertical = Spacing.md),
     ) {
         BranchDropdown(
             branches = state.branches,

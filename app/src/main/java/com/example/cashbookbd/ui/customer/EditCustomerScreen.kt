@@ -697,7 +697,7 @@ private fun EditCustomerForm(
             )
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -731,7 +731,7 @@ private fun EditCustomerForm(
         }
 
         if (settings?.haveIsGuaranter == true) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             GuarantorPanel(
                 rows = state.guarantors,
                 onChange = viewModel::onGuarantorChange,
@@ -740,7 +740,7 @@ private fun EditCustomerForm(
             )
         }
         if (settings?.haveCustomerNominee == true) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             var photoRowIndex by androidx.compose.runtime.remember {
                 androidx.compose.runtime.mutableStateOf(-1)
             }

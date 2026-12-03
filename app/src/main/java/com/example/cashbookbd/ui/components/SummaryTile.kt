@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.components
 
+import com.example.cashbookbd.ui.theme.appColors
+import androidx.compose.foundation.BorderStroke
 import com.example.cashbookbd.ui.theme.AppShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +49,8 @@ fun SummaryTile(
     Surface(
         modifier = modifier,
         shape = TileShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -66,7 +69,8 @@ fun SummaryTileRow(
     Surface(
         modifier = modifier,
         shape = TileShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(

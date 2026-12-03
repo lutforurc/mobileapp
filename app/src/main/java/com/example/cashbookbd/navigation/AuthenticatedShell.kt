@@ -481,7 +481,12 @@ private fun AppDrawerContent(
     canAssets: Boolean,
     onDestinationClick: (String) -> Unit,
 ) {
-    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
+    ModalDrawerSheet(
+        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        // The sheet's own inset is switched off: the spacer below clears the
+        // status bar, and the two together left a blank band above the menu.
+        windowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

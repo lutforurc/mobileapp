@@ -119,7 +119,7 @@ fun DeliveryHistoryScreen(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 HistoryResults(state = uiState, onRetry = { viewModel.loadHistory() })
             }

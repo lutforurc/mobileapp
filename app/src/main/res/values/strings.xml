@@ -79,10 +79,10 @@
     <string name="dashboard_widget_top_purchase">Top Purchase Products</string>
     <string name="dashboard_widget_receive_details">Receive Details</string>
 
-    <string name="dashboard_trx_date">TRANSACTION DATE</string>
-    <string name="dashboard_today_received">TODAY RECEIVED</string>
-    <string name="dashboard_today_payment">TODAY PAYMENT</string>
-    <string name="dashboard_balance">BALANCE</string>
+    <string name="dashboard_trx_date">Transaction Date</string>
+    <string name="dashboard_today_received">Today Received</string>
+    <string name="dashboard_today_payment">Today Payment</string>
+    <string name="dashboard_balance">Balance</string>
     <string name="dashboard_last_updated">Last updated: %1$s</string>
 
     <string name="dashboard_today_sales">Today Sales</string>

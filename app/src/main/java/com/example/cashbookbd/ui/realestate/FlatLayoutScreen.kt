@@ -32,7 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -765,7 +765,7 @@ private fun UnitDetailsDialog(unit: BuildingUnit, onDismiss: () -> Unit) {
                     unit.totalPrice?.let { AmountFormat.format(it, 0) } ?: "-",
                 )
                 if (!unit.customerName.isNullOrBlank() || !unit.customerMobile.isNullOrBlank()) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.appColors.divider)
                     DetailRow("Customer", unit.customerName ?: "-")
                     // Grouped by the branch's pattern (dc17c5a); display only.
                     val mobileFormat = com.example.cashbookbd.di.ServiceLocator

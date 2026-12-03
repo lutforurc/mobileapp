@@ -573,7 +573,7 @@ private fun ListToolbar(
 
 @Composable
 private fun PaginationBar(state: AppListUiState, onPrev: () -> Unit, onNext: () -> Unit) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(color = MaterialTheme.appColors.divider)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

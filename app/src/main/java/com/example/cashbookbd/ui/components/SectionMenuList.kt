@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.components
 
+import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.ScreenGutter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,13 +38,13 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 fun SectionHeading(title: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text(
-            text = title.uppercase(),
+            text = title,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = AppFontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
     }
 }
 
@@ -115,7 +117,7 @@ private fun <T> ModernMenuGrid(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = ScreenGutter, end = ScreenGutter, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         sections.forEachIndexed { index, (title, items) ->
@@ -132,9 +134,15 @@ private fun <T> ModernMenuGrid(
                             )
                         }
                         CompositionLocalProvider(LocalMenuTileMode provides true) {
-                            items.chunked(columns).forEach { line ->
+                            items.chunked(columns).forEachIndexed { lineIndex, line ->
                                 Row(Modifier.fillMaxWidth()) {
-                                    line.forEach { Box(Modifier.weight(1f)) { itemContent(it) } }
+                                    line.forEachIndexed { i, item ->
+                                        Box(Modifier.weight(1f)) {
+                                            CompositionLocalProvider(
+                                                LocalMenuTileIndex provides lineIndex * columns + i,
+                                            ) { itemContent(item) }
+                                        }
+                                    }
                                     // Keep a short last row's tiles the same width as the rest.
                                     repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
                                 }

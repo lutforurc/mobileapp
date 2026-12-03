@@ -148,7 +148,7 @@ fun InstallmentPaymentsDialog(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.appColors.divider)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(

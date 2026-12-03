@@ -29,6 +29,13 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 val LocalMenuTileMode = compositionLocalOf { false }
 
 /**
+ * A tile's position within its section, provided by the Modern grid. Colour
+ * goes by position, so neighbours always differ — a hash of the title put
+ * three pinks side by side. -1 outside a grid falls back to the title.
+ */
+val LocalMenuTileIndex = compositionLocalOf { -1 }
+
+/**
  * One Modern Menu tile: the submenu's glyph on a soft rounded square, and its
  * name in up to two centred lines under it. A disabled ("Coming soon") tile is
  * dimmed and cannot be tapped. The square takes a vivid colour from
@@ -41,10 +48,11 @@ fun MenuGridTile(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    // The title picks a colour from the theme's eight-colour cycle, so a given
-    // menu always gets the same colour and neighbouring tiles differ.
+    // Walks the theme's eight-colour cycle by position: with four (or three)
+    // tiles to a row, the tile beside and the tile below are never the same.
     val cycle = MaterialTheme.brand.customerCycle
-    val tint = cycle[Math.floorMod(title.hashCode(), cycle.size)]
+    val position = LocalMenuTileIndex.current
+    val tint = cycle[Math.floorMod(if (position >= 0) position else title.hashCode(), cycle.size)]
     val fg = MaterialTheme.brand.onGradient
     val scheme = MaterialTheme.colorScheme
     val label = NavigationLabels.of(title)

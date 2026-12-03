@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.app.DatePickerDialog
@@ -23,7 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -737,7 +738,7 @@ fun UnitSaleScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (state.isEdit) {
                 // Correcting a sale asks for none of the payment boxes: the
@@ -981,7 +982,7 @@ private fun LinesTable(state: UnitSaleUiState, viewModel: UnitSaleViewModel) {
                 HeaderCell("Amount", Modifier.weight(0.26f), TextAlign.End)
                 HeaderCell("Action", Modifier.weight(0.16f), TextAlign.Center)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (state.lines.isEmpty()) {
                 Text(
@@ -994,7 +995,7 @@ private fun LinesTable(state: UnitSaleUiState, viewModel: UnitSaleViewModel) {
             }
 
             state.lines.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
                 LineRow(line = line, viewModel = viewModel)
                 if (state.editingLineId == line.id) {
                     EditAmountRow(state = state, viewModel = viewModel)

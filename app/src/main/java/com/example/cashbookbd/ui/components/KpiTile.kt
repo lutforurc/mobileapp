@@ -11,7 +11,7 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.Spacing
 
 /**
- * One figure on a dashboard: a small uppercase label over a big value, with an
+ * One figure on a dashboard: a small label over a big value, with an
  * optional [caption] and [sparkline].
  *
  * The two dashboards each had their own `KpiTile` with a different look, and the
@@ -31,7 +31,7 @@ fun KpiTile(
 ) {
     SummaryTile(modifier = modifier) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = AppFontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

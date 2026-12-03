@@ -21,7 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -278,7 +278,7 @@ private fun DataTableCard(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column {
             SectionHeader(title = title, count = count)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             // Column header strip.
             Row(
@@ -298,7 +298,7 @@ private fun DataTableCard(
                     )
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (rows.isEmpty()) {
                 EmptyRow(emptyText)
@@ -324,7 +324,7 @@ private fun DataTableCard(
                         }
                     }
                     if (index != rows.lastIndex) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = MaterialTheme.appColors.divider)
                     }
                 }
             }
@@ -340,7 +340,7 @@ private fun PaymentDetailsCard(rows: List<ResellerPaymentRow>) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column {
             SectionHeader(title = "Payment Details", count = rows.size)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (rows.isEmpty()) {
                 EmptyRow("No reseller payment found.")
@@ -376,7 +376,7 @@ private fun PaymentDetailsCard(rows: List<ResellerPaymentRow>) {
                         if (row.notes.isNotBlank()) DetailLine("Notes", row.notes)
                     }
                     if (index != rows.lastIndex) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = MaterialTheme.appColors.divider)
                     }
                 }
             }

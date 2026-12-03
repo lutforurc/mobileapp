@@ -323,7 +323,7 @@ fun AuditTrailScreen(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             when {
                 state.isLoading && state.view == null -> CentredBox {

@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * they use `RoundedCornerShape(50)`/`CircleShape` because being round is their
  * meaning, not a styling choice.
  */
-val AppCornerRadius = 2.dp
+val AppCornerRadius = 8.dp
 
 /** The shape every rectangular element clips, fills and borders with. */
 val AppShape = RoundedCornerShape(AppCornerRadius)

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.settings
 
+import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Card
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -264,7 +265,7 @@ fun ArrangeMenuScreen(
                 Column(modifier = Modifier.padding(8.dp)) {
                     ordered.forEachIndexed { index, id ->
                         if (index > 0) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(color = MaterialTheme.appColors.divider)
                         }
                         MenuRow(
                             id = id,
@@ -302,7 +303,7 @@ fun ArrangeMenuScreen(
                 Column(modifier = Modifier.padding(8.dp)) {
                     entries.forEachIndexed { index, (key, webId, title) ->
                         if (index > 0) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(color = MaterialTheme.appColors.divider)
                         }
                         val hidden = viewModel.subIsHidden(selectedMenu, webId)
                         Row(

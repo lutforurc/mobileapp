@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import android.app.DatePickerDialog
@@ -145,7 +147,7 @@ private fun LedgerFilterForm(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 28.dp, vertical = 28.dp),
+            .padding(horizontal = ScreenGutter, vertical = Spacing.md),
     ) {
         BranchDropdown(
             branches = state.branches,

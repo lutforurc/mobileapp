@@ -261,7 +261,7 @@ fun CashBankScreen(
                 onApply = viewModel::apply,
                 onReset = viewModel::reset,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Results(state = uiState, onRetry = viewModel::apply)
         }
     }

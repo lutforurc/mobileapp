@@ -583,7 +583,7 @@ fun ChequeRegisterScreen(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
 
                 when {
                     state.isLoading && state.rows.isEmpty() -> CentredBox {

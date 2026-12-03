@@ -65,6 +65,8 @@ data class AppColors(
     val border: Color,
     /** Borders that must be noticed. */
     val borderStrong: Color,
+    /** A card's own edge — quieter than a field's, so the fields inside lead. */
+    val cardBorder: Color,
     /** Separators between rows and sections. */
     val divider: Color,
     /** Report-table grid lines on the screen backdrop. */
@@ -121,6 +123,9 @@ private const val FaintInkAlpha = 0.4f
 
 /** A band that must register as a band without reading as a colour. */
 private const val StripeAlpha = 0.06f
+
+/** A card's edge is the field border at half strength. */
+private const val CardBorderAlpha = 0.5f
 
 /** How dark the wash over foreign content is — enough to carry white ink. */
 private const val ScrimAlpha = 0.35f
@@ -186,6 +191,7 @@ fun appColorsOf(p: BrandPalette) = AppColors(
 
     border = p.outlineVariant,
     borderStrong = p.outline,
+    cardBorder = p.outlineVariant.copy(alpha = CardBorderAlpha),
     divider = p.onScreen.asDivider(),
     gridLine = p.onScreen.asGridLine(),
     gridLineOnPrimary = p.onPrimary.asGridLine(),

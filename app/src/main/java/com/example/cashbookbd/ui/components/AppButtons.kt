@@ -85,7 +85,9 @@ private val IconSize = 18.dp
 private fun buttonBorder(enabled: Boolean, fill: Color? = null): BorderStroke = BorderStroke(
     width = 1.dp,
     color = when {
-        !enabled -> MaterialTheme.appColors.borderStrong
+        // The quiet field border: enough to hold the shape on the canvas
+        // without a disabled button outweighing the enabled ones beside it.
+        !enabled -> MaterialTheme.appColors.border
         else -> fill ?: MaterialTheme.appColors.action
     },
 )
@@ -198,7 +200,7 @@ fun LinkButton(
     val colors = if (color != null) {
         ButtonDefaults.textButtonColors(contentColor = color)
     } else {
-        ButtonDefaults.textButtonColors()
+        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.appColors.action)
     }
     TextButton(
         onClick = onClick,

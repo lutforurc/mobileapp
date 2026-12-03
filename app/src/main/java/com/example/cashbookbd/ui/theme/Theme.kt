@@ -45,7 +45,7 @@ private fun schemeOf(p: BrandPalette, dark: Boolean): ColorScheme {
         surfaceTint = p.primary,
         outline = p.outline,
         outlineVariant = p.outlineVariant,
-        error = BrandSheet.Danger,
+        error = p.accents.red,
         onError = BrandSheet.White,
         // The surfaces Cards and menus actually paint with, stepping up in
         // lightness so nested surfaces (card > row > chip) read without borders.

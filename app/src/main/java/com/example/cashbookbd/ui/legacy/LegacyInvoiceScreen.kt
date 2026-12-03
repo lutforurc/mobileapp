@@ -208,7 +208,7 @@ private fun InvoiceBody(invoice: LegacyInvoiceView) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(modifier = Modifier.weight(1f)) {
@@ -242,7 +242,7 @@ private fun InvoiceBody(invoice: LegacyInvoiceView) {
         )
 
         if (invoice.totals.isNotEmpty()) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Column(modifier = Modifier.fillMaxWidth()) {
                 invoice.totals.forEach { (label, value) -> MetaLine(label, value, wide = true) }
             }

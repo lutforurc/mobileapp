@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.asStripe
+import androidx.compose.material3.LocalContentColor
 import com.example.cashbookbd.ui.theme.asGridLine
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -230,7 +232,7 @@ fun <T> ReportTable(
                         ) {
                             Text(
                                 text = col.header,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = AppFontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 textAlign = col.headerAlign,
@@ -241,7 +243,7 @@ fun <T> ReportTable(
                             if (active) {
                                 Text(
                                     text = if (sort?.ascending == true) "▲" else "▼",
-                                    style = MaterialTheme.typography.labelLarge,
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onPrimary,
                                 )
                             }
@@ -249,7 +251,7 @@ fun <T> ReportTable(
                     } else {
                         Text(
                             text = col.header,
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = AppFontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimary,
                             textAlign = col.headerAlign,
@@ -264,16 +266,20 @@ fun <T> ReportTable(
         HorizontalDivider(modifier = dividerModifier, color = gridLineColor())
 
         val bodyRow: @Composable (Int, T) -> Unit = { index, row ->
-            val bg = rowBackground?.invoke(row, index)
+            val ownBg = rowBackground?.invoke(row, index)
             // Tinted rows (summary/total bands) rule in their own on-colour
             // so the lines stay visible; plain rows keep the white body rule.
-            val lineColor = gridLineColorFor(bg)
+            val lineColor = gridLineColorFor(ownBg)
+            // Every other plain row carries a faint stripe, so the eye can
+            // follow one row across a table that scrolls sideways. A row the
+            // screen has already tinted keeps its own colour.
+            val bg = ownBg ?: if (index % 2 == 1) LocalContentColor.current.asStripe() else null
             val band = bandRow?.invoke(row, index)
             if (band != null) {
                 Box(
                     modifier = dividerModifier
                         .then(rowWidth(fixed))
-                        .background(bg ?: MaterialTheme.colorScheme.surfaceVariant),
+                        .background(ownBg ?: MaterialTheme.colorScheme.surfaceVariant),
                 ) { band() }
             } else {
                 var rowMod = rowWidth(fixed)
@@ -295,7 +301,9 @@ fun <T> ReportTable(
                     thickness = 2.dp,
                     color = MaterialTheme.colorScheme.outline,
                 )
-                val footerBg = MaterialTheme.colorScheme.surfaceVariant
+                // The same band the in-body summary rows use, so a total reads
+                // as a total whether it is a row or the footer.
+                val footerBg = MaterialTheme.colorScheme.secondaryContainer
                 val footerLine = gridLineColorFor(footerBg)
                 footerRows.forEach { footer ->
                     Row(
@@ -322,8 +330,8 @@ fun <T> ReportTable(
             ) {
                 Text(
                     text = noDataMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.appColors.textOnScreenMuted,
                 )
             }
         } else if (scrollable) {
@@ -472,7 +480,7 @@ private fun <T> GroupedHeader(
 private fun HeaderText(text: String, align: TextAlign) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelMedium,
         fontWeight = AppFontWeight.Bold,
         color = MaterialTheme.colorScheme.onPrimary,
         textAlign = align,
@@ -527,11 +535,9 @@ private fun <T> RowScope.RenderFooterCell(
             text = cell.text,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (cell.bold) AppFontWeight.Bold else AppFontWeight.Normal,
-            // Default to onSurfaceVariant so the footer reads against its
-            // surfaceVariant background (white-on-light washed out in light mode);
-            // an explicit cell colour still wins.
+            // The footer band's own ink; an explicit cell colour still wins.
             color = if (cell.color == Color.Unspecified) {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                MaterialTheme.colorScheme.onSecondaryContainer
             } else {
                 cell.color
             },

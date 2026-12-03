@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.dp
  * dropdowns and date pickers all share one height and one look. Change
  * [FieldFrame] to restyle every field at once.
  *
- * @param label shown inside the box while empty (the field's name).
- * @param caption optional small caption above the box, like the dropdowns'
- *   "Select Supplier"; blank means no caption row at all.
+ * @param label the field's name. Without a [caption] it rides the top border;
+ *   with one it becomes the hint shown inside the box while empty.
+ * @param caption the name on the border when [label] is wanted as a hint.
  * @param multiline textarea-style: the box grows with its lines (e.g. the
  *   Product List's IMEI/serial entry, one serial per line).
  */
@@ -41,7 +41,19 @@ fun AppTextField(
     leadingIcon: ImageVector? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
-    FieldFrame(label = caption, modifier = modifier, multiline = multiline, trailingIcon = trailingIcon) {
+    // A field with no caption of its own wears its name on the border, exactly
+    // like the dropdowns and date fields beside it — so the name stays visible
+    // once something is typed, and a typed field and a picked one in the same
+    // row line up. A search box (leading icon, or a "…" prompt) is the
+    // exception: its text is a prompt, not a name, and stays inside the box.
+    val isPrompt = leadingIcon != null || label.endsWith("…") || label.endsWith("...")
+    val floatsName = caption.isBlank() && !isPrompt
+    FieldFrame(
+        label = if (floatsName) label else caption,
+        modifier = modifier,
+        multiline = multiline,
+        trailingIcon = trailingIcon,
+    ) {
         leadingIcon?.let {
             Icon(
                 imageVector = it,
@@ -53,7 +65,7 @@ fun AppTextField(
         FieldTextInput(
             value = value,
             onValueChange = onValueChange,
-            placeholder = label,
+            placeholder = if (floatsName) "" else label,
             enabled = enabled,
             singleLine = !multiline,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),

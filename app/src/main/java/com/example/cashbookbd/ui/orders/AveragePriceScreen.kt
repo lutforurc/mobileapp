@@ -82,7 +82,7 @@ fun AveragePriceScreen(
                 onRun = viewModel::runReport,
                 onReset = viewModel::reset,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 Results(state = uiState, onRetry = viewModel::runReport)
             }
@@ -284,7 +284,7 @@ private fun StatLine(label: String, value: String) {
                 modifier = Modifier.weight(1f),
             )
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
     }
 }
 

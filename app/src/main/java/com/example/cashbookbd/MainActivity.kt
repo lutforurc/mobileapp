@@ -71,6 +71,17 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
 
+            // The bar icons follow the APP's theme, not the device's:
+            // enableEdgeToEdge() picks them from the system setting, so a
+            // dark-mode phone running the (default) light theme drew white
+            // clock and battery icons on the white canvas.
+            LaunchedEffect(darkTheme) {
+                WindowInsetsControllerCompat(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+
             // The colours this user picked for themselves, one set per mode
             // (the web applies the same ones as CSS variables). They arrive on
             // the session's get-settings payload, so a fresh login or a

@@ -176,7 +176,7 @@ fun LegacyPartyLedgerScreen(
                 else -> state.ledger?.let { ledger ->
                     Column(Modifier.fillMaxSize()) {
                         LedgerHeader(ledger)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = MaterialTheme.appColors.divider)
                         Box(Modifier.weight(1f)) {
                             ReportTable(
                                 columns = ledgerColumns { row ->

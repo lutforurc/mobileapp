@@ -116,7 +116,7 @@ fun DueListScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
             }
-            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
             if (uiState.report != null && !uiState.isEmptyResult) {
                 AgeingToggle(checked = uiState.showAgeing, onChecked = viewModel::onShowAgeing)
             }
