@@ -36,6 +36,9 @@ object AdminMenu {
     /** Routes to the Business Types screen (form + list, switch, no delete). */
     const val BUSINESS_TYPES_KEY = "businessTypes"
 
+    /** Routes to the App Versions screen (the version check's list). */
+    const val APP_VERSIONS_KEY = "appVersions"
+
     private val USER_VIEW = listOf("all.user.view")
 
     val all: List<AdminItem> = listOf(
@@ -87,6 +90,12 @@ object AdminMenu {
         AdminItem(
             "websiteTemplates", "Website Templates",
             listOf("website.templates.manage"), supported = true, platformOnly = true,
+        ),
+        // The mobile app's release list: optional / mandatory updates. Lives on
+        // my.cashbookbd.com only (server: platform.admin).
+        AdminItem(
+            APP_VERSIONS_KEY, "App Versions",
+            listOf("app.version.manage"), supported = true, platformOnly = true,
         ),
         AdminItem("smsLogs", "SMS Logs", listOf("sms.logs"), supported = true),
         AdminItem("smsTemplates", "SMS Templates", listOf("sms.templates"), supported = true),

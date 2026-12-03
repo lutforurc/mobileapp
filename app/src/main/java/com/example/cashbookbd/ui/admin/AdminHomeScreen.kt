@@ -109,6 +109,7 @@ fun AdminHomeScreen(
                             item.key == "addGroupReport" -> Routes.GROUP_REPORT_SETUP
                             item.key == "approvalCenter" -> com.example.cashbookbd.navigation.ParityRoutes.APPROVAL_CENTER
                             item.key == "websiteTemplates" -> com.example.cashbookbd.navigation.ParityRoutes.WEBSITE_TEMPLATES
+                            item.key == AdminMenu.APP_VERSIONS_KEY -> com.example.cashbookbd.navigation.ParityRoutes.APP_VERSIONS
                             item.key == "resellers" -> com.example.cashbookbd.navigation.ParityRoutes.RESELLER_ADMIN
                             item.key == "voucherUpload" -> com.example.cashbookbd.navigation.ParityRoutes.VOUCHER_UPLOAD
                             item.key == "bulkUpload" -> com.example.cashbookbd.navigation.ParityRoutes.BULK_UPLOAD

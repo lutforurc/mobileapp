@@ -86,6 +86,7 @@ object WebMenuIds {
         "inventorySystems" to "inventory_systems",
         "tutorialVideos" to "tutorial_videos",
         "websiteTemplates" to "website_templates",
+        "appVersions" to "app_versions",
         "highlightRules" to "highlight_rules",
         "roles" to "roles",
         "addRoles" to "add_role",

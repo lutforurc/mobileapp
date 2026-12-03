@@ -71,6 +71,7 @@ object ParityRoutes {
     const val VOUCHER_UPLOAD = "admin/image-upload"
     const val BULK_UPLOAD = "admin/bulk-upload"
     const val WEBSITE_TEMPLATES = "admin/website-templates"
+    const val APP_VERSIONS = "admin/app-versions"
     const val RESELLER_ADMIN = "admin/resellers"
 
     // ---- Old Software ----
@@ -292,6 +293,11 @@ fun NavGraphBuilder.parityGraph(
     composable(ParityRoutes.WEBSITE_TEMPLATES) {
         PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
             com.example.cashbookbd.ui.admin.WebsiteTemplatesScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.APP_VERSIONS) {
+        PermissionGate(anyOf = listOf("app.version.manage")) {
+            com.example.cashbookbd.ui.admin.AppVersionsScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.RESELLER_ADMIN) {

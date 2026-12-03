@@ -133,6 +133,7 @@ object MenuIcons {
         "inventory systems" to Icons.Rounded.Inventory,
         "tutorial videos" to Icons.Rounded.VideoLibrary,
         "website templates" to Icons.Rounded.Web,
+        "app versions" to Icons.Rounded.SystemUpdate,
         "sms logs" to Icons.Rounded.MarkChatRead,
         "sms templates" to Icons.Rounded.Textsms,
         "roles" to Icons.Rounded.AdminPanelSettings,

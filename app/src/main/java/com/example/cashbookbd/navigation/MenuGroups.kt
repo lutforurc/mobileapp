@@ -138,7 +138,7 @@ object MenuGroups {
             "Platform",
             listOf(
                 "resellers", "adminNotifications", "inAppMessages", "businessTypes",
-                "inventorySystems", "tutorialVideos", "websiteTemplates",
+                "inventorySystems", "tutorialVideos", "websiteTemplates", "appVersions",
             ),
         ),
         Group("SMS", listOf("smsLogs", "smsTemplates")),
