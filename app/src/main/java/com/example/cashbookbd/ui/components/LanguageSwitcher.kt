@@ -25,10 +25,9 @@ import com.example.cashbookbd.ui.theme.appColors
  * `companyLocalLanguage` and passes [visible] accordingly, so a company that
  * has not switched it on sees the header exactly as it was before.
  *
- * Design C: a borderless soft-fill pill, 48dp tall so each half is a full touch
- * target; the active half is a solid action-colour chip inset in it, the other
- * half stays quiet. "English" is always written in English (the
- * web hardcodes it); the local half carries its own native name ("বাংলা").
+ * Design C: a borderless soft-fill pill, 32dp tall; the active half is a solid action-colour chip inset in it, the other
+ * half stays quiet. Short codes, EN | BN (owner's choice, 2026-12-03), so the
+ * row's "Language" label keeps its room.
  */
 @Composable
 fun LanguageSwitcher(
@@ -38,7 +37,7 @@ fun LanguageSwitcher(
     visible: Boolean = true,
     modifier: Modifier = Modifier,
     /** The left half; the Menu Style row reuses this pill as Normal | Modern. */
-    firstLabel: String = "English",
+    firstLabel: String = "EN",
 ) {
     if (!visible) return
 
@@ -64,20 +63,21 @@ fun LanguageSwitcher(
 @Composable
 private fun LanguageOption(label: String, active: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.appColors
-    // The whole 48dp half is the touch target; the chip is drawn inset in it.
+    // A slim 32dp pill (owner, 2026-12-03); the menu row it sits in toggles on
+    // a tap anywhere too, so the row is the full touch target.
     Box(
         modifier = Modifier
             .clip(PillShape)
             .clickable(onClick = onClick)
-            .heightIn(min = 48.dp)
-            .padding(4.dp),
+            .heightIn(min = 32.dp)
+            .padding(3.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .heightIn(min = 40.dp)
+                .heightIn(min = 26.dp)
                 .background(if (active) colors.action else Color.Transparent, PillShape)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(

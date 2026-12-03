@@ -1,7 +1,16 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cashbookbd.core.MenuStylePref
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,9 +57,9 @@ fun SectionHeading(title: String, modifier: Modifier = Modifier) {
  * arranged the menu ([arranged]) — in their saved flat order, exactly as the
  * web switches between its `SIDEBAR_SUB_DEFAULTS` and the user's own order.
  *
- * Design C: one list of full-width rows on the white sheet, each group's icon
- * wells in that group's colour (see [LocalMenuTileIndex]). There is no tile
- * grid any more, so the old Modern/Classic menu style no longer changes this.
+ * Normal menu (Design C): one list of full-width rows on the white sheet, each
+ * group's icon wells in that group's colour (see [LocalMenuTileIndex]).
+ * Modern menu ([MenuStylePref], account menu): [ModernMenuGrid].
  */
 @Composable
 fun <T> SectionMenuList(
@@ -64,6 +73,12 @@ fun <T> SectionMenuList(
     val rows: List<MenuGroups.Row<T>> = remember(menuId, items, arranged) {
         if (arranged) items.map { MenuGroups.Row.Entry(it) }
         else MenuGroups.rows(menuId, items, keyOf)
+    }
+
+    val modern by MenuStylePref.modern(LocalContext.current).collectAsStateWithLifecycle()
+    if (modern) {
+        ModernMenuGrid(rows, modifier, itemContent)
+        return
     }
 
     LazyColumn(
@@ -92,6 +107,74 @@ fun <T> SectionMenuList(
                     item(key = "i$index") {
                         CompositionLocalProvider(LocalMenuTileIndex provides wellGroup) {
                             itemContent(row.item)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Modern Menu: every heading's items in one card, as a grid of tiles. Items
+ * before the first heading (or a user-arranged flat list) share an untitled card.
+ */
+@Composable
+private fun <T> ModernMenuGrid(
+    rows: List<MenuGroups.Row<T>>,
+    modifier: Modifier,
+    itemContent: @Composable (T) -> Unit,
+) {
+    val sections = remember(rows) {
+        val out = mutableListOf<Pair<String?, MutableList<T>>>()
+        rows.forEach { row ->
+            when (row) {
+                is MenuGroups.Row.Heading -> out += row.title to mutableListOf()
+                is MenuGroups.Row.Entry -> {
+                    if (out.isEmpty()) out += null to mutableListOf()
+                    out.last().second += row.item
+                }
+            }
+        }
+        out.filter { it.second.isNotEmpty() }
+    }
+    val columns = if (LocalConfiguration.current.screenWidthDp < 360) 3 else 4
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .clip(SheetShape)
+            .background(MaterialTheme.colorScheme.surface),
+        contentPadding = PaddingValues(start = ScreenGutter, end = ScreenGutter, top = 10.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        sections.forEachIndexed { index, (title, items) ->
+            item(key = "s$index") {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
+                        if (title != null) {
+                            Text(
+                                text = NavigationLabels.of(title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = AppFontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(start = 6.dp, bottom = 6.dp),
+                            )
+                        }
+                        CompositionLocalProvider(LocalMenuTileMode provides true) {
+                            items.chunked(columns).forEachIndexed { lineIndex, line ->
+                                Row(Modifier.fillMaxWidth()) {
+                                    line.forEachIndexed { i, item ->
+                                        Box(Modifier.weight(1f)) {
+                                            CompositionLocalProvider(
+                                                LocalMenuTileIndex provides lineIndex * columns + i,
+                                            ) { itemContent(item) }
+                                        }
+                                    }
+                                    // Keep a short last row's tiles the same width as the rest.
+                                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
                         }
                     }
                 }

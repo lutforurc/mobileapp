@@ -24,8 +24,11 @@
     <string name="account_dark">ডার্ক মোড</string>
     <string name="account_light">লাইট মোড</string>
     <string name="account_full_screen">ফুল স্ক্রিন</string>
-    <string name="account_language_bangla">বাংলা</string>
+    <string name="account_language_bangla">BN</string>
     <string name="account_language">ভাষা</string>
+    <string name="account_menu_style">মেনু</string>
+    <string name="menu_style_normal">নরমাল</string>
+    <string name="menu_style_modern">মডার্ন</string>
     <string name="account_log_out">লগ আউট</string>
     <string name="account_signed_in">সাইন ইন করা আছে</string>
     <string name="account_trx_date">লেনদেনের তারিখ %1$s</string>

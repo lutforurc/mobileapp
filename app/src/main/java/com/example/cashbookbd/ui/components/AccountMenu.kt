@@ -93,8 +93,11 @@ fun AccountMenu(
     /** English | বাংলা row, drawn after Subscription and before the switches. */
     showLanguage: Boolean = false,
     isBangla: Boolean = false,
-    localLanguageLabel: String = "বাংলা",
+    localLanguageLabel: String = "BN",
     onLanguageChange: (Boolean) -> Unit = {},
+    /** Normal | Modern section-page layout, just above Language; shown only when [onMenuStyleChange] is given. */
+    isModernMenu: Boolean = false,
+    onMenuStyleChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** The fallback avatar icon's colour; the shell passes the gradient's ink. */
     avatarTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
@@ -124,6 +127,22 @@ fun AccountMenu(
 
             items.filterNot { it.afterToggles }.forEach { item ->
                 AccountMenuEntry(item, onDismiss = { expanded = false })
+            }
+
+            // Owner's place for it: just above Language.
+            if (onMenuStyleChange != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.account_menu_style)) },
+                    trailingIcon = {
+                        LanguageSwitcher(
+                            isBangla = isModernMenu,
+                            firstLabel = stringResource(R.string.menu_style_normal),
+                            localLabel = stringResource(R.string.menu_style_modern),
+                            onSelect = onMenuStyleChange,
+                        )
+                    },
+                    onClick = { onMenuStyleChange(!isModernMenu) },
+                )
             }
 
             // Placed where the owner asked: after Subscription, before Light.

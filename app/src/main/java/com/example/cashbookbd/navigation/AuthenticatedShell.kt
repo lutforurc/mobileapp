@@ -483,6 +483,9 @@ fun AuthenticatedShell(
                         showLanguage = true,
                         isBangla = isBangla,
                         localLanguageLabel = stringResource(R.string.account_language_bangla),
+                        isModernMenu = com.example.cashbookbd.core.MenuStylePref.modern(context)
+                            .collectAsStateWithLifecycle().value,
+                        onMenuStyleChange = { com.example.cashbookbd.core.MenuStylePref.set(context, it) },
                         onLanguageChange = { bangla ->
                             applyLanguageChoice(
                                 context,
