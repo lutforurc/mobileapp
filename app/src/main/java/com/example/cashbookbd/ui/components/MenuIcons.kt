@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.rounded.AssignmentReturn
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -24,7 +25,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
  */
 object MenuIcons {
 
-    /** One glyph per report title (lowercase), so neighbours never repeat. */
+    /**
+     * One glyph per menu item title (lowercase) -- reports and every section
+     * menu -- chosen so no two items in the same menu share a picture.
+     */
     private val exact: Map<String, ImageVector> = mapOf(
         // Cash & bank
         "cashbook" to Icons.Rounded.Payments,
@@ -89,6 +93,157 @@ object MenuIcons {
         "salary mismatch" to Icons.Rounded.ReportProblem,
         "bonus reports" to Icons.Rounded.Redeem,
         "comparison" to Icons.Rounded.Compare,
+        // Transaction menu
+        "cash received" to Icons.Rounded.Payments,
+        "cash payment" to Icons.Rounded.Money,
+        "bank received" to Icons.Rounded.AccountBalance,
+        "bank payment" to Icons.Rounded.Atm,
+        "bank reconciliation" to Icons.Rounded.PublishedWithChanges,
+        "cheque register" to Icons.Rounded.EditNote,
+        "year closing" to Icons.Rounded.LockClock,
+        "budget" to Icons.Rounded.DonutLarge,
+        "installments" to Icons.Rounded.EventRepeat,
+        "employee loan" to Icons.Rounded.CreditCard,
+        "advance for purchase" to Icons.Rounded.ShoppingCartCheckout,
+        "journal" to Icons.Rounded.Book,
+        "accounts transaction" to Icons.Rounded.SyncAlt,
+        // Invoice menu
+        "sales" to Icons.Rounded.PointOfSale,
+        "sales import" to Icons.Rounded.UploadFile,
+        "purchase" to Icons.Rounded.ShoppingCart,
+        "purchase import" to Icons.Rounded.DriveFolderUpload,
+        "labour invoice" to Icons.Rounded.Construction,
+        "combined invoice" to Icons.Rounded.Layers,
+        "delivery" to Icons.Rounded.LocalShipping,
+        // Admin menu
+        "company list" to Icons.Rounded.Domain,
+        "branch list" to Icons.Rounded.Store,
+        "software information" to Icons.Rounded.Info,
+        "arrange menu" to Icons.Rounded.DashboardCustomize,
+        "user list" to Icons.Rounded.ManageAccounts,
+        "online users" to Icons.Rounded.OnlinePrediction,
+        "login history" to Icons.Rounded.Login,
+        "company user" to Icons.Rounded.SupervisorAccount,
+        "resellers" to Icons.Rounded.Storefront,
+        "admin notifications" to Icons.Rounded.Campaign,
+        "in-app messages" to Icons.Rounded.Forum,
+        "inventory systems" to Icons.Rounded.Inventory,
+        "tutorial videos" to Icons.Rounded.VideoLibrary,
+        "website templates" to Icons.Rounded.Web,
+        "sms logs" to Icons.Rounded.MarkChatRead,
+        "sms templates" to Icons.Rounded.Textsms,
+        "roles" to Icons.Rounded.AdminPanelSettings,
+        "add roles" to Icons.Rounded.GroupAdd,
+        "add permission" to Icons.Rounded.Key,
+        "day close" to Icons.Rounded.Bedtime,
+        "add group report" to Icons.Rounded.LibraryAdd,
+        "orders" to Icons.Rounded.Assignment,
+        "order with transaction" to Icons.Rounded.AssignmentTurnedIn,
+        "average price" to Icons.Rounded.PriceChange,
+        "pending deliveries" to Icons.Rounded.PendingActions,
+        "delivery history" to Icons.Rounded.LocalShipping,
+        "approval center" to Icons.Rounded.Verified,
+        "voucher approval" to Icons.Rounded.TaskAlt,
+        "approval remove" to Icons.Rounded.RemoveDone,
+        "change voucher type" to Icons.Rounded.ChangeCircle,
+        "voucher upload" to Icons.Rounded.UploadFile,
+        "bulk upload" to Icons.Rounded.CloudUpload,
+        // Customers menu
+        "customer & supplier" to Icons.Rounded.People,
+        "opening import" to Icons.Rounded.UploadFile,
+        "coa l1" to Icons.Rounded.LooksOne,
+        "coa l2" to Icons.Rounded.LooksTwo,
+        "coa l3" to Icons.Rounded.Looks3,
+        "accounts head list" to Icons.Rounded.AccountTree,
+        "bank opening" to Icons.Rounded.AccountBalance,
+        // HRM menu
+        "employees" to Icons.Rounded.Badge,
+        "designation levels" to Icons.Rounded.Stairs,
+        "designations" to Icons.Rounded.WorkspacePremium,
+        "manual attendance" to Icons.Rounded.EditCalendar,
+        "overtime report" to Icons.Rounded.MoreTime,
+        "monthly attendance" to Icons.Rounded.CalendarMonth,
+        "branch attendance" to Icons.Rounded.Apartment,
+        "holiday calendar" to Icons.Rounded.BeachAccess,
+        "leave applications" to Icons.Rounded.FlightTakeoff,
+        "attendance setup" to Icons.Rounded.Tune,
+        "salary generate" to Icons.Rounded.Paid,
+        "bonus generate" to Icons.Rounded.CardGiftcard,
+        "salary reports" to Icons.AutoMirrored.Rounded.ReceiptLong,
+        // Labour menu
+        "category" to Icons.Rounded.Category,
+        "item" to Icons.Rounded.Handyman,
+        // Production menu
+        "production entry" to Icons.Rounded.Factory,
+        "scheme" to Icons.Rounded.LocalOffer,
+        "recipe" to Icons.Rounded.Science,
+        "register" to Icons.Rounded.AppRegistration,
+        "free goods" to Icons.Rounded.CardGiftcard,
+        "near expiry" to Icons.Rounded.EventBusy,
+        // Products menu
+        "brand list" to Icons.Rounded.Loyalty,
+        "category list" to Icons.Rounded.Category,
+        "product group" to Icons.Rounded.Workspaces,
+        "pack size" to Icons.Rounded.AspectRatio,
+        "product list" to Icons.Rounded.Inventory2,
+        "low stock" to Icons.AutoMirrored.Rounded.TrendingDown,
+        "negative stock" to Icons.Rounded.RemoveCircle,
+        "slow moving" to Icons.Rounded.HourglassEmpty,
+        "warehouse difference" to Icons.Rounded.Warehouse,
+        "product unit" to Icons.Rounded.Scale,
+        // Real estate menu
+        "check register" to Icons.Rounded.EditNote,
+        "location" to Icons.Rounded.Place,
+        "projects" to Icons.Rounded.Architecture,
+        "buildings" to Icons.Rounded.Domain,
+        "floor list" to Icons.Rounded.Layers,
+        "unit list" to Icons.Rounded.MeetingRoom,
+        "charges" to Icons.Rounded.Bolt,
+        // Requisition menu
+        "requisitions" to Icons.Rounded.Assignment,
+        "create" to Icons.Rounded.AddCircle,
+        // Subscription menu
+        "my plan" to Icons.Rounded.WorkspacePremium,
+        "pricing" to Icons.Rounded.Sell,
+        "payment submit" to Icons.Rounded.Payment,
+        "billing history" to Icons.AutoMirrored.Rounded.ReceiptLong,
+        "subscription admin" to Icons.Rounded.AdminPanelSettings,
+        "subscription plans" to Icons.Rounded.Style,
+        // Company scheme menu
+        "company scheme receivable" to Icons.Rounded.Savings,
+        "company scheme receipts" to Icons.Rounded.Receipt,
+        "company scheme" to Icons.Rounded.LocalOffer,
+        // VR settings menu
+        "voucher delete" to Icons.Rounded.DeleteSweep,
+        "installment delete" to Icons.Rounded.EventBusy,
+        "voucher date change" to Icons.Rounded.EditCalendar,
+        "recycle bin" to Icons.Rounded.RestoreFromTrash,
+        "history" to Icons.Rounded.History,
+        "log changes" to Icons.Rounded.ManageHistory,
+        "report mismatch" to Icons.Rounded.ReportProblem,
+        // Hotel menu
+        "dashboard" to Icons.Rounded.SpaceDashboard,
+        "bookings" to Icons.Rounded.BookOnline,
+        "hall booking" to Icons.Rounded.MeetingRoom,
+        "calendar" to Icons.Rounded.CalendarMonth,
+        "housekeeping" to Icons.Rounded.CleaningServices,
+        "amenity issue" to Icons.Rounded.RoomService,
+        "payment entry" to Icons.Rounded.Money,
+        "received entry" to Icons.Rounded.Payments,
+        "reports" to Icons.Rounded.Assessment,
+        "rooms & seats setup" to Icons.Rounded.Bed,
+        // Assets menu
+        "categories" to Icons.Rounded.Category,
+        "items" to Icons.Rounded.Inventory2,
+        "under construction" to Icons.Rounded.Construction,
+        "depreciation" to Icons.AutoMirrored.Rounded.TrendingDown,
+        "schedule" to Icons.Rounded.Schedule,
+        "handovers" to Icons.Rounded.Handshake,
+        "verification" to Icons.Rounded.FactCheck,
+        // Product tracking menu
+        "tracking" to Icons.Rounded.TrackChanges,
+        "statement" to Icons.Rounded.Description,
+        "receivable & payable" to Icons.Rounded.SwapVert,
     )
 
     private val table: List<Pair<List<String>, ImageVector>> = listOf(
