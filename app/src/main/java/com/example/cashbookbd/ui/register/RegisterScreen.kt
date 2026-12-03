@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -333,6 +333,7 @@ private fun OtpInput(
 ) {
     BasicTextField(
         value = value,
+        modifier = Modifier.fillMaxWidth(),
         onValueChange = { new ->
             val digits = new.filter(Char::isDigit).take(OTP_LENGTH)
             onValueChange(digits)
@@ -343,13 +344,20 @@ private fun OtpInput(
         // The field itself is never shown — the decoration is the whole UI.
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Boxes shrink to share the width on a narrow phone: six 46dp
+            // boxes plus gaps (316dp) overflowed a 360dp screen's content area.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            ) {
                 repeat(OTP_LENGTH) { index ->
                     val digit = value.getOrNull(index)?.toString() ?: ""
                     val active = index == value.length
                     Box(
                         modifier = Modifier
-                            .size(width = 46.dp, height = 54.dp)
+                            .weight(1f, fill = false)
+                            .width(46.dp)
+                            .height(54.dp)
                             .border(
                                 width = if (active) 2.dp else 1.dp,
                                 color = if (active) {

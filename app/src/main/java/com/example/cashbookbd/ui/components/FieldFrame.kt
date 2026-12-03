@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +44,13 @@ import com.example.cashbookbd.ui.theme.AppShape
 val FormFieldHeight = 36.dp
 
 /**
- * One corner shape for every form control, aliased to the app-wide [AppShape]
- * token — fields, the buttons in [AppButtons], menus and cards all resolve to
- * that single radius, so they can never drift apart.
+ * The corner shape of every form control — input, dropdown, date field and
+ * the buttons in [AppButtons] — currently square (radius 0). Cards, menus and
+ * dialogs keep the app-wide [AppShape]. Change [FormFieldRadius] here and
+ * every field and button follows.
  */
-val FormFieldShape = AppShape
+val FormFieldRadius = 0.dp
+val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 
 /** Where the floating label starts, from the field's left edge. */
 private val LabelStartInset = 16.dp

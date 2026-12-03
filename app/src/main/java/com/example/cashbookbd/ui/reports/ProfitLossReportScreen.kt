@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -21,11 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,10 +33,6 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -160,38 +155,6 @@ private fun FilterCard(
             canApply = state.canApply,
             isLoading = state.isReportLoading,
         )
-    }
-}
-
-@Composable
-private fun BranchDropdown(
-    branches: List<BranchOption>,
-    selected: BranchOption?,
-    isLoading: Boolean,
-    onSelected: (BranchOption) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        PickerField(
-            label = "Select Branch",
-            value = selected?.name ?: if (isLoading) "Loading branches…" else "",
-            placeholder = "Select Branch",
-            trailingIcon = Icons.Filled.ArrowDropDown,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { if (branches.isNotEmpty()) expanded = true },
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            branches.forEach { branch ->
-                DropdownMenuItem(
-                    text = { Text(branch.name) },
-                    onClick = {
-                        onSelected(branch)
-                        expanded = false
-                    },
-                )
-            }
-        }
     }
 }
 

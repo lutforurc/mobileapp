@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.admin
 
+import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -18,18 +20,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +36,6 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
-import com.example.cashbookbd.ui.components.DropdownAnchorField
 import com.example.cashbookbd.ui.components.FieldButton
 import com.example.cashbookbd.admin.AdminKind
 import com.example.cashbookbd.di.ServiceLocator
@@ -236,34 +230,6 @@ private fun VoucherNoField(value: String, onChange: (String) -> Unit) {
         label = "Enter Voucher Number",
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BranchDropdown(
-    branches: List<BranchOption>,
-    selected: BranchOption?,
-    isLoading: Boolean,
-    onSelected: (BranchOption) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.fillMaxWidth()) {
-        DropdownAnchorField(
-            label = "Select Branch",
-            valueText = selected?.name,
-            placeholder = if (isLoading) "Loading…" else "",
-            onClick = { if (branches.isNotEmpty()) expanded = true },
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            branches.forEach { branch ->
-                DropdownMenuItem(
-                    text = { Text(branch.name) },
-                    onClick = { onSelected(branch); expanded = false },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
-            }
-        }
-    }
 }
 
 @Composable

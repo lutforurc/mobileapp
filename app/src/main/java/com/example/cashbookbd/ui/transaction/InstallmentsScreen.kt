@@ -71,12 +71,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Transaction â†’ Installments â€” a port of the web's InstallmentDetails page: a
+ * Transaction → Installments — a port of the web's InstallmentDetails page: a
  * customer picker with a "Show All" toggle, the customer's installment
  * schedule (Sl / Sales Invoice / Installment No / Inst. Date / Inst. Amount /
  * Action / Status), a Receive dialog per due row, the payments-details popup
  * behind an installment number, and the Early Payment panel when the invoice
- * carries a discount. Not the Due Installments report â€” that stays under
+ * carries a discount. Not the Due Installments report — that stays under
  * Reports.
  */
 
@@ -122,7 +122,7 @@ class InstallmentsViewModel(
     private val _uiState = MutableStateFlow(InstallmentsUiState())
     val uiState: StateFlow<InstallmentsUiState> = _uiState.asStateFlow()
 
-    /** Customer accounts â€” same unrestricted COA search the web's picker uses. */
+    /** Customer accounts — same unrestricted COA search the web's picker uses. */
     suspend fun searchCustomers(query: String): Resource<List<LedgerDropdownItem>> =
         ledgerRepository.searchLedgers(query)
 
@@ -393,7 +393,7 @@ fun InstallmentsScreen(
 
     state.receiveTarget?.let { target ->
         InstallmentReceiveDialog(
-            subtitle = "${target.invoiceNo} â€” installment ${target.installmentNo}",
+            subtitle = "${target.invoiceNo} — installment ${target.installmentNo}",
             amount = state.receiveAmount,
             remarks = state.receiveRemarks,
             isSaving = state.isReceiving,
@@ -430,7 +430,7 @@ private fun installmentColumns(
                 if (r.payments.isEmpty()) {
                     cellText(r.installmentNo, align = TextAlign.Center, color = onScreen)
                 } else {
-                    // Tappable, like the web's "#N Details" chip â€” opens the receipts.
+                    // Tappable, like the web's "#N Details" chip — opens the receipts.
                     ReportTableCell.Slot {
                         Column(
                             modifier = Modifier

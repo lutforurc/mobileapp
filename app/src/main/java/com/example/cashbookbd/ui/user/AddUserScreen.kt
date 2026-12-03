@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.user
 
+import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -11,20 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -116,6 +111,7 @@ fun AddUserScreen(
                     selected = state.branch,
                     isLoading = state.isLoadingOptions,
                     onSelected = viewModel::onBranch,
+                    label = "Branch",
                 )
                 RoleDropdown(
                     roles = state.roles,
@@ -172,24 +168,6 @@ private fun Field(
         visualTransformation = if (isPassword) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         keyboardType = if (isPassword) KeyboardType.Password else keyboard,
         modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
-private fun BranchDropdown(
-    branches: List<BranchOption>,
-    selected: BranchOption?,
-    isLoading: Boolean,
-    onSelected: (BranchOption) -> Unit,
-) {
-    AppSelectDropdown(
-        label = "Branch",
-        options = branches.map { SelectorOption(it.id.toString(), it.name) },
-        selected = selected?.let { SelectorOption(it.id.toString(), it.name) },
-        onSelected = { option ->
-            branches.firstOrNull { it.id.toString() == option.id }?.let(onSelected)
-        },
-        placeholder = if (isLoading) "Loading…" else "",
     )
 }
 

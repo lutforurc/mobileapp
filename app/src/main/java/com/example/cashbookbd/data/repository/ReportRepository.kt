@@ -24,10 +24,18 @@ class ReportRepository(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     /** The signed-in user's own branch — listed first, so it is every picker's default. */
     private val ownBranchId: () -> Long? = { null },
+    /**
+     * The signed-in user's branch type (`branch_types_id`; 1 = Head Office),
+     * or null while settings are still loading.
+     */
+    private val ownBranchTypeId: () -> Int? = { null },
 ) {
 
     companion object {
         private const val HTTP_UNAUTHORIZED = 401
+
+        /** `branch_types_id` of a Head Office branch. */
+        const val HEAD_OFFICE_BRANCH_TYPE = 1
     }
 
     /**
@@ -57,8 +65,21 @@ class ReportRepository(
             // so every screen that preselects the first branch defaults to it,
             // as the web does with setBranchId(user.branch_id).
             val own = ownBranchId()
-            val branches = payload?.items.orEmpty().mapNotNull { it.toBranchOption() }
-                .sortedByDescending { it.id == own }
+            val all = payload?.items.orEmpty().mapNotNull { it.toBranchOption() }
+            // Branch dropdown rule: a Head Office user picks from every branch
+            // of the company; anyone else sees only their own branch. The API
+            // applies the same rule, but it also widens the list for Super
+            // Admins and older servers may not narrow it at all, so the phone
+            // holds the line itself. Skipped while the branch type is unknown
+            // (settings not loaded) or the own branch is missing from the
+            // list, so a picker is never left empty.
+            val headOffice = ownBranchTypeId()?.let { it == HEAD_OFFICE_BRANCH_TYPE }
+            val scoped = if (headOffice == false && own != null && all.any { it.id == own }) {
+                all.filter { it.id == own }
+            } else {
+                all
+            }
+            val branches = scoped.sortedByDescending { it.id == own }
             // Backend's current business date (dd/MM/yyyy) — used as the default range.
             val transactionDate = SimpleDate.fromDisplay(payload?.transactionDate)
             Resource.Success(BranchList(branches = branches, transactionDate = transactionDate))

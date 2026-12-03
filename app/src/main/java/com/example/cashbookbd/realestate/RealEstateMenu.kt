@@ -7,7 +7,7 @@ import com.example.cashbookbd.session.WILDCARD_PERMISSION
 /**
  * One entry in the Real Estate menu, mirroring the web sidebar's "Real Estate"
  * group. The whole section is shown only to business type 9 (Real Estate)
- * branches, like the web â€” see [visibleForBranch].
+ * branches, like the web — see [visibleForBranch].
  */
 data class RealEstateItem(
     val key: String,
@@ -39,14 +39,14 @@ object RealEstateMenu {
 
     val all: List<RealEstateItem> = listOf(
         // Each screen answers to a permission of its own since api 758e5b79 /
-        // react fac73c8a â€” the menu used to be gated as a whole, so whoever
+        // react fac73c8a — the menu used to be gated as a whole, so whoever
         // could open it could open every screen in it. The migration SQL
         // grants each new permission to exactly the roles that already hold
         // real.estate.view, so nobody gains or loses access on the day it
         // runs; what changes is that a screen can now be taken away alone.
         // Check Register carries its own permission on the web route.
         RealEstateItem("reCheckRegister", "Check Register", listOf("check.register.view")),
-        // The web sidebar has no Location entry â€” this mobile-only list keeps
+        // The web sidebar has no Location entry — this mobile-only list keeps
         // the section's base permission.
         RealEstateItem("reAreas", "Location", listOf("real.estate.area.view")),
         RealEstateItem("reProjects", "Projects", listOf("real.estate.project.view")),
@@ -57,7 +57,7 @@ object RealEstateMenu {
         RealEstateItem(FLAT_LAYOUT_KEY, "Layout", listOf("real.estate.layout.view")),
         RealEstateItem(UNIT_SALES_KEY, "Unit Sales", listOf("real.estate.unit.sale.view")),
         RealEstateItem(SOLD_UNITS_KEY, "Sold Units", listOf("real.estate.sold.unit.view")),
-        // The sales book of a project read end to end â€” its own permission, so
+        // The sales book of a project read end to end — its own permission, so
         // reading what every buyer paid is not handed out with the right to
         // enter a sale. Web sidebar order: right before Installment Create.
         RealEstateItem(SALES_SUMMARY_KEY, "Sales Summary", listOf("real.estate.sales.summary")),
@@ -101,7 +101,7 @@ object RealEstateMenu {
 
     /**
      * The permissions guarding item [key], for route-level gates. An unknown key
-     * falls back to the full-access wildcard â€” fail closed, like ReportMenu.
+     * falls back to the full-access wildcard — fail closed, like ReportMenu.
      */
     fun permissionsFor(key: String): List<String> =
         byKey(key)?.anyOf ?: listOf(WILDCARD_PERMISSION)

@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.vrsettings
 
+import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -18,18 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +35,6 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.AppTextField
-import com.example.cashbookbd.ui.components.DropdownAnchorField
 import com.example.cashbookbd.ui.components.FieldButton
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
@@ -185,24 +178,6 @@ private fun DateChangeFields(state: VrSettingsFormUiState, viewModel: VrSettings
     state.rangeError?.let {
         Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
-}
-
-@Composable
-private fun BranchDropdown(
-    branches: List<BranchOption>,
-    selected: BranchOption?,
-    isLoading: Boolean,
-    onSelected: (BranchOption) -> Unit,
-) {
-    com.example.cashbookbd.ui.components.AppSelectDropdown(
-        label = "Select Branch",
-        options = branches.map { com.example.cashbookbd.ui.reports.model.SelectorOption(it.id.toString(), it.name) },
-        selected = selected?.let { com.example.cashbookbd.ui.reports.model.SelectorOption(it.id.toString(), it.name) },
-        onSelected = { option ->
-            branches.firstOrNull { it.id.toString() == option.id }?.let(onSelected)
-        },
-        placeholder = if (isLoading) "Loading…" else "",
-    )
 }
 
 @Composable

@@ -468,13 +468,21 @@ private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null)
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // A plain marker, not a boxed chip: the box read as a button
+                // that did nothing when tapped.
+                Icon(
+                    Icons.Filled.Place,
+                    contentDescription = null,
+                    tint = accents.blue,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = dashboard.branchName,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = AppFontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                IconChip(icon = Icons.Filled.Place, tint = accents.blue)
             }
             HorizontalDivider(color = MaterialTheme.appColors.divider)
 
@@ -850,19 +858,6 @@ private fun LowStockCard(lowStock: LowStock) {
                 }
             }
         }
-    }
-}
-
-/** A small tinted rounded-square icon badge. */
-@Composable
-private fun IconChip(icon: ImageVector, tint: Color) {
-    Box(
-        modifier = Modifier
-            .size(34.dp)
-            .background(tint.asTint(), AppShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
 
