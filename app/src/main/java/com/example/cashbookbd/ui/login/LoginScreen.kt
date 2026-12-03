@@ -24,6 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAddAlt1
+import androidx.compose.material3.HorizontalDivider
+import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -288,33 +291,37 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        // Draws nothing where the server has no Google client id.
+        Spacer(Modifier.height(12.dp))
+
+        // The web sign-in's "or continue with" rule, then its two buttons.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.appColors.divider)
+            Text(
+                text = stringResource(R.string.login_or_continue_with),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.appColors.divider)
+        }
+
+        // Google is missing where the server has no client id: New Company then fills the row.
         GoogleSignInButton(
             snackbarHostState = snackbarHostState,
             onSignedIn = onLoginSuccess,
             enabled = !uiState.isLoading,
             rememberMe = uiState.rememberMe,
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        // Mirrors the web sign-in's "Register your company" affordance.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+            text = "Google",
         ) {
-            Text(
-                text = stringResource(R.string.login_new_here),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            LinkButton(
-                text = stringResource(R.string.login_register_company),
+            SecondaryButton(
+                text = stringResource(R.string.login_new_company),
                 onClick = onRegisterClick,
                 enabled = !uiState.isLoading,
+                icon = Icons.Filled.PersonAddAlt1,
+                modifier = Modifier.weight(1f),
             )
         }
     }

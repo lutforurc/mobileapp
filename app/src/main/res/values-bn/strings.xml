@@ -50,8 +50,8 @@
     <string name="login_remember_me">আমাকে মনে রাখুন</string>
     <string name="login_button">লগ ইন</string>
     <string name="login_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
-    <string name="login_new_here">নতুন এসেছেন?</string>
-    <string name="login_register_company">আপনার কোম্পানি নিবন্ধন করুন</string>
+    <string name="login_or_continue_with">অথবা এর মাধ্যমে চালিয়ে যান</string>
+    <string name="login_new_company">নতুন কোম্পানি</string>
     <string name="login_dismiss">বন্ধ করুন</string>
 
     <!-- Login: device limit panel -->

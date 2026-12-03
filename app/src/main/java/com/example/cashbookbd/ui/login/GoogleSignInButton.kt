@@ -1,7 +1,10 @@
 package com.example.cashbookbd.ui.login
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,6 +59,10 @@ fun GoogleSignInButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     rememberMe: Boolean = true,
+    text: String = "Continue with Google",
+    // A second button sharing the row (the web sign-in's "New Company"); it is
+    // drawn even where Google is off, then alone across the row.
+    beside: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -64,7 +71,7 @@ fun GoogleSignInButton(
     val session = remember { ServiceLocator.provideSessionRepository(context) }
 
     val clientId by produceState<String?>(initialValue = null) { value = auth.googleClientId() }
-    val serverClientId = clientId ?: return
+    if (clientId == null && beside == null) return
 
     var idToken by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -117,8 +124,10 @@ fun GoogleSignInButton(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        clientId?.let { serverClientId ->
         SecondaryButton(
-            text = "Continue with Google",
+            text = text,
             onClick = {
                 val host = activity ?: return@SecondaryButton
                 busy = true
@@ -153,8 +162,11 @@ fun GoogleSignInButton(
             enabled = enabled && !busy,
             isLoading = busy && askEmail == null && releasingId == null,
             logo = painterResource(R.drawable.ic_google),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
         )
+        }
+        beside?.invoke(this)
+        }
 
         block?.let {
             Spacer(Modifier.height(8.dp))

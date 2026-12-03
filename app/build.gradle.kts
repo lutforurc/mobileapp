@@ -44,8 +44,8 @@ val hasReleaseSigning = keystoreProps.getProperty("storeFile")
 // val baseUrl = "https://mbdpp.cashbookbd.com/api/" 
 //val baseUrl = "https://kps.cashbookbd.com/api/"
 // val baseUrl = "https://kbr.cashbookbd.com/api/"
-// val baseUrl = "https://my.cashbookbd.com/api/"
-val baseUrl = "https://ppd.cashbookbd.com/api/"
+val baseUrl = "https://my.cashbookbd.com/api/"
+// val baseUrl = "https://ppd.cashbookbd.com/api/"
  // val baseUrl = "http://cashbook_api.test/api/"
 
 /**
@@ -178,7 +178,7 @@ android {
             // (e.g. "192.168.1.50") and add that IP to network_security_config.xml.
             // To point debug at production, restore the nibirnirman URL + empty IP.
             buildConfigField("String", "BASE_URL", javaStringLiteral(baseUrl))
-            buildConfigField("String", "LOCAL_HOST_IP", "\"\"")
+            buildConfigField("String", "LOCAL_HOST_IP", "\"10.0.2.2\"")
 
             // Prefill login ONLY in debug, and ONLY if the developer opted in via
             // local.properties. Empty when unset, so a debug build still shows
