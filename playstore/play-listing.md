@@ -73,9 +73,20 @@ Accounting, inventory, hotel & HRM for your business — in English and Bangla.
 
 **Full description (4000 chars max):**
 ```
-CashBookBD is a complete business management system for shops, distributors,
-manufacturers, real-estate companies and hotels. Your team records the day's
-work on the phone; the office sees it instantly on the web.
+CashBookBD is a complete accounting and business management system for
+electronics, tiles & sanitary, rod & cement, trading, commission agents,
+construction, real estate and hotels. Your team records the day's work on the phone; the
+office sees it instantly on the web.
+
+MADE FOR YOUR KIND OF BUSINESS
+• Electronics business — IMEI / serial stock, warranty and installment sales
+• Tiles & sanitary business — its own invoice form and stock by warehouse
+• Rod & cement business — orders, delivery tracking and customer dues
+• Trading and wholesale — purchase, sales, stock and customer dues
+• Commission agents — party accounts, commission and collection
+• Construction — project cost, labour bills and head-office remittance
+• Real estate — unit sales and installment schedules
+• Hotel & motel — bookings, check-in, folio and housekeeping
 
 DASHBOARD AT A GLANCE
 • Today's sales, purchases, received and payment — with 14-day trend lines
@@ -92,7 +103,7 @@ ACCOUNTING & VOUCHERS
 INVENTORY & PRODUCTS
 • Products with brand, category, unit, warranty and multi-warehouse support
 • Purchase and sales invoices, returns, orders with contract-quantity tracking
-• Stock reports across warehouses, plus low / negative / slow-moving alerts
+• Stock reports across warehouses, plus low-stock and slow-moving alerts
 • Branch issue and receive transfers, material issue, stock slips
 
 CUSTOMERS & SUPPLIERS
