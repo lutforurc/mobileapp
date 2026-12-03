@@ -103,18 +103,18 @@ fun PrimaryButton(
     /** Overrides the filled colour — the in-app campaigns' server-set button colour. */
     containerColor: androidx.compose.ui.graphics.Color? = null,
 ) {
-    val fill = containerColor ?: MaterialTheme.appColors.action
+    val fill = containerColor ?: MaterialTheme.appColors.buttonFill
     Button(
         onClick = onClick,
         enabled = enabled && !isLoading,
         shape = if (compact) CompactShape else ButtonShape,
-        // Design C: a disabled primary is the soft teal with dark teal ink --
+        // Design C: a disabled primary is the soft blue with the header-blue ink --
         // still recognisably the action, never a grey slab.
         colors = ButtonDefaults.buttonColors(
             containerColor = fill,
             contentColor = MaterialTheme.appColors.onAction,
-            disabledContainerColor = MaterialTheme.appColors.actionSoft,
-            disabledContentColor = MaterialTheme.appColors.onActionSoft,
+            disabledContainerColor = MaterialTheme.appColors.buttonSoft,
+            disabledContentColor = MaterialTheme.appColors.onButtonSoft,
         ),
         elevation = null,
         contentPadding = buttonPadding(compact),
@@ -126,7 +126,7 @@ fun PrimaryButton(
             isLoading = isLoading,
             // While loading the button is disabled, i.e. on the soft teal
             // fill: the spinner takes that fill's own ink.
-            spinnerColor = MaterialTheme.appColors.onActionSoft,
+            spinnerColor = MaterialTheme.appColors.onButtonSoft,
             compact = compact,
         )
     }

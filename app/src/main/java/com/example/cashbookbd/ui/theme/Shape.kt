@@ -61,4 +61,6 @@ val SmallShape = RoundedCornerShape(SmallCornerRadius)
  * -- its bottom edge runs off the screen.
  */
 val SheetCornerRadius = 28.dp
-val SheetShape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius)
+// Owner, 2026-12-03: the blue zone meets the sheet in a straight line, no rounded top corners.
+// SheetCornerRadius still rounds the dialogs.
+val SheetShape = RoundedCornerShape(0.dp)

@@ -184,6 +184,11 @@ data class BrandPalette(
     /** A form field's borderless fill. */
     val fieldFill: Color,
     /** A disabled primary button's fill — light teal, never a grey slab. */
+    /** Fill of the primary button: the header blue, so a screen has one heavy colour (owner, 2026-12-03). */
+    val buttonFill: Color,
+    /** A disabled primary button: [buttonSoft] fill with [onButtonSoft] ink. */
+    val buttonSoft: Color,
+    val onButtonSoft: Color,
     val actionSoft: Color,
     /** Ink on [actionSoft]. */
     val onActionSoft: Color,
@@ -342,6 +347,9 @@ val LightPalette = BrandPalette(
     onHeroZone = BrandSheet.White,
     onHeroZoneMuted = Color(0xFFC9D9E6),
     fieldFill = Color(0xFFEEF1F5),
+    buttonFill = BrandSheet.BlueDeep,
+    buttonSoft = Color(0xFFDCE8F1),
+    onButtonSoft = BrandSheet.BlueDeep,
     actionSoft = Color(0xFFD5ECEE),
     onActionSoft = Color(0xFF0F5F6B),
     dangerText = Color(0xFFC5281C),
@@ -434,6 +442,10 @@ val DarkPalette = BrandPalette(
     // The chip/input step: lighter than both the card and the screen, so a
     // borderless field still reads as a box on either.
     fieldFill = Color(0xFF242E39),
+    // Dark: the header blue sinks into the page, so the button is a step brighter.
+    buttonFill = Color(0xFF2F6E9E),
+    buttonSoft = Color(0xFF1B3345),
+    onButtonSoft = Color(0xFFA9C7DE),
     actionSoft = Color(0xFF173C46),
     onActionSoft = Color(0xFF9FD8DE),
     // The dark accent red already reads as text on dark surfaces.

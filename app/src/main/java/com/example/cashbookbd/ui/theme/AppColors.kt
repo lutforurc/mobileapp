@@ -110,6 +110,11 @@ data class AppColors(
     /** A form field's borderless fill. */
     val fieldFill: Color,
     /** A disabled primary button's fill — light teal, never a grey slab. */
+    /** Fill of the primary button: the header blue, so a screen has one heavy colour (owner, 2026-12-03). */
+    val buttonFill: Color,
+    /** A disabled primary button: [buttonSoft] fill with [onButtonSoft] ink. */
+    val buttonSoft: Color,
+    val onButtonSoft: Color,
     val actionSoft: Color,
     /** Ink on [actionSoft]. */
     val onActionSoft: Color,
@@ -229,6 +234,9 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     onHeroZone = p.onHeroZone,
     onHeroZoneMuted = p.onHeroZoneMuted,
     fieldFill = p.fieldFill,
+    buttonFill = p.buttonFill,
+    buttonSoft = p.buttonSoft,
+    onButtonSoft = p.onButtonSoft,
     actionSoft = p.actionSoft,
     onActionSoft = p.onActionSoft,
     dangerText = p.dangerText,
