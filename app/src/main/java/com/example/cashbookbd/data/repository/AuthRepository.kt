@@ -80,7 +80,10 @@ class AuthRepository(
         // the plan's device slot is freed. Fire-and-forget: logging out on the
         // phone must never wait on (or fail with) the network.
         if (!token.isNullOrBlank()) {
-            revokeScope.launch { runCatching { api.logout("Bearer $token") } }
+            // The server is read NOW, before the launch: the request itself runs
+            // later, after a Change server may already have switched it.
+            val revokeAt = com.example.cashbookbd.core.ServerConfig.currentBaseUrl + "logout"
+            revokeScope.launch { runCatching { api.logout(revokeAt, "Bearer $token", "1") } }
         }
         com.example.cashbookbd.data.remote.SessionExpiredSignal.clear()
         com.example.cashbookbd.navigation.ShellCounts.clear()

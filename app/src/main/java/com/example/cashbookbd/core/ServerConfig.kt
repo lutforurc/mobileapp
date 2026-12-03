@@ -33,6 +33,43 @@ object ServerConfig {
 
     val host: String get() = currentBaseUrl.toHttpUrlOrNull()?.host.orEmpty()
 
+    private const val DOMAIN = "cashbookbd.com"
+
+    /** A DNS label: lowercase letters, digits and '-', not at either end, at most 63. */
+    private val CODE = Regex("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+
+    /** "https://krf.cashbookbd.com/api/" → "krf"; null for a host outside cashbookbd.com. */
+    fun codeOf(address: String): String? {
+        val withScheme = if (address.contains("://")) address else "https://$address"
+        val host = withScheme.toHttpUrlOrNull()?.host?.lowercase() ?: return null
+        val code = host.removeSuffix(".$DOMAIN")
+        return if (code != host && CODE.matches(code)) code else null
+    }
+
+    /**
+     * What the Change server field shows: the company code of the current
+     * server. A non-cashbookbd address (only possible in debug, or saved by an
+     * older version of the app) is shown whole so it can still be read.
+     */
+    val currentCode: String get() = codeOf(currentBaseUrl) ?: currentBaseUrl
+
+    /**
+     * Keeps the field to a company code while it is typed: uppercase is
+     * lowered, anything a code cannot hold is dropped, and a pasted
+     * cashbookbd address shrinks to its code. A pasted http(s) address on any
+     * other host is cleared in a release build -- squeezing it into letters
+     * would only produce a code that points nowhere. A stray '.' typed after a
+     * code is just dropped. Debug builds leave anything address-like alone,
+     * so `http://cashbook_api.test` can still be typed.
+     */
+    fun cleanCode(input: String): String {
+        val raw = input.trim()
+        if (raw.contains('.') || raw.contains("://")) codeOf(raw)?.let { return it }
+        if (BuildConfig.DEBUG && (raw.contains('.') || raw.contains(':') || raw.contains('/'))) return raw
+        if (raw.contains("://")) return ""
+        return raw.lowercase().filter { it in 'a'..'z' || it in '0'..'9' || it == '-' }.take(63)
+    }
+
     /** Call once at process start, before any network use. */
     fun init(context: Context) {
         if (prefs != null) return
@@ -51,21 +88,29 @@ object ServerConfig {
         return true
     }
 
+    /** The build's own server, which "Reset to default" returns to. */
+    val defaultBaseUrl: String get() = BuildConfig.BASE_URL
+
     fun resetToDefault(): Boolean = set(BuildConfig.BASE_URL)
 
     /**
-     * "aft" → https://aft.cashbookbd.com/api/; a full URL is trimmed, its host
-     * lowercased and its path forced to /api/. Null when unusable. http is only
-     * accepted in debug builds (local `cashbook_api.test`).
+     * "aft" → https://aft.cashbookbd.com/api/. Null when unusable.
+     *
+     * ⚠️ A RELEASE BUILD ONLY EVER TALKS TO cashbookbd.com. The field used to
+     * take any https address, which let somebody talk a user into pointing the
+     * app at a look-alike server and typing their password into it. Now a code
+     * -- or a pasted cashbookbd address, reduced to its code -- is all it takes.
+     * Debug builds still accept a full URL (and http) for local
+     * `cashbook_api.test`.
      */
     fun normalize(input: String): String? {
         val raw = input.trim()
         if (raw.isEmpty()) return null
-        val withScheme = when {
-            raw.contains("://") -> raw
-            Regex("^[A-Za-z0-9-]+$").matches(raw) -> "https://${raw.lowercase()}.cashbookbd.com"
-            else -> "https://$raw"
-        }
+        val lower = raw.lowercase()
+        if (CODE.matches(lower)) return "https://$lower.$DOMAIN/api/"
+        codeOf(raw)?.let { return "https://$it.$DOMAIN/api/" }
+        if (!BuildConfig.DEBUG) return null
+        val withScheme = if (raw.contains("://")) raw else "https://$raw"
         val url = withScheme.toHttpUrlOrNull() ?: return null
         if (url.scheme != "https" && !(BuildConfig.DEBUG && url.scheme == "http")) return null
         return HttpUrl.Builder()

@@ -22,9 +22,11 @@ import com.example.cashbookbd.ui.components.Text
 import kotlinx.coroutines.launch
 
 /**
- * A "Change server" link; its dialog shows the current URL. Saving validates the address
- * first; when the server really changes, the old session (token, caches) is
- * wiped so nothing from one server is ever sent to another.
+ * A "Change server" link; its dialog asks only for the company code ("krf"),
+ * never the address -- https:// and .cashbookbd.com are the app's business
+ * (see ServerConfig.normalize). Saving validates the server first; when it
+ * really changes, the old session (token, caches) is wiped so nothing from one
+ * server is ever sent to another.
  */
 @Composable
 fun ServerSelector(onServerChanged: () -> Unit = {}) {
@@ -35,9 +37,13 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
     var error by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
 
-    fun apply(changed: Boolean) {
-        if (changed) {
+    // ⚠️ Logout FIRST, switch second. logout() pins the token's revoke to the
+    // server current at that moment; switching first sent the old token to the
+    // new server and left it alive on the old one.
+    fun switchTo(url: String) {
+        if (url != ServerConfig.currentBaseUrl) {
             ServiceLocator.provideAuthRepository(context).logout()
+            ServerConfig.set(url)
             onServerChanged()
         }
         open = false
@@ -46,7 +52,7 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
     // Only the link shows; the current server is seen inside the dialog.
     LinkButton(
         text = stringResource(R.string.server_change),
-        onClick = { input = ServerConfig.currentBaseUrl; error = null; open = true },
+        onClick = { input = ServerConfig.currentCode; error = null; open = true },
     )
 
     if (!open) return
@@ -57,10 +63,10 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
             Column {
                 AppTextField(
                     value = input,
-                    onValueChange = { input = it; error = null },
+                    onValueChange = { input = ServerConfig.cleanCode(it); error = null },
                     label = stringResource(R.string.server_dialog_hint),
                     enabled = !busy,
-                    keyboardType = KeyboardType.Uri,
+                    keyboardType = KeyboardType.Ascii,
                 )
                 error?.let {
                     Text(stringResource(it), color = MaterialTheme.colorScheme.error,
@@ -68,7 +74,7 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
                 }
                 LinkButton(
                     text = stringResource(R.string.server_reset),
-                    onClick = { apply(ServerConfig.resetToDefault()) },
+                    onClick = { switchTo(ServerConfig.defaultBaseUrl) },
                     enabled = !busy && !ServerConfig.isDefault,
                 )
             }
@@ -86,7 +92,7 @@ fun ServerSelector(onServerChanged: () -> Unit = {}) {
                     scope.launch {
                         val ok = ServerConfig.isReachable(url)
                         busy = false
-                        if (ok) apply(ServerConfig.set(url)) else error = R.string.server_unreachable
+                        if (ok) switchTo(url) else error = R.string.server_unreachable
                     }
                 },
             )

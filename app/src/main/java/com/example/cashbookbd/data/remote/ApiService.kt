@@ -38,6 +38,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface ApiService {
 
@@ -268,10 +269,19 @@ interface ApiService {
     suspend fun revokeDevice(@Path("tokenId") tokenId: Long): Response<RevokeDeviceResponse>
 
     /**
-     * POST {BASE_URL}/logout — deletes this phone's token on the server, freeing
+     * POST <server>/logout — deletes this phone's token on the server, freeing
      * its device slot. The token is passed explicitly: logout clears it on the
      * phone first, so AuthInterceptor has nothing to attach by the time this runs.
+     *
+     * ⚠️ [url] is the FULL logout URL of the server that issued the token, and
+     * [pinned] must be sent: the call runs after logout returns, and by then the
+     * user may have switched servers -- without the pin ServerRewriteInterceptor
+     * would carry the old token to the new server and leave it alive on the old.
      */
-    @POST("logout")
-    suspend fun logout(@Header("Authorization") bearer: String): Response<okhttp3.ResponseBody>
+    @POST
+    suspend fun logout(
+        @Url url: String,
+        @Header("Authorization") bearer: String,
+        @Header(NetworkModule.PINNED_SERVER_HEADER) pinned: String,
+    ): Response<okhttp3.ResponseBody>
 }

@@ -100,14 +100,25 @@ object NetworkModule {
     }
 
     /**
+     * Marks a request whose full URL was chosen on purpose and must not be
+     * moved -- logout revoking a token on the server that issued it, after the
+     * user may already have switched to another one. Stripped before sending.
+     */
+    const val PINNED_SERVER_HEADER = "X-Cashbook-Pinned-Server"
+
+    /**
      * Retrofit's baseUrl is fixed at build time; this sends each request bound
      * for the default host to [ServerConfig.currentBaseUrl] instead (path and
      * query kept). Runs before AuthInterceptor, so the token always goes to the
-     * server the user is signed in to.
+     * server the user is signed in to. A request carrying
+     * [PINNED_SERVER_HEADER] goes exactly where it was addressed.
      */
     private object ServerRewriteInterceptor : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val req = chain.request()
+            if (req.header(PINNED_SERVER_HEADER) != null) {
+                return chain.proceed(req.newBuilder().removeHeader(PINNED_SERVER_HEADER).build())
+            }
             val target = ServerConfig.currentBaseUrl.toHttpUrlOrNull()
             if (target == null || !req.url.host.equals(BASE_HOST, ignoreCase = true)) {
                 return chain.proceed(req)

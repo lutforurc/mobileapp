@@ -119,12 +119,12 @@
     <string name="dashboard_received">Received</string>
     <string name="dashboard_receive_remittance">Receive this remittance</string>
     <string name="server_change">Change server</string>
-    <string name="server_dialog_hint">Company code (e.g. aft) or full URL</string>
+    <string name="server_dialog_hint">Company code</string>
     <string name="server_save">Save</string>
     <string name="server_reset">Reset to default</string>
     <string name="server_cancel">Cancel</string>
-    <string name="server_invalid">Invalid URL. Use a company code or an https address.</string>
-    <string name="server_unreachable">Could not reach a Cashbook server at that address.</string>
+    <string name="server_invalid">Enter your company code, for example krf.</string>
+    <string name="server_unreachable">Could not find a Cashbook server for that code.</string>
     <string name="unsaved_title">Discard changes?</string>
     <string name="unsaved_message">What you have entered on this form has not been saved.</string>
     <string name="unsaved_discard">Discard</string>
