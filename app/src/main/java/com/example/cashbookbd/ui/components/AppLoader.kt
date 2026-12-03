@@ -21,18 +21,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.theme.BrandSheet
 import kotlin.math.min
-import androidx.compose.animation.core.FastOutSlowInEasing
 
 /*
  * ⚠️ THE APP'S ONLY SPINNER (owner, 2026-12-03). `scripts/design-check` fails
  * on a raw Material `CircularProgressIndicator(` anywhere else.
  *
  * It is the logo in motion. The logo is a ring of eight places round an empty
- * centre: seven ledger cells and, in the C's mouth, the coin. The coin travels
- * clockwise round the ring, and one after another each cell steps into the place the
- * coin has just left -- so every cell in turn moves towards its neighbour.
- * The start-up splash (src/brandmark/res/drawable/splash_mark.xml) moves the
- * same way.
+ * centre: seven ledger cells and, in the C's mouth, the coin. The coin is the
+ * ONLY thing that travels: steadily clockwise round the ring (down the right,
+ * right-to-left along the bottom, up the left, LEFT-TO-RIGHT along the top).
+ * The cell in its way shrinks out ahead of it and grows back in the place the
+ * coin has just left -- so one cell after another takes its neighbour's place,
+ * without ever sliding backwards against the coin. (Owner, 2026-12-03: a cell
+ * sliding back read as the whole mark turning the wrong way.)
+ * The start-up splash (src/brandmark/res/drawable/splash_mark.xml, written by
+ * docs/design/logo/make_splash.py) moves the same way: change both together.
  */
 
 /** The ring's eight places, clockwise from the top-left, as (column, row) of a 3x3 grid. */
@@ -55,8 +58,9 @@ fun AppLoader(
     color: Color = MaterialTheme.colorScheme.primary,
 ) {
     val transition = rememberInfiniteTransition(label = "loader")
-    // Eight steps a round, 200ms each: in step s the coin goes one place on,
-    // clockwise, and the cell that was there steps back into the coin's old place.
+    // Eight steps a round, 200ms each, at a steady speed: in step s the coin
+    // goes one place on, clockwise. In the first half of the step the cell ahead
+    // of it shrinks away; in the second half it grows back behind the coin.
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = Ring.size.toFloat(),
@@ -78,18 +82,27 @@ fun AppLoader(
             return Offset(left + col * 20f * unit, top + row * 20f * unit)
         }
         val step = phase.toInt().coerceAtMost(Ring.size - 1)
-        val t = FastOutSlowInEasing.transform((phase - step).coerceIn(0f, 1f))
+        val t = (phase - step).coerceIn(0f, 1f)
         val coinFrom = CoinHome + step
         val coinTo = coinFrom + 1
-        fun between(a: Offset, b: Offset) = Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
-        // The six cells that stay put this step, then the one that is stepping.
-        for (i in Ring.indices) {
-            val index = coinTo + 1 + i
-            if (i >= Ring.size - 2) break
-            drawRoundRect(color, place(index), Size(cell, cell), CornerRadius(4f * unit))
+        fun drawCell(at: Offset, scale: Float = 1f) {
+            val inset = cell * (1f - scale) / 2f
+            drawRoundRect(
+                color,
+                Offset(at.x + inset, at.y + inset),
+                Size(cell * scale, cell * scale),
+                CornerRadius(4f * unit * scale),
+            )
         }
-        drawRoundRect(color, between(place(coinTo), place(coinFrom)), Size(cell, cell), CornerRadius(4f * unit))
-        val coin = between(place(coinFrom), place(coinTo))
-        drawCircle(BrandSheet.Orange, radius = 8.5f * unit, center = Offset(coin.x + cell / 2f, coin.y + cell / 2f))
+        // The six cells that stay put this step, then the one changing places.
+        for (i in 2 until Ring.size) drawCell(place(coinFrom + i))
+        if (t < 0.5f) drawCell(place(coinTo), 1f - 2f * t) else drawCell(place(coinFrom), 2f * t - 1f)
+        val a = place(coinFrom)
+        val b = place(coinTo)
+        drawCircle(
+            BrandSheet.Orange,
+            radius = 8.5f * unit,
+            center = Offset(a.x + (b.x - a.x) * t + cell / 2f, a.y + (b.y - a.y) * t + cell / 2f),
+        )
     }
 }

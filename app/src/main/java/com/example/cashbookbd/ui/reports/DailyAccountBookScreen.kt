@@ -296,7 +296,7 @@ fun DailyAccountBookScreen(
 @Composable
 private fun SideBanner(text: String) {
     Box(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small).padding(vertical = 6.dp),
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer, com.example.cashbookbd.ui.theme.ControlShape).padding(vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, fontWeight = AppFontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -309,8 +309,8 @@ private fun TotalBox(label: String, value: String, emphasis: Boolean = false) {
     Row(
         Modifier
             .fillMaxWidth()
-            .border(1.dp, tone, MaterialTheme.shapes.small)
-            .background(if (emphasis) tone.copy(alpha = 0.10f) else Color.Transparent, MaterialTheme.shapes.small)
+            .border(1.dp, tone, com.example.cashbookbd.ui.theme.ControlShape)
+            .background(if (emphasis) tone.copy(alpha = 0.10f) else Color.Transparent, com.example.cashbookbd.ui.theme.ControlShape)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
