@@ -458,55 +458,41 @@ fun BankReconciliationScreen(
         }
 
         if (state.confirmClose) {
-            AlertDialog(
-                onDismissRequest = viewModel::cancelClose,
-                title = { Text("Close this month?") },
-                text = {
-                    Text(
-                        "The four figures are kept as they stand today and every tick is " +
-                            "stamped to this statement. Nothing is posted. It can be opened " +
-                            "again, which lets go of exactly these ticks.",
-                    )
-                },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Close this month",
-                        onClick = viewModel::confirmClose,
-                        enabled = !state.isWorking,
-                        isLoading = state.isWorking,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelClose) },
-            )
+            AppDialog(
+                title = "Close this month?",
+                confirmText = "Close this month",
+                onConfirm = viewModel::confirmClose,
+                onDismiss = viewModel::cancelClose,
+                isLoading = state.isWorking,
+                dismissEnabled = true,
+            ) {
+                Text(
+                    "The four figures are kept as they stand today and every tick is " +
+                        "stamped to this statement. Nothing is posted. It can be opened " +
+                        "again, which lets go of exactly these ticks.",
+                )
+            }
         }
 
         if (state.confirmReopen) {
-            AlertDialog(
-                onDismissRequest = viewModel::cancelReopen,
-                title = { Text("Open it again?") },
-                text = { Text("The ticks made in this month are let go. Nothing is posted.") },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Open it again",
-                        onClick = viewModel::confirmReopen,
-                        enabled = !state.isWorking,
-                        isLoading = state.isWorking,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelReopen) },
-            )
+            AppDialog(
+                title = "Open it again?",
+                confirmText = "Open it again",
+                onConfirm = viewModel::confirmReopen,
+                onDismiss = viewModel::cancelReopen,
+                isLoading = state.isWorking,
+                dismissEnabled = true,
+            ) { Text("The ticks made in this month are let go. Nothing is posted.") }
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
-            )
+            AppDialog(
+                title = null,
+                confirmText = stringResource(R.string.common_ok),
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+            ) { Text(message) }
         }
     }
 }

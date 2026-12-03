@@ -1,22 +1,42 @@
 package com.example.cashbookbd.ui.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.AppFontWeight
 
-/**
- * The app's confirmation dialog: a title, a message, and the shared button pair
- * (a filled confirm, a borderless Cancel).
+/*
+ * ⚠️ THE APP'S ONLY DIALOGS. Every dialog goes through one of the three below;
+ * `scripts/design-check` fails the build on a raw `AlertDialog(` anywhere else.
  *
- * The app had over a hundred ad-hoc `AlertDialog`s, so the confirm action could
- * be a `PrimaryButton` on one screen and a `LinkButton` on the next, and a
- * destructive confirm was red on some and plain on others. This is the one
- * shape new and touched screens use: [destructive] fills the confirm with the
- * danger colour, and [isLoading] spins it while the action runs.
+ * There used to be ~120 hand-written AlertDialogs: the confirm was a
+ * PrimaryButton on one screen and a LinkButton on the next, a destructive
+ * confirm was red on some and plain on others, the title weight varied, and
+ * "Cancel/OK/Save" were English literals on a Bangla screen. The look of every
+ * dialog -- title, shape, buttons -- is decided here now.
+ *
+ *  - [AppAlertDialog]  a title and a message (the plain confirmation)
+ *  - [AppDialog]       a title, any content, the standard button pair
+ *  - [AppDialogFrame]  a title, any content, buttons the caller draws itself
+ *                      (for the few dialogs whose actions fit no pair)
+ */
+
+/** The title every dialog wears. */
+@Composable
+private fun DialogTitle(title: String) {
+    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.SemiBold)
+}
+
+/**
+ * The plain confirmation: a title, a message, a confirm and a Cancel.
+ * [destructive] fills the confirm with the danger colour; [isLoading] spins it.
  */
 @Composable
 fun AppAlertDialog(
@@ -29,28 +49,117 @@ fun AppAlertDialog(
     dismissText: String? = null,
     destructive: Boolean = false,
     isLoading: Boolean = false,
+    confirmEnabled: Boolean = true,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    AppDialog(
+        title = title,
+        confirmText = confirmText,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         modifier = modifier,
-        title = { Text(title, fontWeight = AppFontWeight.SemiBold) },
-        text = if (message.isBlank()) null else {
+        dismissText = dismissText,
+        destructive = destructive,
+        isLoading = isLoading,
+        confirmEnabled = confirmEnabled,
+        content = if (message.isBlank()) null else {
             { Text(message, style = MaterialTheme.typography.bodyMedium) }
         },
+    )
+}
+
+/**
+ * A dialog with any [content] and the standard buttons: a filled confirm and a
+ * borderless dismiss.
+ *
+ * @param title null for a dialog that is all content.
+ * @param dismissText the dismiss button's label; defaults to Cancel (localised).
+ * @param showDismiss false for an info dialog with a single button.
+ * @param destructive the confirm deletes, voids or removes: drawn in danger red.
+ * @param isLoading the confirm spins; the dismiss is disabled with it unless
+ *   [dismissEnabled] says otherwise.
+ * @param neutralText / [onNeutral] an optional third, borderless action drawn
+ *   before the dismiss ("Not now", "Print", ...).
+ * @param dismissOnOutside false keeps the dialog up on a tap outside or Back --
+ *   for a form that would lose what was typed.
+ */
+@Composable
+fun AppDialog(
+    title: String?,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissText: String? = null,
+    showDismiss: Boolean = true,
+    destructive: Boolean = false,
+    isLoading: Boolean = false,
+    confirmEnabled: Boolean = true,
+    dismissEnabled: Boolean = !isLoading,
+    neutralText: String? = null,
+    onNeutral: (() -> Unit)? = null,
+    dismissOnOutside: Boolean = true,
+    content: (@Composable () -> Unit)? = null,
+) {
+    AppDialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        modifier = modifier,
+        dismissOnOutside = dismissOnOutside && dismissEnabled,
         confirmButton = {
             PrimaryButton(
                 text = confirmText,
                 onClick = onConfirm,
+                enabled = confirmEnabled && !isLoading,
                 isLoading = isLoading,
                 compact = true,
                 containerColor = if (destructive) MaterialTheme.colorScheme.error else null,
             )
         },
-        dismissButton = {
-            LinkButton(
-                text = dismissText ?: stringResource(R.string.common_cancel),
-                onClick = onDismiss,
-            )
+        dismissButton = if (!showDismiss && neutralText == null) null else {
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (neutralText != null && onNeutral != null) {
+                        LinkButton(text = neutralText, onClick = onNeutral, enabled = dismissEnabled)
+                    }
+                    if (showDismiss) {
+                        LinkButton(
+                            text = dismissText ?: stringResource(R.string.common_cancel),
+                            onClick = onDismiss,
+                            enabled = dismissEnabled,
+                        )
+                    }
+                }
+            }
         },
+        content = content,
+    )
+}
+
+/**
+ * The shared frame for a dialog whose buttons fit no standard pair: the title
+ * style, shape and colours come from here, the buttons from the caller. Prefer
+ * [AppDialog]; reach for this only when it genuinely cannot say it.
+ */
+@Composable
+fun AppDialogFrame(
+    title: String?,
+    onDismiss: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    dismissOnOutside: Boolean = true,
+    content: (@Composable () -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = { if (dismissOnOutside) onDismiss() },
+        modifier = modifier,
+        properties = DialogProperties(
+            dismissOnBackPress = dismissOnOutside,
+            dismissOnClickOutside = dismissOnOutside,
+        ),
+        title = title?.let { { DialogTitle(it) } },
+        text = content,
+        confirmButton = confirmButton,
+        dismissButton = dismissButton,
     )
 }

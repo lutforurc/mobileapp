@@ -5,6 +5,17 @@
     <!-- Shared chrome -->
     <string name="common_retry">আবার চেষ্টা করুন</string>
     <string name="common_cancel">বাতিল</string>
+    <string name="common_ok">ঠিক আছে</string>
+    <string name="common_close">বন্ধ করুন</string>
+    <string name="common_save">সংরক্ষণ</string>
+    <string name="common_delete">মুছুন</string>
+    <string name="common_remove">সরান</string>
+    <string name="common_update">হালনাগাদ</string>
+    <string name="common_back">ফিরে যান</string>
+    <string name="common_confirm">নিশ্চিত করুন</string>
+    <string name="common_yes">হ্যাঁ</string>
+    <string name="common_no">না</string>
+    <string name="common_done">সম্পন্ন</string>
     <string name="common_apply">প্রয়োগ করুন</string>
     <string name="common_reset">রিসেট</string>
 

@@ -1,5 +1,8 @@
 package com.example.cashbookbd.ui.customer
 
+import com.example.cashbookbd.R
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.layout.Arrangement
@@ -414,44 +417,31 @@ private fun DeleteOpeningDialog(
     row: CustomerRow,
     viewModel: CustomerListViewModel,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelDeleteOpening,
-        title = { Text("Delete Opening Balance") },
-        text = {
-            Column {
-                Text("Delete the opening balance of ${row.name.ifBlank { "this customer" }}?")
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Amount ${row.opening}  •  Voucher ${row.openingVrNo}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "The voucher goes to the trash, not away for good. " +
-                        "The customer is not deleted.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Delete",
-                onClick = viewModel::confirmDeleteOpening,
-                enabled = !state.isDeletingOpening,
-                isLoading = state.isDeletingOpening,
-                compact = true,
+    AppDialog(
+        title = "Delete Opening Balance",
+        confirmText = stringResource(R.string.common_delete),
+        onConfirm = viewModel::confirmDeleteOpening,
+        onDismiss = viewModel::cancelDeleteOpening,
+        destructive = true,
+        isLoading = state.isDeletingOpening,
+    ) {
+        Column {
+            Text("Delete the opening balance of ${row.name.ifBlank { "this customer" }}?")
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Amount ${row.opening}  •  Voucher ${row.openingVrNo}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = AppFontWeight.SemiBold,
             )
-        },
-        dismissButton = {
-            LinkButton(
-                text = "Cancel",
-                onClick = viewModel::cancelDeleteOpening,
-                enabled = !state.isDeletingOpening,
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "The voucher goes to the trash, not away for good. " +
+                    "The customer is not deleted.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        },
-    )
+        }
+    }
 }
 
 /** Opening shows as "-" while still zero (unset), or the amount once set. */

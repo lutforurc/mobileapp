@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import com.example.cashbookbd.hotel.HotelMenu
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
@@ -363,10 +363,14 @@ fun HotelAllotmentScreen(
     }
 
     state.editingRoom?.let { room ->
-        AlertDialog(
-            onDismissRequest = { if (!state.isSaving) viewModel.closeRoom() },
-            title = { Text("Guests in ${room.displayName}") },
-            text = {
+        AppDialog(
+            title = "Guests in ${room.displayName}",
+            confirmText = "Check in",
+            onConfirm = viewModel::saveRoom,
+            onDismiss = viewModel::closeRoom,
+            isLoading = state.isSaving,
+            confirmEnabled = state.draft.any { it.name.isNotBlank() },
+        ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -450,17 +454,6 @@ fun HotelAllotmentScreen(
                         )
                     }
                 }
-            },
-            confirmButton = {
-                LinkButton(
-                    text = if (state.isSaving) "Saving…" else "Check in",
-                    onClick = viewModel::saveRoom,
-                    enabled = !state.isSaving && state.draft.any { it.name.isNotBlank() },
-                )
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::closeRoom, enabled = !state.isSaving)
-            },
-        )
+        }
     }
 }

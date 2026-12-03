@@ -265,49 +265,41 @@ fun AddBranchScreen(
     // to be keyed in again. What is left alone is said too, so nobody expects
     // the accounts to move.
     if (state.confirmClearOpening) {
-        AlertDialog(
-            onDismissRequest = viewModel::onClearOpeningDismissed,
-            title = { Text("Clear Opening Balances") },
-            text = {
-                Text(
-                    "Set every opening balance in this branch back to zero? " +
-                        "Products and customers/suppliers both. The figures are not " +
-                        "kept anywhere else, so they will have to be entered again.\n\n" +
-                        "The journal and stock entries already posted are left as they are."
-                )
-            },
-            confirmButton = {
-                LinkButton(text = "Clear Opening", onClick = viewModel::clearOpening, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::onClearOpeningDismissed)
-            },
-        )
+        AppDialog(
+            title = "Clear Opening Balances",
+            confirmText = "Clear Opening",
+            onConfirm = viewModel::clearOpening,
+            onDismiss = viewModel::onClearOpeningDismissed,
+            destructive = true,
+        ) {
+            Text(
+                "Set every opening balance in this branch back to zero? " +
+                    "Products and customers/suppliers both. The figures are not " +
+                    "kept anywhere else, so they will have to be entered again.\n\n" +
+                    "The journal and stock entries already posted are left as they are."
+            )
+        }
     }
 
     // Says plainly what survives: the vouchers are not erased, they stop
     // counting. That is the difference between this and a deletion, and it is
     // the thing somebody approving it needs to know.
     if (state.confirmClearTransactions) {
-        AlertDialog(
-            onDismissRequest = viewModel::onClearTransactionsDismissed,
-            title = { Text("Clear Transactions") },
-            text = {
-                Text(
-                    "Withdraw every voucher in this branch from the books?\n\n" +
-                        "Every voucher this branch holds is marked inactive at once, " +
-                        "so it stops showing in reports, ledgers and balances.\n\n" +
-                        "Nothing is deleted — the entries stay on record, but there " +
-                        "is no button that puts them all back."
-                )
-            },
-            confirmButton = {
-                LinkButton(text = "Clear Transactions", onClick = viewModel::clearTransactions, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::onClearTransactionsDismissed)
-            },
-        )
+        AppDialog(
+            title = "Clear Transactions",
+            confirmText = "Clear Transactions",
+            onConfirm = viewModel::clearTransactions,
+            onDismiss = viewModel::onClearTransactionsDismissed,
+            destructive = true,
+        ) {
+            Text(
+                "Withdraw every voucher in this branch from the books?\n\n" +
+                    "Every voucher this branch holds is marked inactive at once, " +
+                    "so it stops showing in reports, ledgers and balances.\n\n" +
+                    "Nothing is deleted — the entries stay on record, but there " +
+                    "is no button that puts them all back."
+            )
+        }
     }
 }
 

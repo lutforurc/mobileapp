@@ -6,15 +6,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.cashbookbd.R
 import com.example.cashbookbd.data.repository.ChangeLogEvent
 import com.example.cashbookbd.data.repository.ChangeLogView
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -40,53 +41,54 @@ fun ChangeLogDialog(
     view: ChangeLogView?,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            when {
-                isLoading && view == null -> Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) { CircularProgressIndicator() }
+    AppDialog(
+        title = title,
+        confirmText = stringResource(R.string.common_close),
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+    ) {
+        when {
+            isLoading && view == null -> Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { CircularProgressIndicator() }
 
-                error != null && view == null -> Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            error != null && view == null -> Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-                view != null -> Column(
-                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (view.subjectSubtitle.isNotBlank()) {
-                        Text(
-                            text = view.subjectSubtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.appColors.textMuted,
-                        )
-                    }
-                    if (view.events.isEmpty()) {
-                        Text(
-                            "Nothing recorded yet.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.appColors.textMuted,
-                        )
-                    } else {
-                        view.events.forEach { event -> ChangeLogEventRow(event) }
-                    }
+            view != null -> Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (view.subjectSubtitle.isNotBlank()) {
                     Text(
-                        text = view.note,
+                        text = view.subjectSubtitle,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.appColors.textMuted,
                     )
                 }
+                if (view.events.isEmpty()) {
+                    Text(
+                        "Nothing recorded yet.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.appColors.textMuted,
+                    )
+                } else {
+                    view.events.forEach { event -> ChangeLogEventRow(event) }
+                }
+                Text(
+                    text = view.note,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.textMuted,
+                )
             }
-        },
-        confirmButton = { LinkButton(text = "Close", onClick = onDismiss) },
-    )
+        }
+    }
 }
 
 @Composable

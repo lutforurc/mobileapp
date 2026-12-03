@@ -1,7 +1,6 @@
 package com.example.cashbookbd.ui.login
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,9 +14,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.ServerConfig
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
-import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.Text
 import kotlinx.coroutines.launch
 
@@ -54,49 +53,44 @@ fun ServerSelectorDialog(onClose: () -> Unit, onServerChanged: () -> Unit = {}) 
         onClose()
     }
 
-    AlertDialog(
-        onDismissRequest = { if (!busy) onClose() },
-        title = { Text(stringResource(R.string.server_change)) },
-        text = {
-            Column {
-                AppTextField(
-                    value = input,
-                    onValueChange = { input = ServerConfig.cleanCode(it); error = null },
-                    label = stringResource(R.string.server_dialog_hint),
-                    enabled = !busy,
-                    keyboardType = KeyboardType.Ascii,
-                )
-                error?.let {
-                    Text(stringResource(it), color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall)
+    AppDialog(
+        title = stringResource(R.string.server_change),
+        confirmText = stringResource(R.string.server_save),
+        onConfirm = {
+            val url = ServerConfig.normalize(input)
+            if (url == null) {
+                error = R.string.server_invalid
+            } else if (url == ServerConfig.currentBaseUrl) {
+                onClose()
+            } else {
+                busy = true
+                scope.launch {
+                    val ok = ServerConfig.isReachable(url)
+                    busy = false
+                    if (ok) switchTo(url) else error = R.string.server_unreachable
                 }
-                LinkButton(
-                    text = stringResource(R.string.server_reset),
-                    onClick = { switchTo(ServerConfig.defaultBaseUrl) },
-                    enabled = !busy && !ServerConfig.isDefault,
-                )
             }
         },
-        confirmButton = {
-            PrimaryButton(
-                text = stringResource(R.string.server_save),
-                isLoading = busy,
-                compact = true,
-                onClick = {
-                    val url = ServerConfig.normalize(input)
-                    if (url == null) { error = R.string.server_invalid; return@PrimaryButton }
-                    if (url == ServerConfig.currentBaseUrl) { onClose(); return@PrimaryButton }
-                    busy = true
-                    scope.launch {
-                        val ok = ServerConfig.isReachable(url)
-                        busy = false
-                        if (ok) switchTo(url) else error = R.string.server_unreachable
-                    }
-                },
+        onDismiss = onClose,
+        isLoading = busy,
+    ) {
+        Column {
+            AppTextField(
+                value = input,
+                onValueChange = { input = ServerConfig.cleanCode(it); error = null },
+                label = stringResource(R.string.server_dialog_hint),
+                enabled = !busy,
+                keyboardType = KeyboardType.Ascii,
             )
-        },
-        dismissButton = {
-            LinkButton(text = stringResource(R.string.server_cancel), onClick = { onClose() }, enabled = !busy)
-        },
-    )
+            error?.let {
+                Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            LinkButton(
+                text = stringResource(R.string.server_reset),
+                onClick = { switchTo(ServerConfig.defaultBaseUrl) },
+                enabled = !busy && !ServerConfig.isDefault,
+            )
+        }
+    }
 }

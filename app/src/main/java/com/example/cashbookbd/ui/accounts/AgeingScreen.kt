@@ -363,10 +363,14 @@ fun AgeingScreen(
         }
 
         state.editing?.let { row ->
-            AlertDialog(
-                onDismissRequest = viewModel::cancelEdit,
-                title = { Text(row.name.ifBlank { row.partyName.ifBlank { "Terms" } }) },
-                text = {
+            AppDialog(
+                title = row.name.ifBlank { row.partyName.ifBlank { "Terms" } },
+                confirmText = stringResource(R.string.common_save),
+                onConfirm = viewModel::saveEdit,
+                onDismiss = viewModel::cancelEdit,
+                isLoading = state.isSaving,
+                dismissEnabled = true,
+            ) {
                     Column {
                         AppTextField(
                             value = state.editingDays,
@@ -383,28 +387,17 @@ fun AgeingScreen(
                             color = MaterialTheme.appColors.textMuted,
                         )
                     }
-                },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Save",
-                        onClick = viewModel::saveEdit,
-                        enabled = !state.isSaving,
-                        isLoading = state.isSaving,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelEdit) },
-            )
+            }
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
-            )
+            AppDialog(
+                title = null,
+                confirmText = stringResource(R.string.common_ok),
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+            ) { Text(message) }
         }
     }
 }
