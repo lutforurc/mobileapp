@@ -38,16 +38,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cashbookbd.ui.components.FormFieldHeight
 import com.example.cashbookbd.ui.components.FormFieldShape
+import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.login.AuthScaffold
 import com.example.cashbookbd.ui.login.AuthTitle
+import com.example.cashbookbd.ui.login.GoogleSignInButton
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 
 /**
- * Public company sign-up. One screen, two steps: the registration form, then the
- * OTP entry. On successful verification the token is already stored, so
+ * Public sign-up. The server says which one ([RegisterMode]): the new short
+ * sign-up (mobile + password, then the SMS code; the business is asked for after
+ * entering the app) or the long company form. One screen, two steps either way:
+ * the form, then the OTP entry. On successful verification the token is already stored, so
  * [onRegistered] enters the app (dashboard) just like a fresh login;
  * [onBackToLogin] returns to the sign-in screen.
  */
@@ -84,7 +89,22 @@ fun RegisterScreen(
         snackbarHostState = snackbarHostState,
         modifier = modifier,
         hero = {
-            when (state.step) {
+            when {
+                state.mode == RegisterMode.CHECKING -> AuthTitle(title = "Registration", subtitle = "Loading...")
+
+                state.mode == RegisterMode.SIGNUP -> when (state.step) {
+                    RegisterStep.FORM -> AuthTitle(
+                        title = "Create your account",
+                        subtitle = "Sign up with your mobile number. We will send a code by SMS.",
+                    )
+
+                    RegisterStep.OTP -> AuthTitle(
+                        title = "Verify your number",
+                        subtitle = "Enter the 6-digit code we sent by SMS.",
+                    )
+                }
+
+                else -> when (state.step) {
                 RegisterStep.FORM -> AuthTitle(
                     title = "Register your company",
                     subtitle = "Create an account to start using CashBook.",
@@ -94,22 +114,124 @@ fun RegisterScreen(
                     title = "Verify OTP",
                     subtitle = "OTP sent to ${maskMobile(state.mobile)}. Enter it to complete registration.",
                 )
+                }
             }
         },
     ) {
-        when (state.step) {
-            RegisterStep.FORM -> RegistrationForm(
+        when {
+            state.mode == RegisterMode.CHECKING -> LoadingState()
+
+            state.mode == RegisterMode.SIGNUP && state.step == RegisterStep.FORM -> SignupForm(
+                state = state,
+                viewModel = viewModel,
+                snackbarHostState = snackbarHostState,
+                onSignedIn = onRegistered,
+                onBackToLogin = onBackToLogin,
+            )
+
+            state.mode == RegisterMode.SIGNUP -> {
+                // "Code sent to: *******1636" -- the label is translated, the number kept.
+                Text(
+                    text = "Code sent to: ${maskMobile(state.mobileDigits)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                val wait = state.resendInSeconds
+                OtpStep(
+                    otp = state.otp,
+                    isSubmitting = state.isSubmitting,
+                    onOtp = viewModel::onOtp,
+                    canVerify = state.canVerifyCode,
+                    onVerify = viewModel::verifySignupCode,
+                    resendText = if (wait > 0) {
+                        NavigationLabels.of("Send again in {n} s").replace("{n}", wait.toString())
+                    } else {
+                        "Resend OTP"
+                    },
+                    resendEnabled = wait == 0,
+                    onResend = viewModel::sendSignupCode,
+                    backText = "Change number",
+                    onBack = viewModel::backToForm,
+                )
+            }
+
+            state.step == RegisterStep.FORM -> RegistrationForm(
                 state = state,
                 viewModel = viewModel,
                 onBackToLogin = onBackToLogin,
             )
 
-            RegisterStep.OTP -> OtpStep(
-                state = state,
-                viewModel = viewModel,
+            else -> OtpStep(
+                otp = state.otp,
+                isSubmitting = state.isSubmitting,
+                onOtp = viewModel::onOtp,
+                canVerify = state.canVerify,
+                onVerify = viewModel::verifyOtp,
+                resendText = "Resend OTP",
+                resendEnabled = true,
+                onResend = viewModel::resendOtp,
+                backText = "Wrong information? Back to registration",
+                onBack = viewModel::backToForm,
             )
         }
     }
+}
+
+/** The new short sign-up's first stage: the number and a password, then "Send Code". */
+@Composable
+private fun SignupForm(
+    state: RegistrationUiState,
+    viewModel: RegistrationViewModel,
+    snackbarHostState: SnackbarHostState,
+    onSignedIn: () -> Unit,
+    onBackToLogin: () -> Unit,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    Field(
+        label = "Mobile Number",
+        value = state.mobile,
+        onChange = viewModel::onMobile,
+        enabled = !state.isSubmitting,
+        keyboardType = KeyboardType.Phone,
+        placeholder = "01XXXXXXXXX",
+        error = if (state.mobileInvalid) "Enter a valid mobile number." else null,
+    )
+    PasswordField(
+        label = "Password (min 8 characters)",
+        value = state.password,
+        onChange = viewModel::onPassword,
+        visible = state.isPasswordVisible,
+        onToggle = viewModel::togglePasswordVisibility,
+        enabled = !state.isSubmitting,
+        error = if (state.passwordTooShort) "At least 8 characters." else null,
+        imeAction = ImeAction.Done,
+    )
+
+    Spacer(Modifier.height(20.dp))
+
+    PrimaryButton(
+        text = "Send Code",
+        onClick = {
+            keyboard?.hide()
+            viewModel.sendSignupCode()
+        },
+        enabled = state.canSendCode,
+        isLoading = state.isSubmitting,
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    // Draws nothing where the server has no Google client id.
+    GoogleSignInButton(
+        snackbarHostState = snackbarHostState,
+        onSignedIn = onSignedIn,
+        enabled = !state.isSubmitting,
+    )
+
+    Spacer(Modifier.height(8.dp))
+
+    SignInLink(enabled = !state.isSubmitting, onBackToLogin = onBackToLogin)
 }
 
 @Composable
@@ -213,6 +335,12 @@ private fun RegistrationForm(
 
     Spacer(Modifier.height(8.dp))
 
+    SignInLink(enabled = !state.isSubmitting, onBackToLogin = onBackToLogin)
+}
+
+/** "Already have an account? Sign In" -- the way back to the login screen, under either form. */
+@Composable
+private fun SignInLink(enabled: Boolean, onBackToLogin: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
@@ -223,14 +351,23 @@ private fun RegistrationForm(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        LinkButton(text = "Sign In", onClick = onBackToLogin, enabled = !state.isSubmitting)
+        LinkButton(text = "Sign In", onClick = onBackToLogin, enabled = enabled)
     }
 }
 
+/** The code entry both registrations and the onboarding mobile step share; the caller says what verify, resend and back do. */
 @Composable
-private fun OtpStep(
-    state: RegistrationUiState,
-    viewModel: RegistrationViewModel,
+internal fun OtpStep(
+    otp: String,
+    isSubmitting: Boolean,
+    onOtp: (String) -> Unit,
+    canVerify: Boolean,
+    onVerify: () -> Unit,
+    resendText: String,
+    resendEnabled: Boolean,
+    onResend: () -> Unit,
+    backText: String,
+    onBack: () -> Unit,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -241,12 +378,12 @@ private fun OtpStep(
     )
     Spacer(Modifier.height(8.dp))
     OtpInput(
-        value = state.otp,
-        onValueChange = viewModel::onOtp,
-        enabled = !state.isSubmitting,
+        value = otp,
+        onValueChange = onOtp,
+        enabled = !isSubmitting,
         onFilled = {
             keyboard?.hide()
-            viewModel.verifyOtp()
+            onVerify()
         },
     )
 
@@ -256,23 +393,23 @@ private fun OtpStep(
         text = "Verify OTP",
         onClick = {
             keyboard?.hide()
-            viewModel.verifyOtp()
+            onVerify()
         },
         icon = Icons.AutoMirrored.Filled.Send,
-        enabled = state.canVerify,
-        isLoading = state.isSubmitting,
+        enabled = canVerify,
+        isLoading = isSubmitting,
         modifier = Modifier.fillMaxWidth(),
     )
 
     Spacer(Modifier.height(10.dp))
 
     SecondaryButton(
-        text = "Resend OTP",
+        text = resendText,
         onClick = {
             keyboard?.hide()
-            viewModel.resendOtp()
+            onResend()
         },
-        enabled = !state.isSubmitting,
+        enabled = resendEnabled && !isSubmitting,
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -283,9 +420,9 @@ private fun OtpStep(
         horizontalArrangement = Arrangement.Center,
     ) {
         LinkButton(
-            text = "Wrong information? Back to registration",
-            onClick = viewModel::backToForm,
-            enabled = !state.isSubmitting,
+            text = backText,
+            onClick = onBack,
+            enabled = !isSubmitting,
         )
     }
 }
@@ -371,6 +508,7 @@ private fun Field(
     enabled: Boolean,
     keyboardType: KeyboardType = KeyboardType.Text,
     placeholder: String? = null,
+    error: String? = null,
 ) {
     AppTextField(
         value = value,
@@ -382,6 +520,14 @@ private fun Field(
         imeAction = ImeAction.Next,
         modifier = Modifier.fillMaxWidth(),
     )
+    error?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.dangerText,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+        )
+    }
     Spacer(Modifier.height(12.dp))
 }
 

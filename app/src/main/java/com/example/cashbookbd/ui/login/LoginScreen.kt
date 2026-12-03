@@ -288,6 +288,14 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        // Draws nothing where the server has no Google client id.
+        GoogleSignInButton(
+            snackbarHostState = snackbarHostState,
+            onSignedIn = onLoginSuccess,
+            enabled = !uiState.isLoading,
+            rememberMe = uiState.rememberMe,
+        )
+
         Spacer(Modifier.height(8.dp))
 
         // Mirrors the web sign-in's "Register your company" affordance.
@@ -353,7 +361,7 @@ private const val LOGO_TAPS_TO_OPEN = 5
 private const val LOGO_TAP_GAP_MS = 800L
 
 @Composable
-private fun DeviceLimitPanel(
+internal fun DeviceLimitPanel(
     block: DeviceLimitBlock,
     releasingId: Long?,
     error: String?,

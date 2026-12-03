@@ -4,6 +4,14 @@ package com.example.cashbookbd.ui.register
 enum class RegisterStep { FORM, OTP }
 
 /**
+ * Which registration this server wants. [CHECKING] while `register/business-types`
+ * is asked; [SIGNUP] is the new short one (mobile + password, then the SMS code,
+ * the business afterwards); [CLASSIC] is the long company form, kept for a server
+ * that has not switched -- and for any failure to find out.
+ */
+enum class RegisterMode { CHECKING, CLASSIC, SIGNUP }
+
+/**
  * Everything the registration flow needs to render, held in one ViewModel across
  * both steps so the `otp_session_id` and mobile from step 1 carry into step 2
  * without threading through navigation.
@@ -24,6 +32,7 @@ data class RegistrationUiState(
     val confirmPassword: String = "",
     val isPasswordVisible: Boolean = false,
     val isConfirmPasswordVisible: Boolean = false,
+    val mode: RegisterMode = RegisterMode.CHECKING,
     val step: RegisterStep = RegisterStep.FORM,
     val otp: String = "",
     val otpSessionId: String = "",
@@ -34,6 +43,10 @@ data class RegistrationUiState(
     val infoMessage: String? = null,
     /** Set once verification succeeds and the token is stored; the screen enters the app. */
     val isRegistered: Boolean = false,
+    /** New sign-up: "Send Code" was pressed with a number that is not a Bangladeshi mobile. */
+    val mobileInvalid: Boolean = false,
+    /** New sign-up: seconds left before another code may be asked for. */
+    val resendInSeconds: Int = 0,
 ) {
     val passwordTooShort: Boolean get() = password.isNotEmpty() && password.length < MIN_PASSWORD
     val passwordMismatch: Boolean get() = confirmPassword.isNotEmpty() && password != confirmPassword
@@ -53,7 +66,20 @@ data class RegistrationUiState(
     /** The server accepts a 4–8 digit code; the real one is 6 digits. */
     val canVerify: Boolean get() = !isSubmitting && otp.trim().length in 4..8
 
+    // ---- The new short sign-up ----
+
+    /** The number as it is sent: digits only. */
+    val mobileDigits: String get() = mobile.filter(Char::isDigit)
+    val mobileValid: Boolean get() = BD_MOBILE.matches(mobileDigits)
+
+    val canSendCode: Boolean
+        get() = !isSubmitting && mobile.isNotBlank() && password.length >= MIN_PASSWORD
+
+    val canVerifyCode: Boolean get() = !isSubmitting && otp.length == SIGNUP_OTP_LENGTH
+
     companion object {
         const val MIN_PASSWORD = 8
+        const val SIGNUP_OTP_LENGTH = 6
+        private val BD_MOBILE = Regex("^(01\\d{9}|8801\\d{9}|1\\d{9})$")
     }
 }

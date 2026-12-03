@@ -95,6 +95,8 @@ object NetworkModule {
             // request: the subscription refusal only ever comes back to a call
             // that carried a token.
             .addInterceptor(SubscriptionBlockInterceptor())
+            // 409/10040: signed in, no company yet -- the business form takes over.
+            .addInterceptor(BusinessRequiredInterceptor(tokenProvider))
             .addInterceptor(logging)
             .build()
     }

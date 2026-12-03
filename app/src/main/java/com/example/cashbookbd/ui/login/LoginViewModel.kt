@@ -59,7 +59,9 @@ class LoginViewModel(
                     // and screens gate correctly. A settings failure here isn't fatal:
                     // the token is valid, so continue with no permissions (the user
                     // can still reach non-gated screens) and let boot/refresh retry.
-                    sessionRepository.refresh()
+                    // (An account with no company yet has no settings to load --
+                    // the server would answer 409; the business form is already up.)
+                    if (!result.data.needsBusiness) sessionRepository.refresh()
                     _uiState.update {
                         it.copy(isLoading = false, isLoginSuccessful = true)
                     }
@@ -73,6 +75,9 @@ class LoginViewModel(
                 is LoginResult.Failure -> _uiState.update {
                     it.copy(isLoading = false, errorMessage = result.message)
                 }
+
+                // Google sign-in's answer only; a password login never gets it.
+                is LoginResult.PasswordRequired -> _uiState.update { it.copy(isLoading = false) }
             }
         }
     }

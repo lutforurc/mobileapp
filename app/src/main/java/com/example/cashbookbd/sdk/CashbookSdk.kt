@@ -86,6 +86,8 @@ class CashbookSdk internal constructor(
             // The device-limit panel is a UI concern; the SDK surfaces the reason.
             is LoginResult.Blocked -> Resource.Error(result.block.message)
             is LoginResult.Failure -> Resource.Error(result.message)
+            // Google sign-in's answer only; a password login never gets it.
+            is LoginResult.PasswordRequired -> Resource.Error(result.error ?: "Password required.")
         }
 
     /**

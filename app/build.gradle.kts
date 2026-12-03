@@ -252,6 +252,11 @@ dependencies {
     // Remote images (the account-menu avatar)
     implementation(libs.coil.compose)
 
+    // "Continue with Google" (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+
     // Secure token storage
     implementation(libs.androidx.security.crypto)
     testImplementation(libs.junit)

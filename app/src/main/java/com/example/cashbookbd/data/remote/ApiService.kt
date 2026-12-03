@@ -78,6 +78,42 @@ interface ApiService {
     @POST("register/verify-otp")
     suspend fun verifyRegistrationOtp(@Body request: VerifyOtpRequest): Response<VerifyOtpResponse>
 
+    /** GET {BASE_URL}/register/business-types -- public; whether the new sign-up is on here, and the trades. */
+    @GET("register/business-types")
+    suspend fun signupConfig(): Response<com.example.cashbookbd.data.remote.dto.SignupConfigResponse>
+
+    /** POST {BASE_URL}/auth/otp/request -- public; one code to a number that has no account yet. */
+    @POST("auth/otp/request")
+    suspend fun requestSignupOtp(@Body request: com.example.cashbookbd.data.remote.dto.SignupOtpRequest): Response<RequestOtpResponse>
+
+    /** POST {BASE_URL}/auth/otp/verify -- public; makes the account and answers like a login (needs_business = true). */
+    @POST("auth/otp/verify")
+    suspend fun verifySignupOtp(@Body request: com.example.cashbookbd.data.remote.dto.SignupVerifyRequest): Response<LoginResponse>
+
+    /** POST {BASE_URL}/onboarding/business -- signed in, no company yet: sets the company up (201). */
+    @POST("onboarding/business")
+    suspend fun createBusiness(@Body request: com.example.cashbookbd.data.remote.dto.OnboardingBusinessRequest): Response<com.example.cashbookbd.data.remote.dto.OnboardingBusinessResponse>
+
+    /** GET {BASE_URL}/auth/google/config -- public; the Google client id, or null where Google sign-in is off. */
+    @GET("auth/google/config")
+    suspend fun googleConfig(): Response<com.example.cashbookbd.data.remote.dto.GoogleConfigResponse>
+
+    /** POST {BASE_URL}/auth/google -- public; a Google id token in, a login's answer out. 422: 10047/10048/10049/10050; 403: 10010. */
+    @POST("auth/google")
+    suspend fun googleLogin(@Body request: com.example.cashbookbd.data.remote.dto.GoogleLoginRequest): Response<LoginResponse>
+
+    /** POST {BASE_URL}/onboarding/mobile/request-otp -- signed in, no company, no phone: one SMS code to the number. */
+    @POST("onboarding/mobile/request-otp")
+    suspend fun requestOnboardingMobileOtp(@Body request: com.example.cashbookbd.data.remote.dto.SignupOtpRequest): Response<RequestOtpResponse>
+
+    /** POST {BASE_URL}/onboarding/mobile/verify-otp -- the code back: the number goes onto the account. */
+    @POST("onboarding/mobile/verify-otp")
+    suspend fun verifyOnboardingMobileOtp(@Body request: com.example.cashbookbd.data.remote.dto.OnboardingMobileVerifyRequest): Response<com.example.cashbookbd.data.remote.dto.OnboardingBusinessResponse>
+
+    /** GET {BASE_URL}/me -- the signed-in user (top-level columns) + needs_business; answers even with no company. */
+    @GET("me")
+    suspend fun me(): Response<com.example.cashbookbd.data.repository.MeResponse>
+
     /** POST {BASE_URL}/app-version/check — public (no token); is this build still current? */
     @POST("app-version/check")
     suspend fun checkAppVersion(

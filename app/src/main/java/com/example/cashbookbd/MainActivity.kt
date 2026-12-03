@@ -126,7 +126,11 @@ class MainActivity : ComponentActivity() {
                     // Outermost: a mandatory app update blocks even login.
                     com.example.cashbookbd.ui.update.AppUpdateGate {
                     SubscriptionBlockGate {
-                        AppNavigation()
+                        // Signed in but no company yet: the business form, and
+                        // never the shell (the server refuses its every call).
+                        com.example.cashbookbd.ui.onboarding.BusinessRequiredGate {
+                            AppNavigation()
+                        }
                     }
                     }
                 }

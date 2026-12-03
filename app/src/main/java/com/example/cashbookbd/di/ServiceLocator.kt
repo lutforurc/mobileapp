@@ -539,6 +539,9 @@ object ServiceLocator {
     fun provideAppVersionRepository(context: Context) =
         com.example.cashbookbd.data.repository.AppVersionRepository(provideApiService(context), context)
 
+    fun provideOnboardingRepository(context: Context) =
+        com.example.cashbookbd.data.repository.OnboardingRepository(provideApiService(context))
+
     fun provideRegistrationRepository(context: Context): RegistrationRepository =
         registrationRepository ?: synchronized(this) {
             registrationRepository ?: RegistrationRepository(
