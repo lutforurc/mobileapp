@@ -126,8 +126,6 @@ import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
 import com.example.cashbookbd.ui.theme.brand
-import com.example.cashbookbd.ui.theme.asTint
-import com.example.cashbookbd.ui.components.IconBadge
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.launch
@@ -728,9 +726,9 @@ private fun RowScope.BottomBarItem(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.appColors
-    // A tinted well in the item's own colour, like the drawer's rows; the
-    // selected one is drawn solid. Labels stay in the page ink: these hues are
-    // too light to read as 12sp text.
+    // The glyph wears the item's own colour, as its row does in the drawer; the
+    // selected item is told by its bold label. Labels stay in the page ink:
+    // these hues are too light to read as 12sp text.
     val hue = color ?: colors.onButtonSoft
     val ink = MaterialTheme.colorScheme.onSurface
     // This item's centre and width inside the row, for its distance to the pointer.
@@ -772,13 +770,8 @@ private fun RowScope.BottomBarItem(
             },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            IconBadge(
-                icon = icon,
-                color = hue,
-                size = 32.dp,
-                background = if (selected) hue else hue.asTint(),
-                tint = if (selected) colors.textOnPrimary else hue,
-            )
+            // Just the glyph in its colour, no well behind it (owner, 2026-12-03).
+            Icon(icon, contentDescription = null, tint = hue, modifier = Modifier.size(26.dp))
             Spacer(Modifier.height(2.dp))
             Text(
                 text = NavigationLabels.of(label),
