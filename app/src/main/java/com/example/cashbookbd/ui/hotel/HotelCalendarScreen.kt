@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -435,9 +434,8 @@ private fun MonthBody(month: HotelCalendarMonth, dimmed: Boolean) {
 private fun MonthCell(day: HotelCalendarDay, isToday: Boolean, modifier: Modifier = Modifier) {
     val bucket = heatBucket(day.occupancy)
     val ink = heatInk(bucket)
-    // Below labelSmall on purpose: 10sp is the most that fits "100%" beside the
-    // day number in a seventh of a phone's width.
-    val small = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp)
+    // 12/16, the app's floor: five lines of it are 80dp, inside the cell's 86.
+    val small = MaterialTheme.typography.labelSmall
     Column(
         modifier = modifier
             .height(92.dp)
@@ -458,7 +456,7 @@ private fun MonthCell(day: HotelCalendarDay, isToday: Boolean, modifier: Modifie
                 color = ink,
             )
             // The number, always, beside the colour.
-            Text(text = hotelOpsPercent(day.occupancy, 0), style = small, color = ink)
+            Text(text = hotelOpsPercent(day.occupancy, 0), style = small, color = ink, maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
         Text(

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -86,7 +85,7 @@ fun InvoiceHomeScreen(
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
                     text = "You don't have access to any invoices.",
-                    color = MaterialTheme.appColors.textOnScreenMuted,
+                    color = MaterialTheme.appColors.textMuted,
                     textAlign = TextAlign.Center,
                 )
             }

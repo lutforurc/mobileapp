@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -254,19 +254,13 @@ fun HotelGuestProfileScreen(
     }
 
     confirmDeleteId?.let { id ->
-        AlertDialog(
-            onDismissRequest = { confirmDeleteId = null },
-            title = { Text("Remove this note?") },
-            text = { Text("A wrong note is removed and a right one written — it cannot be undone.") },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Remove",
-                    onClick = { viewModel.deleteNote(id); confirmDeleteId = null },
-                    containerColor = MaterialTheme.appColors.danger,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = { confirmDeleteId = null }) },
+        AppDialog(
+            title = "Remove this note?",
+            confirmText = "Remove",
+            onConfirm = { viewModel.deleteNote(id); confirmDeleteId = null },
+            onDismiss = { confirmDeleteId = null },
+            destructive = true,
+            content = { Text("A wrong note is removed and a right one written — it cannot be undone.") },
         )
     }
 }

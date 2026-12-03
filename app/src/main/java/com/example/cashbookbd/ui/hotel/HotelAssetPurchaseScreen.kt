@@ -379,7 +379,7 @@ fun HotelAssetPurchaseScreen(
                                     )
                                 }
                                 LinkButton(text = "Edit", onClick = { viewModel.editLine(row) })
-                                LinkButton(text = "Remove", onClick = { viewModel.removeLine(row) }, color = MaterialTheme.colorScheme.error)
+                                LinkButton(text = "Remove", onClick = { viewModel.removeLine(row) }, color = MaterialTheme.appColors.dangerText)
                             }
                         }
                     }

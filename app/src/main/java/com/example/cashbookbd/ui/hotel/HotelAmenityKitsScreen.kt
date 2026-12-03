@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -336,14 +336,13 @@ fun HotelAmenityKitsScreen(
     }
 
     state.confirmDeleteId?.let {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Remove this kit?") },
-            text = { Text("The items go with it. What has already been issued is untouched — only the standard goes.") },
-            confirmButton = {
-                PrimaryButton(text = "Remove", onClick = viewModel::confirmDelete, containerColor = MaterialTheme.appColors.danger, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissDelete) },
+        AppDialog(
+            title = "Remove this kit?",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            destructive = true,
+            content = { Text("The items go with it. What has already been issued is untouched — only the standard goes.") },
         )
     }
 }
@@ -391,10 +390,13 @@ private fun AmenityKitEditDialog(
     context: Context,
     viewModel: HotelAmenityKitsViewModel,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelEdit,
-        title = { Text(draft.roomTypeName) },
-        text = {
+    AppDialog(
+        title = draft.roomTypeName,
+        confirmText = "Save",
+        onConfirm = viewModel::save,
+        onDismiss = viewModel::cancelEdit,
+        isLoading = isSaving,
+        content = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -443,9 +445,5 @@ private fun AmenityKitEditDialog(
                 )
             }
         },
-        confirmButton = {
-            PrimaryButton(text = "Save", onClick = viewModel::save, enabled = !isSaving, isLoading = isSaving, compact = true)
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelEdit, enabled = !isSaving) },
     )
 }

@@ -21,7 +21,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,50 +46,44 @@ import com.example.cashbookbd.R
  */
 
 /** Shared geometry, so every button in the app lines up. */
-// v2: a field's height (44dp) -- the main actions are full-size touch targets.
-private val ButtonHeight = FormFieldHeight
+// Design C: a button is a field's height -- 56dp, or 44dp inside a compact
+// filter bar ([LocalFieldDensity]) -- so a Save or Apply lines up with the
+// fields beside it. In the compact bar it also takes the tight side padding,
+// so a short "Apply" fits next to two date fields.
+@Composable
+private fun buttonHeight(compact: Boolean) =
+    if (compact) CompactButtonHeight else LocalFieldDensity.current.height
 
-/** A button in a form row is exactly a field's height — the one [FormFieldHeight]. */
-private val FieldHeight = FormFieldHeight
+@Composable
+private fun buttonPadding(compact: Boolean) =
+    if (compact || LocalFieldDensity.current == FieldDensity.Compact) CompactPadding
+    else ButtonDefaults.ContentPadding
 
 /**
  * Toolbar sizing. Chrome beside a table — page size, "+ Add …" — reads as heavy
- * at the full [ButtonHeight], so those opt into `compact`.
+ * at the full field height, so those opt into `compact`.
  *
- * 32dp is Material's chip height, and a chip is what this chrome really is. It
- * is below the 48dp touch-target guidance, which is the deliberate trade: these
- * buttons are wide, infrequent and non-destructive. The main actions stay at
- * [ButtonHeight] — shrinking a Save or Apply target is not the same bet.
+ * 40dp drawn; Compose's clickable extends the hit area to the 48dp minimum
+ * touch target around it, so the smaller shape is not a smaller target.
  */
-private val CompactButtonHeight = 32.dp
-private val CompactIconSize = 15.dp
-private val CompactPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+private val CompactButtonHeight = 40.dp
+private val CompactIconSize = 16.dp
+private val CompactPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
 
-// Buttons take the one shared corner (Shape.kt `BoxShape`) with inputs,
-// dropdowns and cards: change BoxCornerRadius and all four follow.
-private val CompactShape = com.example.cashbookbd.ui.theme.BoxShape
+// Design C: main buttons take the shared 16dp corner (Shape.kt `BoxShape`) with
+// inputs, dropdowns and cards; the compact ones take the small 12dp corner.
+private val CompactShape = com.example.cashbookbd.ui.theme.SmallShape
 private val ButtonShape = com.example.cashbookbd.ui.theme.BoxShape
 private val IconSize = 18.dp
 
 /**
- * Every button carries an edge, drawn in the same border colour the form fields
- * use, so a button reads as a button on any backdrop.
- *
- * The case that forces this is the disabled state on the light theme: a
- * disabled button's fill is a near-white grey, and on the white canvas the
- * shape simply disappears without an outline. [fill] is the button's own
- * container colour — a filled button keeps its edge in its own colour rather
- * than being ringed in grey.
+ * The outlined variants' edge: the action colour when enabled, the quiet field
+ * border when not. Filled buttons carry no edge at all -- C is flat fills.
  */
 @Composable
-private fun buttonBorder(enabled: Boolean, fill: Color? = null): BorderStroke = BorderStroke(
+private fun buttonBorder(enabled: Boolean): BorderStroke = BorderStroke(
     width = 1.dp,
-    color = when {
-        // The quiet field border: enough to hold the shape on the canvas
-        // without a disabled button outweighing the enabled ones beside it.
-        !enabled -> MaterialTheme.appColors.border
-        else -> fill ?: MaterialTheme.appColors.action
-    },
+    color = if (enabled) MaterialTheme.appColors.action else MaterialTheme.appColors.border,
 )
 
 /**
@@ -115,27 +108,25 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled && !isLoading,
         shape = if (compact) CompactShape else ButtonShape,
-        // M3's default disabled colours are onSurface at low alpha, which all
-        // but vanishes against the screen. A solid surface fill with the muted
-        // on-colour keeps a disabled button legible in both themes.
+        // Design C: a disabled primary is the soft teal with dark teal ink --
+        // still recognisably the action, never a grey slab.
         colors = ButtonDefaults.buttonColors(
             containerColor = fill,
             contentColor = MaterialTheme.appColors.onAction,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            disabledContainerColor = MaterialTheme.appColors.actionSoft,
+            disabledContentColor = MaterialTheme.appColors.onActionSoft,
         ),
-        border = buttonBorder(enabled = enabled && !isLoading, fill = fill),
-        contentPadding = if (compact) CompactPadding else ButtonDefaults.ContentPadding,
-        modifier = modifier.height(if (compact) CompactButtonHeight else ButtonHeight),
+        elevation = null,
+        contentPadding = buttonPadding(compact),
+        modifier = modifier.height(buttonHeight(compact)),
     ) {
         ButtonContent(
             text = text,
             icon = icon,
             isLoading = isLoading,
-            // The action colour, not the on-action white: while loading the
-            // button is disabled and greys out, and a white ring would vanish
-            // against it. The action colour stays visible and reads as "working".
-            spinnerColor = MaterialTheme.appColors.action,
+            // While loading the button is disabled, i.e. on the soft teal
+            // fill: the spinner takes that fill's own ink.
+            spinnerColor = MaterialTheme.appColors.onActionSoft,
             compact = compact,
         )
     }
@@ -165,8 +156,8 @@ fun SecondaryButton(
             contentColor = MaterialTheme.appColors.action,
         ),
         border = buttonBorder(enabled = enabled && !isLoading),
-        contentPadding = if (compact) CompactPadding else ButtonDefaults.ContentPadding,
-        modifier = modifier.height(if (compact) CompactButtonHeight else ButtonHeight),
+        contentPadding = buttonPadding(compact),
+        modifier = modifier.height(buttonHeight(compact)),
     ) {
         ButtonContent(
             text = text,
@@ -249,8 +240,8 @@ fun AddButton(
 }
 
 /**
- * A button that acts as a form field — the date pickers. Taller than the other
- * variants so it lines up with the OutlinedTextFields beside it.
+ * A button that acts as a form field — the date pickers. Exactly a field's
+ * height and fill, so it lines up with the fields beside it.
  */
 @Composable
 fun FieldButton(
@@ -260,16 +251,20 @@ fun FieldButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
-    // These sit on the screen backdrop, not on a card, so the label and icon
-    // take the backdrop's on-colour rather than M3's primary.
-    val onScreen = MaterialTheme.colorScheme.onBackground
-    OutlinedButton(
+    // Design C: it is a field, so it looks like one -- the borderless soft
+    // fill and the field's own shape, with the card ink rather than the action.
+    Button(
         onClick = onClick,
         enabled = enabled,
-        shape = ButtonShape,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = onScreen),
-        border = buttonBorder(enabled = enabled),
-        modifier = modifier.height(FieldHeight),
+        shape = FormFieldShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.appColors.fieldFill,
+            contentColor = MaterialTheme.appColors.text,
+            disabledContainerColor = MaterialTheme.appColors.fieldFill,
+            disabledContentColor = MaterialTheme.appColors.textMuted,
+        ),
+        elevation = null,
+        modifier = modifier.height(LocalFieldDensity.current.height),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(IconSize))
@@ -283,6 +278,9 @@ fun FieldButton(
  * The Apply/Reset pair every report filter card ends with. Lives here so all the
  * report screens share one layout and one pair of styles; pass a null [onReset]
  * for a filter that has nothing to clear.
+ *
+ * Always the compact 44dp size: a filter's buttons must not cost the table a
+ * 56dp row.
  */
 @Composable
 fun FilterActions(
@@ -296,21 +294,23 @@ fun FilterActions(
 ) {
     val resolvedApply = applyText ?: stringResource(R.string.common_apply)
     val resolvedReset = resetText ?: stringResource(R.string.common_reset)
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PrimaryButton(
-            text = resolvedApply,
-            onClick = onApply,
-            enabled = canApply,
-            isLoading = isLoading,
-            modifier = Modifier.weight(1f),
-        )
-        if (onReset != null) {
-            SecondaryButton(
-                text = resolvedReset,
-                onClick = onReset,
-                enabled = !isLoading,
+    CompactFields {
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PrimaryButton(
+                text = resolvedApply,
+                onClick = onApply,
+                enabled = canApply,
+                isLoading = isLoading,
                 modifier = Modifier.weight(1f),
             )
+            if (onReset != null) {
+                SecondaryButton(
+                    text = resolvedReset,
+                    onClick = onReset,
+                    enabled = !isLoading,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.appColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -175,7 +176,7 @@ private fun CashFlowContent(state: CashFlowStatementUiState) {
                             "above; it is the same difference Trial Balance Details carries for this " +
                             "branch and period.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }

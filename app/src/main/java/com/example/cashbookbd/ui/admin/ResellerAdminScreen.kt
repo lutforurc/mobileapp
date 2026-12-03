@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -441,7 +441,7 @@ fun ResellerAdminScreen(
                                     style = MaterialTheme.typography.labelSmall, color = muted,
                                 )
                             }
-                            LinkButton(text = "Cancel", enabled = !state.saving, onClick = { viewModel.askUnassign(c) }, color = MaterialTheme.colorScheme.error)
+                            LinkButton(text = "Cancel", enabled = !state.saving, onClick = { viewModel.askUnassign(c) }, color = MaterialTheme.appColors.dangerText)
                         }
                     }
                 }
@@ -483,12 +483,14 @@ fun ResellerAdminScreen(
     }
 
     state.askUnassign?.let { c ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissUnassign,
-            title = { Text("Cancel assignment?") },
-            text = { Text("Cancel this company assignment? (${c.jStr("name")})") },
-            confirmButton = { LinkButton(text = "Cancel Assignment", onClick = viewModel::confirmUnassign, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Keep", onClick = viewModel::dismissUnassign) },
+        AppAlertDialog(
+            title = "Cancel assignment?",
+            message = "Cancel this company assignment? (${c.jStr("name")})",
+            confirmText = "Cancel Assignment",
+            onConfirm = viewModel::confirmUnassign,
+            onDismiss = viewModel::dismissUnassign,
+            dismissText = "Keep",
+            destructive = true,
         )
     }
 }

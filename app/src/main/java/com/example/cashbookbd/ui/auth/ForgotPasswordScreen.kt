@@ -2,24 +2,17 @@ package com.example.cashbookbd.ui.auth
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -34,8 +27,8 @@ import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
-import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.login.AuthScaffold
+import com.example.cashbookbd.ui.login.AuthTitle
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -246,32 +239,32 @@ fun ForgotPasswordScreen(
         if (state.done) onBackToLogin()
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(
-                text = "Forgot Password",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = AppFontWeight.SemiBold,
+    // The sign-in's frame: the step's title on the blue zone, its form on the sheet.
+    AuthScaffold(
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+        hero = {
+            AuthTitle(
+                title = "Forgot Password",
+                subtitle = when (state.step) {
+                    ResetStep.REQUEST -> "The registered mobile number gets a one-time code."
+                    ResetStep.VERIFY -> "OTP sent to ${maskMobile(state.mobile)} — five tries, five minutes."
+                    ResetStep.RESET -> "Minimum 8 characters"
+                },
             )
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (state.step) {
                 ResetStep.REQUEST -> {
-                    Text(
-                        text = "The registered mobile number gets a one-time code.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
                     AppTextField(
                         value = state.mobile,
                         onValueChange = viewModel::onMobile,
                         label = "017********",
                         caption = "Mobile Number",
                         keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Done,
+                        keyboardActions = KeyboardActions(onDone = { viewModel.requestOtp() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
@@ -282,17 +275,14 @@ fun ForgotPasswordScreen(
                     )
                 }
                 ResetStep.VERIFY -> {
-                    Text(
-                        text = "OTP sent to ${maskMobile(state.mobile)} — five tries, five minutes.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
                     AppTextField(
                         value = state.otp,
                         onValueChange = viewModel::onOtp,
                         label = "Enter OTP",
                         caption = "OTP",
                         keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
+                        keyboardActions = KeyboardActions(onDone = { viewModel.verifyOtp() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
@@ -311,6 +301,7 @@ fun ForgotPasswordScreen(
                         label = "Minimum 8 characters",
                         caption = "New Password",
                         keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     AppTextField(
@@ -319,6 +310,8 @@ fun ForgotPasswordScreen(
                         label = "Type it again",
                         caption = "Confirm Password",
                         keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                        keyboardActions = KeyboardActions(onDone = { viewModel.resetPassword() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
@@ -331,7 +324,6 @@ fun ForgotPasswordScreen(
             }
             LinkButton(text = "Back to sign in", onClick = onBackToLogin, enabled = !state.isBusy)
         }
-        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 

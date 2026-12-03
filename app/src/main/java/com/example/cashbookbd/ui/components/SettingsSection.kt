@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
@@ -18,7 +19,8 @@ import com.example.cashbookbd.ui.theme.appColors
 
 /**
  * A titled block of settings — a [SectionHeading] over a [Card] that holds the
- * rows.
+ * rows. The card is the app's flat one (design C): 16dp corner, hairline edge,
+ * no shadow.
  *
  * The settings screens (Arrange Menu, Role Permission, the account menu) each
  * rebuilt this `heading + card + rows` shape by hand. This is the one version,
@@ -59,6 +61,8 @@ fun SettingsRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                // 56dp: a row with a trailing control is a full thumb target.
+                .heightIn(min = 56.dp)
                 .padding(horizontal = Spacing.lg, vertical = Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),

@@ -8,7 +8,9 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -27,14 +30,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.components.HighlightedText
 
@@ -42,8 +47,13 @@ import com.example.cashbookbd.ui.components.HighlightedText
  * The single, shared table used by every report screen — a Compose port of the
  * web app's `<Table columns={...} data={...} />`. A report describes its
  * [columns] (header + how to [ReportColumn.render] each row into a cell) and
- * hands over its [data]; the template draws the colored header, the grid lines,
+ * hands over its [data]; the template draws the flat header, the row hairlines,
  * a vertically-scrolling body, and any [footerRows] (totals) below it.
+ *
+ * A report screen is ONE lazy list: the filters go in `above`, the table's
+ * column header sticks under them, and only the rows on screen are composed.
+ * Never put a table of unbounded length inside a `verticalScroll` with
+ * `scrollable = false` — that composes every row at once.
  *
  * Two layouts, chosen automatically from the column widths:
  *  - **Fixed** — every column is a [ReportColWidth.Fixed] width; the table is as
@@ -60,6 +70,10 @@ import com.example.cashbookbd.ui.components.HighlightedText
 
 /** Thickness of every grid line, kept explicit so footer col-spans stay aligned. */
 private val GridLine = 1.dp
+
+/** Compact cell padding (design C: 7 x 4 in the mockup; 6 keeps Bangla off the edge). */
+private val CellPadH = 6.dp
+private val CellPadV = 7.dp
 
 /** How a column is sized. All-fixed → horizontal scroll; any weight → fills width. */
 sealed interface ReportColWidth {
@@ -138,6 +152,8 @@ fun cellText(
     highlight: Color? = null,
 ): ReportTableCell.Text = ReportTableCell.Text(text, align, bold, color, maxLines, startPadding, highlight)
 
+// stickyHeader is stable on the current BOM; the opt-in only covers an older one.
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun <T> ReportTable(
     columns: List<ReportColumn<T>>,
@@ -162,9 +178,11 @@ fun <T> ReportTable(
     rowBackground: ((row: T, index: Int) -> Color?)? = null,
     /**
      * When true (the default) the table fills its parent and owns the vertical
-     * scroll — the layout for a screen where the table is the whole result area.
-     * Set false to embed the table inside an existing scroll (Profit & Loss,
-     * Balance Sheet stack several tables); it then wraps its content height.
+     * scroll, composing only the rows on screen — pass the screen's filters as
+     * [above] so the whole page is this one lazy list. Set false ONLY for a
+     * short table embedded inside an existing scroll (Profit & Loss, Balance
+     * Sheet stack several tables); it then wraps its content height and
+     * composes every row at once.
      */
     scrollable: Boolean = true,
     /**
@@ -173,6 +191,27 @@ fun <T> ReportTable(
      * section title. Return null for an ordinary row.
      */
     bandRow: ((row: T, index: Int) -> (@Composable () -> Unit)?)? = null,
+    /**
+     * Screen content that scrolls away above the column header, in the same
+     * lazy list as the rows: the filter form, summary tiles, and — while
+     * [showTable] is false — the loading / error / "choose filters" state. It
+     * is as wide as the screen and stays put when the table scrolls sideways.
+     */
+    above: (@Composable () -> Unit)? = null,
+    /** Screen content after the totals (notes, pagination), same rules as [above]. */
+    below: (@Composable () -> Unit)? = null,
+    /**
+     * False draws only [above] and [below] — no header, rows or "no data" line.
+     * A screen keeps ONE ReportTable call for every state (so the filters keep
+     * their place and their state) and flips this once it has rows to show.
+     */
+    showTable: Boolean = true,
+    /**
+     * A stable id per row, when the data has one. Ignored (index keys) unless
+     * every row's key is distinct, so a duplicate id can never crash the list.
+     * Must be a type a Bundle can hold (String, Int, Long).
+     */
+    rowKey: ((row: T, index: Int) -> Any)? = null,
 ) {
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
@@ -180,101 +219,103 @@ fun <T> ReportTable(
     // A HorizontalDivider fills its max width, but a horizontally-scrolling table
     // gives its children an *unbounded* width — so the divider collapses to 0 and
     // no row line is drawn. Size the dividers to the summed column width instead.
-    val dividerModifier: Modifier = if (fixed) {
-        val total = columns.fold(0.dp) { acc, c -> acc + (c.width as ReportColWidth.Fixed).dp } +
-            GridLine * (columns.size - 1)
-        Modifier.width(total)
-    } else {
-        Modifier
-    }
-
-    val root = when {
-        fixed && scrollable -> modifier.fillMaxSize().horizontalScroll(hScroll)
-        fixed -> modifier.horizontalScroll(hScroll)
-        scrollable -> modifier.fillMaxSize()
-        else -> modifier
-    }
-
-    Column(modifier = root) {
-        // Header: a two-tier grouped header when headerGroups is set — leading
-        // ungrouped (blank-label) columns merge across both tiers — else a single
-        // header row. The body scrolls under it.
-        if (headerGroups != null) {
-            GroupedHeader(columns = columns, groups = headerGroups, fixed = fixed)
+    val tableWidth: Dp? = remember(columns) {
+        if (!fixed) {
+            null
         } else {
-            Row(
-                modifier = rowWidth(fixed)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .height(IntrinsicSize.Min),
-            ) {
-                columns.forEachIndexed { i, col ->
-                    if (i > 0) GridVDivider(onHeader = true)
-                    // Centre vertically so a one-line header sits level with one
-                    // that wraps to two lines (e.g. "M. Days").
-                    val baseMod = colWidth(col.width)
-                        .align(Alignment.CenterVertically)
-                        .padding(horizontal = 8.dp, vertical = 10.dp)
-                    val sortable = onSortChange != null && col.sortKey != null
-                    val active = sortable && sort?.key == col.sortKey
-                    if (sortable) {
-                        Row(
-                            modifier = baseMod.clickable {
-                                val key = col.sortKey!!
-                                // asc → desc → unsorted, then round again.
-                                val next = when {
-                                    !active -> TableSortChoice(key, ascending = true)
-                                    sort?.ascending == true -> TableSortChoice(key, ascending = false)
-                                    else -> null
+            (columns.fold(0.dp) { acc, c -> acc + (c.width as ReportColWidth.Fixed).dp } +
+                GridLine * (columns.size - 1)).coerceAtLeast(0.dp)
+        }
+    }
+    val dividerModifier: Modifier = if (tableWidth != null) Modifier.width(tableWidth) else Modifier
+
+    // Header: a two-tier grouped header when headerGroups is set — leading
+    // ungrouped (blank-label) columns merge across both tiers — else a single
+    // header row. The body scrolls under it.
+    val columnHeader: @Composable () -> Unit = {
+        Column {
+            if (headerGroups != null) {
+                GroupedHeader(columns = columns, groups = headerGroups, fixed = fixed)
+            } else {
+                Row(modifier = rowWidth(fixed).background(MaterialTheme.appColors.fieldFill)) {
+                    columns.forEachIndexed { i, col ->
+                        if (i > 0) GridVGap()
+                        // Centre vertically so a one-line header sits level with one
+                        // that wraps to two lines (e.g. "M. Days").
+                        val baseMod = colWidth(col.width)
+                            .align(Alignment.CenterVertically)
+                            .padding(horizontal = CellPadH, vertical = CellPadV)
+                        val sortable = onSortChange != null && col.sortKey != null
+                        val active = sortable && sort?.key == col.sortKey
+                        if (sortable) {
+                            Row(
+                                modifier = baseMod.clickable {
+                                    val key = col.sortKey!!
+                                    // asc → desc → unsorted, then round again.
+                                    val next = when {
+                                        !active -> TableSortChoice(key, ascending = true)
+                                        sort?.ascending == true -> TableSortChoice(key, ascending = false)
+                                        else -> null
+                                    }
+                                    onSortChange!!(next)
+                                },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = col.header,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = AppFontWeight.Bold,
+                                    color = MaterialTheme.appColors.text,
+                                    textAlign = col.headerAlign,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (active) {
+                                    Text(
+                                        text = if (sort?.ascending == true) "▲" else "▼",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.appColors.text,
+                                    )
                                 }
-                                onSortChange!!(next)
-                            },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                            }
+                        } else {
                             Text(
                                 text = col.header,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = AppFontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = MaterialTheme.appColors.text,
                                 textAlign = col.headerAlign,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
+                                modifier = baseMod,
                             )
-                            if (active) {
-                                Text(
-                                    text = if (sort?.ascending == true) "▲" else "▼",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                )
-                            }
                         }
-                    } else {
-                        Text(
-                            text = col.header,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = AppFontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            textAlign = col.headerAlign,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = baseMod,
-                        )
                     }
                 }
             }
+            HorizontalDivider(
+                modifier = dividerModifier,
+                thickness = 2.dp,
+                color = MaterialTheme.appColors.borderStrong,
+            )
         }
-        HorizontalDivider(modifier = dividerModifier, color = gridLineColor())
+    }
 
-        val bodyRow: @Composable (Int, T) -> Unit = { index, row ->
-            val ownBg = rowBackground?.invoke(row, index)
-            // Tinted rows (summary/total bands) rule in their own on-colour
-            // so the lines stay visible; plain rows keep the white body rule.
-            val lineColor = gridLineColorFor(ownBg)
-            // Every other plain row carries a faint stripe, so the eye can
-            // follow one row across a table that scrolls sideways. A row the
-            // screen has already tinted keeps its own colour.
-            val bg = ownBg ?: if (index % 2 == 1) LocalContentColor.current.asStripe() else null
-            val band = bandRow?.invoke(row, index)
+    // No IntrinsicSize.Min on the rows: with row hairlines only (no vertical
+    // rules to stretch) a Row already wraps its tallest cell and centres the
+    // rest, and the intrinsic pass measured every cell twice.
+    val bodyRow: @Composable (Int, T) -> Unit = { index, row ->
+        val ownBg = rowBackground?.invoke(row, index)
+        // Tinted rows (summary/total bands) rule in their own on-colour
+        // so the lines stay visible; plain rows keep the white body rule.
+        val lineColor = gridLineColorFor(ownBg)
+        // Every other plain row carries a faint stripe, so the eye can
+        // follow one row across a table that scrolls sideways. A row the
+        // screen has already tinted keeps its own colour.
+        val bg = ownBg ?: if (index % 2 == 1) LocalContentColor.current.asStripe() else null
+        val band = bandRow?.invoke(row, index)
+        Column {
             if (band != null) {
                 Box(
                     modifier = dividerModifier
@@ -284,36 +325,34 @@ fun <T> ReportTable(
             } else {
                 var rowMod = rowWidth(fixed)
                 if (bg != null) rowMod = rowMod.background(bg)
-                Row(modifier = rowMod.height(IntrinsicSize.Min)) {
+                Row(modifier = rowMod) {
                     columns.forEachIndexed { i, col ->
-                        if (i > 0) GridVDivider(color = lineColor)
+                        if (i > 0) GridVGap()
                         RenderCell(col.width, col.align, col.render(row, index))
                     }
                 }
             }
             HorizontalDivider(modifier = dividerModifier, color = lineColor)
         }
+    }
 
-        val footer: @Composable () -> Unit = {
+    val footer: @Composable () -> Unit = {
+        Column {
             if (footerRows.isNotEmpty()) {
                 HorizontalDivider(
                     modifier = dividerModifier,
                     thickness = 2.dp,
-                    color = MaterialTheme.colorScheme.outline,
+                    color = MaterialTheme.appColors.borderStrong,
                 )
                 // The same band the in-body summary rows use, so a total reads
                 // as a total whether it is a row or the footer.
                 val footerBg = MaterialTheme.colorScheme.secondaryContainer
                 val footerLine = gridLineColorFor(footerBg)
                 footerRows.forEach { footer ->
-                    Row(
-                        modifier = rowWidth(fixed)
-                            .background(footerBg)
-                            .height(IntrinsicSize.Min),
-                    ) {
+                    Row(modifier = rowWidth(fixed).background(footerBg)) {
                         var colIndex = 0
                         footer.forEachIndexed { i, fc ->
-                            if (i > 0) GridVDivider(color = footerLine)
+                            if (i > 0) GridVGap()
                             RenderFooterCell(columns, colIndex, fc, fixed)
                             colIndex += fc.colSpan
                         }
@@ -321,34 +360,96 @@ fun <T> ReportTable(
                     HorizontalDivider(modifier = dividerModifier, color = footerLine)
                 }
             }
+            Spacer(Modifier.height(16.dp))
         }
+    }
 
-        if (data.isEmpty() && footerRows.isEmpty()) {
-            Box(
-                modifier = rowWidth(fixed).padding(horizontal = 16.dp, vertical = 24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = noDataMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                )
-            }
-        } else if (scrollable) {
-            // Lazy: a ledger of thousands of rows composes only what is on screen.
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                itemsIndexed(data) { index, row -> bodyRow(index, row) }
-                item {
-                    footer()
-                    Spacer(Modifier.height(16.dp))
+    val noData: @Composable (Modifier) -> Unit = { m ->
+        Box(
+            modifier = m.padding(horizontal = 16.dp, vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = noDataMessage,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+        }
+    }
+    val isEmpty = data.isEmpty() && footerRows.isEmpty()
+
+    if (!scrollable) {
+        // Embedded in a parent's scroll (P&L, Balance Sheet): plain Column,
+        // every row composed. Only for short tables.
+        Column(modifier = modifier) {
+            above?.invoke()
+            if (showTable) {
+                Column(modifier = if (fixed) Modifier.horizontalScroll(hScroll) else Modifier) {
+                    columnHeader()
+                    if (isEmpty) {
+                        noData(rowWidth(fixed))
+                    } else {
+                        data.forEachIndexed { index, row -> bodyRow(index, row) }
+                        footer()
+                    }
                 }
             }
+            below?.invoke()
+        }
+        return
+    }
+
+    // Row ids are used as lazy keys only when all distinct — a duplicate key
+    // crashes a LazyColumn, and a report row id is the server's to get wrong.
+    val keys: List<Any>? = remember(data, rowKey) {
+        rowKey?.let { k -> data.mapIndexed { i, row -> k(row, i) } }
+            ?.takeIf { it.toSet().size == it.size }
+    }
+
+    // Lazy: a ledger of thousands of rows composes only what is on screen.
+    // ONE horizontal scroll wraps the whole list, so every row moves together
+    // for free; [above]/[below] are screen-wide and shifted back by the scroll
+    // offset, so the filters stay put while the table slides under the thumb.
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val viewport = if (constraints.hasBoundedWidth) maxWidth else tableWidth ?: 0.dp
+        val listModifier = if (tableWidth != null) {
+            Modifier
+                .fillMaxHeight()
+                .horizontalScroll(hScroll)
+                // At least the screen, so [above] always has room to sit in.
+                .width(max(tableWidth, viewport))
         } else {
-            // Embedded in a parent's scroll (P&L, Balance Sheet): plain Column.
-            Column {
-                data.forEachIndexed { index, row -> bodyRow(index, row) }
-                footer()
-                Spacer(Modifier.height(16.dp))
+            Modifier.fillMaxSize()
+        }
+        val pinned = if (tableWidth != null) {
+            Modifier.width(viewport).offset { IntOffset(hScroll.value, 0) }
+        } else {
+            Modifier.fillMaxWidth()
+        }
+        LazyColumn(modifier = listModifier) {
+            if (above != null) {
+                item(contentType = "above") { Column(modifier = pinned) { above() } }
+            }
+            if (showTable) {
+                // Sticky: the column names stay in view down a long ledger.
+                stickyHeader(contentType = "columns") { _ -> columnHeader() }
+                if (isEmpty) {
+                    item(contentType = "empty") { noData(pinned) }
+                } else {
+                    itemsIndexed(
+                        items = data,
+                        key = keys?.let { ks -> { index: Int, _: T -> ks[index] } },
+                        contentType = { index, row ->
+                            if (bandRow?.invoke(row, index) != null) "band" else "row"
+                        },
+                    ) { index, row -> bodyRow(index, row) }
+                    // ponytail: totals are the last item, not pinned to the bottom;
+                    // pin them in a Column under the list if users ask for it.
+                    item(contentType = "footer") { footer() }
+                }
+            }
+            if (below != null) {
+                item(contentType = "below") { Column(modifier = pinned) { below() } }
             }
         }
     }
@@ -367,18 +468,18 @@ private fun RowScope.RenderCell(
         is ReportTableCell.Slot -> Box(modifier = base) { cell.content() }
 
         ReportTableCell.Empty ->
-            Box(modifier = base.padding(horizontal = 8.dp, vertical = 10.dp)) {}
+            Box(modifier = base.padding(horizontal = CellPadH, vertical = CellPadV)) {}
 
         is ReportTableCell.Text -> if (cell.highlight != null) {
             // The box hugs the text, so the Box carries the cell padding and the
             // alignment, and the bordered text sizes to its content. Vertical
-            // padding drops to 8 so the border's inner 2dp keeps the row rhythm.
+            // padding drops by 2 so the border's inner 2dp keeps the row rhythm.
             Box(
                 modifier = base.padding(
-                    start = 8.dp + cell.startPadding,
-                    end = 8.dp,
-                    top = 8.dp,
-                    bottom = 8.dp,
+                    start = CellPadH + cell.startPadding,
+                    end = CellPadH,
+                    top = CellPadV - 2.dp,
+                    bottom = CellPadV - 2.dp,
                 ),
                 contentAlignment = when (cell.align ?: columnAlign) {
                     TextAlign.End -> Alignment.CenterEnd
@@ -405,10 +506,10 @@ private fun RowScope.RenderCell(
                 maxLines = cell.maxLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = base.padding(
-                    start = 8.dp + cell.startPadding,
-                    end = 8.dp,
-                    top = 10.dp,
-                    bottom = 10.dp,
+                    start = CellPadH + cell.startPadding,
+                    end = CellPadH,
+                    top = CellPadV,
+                    bottom = CellPadV,
                 ),
             )
         }
@@ -430,12 +531,12 @@ private fun <T> GroupedHeader(
 ) {
     Row(
         modifier = rowWidth(fixed)
-            .background(MaterialTheme.colorScheme.primary)
+            .background(MaterialTheme.appColors.fieldFill)
             .height(IntrinsicSize.Min),
     ) {
         var start = 0
         groups.forEachIndexed { gi, group ->
-            if (gi > 0) GridVDivider(onHeader = true)
+            if (gi > 0) GridVGap()
             val members = columns.subList(start, start + group.span)
             val sectionMod = spanWidth(members)
 
@@ -457,12 +558,12 @@ private fun <T> GroupedHeader(
                     ) {
                         HeaderText(group.label, TextAlign.Center)
                     }
-                    HorizontalDivider(color = MaterialTheme.appColors.gridLineOnPrimary)
+                    HorizontalDivider(color = gridLineColor())
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     ) {
                         members.forEachIndexed { mi, col ->
-                            if (mi > 0) GridVDivider(onHeader = true)
+                            if (mi > 0) GridVGap()
                             Box(modifier = colWidth(col.width)) {
                                 HeaderText(col.header, col.headerAlign)
                             }
@@ -482,13 +583,13 @@ private fun HeaderText(text: String, align: TextAlign) {
         text = text,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = AppFontWeight.Bold,
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = MaterialTheme.appColors.text,
         textAlign = align,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = CellPadH, vertical = CellPadV),
     )
 }
 
@@ -529,12 +630,13 @@ private fun <T> RowScope.RenderFooterCell(
         is ReportTableCell.Slot -> Box(modifier = base) { cell.content() }
 
         ReportTableCell.Empty ->
-            Box(modifier = base.padding(horizontal = 8.dp, vertical = 10.dp)) {}
+            Box(modifier = base.padding(horizontal = CellPadH, vertical = CellPadV)) {}
 
         is ReportTableCell.Text -> Text(
             text = cell.text,
             style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (cell.bold) AppFontWeight.Bold else AppFontWeight.Normal,
+            // A total reads as a total: always bold, on the band's own ink
+            fontWeight = AppFontWeight.Bold,
             // The footer band's own ink; an explicit cell colour still wins.
             color = if (cell.color == Color.Unspecified) {
                 MaterialTheme.colorScheme.onSecondaryContainer
@@ -545,10 +647,10 @@ private fun <T> RowScope.RenderFooterCell(
             maxLines = cell.maxLines,
             overflow = TextOverflow.Ellipsis,
             modifier = base.padding(
-                start = 8.dp + cell.startPadding,
-                end = 8.dp,
-                top = 10.dp,
-                bottom = 10.dp,
+                start = CellPadH + cell.startPadding,
+                end = CellPadH,
+                top = CellPadV,
+                bottom = CellPadV,
             ),
         )
     }
@@ -565,11 +667,7 @@ private fun RowScope.colWidth(width: ReportColWidth): Modifier = when (width) {
 private fun rowWidth(fixed: Boolean): Modifier =
     if (fixed) Modifier else Modifier.fillMaxWidth()
 
-/**
- * The grid line colour: the backdrop's on-colour (white on the brand teal) at a
- * low alpha, so the lines read as clean white rules that match the theme instead
- * of a near-invisible dark hairline. Matches the header's onPrimary dividers.
- */
+/** The row hairline: the backdrop's on-colour at the theme's grid-line alpha. */
 @Composable
 private fun gridLineColor(): Color = MaterialTheme.appColors.gridLine
 
@@ -586,15 +684,11 @@ private fun gridLineColorFor(rowBackground: Color?): Color {
     return if (on == Color.Unspecified) gridLineColor() else on.asGridLine()
 }
 
-/** Vertical grid line spanning the full height of a table row. */
+/**
+ * Design C draws row hairlines only. The column gap keeps the old rule's width,
+ * so header groups and footer col-spans still add up ([spanWidth]).
+ */
 @Composable
-private fun GridVDivider(onHeader: Boolean = false, color: Color? = null) {
-    VerticalDivider(
-        thickness = GridLine,
-        color = when {
-            onHeader -> MaterialTheme.appColors.gridLineOnPrimary
-            color != null -> color
-            else -> gridLineColor()
-        },
-    )
+private fun GridVGap() {
+    Spacer(Modifier.width(GridLine))
 }

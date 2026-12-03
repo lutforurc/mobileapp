@@ -13,7 +13,7 @@ import com.example.cashbookbd.ui.theme.appColors
  * The app used to render this inline in half a dozen screens with slightly
  * different styling, and — the real bug — an error hint was drawn in
  * `onBackground` on some screens (near-invisible, never red). This is the one
- * definition: muted ink normally, the theme's error colour when [isError], so a
+ * definition: muted ink normally, the danger text colour when [isError], so a
  * validation message always reads as a validation message.
  */
 @Composable
@@ -26,7 +26,7 @@ fun FieldHint(
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.appColors.textMuted,
+            color = if (isError) MaterialTheme.appColors.dangerText else MaterialTheme.appColors.textMuted,
             modifier = modifier.padding(top = Spacing.xs),
         )
     }

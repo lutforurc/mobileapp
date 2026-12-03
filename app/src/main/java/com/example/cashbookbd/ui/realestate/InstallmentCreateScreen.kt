@@ -1,10 +1,11 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -959,10 +959,14 @@ private fun EditInstallmentDialog(
     context: Context,
 ) {
     val target = state.editTarget ?: return
-    AlertDialog(
-        onDismissRequest = viewModel::onEditDismiss,
-        title = { Text("Edit Installment #${target.installmentNo}") },
-        text = {
+    AppDialog(
+        title = "Edit Installment #${target.installmentNo}",
+        confirmText = "Save",
+        onConfirm = viewModel::saveEdit,
+        onDismiss = viewModel::onEditDismiss,
+        isLoading = state.isSavingEdit,
+        dismissEnabled = true,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PickerField(
                     label = "Due Date",
@@ -1012,14 +1016,6 @@ private fun EditInstallmentDialog(
                 }
             }
         },
-        confirmButton = {
-            if (state.isSavingEdit) {
-                CircularProgressIndicator(modifier = Modifier.padding(8.dp))
-            } else {
-                LinkButton(text = "Save", onClick = viewModel::saveEdit)
-            }
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onEditDismiss) },
     )
 }
 
@@ -1058,13 +1054,5 @@ private fun showInstallmentDatePicker(
     initial: SimpleDate,
     onPicked: (SimpleDate) -> Unit,
 ) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

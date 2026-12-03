@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -318,12 +318,13 @@ fun HighlightRulesScreen(
     }
 
     uiState.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Delete highlight rule?") },
-            text = { Text("The rule for \"${row.phrase}\" will be removed and its boxes disappear from every report.") },
-            confirmButton = { LinkButton(text = "Delete", onClick = viewModel::confirmDelete) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissDelete) },
+        AppAlertDialog(
+            title = "Delete highlight rule?",
+            message = "The rule for \"${row.phrase}\" will be removed and its boxes disappear from every report.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            destructive = true,
         )
     }
 }

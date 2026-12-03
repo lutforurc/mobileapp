@@ -1,33 +1,29 @@
 package com.example.cashbookbd.ui.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.Resource
 import kotlinx.coroutines.delay
@@ -69,8 +65,10 @@ data class LedgerDropdownItem(
  * @param label field label. @param placeholder empty-field hint.
  * @param enabled when false the field is read-only and won't open.
  * @param errorMessage an external (e.g. validation) error shown under the field.
- * @param debounceMs keystroke debounce in millis (default 400).
+ * @param debounceMs keystroke debounce in millis (default [SEARCH_DEBOUNCE_MS]).
  * @param minSearchChars characters required before searching (default [MIN_SEARCH_CHARS]).
+ * @param onCleared called when the field's clear (x) is tapped; drop the selection
+ *   here. Without it the x only empties the typed text.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,8 +81,9 @@ fun SearchableLedgerDropdown(
     placeholder: String = "Type to search ledger…",
     enabled: Boolean = true,
     errorMessage: String? = null,
-    debounceMs: Long = 400L,
+    debounceMs: Long = SEARCH_DEBOUNCE_MS,
     minSearchChars: Int = MIN_SEARCH_CHARS,
+    onCleared: (() -> Unit)? = null,
 ) {
     // The text shown in the field (typed keyword, or the selected name).
     var query by remember { mutableStateOf(selectedLedger?.name.orEmpty()) }
@@ -154,11 +153,31 @@ fun SearchableLedgerDropdown(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
                     )
+                } else if (query.isNotEmpty() && enabled && onCleared != null) {
+                    // Clear: empties the box, and the selection too when the
+                    // caller listens. Same 48dp target and edge nudge as
+                    // [PasswordToggle].
+                    IconButton(
+                        onClick = {
+                            query = ""
+                            searchKey = ""
+                            results = emptyList()
+                            expanded = false
+                            onCleared?.invoke()
+                        },
+                        modifier = Modifier.offset(x = 12.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = "Clear",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 } else {
                     Icon(
                         Icons.Filled.Search,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
@@ -187,11 +206,16 @@ fun SearchableLedgerDropdown(
         ExposedDropdownMenu(
             expanded = menuVisible,
             onDismissRequest = { expanded = false },
+            shape = AppMenuShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp,
+            shadowElevation = MenuDefaults.ShadowElevation,
+            border = appMenuBorder(),
         ) {
             when {
-                // Ahead of the empty branch: 1–2 characters mean "keep typing",
+                // Ahead of the empty branch: too few characters mean "keep typing",
                 // not "no ledger found".
-                searchKey.trim().length < minSearchChars -> InfoRow {
+                searchKey.trim().length < minSearchChars -> AppMenuInfoRow {
                     Text(
                         text = "Type at least $minSearchChars characters",
                         style = MaterialTheme.typography.bodyMedium,
@@ -199,7 +223,7 @@ fun SearchableLedgerDropdown(
                     )
                 }
 
-                isSearching -> InfoRow {
+                isSearching -> AppMenuInfoRow {
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
@@ -208,7 +232,7 @@ fun SearchableLedgerDropdown(
                     Text("Searching…", style = MaterialTheme.typography.bodyMedium)
                 }
 
-                searchError != null -> InfoRow {
+                searchError != null -> AppMenuInfoRow {
                     Text(
                         text = searchError!!,
                         style = MaterialTheme.typography.bodyMedium,
@@ -216,7 +240,7 @@ fun SearchableLedgerDropdown(
                     )
                 }
 
-                results.isEmpty() -> InfoRow {
+                results.isEmpty() -> AppMenuInfoRow {
                     Text(
                         text = "No ledger found",
                         style = MaterialTheme.typography.bodyMedium,
@@ -224,31 +248,13 @@ fun SearchableLedgerDropdown(
                     )
                 }
 
-                else -> results.forEach { item ->
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                // Line 1: ledger name.
-                                Text(
-                                    text = item.name,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                // Line 2: mobile (smaller + muted); hidden when absent.
-                                if (!item.mobile.isNullOrBlank()) {
-                                    Spacer(Modifier.height(2.dp))
-                                    Text(
-                                        text = item.mobile,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        },
+                else -> results.forEachIndexed { index, item ->
+                    // Line 1: ledger name. Line 2: mobile, hidden when absent.
+                    AppMenuOption(
+                        label = item.name,
+                        sublabel = item.mobile,
+                        selected = item.id == selectedLedger?.id,
+                        showDivider = index < results.lastIndex,
                         onClick = {
                             expanded = false
                             searchKey = ""          // stop searching + hide menu
@@ -256,23 +262,9 @@ fun SearchableLedgerDropdown(
                             results = emptyList()
                             onLedgerSelected(item)
                         },
-                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     )
                 }
             }
         }
-    }
-}
-
-/** A non-clickable status row (loading / error / empty) inside the menu. */
-@Composable
-private fun InfoRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        content()
     }
 }

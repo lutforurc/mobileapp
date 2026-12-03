@@ -1,10 +1,11 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -370,12 +370,13 @@ fun AdminNotificationsScreen(
     }
 
     uiState.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Delete notification?") },
-            text = { Text("\"${row.title}\" will be removed for every user it targets.") },
-            confirmButton = { LinkButton(text = "Delete", onClick = viewModel::confirmDelete) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissDelete) },
+        AppAlertDialog(
+            title = "Delete notification?",
+            message = "\"${row.title}\" will be removed for every user it targets.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            destructive = true,
         )
     }
 }
@@ -678,11 +679,5 @@ private fun displayDate(raw: String?): String? {
 }
 
 private fun showExpiryPicker(context: Context, current: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
+    showDatePicker(context, current, onPicked)
 }

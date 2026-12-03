@@ -22,6 +22,11 @@ object NavigationLabels {
         "Invoice" to "ইনভয়েস",
         "Branch Transfer" to "শাখা ট্রান্সফার",
         "Reports" to "রিপোর্ট",
+        "Home" to "হোম",
+        "More" to "আরও",
+        "New entry" to "নতুন এন্ট্রি",
+        "Closing balance" to "সমাপনী ব্যালেন্স",
+        "Closing cash" to "সমাপনী নগদ",
         "Financial Statement" to "আর্থিক বিবরণী",
         "Product Tracking" to "পণ্য ট্র্যাকিং",
         "Company Scheme" to "কোম্পানি স্কিম",
@@ -97,6 +102,45 @@ object NavigationLabels {
         "Parties" to "পক্ষ",
         "Chart of Accounts" to "হিসাব তালিকা",
         "Corrections" to "সংশোধন",
+
+        // Design C: hero figures, the ledger footer and the two-column book.
+        "Closing bank" to "সমাপনী ব্যাংক",
+        "Balance Receivable" to "প্রাপ্য ব্যালেন্স",
+        "Balance Payable" to "প্রদেয় ব্যালেন্স",
+        "Range Total" to "সময়কালের মোট",
+        "All Banks" to "সব ব্যাংক",
+        "Dr Cash" to "ডেবিট নগদ",
+        "Dr Bank" to "ডেবিট ব্যাংক",
+        "Cr Cash" to "ক্রেডিট নগদ",
+        "Cr Bank" to "ক্রেডিট ব্যাংক",
+        "Nothing moved in this range." to "এই সময়কালে কোনো লেনদেন হয়নি।",
+        "Choose a branch and ledger, pick a date range, then tap Apply." to
+            "শাখা ও খতিয়ান বাছুন, তারিখের পরিসীমা দিন, তারপর প্রয়োগ চাপুন।",
+
+        // Pickers: the empty rows under a search box.
+        "No ledger found" to "কোনো খতিয়ান পাওয়া যায়নি",
+        "No match found" to "কোনো মিল পাওয়া যায়নি",
+        "No product found" to "কোনো পণ্য পাওয়া যায়নি",
+        "No order found" to "কোনো অর্ডার পাওয়া যায়নি",
+        "No labour item found" to "কোনো শ্রম আইটেম পাওয়া যায়নি",
+        "No employee found" to "কোনো কর্মচারী পাওয়া যায়নি",
+        "No accounts head found" to "কোনো হিসাব খাত পাওয়া যায়নি",
+
+        // The form's bottom bar: its figure label and Save button.
+        "Purchase Tk." to "ক্রয় টাকা",
+        "Sales Tk." to "বিক্রয় টাকা",
+        "Save Combined Invoice" to "সমন্বিত ইনভয়েস সেভ করুন",
+        "Update Combined Invoice" to "সমন্বিত ইনভয়েস আপডেট করুন",
+        // The shared table misspells this one word; the bar shows it large.
+        "Supplier" to "সরবরাহকারী",
+        "Select Supplier" to "সরবরাহকারী নির্বাচন করুন",
+
+        // Sign-in and dialogs.
+        "Not now" to "এখন নয়",
+        "Change server" to "সার্ভার পরিবর্তন",
+        "Forgot Password" to "পাসওয়ার্ড ভুলে গেছেন",
+        "Send OTP" to "ওটিপি পাঠান",
+        "Full Screen" to "ফুল স্ক্রিন",
     )
 
     private fun lookup(text: String): String? = BANGLA[text] ?: UiDictionary.of(text)
@@ -108,36 +152,80 @@ object NavigationLabels {
         else -> null
     }
 
+    // Compiled once: [of] runs for every text drawn on a Bangla screen.
+    private val SELECT = Regex("^Select\\s+(.+)$")
+    private val PICK = Regex("^Pick\\s+(.+)$")
+    private val ENTER = Regex("^Enter\\s+(.+)$")
+    private val ADD = Regex("^Add\\s+(.+)$")
+    private val EDIT = Regex("^Edit\\s+(.+)$")
+    private val OPTIONAL = Regex("^(.+)\\s*\\(optional\\)$", RegexOption.IGNORE_CASE)
+    private val TYPE_AT_LEAST = Regex("^Type at least (\\d+) characters$")
+
+    /** "Closing bank: 1,200" — a known label, then whatever the screen appended. */
+    private val LABEL_VALUE = Regex("^([^:\\n]{2,40}): (.+)$", RegexOption.DOT_MATCHES_ALL)
+
+    private const val CACHE_SIZE = 512
+
+    /**
+     * Answers already worked out, misses included (a name or an amount is
+     * redrawn on every recomposition and would walk every rule again). Only
+     * ever holds Bangla answers; guarded by its own lock.
+     */
+    private val cache = object : LinkedHashMap<String, String>(CACHE_SIZE, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > CACHE_SIZE
+    }
+
     fun of(text: String): String {
         if (!LocalDigits.isBangla) return text
         // The local map exists for headings the shared table words differently
         // ("Sales" the menu group vs. the dictionary's own entry); the shipped
         // dictionary covers everything else the web already knows.
         BANGLA[text]?.let { return it }
+        synchronized(cache) { cache[text] }?.let { return it }
+        val result = translate(text)
+        // Nothing is kept until the dictionary is in: an answer worked out
+        // without it would stay English for good.
+        if (UiDictionary.isLoaded) synchronized(cache) { cache[text] = result }
+        return result
+    }
+
+    private fun translate(text: String): String {
         UiDictionary.of(text)?.let { return it }
 
         // The same word-order rules the web translator uses: one glossary noun
         // covers the endless "Select X" / "Enter X" / "Add X" forms.
-        Regex("^Select\\s+(.+)$").find(text)?.let { m ->
+        SELECT.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it নির্বাচন করুন" }
         }
-        Regex("^Pick\\s+(.+)$").find(text)?.let { m ->
+        PICK.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it বাছুন" }
         }
-        Regex("^Enter\\s+(.+)$").find(text)?.let { m ->
+        ENTER.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it লিখুন" }
         }
-        Regex("^Add\\s+(.+)$").find(text)?.let { m ->
+        ADD.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it যোগ করুন" }
         }
-        Regex("^Edit\\s+(.+)$").find(text)?.let { m ->
+        EDIT.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it সম্পাদনা" }
         }
-        Regex("^(.+)\\s*\\(optional\\)$", RegexOption.IGNORE_CASE).find(text)?.let { m ->
-            lookup(m.groupValues[1])?.let { return "$it (ঐচ্ছিক)" }
+        // Cheap test first: the pattern itself backtracks over a long text.
+        if (text.endsWith(")")) {
+            OPTIONAL.find(text)?.let { m ->
+                lookup(m.groupValues[1])?.let { return "$it (ঐচ্ছিক)" }
+            }
+        }
+        TYPE_AT_LEAST.find(text)?.let { m ->
+            return "কমপক্ষে ${m.groupValues[1]} অক্ষর লিখুন"
         }
 
         variant(text)?.let { return it }
+
+        if (text.contains(": ")) {
+            LABEL_VALUE.find(text)?.let { m ->
+                lookup(m.groupValues[1])?.let { return "$it: ${m.groupValues[2]}" }
+            }
+        }
         return text
     }
 }

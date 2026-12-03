@@ -77,16 +77,22 @@ object AmountFormat {
 
     /**
      * DecimalFormat is not thread-safe and amounts are formatted from many
-     * screens at once, so a fresh instance is built per call. The work is
-     * trivial next to laying out the row it sits in.
+     * screens at once, so each thread keeps its own, one per (places, language)
+     * — at most 14 — instead of building one for every cell of a report.
      */
+    private val formatters = ThreadLocal<HashMap<Int, DecimalFormat>>()
+
     private fun formatterFor(places: Int): DecimalFormat {
-        val pattern = if (places > 0) "0." + "0".repeat(places) else "0"
-        // Bangla screens draw Bengali digits; the value itself stays a Double and
-        // every parse still reads ASCII, so only the glyphs change.
-        val locale = if (LocalDigits.isBangla) Locale.forLanguageTag("bn-BD") else Locale.US
-        return DecimalFormat(pattern, DecimalFormatSymbols(locale)).apply {
-            roundingMode = RoundingMode.DOWN
+        val bangla = LocalDigits.isBangla
+        val cache = formatters.get() ?: HashMap<Int, DecimalFormat>().also { formatters.set(it) }
+        return cache.getOrPut(if (bangla) places + 100 else places) {
+            val pattern = if (places > 0) "0." + "0".repeat(places) else "0"
+            // Bangla screens draw Bengali digits; the value itself stays a Double and
+            // every parse still reads ASCII, so only the glyphs change.
+            val locale = if (bangla) Locale.forLanguageTag("bn-BD") else Locale.US
+            DecimalFormat(pattern, DecimalFormatSymbols(locale)).apply {
+                roundingMode = RoundingMode.DOWN
+            }
         }
     }
 }

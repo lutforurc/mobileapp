@@ -4,7 +4,8 @@ import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.faint
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
@@ -34,7 +35,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -514,20 +514,21 @@ fun MyTasksScreen(
     }
 
     state.pendingDelete?.let { todo ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Delete this task?") },
-            text = { Text("\"${todo.title}\" will be deleted. This cannot be undone.") },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Delete",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isDeleting,
-                    isLoading = state.isDeleting,
-                    compact = true,
+        AppDialog(
+            title = "Delete this task?",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            dismissText = "Cancel",
+            destructive = true,
+            isLoading = state.isDeleting,
+            dismissEnabled = true,
+            content = {
+                Text(
+                    "\"${todo.title}\" will be deleted. This cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDelete) },
         )
     }
 }
@@ -622,7 +623,7 @@ private fun TasksBoard(state: MyTasksUiState, viewModel: MyTasksViewModel, conte
             item(key = "header-$title") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = title.uppercase(Locale.US),
+                        text = title,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = AppFontWeight.SemiBold,
                         color = MaterialTheme.appColors.textOnScreenMuted,
@@ -877,14 +878,7 @@ private fun TaskDateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = modifier,
         onClick = {
-            val seed = value ?: today()
-            DatePickerDialog(
-                context,
-                { _, y, m, d -> onSelected(SimpleDate(y, m + 1, d)) },
-                seed.year,
-                seed.month - 1,
-                seed.day,
-            ).show()
+            showDatePicker(context, value ?: today(), onSelected)
         },
     )
 }
@@ -907,10 +901,16 @@ private fun TodoFormDialog(
     context: Context,
 ) {
     val isNew = form.editing == null
-    AlertDialog(
-        onDismissRequest = viewModel::closeForm,
-        title = { Text(if (isNew) "New Task" else "Edit Task") },
-        text = {
+    AppDialog(
+        title = if (isNew) "New Task" else "Edit Task",
+        confirmText = if (isNew) "Add Task" else "Save",
+        onConfirm = viewModel::submitForm,
+        onDismiss = viewModel::closeForm,
+        dismissText = "Cancel",
+        confirmEnabled = form.canSave,
+        isLoading = state.isSaving,
+        dismissEnabled = true,
+        content = {
             // The body can outgrow small screens; scroll rather than clip.
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 AppTextField(
@@ -936,15 +936,9 @@ private fun TodoFormDialog(
                         trailingIcon = Icons.Filled.DateRange,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            DatePickerDialog(
-                                context,
-                                { _, y, m, d ->
-                                    viewModel.onFormChange { it.copy(dueDate = SimpleDate(y, m + 1, d)) }
-                                },
-                                form.dueDate.year,
-                                form.dueDate.month - 1,
-                                form.dueDate.day,
-                            ).show()
+                            showDatePicker(context, form.dueDate) { picked ->
+                                viewModel.onFormChange { it.copy(dueDate = picked) }
+                            }
                         },
                     )
                     PickerField(
@@ -1018,16 +1012,6 @@ private fun TodoFormDialog(
                 }
             }
         },
-        confirmButton = {
-            PrimaryButton(
-                text = if (isNew) "Add Task" else "Save",
-                onClick = viewModel::submitForm,
-                enabled = form.canSave && !state.isSaving,
-                isLoading = state.isSaving,
-                compact = true,
-            )
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::closeForm) },
     )
 }
 

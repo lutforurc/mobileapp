@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.invoice
 
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.material3.HorizontalDivider
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +64,9 @@ import com.example.cashbookbd.ui.components.AppDateField
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.FormHeroFigure
+import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
@@ -722,8 +727,14 @@ fun TilesInvoiceScreen(
 
     AuthenticatedShell(title = kind.title, currentRoute = Routes.INVOICES, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
+            // Design C: the bill in the blue zone, the fields on the sheet,
+            // Save and Reset pinned in the bar below them.
+            HeroSheet(
+                modifier = Modifier.fillMaxSize(),
+                hero = { FormHeroFigure(figure = kitMoney(state.billAmount), caption = "Current Invoice") },
+            ) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ScreenGutter, vertical = 12.dp),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ScreenGutter, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (state.editLoading) {
@@ -752,7 +763,7 @@ fun TilesInvoiceScreen(
                 if (kind.isReturn) {
                     val which = if (kind.returnPrefix == "sales") "Sales" else "Purchase"
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppTextField(state.invoiceNo, viewModel::onInvoiceNo, label = "$which Invoice Number", modifier = Modifier.weight(1f))
+                        AppTextField(state.invoiceNo, viewModel::onInvoiceNo, label = "$which Invoice Number", imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
                         DateField("$which Invoice Date", state.invoiceDate, viewModel::onInvoiceDate, Modifier.weight(1f))
                     }
                 }
@@ -763,7 +774,7 @@ fun TilesInvoiceScreen(
                         value = state.manualVoucherNo,
                         onValueChange = viewModel::onManualVoucherNo,
                         label = branch?.label("manual_voucher_no_label", "Memo No.") ?: "Memo No.",
-                        modifier = Modifier.weight(1f),
+                        imeAction = ImeAction.Next, modifier = Modifier.weight(1f),
                     )
                     AppDateField(
                         placeholder = "dd/mm/yyyy",
@@ -778,7 +789,7 @@ fun TilesInvoiceScreen(
                         value = state.manualChallanNo,
                         onValueChange = viewModel::onManualChallanNo,
                         label = branch?.label("manual_challan_no_label", "Challan No") ?: "Challan No",
-                        modifier = Modifier.weight(1f),
+                        imeAction = ImeAction.Next, modifier = Modifier.weight(1f),
                     )
                     AppDateField(
                         placeholder = "dd/mm/yyyy",
@@ -792,18 +803,18 @@ fun TilesInvoiceScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppTextField(
                         state.amount, viewModel::onAmount, label = kind.amountLabel, keyboardType = KeyboardType.Decimal,
-                        enabled = !state.isCash, modifier = Modifier.weight(1f),
+                        enabled = !state.isCash, imeAction = ImeAction.Next, modifier = Modifier.weight(1f),
                     )
-                    AppTextField(state.discount, viewModel::onDiscount, label = "Discount Amount", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
+                    AppTextField(state.discount, viewModel::onDiscount, label = "Discount Amount", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
                 }
-                AppTextField(state.notes, viewModel::onNotes, label = "Notes", modifier = Modifier.fillMaxWidth())
+                AppTextField(state.notes, viewModel::onNotes, label = "Notes", imeAction = ImeAction.Next, modifier = Modifier.fillMaxWidth())
 
                 if (state.isSales) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppTextField(state.serviceCharge, viewModel::onServiceCharge, label = state.serviceLabels[42] ?: "Service Charge", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
-                        AppTextField(state.tdsAmount, viewModel::onTds, label = state.serviceLabels[41] ?: "TDS", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
+                        AppTextField(state.serviceCharge, viewModel::onServiceCharge, label = state.serviceLabels[42] ?: "Service Charge", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
+                        AppTextField(state.tdsAmount, viewModel::onTds, label = state.serviceLabels[41] ?: "TDS", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
                     }
-                    AppTextField(state.transportationAmt, viewModel::onTransport, label = state.serviceLabels[198] ?: "Transportation", keyboardType = KeyboardType.Decimal, modifier = Modifier.fillMaxWidth())
+                    AppTextField(state.transportationAmt, viewModel::onTransport, label = state.serviceLabels[198] ?: "Transportation", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.fillMaxWidth())
                     // Offered only where the branch deducts stock on delivery.
                     if (branch?.deductStockOnDelivery == true || state.deductsStock == "0") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -811,7 +822,7 @@ fun TilesInvoiceScreen(
                                 Text("Deduct stock on delivery", fontWeight = AppFontWeight.SemiBold)
                                 Text(
                                     "On: the stock leaves the godown when the delivery is posted. Off: this invoice takes the stock now, as it always has.",
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted,
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted,
                                 )
                             }
                             Switch(checked = state.deductsStock == "0", onCheckedChange = viewModel::onDeductOnDelivery)
@@ -822,10 +833,10 @@ fun TilesInvoiceScreen(
                     // heads the sale uses on the way out (web 5bfe8ab8), each
                     // named by the account it posts to.
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppTextField(state.carryingInwardAmt, viewModel::onCarryingInward, label = state.serviceLabels[197] ?: "Carrying Inward", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
-                        AppTextField(state.tdsAmount, viewModel::onTds, label = state.serviceLabels[41] ?: "TDS / VAT", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
+                        AppTextField(state.carryingInwardAmt, viewModel::onCarryingInward, label = state.serviceLabels[197] ?: "Carrying Inward", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
+                        AppTextField(state.tdsAmount, viewModel::onTds, label = state.serviceLabels[41] ?: "TDS / VAT", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
                     }
-                    AppTextField(state.serviceCharge, viewModel::onServiceCharge, label = state.serviceLabels[42] ?: "Service Charge", keyboardType = KeyboardType.Decimal, modifier = Modifier.fillMaxWidth())
+                    AppTextField(state.serviceCharge, viewModel::onServiceCharge, label = state.serviceLabels[42] ?: "Service Charge", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.fillMaxWidth())
                 }
                 if (!state.isSales && kind == TilesInvoiceKind.PURCHASE && !state.isCash && state.trackedProducts.isNotEmpty()) {
                     AppSelectDropdown(
@@ -852,8 +863,8 @@ fun TilesInvoiceScreen(
                             AppSelectDropdown("Select Warehouse", options, state.warehouse?.let { SelectorOption(it.id, it.name) }, viewModel::onWarehouse)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AppTextField(state.qty, viewModel::onQty, label = "Quantity" + (state.product?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""), keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
-                            AppTextField(state.price, viewModel::onPrice, label = if (state.isSales) "Enter Price" else "Price", keyboardType = KeyboardType.Decimal, modifier = Modifier.weight(1f))
+                            AppTextField(state.qty, viewModel::onQty, label = "Quantity" + (state.product?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""), keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
+                            AppTextField(state.price, viewModel::onPrice, label = if (state.isSales) "Enter Price" else "Price", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
                         }
                         val lineTotal = (state.qty.toDoubleOrNull() ?: 0.0) * (state.price.toDoubleOrNull() ?: 0.0)
                         Text("Line total: ${kitMoney(lineTotal)}", style = MaterialTheme.typography.labelSmall)
@@ -863,26 +874,25 @@ fun TilesInvoiceScreen(
 
                 // ---- The lines ----
                 state.lines.forEachIndexed { i, l ->
-                    Card(Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${i + 1}. ${l.label}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                                if (l.product.measurement.isNotBlank()) {
-                                    Text(
-                                        listOf(l.product.measurement, l.product.measurementUnit).filter { it.isNotBlank() }.joinToString(" ") +
-                                            (if (l.product.packageSize.isNotBlank()) " · ${l.product.packageSize} ${l.product.packageUnit}".trimEnd() else ""),
-                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textOnScreenMuted,
-                                    )
-                                }
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${i + 1}. ${l.label}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                            if (l.product.measurement.isNotBlank()) {
                                 Text(
-                                    "${plain(l.qty)} ${l.product.unit} × ${plain(l.price)} = ${kitMoney(l.qty * l.price)}" +
-                                        (if (l.warehouseName.isNotBlank() && !state.singleWarehouse) " · ${l.warehouseName}" else ""),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    listOf(l.product.measurement, l.product.measurementUnit).filter { it.isNotBlank() }.joinToString(" ") +
+                                        (if (l.product.packageSize.isNotBlank()) " · ${l.product.packageSize} ${l.product.packageUnit}".trimEnd() else ""),
+                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted,
                                 )
                             }
-                            LinkButton(text = "Edit", onClick = { viewModel.editLine(i) })
-                            LinkButton(text = "Delete", onClick = { viewModel.removeLine(i) }, color = MaterialTheme.colorScheme.error)
+                            Text(
+                                "${plain(l.qty)} ${l.product.unit} × ${plain(l.price)} = ${kitMoney(l.qty * l.price)}" +
+                                    (if (l.warehouseName.isNotBlank() && !state.singleWarehouse) " · ${l.warehouseName}" else ""),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
                         }
+                        LinkButton(text = "Edit", onClick = { viewModel.editLine(i) })
+                        LinkButton(text = "Delete", onClick = { viewModel.removeLine(i) }, color = MaterialTheme.appColors.dangerText)
                     }
                 }
 
@@ -907,13 +917,16 @@ fun TilesInvoiceScreen(
                     ),
                     total = if (has) state.totalTk else 0.0,
                 )
-
+            }
+            FormBottomBar {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrimaryButton(text = when { state.isSaving -> "Saving..."; state.editingVrNo != null -> "Update"; else -> "Save" }, onClick = { viewModel.save() }, isLoading = state.isSaving, modifier = Modifier.weight(1f))
                     SecondaryButton(text = "Reset", onClick = viewModel::reset, modifier = Modifier.weight(1f))
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+            }
+            // Lifted clear of the bar, so a message never sits on Save.
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
         }
     }
 }

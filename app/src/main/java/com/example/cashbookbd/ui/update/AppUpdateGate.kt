@@ -1,5 +1,8 @@
 package com.example.cashbookbd.ui.update
 
+import com.example.cashbookbd.ui.theme.SmallShape
+import com.example.cashbookbd.ui.theme.PillShape
+import com.example.cashbookbd.ui.theme.BoxShape
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -169,7 +171,7 @@ private fun UpdateCard(
     val primary = MaterialTheme.colorScheme.primary
     Card(
         modifier = modifier.fillMaxWidth().widthIn(max = 420.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = BoxShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
@@ -203,7 +205,7 @@ private fun UpdateCard(
             Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(PillShape)
                     .background(brand.onGradient.copy(alpha = 0.18f))
                     .padding(horizontal = 14.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -236,7 +238,7 @@ private fun UpdateCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 220.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(SmallShape)
                         .background(primary.asTint())
                         .verticalScroll(rememberScrollState())
                         .padding(14.dp),

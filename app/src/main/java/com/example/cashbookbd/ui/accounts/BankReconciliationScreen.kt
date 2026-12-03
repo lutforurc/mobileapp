@@ -1,6 +1,9 @@
 package com.example.cashbookbd.ui.accounts
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -653,14 +655,5 @@ internal fun pickAccountsDate(
     current: SimpleDate?,
     onPicked: (SimpleDate) -> Unit,
 ) {
-    val start = current ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        start.year,
-        start.month - 1,
-        start.day,
-    ).show()
+    showDatePicker(context, current, onPicked)
 }

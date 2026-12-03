@@ -343,7 +343,7 @@ fun AssetItemsScreen(
                                 if (row.active) {
                                     LinkButton(
                                         text = "Switch off", enabled = !state.saving,
-                                        onClick = { viewModel.switchOff(row) }, color = MaterialTheme.colorScheme.error,
+                                        onClick = { viewModel.switchOff(row) }, color = MaterialTheme.appColors.dangerText,
                                     )
                                 }
                             }

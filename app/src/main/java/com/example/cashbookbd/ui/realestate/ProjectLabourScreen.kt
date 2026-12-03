@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -447,13 +448,5 @@ private fun labourColumns(
 /** Opens the platform date dialog on the held `YYYY-MM-DD` value (or today). */
 private fun showLabourDatePicker(context: Context, current: String, onPicked: (String) -> Unit) {
     val initial = SimpleDate.fromApi(current) ?: SimpleDate.today()
-    android.app.DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth).toApi())
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial) { onPicked(it.toApi()) }
 }

@@ -241,7 +241,7 @@ private fun ReportCards(report: AveragePriceReport) {
 private fun StatCard(title: String, content: @Composable () -> Unit) {
     SummaryTile(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = title.uppercase(),
+            text = title,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = AppFontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,

@@ -1,6 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -377,14 +377,7 @@ private fun SummaryDateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = modifier,
         onClick = {
-            val seed = value ?: SimpleDate(2026, 1, 1)
-            DatePickerDialog(
-                context,
-                { _, year, month, day -> onSelected(SimpleDate(year, month + 1, day)) },
-                seed.year,
-                seed.month - 1,
-                seed.day,
-            ).show()
+            showDatePicker(context, value ?: SimpleDate(2026, 1, 1), onSelected)
         },
     )
 }

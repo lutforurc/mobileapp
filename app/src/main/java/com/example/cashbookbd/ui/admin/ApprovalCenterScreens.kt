@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
@@ -357,7 +357,7 @@ fun ApprovalCenterScreen(
                         ).forEach { (label, value) ->
                             Card(Modifier.weight(1f)) {
                                 Column(Modifier.padding(8.dp)) {
-                                    Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
+                                    Text(label, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
                                     Text(value.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
                                 }
                             }
@@ -450,10 +450,14 @@ fun ApprovalCenterScreen(
 
     state.confirm?.let { (tab, action) ->
         val count = if (tab == ApprovalTab.ATTENDANCE) state.selectedAttendance.size else state.selectedVouchers.size
-        AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            title = { Text("Confirm Approval Action") },
-            text = {
+        AppDialog(
+            title = "Confirm Approval Action",
+            confirmText = "Confirm",
+            onConfirm = viewModel::run,
+            onDismiss = viewModel::dismiss,
+            destructive = true,
+            confirmEnabled = !state.isActing,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Are you sure you want to $action selected ${if (tab == ApprovalTab.ATTENDANCE) "attendance" else "voucher"} items $count item(s) ?")
                     if (tab == ApprovalTab.ATTENDANCE) {
@@ -467,8 +471,6 @@ fun ApprovalCenterScreen(
                     }
                 }
             },
-            confirmButton = { LinkButton(text = "Confirm", onClick = viewModel::run, enabled = !state.isActing, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismiss) },
         )
     }
 }

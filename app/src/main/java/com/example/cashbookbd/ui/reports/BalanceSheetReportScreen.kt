@@ -1,12 +1,14 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.SmallShape
+import androidx.compose.foundation.background
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -544,7 +546,7 @@ private fun GroupDetailsSheet(
 /** A small labelled figure box (the breakdown's stats). */
 @Composable
 private fun StatTile(label: String, value: String) {
-    SummaryTile {
+    SummaryTile(modifier = Modifier.background(MaterialTheme.appColors.fieldFill, SmallShape)) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -582,19 +584,3 @@ private fun amountCell(value: Double): String = when {
 /** The web's formatAmount: negatives are parenthesised — (1,234.00). */
 private fun formatSigned(value: Double): String =
     if (value < 0) "(${AmountFormat.format(-value)})" else AmountFormat.format(value)
-
-private fun showDatePicker(
-    context: Context,
-    current: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}

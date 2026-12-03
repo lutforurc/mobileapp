@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -336,14 +336,13 @@ fun InAppMessagesAdminScreen(
     }
 
     state.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Delete \"${row.title}\"?") },
-            text = { Text("The campaign and its delivery history are removed together.") },
-            confirmButton = {
-                LinkButton(text = "Delete", onClick = viewModel::confirmDelete, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDelete) },
+        AppAlertDialog(
+            title = "Delete \"${row.title}\"?",
+            message = "The campaign and its delivery history are removed together.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            destructive = true,
         )
     }
 }

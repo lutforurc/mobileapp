@@ -376,7 +376,7 @@ private fun ComparisonTable(comparison: TransferComparison) {
             Text(
                 text = "Nothing received against this challan yet.",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
             Spacer(Modifier.height(4.dp))
         }
@@ -475,7 +475,7 @@ private fun ComparisonRowLine(row: ComparisonRow, nameWeight: Float, bold: Boole
         Cell(qty(row.damagedQty), 1f, TextAlign.End, onScreen, weight)
         Cell(qty(row.shortQty), 1f, TextAlign.End, onScreen, weight)
         val diffColor = when {
-            row.difference < 0 -> MaterialTheme.colorScheme.error
+            row.difference < 0 -> MaterialTheme.appColors.dangerText
             row.difference > 0 -> MaterialTheme.accents.amber
             else -> onScreen
         }

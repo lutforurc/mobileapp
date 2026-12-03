@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -23,7 +24,7 @@ import com.example.cashbookbd.R
  */
 @Composable
 fun PasswordToggle(visible: Boolean, onToggle: () -> Unit) {
-    IconButton(onClick = onToggle, modifier = Modifier.offset(x = 12.dp)) {
+    IconButton(onClick = onToggle, modifier = Modifier.offset(x = 12.dp).size(40.dp)) {
         Icon(
             imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
             contentDescription = stringResource(if (visible) R.string.login_hide else R.string.login_show),

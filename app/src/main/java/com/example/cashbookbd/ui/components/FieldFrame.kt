@@ -5,11 +5,11 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
@@ -18,6 +18,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,55 +32,80 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.example.cashbookbd.ui.theme.AppShape
 
 /**
- * THE height of every input and dropdown in the app (excluding the floating
- * label's overhang). Text fields, dropdowns, searchable pickers, date fields
- * and form-row buttons all read this one value — change it here and they all
- * follow. Multiline fields use it as their minimum.
+ * THE height of every input and dropdown in the app. Text fields, dropdowns,
+ * searchable pickers, date fields and form-row buttons all read this one value
+ * — change it here and they all follow. 56dp is design C's thumb-sized field
+ * (owner, 2026-12-03 — it replaced the earlier 44dp). It is a minimum: a
+ * multiline field, or a very large font scale, grows the box instead of
+ * clipping the text.
  */
-val FormFieldHeight = 44.dp
+val FormFieldHeight = 56.dp
 
 /**
- * The corner shape of every form control — input, dropdown, date field and
- * — square (radius 0), by the owner's choice. Buttons no longer share it:
- * they keep the app-wide [AppShape] (see AppButtons). Cards are square too
- * ([CardShape]); menus and
- * dialogs keep the app-wide [AppShape]. Change [FormFieldRadius] here and
- * every field and button follows.
+ * How tall a field (and a button beside it) is drawn. [Regular] is the 56dp
+ * form field; [Compact] is the 44dp field of a report's filter bar, where the
+ * filters must not push the table off the screen. Same label-above-value
+ * layout in both -- 12sp/16 label + 14sp/20 value = 36, which is exactly what
+ * Compact's 4dp padding leaves -- and both are minimums, so a larger font
+ * scale grows the box instead of clipping.
+ *
+ * [FieldFrame] and the full-height buttons in AppButtons.kt read
+ * [LocalFieldDensity]; nothing else decides a field's height.
  */
-// From the one shared corner (Shape.kt `BoxCornerRadius`) -- inputs, dropdowns,
-// cards and buttons all change together.
+enum class FieldDensity(
+    val height: Dp,
+    internal val paddingHorizontal: Dp,
+    internal val paddingVertical: Dp,
+    internal val gap: Dp,
+) {
+    Regular(FormFieldHeight, 14.dp, 8.dp, 10.dp),
+    Compact(44.dp, 12.dp, 4.dp, 8.dp),
+}
+
+val LocalFieldDensity = compositionLocalOf { FieldDensity.Regular }
+
+/** Draws every field and field-height button in [content] at the 44dp filter-bar size. */
+@Composable
+fun CompactFields(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalFieldDensity provides FieldDensity.Compact, content = content)
+
+/**
+ * The corner shape of every form control — input, dropdown, date field.
+ * Design C (2026-12-03) replaced the earlier square corners: it is the one
+ * shared corner (Shape.kt `BoxCornerRadius`, 16dp), so inputs, dropdowns,
+ * cards and buttons all change together.
+ */
 val FormFieldRadius = com.example.cashbookbd.ui.theme.BoxCornerRadius
 val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 
-/** Where the floating label starts, from the field's left edge. */
-private val LabelStartInset = 16.dp
-
-/** Breathing room inside the label's pill, left and right of the text. */
-private val LabelPillPadding = 5.dp
+/** Design C's focus (and error) ring. */
+private val FieldRingWidth = 2.dp
 
 /**
- * The shared chrome for every form field: a rounded outlined box with the
- * field's name floating on the top border — the label sits on the border line,
- * like a Material "outlined" text field's notched label.
+ * The shared chrome for every form field — design C's field: a borderless soft
+ * fill with the field's name INSIDE the box, small and muted above the value.
+ * While the input inside has focus the box turns to the sheet's own colour and
+ * takes a 2dp teal ring, so the user can see which field the keyboard belongs
+ * to; [isError] draws the same ring in the danger colour.
  *
  * This is the single definition of what a field looks like — the read-only
  * [com.example.cashbookbd.ui.reports.PickerField] and the searchable dropdowns
  * both render through it, so branch, ledger and date fields line up and a change
  * to the height, radius or colour lands everywhere at once.
  *
+ * @param label the field's name, drawn above the value; blank draws no label
+ *   and the body is centred in the box.
  * @param onClick when set, the whole box becomes tappable. Read-only fields use
  *   this; editable ones leave it null so the text field owns the taps.
- * @param multiline when true the box grows with its content ([FormFieldHeight]
- *   stays the minimum) and the body is top-aligned — for textarea-style fields.
+ * @param multiline when true the body is top-aligned and grows with its lines
+ *   — for textarea-style fields.
  * @param trailingIcon drawn at the end of the row (chevron, calendar, spinner…).
+ * @param leadingIcon drawn before the label and value, centred on the box.
+ * @param isError the field holds an invalid value: danger ring and label.
  * @param content the field's body, laid out in the remaining width.
  */
 @Composable
@@ -86,70 +115,50 @@ fun FieldFrame(
     onClick: (() -> Unit)? = null,
     multiline: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    isError: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val hasLabel = label.isNotBlank()
-    val density = LocalDensity.current
-    // Measured so the box can be pushed down by exactly half the label height,
-    // whatever the font scale.
-    var labelSize by remember { mutableStateOf(IntSize.Zero) }
-    // True while the input inside is being typed into: the edge takes the
-    // primary colour, so the user can see which field the keyboard belongs to.
+    val colors = MaterialTheme.appColors
+    val density = LocalFieldDensity.current
     var focused by remember { mutableStateOf(false) }
-    Box(modifier = modifier) {
-        // The box's top border passes through the label's vertical centre.
-        val labelOverhang = with(density) { labelSize.height.toDp() / 2 }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = if (hasLabel) labelOverhang else 0.dp)
-                .then(
-                    when {
-                        multiline -> Modifier.heightIn(min = FormFieldHeight)
-                        else -> Modifier.height(FormFieldHeight)
-                    }
-                )
-                .onFocusChanged { focused = it.hasFocus }
-                .clip(FormFieldShape)
-                // Solid surface, not a translucent tint: the screen behind is
-                // the brand teal, and a see-through box melts into it.
-                .background(MaterialTheme.colorScheme.surface)
-                // The floating label's opaque pill covers the border line where
-                // they overlap, so a plain border needs no gap cut out of it.
-                .border(
-                    width = if (focused) 1.5.dp else 1.dp,
-                    color = if (focused) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                    shape = FormFieldShape,
-                )
-                .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
-                .padding(horizontal = 14.dp)
-                .then(if (multiline) Modifier.padding(vertical = 12.dp) else Modifier),
-            verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
-        ) {
-            content()
-            trailingIcon?.invoke()
+    val ring = when {
+        isError -> colors.dangerText
+        focused -> colors.action
+        else -> null
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = density.height)
+            .onFocusChanged { focused = it.hasFocus }
+            .clip(FormFieldShape)
+            .background(if (focused) colors.card else colors.fieldFill)
+            .then(ring?.let { Modifier.border(FieldRingWidth, it, FormFieldShape) } ?: Modifier)
+            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
+            // Vertical padding is on the text column, not the row: a 48dp
+            // trailing IconButton (the pickers' clear x) must not grow the box.
+            .padding(horizontal = density.paddingHorizontal),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(density.gap),
+    ) {
+        leadingIcon?.invoke()
+        Column(modifier = Modifier.weight(1f).padding(vertical = density.paddingVertical)) {
+            if (label.isNotBlank()) Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (ring == colors.action) colors.onActionSoft else ring ?: colors.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
+                content = content,
+            )
         }
-        // The label rides the border line, straddling the screen behind and the
-        // field's fill — two different colours, so no single text colour reads
-        // on both. A pill of the field's own surface colour under the text
-        // gives it one constant backdrop on any theme.
-        if (hasLabel) Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = AppFontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .padding(start = LabelStartInset, end = LabelStartInset)
-                .onSizeChanged { labelSize = it }
-                .background(MaterialTheme.colorScheme.surface, FormFieldShape)
-                .padding(horizontal = LabelPillPadding),
-        )
+        if (trailingIcon != null) {
+            Box(Modifier.heightIn(max = density.height), contentAlignment = Alignment.Center) { trailingIcon() }
+        }
     }
 }
 
@@ -176,8 +185,8 @@ fun fieldPlaceholderTextStyle() = fieldValueTextStyle().copy(
  * read-only [com.example.cashbookbd.ui.reports.PickerField]'s text exactly.
  *
  * [androidx.compose.material3.OutlinedTextField] is not used here: it carries
- * its own 56dp frame and notched label, which is what made typed fields taller
- * than picked ones. This draws only the text, letting [FieldFrame] own the box.
+ * its own frame and notched label. This draws only the text, letting
+ * [FieldFrame] own the box and the label inside it.
  */
 @Composable
 fun RowScope.FieldTextInput(
@@ -200,7 +209,7 @@ fun RowScope.FieldTextInput(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         textStyle = fieldValueTextStyle(),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(MaterialTheme.appColors.action),
         modifier = modifier.weight(1f),
         decorationBox = { inner ->
             if (value.isEmpty()) {

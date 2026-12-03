@@ -1,7 +1,6 @@
 package com.example.cashbookbd.ui.customer
 
 import com.example.cashbookbd.ui.theme.ScreenGutter
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -580,7 +579,7 @@ private fun EditCustomerForm(
                 enabled = false,
                 trailingIcon = {
                     androidx.compose.material3.IconButton(onClick = {
-                        pickIsoDate(context, state.dateOfBirth, viewModel::onDateOfBirth)
+                        pickCustomerDate(context, state.dateOfBirth, viewModel::onDateOfBirth)
                     }) {
                         androidx.compose.material3.Icon(
                             Icons.Filled.DateRange,
@@ -772,19 +771,4 @@ private fun EditCustomerForm(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-}
-
-/** Picks a date and hands back yyyy-MM-dd (the key the server stores). */
-private fun pickIsoDate(context: Context, current: String, onPicked: (String) -> Unit) {
-    val parts = current.split("-").mapNotNull { it.toIntOrNull() }
-    val initial = if (parts.size == 3) SimpleDate(parts[0], parts[1], parts[2]) else SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
 }

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.delivery
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -55,6 +55,7 @@ import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.data.repository.StockShortageWarning
 import com.example.cashbookbd.data.repository.parseStockShortage
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.ParityRoutes
@@ -349,7 +350,7 @@ private fun StatusCounts(rows: List<DeliveryInvoiceRow>) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Complete: ${rows.count { it.status == "complete" }}", color = MaterialTheme.appColors.success, style = MaterialTheme.typography.bodySmall)
         Text("Partial: ${rows.count { it.status == "partial" }}", color = MaterialTheme.appColors.warning, style = MaterialTheme.typography.bodySmall)
-        Text("Not delivered: ${rows.count { it.status == "none" }}", color = MaterialTheme.appColors.danger, style = MaterialTheme.typography.bodySmall)
+        Text("Not delivered: ${rows.count { it.status == "none" }}", color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -632,14 +633,23 @@ class DeliveryViewModel(
     private val api: WebApi,
     canCreate: Boolean,
     canCancel: Boolean,
-    trxDate: String,
+    private val session: SessionRepository,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(DeliveryUiState(canCreate = canCreate, canCancel = canCancel, trxDate = trxDate))
+    private val _uiState = MutableStateFlow(
+        DeliveryUiState(canCreate = canCreate, canCancel = canCancel, trxDate = session.transactionDate.orEmpty()),
+    )
     val uiState: StateFlow<DeliveryUiState> = _uiState.asStateFlow()
 
     private var autoLoaded = ""
 
-    init { loadList() }
+    init {
+        loadList()
+        // The date shown is the session's: a cold start seeds it from cached
+        // settings, so follow the fresh one when the refresh lands.
+        viewModelScope.launch {
+            session.transactionDates.collect { date -> _uiState.update { it.copy(trxDate = date) } }
+        }
+    }
 
     /** Opened from the dashboard with an invoice: load it, once. */
     fun autoLoad(invoiceNo: String?) {
@@ -757,6 +767,21 @@ class DeliveryViewModel(
         _uiState.update { it.copy(isSaving = true) }
         val body = payload.deepCopy().apply { if (allowNegative) addProperty("allow_negative", true) }
         viewModelScope.launch {
+            // The server dates the delivery itself, but the user must not send
+            // one while the date on screen is still the unconfirmed cached one.
+            val shown = _uiState.value.trxDate
+            val problem = when {
+                !session.confirmFresh() -> SessionRepository.UNCONFIRMED_DATE_MESSAGE
+                session.transactionDate.orEmpty() != shown -> {
+                    _uiState.update { it.copy(trxDate = session.transactionDate.orEmpty()) }
+                    "The transaction date is now ${session.transactionDate.orEmpty()}. Check and save again."
+                }
+                else -> null
+            }
+            if (problem != null) {
+                _uiState.update { it.copy(isSaving = false, message = problem) }
+                return@launch
+            }
             when (val r = api.postEnvelope("delivery/store", body)) {
                 is Resource.Success -> {
                     val obj = r.data
@@ -851,7 +876,7 @@ class DeliveryViewModel(
                     api = ServiceLocator.provideWebApi(app),
                     canCreate = Permissions.has(settings?.permissions, "delivery.create"),
                     canCancel = Permissions.has(settings?.permissions, "delivery.cancel"),
-                    trxDate = settings?.transactionDate.orEmpty(),
+                    session = ServiceLocator.provideSessionRepository(app),
                 )
             }
         }
@@ -958,12 +983,14 @@ fun DeliveryScreen(
         )
     }
     state.confirmCancel?.let {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissCancel,
-            title = { Text("Cancel delivery?") },
-            text = { Text("Cancel this delivery? The stock will go back to the godown.") },
-            confirmButton = { LinkButton(text = "Cancel Delivery", onClick = viewModel::confirmCancel, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Keep", onClick = viewModel::dismissCancel) },
+        AppAlertDialog(
+            title = "Cancel delivery?",
+            message = "Cancel this delivery? The stock will go back to the godown.",
+            confirmText = "Cancel Delivery",
+            onConfirm = viewModel::confirmCancel,
+            onDismiss = viewModel::dismissCancel,
+            dismissText = "Keep",
+            destructive = true,
         )
     }
 }
@@ -1034,7 +1061,7 @@ private fun DeliveryListCard(row: DeliveryListRow, canCancel: Boolean, onCancel:
                 )
             }
             if (canCancel && row.active) {
-                LinkButton(text = "Cancel", onClick = { onCancel(row) }, color = MaterialTheme.colorScheme.error)
+                LinkButton(text = "Cancel", onClick = { onCancel(row) }, color = MaterialTheme.appColors.dangerText)
             }
         }
     }

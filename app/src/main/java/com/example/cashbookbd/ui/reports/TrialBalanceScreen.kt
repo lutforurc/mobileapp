@@ -6,7 +6,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -36,6 +36,7 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -93,18 +95,32 @@ fun TrialBalanceScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-                onReset = viewModel::reset,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            Results(state = uiState, onRetry = viewModel::apply)
-        }
+        // One lazy list: the filters, the state and the summary boxes are the
+        // table's `above` slot, the notes its `below`; rows compose on demand.
+        val showTable = uiState.showsTable
+        TrialBalanceTable(
+            rows = if (showTable) uiState.report?.rows.orEmpty() else emptyList(),
+            showTable = showTable,
+            withNotes = uiState.notes.isNotEmpty(),
+            stockNote = uiState.notes.any { it.n == 6 },
+            above = {
+                CompactFields {
+                    FilterCard(
+                        state = uiState,
+                        onBranchSelected = viewModel::onBranchSelected,
+                        onStartDate = viewModel::onStartDateSelected,
+                        onEndDate = viewModel::onEndDateSelected,
+                        onApply = viewModel::apply,
+                        onReset = viewModel::reset,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Results(state = uiState, onRetry = viewModel::apply)
+            },
+            below = {
+                if (showTable) ReportNotesPanel("Notes to the Trial Balance", uiState.notes)
+            },
+        )
     }
 }
 
@@ -171,6 +187,11 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
+/** True once there are rows to draw under the summary boxes. */
+private val TrialBalanceUiState.showsTable: Boolean
+    get() = !isReportLoading && reportError == null && report?.isEmpty == false
+
+/** Everything between the filters and the table: a state, or the report's summary. */
 @Composable
 private fun Results(state: TrialBalanceUiState, onRetry: () -> Unit) {
     when {
@@ -234,7 +255,7 @@ private fun ReportContent(
             SummaryBox(
                 label = "Difference",
                 value = formatAmount(report.difference),
-                accent = MaterialTheme.colorScheme.error,
+                accent = MaterialTheme.appColors.dangerText,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -259,10 +280,8 @@ private fun ReportContent(
                     textAlign = TextAlign.Center,
                 )
             }
-        } else {
-            TrialBalanceTable(rows = report.rows, withNotes = withNotes, stockNote = notes.any { it.n == 6 })
-            ReportNotesPanel("Notes to the Trial Balance", notes)
         }
+        // The rows and the notes follow in the lazy list: TrialBalanceTable.
     }
 }
 
@@ -302,7 +321,8 @@ private fun SummaryBox(
 
 private val COL_SL = 44.dp
 private val COL_DESC = 190.dp
-private val COL_NUM = 104.dp
+// Wide enough for a bold 9-digit total with lakh grouping in Bangla digits.
+private val COL_NUM = 124.dp
 
 /**
  * Grouped layout shared by both trial balance reports: a "#" serial (centered),
@@ -350,25 +370,45 @@ private fun trialBalanceHeaderGroups(movementHeader: String) = listOf(
  * moved stock outside the ledger.
  */
 @Composable
-private fun TrialBalanceTable(rows: List<TrialBalanceRow>, withNotes: Boolean = false, stockNote: Boolean = false) {
-    val totalLabel = "Grand Total" + if (withNotes) noteRef(4) + noteRef(5) + (if (stockNote) noteRef(6) else "") else ""
+private fun TrialBalanceTable(
+    rows: List<TrialBalanceRow>,
+    showTable: Boolean,
+    withNotes: Boolean = false,
+    stockNote: Boolean = false,
+    above: @Composable () -> Unit,
+    below: @Composable () -> Unit,
+) {
     // Grand Total footer: label across #/Description, then each column's sum.
-    val grandTotal = listOf(
-        ReportFooterCell(cellText(totalLabel, bold = true, maxLines = 2), colSpan = 2),
-        totalCell(rows.sumOf { it.openingDebit }),
-        totalCell(rows.sumOf { it.openingCredit }),
-        totalCell(rows.sumOf { it.movementDebit }),
-        totalCell(rows.sumOf { it.movementCredit }),
-        totalCell(rows.sumOf { it.closingDebit }),
-        totalCell(rows.sumOf { it.closingCredit }),
-    )
+    val footerRows = remember(rows, withNotes, stockNote) {
+        val totalLabel = "Grand Total" +
+            if (withNotes) noteRef(4) + noteRef(5) + (if (stockNote) noteRef(6) else "") else ""
+        listOf(
+            listOf(
+                ReportFooterCell(cellText(totalLabel, bold = true, maxLines = 2), colSpan = 2),
+                totalCell(rows.sumOf { it.openingDebit }),
+                totalCell(rows.sumOf { it.openingCredit }),
+                totalCell(rows.sumOf { it.movementDebit }),
+                totalCell(rows.sumOf { it.movementCredit }),
+                totalCell(rows.sumOf { it.closingDebit }),
+                totalCell(rows.sumOf { it.closingCredit }),
+            ),
+        )
+    }
+    val columns = remember(withNotes) {
+        trialBalanceGroupedColumns("DESCRIPTION" + if (withNotes) noteRef(3) else "")
+    }
+    val headerGroups = remember(withNotes) {
+        trialBalanceHeaderGroups("MOVEMENT" + if (withNotes) noteRef(2) else "")
+    }
     ReportTable(
-        columns = trialBalanceGroupedColumns("DESCRIPTION" + if (withNotes) noteRef(3) else ""),
+        columns = columns,
         data = rows,
-        headerGroups = trialBalanceHeaderGroups("MOVEMENT" + if (withNotes) noteRef(2) else ""),
-        footerRows = listOf(grandTotal),
-        // The notes panel scrolls with the table under one outer scroll.
-        scrollable = false,
+        headerGroups = headerGroups,
+        footerRows = footerRows,
+        // The filters above and the notes panel below ride in the same lazy list.
+        above = above,
+        below = below,
+        showTable = showTable,
     )
 }
 
@@ -389,19 +429,3 @@ private fun formatAmount(value: Double): String = AmountFormat.format(value)
 
 /** Blank out zeros so the numeric columns stay readable, like the web report. */
 private fun formatCell(value: Double): String = AmountFormat.formatOrDash(value)
-
-private fun showDatePicker(
-    context: Context,
-    current: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}

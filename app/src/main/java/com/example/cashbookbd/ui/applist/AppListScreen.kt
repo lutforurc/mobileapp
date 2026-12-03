@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.applist
 
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -268,39 +268,39 @@ fun AppListScreen(
     }
 
     state.measureEdit?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelMeasureEdit,
-            title = { Text(row.opening?.name?.ifBlank { null } ?: "Measurement") },
-            text = {
+        AppDialog(
+            title = row.opening?.name?.ifBlank { null } ?: "Measurement",
+            confirmText = "Save",
+            onConfirm = viewModel::saveMeasure,
+            onDismiss = viewModel::cancelMeasureEdit,
+            isLoading = state.isSavingMeasure,
+            confirmEnabled = state.measureFields.error == null,
+            dismissEnabled = true,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.example.cashbookbd.ui.products.MeasurementFieldsBlock(
                         state.measureFields, state.units, viewModel::onMeasureFields,
                     )
                     state.measureFields.error?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.dangerText)
                     }
                 }
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Save",
-                    onClick = viewModel::saveMeasure,
-                    enabled = !state.isSavingMeasure && state.measureFields.error == null,
-                    isLoading = state.isSavingMeasure,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelMeasureEdit) },
         )
     }
 
     state.pendingDeepDelete?.let { row ->
         val deep = state.deepDeleteAction
         val cutoff = com.example.cashbookbd.ui.reports.model.SimpleDate.fromApi(state.deepDeleteCutoff)?.toDisplay()
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDeepDelete,
-            title = { Text(deep?.confirmTitle ?: "Delete") },
-            text = {
+        AppDialog(
+            title = deep?.confirmTitle ?: "Delete",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDeepDelete,
+            onDismiss = viewModel::cancelDeepDelete,
+            destructive = true,
+            isLoading = state.isDeleting,
+            dismissEnabled = true,
+            content = {
                 Column {
                     Text(
                         "Delete ${row.cells.firstOrNull { it.isNotBlank() && it != "-" } ?: "this product"} " +
@@ -317,24 +317,19 @@ fun AppListScreen(
                     )
                 }
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Delete",
-                    onClick = viewModel::confirmDeepDelete,
-                    enabled = !state.isDeleting,
-                    isLoading = state.isDeleting,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDeepDelete) },
         )
     }
 
     if (state.pendingDelete != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Delete this record?") },
-            text = {
+        AppDialog(
+            title = "Delete this record?",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            destructive = true,
+            isLoading = state.isDeleting,
+            dismissEnabled = true,
+            content = {
                 Text(
                     // The first non-blank cell names the row being deleted.
                     state.pendingDelete?.cells?.firstOrNull { it.isNotBlank() && it != "-" }
@@ -342,16 +337,6 @@ fun AppListScreen(
                         ?: "The record will be deleted. This cannot be undone.",
                 )
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Delete",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isDeleting,
-                    isLoading = state.isDeleting,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDelete) },
         )
     }
 }
@@ -365,10 +350,14 @@ fun AppListScreen(
 private fun OpeningStockDialog(state: AppListUiState, viewModel: AppListViewModel) {
     val opening = state.openingEdit?.opening ?: return
     val hasSerials = state.openingSerial.isNotBlank()
-    AlertDialog(
-        onDismissRequest = viewModel::cancelOpeningEdit,
-        title = { Text(opening.name.ifBlank { "Opening stock" }) },
-        text = {
+    AppDialog(
+        title = opening.name.ifBlank { "Opening stock" },
+        confirmText = "Save",
+        onConfirm = viewModel::saveOpeningStock,
+        onDismiss = viewModel::cancelOpeningEdit,
+        isLoading = state.openingSaving,
+        dismissEnabled = true,
+        content = {
             Column {
                 // The voucher the current opening came in on; a re-save trashes
                 // it and raises a fresh one, exactly like the web.
@@ -417,22 +406,10 @@ private fun OpeningStockDialog(state: AppListUiState, viewModel: AppListViewMode
                         onClick = {
                             state.openingEdit?.let { viewModel.requestOpeningDelete(it) }
                         },
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                     )
                 }
             }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Save",
-                onClick = viewModel::saveOpeningStock,
-                enabled = !state.openingSaving,
-                isLoading = state.openingSaving,
-                compact = true,
-            )
-        },
-        dismissButton = {
-            LinkButton(text = "Cancel", onClick = viewModel::cancelOpeningEdit)
         },
     )
 }
@@ -445,10 +422,15 @@ private fun OpeningStockDialog(state: AppListUiState, viewModel: AppListViewMode
 @Composable
 private fun OpeningDeleteDialog(state: AppListUiState, viewModel: AppListViewModel) {
     val opening = state.openingDeletePending?.opening ?: return
-    AlertDialog(
-        onDismissRequest = viewModel::cancelOpeningDelete,
-        title = { Text("Delete Opening Stock") },
-        text = {
+    AppDialog(
+        title = "Delete Opening Stock",
+        confirmText = "Delete",
+        onConfirm = viewModel::confirmOpeningDelete,
+        onDismiss = viewModel::cancelOpeningDelete,
+        destructive = true,
+        isLoading = state.openingDeleting,
+        dismissEnabled = true,
+        content = {
             Column {
                 Text("Delete the opening stock of ${opening.name.ifBlank { "this product" }}?")
                 Spacer(Modifier.height(8.dp))
@@ -465,18 +447,6 @@ private fun OpeningDeleteDialog(state: AppListUiState, viewModel: AppListViewMod
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Delete",
-                onClick = viewModel::confirmOpeningDelete,
-                enabled = !state.openingDeleting,
-                isLoading = state.openingDeleting,
-                compact = true,
-            )
-        },
-        dismissButton = {
-            LinkButton(text = "Cancel", onClick = viewModel::cancelOpeningDelete)
         },
     )
 }

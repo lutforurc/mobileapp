@@ -335,7 +335,7 @@ fun ChangePasswordScreen(
                 )
                 state.formError?.let { FormErrorBox(it) }
                 PasswordBox(state.current, viewModel::onCurrent, "Current Password", "Enter your current password")
-                Text("NEW PASSWORD", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textOnScreenMuted)
+                Text("New password", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textOnScreenMuted)
                 PasswordBox(state.password, viewModel::onPassword, "New Password", "At least $PASSWORD_MIN_LENGTH characters")
                 // Four segments that fill as the password gets harder to guess.
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

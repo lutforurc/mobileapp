@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
@@ -391,10 +391,14 @@ fun HotelBookingEditScreen(
 
     if (state.confirm) {
         val summary = state.summary
-        AlertDialog(
-            onDismissRequest = viewModel::dismissConfirm,
-            title = { Text("Save the changes?") },
-            text = {
+        AppDialog(
+            title = "Save the changes?",
+            confirmText = "Save",
+            onConfirm = viewModel::save,
+            onDismiss = viewModel::dismissConfirm,
+            dismissText = "Not yet",
+            isLoading = state.isWorking,
+            content = {
                 Text(
                     if (summary != null) {
                         buildString {
@@ -411,10 +415,6 @@ fun HotelBookingEditScreen(
                     }
                 )
             },
-            confirmButton = {
-                PrimaryButton(text = "Save", onClick = viewModel::save, enabled = !state.isWorking, isLoading = state.isWorking, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Not yet", onClick = viewModel::dismissConfirm, enabled = !state.isWorking) },
         )
     }
 }

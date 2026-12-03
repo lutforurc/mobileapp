@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -49,7 +48,9 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ProductionRepository
 import com.example.cashbookbd.data.repository.RecipeRepository
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.SeededDate
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.production.ProductionMenu
 import com.example.cashbookbd.ui.components.AppDateField
@@ -208,11 +209,14 @@ data class ProductionEntryUiState(
 class ProductionEntryViewModel(
     private val repository: ProductionRepository,
     private val recipeRepository: RecipeRepository,
-    transactionDate: String?,
+    session: SessionRepository,
     canWrite: Boolean,
 ) : ViewModel() {
 
-    private val today = SimpleDate.fromDisplay(transactionDate) ?: SimpleDate.today()
+    // The branch's transaction date, kept in step with the session: a cold
+    // start seeds it from cached settings, and the fresh one may differ.
+    private val dates = SeededDate(session)
+    private val today get() = dates.today
 
     private val _uiState = MutableStateFlow(
         ProductionEntryUiState(date = today.toApi(), canWrite = canWrite),
@@ -223,11 +227,17 @@ class ProductionEntryViewModel(
         loadBatches()
         loadAllocatable(today.toApi())
         loadRecipes(today.toApi())
+        dates.follow(viewModelScope) { fresh -> applyDate(fresh) }
     }
 
     fun onTab(index: Int) = _uiState.update { it.copy(tab = index) }
 
     fun onDate(date: SimpleDate) {
+        dates.seeded = false
+        applyDate(date)
+    }
+
+    private fun applyDate(date: SimpleDate) {
         _uiState.update { it.copy(date = date.toApi()) }
         loadAllocatable(date.toApi())
         loadRecipes(date.toApi())
@@ -601,6 +611,12 @@ class ProductionEntryViewModel(
 
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
+            // Never post under a date the server has not confirmed (cold start
+            // on cached settings) or one that just moved under the user.
+            dates.problemBeforeSave()?.let { problem ->
+                _uiState.update { it.copy(isSaving = false, error = problem) }
+                return@launch
+            }
             val body = JsonObject().apply {
                 addProperty("idempotency_key", System.currentTimeMillis().toString())
                 addProperty("production_date", state.date)
@@ -671,6 +687,7 @@ class ProductionEntryViewModel(
     }
 
     fun resetForm() = _uiState.update {
+        dates.seeded = true
         it.copy(
             date = today.toApi(), batchRef = "", notes = "", inputs = emptyList(), outputs = emptyList(),
             lossActual = "", lossTolerance = "", lossBasis = "kg", lossReason = "",
@@ -687,6 +704,8 @@ class ProductionEntryViewModel(
             when (val result = repository.fetchBatchDetails(id)) {
                 is Resource.Success -> {
                     val d = result.data
+                    // A saved batch keeps its own date; the session never moves it.
+                    dates.seeded = d.productionDate.isBlank()
                     val typed = d.outputs.size > 1 && d.outputs.all { it.sharePct != null }
                     _uiState.update {
                         it.copy(
@@ -822,7 +841,7 @@ class ProductionEntryViewModel(
                 ProductionEntryViewModel(
                     repository = ServiceLocator.provideProductionRepository(app),
                     recipeRepository = ServiceLocator.provideRecipeRepository(app),
-                    transactionDate = session.state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                     canWrite = com.example.cashbookbd.session.Permissions.has(
                         session.permissions,
                         "production.create",

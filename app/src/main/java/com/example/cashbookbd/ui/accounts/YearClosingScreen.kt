@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +45,6 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SummaryTile
@@ -373,62 +373,43 @@ fun YearClosingScreen(
 
         if (state.confirmRun) {
             val plan = state.view?.plan
-            AlertDialog(
-                onDismissRequest = viewModel::cancelRun,
-                title = { Text("Close the year?") },
-                text = {
-                    Text(
-                        "This POSTS one voucher. " +
+            AppAlertDialog(
+                title = "Close the year?",
+                message = "This POSTS one voucher. " +
                             "${plan?.headsClosed ?: 0} profit-and-loss heads are emptied into " +
                             "${state.capitalHead?.name ?: "capital"}, leaving " +
                             "${AmountFormat.format(plan?.profit ?: 0.0)} in capital. It can be " +
                             "reversed, but only with a contra voucher — never deleted.",
-                    )
-                },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Close the year",
-                        onClick = viewModel::confirmRun,
-                        enabled = !state.isWorking,
-                        isLoading = state.isWorking,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelRun) },
+                confirmText = "Close the year",
+                onConfirm = viewModel::confirmRun,
+                onDismiss = viewModel::cancelRun,
+                isLoading = state.isWorking,
+                dismissEnabled = true,
             )
         }
 
         state.confirmReverse?.let { row ->
-            AlertDialog(
-                onDismissRequest = viewModel::cancelReverse,
-                title = { Text("Reverse the closing of ${row.yearEnd}?") },
-                text = {
-                    Text(
-                        "This POSTS a contra voucher that undoes the closing leg for leg. " +
+            AppAlertDialog(
+                title = "Reverse the closing of ${row.yearEnd}?",
+                message = "This POSTS a contra voucher that undoes the closing leg for leg. " +
                             "The original stays where it is — nothing is deleted. Only the " +
                             "most recent closing may be reversed.",
-                    )
-                },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Reverse it",
-                        onClick = viewModel::confirmReverse,
-                        enabled = !state.isWorking,
-                        isLoading = state.isWorking,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelReverse) },
+                confirmText = "Reverse it",
+                onConfirm = viewModel::confirmReverse,
+                onDismiss = viewModel::cancelReverse,
+                isLoading = state.isWorking,
+                dismissEnabled = true,
             )
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
+            AppDialog(
+                title = null,
+                confirmText = "OK",
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+                content = { Text(message) },
             )
         }
     }

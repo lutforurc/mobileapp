@@ -18,11 +18,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -116,51 +114,47 @@ fun VoucherImageViewerDialog(
 ) {
     val fullUrl = VoucherImages.fullUrl(attachment, isLocalEnv)
     // No title — the photo itself is the content; the file name is noise.
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = {
-            Column(
+    val context = androidx.compose.ui.platform.LocalContext.current
+    AppDialog(
+        title = null,
+        confirmText = "Open",
+        onConfirm = { openVoucherAttachment(context, attachment, isLocalEnv) },
+        onDismiss = onDismiss,
+        dismissText = "Close",
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 480.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // The minimum height keeps the dialog body visible while the
+            // photo loads; the icon underneath stays as the failure state
+            // (same fallback pattern as the thumbnail cell).
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 480.dp)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .heightIn(min = 200.dp)
+                    .clip(AppShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
             ) {
-                // The minimum height keeps the dialog body visible while the
-                // photo loads; the icon underneath stays as the failure state
-                // (same fallback pattern as the thumbnail cell).
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 200.dp)
-                        .clip(AppShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.List,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    AsyncImage(
-                        model = fullUrl,
-                        contentDescription = "Voucher photo ${attachment.fileName}",
-                        contentScale = ContentScale.FillWidth,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.List,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(40.dp),
+                )
+                AsyncImage(
+                    model = fullUrl,
+                    contentDescription = "Voucher photo ${attachment.fileName}",
+                    contentScale = ContentScale.FillWidth,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-        },
-        confirmButton = {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            LinkButton(
-                text = "Open",
-                onClick = { openVoucherAttachment(context, attachment, isLocalEnv) },
-            )
-        },
-        dismissButton = { LinkButton(text = "Close", onClick = onDismiss) },
-    )
+        }
+    }
 }
 
 /**

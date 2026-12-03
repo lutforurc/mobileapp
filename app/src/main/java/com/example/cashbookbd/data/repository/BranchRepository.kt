@@ -94,7 +94,7 @@ class BranchRepository(
                 ?.takeIf { it.isNotBlank() }
                 ?: "Branch saved successfully"
         }
-    }
+    }.also { com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache() }
 
     /** Loads one branch's current values plus the two pickers, for editing. */
     suspend fun loadForEdit(branchId: String): Resource<BranchEditData> = withContext(ioDispatcher) {
@@ -129,7 +129,7 @@ class BranchRepository(
                 ?.takeIf { it.isNotBlank() }
                 ?: "Branch updated successfully"
         }
-    }
+    }.also { com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache() }
 
     /**
      * Puts a branch's opening balances back to zero so they can be keyed again.

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -280,26 +280,19 @@ fun HotelMoveRoomScreen(
 
     if (state.confirm && state.plan != null) {
         val plan = state.plan!!
-        AlertDialog(
-            onDismissRequest = viewModel::dismissConfirm,
-            title = { Text("Move to ${plan.toRoomName}?") },
-            text = {
+        AppDialog(
+            title = "Move to ${plan.toRoomName}?",
+            confirmText = "Move the room",
+            onConfirm = viewModel::post,
+            onDismiss = viewModel::dismissConfirm,
+            isLoading = state.isWorking,
+            content = {
                 Text(
                     "${plan.nightsMoving} night${if (plan.nightsMoving == 1) "" else "s"} from ${hotelDate(plan.fromDate)}, " +
                         "charged at ${hotelMoney(plan.charging)} a night." +
                         if (plan.toRoomDirty) " ${plan.toRoomName} is not yet made up — housekeeping will need to be told." else ""
                 )
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Move the room",
-                    onClick = viewModel::post,
-                    enabled = !state.isWorking,
-                    isLoading = state.isWorking,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissConfirm, enabled = !state.isWorking) },
         )
     }
 }

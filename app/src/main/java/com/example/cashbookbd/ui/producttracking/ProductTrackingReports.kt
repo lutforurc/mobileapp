@@ -1,7 +1,6 @@
 package com.example.cashbookbd.ui.producttracking
 
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -889,15 +887,5 @@ private fun FiguresCells(figures: TrackingFigures, bold: Boolean = false) {
 private fun dashMoney(value: Double): String =
     if (value == 0.0) "-" else AmountFormat.format(value)
 
-private fun pickDate(context: Context, initial: SimpleDate?, onPicked: (SimpleDate) -> Unit) {
-    val start = initial ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        start.year,
-        start.month - 1,
-        start.day,
-    ).show()
-}
+private fun pickDate(context: Context, initial: SimpleDate?, onPicked: (SimpleDate) -> Unit) =
+    com.example.cashbookbd.ui.components.showDatePicker(context, initial, onPicked)

@@ -8,7 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.ProductionRepository
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.SeededDate
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.production.model.ProductionInvoiceLine
 import com.example.cashbookbd.ui.production.model.ProductionInvoiceMode
@@ -96,11 +98,14 @@ class ProductionInvoiceViewModel(
     private val mode: ProductionInvoiceMode,
     private val repository: ProductionRepository,
     private val ledgerRepository: LedgerRepository,
-    transactionDate: String?,
+    session: SessionRepository,
     canWrite: Boolean,
 ) : ViewModel() {
 
-    private val today = SimpleDate.fromDisplay(transactionDate) ?: SimpleDate.today()
+    // The branch's transaction date, kept in step with the session: a cold
+    // start seeds it from cached settings, and the fresh one may differ.
+    private val dates = SeededDate(session)
+    private val today get() = dates.today
 
     private val _uiState = MutableStateFlow(
         ProductionInvoiceUiState(
@@ -111,6 +116,10 @@ class ProductionInvoiceViewModel(
     )
     val uiState: StateFlow<ProductionInvoiceUiState> = _uiState.asStateFlow()
 
+    init {
+        dates.follow(viewModelScope) { fresh -> _uiState.update { it.copy(billDate = fresh.toApi()) } }
+    }
+
     suspend fun searchParties(query: String): Resource<List<LedgerDropdownItem>> =
         ledgerRepository.searchLedgers(query, acType = "3")
 
@@ -119,7 +128,10 @@ class ProductionInvoiceViewModel(
     }
 
     fun onBillNo(v: String) = _uiState.update { it.copy(billNo = v.take(255)) }
-    fun onBillDate(date: SimpleDate) = _uiState.update { it.copy(billDate = date.toApi()) }
+    fun onBillDate(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(billDate = date.toApi()) }
+    }
     fun onNotes(v: String) = _uiState.update { it.copy(notes = v.take(500)) }
     fun onDiscount(v: String) = _uiState.update { it.copy(discount = num(v)) }
     fun onPayment(v: String) = _uiState.update { it.copy(payment = num(v)) }
@@ -267,6 +279,12 @@ class ProductionInvoiceViewModel(
     private fun send(state: ProductionInvoiceUiState, allowNegative: Boolean) {
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
+            // Never post under a date the server has not confirmed (cold start
+            // on cached settings) or one that just moved under the user.
+            dates.problemBeforeSave()?.let { problem ->
+                _uiState.update { it.copy(isSaving = false, error = problem) }
+                return@launch
+            }
             val payload = buildPayload(state).apply {
                 if (allowNegative) addProperty("allow_negative", true)
             }
@@ -336,6 +354,8 @@ class ProductionInvoiceViewModel(
             when (val result = repository.findInvoice(mode, no)) {
                 is Resource.Success -> {
                     val found = result.data
+                    // A saved invoice keeps its own date; the session never moves it.
+                    dates.seeded = found.invoiceDate.isBlank()
                     _uiState.update {
                         it.copy(
                             isSearching = false,
@@ -378,6 +398,7 @@ class ProductionInvoiceViewModel(
     }
 
     fun reset() = _uiState.update {
+        dates.seeded = true
         it.copy(
             partyId = "", partyName = "", billNo = "", billDate = today.toApi(), notes = "",
             discount = "", payment = "", lines = emptyList(), draft = null, draftQty = "",
@@ -458,7 +479,7 @@ class ProductionInvoiceViewModel(
                     mode = mode,
                     repository = ServiceLocator.provideProductionRepository(app),
                     ledgerRepository = ServiceLocator.provideLedgerRepository(app),
-                    transactionDate = session.state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                     canWrite = com.example.cashbookbd.session.Permissions.has(
                         session.permissions,
                         if (mode == ProductionInvoiceMode.SALES_RETURN) {

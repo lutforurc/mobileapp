@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.components.HeroSheet
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
@@ -7,7 +8,7 @@ import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.HighlightedText
 import com.example.cashbookbd.ui.components.LinkButton
@@ -114,18 +116,40 @@ fun LedgerScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            LedgerFilterForm(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                searchLedgers = viewModel::searchLedgers,
-                onLedgerSelected = viewModel::onLedgerSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-            )
+        HeroSheet(
+            hero = {
+                // Never a stale figure: while loading, or above an error, the
+                // old statement is not this selection's balance.
+                val statement = uiState.statement
+                    ?.takeIf { !uiState.isReportLoading && uiState.reportError == null }
+                ReportHero(
+                    figure = statement?.let { AmountFormat.format(kotlin.math.abs(it.balance)) },
+                    label = ledgerBalanceLabel(statement?.balance ?: 0.0),
+                    placeholder = kitRangeText(uiState.startDate, uiState.endDate),
+                )
+            },
+        ) {
+            // One lazy list: the filters (and the loading / empty / error
+            // state) are the table's `above` slot, the rows compose on demand.
+            LedgerTable(
+                statement = uiState.statement.takeIf { uiState.showsTable },
+                showBranchNames = uiState.appliedAllBranches,
+                editor = editor,
+            ) {
+                CompactFields {
+                    LedgerFilterForm(
+                        state = uiState,
+                        onBranchSelected = viewModel::onBranchSelected,
+                        searchLedgers = viewModel::searchLedgers,
+                        onLedgerSelected = viewModel::onLedgerSelected,
+                        onStartDate = viewModel::onStartDateSelected,
+                        onEndDate = viewModel::onEndDateSelected,
+                        onApply = viewModel::apply,
+                    )
+                }
 
-            LedgerResults(state = uiState, onRetry = viewModel::apply, editor = editor)
+                LedgerResults(state = uiState, onRetry = viewModel::apply)
+            }
         }
     }
 }
@@ -201,8 +225,13 @@ private fun LedgerFilterForm(
 // Results (ledger statement from /reports/api-ledger)
 // ---------------------------------------------------------------------------
 
+/** True once there is a statement to draw; every other state is drawn by [LedgerResults]. */
+private val LedgerUiState.showsTable: Boolean
+    get() = !isReportLoading && reportError == null && statement != null
+
+/** The loading / error / empty states; draws nothing once the table shows. */
 @Composable
-private fun LedgerResults(state: LedgerUiState, onRetry: () -> Unit, editor: com.example.cashbookbd.ui.components.VoucherRowEditor) {
+private fun LedgerResults(state: LedgerUiState, onRetry: () -> Unit) {
     when {
         state.isReportLoading -> CenterBox { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
 
@@ -226,11 +255,7 @@ private fun LedgerResults(state: LedgerUiState, onRetry: () -> Unit, editor: com
             )
         }
 
-        else -> LedgerTable(
-            statement = state.statement,
-            showBranchNames = state.appliedAllBranches,
-            editor = editor,
-        )
+        else -> Unit // the rows: LedgerTable
     }
 }
 
@@ -240,9 +265,11 @@ private val COL_SL = 56.dp
 private val COL_DATE = 96.dp
 private val COL_VR = 116.dp
 private val COL_DESCRIPTION = 220.dp
-private val COL_DEBIT = 120.dp
-private val COL_CREDIT = 120.dp
-private val COL_BALANCE = 130.dp
+// Wide enough for a bold 9-digit amount with lakh grouping in Bangla digits
+// (99,99,99,999.00); the running balance gets room for a minus sign too.
+private val COL_DEBIT = 124.dp
+private val COL_CREDIT = 124.dp
+private val COL_BALANCE = 136.dp
 
 /** The trailing thumbnail column's context, captured outside the render lambdas. */
 private data class LedgerVoucherColumn(
@@ -271,7 +298,7 @@ private fun ledgerColumns(
     ReportColumn<LedgerDisplayRow>("DESCRIPTION", ReportColWidth.Fixed(COL_DESCRIPTION)) { r, _ ->
         val branchLine = showBranchNames && r.branchName.isNotBlank()
         if (r.remarks.isBlank() && !branchLine) {
-            cellText(r.description, bold = r.isSummary, maxLines = 3, color = r.summaryInk(summaryColor))
+            cellText(r.description, bold = r.isSummary, maxLines = 2, color = r.summaryInk(summaryColor))
         } else {
             ReportTableCell.Slot {
                 LedgerDescriptionCell(
@@ -347,13 +374,13 @@ private fun LedgerDescriptionCell(
     } else {
         MaterialTheme.colorScheme.onBackground
     }
-    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp)) {
         if (!remarksOnly && row.description.isNotBlank()) {
             Text(
                 text = row.description,
                 style = MaterialTheme.typography.bodySmall,
                 color = onScreen,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(2.dp))
@@ -363,13 +390,13 @@ private fun LedgerDescriptionCell(
                 text = row.remarks,
                 borderColor = highlightBorderColor(rule),
                 color = if (remarksOnly) onScreen else onScreen.muted(),
-                maxLines = 3,
+                maxLines = 2,
             )
         }
         if (showBranchName && row.branchName.isNotBlank()) {
             Text(
                 text = row.branchName,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = onScreen.muted(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -435,8 +462,14 @@ private fun LedgerStatement.toDisplayRows(): List<LedgerDisplayRow> {
     return list
 }
 
+/** [statement] is null until a report is in: only [above] (filters + state) is drawn then. */
 @Composable
-private fun LedgerTable(statement: LedgerStatement, showBranchNames: Boolean, editor: com.example.cashbookbd.ui.components.VoucherRowEditor) {
+private fun LedgerTable(
+    statement: LedgerStatement?,
+    showBranchNames: Boolean,
+    editor: com.example.cashbookbd.ui.components.VoucherRowEditor,
+    above: @Composable () -> Unit,
+) {
     val rules = rememberHighlightRules()
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
@@ -445,12 +478,12 @@ private fun LedgerTable(statement: LedgerStatement, showBranchNames: Boolean, ed
     val context = LocalContext.current
     val settings = remember { ServiceLocator.provideSessionManager(context).state.value.settings }
     val showVouchers = settings?.showVoucherImage == true &&
-        statement.rows.any { it.attachments.isNotEmpty() }
+        statement?.rows?.any { it.attachments.isNotEmpty() } == true
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
 
     // The column shows only when some row can actually be edited.
-    val showEdit = statement.rows.any { r -> r.edit?.let(editor.canEdit) == true }
+    val showEdit = statement?.rows?.any { r -> r.edit?.let(editor.canEdit) == true } == true
     val columns = remember(rules, summaryInk, showVouchers, isLocalEnv, showBranchNames, showEdit, editor) {
         ledgerColumns(
             rules = rules,
@@ -470,13 +503,16 @@ private fun LedgerTable(statement: LedgerStatement, showBranchNames: Boolean, ed
             editor = if (showEdit) editor else null,
         )
     }
+    val displayRows = remember(statement) { statement?.toDisplayRows().orEmpty() }
+    val footerRows = remember(statement) { statement?.let(::ledgerFooterRows).orEmpty() }
     ReportTable(
         columns = columns,
-        data = statement.toDisplayRows(),
-        footerRows = ledgerFooterRows(statement),
+        data = displayRows,
+        footerRows = footerRows,
         // The Opening Balance line is styled like the summary rows.
         rowBackground = { row, _ -> if (row.isSummary) summaryBg else null },
-        scrollable = false,
+        above = above,
+        showTable = statement != null,
     )
 
     viewing?.let { attachment ->
@@ -488,15 +524,17 @@ private fun LedgerTable(statement: LedgerStatement, showBranchNames: Boolean, ed
     }
 }
 
+/** The web's getLedgerRowName: the label follows the side the balance is on. */
+private fun ledgerBalanceLabel(balance: Double): String = when {
+    balance > 0.0 -> "Balance Receivable"
+    balance < 0.0 -> "Balance Payable"
+    else -> "Balance"
+}
+
 /** Range Total, Total, and the net Balance line — each label sits under DESCRIPTION. */
 private fun ledgerFooterRows(statement: LedgerStatement): List<List<ReportFooterCell>> {
     val balance = statement.balance
-    // The web's getLedgerRowName: the label follows the side the balance is on.
-    val balanceLabel = when {
-        balance > 0.0 -> "Balance Receivable"
-        balance < 0.0 -> "Balance Payable"
-        else -> "Balance"
-    }
+    val balanceLabel = ledgerBalanceLabel(balance)
     return listOf(
         ledgerFooterRow("Range Total", statement.rangeDebit, statement.rangeCredit),
         ledgerFooterRow("Total", statement.totalDebit, statement.totalCredit),
@@ -538,20 +576,4 @@ private fun CenterBox(content: @Composable () -> Unit) {
             .padding(horizontal = 24.dp, vertical = 48.dp),
         contentAlignment = Alignment.Center,
     ) { content() }
-}
-
-private fun showDatePicker(
-    context: Context,
-    initial: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
 }

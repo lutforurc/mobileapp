@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +38,6 @@ import com.example.cashbookbd.data.repository.AssetRepository
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.ui.components.AddButton
 import com.example.cashbookbd.ui.components.LinkButton
-import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.ReportColWidth
 import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportTable
@@ -227,24 +226,16 @@ fun AssetCategoriesScreen(
     }
 
     state.pendingDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Remove this category?") },
-            text = {
-                Text(
-                    "\"${row.name}\" will be removed. Nothing is filed under it, so nothing else moves.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Remove",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isDeleting,
-                    isLoading = state.isDeleting,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancelDelete) },
+        AppAlertDialog(
+            title = "Remove this category?",
+            message = "\"${row.name}\" will be removed. Nothing is filed under it, so nothing else moves.",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            dismissText = "Leave it",
+            destructive = true,
+            isLoading = state.isDeleting,
+            dismissEnabled = true,
         )
     }
 }

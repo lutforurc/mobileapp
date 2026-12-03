@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -490,54 +490,55 @@ private fun ReferrerMasterDialog(
     var address by remember { mutableStateOf("") }
     val clear = { editing = null; name = ""; mobile = ""; address = "" }
 
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Sales Referrers") },
-        text = {
-            LazyColumn(Modifier.heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    Text(
-                        "The list the invoice popup picks from. A retired referrer keeps the bills they already brought.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.appColors.textMuted,
+    AppDialog(
+        title = "Sales Referrers",
+        confirmText = "Close",
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+    ) {
+        LazyColumn(Modifier.heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Text(
+                    "The list the invoice popup picks from. A retired referrer keeps the bills they already brought.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.textMuted,
+                )
+            }
+            item { AppTextField(name, { name = it }, label = "Name", caption = if (editing != null) "Edit name" else "Name") }
+            item { AppTextField(mobile, { mobile = it }, label = "Mobile", caption = "Mobile") }
+            item { AppTextField(address, { address = it }, label = "Address", caption = "Address") }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LinkButton(
+                        text = if (editing != null) "Save" else "Add",
+                        enabled = !saving,
+                        onClick = { onSave(editing?.id, name, mobile, address, clear) },
                     )
-                }
-                item { AppTextField(name, { name = it }, label = "Name", caption = if (editing != null) "Edit name" else "Name") }
-                item { AppTextField(mobile, { mobile = it }, label = "Mobile", caption = "Mobile") }
-                item { AppTextField(address, { address = it }, label = "Address", caption = "Address") }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LinkButton(
-                            text = if (editing != null) "Save" else "Add",
-                            enabled = !saving,
-                            onClick = { onSave(editing?.id, name, mobile, address, clear) },
-                        )
-                        if (editing != null) LinkButton(text = "Cancel", onClick = clear)
-                    }
-                }
-                if (loading) item { ReportLoading() }
-                if (!loading && referrers.isEmpty()) item { Text("No referrers yet.", textAlign = TextAlign.Center) }
-                items(referrers, key = { it.id }) { r ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(r.name, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                listOf(r.mobile, r.address).filter { it.isNotBlank() }.joinToString(" · "),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.appColors.textMuted,
-                            )
-                            if (!r.active) {
-                                Text("Retired", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-                            }
-                        }
-                        LinkButton(text = "Edit", onClick = {
-                            editing = r; name = r.name; mobile = r.mobile; address = r.address
-                        })
-                        LinkButton(text = if (r.active) "Retire" else "Reactivate", enabled = !saving, onClick = { onToggle(r) })
-                    }
+                    if (editing != null) LinkButton(text = "Cancel", onClick = clear)
                 }
             }
-        },
-        confirmButton = { LinkButton(text = "Close", onClick = onClose) },
-    )
+            if (loading) item { ReportLoading() }
+            if (!loading && referrers.isEmpty()) item { Text("No referrers yet.", textAlign = TextAlign.Center) }
+            items(referrers, key = { it.id }) { r ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(r.name, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            listOf(r.mobile, r.address).filter { it.isNotBlank() }.joinToString(" · "),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.appColors.textMuted,
+                        )
+                        if (!r.active) {
+                            Text("Retired", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.dangerText)
+                        }
+                    }
+                    LinkButton(text = "Edit", onClick = {
+                        editing = r; name = r.name; mobile = r.mobile; address = r.address
+                    })
+                    LinkButton(text = if (r.active) "Retire" else "Reactivate", enabled = !saving, onClick = { onToggle(r) })
+                }
+            }
+        }
+    }
 }

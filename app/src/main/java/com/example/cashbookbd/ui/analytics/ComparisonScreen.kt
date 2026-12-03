@@ -1,6 +1,6 @@
 package com.example.cashbookbd.ui.analytics
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -416,14 +416,5 @@ private fun CompareChart(series: List<CompareSeries>) {
 }
 
 private fun pickDate(context: Context, initial: SimpleDate?, onPicked: (SimpleDate) -> Unit) {
-    val start = initial ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        start.year,
-        start.month - 1,
-        start.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

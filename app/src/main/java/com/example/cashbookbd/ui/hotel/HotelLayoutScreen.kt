@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.asGridLine
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.muted
@@ -25,7 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -589,7 +590,7 @@ private fun RoomTile(room: LayoutRoom, look: TileLook, onSelect: (LayoutRoom) ->
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Text(room.code, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(look.badge.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = ink.muted())
+            Text(look.badge, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = ink.muted())
         }
         val active = room.activeBeds
         val switchedOff = (room.beds - active).coerceAtLeast(0)
@@ -607,12 +608,12 @@ private fun RoomTile(room: LayoutRoom, look: TileLook, onSelect: (LayoutRoom) ->
             active > MAX_PIPS -> Text("$active beds", style = MaterialTheme.typography.labelSmall, color = ink.muted())
             else -> Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(active) {
-                    Box(Modifier.size(width = 3.dp, height = 8.dp).background(ink.muted(), RoundedCornerShape(1.dp)))
+                    Box(Modifier.size(width = 3.dp, height = 8.dp).background(ink.muted(), PillShape))
                 }
                 // Kept rows, drawn hollow: a room cut from four beds to two
                 // still has four, and the grid should not disagree with its form.
                 repeat(minOf(switchedOff, MAX_PIPS - active)) {
-                    Box(Modifier.size(width = 3.dp, height = 8.dp).border(1.dp, ink.asGridLine(), RoundedCornerShape(1.dp)))
+                    Box(Modifier.size(width = 3.dp, height = 8.dp).border(1.dp, ink.asGridLine(), PillShape))
                 }
                 if (active == 0 && switchedOff == 0) Box(Modifier.height(8.dp))
             }
@@ -630,7 +631,7 @@ private fun Badge(look: TileLook) {
             .border(1.dp, look.colour, AppShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(look.badge.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.appColors.textOnScreen, maxLines = 1)
+        Text(look.badge, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.appColors.textOnScreen, maxLines = 1)
     }
 }
 
@@ -671,16 +672,17 @@ private fun RoomPanel(
         }
         add("Status" to (if (room.isActive) "Active" else "Inactive"))
     }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = {
-            Column {
-                Text(room.displayName, style = MaterialTheme.typography.titleMedium)
-                Text(room.roomType.ifBlank { "No room type" }, style = MaterialTheme.typography.labelSmall, color = muted)
-            }
-        },
-        text = {
+    // Editing the room itself happens on the form, where the rules already
+    // live. A second copy here would be a second set to keep in step.
+    AppDialog(
+        title = room.displayName,
+        confirmText = "Edit this room",
+        onConfirm = onEdit,
+        onDismiss = onClose,
+        dismissText = "Close",
+        content = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(room.roomType.ifBlank { "No room type" }, style = MaterialTheme.typography.labelSmall, color = muted)
                 facts.forEach { (label, value) ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(label, style = MaterialTheme.typography.labelSmall, color = muted)
@@ -724,9 +726,5 @@ private fun RoomPanel(
                 }
             }
         },
-        // Editing the room itself happens on the form, where the rules already
-        // live. A second copy here would be a second set to keep in step.
-        confirmButton = { PrimaryButton(text = "Edit this room", onClick = onEdit, compact = true) },
-        dismissButton = { LinkButton(text = "Close", onClick = onClose) },
     )
 }

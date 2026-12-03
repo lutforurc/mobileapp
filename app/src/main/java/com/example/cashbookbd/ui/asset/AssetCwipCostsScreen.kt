@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -360,25 +360,17 @@ fun AssetCwipCostsScreen(
     }
 
     state.pendingDelete?.let { line ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Take this line out?") },
-            text = {
-                Text(
-                    "\"${line.description}\" — ${AmountFormat.format(line.amount)} — comes out of " +
+        AppAlertDialog(
+            title = "Take this line out?",
+            message = "\"${line.description}\" — ${AmountFormat.format(line.amount)} — comes out of " +
                         "the heap. Nothing in the ledger moves: this list was never posted.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Take it out",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isSaving,
-                    isLoading = state.isSaving,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancelDelete) },
+            confirmText = "Take it out",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            dismissText = "Leave it",
+            destructive = true,
+            isLoading = state.isSaving,
+            dismissEnabled = true,
         )
     }
 }

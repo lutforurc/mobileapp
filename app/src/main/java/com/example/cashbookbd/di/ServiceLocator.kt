@@ -369,8 +369,15 @@ object ServiceLocator {
             dashboardCache ?: DashboardCache(context.applicationContext).also { dashboardCache = it }
         }
 
-    /** Forgets the cached dashboard — its figures belong to the branch just left. */
-    fun clearDashboardCache(context: Context) = provideDashboardCache(context).clear()
+    /**
+     * Forgets the cached dashboard — its figures belong to the branch just left.
+     * The cached settings go with it for the same reason (the refresh that
+     * follows a branch switch writes the new branch's copy back).
+     */
+    fun clearDashboardCache(context: Context) {
+        provideDashboardCache(context).clear()
+        provideTokenManager(context).clearSettingsCache()
+    }
 
     /** Shared, app-wide identity for this install against the plan device limit. */
     fun provideDeviceIdManager(context: Context): DeviceIdManager =
@@ -553,6 +560,7 @@ object ServiceLocator {
             sessionRepository ?: SessionRepository(
                 settingsRepository = provideSettingsRepository(context),
                 sessionManager = provideSessionManager(context),
+                tokenManager = provideTokenManager(context),
             ).also { sessionRepository = it }
         }
 

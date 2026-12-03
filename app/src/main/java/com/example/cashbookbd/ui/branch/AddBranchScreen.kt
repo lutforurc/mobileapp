@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.branch
 
+import com.example.cashbookbd.ui.components.AppDialog
 import androidx.compose.foundation.layout.heightIn
 
 import androidx.compose.material3.HorizontalDivider
@@ -390,7 +391,7 @@ private fun ClearActions(state: AddBranchUiState, viewModel: AddBranchViewModel)
                     "Clearing transactions..."
                 },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth(),
@@ -502,7 +503,7 @@ private fun SectionHeading(title: String, description: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         HorizontalDivider(color = MaterialTheme.appColors.divider)
         Text(
-            text = title.uppercase(),
+            text = title,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.appColors.textOnScreenMuted,
@@ -679,7 +680,7 @@ private fun BranchLanguageStep(state: AddBranchUiState, viewModel: AddBranchView
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
         }
         PrimaryButton(
@@ -768,7 +769,7 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
         }
         face.message?.let { message ->

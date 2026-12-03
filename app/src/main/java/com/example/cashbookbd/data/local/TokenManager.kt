@@ -32,10 +32,14 @@ class TokenManager(context: Context) {
      * (see [clearTokenIfNotRemembered]), so the session doesn't survive an app
      * restart.
      */
+    @Synchronized
     fun saveToken(token: String, rememberMe: Boolean) {
         prefs.edit()
             .putString(KEY_TOKEN, token)
             .putBoolean(KEY_REMEMBER_ME, rememberMe)
+            // A new token is a new session: the settings cached for the last
+            // one (possibly another user's permissions) must not survive it.
+            .remove(KEY_SETTINGS_CACHE)
             .apply()
     }
 
@@ -57,13 +61,41 @@ class TokenManager(context: Context) {
         if (!isRememberMeEnabled()) clear()
     }
 
+    /** Drops the token AND the settings cached for it (same file, one edit). */
+    @Synchronized
     fun clear() {
         prefs.edit().clear().apply()
+    }
+
+    /**
+     * The last successful get-settings answer for the CURRENT token, as JSON,
+     * so a cold start can draw from it while the fresh copy loads. It lives in
+     * this file on purpose: whatever drops or replaces the token ([clear],
+     * [saveToken], the remember-me policy) drops it in the same edit, so it can
+     * never outlive its session or be read by the next one. No credential is
+     * ever written here.
+     *
+     * Ignored unless [forToken] — the token the request went out with — is
+     * still the stored one: an answer that arrives after a logout or a new
+     * sign-in belongs to nobody.
+     */
+    @Synchronized
+    fun saveSettingsCache(json: String, forToken: String?) {
+        if (forToken.isNullOrBlank() || getToken() != forToken) return
+        prefs.edit().putString(KEY_SETTINGS_CACHE, json).apply()
+    }
+
+    fun getSettingsCache(): String? = prefs.getString(KEY_SETTINGS_CACHE, null)
+
+    @Synchronized
+    fun clearSettingsCache() {
+        prefs.edit().remove(KEY_SETTINGS_CACHE).apply()
     }
 
     private companion object {
         const val PREFS_FILE_NAME = "cashbook_secure_prefs"
         const val KEY_TOKEN = "auth_token"
         const val KEY_REMEMBER_ME = "remember_me"
+        const val KEY_SETTINGS_CACHE = "settings_cache"
     }
 }

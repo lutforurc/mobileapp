@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.SheetCornerRadius
 
 /*
  * ⚠️ THE APP'S ONLY DIALOGS. Every dialog goes through one of the three below;
@@ -31,7 +33,7 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 /** The title every dialog wears. */
 @Composable
 private fun DialogTitle(title: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.SemiBold)
+    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = AppFontWeight.SemiBold)
 }
 
 /**
@@ -50,8 +52,10 @@ fun AppAlertDialog(
     destructive: Boolean = false,
     isLoading: Boolean = false,
     confirmEnabled: Boolean = true,
+    dismissEnabled: Boolean = !isLoading,
 ) {
     AppDialog(
+        dismissEnabled = dismissEnabled,
         title = title,
         confirmText = confirmText,
         onConfirm = onConfirm,
@@ -161,5 +165,12 @@ fun AppDialogFrame(
         text = content,
         confirmButton = confirmButton,
         dismissButton = dismissButton,
+        // Design C: the sheet's 28dp corner on all four sides, flat surface --
+        // no tonal tint; the scrim alone separates it from the page.
+        shape = RoundedCornerShape(SheetCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
     )
 }

@@ -4,32 +4,38 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import com.example.cashbookbd.ui.theme.appColors
 
 /**
  * Shared colours for every OutlinedTextField in the app — the one place the
- * input look is defined.
- *
- * The default outlined field is transparent, which let inputs melt into
- * whatever sits behind them, so the field takes a solid surface fill with a
- * quiet border. Everything drawn on it — text, placeholder, the floating
- * label — is therefore coloured for the surface, not for the screen behind it.
+ * input look is defined. Design C (2026-12-03): the same field as
+ * [FieldFrame] — a borderless soft fill that turns to the sheet's colour and
+ * takes a teal ring on focus. Pair it with `shape = FormFieldShape`.
  *
  * Only the login and register screens use this: the rest of the app builds its
- * inputs from [AppTextField], which has no floating label at all.
+ * inputs from [AppTextField].
  */
 @Composable
-fun appTextFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = MaterialTheme.colorScheme.surface,
-    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-    disabledContainerColor = MaterialTheme.colorScheme.surface,
-    errorContainerColor = MaterialTheme.colorScheme.surface,
-    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-    focusedLabelColor = MaterialTheme.colorScheme.primary,
-    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
-    unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    cursorColor = MaterialTheme.colorScheme.primary,
-)
+fun appTextFieldColors(): TextFieldColors {
+    val colors = MaterialTheme.appColors
+    return OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = colors.card,
+        unfocusedContainerColor = colors.fieldFill,
+        disabledContainerColor = colors.fieldFill,
+        errorContainerColor = colors.fieldFill,
+        focusedTextColor = colors.text,
+        unfocusedTextColor = colors.text,
+        focusedBorderColor = colors.action,
+        unfocusedBorderColor = Color.Transparent,
+        disabledBorderColor = Color.Transparent,
+        errorBorderColor = colors.dangerText,
+        focusedLabelColor = colors.action,
+        unfocusedLabelColor = colors.textMuted,
+        errorLabelColor = colors.dangerText,
+        errorSupportingTextColor = colors.dangerText,
+        focusedLeadingIconColor = colors.action,
+        unfocusedLeadingIconColor = colors.textMuted,
+        cursorColor = colors.action,
+    )
+}

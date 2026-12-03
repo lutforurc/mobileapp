@@ -6,7 +6,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,6 +36,7 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -49,6 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.model.BranchOption
@@ -85,31 +87,39 @@ fun DueListScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-                onReset = viewModel::reset,
-            )
-            com.example.cashbookbd.ui.components.AppSelectDropdown(
-                label = "Client Type",
-                options = listOf(com.example.cashbookbd.ui.customer.ALL_CLIENT_TYPES) + com.example.cashbookbd.ui.customer.CLIENT_TYPES,
-                selected = uiState.partyType,
-                onSelected = viewModel::onPartyType,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            )
-            // Whose customers — offered only where the selected branch asks for
-            // the field and the classification is not Supplier (web 015380a1).
-            if (uiState.handleByEmployeeOn) {
+        // One lazy list: the filters (and the loading / empty / error state)
+        // are the table's `above` slot, the rows compose on demand.
+        val showTable = uiState.showsTable
+        DueTable(
+            report = uiState.report.takeIf { showTable },
+            showAgeing = uiState.showAgeing,
+        ) {
+            CompactFields {
+                FilterCard(
+                    state = uiState,
+                    onBranchSelected = viewModel::onBranchSelected,
+                    onEndDate = viewModel::onEndDateSelected,
+                    onApply = viewModel::apply,
+                    onReset = viewModel::reset,
+                )
                 com.example.cashbookbd.ui.components.AppSelectDropdown(
-                    label = "Employee",
-                    options = uiState.employees,
-                    selected = uiState.employee,
-                    onSelected = viewModel::onEmployee,
+                    label = "Client Type",
+                    options = listOf(com.example.cashbookbd.ui.customer.ALL_CLIENT_TYPES) + com.example.cashbookbd.ui.customer.CLIENT_TYPES,
+                    selected = uiState.partyType,
+                    onSelected = viewModel::onPartyType,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
+                // Whose customers — offered only where the selected branch asks for
+                // the field and the classification is not Supplier (web 015380a1).
+                if (uiState.handleByEmployeeOn) {
+                    com.example.cashbookbd.ui.components.AppSelectDropdown(
+                        label = "Employee",
+                        options = uiState.employees,
+                        selected = uiState.employee,
+                        onSelected = viewModel::onEmployee,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                }
             }
             androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.divider)
             if (uiState.report != null && !uiState.isEmptyResult) {
@@ -173,6 +183,11 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
+/** True once there are rows to draw; every other state is drawn by [Results]. */
+private val DueListUiState.showsTable: Boolean
+    get() = !isReportLoading && reportError == null && report != null && !isEmptyResult
+
+/** The loading / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun Results(state: DueListUiState, onRetry: () -> Unit) {
     when {
@@ -206,7 +221,7 @@ private fun Results(state: DueListUiState, onRetry: () -> Unit) {
             )
         }
 
-        else -> DueTable(report = state.report, showAgeing = state.showAgeing)
+        else -> Unit // the rows: DueTable
     }
 }
 
@@ -241,9 +256,10 @@ private val COL_SL = 48.dp
 private val COL_PARTY = 200.dp
 private val COL_PAGE = 92.dp
 private val COL_AREA = 80.dp
-private val COL_NUM = 104.dp
+// Wide enough for a bold 9-digit total with lakh grouping in Bangla digits.
+private val COL_NUM = 124.dp
 private val COL_LAST_PAID = 112.dp
-private val COL_BUCKET = 96.dp
+private val COL_BUCKET = 112.dp
 
 /**
  * The web's column order: Sl · Customer/Supplier · Page · Area Code · Debit ·
@@ -254,7 +270,7 @@ private fun dueListColumns(showAgeing: Boolean): List<ReportColumn<DueRow>> {
     val danger = MaterialTheme.appColors.danger
     val success = MaterialTheme.appColors.success
     val warning = MaterialTheme.appColors.warning
-    return buildList {
+    return remember(showAgeing, danger, success, warning) { buildList<ReportColumn<DueRow>> {
         add(ReportColumn("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { _, i ->
             cellText((i + 1).toString(), align = TextAlign.Center)
         })
@@ -285,17 +301,26 @@ private fun dueListColumns(showAgeing: Boolean): List<ReportColumn<DueRow>> {
         add(ReportColumn("90+ DAYS", ReportColWidth.Fixed(COL_BUCKET), TextAlign.End) { r, _ ->
             ReportTableCell.Slot { OverNinetyCell(r, danger = danger) }
         })
-    }
+    } }
 }
 
+/** [report] is null until there are rows: only [above] (filters + state) is drawn then. */
 @Composable
-private fun DueTable(report: com.example.cashbookbd.ui.reports.model.DueListReport, showAgeing: Boolean) {
+private fun DueTable(
+    report: com.example.cashbookbd.ui.reports.model.DueListReport?,
+    showAgeing: Boolean,
+    above: @Composable () -> Unit,
+) {
     val columns = dueListColumns(showAgeing)
+    val footerRows = remember(report, columns.size) {
+        report?.let { dueFooterRows(it, columns.size) }.orEmpty()
+    }
     ReportTable(
         columns = columns,
-        data = report.rows,
-        footerRows = dueFooterRows(report, columns.size),
-        scrollable = false,
+        data = report?.rows.orEmpty(),
+        footerRows = footerRows,
+        above = above,
+        showTable = report != null,
     )
 }
 
@@ -473,19 +498,3 @@ private fun CenterBox(content: @Composable () -> Unit) {
 
 /** Blank out zeros so the numeric columns stay readable. */
 private fun formatCell(value: Double): String = AmountFormat.formatOrDash(value)
-
-private fun showDatePicker(
-    context: Context,
-    current: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}

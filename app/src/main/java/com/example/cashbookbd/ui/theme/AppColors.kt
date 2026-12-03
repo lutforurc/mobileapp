@@ -99,6 +99,22 @@ data class AppColors(
     val dangerTint: Color,
     val warningTint: Color,
     val infoTint: Color,
+
+    // ——— Design C (2026-12-03) ———
+    /** The solid blue zone on top — the top bar and the hero under it. */
+    val heroZone: Color,
+    /** Ink on [heroZone]. */
+    val onHeroZone: Color,
+    /** Secondary ink on [heroZone]. */
+    val onHeroZoneMuted: Color,
+    /** A form field's borderless fill. */
+    val fieldFill: Color,
+    /** A disabled primary button's fill — light teal, never a grey slab. */
+    val actionSoft: Color,
+    /** Ink on [actionSoft]. */
+    val onActionSoft: Color,
+    /** [danger] as small text — validation messages, a field's error label. */
+    val dangerText: Color,
 )
 
 /**
@@ -208,6 +224,14 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     dangerTint = p.accents.red.asTint(),
     warningTint = p.accents.amber.asTint(),
     infoTint = p.accents.blue.asTint(),
+
+    heroZone = p.heroZone,
+    onHeroZone = p.onHeroZone,
+    onHeroZoneMuted = p.onHeroZoneMuted,
+    fieldFill = p.fieldFill,
+    actionSoft = p.actionSoft,
+    onActionSoft = p.onActionSoft,
+    dangerText = p.dangerText,
 )
 
 val LocalAppColors = staticCompositionLocalOf { appColorsOf(LightPalette) }

@@ -88,7 +88,7 @@ class AuthRepository(
         com.example.cashbookbd.data.remote.SessionExpiredSignal.clear()
         com.example.cashbookbd.navigation.ShellCounts.clear()
         // Don't let the next user (or the login screen) see the previous session's data.
-        dashboardCache.clear()
+        dashboardCache.clear(); com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache()
         // Drop the previous user's permissions so nothing leaks across sessions.
         sessionManager.clear()
         // And the branch the last session read from: the tile/invoice screens
@@ -143,7 +143,7 @@ class AuthRepository(
                         // inherit the last account's hidden menus either.
                         clearUserState()
                         // Fresh session — drop any dashboard cached for a prior user.
-                        dashboardCache.clear()
+                        dashboardCache.clear(); com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache()
                         // ...and any branch cached for a prior user/company.
                         com.example.cashbookbd.ui.invoice.CurrentBranchCache.clear()
                         // And any subscription block left over from the last one.

@@ -20,8 +20,10 @@ import com.example.cashbookbd.ui.theme.appColors
  * is the *chip* step ([com.example.cashbookbd.ui.theme.BrandPalette.cardRaised]):
  * so cards came out as flat grey slabs, greyer than the fields sitting on them,
  * and ignored the palette's `card` colour altogether. This one draws what the
- * palette describes — the `card` fill with a hairline edge — which is what
- * lets a card read as a sheet on the backdrop in both themes.
+ * palette describes — the `card` fill with a hairline edge.
+ *
+ * Design C: a card is a flat surface — the shared 16dp corner, a hairline
+ * `cardBorder`, and no shadow in any state.
  *
  * Screens import this name instead of Material's (the same arrangement as the
  * app's `Text`), so the look of a card is decided here and nowhere else. A
@@ -30,12 +32,12 @@ import com.example.cashbookbd.ui.theme.appColors
 @Composable
 fun Card(
     modifier: Modifier = Modifier,
-    // v2: cards round more than the fields inside them.
+    // Design C: the same 16dp corner as the fields and buttons.
     shape: Shape = com.example.cashbookbd.ui.theme.CardShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surface,
     ),
-    elevation: CardElevation = CardDefaults.cardElevation(),
+    elevation: CardElevation = flatCardElevation(),
     border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
     content: @Composable ColumnScope.() -> Unit,
 ) = MaterialCard(
@@ -45,4 +47,15 @@ fun Card(
     elevation = elevation,
     border = border,
     content = content,
+)
+
+/** No shadow in any interaction state — C has none anywhere. */
+@Composable
+private fun flatCardElevation(): CardElevation = CardDefaults.cardElevation(
+    defaultElevation = 0.dp,
+    pressedElevation = 0.dp,
+    focusedElevation = 0.dp,
+    hoveredElevation = 0.dp,
+    draggedElevation = 0.dp,
+    disabledElevation = 0.dp,
 )

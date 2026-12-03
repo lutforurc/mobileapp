@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.vrsettings
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -226,18 +226,15 @@ fun ReportMismatchScreen(
     }
 
     state.confirm?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            title = { Text("This voucher will be fixed") },
-            text = {
-                Text(
-                    "This voucher will be put under the company its branch belongs to:\n\n" +
-                        "Voucher: ${row.vrNo}\nDate: ${dmy(row.vrDate)}\nBranch: ${row.branch}\nAmount: ${kitMoney(row.amount)}\n\n" +
-                        "No amount, date, voucher number or posting line changes. The voucher simply stops belonging to no company.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Fix", onClick = viewModel::repair, enabled = state.fixingId == null) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismiss) },
+        AppAlertDialog(
+            title = "This voucher will be fixed",
+            message = "This voucher will be put under the company its branch belongs to:\n\n" +
+                "Voucher: ${row.vrNo}\nDate: ${dmy(row.vrDate)}\nBranch: ${row.branch}\nAmount: ${kitMoney(row.amount)}\n\n" +
+                "No amount, date, voucher number or posting line changes. The voucher simply stops belonging to no company.",
+            confirmText = "Fix",
+            onConfirm = viewModel::repair,
+            onDismiss = viewModel::dismiss,
+            confirmEnabled = state.fixingId == null,
         )
     }
 }

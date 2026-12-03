@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -27,7 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -698,10 +698,15 @@ private fun HkOutOfOrderDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = { if (!saving) onCancel() },
-        title = { Text("Take this room out of order") },
-        text = {
+    AppDialog(
+        title = "Take this room out of order",
+        confirmText = "Take it out of service",
+        onConfirm = onConfirm,
+        onDismiss = onCancel,
+        dismissText = "Never mind",
+        isLoading = saving,
+        confirmEnabled = note.isNotBlank(),
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = room.name, fontWeight = AppFontWeight.SemiBold)
                 Text(
@@ -719,26 +724,18 @@ private fun HkOutOfOrderDialog(
                 )
             }
         },
-        confirmButton = {
-            PrimaryButton(
-                text = "Take it out of service",
-                onClick = onConfirm,
-                enabled = note.isNotBlank(),
-                isLoading = saving,
-            )
-        },
-        dismissButton = {
-            LinkButton(text = "Never mind", onClick = onCancel, enabled = !saving)
-        },
     )
 }
 
 @Composable
 private fun HkHistoryDialog(history: HkHistory, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("${history.room.ifBlank { "Room" }} — what has happened to it") },
-        text = {
+    AppDialog(
+        title = "${history.room.ifBlank { "Room" }} — what has happened to it",
+        confirmText = "Close",
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+        content = {
             if (history.rows.isEmpty()) {
                 Text(
                     text = "Nothing has happened to it yet.",
@@ -774,6 +771,5 @@ private fun HkHistoryDialog(history: HkHistory, onClose: () -> Unit) {
                 }
             }
         },
-        confirmButton = { LinkButton(text = "Close", onClick = onClose) },
     )
 }

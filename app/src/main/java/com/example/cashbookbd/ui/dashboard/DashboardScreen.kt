@@ -1,44 +1,32 @@
 package com.example.cashbookbd.ui.dashboard
 
-import com.example.cashbookbd.ui.theme.PillShape
-import com.example.cashbookbd.ui.theme.asTint
-import com.example.cashbookbd.ui.theme.muted
-import com.example.cashbookbd.ui.theme.appColors
-import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
-import androidx.compose.ui.layout.layout
-import androidx.compose.material.icons.filled.PointOfSale
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,7 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import com.example.cashbookbd.ui.components.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,15 +45,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -74,24 +61,29 @@ import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.KnownLabels
 import com.example.cashbookbd.core.LocalDigits
 import com.example.cashbookbd.core.RelativeTime
-import com.example.cashbookbd.di.ServiceLocator
-import com.example.cashbookbd.data.repository.DashboardKpi
 import com.example.cashbookbd.data.repository.DashboardSummary
 import com.example.cashbookbd.data.repository.DueAging
 import com.example.cashbookbd.data.repository.LowStock
-import com.example.cashbookbd.ui.components.PrimaryButton
-import com.example.cashbookbd.ui.components.Sparkline
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.HeroSheet
+import com.example.cashbookbd.ui.components.KpiTile
+import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.Sparkline
+import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.dashboard.model.Dashboard
 import com.example.cashbookbd.ui.dashboard.model.ReceivedBranchGroup
 import com.example.cashbookbd.ui.dashboard.model.ReceivedFromHo
 import com.example.cashbookbd.ui.dashboard.model.TopProduct
 import com.example.cashbookbd.ui.dashboard.model.previewDashboard
+import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.CashBookbdTheme
+import com.example.cashbookbd.ui.theme.PillShape
+import com.example.cashbookbd.ui.theme.ScreenGutter
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.accents
+import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.brand
-import java.text.DecimalFormat
 
 @Composable
 fun DashboardScreen(
@@ -104,7 +96,7 @@ fun DashboardScreen(
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // v2 hero greets the signed-in user by name.
+    // The hero greets the signed-in user by name.
     val dashContext = LocalContext.current
     val userName = remember { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(dashContext) }
         .state.collectAsStateWithLifecycle().value.settings?.userName
@@ -162,35 +154,53 @@ fun DashboardScreen(
             )
         }
         Box(modifier = Modifier.fillMaxSize()) {
-            when {
-                // First load with nothing to show yet.
-                uiState.isLoading && uiState.dashboard == null -> LoadingState()
+            // Design C: the blue zone carries the branch and its one figure, the
+            // Balance; everything else sits on the white sheet below it.
+            val dashboard = uiState.dashboard
+            val heading = (
+                if (LocalDigits.isBangla) {
+                    uiState.headingLocal?.takeIf { it.isNotBlank() }
+                        ?: uiState.heading?.let { KnownLabels.of(it) }
+                            ?.takeIf { it.isNotBlank() }
+                } else {
+                    uiState.heading?.takeIf { it.isNotBlank() }
+                }
+                ) ?: stringResource(R.string.dashboard_title)
+            HeroSheet(
+                hero = {
+                    if (dashboard != null) {
+                        DashboardHero(
+                            userName = userName,
+                            branchName = dashboard.branchName,
+                            businessType = heading,
+                            transactionDate = dashboard.transactionDate,
+                            balance = dashboard.balance,
+                            balanceSpark = uiState.summary?.kpis?.get("balance")?.spark,
+                        )
+                    }
+                },
+                content = {
+                    when {
+                        // First load with nothing to show yet.
+                        uiState.isLoading && dashboard == null -> LoadingState()
 
-                // Hard error with no cached content.
-                uiState.dashboard == null && uiState.errorMessage != null ->
-                    ErrorState(message = uiState.errorMessage!!, onRetry = viewModel::load)
+                        // Hard error with no cached content.
+                        dashboard == null && uiState.errorMessage != null ->
+                            ErrorState(message = uiState.errorMessage!!, onRetry = viewModel::load)
 
-                uiState.dashboard != null ->
-                    DashboardContent(
-                        dashboard = uiState.dashboard!!,
-                        summary = uiState.summary,
-                        prefs = widgetPrefs,
-                        isRefreshing = uiState.isRefreshing,
-                        isConstruction = uiState.isConstruction,
-                        rowActions = uiState.rowActions,
-                        onReceive = viewModel::onReceive,
-                        userName = userName,
-                        heading = (
-                            if (LocalDigits.isBangla) {
-                                uiState.headingLocal?.takeIf { it.isNotBlank() }
-                                    ?: uiState.heading?.let { KnownLabels.of(it) }
-                                        ?.takeIf { it.isNotBlank() }
-                            } else {
-                                uiState.heading?.takeIf { it.isNotBlank() }
-                            }
-                            ) ?: stringResource(R.string.dashboard_title),
-                    )
-            }
+                        dashboard != null ->
+                            DashboardContent(
+                                dashboard = dashboard,
+                                summary = uiState.summary,
+                                prefs = widgetPrefs,
+                                isRefreshing = uiState.isRefreshing,
+                                isConstruction = uiState.isConstruction,
+                                rowActions = uiState.rowActions,
+                                onReceive = viewModel::onReceive,
+                            )
+                    }
+                },
+            )
 
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -206,7 +216,7 @@ private fun LoadingState() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+        CircularProgressIndicator(color = MaterialTheme.appColors.action)
     }
 }
 
@@ -215,18 +225,111 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(Spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(20.dp))
         PrimaryButton(text = stringResource(R.string.common_retry), onClick = onRetry)
+    }
+}
+
+/**
+ * The blue zone: greeting, branch, its business type (the heading the web puts
+ * on every dashboard, e49e28c9), then the one hero figure — the Balance — with
+ * the transaction date beside its label and its 14-day curve beneath.
+ */
+@Composable
+private fun DashboardHero(
+    userName: String?,
+    branchName: String,
+    businessType: String?,
+    transactionDate: String,
+    balance: Double,
+    balanceSpark: List<Double>?,
+) {
+    val ink = MaterialTheme.appColors.onHeroZone
+    val muted = MaterialTheme.appColors.onHeroZoneMuted
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = ScreenGutter, end = ScreenGutter, bottom = Spacing.lg),
+    ) {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val greeting = when (hour) {
+            in 5..11 -> R.string.dashboard_greeting_morning
+            in 12..16 -> R.string.dashboard_greeting_afternoon
+            else -> R.string.dashboard_greeting_evening
+        }
+        userName?.takeIf { it.isNotBlank() }?.let { name ->
+            Text(
+                text = stringResource(greeting, name),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(
+            text = branchName,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = AppFontWeight.SemiBold,
+            color = ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        businessType?.takeIf { it.isNotBlank() && it != branchName }?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+        }
+        Spacer(Modifier.height(Spacing.md))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.dashboard_balance),
+                style = MaterialTheme.typography.bodyMedium,
+                color = muted,
+                modifier = Modifier.weight(1f),
+            )
+            if (transactionDate.isNotBlank()) {
+                Icon(
+                    Icons.Filled.DateRange,
+                    contentDescription = null,
+                    tint = muted,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.account_trx_date, LocalDigits.of(transactionDate)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = muted,
+                )
+            }
+        }
+        Text(
+            text = formatMoney(balance),
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = AppFontWeight.Bold,
+            color = ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (balanceSpark != null && balanceSpark.size > 1) {
+            Spacer(Modifier.height(Spacing.sm))
+            Sparkline(
+                values = balanceSpark,
+                color = muted,
+                modifier = Modifier.fillMaxWidth().height(32.dp),
+            )
+        }
     }
 }
 
@@ -239,8 +342,6 @@ private fun DashboardContent(
     isConstruction: Boolean,
     rowActions: Map<Int, RowActionState>,
     onReceive: (ReceivedFromHo) -> Unit,
-    heading: String? = null,
-    userName: String? = null,
 ) {
     // The user's saved order over the widgets this dashboard has; the web's
     // Compact density tightens the gaps.
@@ -254,57 +355,41 @@ private fun DashboardContent(
     )
     val compact = prefs.density == com.example.cashbookbd.data.repository.DashboardPrefs.DENSITY_COMPACT
 
+    // One flat column on the sheet: sections are a title over hairline-divided
+    // rows, set apart by space alone — no cards, no shadows.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        // No top padding: the v2 hero joins the top bar with no seam.
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 16.dp, end = 16.dp, top = 0.dp, bottom = 24.dp,
+        contentPadding = PaddingValues(
+            start = ScreenGutter, end = ScreenGutter, top = Spacing.lg, bottom = Spacing.xl,
         ),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) Spacing.md else Spacing.xl),
     ) {
-        // v2 hero (app-redesign-v2-plan.md): the top bar's gradient carried on
-        // down with a greeting, the branch, its business type (the heading the
-        // web puts on every dashboard, e49e28c9) and the transaction date; the
-        // KPI tiles float up over its lower edge, as the sign-in card does.
-        val showKpis = summary != null && "kpi-row" !in prefs.hidden
-        item {
-            DashboardHero(
-                userName = userName,
-                branchName = dashboard.branchName,
-                businessType = heading,
-                transactionDate = dashboard.transactionDate,
-                roomForKpis = showKpis,
-            ) {
-                // The web's KPI row sits above the widget grid — only its hidden
-                // flag counts, its saved order position is ignored. A
-                // construction site sells nothing and registers no customers of
-                // its own, so it gets the two figures it does move rather than
-                // a band of zeros (web 863f16b).
-                if (showKpis) KpiRow(summary!!, isConstruction = isConstruction)
-            }
-        }
-
         if (isRefreshing) {
             item {
                 LinearRefreshHint()
             }
         }
 
+        // The web's KPI row sits above the widget grid — only its hidden flag
+        // counts, its saved order position is ignored.
+        if (summary != null && "kpi-row" !in prefs.hidden) {
+            item { KpiStrip(summary, isConstruction = isConstruction) }
+        }
+
         ordered.forEach { id ->
             if (id in prefs.hidden) return@forEach
             when (id) {
-                "summary" -> item { SummaryCard(dashboard, summary) }
+                "summary" -> item { SummarySection(dashboard, summary) }
 
-                "due-aging" -> summary?.dueAging?.let { item { DueAgingCard(it) } }
+                "due-aging" -> summary?.dueAging?.let { item { DueAgingSection(it) } }
 
-                "low-stock" -> summary?.lowStock?.let { item { LowStockCard(it) } }
+                "low-stock" -> summary?.lowStock?.let { item { LowStockSection(it) } }
 
                 "top-sales" -> if (dashboard.topSales.isNotEmpty()) {
                     item {
-                        TopProductsCard(
+                        TopProductsSection(
                             title = stringResource(R.string.dashboard_top_sales),
                             products = dashboard.topSales,
-                            accent = MaterialTheme.appColors.success,
                             showTotal = true,
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = false),
                         )
@@ -313,10 +398,9 @@ private fun DashboardContent(
 
                 "top-purchase" -> if (dashboard.topPurchases.isNotEmpty()) {
                     item {
-                        TopProductsCard(
+                        TopProductsSection(
                             title = stringResource(R.string.dashboard_top_purchase),
                             products = dashboard.topPurchases,
-                            accent = MaterialTheme.accents.amber,
                             // Construction shows it without a Total, "Last N days".
                             showTotal = !isConstruction,
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = isConstruction),
@@ -326,7 +410,7 @@ private fun DashboardContent(
 
                 "receive-details" -> if (dashboard.receivedGroups.any { it.rows.isNotEmpty() }) {
                     item {
-                        ReceivedFromHoPanel(
+                        ReceivedFromHoSection(
                             title = dashboard.receiveDetailsTitle,
                             total = dashboard.receivedTotal,
                             groups = dashboard.receivedGroups,
@@ -378,82 +462,78 @@ private fun CustomizeDialog(
 ) {
     val ordered = com.example.cashbookbd.data.repository.applyMenuOrder(widgets, prefs.order)
     val compact = prefs.density == com.example.cashbookbd.data.repository.DashboardPrefs.DENSITY_COMPACT
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dashboard_customize_title)) },
-        text = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.dashboard_density),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    com.example.cashbookbd.ui.components.SecondaryButton(
-                        text = stringResource(
-                            if (compact) R.string.dashboard_compact_selected else R.string.dashboard_compact,
-                        ),
-                        onClick = { onDensity(!compact) },
-                        compact = true,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                ordered.forEachIndexed { index, id ->
-                    val hidden = id in prefs.hidden
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = widgetTitle(id),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (hidden) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(
-                            onClick = { onMove(id, true) },
-                            enabled = index > 0,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                Icons.Filled.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.dashboard_move_up),
-                            )
-                        }
-                        IconButton(
-                            onClick = { onMove(id, false) },
-                            enabled = index < ordered.lastIndex,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                Icons.Filled.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.dashboard_move_down),
-                            )
-                        }
-                        com.example.cashbookbd.ui.components.LinkButton(
-                            text = stringResource(
-                                if (hidden) R.string.dashboard_show else R.string.dashboard_hide,
-                            ),
-                            onClick = { onToggle(id) },
-                        )
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = stringResource(R.string.dashboard_customize_title),
+        confirmText = stringResource(R.string.dashboard_done),
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.dashboard_density),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
                 com.example.cashbookbd.ui.components.SecondaryButton(
-                    text = stringResource(R.string.dashboard_reset_layout),
-                    onClick = onReset,
+                    text = stringResource(
+                        if (compact) R.string.dashboard_compact_selected else R.string.dashboard_compact,
+                    ),
+                    onClick = { onDensity(!compact) },
                     compact = true,
                 )
             }
-        },
-        confirmButton = {
-            com.example.cashbookbd.ui.components.LinkButton(
-                text = stringResource(R.string.dashboard_done),
-                onClick = onDismiss,
+            Spacer(Modifier.height(8.dp))
+            ordered.forEachIndexed { index, id ->
+                val hidden = id in prefs.hidden
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = widgetTitle(id),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (hidden) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = { onMove(id, true) },
+                        enabled = index > 0,
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.dashboard_move_up),
+                        )
+                    }
+                    IconButton(
+                        onClick = { onMove(id, false) },
+                        enabled = index < ordered.lastIndex,
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.dashboard_move_down),
+                        )
+                    }
+                    com.example.cashbookbd.ui.components.LinkButton(
+                        text = stringResource(
+                            if (hidden) R.string.dashboard_show else R.string.dashboard_hide,
+                        ),
+                        onClick = { onToggle(id) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            com.example.cashbookbd.ui.components.SecondaryButton(
+                text = stringResource(R.string.dashboard_reset_layout),
+                onClick = onReset,
+                compact = true,
             )
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -461,204 +541,127 @@ private fun LinearRefreshHint() {
     Text(
         text = stringResource(R.string.dashboard_refreshing),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.appColors.textOnScreenMuted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center,
     )
 }
 
+/** A section's heading on the sheet, with an optional muted note at the end. */
+@Composable
+private fun SectionTitle(title: String, trailing: String? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = AppFontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
+        if (trailing != null) {
+            Text(
+                text = trailing,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Hairline() = HorizontalDivider(color = MaterialTheme.appColors.divider)
+
 /**
- * Branch summary card: header with the branch name, then a stat row per metric
- * (each with a tinted icon chip), and a "last updated" footer strip.
+ * Today's received and payment, each with its 14-day curve, and the "last
+ * updated" note. The branch, transaction date and balance moved up into the
+ * hero.
  */
 @Composable
-private fun SummaryCard(dashboard: Dashboard, summary: DashboardSummary? = null) {
-    val accents = MaterialTheme.accents
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // A plain marker, not a boxed chip: the box read as a button
-                // that did nothing when tapped.
-                Icon(
-                    Icons.Filled.Place,
-                    contentDescription = null,
-                    tint = accents.blue,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = dashboard.branchName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = AppFontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-
-            SummaryStatRow(
-                iconRes = R.drawable.ic_stat_trx_date,
-                tint = accents.blue,
-                label = stringResource(R.string.dashboard_trx_date),
-                value = LocalDigits.of(dashboard.transactionDate),
-                valueColor = MaterialTheme.colorScheme.onSurface,
+private fun SummarySection(dashboard: Dashboard, summary: DashboardSummary? = null) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(stringResource(R.string.dashboard_widget_summary))
+        SummaryStatRow(
+            iconRes = R.drawable.ic_stat_received,
+            tint = MaterialTheme.appColors.success,
+            label = stringResource(R.string.dashboard_today_received),
+            value = formatMoney(dashboard.todayReceived),
+            spark = summary?.kpis?.get("received")?.spark,
+        )
+        Hairline()
+        SummaryStatRow(
+            iconRes = R.drawable.ic_stat_payment,
+            tint = MaterialTheme.accents.red,
+            label = stringResource(R.string.dashboard_today_payment),
+            value = formatMoney(dashboard.todayPayment),
+            spark = summary?.kpis?.get("payment")?.spark,
+        )
+        Hairline()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Refresh,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
             )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            SummaryStatRow(
-                iconRes = R.drawable.ic_stat_received,
-                tint = MaterialTheme.appColors.success,
-                label = stringResource(R.string.dashboard_today_received),
-                value = formatMoney(dashboard.todayReceived),
-                valueColor = MaterialTheme.colorScheme.onSurface,
-                spark = summary?.kpis?.get("received")?.spark,
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(
+                    R.string.dashboard_last_updated,
+                    RelativeTime.localize(dashboard.lastUpdate),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            SummaryStatRow(
-                iconRes = R.drawable.ic_stat_payment,
-                tint = accents.red,
-                label = stringResource(R.string.dashboard_today_payment),
-                value = formatMoney(dashboard.todayPayment),
-                valueColor = accents.red,
-                spark = summary?.kpis?.get("payment")?.spark,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            SummaryStatRow(
-                iconRes = R.drawable.ic_stat_balance,
-                tint = accents.purple,
-                label = stringResource(R.string.dashboard_balance),
-                value = formatMoney(dashboard.balance),
-                valueColor = accents.blue,
-                spark = summary?.kpis?.get("balance")?.spark,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(
-                        R.string.dashboard_last_updated,
-                        RelativeTime.localize(dashboard.lastUpdate),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
 
 /**
- * The web's Today band: four KPI tiles in a 2×2 grid (the web's
- * responsive grid collapses to one column on phones; two-by-two keeps the
- * glance on one screen). Deltas compare with the previous day in muted ink —
- * deliberately no green/red. Tile hues are the web's own chart colours.
+ * The web's Today band as one divided number strip: the figures side by side
+ * with hairlines between, no boxes. Deltas compare with the previous day as
+ * ▲/▼ in muted ink — deliberately no green/red: a purchase going up is not
+ * "good" or "bad".
  */
 @Composable
-private fun KpiRow(summary: DashboardSummary, isConstruction: Boolean = false) {
-    val hues = MaterialTheme.brand.glance
+private fun KpiStrip(summary: DashboardSummary, isConstruction: Boolean = false) {
     // A construction site buys and pays; it does not sell, and it registers no
-    // customers of its own — those two tiles would print a permanent zero.
-    val tiles = if (isConstruction) {
+    // customers of its own — those two figures would print a permanent zero
+    // (web 863f16b).
+    val specs = if (isConstruction) {
         listOf(
-            KpiTileSpec(
-                stringResource(R.string.dashboard_today_purchase),
-                "purchase", hues.purchase, money = true,
-            ),
-            KpiTileSpec(
-                stringResource(R.string.dashboard_today_vouchers),
-                "vouchers", hues.vouchers, money = false,
-            ),
+            KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
+            KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
         )
     } else {
         listOf(
-            KpiTileSpec(
-                stringResource(R.string.dashboard_today_sales),
-                "sales", hues.sales, money = true,
-            ),
-            KpiTileSpec(
-                stringResource(R.string.dashboard_today_purchase),
-                "purchase", hues.purchase, money = true,
-            ),
-            KpiTileSpec(
-                stringResource(R.string.dashboard_new_customers),
-                "newCustomers", hues.customers, money = false,
-            ),
-            KpiTileSpec(
-                stringResource(R.string.dashboard_today_vouchers),
-                "vouchers", hues.vouchers, money = false,
-            ),
+            KpiSpec(stringResource(R.string.dashboard_today_sales), "sales", money = true),
+            KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
+            KpiSpec(stringResource(R.string.dashboard_new_customers), "newCustomers", money = false),
+            KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
         )
     }
-    // No heading row over the tiles: the web took the whole "Today at a
-    // glance · Trx Date" line off every dashboard (ee529513), legend and all.
-    Column {
-        tiles.chunked(2).forEachIndexed { rowIndex, pair ->
-            if (rowIndex > 0) Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { spec ->
-                    Box(modifier = Modifier.weight(1f)) {
-                        KpiTile(spec = spec, kpi = summary.kpis[spec.key])
-                    }
-                }
-            }
-        }
-    }
-}
-
-private data class KpiTileSpec(
-    val label: String,
-    val key: String,
-    val hue: Color,
-    val money: Boolean,
-)
-
-@Composable
-private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
-    kpi ?: return
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            // v2: each figure carries its glyph on an IconBadge in its own hue.
-            com.example.cashbookbd.ui.components.IconBadge(
-                icon = kpiIcon(spec.key),
-                color = spec.hue,
-                size = 32.dp,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = spec.label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = kpiValue(kpi.value, spec.money),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = AppFontWeight.Bold,
-            )
+    val tiles = specs.mapNotNull { spec -> summary.kpis[spec.key]?.let { spec to it } }
+    if (tiles.isEmpty()) return
+    // Two per row: four money figures side by side do not fit a 360dp phone.
+    Column { tiles.chunked(2).forEachIndexed { rowIndex, rowTiles ->
+    if (rowIndex > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        rowTiles.forEachIndexed { index, (spec, kpi) ->
+            if (index > 0) VerticalDivider(color = MaterialTheme.appColors.divider)
             // The web's delta: previous == 0 answers "—", never ∞; the glyph
-            // says the direction. ⚠️ Still no green/red: a purchase going up is
-            // not "good" or "bad" -- the pill wears the tile's own hue instead.
+            // says the direction.
             val delta = if (kpi.previous == 0.0) null
             else (kpi.value - kpi.previous) / kotlin.math.abs(kpi.previous) * 100
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = LocalDigits.of(
+            KpiTile(
+                label = spec.label,
+                value = kpiValue(kpi.value, spec.money),
+                modifier = Modifier.weight(1f),
+                caption = LocalDigits.of(
                     when {
                         delta == null -> "—"
                         delta > 0 -> "▲ ${kotlin.math.abs(delta).toInt()}%"
@@ -666,137 +669,18 @@ private fun KpiTile(spec: KpiTileSpec, kpi: DashboardKpi?) {
                         else -> "— 0%"
                     },
                 ),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = AppFontWeight.SemiBold,
-                color = spec.hue,
-                modifier = Modifier
-                    .clip(com.example.cashbookbd.ui.theme.PillShape)
-                    .background(spec.hue.asTint())
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                sparkline = kpi.spark,
             )
-            if (kpi.spark.size > 1) {
-                Spacer(Modifier.height(6.dp))
-                Sparkline(
-                    values = kpi.spark,
-                    color = spec.hue,
-                    modifier = Modifier.fillMaxWidth().height(24.dp),
-                )
-            }
         }
     }
+    } }
 }
 
-/** The glyph on each KPI tile's badge. */
-private fun kpiIcon(key: String): androidx.compose.ui.graphics.vector.ImageVector = when (key) {
-    "sales" -> Icons.Filled.PointOfSale
-    "purchase" -> Icons.Filled.ShoppingCart
-    "newCustomers" -> Icons.Filled.PersonAdd
-    else -> Icons.Filled.Receipt
-}
-
-/**
- * The v2 dashboard hero: a full-bleed band of the top bar's gradient, rounded
- * at the bottom, with the greeting, branch, business type and transaction
- * date; [kpis] are drawn below and pulled up so they float over its edge.
- */
-@Composable
-private fun DashboardHero(
-    userName: String?,
-    branchName: String,
-    businessType: String?,
-    transactionDate: String,
-    roomForKpis: Boolean,
-    kpis: @Composable () -> Unit,
-) {
-    val ink = MaterialTheme.brand.onGradient
-    val brush = androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient)
-    val overlap = if (roomForKpis) HeroKpiOverlap else 0.dp
-    Column(modifier = Modifier.fullBleed(16.dp)) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
-                .background(brush)
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp + overlap),
-        ) {
-            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-            val greeting = when (hour) {
-                in 5..11 -> R.string.dashboard_greeting_morning
-                in 12..16 -> R.string.dashboard_greeting_afternoon
-                else -> R.string.dashboard_greeting_evening
-            }
-            userName?.takeIf { it.isNotBlank() }?.let { name ->
-                Text(
-                    text = stringResource(greeting, name),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ink.copy(alpha = 0.88f),
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                )
-            }
-            Text(
-                text = branchName,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = AppFontWeight.Bold,
-                color = ink,
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
-            businessType?.takeIf { it.isNotBlank() && it != branchName }?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ink.copy(alpha = 0.85f),
-                )
-            }
-            if (transactionDate.isNotBlank()) {
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier
-                        .clip(com.example.cashbookbd.ui.theme.PillShape)
-                        .background(ink.copy(alpha = 0.18f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        Icons.Filled.DateRange,
-                        contentDescription = null,
-                        tint = ink,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.account_trx_date, LocalDigits.of(transactionDate)),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ink,
-                    )
-                }
-            }
-        }
-        if (roomForKpis) {
-            Box(modifier = Modifier.padding(horizontal = 16.dp).pullUp(overlap)) { kpis() }
-        }
-    }
-}
-
-/** How far the KPI tiles reach up into the hero band. */
-private val HeroKpiOverlap = 44.dp
-
-/** Draws past the LazyColumn's side padding, so the hero spans the screen. */
-private fun Modifier.fullBleed(gutter: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
-    val extra = gutter.roundToPx() * 2
-    val placeable = measurable.measure(
-        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
-    )
-    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
-}
-
-/** Draws [by] higher than laid out, and gives that height back to what follows. */
-private fun Modifier.pullUp(by: androidx.compose.ui.unit.Dp) = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val shift = by.roundToPx()
-    layout(placeable.width, (placeable.height - shift).coerceAtLeast(0)) { placeable.place(0, -shift) }
-}
+private data class KpiSpec(
+    val label: String,
+    val key: String,
+    val money: Boolean,
+)
 
 /** KPI figures round first; a rounded zero prints "0" (not the dash). */
 private fun kpiValue(value: Double, money: Boolean): String {
@@ -816,197 +700,181 @@ private fun dashMoney(value: Double): String {
     return if (rounded == 0L) "-" else formatMoney(rounded.toDouble())
 }
 
-/** The web's Receivable Ageing card: outstanding, four buckets, advance strip. */
+/**
+ * Receivable ageing: the outstanding total, one bar split by bucket, a legend
+ * row per bucket, and the advance line.
+ */
 @Composable
-private fun DueAgingCard(aging: DueAging) {
+private fun DueAgingSection(aging: DueAging) {
     // The web's ageing ramp: three muted steps and one real colour on
     // "overdue" — the only bucket worth interrupting somebody for.
     val ramp = MaterialTheme.brand.ageing
-    val maxBucket = aging.buckets.maxOfOrNull { it.amount } ?: 0.0
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(R.string.dashboard_receivable_ageing),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = AppFontWeight.Bold,
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.dashboard_outstanding),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = dashMoney(aging.total),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = AppFontWeight.Bold,
-            )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.dashboard_across_parties,
-                    aging.parties,
-                    aging.parties,
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
+    val owed = aging.buckets.sumOf { it.amount.coerceAtLeast(0.0) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(
+            title = stringResource(R.string.dashboard_receivable_ageing),
+            trailing = dashMoney(aging.total),
+        )
+        Text(
+            text = stringResource(R.string.dashboard_outstanding) + " · " +
+                pluralStringResource(R.plurals.dashboard_across_parties, aging.parties, aging.parties),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Spacing.sm))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(PillShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             aging.buckets.forEachIndexed { index, bucket ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.dashboard_days_label, bucket.label),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.width(72.dp),
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = dashMoney(bucket.amount),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = AppFontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        // Scaled to the largest bucket; a non-zero bucket keeps
-                        // a 2% floor so it never disappears.
-                        val fraction = when {
-                            maxBucket <= 0.0 || bucket.amount <= 0.0 -> 0f
-                            else -> (bucket.amount / maxBucket).toFloat().coerceAtLeast(0.02f)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, AppShape),
-                        ) {
-                            if (fraction > 0f) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(fraction)
-                                        .height(6.dp)
-                                        .background(ramp[index % ramp.size], AppShape),
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.dashboard_party_count,
-                            bucket.parties,
-                            bucket.parties,
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.width(64.dp),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                if (bucket.amount > 0.0) {
+                    Box(
+                        modifier = Modifier
+                            // Its share of the total; a non-zero bucket keeps a
+                            // 2% floor so it never disappears.
+                            .weight((bucket.amount / owed).toFloat().coerceAtLeast(0.02f))
+                            .fillMaxHeight()
+                            .background(ramp[index % ramp.size]),
                     )
                 }
             }
-            if (aging.advance > 0) {
-                Spacer(Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.dashboard_advance_received),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = dashMoney(aging.advance),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = AppFontWeight.SemiBold,
-                    )
-                }
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        aging.buckets.forEachIndexed { index, bucket ->
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .background(ramp[index % ramp.size], PillShape),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_days_label, bucket.label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.dashboard_party_count,
+                        bucket.parties,
+                        bucket.parties,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = dashMoney(bucket.amount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
+            }
+        }
+        if (aging.advance > 0) {
+            Hairline()
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.dashboard_advance_received),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = dashMoney(aging.advance),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
             }
         }
     }
 }
 
-/** The web's low-stock card: reorder candidates, or the lowest stock instead. */
+/** The web's low-stock list: reorder candidates, or the lowest stock instead. */
 @Composable
-private fun LowStockCard(lowStock: LowStock) {
+private fun LowStockSection(lowStock: LowStock) {
     val orderLevelMode = lowStock.mode == "order_level"
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(
+            stringResource(
+                if (orderLevelMode) R.string.dashboard_reorder_now else R.string.dashboard_lowest_stock,
+            ),
+        )
+        if (lowStock.items.isEmpty()) {
             Text(
-                text = stringResource(
-                    if (orderLevelMode) R.string.dashboard_reorder_now else R.string.dashboard_lowest_stock,
-                ),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = AppFontWeight.Bold,
+                text = stringResource(R.string.dashboard_nothing_below_reorder),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(6.dp))
-            if (lowStock.items.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.dashboard_nothing_below_reorder),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
-            } else {
-                lowStock.items.forEachIndexed { index, item ->
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+        } else {
+            lowStock.items.forEach { item ->
+                Hairline()
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = item.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (item.stock < 0) {
+                        // Issued more than received — check entries.
                         Text(
-                            text = item.name,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
+                            text = "⚠",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.accents.red,
+                            modifier = Modifier.padding(end = 4.dp),
                         )
-                        if (item.stock < 0) {
-                            // Issued more than received — check entries.
-                            Text(
-                                text = "⚠",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.accents.red,
-                                modifier = Modifier.padding(end = 4.dp),
-                            )
-                        }
+                    }
+                    Text(
+                        text = dashMoney(item.stock),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = AppFontWeight.SemiBold,
+                        color = if (item.stock < 0) MaterialTheme.accents.red else Color.Unspecified,
+                    )
+                    if (orderLevelMode) {
                         Text(
-                            text = dashMoney(item.stock),
+                            text = " / ${formatAmount(item.orderLevel)}",
                             style = MaterialTheme.typography.bodySmall,
-                            fontWeight = AppFontWeight.SemiBold,
-                            color = if (item.stock < 0) MaterialTheme.accents.red else Color.Unspecified,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (orderLevelMode) {
-                            Text(
-                                text = " / ${formatAmount(item.orderLevel)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
                     }
                 }
-                if (!orderLevelMode) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.dashboard_no_reorder_levels),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            }
+            if (!orderLevelMode) {
+                Hairline()
+                Text(
+                    text = stringResource(R.string.dashboard_no_reorder_levels),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.sm),
+                )
             }
         }
     }
 }
 
 /**
- * One metric row: a tinted icon chip, an uppercase label and its value.
+ * One metric row: its glyph, the label over its value, and the curve.
  *
- * The icon is a drawable rather than a Material [ImageVector] because these
- * four are a drawn set (`res/drawable/ic_stat_*`) — Material's stock arrows and
- * a text glyph never matched each other's weight.
+ * The icon is a drawable rather than a Material ImageVector because these are
+ * a drawn set (`res/drawable/ic_stat_*`) — Material's stock arrows and a text
+ * glyph never matched each other's weight. The accent stays on the glyph and
+ * the curve; the figure is plain ink.
  */
 @Composable
 private fun SummaryStatRow(
@@ -1014,228 +882,141 @@ private fun SummaryStatRow(
     tint: Color,
     label: String,
     value: String,
-    valueColor: Color,
     /** The row's last-14-days series; drawn beside the figure when present. */
     spark: List<Double>? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                // A neutral chip with the accent kept on the glyph: a translucent
-                // wash of [tint] only works over a light card, and goes muddy on
-                // the dark one.
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh, AppShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        Spacer(Modifier.width(14.dp))
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(Spacing.md))
         Column(modifier = if (spark != null && spark.size > 1) Modifier else Modifier.weight(1f)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(2.dp))
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = AppFontWeight.Bold,
-                color = valueColor,
             )
         }
         if (spark != null && spark.size > 1) {
-            Spacer(Modifier.width(12.dp))
-            // The web gives the curve the leftover width at 64px tall, in the
-            // row's own colour.
+            Spacer(Modifier.width(Spacing.md))
+            // The curve takes the leftover width, in the row's own colour.
             Sparkline(
                 values = spark,
                 color = tint,
-                modifier = Modifier.weight(1f).height(64.dp),
+                modifier = Modifier.weight(1f).height(40.dp),
             )
         }
     }
 }
 
 /**
- * Top Purchase card: header with a period badge, then a numbered row per product
- * (blue serial, name, amber quantity).
+ * A top-products list: title with its period, then a numbered row per product.
  *
- * Callers only render this when [products] has something in it — an empty card
+ * Callers only render this when [products] has something in it — an empty list
  * is just a heading over a blank space — so there is no empty state here.
  */
 @Composable
-private fun TopProductsCard(
+private fun TopProductsSection(
     title: String,
     products: List<TopProduct>,
-    accent: Color,
     /** Web's ComputerAccessories lists end with a Total row; Construction's doesn't. */
     showTotal: Boolean,
     /** "Today", "7 Days", or "Last 7 Days" on Construction. */
     periodLabel: String,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(title = title, trailing = periodLabel)
+        products.forEachIndexed { index, product ->
+            Hairline()
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = AppFontWeight.Bold,
+                    text = (index + 1).toString().padStart(2, '0'),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(32.dp),
+                )
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                Box(
-                    modifier = Modifier
-                        .background(accent.asTint(), PillShape)
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                ) {
-                    Text(
-                        text = periodLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = AppFontWeight.SemiBold,
-                        color = accent,
-                    )
-                }
+                Text(
+                    text = formatAmount(product.quantity),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
             }
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-
-            products.forEachIndexed { index, product ->
-                TopProductRow(serial = index + 1, product = product, accent = accent)
-                if (index != products.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.appColors.divider)
-                }
-            }
-            if (showTotal) {
-                HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        stringResource(R.string.dashboard_total),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = AppFontWeight.Bold,
-                    )
-                    Text(
-                        text = formatBdAmount(products.sumOf { it.quantity }),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = AppFontWeight.Bold,
-                        color = accent,
-                    )
-                }
+        }
+        if (showTotal) {
+            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    stringResource(R.string.dashboard_total),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.Bold,
+                )
+                Text(
+                    text = formatBdAmount(products.sumOf { it.quantity }),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.Bold,
+                )
             }
         }
     }
 }
 
-@Composable
-private fun TopProductRow(serial: Int, product: TopProduct, accent: Color) {
-    val accents = MaterialTheme.accents
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = serial.toString().padStart(2, '0'),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = AppFontWeight.Bold,
-            color = accents.blue,
-            modifier = Modifier.width(32.dp),
-        )
-        Text(
-            text = product.name,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = formatAmount(product.quantity),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = AppFontWeight.Bold,
-            color = accent,
-        )
-    }
-}
-
 /**
- * The "Received Details from H/O" panel: a single card with a total badge in the
- * header, then every branch's rows listed under it, with a confirmation check
- * per row. Mirrors the web `card-received-ho` panel.
+ * "Received Details from H/O": the total beside the title, then every branch's
+ * rows listed under it with a confirmation action per row. Mirrors the web
+ * `card-received-ho` panel.
  */
 @Composable
-private fun ReceivedFromHoPanel(
+private fun ReceivedFromHoSection(
     title: String,
     total: Double,
     groups: List<ReceivedBranchGroup>,
     rowActions: Map<Int, RowActionState>,
     onReceive: (ReceivedFromHo) -> Unit,
 ) {
-    val accents = MaterialTheme.accents
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.Bold,
-                    color = accents.rose,
-                    modifier = Modifier.weight(1f),
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionTitle(
+            title = title,
+            trailing = stringResource(R.string.dashboard_tk_amount, formatMoney(total)),
+        )
+        // The section is only rendered when it has rows (see DashboardContent).
+        groups.forEach { group ->
+            // No per-branch subtotal strip — the title already carries the total.
+            group.rows.forEachIndexed { index, row ->
+                val action = rowActions[row.mtmId] ?: RowActionState()
+                Hairline()
+                ReceivedRow(
+                    serial = index + 1,
+                    row = row,
+                    // Effective status = server's initial flag OR confirmed this session.
+                    processed = row.confirmed || action.processedLocally,
+                    inFlight = action.inFlight,
+                    onReceive = { onReceive(row) },
                 )
-                Box(
-                    modifier = Modifier
-                        .background(
-                            color = accents.blue.asTint(),
-                            shape = PillShape,
-                        )
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.dashboard_tk_amount, formatMoney(total)),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = AppFontWeight.Bold,
-                        color = accents.blue,
-                    )
-                }
-            }
-
-            // The panel is only rendered when it has rows (see DashboardContent).
-            groups.forEach { group ->
-                // No per-branch subtotal strip — the panel header already carries the total.
-                group.rows.forEachIndexed { index, row ->
-                    val action = rowActions[row.mtmId] ?: RowActionState()
-                    ReceivedRow(
-                        serial = index + 1,
-                        row = row,
-                        // Effective status = server's initial flag OR confirmed this session.
-                        processed = row.confirmed || action.processedLocally,
-                        inFlight = action.inFlight,
-                        onReceive = { onReceive(row) },
-                    )
-                    HorizontalDivider(color = MaterialTheme.appColors.divider)
-                }
             }
         }
     }
@@ -1251,9 +1032,7 @@ private fun ReceivedRow(
 ) {
     val accents = MaterialTheme.accents
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -1271,7 +1050,7 @@ private fun ReceivedRow(
             if (row.date.isNotBlank()) {
                 Text(
                     text = row.date,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1280,11 +1059,12 @@ private fun ReceivedRow(
             text = formatMoney(row.amount),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = AppFontWeight.Bold,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.padding(end = Spacing.xs),
         )
-        // Trailing action slot: processed = check, in-flight = spinner, else = receive button.
+        // Trailing action slot, a full 48dp target: processed = check,
+        // in-flight = spinner, else = the receive button.
         Box(
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(48.dp),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -1301,21 +1081,12 @@ private fun ReceivedRow(
                     color = accents.red,
                 )
 
-                // Red framed arrow — the whole box is the tap target (mirrors the
-                // web's "receive remittance" submit action).
-                else -> Box(
-                    modifier = Modifier
-                        .clip(AppShape)
-                        .border(1.dp, accents.red, AppShape)
-                        .clickable(onClick = onReceive)
-                        .padding(horizontal = 7.dp, vertical = 5.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+                // Mirrors the web's "receive remittance" submit action.
+                else -> IconButton(onClick = onReceive, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                         contentDescription = stringResource(R.string.dashboard_receive_remittance),
                         tint = accents.red,
-                        modifier = Modifier.size(18.dp),
                     )
                 }
             }

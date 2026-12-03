@@ -2,31 +2,22 @@ package com.example.cashbookbd.ui.register
 
 import com.example.cashbookbd.ui.components.PasswordToggle
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.components.AppTextField
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -42,11 +33,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cashbookbd.ui.components.FormFieldHeight
+import com.example.cashbookbd.ui.components.FormFieldShape
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.login.AuthScaffold
+import com.example.cashbookbd.ui.login.AuthTitle
+import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 
@@ -84,33 +79,35 @@ fun RegisterScreen(
         }
     }
 
-    Scaffold(
+    // The sign-in's frame: the step's title on the blue zone, its form on the sheet.
+    AuthScaffold(
+        snackbarHostState = snackbarHostState,
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        // Same as the login screen: the form sits directly on the app-wide
-        // teal background, so it keeps the neutral surface.
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-        ) {
+        hero = {
             when (state.step) {
-                RegisterStep.FORM -> RegistrationForm(
-                    state = state,
-                    viewModel = viewModel,
-                    onBackToLogin = onBackToLogin,
+                RegisterStep.FORM -> AuthTitle(
+                    title = "Register your company",
+                    subtitle = "Create an account to start using CashBook.",
                 )
 
-                RegisterStep.OTP -> OtpStep(
-                    state = state,
-                    viewModel = viewModel,
+                RegisterStep.OTP -> AuthTitle(
+                    title = "Verify OTP",
+                    subtitle = "OTP sent to ${maskMobile(state.mobile)}. Enter it to complete registration.",
                 )
             }
+        },
+    ) {
+        when (state.step) {
+            RegisterStep.FORM -> RegistrationForm(
+                state = state,
+                viewModel = viewModel,
+                onBackToLogin = onBackToLogin,
+            )
+
+            RegisterStep.OTP -> OtpStep(
+                state = state,
+                viewModel = viewModel,
+            )
         }
     }
 }
@@ -123,13 +120,6 @@ private fun RegistrationForm(
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
 
-    Text("Register your company", style = MaterialTheme.typography.headlineSmall)
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = "Create an account to start using CashBook.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     // The web registration page's walkthrough link — pre-login, so no
     // settings gate exists to consult; it simply always shows.
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -142,7 +132,7 @@ private fun RegistrationForm(
             )
         },
     )
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(8.dp))
 
     Field(
         label = "Company Name",
@@ -243,15 +233,6 @@ private fun OtpStep(
     viewModel: RegistrationViewModel,
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
-
-    Text("Verify OTP", style = MaterialTheme.typography.headlineSmall)
-    Spacer(Modifier.height(4.dp))
-    Text(
-        text = "OTP sent to ${maskMobile(state.mobile)}. Enter it to complete registration.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(Modifier.height(24.dp))
 
     Text(
         text = "OTP Code",
@@ -357,15 +338,16 @@ private fun OtpInput(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .width(46.dp)
-                            .height(54.dp)
-                            .border(
-                                width = if (active) 2.dp else 1.dp,
-                                color = if (active) {
-                                    MaterialTheme.colorScheme.primary
+                            .height(FormFieldHeight)
+                            // A field like the others: a soft fill, and the
+                            // action ring on the box being typed into.
+                            .background(MaterialTheme.appColors.fieldFill, FormFieldShape)
+                            .then(
+                                if (active) {
+                                    Modifier.border(2.dp, MaterialTheme.appColors.action, FormFieldShape)
                                 } else {
-                                    MaterialTheme.colorScheme.outline
+                                    Modifier
                                 },
-                                shape = AppShape,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -431,7 +413,7 @@ private fun PasswordField(
         Text(
             text = it,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.appColors.dangerText,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp),
         )
     }

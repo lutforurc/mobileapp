@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -442,34 +442,29 @@ fun SalaryGenerateScreen(
     }
 
     state.rowToRemove?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelRemoveRow,
-            title = { Text("Remove ${row.name}?") },
-            text = {
-                Text(
-                    "This only takes the employee off this sheet. Nothing is " +
-                        "deleted until the sheet is generated.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Remove", onClick = viewModel::confirmRemoveRow) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelRemoveRow) },
+        AppAlertDialog(
+            title = "Remove ${row.name}?",
+            message = "This only takes the employee off this sheet. Nothing is " +
+                "deleted until the sheet is generated.",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmRemoveRow,
+            onDismiss = viewModel::cancelRemoveRow,
+            dismissText = "Cancel",
+            destructive = true,
         )
     }
 
     if (state.showConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onConfirmDismiss,
-            title = { Text("Generate salary?") },
-            text = {
-                Text(
-                    "This will create the ${state.monthYear.toDisplay()} " +
-                        "${state.sheetType.label.lowercase(Locale.US)} sheet for " +
-                        "${state.rows.size} employee(s), total " +
-                        "${AmountFormat.format(state.totalNet)}. This posts real vouchers.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Generate", onClick = viewModel::generate) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onConfirmDismiss) },
+        AppAlertDialog(
+            title = "Generate salary?",
+            message = "This will create the ${state.monthYear.toDisplay()} " +
+                "${state.sheetType.label.lowercase(Locale.US)} sheet for " +
+                "${state.rows.size} employee(s), total " +
+                "${AmountFormat.format(state.totalNet)}. This posts real vouchers.",
+            confirmText = "Generate",
+            onConfirm = viewModel::generate,
+            onDismiss = viewModel::onConfirmDismiss,
+            dismissText = "Cancel",
         )
     }
 

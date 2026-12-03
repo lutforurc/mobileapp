@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -158,33 +157,23 @@ fun ProductionEntryScreen(
     }
 
     state.confirmReverseId?.let {
-        AlertDialog(
-            onDismissRequest = viewModel::onReverseDismissed,
-            title = { Text("Reverse this batch?") },
-            text = { Text("The inputs go back on the shelf and the output comes off.") },
-            confirmButton = {
-                LinkButton(
-                    text = "Reverse",
-                    onClick = viewModel::reverse,
-                    color = MaterialTheme.appColors.danger,
-                )
-            },
-            dismissButton = { LinkButton("Cancel", viewModel::onReverseDismissed) },
+        AppAlertDialog(
+            title = "Reverse this batch?",
+            message = "The inputs go back on the shelf and the output comes off.",
+            confirmText = "Reverse",
+            onConfirm = viewModel::reverse,
+            onDismiss = viewModel::onReverseDismissed,
+            destructive = true,
         )
     }
     state.confirmDeleteId?.let {
-        AlertDialog(
-            onDismissRequest = viewModel::onDeleteDismissed,
-            title = { Text("Delete this draft?") },
-            text = { Text("Nothing has moved yet, so nothing is undone.") },
-            confirmButton = {
-                LinkButton(
-                    text = "Delete",
-                    onClick = viewModel::deleteDraft,
-                    color = MaterialTheme.appColors.danger,
-                )
-            },
-            dismissButton = { LinkButton("Cancel", viewModel::onDeleteDismissed) },
+        AppAlertDialog(
+            title = "Delete this draft?",
+            message = "Nothing has moved yet, so nothing is undone.",
+            confirmText = "Delete",
+            onConfirm = viewModel::deleteDraft,
+            onDismiss = viewModel::onDeleteDismissed,
+            destructive = true,
         )
     }
 }
@@ -207,7 +196,7 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
                         } else {
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
                         },
-                        shape = RoundedCornerShape(50),
+                        shape = com.example.cashbookbd.ui.theme.PillShape,
                     )
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
@@ -314,7 +303,7 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
             Text(
                 text = "The make quantity changed. Press Fill to apply it before saving.",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.appColors.danger,
+                color = MaterialTheme.appColors.dangerText,
                 fontWeight = AppFontWeight.SemiBold,
             )
         }
@@ -422,7 +411,7 @@ private fun InputsPane(
                             text = "${row.qty} ${row.unit} · in stock ${onHand?.let { trimNum(it) } ?: "-"}" +
                                 if (short) " · short" else "",
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (short) MaterialTheme.appColors.danger else MaterialTheme.appColors.textOnScreenMuted,
+                            color = if (short) MaterialTheme.appColors.dangerText else MaterialTheme.appColors.textOnScreenMuted,
                         )
                     }
                     IconButton(onClick = { viewModel.editInput(row.localId) }) {
@@ -453,7 +442,7 @@ private fun InputsPane(
                     Text(
                         text = "stock ${onHand?.let { trimNum(it) } ?: "-"}" + if (short) " short" else "",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (short) MaterialTheme.appColors.danger else MaterialTheme.appColors.textOnScreenMuted,
+                        color = if (short) MaterialTheme.appColors.dangerText else MaterialTheme.appColors.textOnScreenMuted,
                     )
                 }
             }
@@ -546,7 +535,7 @@ private fun OutputsPane(
                                 (if (row.expiry.isNotBlank()) " · expiry ${row.expiry}" else ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (row.price.toDoubleOrNull() == null || row.price.toDoubleOrNull() == 0.0) {
-                                MaterialTheme.appColors.danger
+                                MaterialTheme.appColors.dangerText
                             } else {
                                 MaterialTheme.appColors.textOnScreenMuted
                             },
@@ -588,7 +577,7 @@ private fun OutputsPane(
                     (if (state.sharesTyped) " (typed)" else " (by sales value)"),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (kotlin.math.abs(state.shareTotal - 100) > 0.01) {
-                    MaterialTheme.appColors.danger
+                    MaterialTheme.appColors.dangerText
                 } else {
                     MaterialTheme.appColors.textOnScreenMuted
                 },

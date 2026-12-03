@@ -297,7 +297,7 @@ fun HotelAccountsEntryScreen(
                                 )
                             }
                             if (state.rows.size > 1) {
-                                LinkButton(text = "Remove this head", onClick = { viewModel.removeRow(row.key) }, color = MaterialTheme.colorScheme.error)
+                                LinkButton(text = "Remove this head", onClick = { viewModel.removeRow(row.key) }, color = MaterialTheme.appColors.dangerText)
                             }
                         }
                     }

@@ -46,7 +46,7 @@ class AdminRepository(
                 )
             }
         }
-    }
+    }.also { com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache() }
 
     /** Approves every voucher in `[startDate, endDate]` (yyyy-MM-dd). */
     suspend fun approveVouchers(startDate: String, endDate: String): Resource<String> = withContext(ioDispatcher) {

@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.PillShape
@@ -30,6 +32,18 @@ fun statusToneColor(tone: StatusTone): Color = when (tone) {
     StatusTone.Warning -> MaterialTheme.appColors.warning
     StatusTone.Info -> MaterialTheme.appColors.info
     StatusTone.Neutral -> MaterialTheme.appColors.textMuted
+}
+
+/**
+ * Danger as *text*. The palette's danger red is a shape/icon colour; as small
+ * text on a light surface it is too weak, so C darkens it there (#C5281C).
+ */
+// ponytail: derived by darkening `danger`; swap for an `appColors.dangerText` token if the theme gains one.
+@Composable
+fun dangerTextColor(): Color {
+    val danger = MaterialTheme.appColors.danger
+    val onLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    return if (onLight) lerp(danger, Color.Black, 0.16f) else danger
 }
 
 /**
@@ -57,7 +71,7 @@ fun StatusChip(
     Text(
         text = text,
         style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
-        color = tint,
+        color = if (color == null && tone == StatusTone.Danger) dangerTextColor() else tint,
         fontWeight = AppFontWeight.SemiBold,
         maxLines = 1,
         modifier = modifier

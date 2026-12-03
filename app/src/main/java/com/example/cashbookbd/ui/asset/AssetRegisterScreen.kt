@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +19,6 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -503,25 +504,17 @@ fun AssetRegisterScreen(
     state.years?.let { shown -> AssetYearsDialog(shown, viewModel::closeYears) }
 
     state.pendingDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Remove this asset?") },
-            text = {
-                Text(
-                    "\"${row.name}\" will be removed. Nothing has been charged against it, so " +
+        AppAlertDialog(
+            title = "Remove this asset?",
+            message = "\"${row.name}\" will be removed. Nothing has been charged against it, so " +
                         "nothing in the ledger moves.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Remove",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isDeleting,
-                    isLoading = state.isDeleting,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancelDelete) },
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            dismissText = "Leave it",
+            destructive = true,
+            isLoading = state.isDeleting,
+            dismissEnabled = true,
         )
     }
 }
@@ -529,10 +522,13 @@ fun AssetRegisterScreen(
 /** Every year charged against one asset, as it was charged. */
 @Composable
 private fun AssetYearsDialog(shown: AssetYearsShown, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("${shown.asset.name} — every year charged") },
-        text = {
+    AppDialog(
+        title = "${shown.asset.name} — every year charged",
+        confirmText = "Close",
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+        content = {
             Column(
                 modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
             ) {
@@ -567,7 +563,6 @@ private fun AssetYearsDialog(shown: AssetYearsShown, onClose: () -> Unit) {
                 )
             }
         },
-        confirmButton = { LinkButton(text = "Close", onClick = onClose) },
     )
 }
 

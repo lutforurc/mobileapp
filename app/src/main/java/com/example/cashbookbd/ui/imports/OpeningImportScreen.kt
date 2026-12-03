@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.imports
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -449,7 +449,7 @@ fun OpeningImportScreen(
                                     Text("#${i + 1} ${row.data[kind.keyField].orEmpty()}", fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
                                     if (!row.saved) {
                                         LinkButton(text = "Edit", enabled = !locked, onClick = { editing = row })
-                                        LinkButton(text = "Remove", enabled = !locked, onClick = { viewModel.removeRow(row.id) }, color = MaterialTheme.colorScheme.error)
+                                        LinkButton(text = "Remove", enabled = !locked, onClick = { viewModel.removeRow(row.id) }, color = MaterialTheme.appColors.dangerText)
                                     }
                                 }
                                 Text(
@@ -478,28 +478,25 @@ fun OpeningImportScreen(
 
     editing?.let { row ->
         val values = remember(row.id) { mutableStateMapOf<String, String>().apply { putAll(row.data) } }
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text("Row") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    kind.fields.forEach { f ->
-                        AppTextField(
-                            values[f.key].orEmpty(), { values[f.key] = it }, label = f.header, caption = f.header,
-                            keyboardType = if (f.numeric) KeyboardType.Decimal else KeyboardType.Text,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+        AppDialog(
+            title = "Row",
+            confirmText = "Save",
+            onConfirm = {
+                viewModel.editRow(row.id, values.toMap())
+                editing = null
+            },
+            onDismiss = { editing = null },
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                kind.fields.forEach { f ->
+                    AppTextField(
+                        values[f.key].orEmpty(), { values[f.key] = it }, label = f.header, caption = f.header,
+                        keyboardType = if (f.numeric) KeyboardType.Decimal else KeyboardType.Text,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-            },
-            confirmButton = {
-                LinkButton(text = "Save", onClick = {
-                    viewModel.editRow(row.id, values.toMap())
-                    editing = null
-                })
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = { editing = null }) },
-        )
+            }
+        }
     }
 }
 

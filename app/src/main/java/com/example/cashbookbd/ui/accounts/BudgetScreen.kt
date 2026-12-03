@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -376,10 +376,14 @@ fun BudgetScreen(
         }
 
         state.editing?.let { row ->
-            AlertDialog(
-                onDismissRequest = viewModel::cancelEdit,
-                title = { Text(row.name.ifBlank { "Budget" }) },
-                text = {
+            AppDialog(
+                title = row.name.ifBlank { "Budget" },
+                confirmText = "Save",
+                onConfirm = viewModel::saveEdit,
+                onDismiss = viewModel::cancelEdit,
+                isLoading = state.isSaving,
+                dismissEnabled = true,
+                content = {
                     Column {
                         if (row.groupName.isNotBlank()) {
                             Text(
@@ -404,26 +408,17 @@ fun BudgetScreen(
                         )
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Save",
-                        onClick = viewModel::saveEdit,
-                        enabled = !state.isSaving,
-                        isLoading = state.isSaving,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelEdit) },
             )
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
+            AppDialog(
+                title = null,
+                confirmText = "OK",
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+                content = { Text(message) },
             )
         }
     }

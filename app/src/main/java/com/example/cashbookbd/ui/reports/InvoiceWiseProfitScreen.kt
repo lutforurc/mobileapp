@@ -136,7 +136,7 @@ private fun InvoiceWiseProfitContent(
             Text(
                 text = state.error!!,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
         }
 

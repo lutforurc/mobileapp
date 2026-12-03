@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.production
 
+import androidx.compose.ui.draw.clip
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,13 +18,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -170,52 +170,30 @@ fun RecipeScreen(
     }
 
     if (state.confirmNewVersion) {
-        AlertDialog(
-            onDismissRequest = viewModel::onNewVersionDismissed,
-            title = { Text("New version") },
-            text = {
-                Text(
-                    "Copy ${state.form.name.ifBlank { "#${state.form.id}" }}" +
-                        (if (state.form.version.isNotBlank()) " version ${state.form.version}" else "") +
-                        " into a new version, effective from ${state.effectiveDate?.toDisplay() ?: "today"}?\n\n" +
-                        "The copy is taken from the saved version, so anything changed on this form " +
-                        "but not yet updated is not carried over. Change the new version after it opens."
-                )
-            },
-            confirmButton = {
-                LinkButton(
-                    text = "New version",
-                    onClick = viewModel::createNewVersion,
-                    enabled = !state.creatingVersion,
-                )
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::onNewVersionDismissed)
-            },
+        AppAlertDialog(
+            title = "New version",
+            message = "Copy ${state.form.name.ifBlank { "#${state.form.id}" }}" +
+                (if (state.form.version.isNotBlank()) " version ${state.form.version}" else "") +
+                " into a new version, effective from ${state.effectiveDate?.toDisplay() ?: "today"}?\n\n" +
+                "The copy is taken from the saved version, so anything changed on this form " +
+                "but not yet updated is not carried over. Change the new version after it opens.",
+            confirmText = "New version",
+            onConfirm = viewModel::createNewVersion,
+            onDismiss = viewModel::onNewVersionDismissed,
+            confirmEnabled = !state.creatingVersion,
         )
     }
 
     state.removeTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = viewModel::onRemoveDismissed,
-            title = { Text("Remove recipe") },
-            text = {
-                Text(
-                    "Remove ${target.name} version ${target.version}?\n\n" +
-                        "A version a batch has already saved against is retired, not deleted."
-                )
-            },
-            confirmButton = {
-                LinkButton(
-                    text = "Remove",
-                    onClick = viewModel::removeRecipe,
-                    color = MaterialTheme.appColors.danger,
-                    enabled = !state.removing,
-                )
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::onRemoveDismissed)
-            },
+        AppAlertDialog(
+            title = "Remove recipe",
+            message = "Remove ${target.name} version ${target.version}?\n\n" +
+                "A version a batch has already saved against is retired, not deleted.",
+            confirmText = "Remove",
+            onConfirm = viewModel::removeRecipe,
+            onDismiss = viewModel::onRemoveDismissed,
+            destructive = true,
+            confirmEnabled = !state.removing,
         )
     }
 }
@@ -250,7 +228,7 @@ private fun RecipeHeader(state: RecipeUiState, viewModel: RecipeViewModel) {
                     .background(
                         color = if (state.isEditing) MaterialTheme.appColors.warning.copy(alpha = 0.15f)
                         else MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                        shape = RoundedCornerShape(50),
+                        shape = com.example.cashbookbd.ui.theme.PillShape,
                     )
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
@@ -600,7 +578,8 @@ private fun RecipeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
+            .clip(com.example.cashbookbd.ui.theme.CardShape)
+            .background(MaterialTheme.appColors.cardRow)
             .clickable(onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

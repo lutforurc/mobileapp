@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -82,42 +79,40 @@ fun InstallmentReceiveDialog(
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Received Installment") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AppTextField(
-                    value = amount,
-                    onValueChange = onAmountChange,
-                    label = "Amount",
-                    caption = "Amount",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = remarks,
-                    onValueChange = onRemarksChange,
-                    label = "Remarks",
-                    caption = "Remarks",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            if (isSaving) {
-                CircularProgressIndicator(modifier = Modifier.padding(8.dp))
-            } else {
-                LinkButton(text = "Save", onClick = onSave, enabled = canSave)
-            }
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = onDismiss) },
-    )
+    AppDialog(
+        title = "Received Installment",
+        confirmText = "Save",
+        onConfirm = onSave,
+        onDismiss = onDismiss,
+        dismissText = "Cancel",
+        isLoading = isSaving,
+        confirmEnabled = canSave,
+        // Cancel stayed live while saving before the shared dialog; keep that.
+        dismissEnabled = true,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AppTextField(
+                value = amount,
+                onValueChange = onAmountChange,
+                label = "Amount",
+                caption = "Amount",
+                keyboardType = KeyboardType.Decimal,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = remarks,
+                onValueChange = onRemarksChange,
+                label = "Remarks",
+                caption = "Remarks",
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }
 
 /** The web's PaymentDetailsModal: the receipts already taken (Vr No / Date / Amount). */
@@ -126,40 +121,41 @@ fun InstallmentPaymentsDialog(
     payments: List<InstallmentPayment>,
     onClose: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Installment Details") },
-        text = {
-            Column {
-                Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                    PaymentsHeaderCell("Vr No", Modifier.weight(1.2f))
-                    PaymentsHeaderCell("Date", Modifier.weight(1f))
-                    PaymentsHeaderCell("Amount", Modifier.weight(1f), TextAlign.End)
-                }
-                HorizontalDivider()
-                payments.forEach { payment ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                        Text(payment.vrNo.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1.2f))
-                        Text(payment.date.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                        Text(
-                            AmountFormat.format(payment.amount),
-                            style = MaterialTheme.typography.bodySmall,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    HorizontalDivider(color = MaterialTheme.appColors.divider)
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Total amount paid: ${AmountFormat.format(payments.sumOf { it.amount })}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
+    AppDialog(
+        title = "Installment Details",
+        confirmText = "Close",
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+    ) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                PaymentsHeaderCell("Vr No", Modifier.weight(1.2f))
+                PaymentsHeaderCell("Date", Modifier.weight(1f))
+                PaymentsHeaderCell("Amount", Modifier.weight(1f), TextAlign.End)
             }
-        },
-        confirmButton = { LinkButton(text = "Close", onClick = onClose) },
-    )
+            HorizontalDivider()
+            payments.forEach { payment ->
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    Text(payment.vrNo.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1.2f))
+                    Text(payment.date.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    Text(
+                        AmountFormat.format(payment.amount),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Total amount paid: ${AmountFormat.format(payments.sumOf { it.amount })}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = AppFontWeight.SemiBold,
+            )
+        }
+    }
 }
 
 @Composable

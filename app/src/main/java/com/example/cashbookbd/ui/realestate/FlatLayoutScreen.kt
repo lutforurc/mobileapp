@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.asTint
@@ -31,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -492,7 +492,7 @@ private fun BuildingElevation(
                     contentColor = scheme.onSecondaryContainer,
                 ) {
                     Text(
-                        text = buildingName.uppercase(),
+                        text = buildingName,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = AppFontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
@@ -596,7 +596,7 @@ private fun GradientUnitTile(unit: BuildingUnit, onClick: (BuildingUnit) -> Unit
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = if (unit.isParking) "PARKING" else statusLabel(unit.status).uppercase(),
+            text = if (unit.isParking) "Parking" else statusLabel(unit.status),
             style = MaterialTheme.typography.labelSmall,
             color = brand.onGradient.muted(),
             maxLines = 1,
@@ -745,10 +745,13 @@ private fun UnitChip(unit: BuildingUnit, onClick: (BuildingUnit) -> Unit) {
 /** Read-only unit details — the web's modal without the Sale/Payment actions. */
 @Composable
 private fun UnitDetailsDialog(unit: BuildingUnit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(unit.unitNo) },
-        text = {
+    AppDialog(
+        title = unit.unitNo,
+        confirmText = "Close",
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DetailRow("Status", statusLabel(unit.status))
                 DetailRow("Type", if (unit.isParking) "Parking" else "Unit")
@@ -780,7 +783,6 @@ private fun UnitDetailsDialog(unit: BuildingUnit, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { LinkButton(text = "Close", onClick = onDismiss) },
     )
 }
 

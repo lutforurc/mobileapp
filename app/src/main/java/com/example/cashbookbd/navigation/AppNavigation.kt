@@ -639,24 +639,57 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     var loggedIn by remember { mutableStateOf(authRepository.isLoggedIn()) }
     val startDestination = if (loggedIn) Routes.HOME else Routes.LOGIN
 
-    // Cold start with a stored token: reload permissions before showing the
-    // authenticated UI so menus/screens gate correctly. Permissions are held in
-    // memory only, so they must be re-fetched on every launch. An expired token
-    // goes to LOGIN; any other failure waits on Retry instead of entering the
-    // app with no permissions (every screen would say "No Access").
-    var booting by remember { mutableStateOf(loggedIn) }
+    // Cold start with a stored token: permissions must be in memory before the
+    // authenticated UI shows, so menus/screens gate correctly.
+    //
+    // Cached-first: MainActivity has already restored the last session's
+    // settings (SessionRepository.restoreCached) when this token has a cached
+    // copy, so the app opens at once and get-settings refreshes behind it.
+    // Only a start with NO cached copy (first run, after logout) still waits
+    // here. Either way the fresh answer is enforced when it lands:
+    //  - 401                    -> logout + LOGIN, as always;
+    //  - the server never answered (offline/timeout) -> stay in the app on the
+    //    cached copy if there is one, else Retry as before;
+    //  - any other failure (403, 5xx, a refusal) -> the Retry screen, exactly
+    //    as before, even over a cached session (whose cache is dropped).
+    val sessionManager = remember { ServiceLocator.provideSessionManager(context) }
+    val refreshAtStart = remember { loggedIn }
+    var booting by remember {
+        mutableStateOf(loggedIn && sessionManager.state.value.settings == null)
+    }
     var bootError by remember { mutableStateOf<String?>(null) }
     var bootAttempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(bootAttempt) {
-        if (!booting) return@LaunchedEffect
+        if (!refreshAtStart) return@LaunchedEffect
         val result = sessionRepository.refresh()
+        // The user signed out while it was in flight: nothing left to enforce.
+        if (!authRepository.isLoggedIn()) {
+            booting = false
+            return@LaunchedEffect
+        }
         when {
             result is Resource.Error && result.isUnauthorized -> {
+                val appShowing = !booting
                 authRepository.logout()
-                loggedIn = false
-                booting = false
+                if (appShowing) {
+                    // Already inside on the cached copy: leave the way any
+                    // mid-session 401 does (see SessionExpiredSignal below).
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                } else {
+                    loggedIn = false
+                    booting = false
+                }
             }
-            result is Resource.Error -> bootError = result.message
+            // No answer at all, and a cached session is on screen: keep it.
+            // The screens report their own network errors.
+            result is Resource.Error && result.isAmbiguous && !booting -> Unit
+            result is Resource.Error -> {
+                bootError = result.message
+                booting = true
+            }
             else -> booting = false
         }
     }

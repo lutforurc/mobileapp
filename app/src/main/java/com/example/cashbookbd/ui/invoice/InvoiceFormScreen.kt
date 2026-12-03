@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.invoice.InvoiceForms
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.FormBarFigure
+import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.FormHeroFigure
+import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.FieldButton
 import com.example.cashbookbd.data.repository.TxnSelection
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -108,169 +113,220 @@ fun InvoiceFormScreen(
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
                     text = "This invoice form isn't available in the mobile app yet.",
-                    color = MaterialTheme.appColors.textOnScreenMuted,
+                    color = MaterialTheme.appColors.textMuted,
                     textAlign = TextAlign.Center,
                 )
             }
             return@AuthenticatedShell
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // Design C: the invoice total rides the blue zone, the fields sit on
+        // the sheet, and Save is pinned in the bar with what is still due.
+        HeroSheet(
+            modifier = Modifier.fillMaxSize(),
+            hero = { FormHeroFigure(figure = AmountFormat.format(state.total), caption = "Invoice total") },
         ) {
-            if (state.editLoading) {
-                com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
-            }
-            state.editingVrNo?.let { vrNo ->
-                com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(vrNo))
-            }
-            SearchableLedgerDropdown(
-                selectedLedger = state.party?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onPartySelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchAccounts,
-                label = state.partyLabel,
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (state.editLoading) {
+                    com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
+                }
+                state.editingVrNo?.let { vrNo ->
+                    com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(vrNo))
+                }
 
-            // Every variant but Electronics sales takes a vehicle number (web).
-            if (state.showVehicleNumber) {
-                AppTextField(
-                    value = state.vehicleNumber,
-                    onValueChange = viewModel::onVehicleNumberChange,
-                    label = "Vehicle Number",
-                    modifier = Modifier.fillMaxWidth(),
+                // ---- Who and when ----
+                SearchableLedgerDropdown(
+                    selectedLedger = state.party?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onPartySelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchAccounts,
+                    label = state.partyLabel,
                 )
-            }
 
-            if (state.isTrading) {
-                TradingHeaderFields(state = state, viewModel = viewModel)
-            }
+                // Every variant but Electronics sales takes a vehicle number (web).
+                if (state.showVehicleNumber) {
+                    AppTextField(
+                        value = state.vehicleNumber,
+                        onValueChange = viewModel::onVehicleNumberChange,
+                        label = "Vehicle Number",
+                        imeAction = ImeAction.Next,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
-            if (state.showInvoiceNo) {
-                AppTextField(
-                    value = state.invoiceNo,
-                    onValueChange = viewModel::onInvoiceNoChange,
-                    label = if (state.showInvoiceDate) "Invoice No" else "Supplier Invoice No (optional)",
-                    modifier = Modifier.fillMaxWidth(),
+                if (state.isTrading) {
+                    TradingHeaderFields(state = state, viewModel = viewModel)
+                }
+
+                if (state.showInvoiceNo) {
+                    AppTextField(
+                        value = state.invoiceNo,
+                        onValueChange = viewModel::onInvoiceNoChange,
+                        label = if (state.showInvoiceDate) "Invoice No" else "Supplier Invoice No (optional)",
+                        imeAction = ImeAction.Next,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                if (state.showInvoiceDate) {
+                    FieldButton(
+                        text = "Invoice Date: ${state.invoiceDate.toDisplay()}",
+                        onClick = { showDatePicker(context, state.invoiceDate, viewModel::onInvoiceDateChange) },
+                        icon = Icons.Filled.DateRange,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // ---- What ----
+                ProductEntry(
+                    state = state,
+                    viewModel = viewModel,
+                    onProductSelected = viewModel::onProductSelected,
+                    searchProducts = viewModel::searchProducts,
+                    onQtyChange = viewModel::onQtyChange,
+                    onPriceChange = viewModel::onPriceChange,
+                    onSerialNoChange = viewModel::onSerialNoChange,
+                    onAdd = viewModel::addLine,
                 )
-            }
 
-            if (state.showInvoiceDate) {
-                FieldButton(
-                    text = "Invoice Date: ${state.invoiceDate.toDisplay()}",
-                    onClick = { showDatePicker(context, state.invoiceDate, viewModel::onInvoiceDateChange) },
-                    icon = Icons.Filled.DateRange,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+                if (state.lines.isNotEmpty()) {
+                    LinesList(lines = state.lines, onRemove = viewModel::removeLine, total = state.total)
+                }
 
-            // Electronics sales' extra charges fold into the payable total.
-            if (state.showExtraCharges) {
+                // ---- Payment ----
+                // Electronics sales' extra charges fold into the payable total.
+                if (state.showExtraCharges) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AppTextField(
+                            value = state.serviceCharge,
+                            onValueChange = viewModel::onServiceChargeChange,
+                            label = "Service Charge",
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Next,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppTextField(
+                            value = state.tdsAmount,
+                            onValueChange = viewModel::onTdsAmountChange,
+                            label = "TDS",
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Next,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    AppTextField(
+                        value = state.transportationAmt,
+                        onValueChange = viewModel::onTransportationChange,
+                        label = "Transportation",
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     AppTextField(
-                        value = state.serviceCharge,
-                        onValueChange = viewModel::onServiceChargeChange,
-                        label = "Service Charge",
+                        value = state.amount,
+                        onValueChange = viewModel::onAmountChange,
+                        label = state.amountLabel,
+                        // A Cash (17) party locks the auto-computed figure.
+                        enabled = !state.amountLocked,
                         keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next,
                         modifier = Modifier.weight(1f),
                     )
                     AppTextField(
-                        value = state.tdsAmount,
-                        onValueChange = viewModel::onTdsAmountChange,
-                        label = "TDS",
+                        value = state.discount,
+                        onValueChange = viewModel::onDiscountChange,
+                        label = "Discount",
                         keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next,
                         modifier = Modifier.weight(1f),
                     )
                 }
+
                 AppTextField(
-                    value = state.transportationAmt,
-                    onValueChange = viewModel::onTransportationChange,
-                    label = "Transportation",
-                    keyboardType = KeyboardType.Decimal,
+                    value = state.notes,
+                    onValueChange = viewModel::onNotesChange,
+                    label = "Notes",
+                    imeAction = ImeAction.Done,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                // Trading's invoice-level tracked product: which product this
+                // invoice counts against. Hidden for the cash customer and when
+                // the branch tracks nothing — the web's own two rules.
+                if (state.isTrading && state.trackedProducts.isNotEmpty() &&
+                    state.party?.id != "17"
+                ) {
+                    AppSelectDropdown(
+                        label = "Select Product (Optional)",
+                        options = state.trackedProducts,
+                        selected = state.trackedProduct,
+                        onSelected = viewModel::onTrackedProductSelected,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                if (state.showInstallment) {
+                    InstallmentSection(state = state, viewModel = viewModel)
+                }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppTextField(
-                    value = state.amount,
-                    onValueChange = viewModel::onAmountChange,
-                    label = state.amountLabel,
-                    // A Cash (17) party locks the auto-computed figure.
-                    enabled = !state.amountLocked,
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
-                )
-                AppTextField(
-                    value = state.discount,
-                    onValueChange = viewModel::onDiscountChange,
-                    label = "Discount",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            AppTextField(
-                value = state.notes,
-                onValueChange = viewModel::onNotesChange,
-                label = "Notes",
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Trading's invoice-level tracked product: which product this
-            // invoice counts against. Hidden for the cash customer and when
-            // the branch tracks nothing — the web's own two rules.
-            if (state.isTrading && state.trackedProducts.isNotEmpty() &&
-                state.party?.id != "17"
-            ) {
-                AppSelectDropdown(
-                    label = "Select Product (Optional)",
-                    options = state.trackedProducts,
-                    selected = state.trackedProduct,
-                    onSelected = viewModel::onTrackedProductSelected,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (state.showInstallment) {
-                InstallmentSection(state = state, viewModel = viewModel)
-            }
-
-            PrimaryButton(
-                text = if (state.editingVrNo != null) "Update Invoice" else "Save Invoice",
-                onClick = viewModel::submit,
-                enabled = state.canSubmit,
-                isLoading = state.isSubmitting,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
+            // Outside the scroll, so the result of a save is never off-screen.
             com.example.cashbookbd.ui.components.FormMessage(
                 text = state.message,
                 isError = state.isError,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
 
-            // The product picker sits below the invoice itself: the invoice
-            // fields are what the user came for, adding items is the side task.
-            ProductEntry(
-                state = state,
-                viewModel = viewModel,
-                onProductSelected = viewModel::onProductSelected,
-                searchProducts = viewModel::searchProducts,
-                onQtyChange = viewModel::onQtyChange,
-                onPriceChange = viewModel::onPriceChange,
-                onSerialNoChange = viewModel::onSerialNoChange,
-                onAdd = viewModel::addLine,
-            )
-
-            if (state.lines.isNotEmpty()) {
-                LinesList(lines = state.lines, onRemove = viewModel::removeLine, total = state.total)
+            FormBottomBar(
+                summary = {
+                    // While Save is off, the bar names what it is waiting for.
+                    val missing = state.saveBlocker()
+                    if (missing != null) {
+                        FormBarFigure(label = missing, value = "")
+                    } else if (state.party?.id == "17" || InvoiceForms.byKey(invoiceKey)?.isReturn == true) {
+                        // A cash party's amount is rounded by the view model and a return's
+                        // amount is a refund: a screen-computed "Due" would be a wrong figure.
+                    } else {
+                        val due = state.total + state.extraChargesTotal -
+                            (state.discount.toDoubleOrNull() ?: 0.0) - (state.amount.toDoubleOrNull() ?: 0.0)
+                        FormBarFigure(label = "Due", value = AmountFormat.format(due.coerceAtLeast(0.0)))
+                    }
+                },
+            ) {
+                PrimaryButton(
+                    text = if (state.editingVrNo != null) "Update Invoice" else "Save Invoice",
+                    onClick = viewModel::submit,
+                    enabled = state.canSubmit,
+                    isLoading = state.isSubmitting,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
+}
+
+/**
+ * What [InvoiceFormUiState.canSubmit] is still waiting for, named by the
+ * field's own label; null when nothing the user can fill is missing. Mirrors
+ * that rule, adds none.
+ */
+private fun InvoiceFormUiState.saveBlocker(): String? = when {
+    canSubmit || isSubmitting || editLoading -> null
+    party == null -> partyLabel
+    lines.isEmpty() -> "Add Product"
+    amount.isBlank() && !allowBlankAmount -> amountLabel
+    isInstallment && (installmentAmount.toDoubleOrNull() ?: 0.0) <= 0.0 -> "Installment Amount"
+    isInstallment && (installmentsNo.toIntOrNull() ?: 0) <= 0 -> "Installments No."
+    else -> null
 }
 
 /**
@@ -319,6 +375,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
                     value = state.installmentAmount,
                     onValueChange = viewModel::onInstallmentAmountChange,
                     label = "Installment Amount",
+                    imeAction = ImeAction.Next,
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f),
                 )
@@ -326,6 +383,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
                     value = state.installmentsNo,
                     onValueChange = viewModel::onInstallmentsNoChange,
                     label = "Installments No.",
+                    imeAction = ImeAction.Done,
                     keyboardType = KeyboardType.Number,
                     modifier = Modifier.weight(1f),
                 )
@@ -354,6 +412,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
                     value = state.earlyDiscount,
                     onValueChange = viewModel::onEarlyDiscountChange,
                     label = "Early Discount",
+                    imeAction = ImeAction.Done,
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -408,6 +467,7 @@ private fun ProductEntry(
                 value = state.serialNo,
                 onValueChange = onSerialNoChange,
                 label = "Serial No (optional)",
+                imeAction = ImeAction.Next,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -427,6 +487,7 @@ private fun ProductEntry(
                     value = state.bag,
                     onValueChange = viewModel::onBagChange,
                     label = "Bag Number",
+                    imeAction = ImeAction.Next,
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f),
                 )
@@ -443,6 +504,7 @@ private fun ProductEntry(
                 value = state.variance,
                 onValueChange = viewModel::onVarianceChange,
                 label = "Weight Variance",
+                imeAction = ImeAction.Next,
                 enabled = state.varianceEnabled,
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.fillMaxWidth(),
@@ -454,6 +516,7 @@ private fun ProductEntry(
                 value = state.qty,
                 onValueChange = onQtyChange,
                 label = "Qty" + state.selectedProduct?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty(),
+                imeAction = ImeAction.Next,
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
             )
@@ -461,6 +524,7 @@ private fun ProductEntry(
                 value = state.price,
                 onValueChange = onPriceChange,
                 label = "Price",
+                imeAction = ImeAction.Done,
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
             )
@@ -479,59 +543,57 @@ private fun ProductEntry(
 private fun LinesList(lines: List<InvoiceLine>, onRemove: (Int) -> Unit, total: Double) {
     // The foot sums the Quantity column beside the money (web 182ed65e).
     val totalQty = lines.sumOf { it.qty }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            lines.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(line.product.rowLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        lines.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(line.product.rowLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    Text(
+                        text = "${AmountFormat.format(line.qty)} × ${AmountFormat.format(line.price)} = ${AmountFormat.format(line.amount)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (line.serialNo.isNotBlank()) {
                         Text(
-                            text = "${AmountFormat.format(line.qty)} × ${AmountFormat.format(line.price)} = ${AmountFormat.format(line.amount)}",
+                            text = "Serial: ${line.serialNo}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (line.serialNo.isNotBlank()) {
-                            Text(
-                                text = "Serial: ${line.serialNo}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        val lineExtras = buildList {
-                            if (line.warehouseName.isNotBlank()) add(line.warehouseName)
-                            if (line.bag.isNotBlank()) add("Bag ${line.bag}")
-                            if (line.variance.isNotBlank() && line.varianceType.isNotBlank()) {
-                                add("Var ${line.varianceType}${line.variance}")
-                            }
-                        }
-                        if (lineExtras.isNotEmpty()) {
-                            Text(
-                                text = lineExtras.joinToString("  •  "),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    }
+                    val lineExtras = buildList {
+                        if (line.warehouseName.isNotBlank()) add(line.warehouseName)
+                        if (line.bag.isNotBlank()) add("Bag ${line.bag}")
+                        if (line.variance.isNotBlank() && line.varianceType.isNotBlank()) {
+                            add("Var ${line.varianceType}${line.variance}")
                         }
                     }
-                    IconButton(onClick = { onRemove(index) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
+                    if (lineExtras.isNotEmpty()) {
+                        Text(
+                            text = lineExtras.joinToString("  •  "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                }
+                IconButton(onClick = { onRemove(index) }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
                 }
             }
-            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Total", fontWeight = AppFontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "Qty ${AmountFormat.format(totalQty)}",
-                        fontWeight = AppFontWeight.Bold,
-                    )
-                    Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
-                }
+        }
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Total", fontWeight = AppFontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    text = "Qty ${AmountFormat.format(totalQty)}",
+                    fontWeight = AppFontWeight.Bold,
+                )
+                Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
             }
         }
     }

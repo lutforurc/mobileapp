@@ -3,7 +3,8 @@ package com.example.cashbookbd.ui.subscription
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +56,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -426,22 +426,13 @@ private fun DateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = Modifier.fillMaxWidth(),
         onClick = {
-            val calendar = Calendar.getInstance()
-            Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(value)?.let { match ->
+            val current = Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(value)?.let { match ->
                 val (year, month, day) = match.destructured
-                calendar.set(year.toInt(), month.toInt() - 1, day.toInt())
+                SimpleDate(year.toInt(), month.toInt(), day.toInt())
             }
-            DatePickerDialog(
-                context,
-                { _, year, month, dayOfMonth ->
-                    onPicked(
-                        String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth),
-                    )
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH),
-            ).show()
+            showDatePicker(context, current) { d ->
+                onPicked(String.format(Locale.US, "%04d-%02d-%02d", d.year, d.month, d.day))
+            }
         },
     )
 }

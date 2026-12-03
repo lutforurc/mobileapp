@@ -1,6 +1,7 @@
 package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.ServerConfig
 import com.example.cashbookbd.data.remote.ApiService
 import com.example.cashbookbd.ui.reports.model.BankBookReport
 import com.example.cashbookbd.ui.reports.model.BranchList
@@ -14,6 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Backs the report screens. Maps every outcome to a [Resource] and flags a 401
@@ -36,6 +39,36 @@ class ReportRepository(
 
         /** `branch_types_id` of a Head Office branch. */
         const val HEAD_OFFICE_BRANCH_TYPE = 1
+
+        /**
+         * How long a branch list is reused. Short on purpose: the list carries
+         * the server's business date, which another user's day close moves.
+         */
+        private const val BRANCH_CACHE_TTL_NANOS = 2 * 60 * 1_000_000_000L
+
+        private data class BranchKey(
+            val server: String,
+            val ownBranchId: Long,
+            val ownBranchTypeId: Int?,
+            val ownCompany: Boolean,
+        )
+
+        private class BranchEntry(val at: Long, val list: BranchList)
+
+        private val branchCache = ConcurrentHashMap<BranchKey, BranchEntry>()
+
+        /** Bumped by [clearBranchCache] so a request already in flight cannot refill it. */
+        private val branchCacheGeneration = AtomicInteger()
+
+        /**
+         * Forgets every cached branch list. Call on logout, on a successful
+         * login, after a day close and after a branch is added or edited.
+         */
+        @JvmStatic
+        fun clearBranchCache() {
+            branchCacheGeneration.incrementAndGet()
+            branchCache.clear()
+        }
     }
 
     /**
@@ -46,6 +79,33 @@ class ReportRepository(
      * Branch" dropdown). The transfer forms ask for the same narrower list.
      */
     suspend fun getBranches(ownCompany: Boolean = true): Resource<BranchList> = withContext(ioDispatcher) {
+        // Dozens of screens ask for this list on open; it is reused briefly
+        // instead of hitting the network each time. The key holds the server and
+        // the signed-in user's own branch, and nothing is cached while that is
+        // unknown (signed out / settings loading), so a list never crosses to
+        // another server or branch. Sign-out must still call [clearBranchCache]:
+        // two users of the same branch can be sent different lists.
+        val key = ownBranchId()?.let {
+            BranchKey(ServerConfig.currentBaseUrl, it, ownBranchTypeId(), ownCompany)
+        }
+        val generation = branchCacheGeneration.get()
+        if (key != null) {
+            branchCache[key]?.let { hit ->
+                if (System.nanoTime() - hit.at < BRANCH_CACHE_TTL_NANOS) {
+                    return@withContext Resource.Success(hit.list)
+                }
+            }
+        }
+        val result = fetchBranches(ownCompany)
+        if (key != null && result is Resource.Success && generation == branchCacheGeneration.get()) {
+            branchCache[key] = BranchEntry(System.nanoTime(), result.data)
+            // A clear that landed between the check and the put wins.
+            if (generation != branchCacheGeneration.get()) branchCache.remove(key)
+        }
+        result
+    }
+
+    private suspend fun fetchBranches(ownCompany: Boolean): Resource<BranchList> =
         safeCall {
             val response = api.getBranches(if (ownCompany) "1" else null)
             response.unauthorizedOrNull()?.let { return@safeCall it }
@@ -84,7 +144,6 @@ class ReportRepository(
             val transactionDate = SimpleDate.fromDisplay(payload?.transactionDate)
             Resource.Success(BranchList(branches = branches, transactionDate = transactionDate))
         }
-    }
 
     suspend fun getCashBook(
         branchId: Long,

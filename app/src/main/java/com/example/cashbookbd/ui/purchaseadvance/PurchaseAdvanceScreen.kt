@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -109,7 +108,7 @@ fun PurchaseAdvanceScreen(
                             "posted to the head from another screen, with no employee named. " +
                             "Find it in the head's ledger and delete it.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.danger,
+                        color = MaterialTheme.appColors.dangerText,
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
@@ -438,7 +437,7 @@ private fun LedgerDialog(state: PurchaseAdvanceUiState, viewModel: PurchaseAdvan
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.danger,
+                        color = MaterialTheme.appColors.dangerText,
                         modifier = Modifier.padding(vertical = 6.dp),
                     )
                 }

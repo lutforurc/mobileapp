@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -408,7 +407,7 @@ private fun salesSummaryColumns(
 ): List<ReportColumn<SalesSummaryCustomer>> {
     val onScreen = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val danger = MaterialTheme.colorScheme.error
+    val danger = MaterialTheme.appColors.dangerText
     return listOf(
         // The buyer, and under them what they bought — all in the one cell. A
         // buyer with two flats gets two pairs rather than a second row, so the
@@ -512,21 +511,20 @@ private fun PaymentLedgerDialog(
 ) {
     val onScreen = MaterialTheme.colorScheme.onBackground
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { com.example.cashbookbd.ui.components.LinkButton(text = "Close", onClick = onDismiss) },
-        title = {
-            Column {
-                Text("Payment Ledger", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = ledger.customer.customerName +
-                        ledger.customer.customerMobile.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                )
-            }
-        },
-        text = {
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = "Payment Ledger",
+        confirmText = "Close",
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = ledger.customer.customerName +
+                    ledger.customer.customerMobile.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
             when {
                 ledger.isLoading -> Box(
                     Modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -577,6 +575,7 @@ private fun PaymentLedgerDialog(
                     }
                 }
             }
+            }
         },
     )
 }
@@ -602,7 +601,7 @@ private fun PaymentLedgerRow(row: CustomerPaymentRow) {
                     .filter { it.isNotBlank() }
                     .joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (row.status.equals("CONFIRMED", ignoreCase = true)) muted else MaterialTheme.colorScheme.error,
+                color = if (row.status.equals("CONFIRMED", ignoreCase = true)) muted else MaterialTheme.appColors.dangerText,
                 maxLines = 1,
             )
         }

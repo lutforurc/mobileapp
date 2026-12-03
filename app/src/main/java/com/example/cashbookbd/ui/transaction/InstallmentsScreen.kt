@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.transaction
 
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.muted
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -494,10 +494,16 @@ private fun installmentColumns(
 private fun EarlyPaymentDialog(state: InstallmentsUiState, viewModel: InstallmentsViewModel) {
     if (!state.showEarlyPayment) return
     val summary = state.earlyPayment ?: return
-    AlertDialog(
-        onDismissRequest = viewModel::onEarlyPaymentDismiss,
-        title = { Text("Early Payment") },
-        text = {
+    AppDialog(
+        title = "Early Payment",
+        confirmText = "Apply",
+        onConfirm = viewModel::applyEarlyPayment,
+        onDismiss = viewModel::onEarlyPaymentDismiss,
+        isLoading = state.isApplyingEarlyPayment,
+        confirmEnabled = summary.canApply,
+        // Cancel stayed live while applying before; keep it so.
+        dismissEnabled = true,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SummaryLine("Invoice", summary.invoiceNo)
                 SummaryLine("Deadline", summary.deadline)
@@ -514,18 +520,6 @@ private fun EarlyPaymentDialog(state: InstallmentsUiState, viewModel: Installmen
                 )
             }
         },
-        confirmButton = {
-            if (state.isApplyingEarlyPayment) {
-                CircularProgressIndicator(modifier = Modifier.padding(8.dp))
-            } else {
-                LinkButton(
-                    text = "Apply",
-                    onClick = viewModel::applyEarlyPayment,
-                    enabled = summary.canApply,
-                )
-            }
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onEarlyPaymentDismiss) },
     )
 }
 

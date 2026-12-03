@@ -95,9 +95,6 @@ fun AccountMenu(
     isBangla: Boolean = false,
     localLanguageLabel: String = "বাংলা",
     onLanguageChange: (Boolean) -> Unit = {},
-    /** Normal | Modern section-page layout; the row shows only when [onMenuStyleChange] is given. */
-    isModernMenu: Boolean = false,
-    onMenuStyleChange: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** The fallback avatar icon's colour; the shell passes the gradient's ink. */
     avatarTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
@@ -141,21 +138,6 @@ fun AccountMenu(
                         )
                     },
                     onClick = { onLanguageChange(!isBangla) },
-                )
-            }
-
-            if (onMenuStyleChange != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.account_menu_style)) },
-                    trailingIcon = {
-                        LanguageSwitcher(
-                            isBangla = isModernMenu,
-                            firstLabel = stringResource(R.string.menu_style_normal),
-                            localLabel = stringResource(R.string.menu_style_modern),
-                            onSelect = onMenuStyleChange,
-                        )
-                    },
-                    onClick = { onMenuStyleChange(!isModernMenu) },
                 )
             }
 

@@ -24,7 +24,28 @@ object UiDictionary {
     @Volatile
     private var lower: Map<String, String>? = null
 
-    /** Called once, before the first frame. Safe to call again. */
+    /** Set by [preload]; lets a lookup that arrives first do the load itself. */
+    @Volatile
+    private var pending: Context? = null
+
+    /** True once the table is in memory. */
+    val isLoaded: Boolean get() = exact != null
+
+    /**
+     * Starts reading the table on a background thread and returns at once, so
+     * the 200 KB parse overlaps the rest of start-up instead of holding the main
+     * thread. The first Bangla lookup waits for it (or does it), so no screen
+     * flashes English; an English screen never waits.
+     */
+    fun preload(context: Context) {
+        if (exact != null) return
+        val app = context.applicationContext
+        pending = app
+        Thread({ load(app) }, "ui-dictionary").start()
+    }
+
+    /** Reads the table now, on the calling thread. Safe from any thread, and to call again. */
+    @Synchronized
     fun load(context: Context) {
         if (exact != null) return
         runCatching {
@@ -41,13 +62,19 @@ object UiDictionary {
                     byLower[key.lowercase()] = value
                 }
             }
-            exact = byExact
+            // `exact` last: readers take it as the sign that both are there.
             lower = byLower
+            exact = byExact
         }
+        // One attempt only, as before: a broken asset must not be re-read per lookup.
+        pending = null
     }
 
     fun of(text: String): String? {
-        val byExact = exact ?: return null
+        val byExact = exact ?: run {
+            pending?.let { load(it) }
+            exact
+        } ?: return null
         byExact[text]?.let { return it }
         return lower?.get(text.lowercase())
     }

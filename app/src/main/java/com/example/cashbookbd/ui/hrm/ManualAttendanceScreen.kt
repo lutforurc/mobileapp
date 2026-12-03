@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -72,7 +72,6 @@ import com.example.cashbookbd.report.ReportSelectorSource
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.FieldFrame
 import com.example.cashbookbd.ui.components.FieldTextInput
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
@@ -775,19 +774,16 @@ fun ManualAttendanceScreen(
     }
 
     if (state.showBulkConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onBulkDismiss,
-            title = { Text("Bulk attendance?") },
-            text = {
-                Text(
-                    "This will save a \"${state.status.label}\" entry for EVERY active " +
-                        "${state.employmentType.label.lowercase()} of this branch on " +
-                        "${state.date.toDisplay()}. Existing pending entries update; " +
-                        "approved ones are untouched.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Save All", onClick = viewModel::bulkSave) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onBulkDismiss) },
+        AppAlertDialog(
+            title = "Bulk attendance?",
+            message = "This will save a \"${state.status.label}\" entry for EVERY active " +
+                "${state.employmentType.label.lowercase()} of this branch on " +
+                "${state.date.toDisplay()}. Existing pending entries update; " +
+                "approved ones are untouched.",
+            confirmText = "Save All",
+            onConfirm = viewModel::bulkSave,
+            onDismiss = viewModel::onBulkDismiss,
+            dismissText = "Cancel",
         )
     }
 
@@ -797,51 +793,43 @@ fun ManualAttendanceScreen(
             "rejected" -> "Rejected"
             else -> "Pending"
         }
-        AlertDialog(
-            onDismissRequest = viewModel::onReplaceDismiss,
-            title = { Text("Attendance already exists") },
-            text = {
-                Text(
-                    "Attendance for ${existing.employeeName} on " +
-                        "${SimpleDate.fromApi(existing.date)?.toDisplay() ?: existing.date} already exists " +
-                        "(In ${existing.inTime ?: "—"}, Out ${existing.outTime ?: "—"}, $approval). Replace it?",
-                )
-            },
-            confirmButton = { LinkButton(text = "Yes, replace", onClick = viewModel::onReplaceConfirm) },
-            dismissButton = { LinkButton(text = "No", onClick = viewModel::onReplaceDismiss) },
+        AppAlertDialog(
+            title = "Attendance already exists",
+            message = "Attendance for ${existing.employeeName} on " +
+                "${SimpleDate.fromApi(existing.date)?.toDisplay() ?: existing.date} already exists " +
+                "(In ${existing.inTime ?: "—"}, Out ${existing.outTime ?: "—"}, $approval). Replace it?",
+            confirmText = "Yes, replace",
+            onConfirm = viewModel::onReplaceConfirm,
+            onDismiss = viewModel::onReplaceDismiss,
+            dismissText = "No",
         )
     }
 
     if (state.showRangeApproveConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onRangeApproveDismiss,
-            title = { Text("Confirm Range Approval") },
-            text = {
-                Text(
-                    "Approve every pending attendance entry from " +
-                        "${state.listFrom.toDisplay()} to ${state.listTo.toDisplay()}. " +
-                        "Entries already approved are left as they are; rejected entries " +
-                        "in the range will be approved too.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Approve Range", onClick = viewModel::approveRange) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onRangeApproveDismiss) },
+        AppAlertDialog(
+            title = "Confirm Range Approval",
+            message = "Approve every pending attendance entry from " +
+                "${state.listFrom.toDisplay()} to ${state.listTo.toDisplay()}. " +
+                "Entries already approved are left as they are; rejected entries " +
+                "in the range will be approved too.",
+            confirmText = "Approve Range",
+            onConfirm = viewModel::approveRange,
+            onDismiss = viewModel::onRangeApproveDismiss,
+            dismissText = "Cancel",
         )
     }
 
     if (state.showClearConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onClearDismiss,
-            title = { Text("Clear approved entries?") },
-            text = {
-                Text(
-                    "This removes the ${state.approvedIds.size} APPROVED entr" +
-                        "${if (state.approvedIds.size == 1) "y" else "ies"} in this list " +
-                        "so they can be re-entered.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Clear", onClick = viewModel::bulkClear) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onClearDismiss) },
+        AppAlertDialog(
+            title = "Clear approved entries?",
+            message = "This removes the ${state.approvedIds.size} APPROVED entr" +
+                "${if (state.approvedIds.size == 1) "y" else "ies"} in this list " +
+                "so they can be re-entered.",
+            confirmText = "Clear",
+            onConfirm = viewModel::bulkClear,
+            onDismiss = viewModel::onClearDismiss,
+            dismissText = "Cancel",
+            destructive = true,
         )
     }
 
@@ -930,11 +918,11 @@ fun ManualAttendanceScreen(
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(2f)) {
-                        FieldFrame(label = "Remarks") {
+                        FieldFrame(label = "Remarks (optional)") {
                             FieldTextInput(
                                 value = state.remarks,
                                 onValueChange = viewModel::onRemarks,
-                                placeholder = "Remarks (optional)",
+                                placeholder = "",
                             )
                         }
                     }

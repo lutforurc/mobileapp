@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.stockslip
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
@@ -462,7 +462,7 @@ fun StockSlipReasonsScreen(
                                 )
                             }
                             LinkButton(text = "Edit", onClick = { viewModel.edit(r) })
-                            LinkButton(text = "Remove", onClick = { viewModel.askRemove(r) }, color = MaterialTheme.colorScheme.error)
+                            LinkButton(text = "Remove", onClick = { viewModel.askRemove(r) }, color = MaterialTheme.appColors.dangerText)
                         }
                     }
                 }
@@ -472,12 +472,13 @@ fun StockSlipReasonsScreen(
     }
 
     state.askRemove?.let { r ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissRemove,
-            title = { Text("Remove Reason") },
-            text = { Text("Are you sure you want to remove the reason \"${r.name}\" ?\n\nA reason already used on a slip is retired rather than deleted.") },
-            confirmButton = { LinkButton(text = "Remove", onClick = viewModel::confirmRemove, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissRemove) },
+        AppAlertDialog(
+            title = "Remove Reason",
+            message = "Are you sure you want to remove the reason \"${r.name}\" ?\n\nA reason already used on a slip is retired rather than deleted.",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmRemove,
+            onDismiss = viewModel::dismissRemove,
+            destructive = true,
         )
     }
 }

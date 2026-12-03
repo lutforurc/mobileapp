@@ -1,8 +1,8 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -109,13 +109,7 @@ private fun nextDay(day: String): String = simpleDateOf(day)?.plusDays(1)?.toApi
 /** The shared date dialog, seeded from what is there or from today. */
 internal fun pickMoneyDate(context: Context, initial: SimpleDate?, onPicked: (SimpleDate) -> Unit) {
     val start = initial ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        start.year,
-        start.month - 1,
-        start.day,
-    ).show()
+    showDatePicker(context, start, onPicked)
 }
 
 // ---------------------------------------------------------------------------

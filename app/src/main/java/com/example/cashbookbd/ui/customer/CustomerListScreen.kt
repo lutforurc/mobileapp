@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -455,69 +454,59 @@ private fun EditDialog(
     openingEnabled: Boolean,
     viewModel: CustomerListViewModel,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelEdit,
-        title = { Text(row.name.ifBlank { "Edit customer" }) },
-        text = {
-            Column {
-                // Shown only while the branch is keying openings ("Opening
-                // ongoing") — off, the web list has no opening entry at all
-                // and this dialog is only the ledger page's.
-                if (openingEnabled) {
-                    DialogLabel("Opening Balance")
-                    AppTextField(
-                        value = state.editOpening,
-                        onValueChange = viewModel::onEditOpening,
-                        label = "Enter opening balance",
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    // Re-saving rewrites this voucher in place, so its number —
-                    // and anything printed carrying it — stays put.
-                    if (row.openingVrNo.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "Voucher ${row.openingVrNo}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
-                DialogLabel("Ledger Page")
+    // Cancel and outside-tap are held while the save is in flight — dismissing
+    // then would let the late result close or overwrite whatever came next.
+    AppDialog(
+        title = row.name.ifBlank { "Edit customer" },
+        confirmText = "Save",
+        onConfirm = viewModel::saveEdit,
+        onDismiss = viewModel::cancelEdit,
+        isLoading = state.isSaving,
+    ) {
+        Column {
+            // Shown only while the branch is keying openings ("Opening
+            // ongoing") — off, the web list has no opening entry at all
+            // and this dialog is only the ledger page's.
+            if (openingEnabled) {
+                DialogLabel("Opening Balance")
                 AppTextField(
-                    value = state.editLedger,
-                    onValueChange = viewModel::onEditLedger,
-                    label = "Enter ledger page",
+                    value = state.editOpening,
+                    onValueChange = viewModel::onEditOpening,
+                    label = "Enter opening balance",
+                    keyboardType = KeyboardType.Number,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                // Refusals show here, in the dialog: the snackbar sits behind
-                // the scrim, where "approved voucher" would go by unseen.
-                state.editError?.let { message ->
-                    Spacer(Modifier.height(8.dp))
+                // Re-saving rewrites this voucher in place, so its number —
+                // and anything printed carrying it — stays put.
+                if (row.openingVrNo.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        text = "Voucher ${row.openingVrNo}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Spacer(Modifier.height(12.dp))
             }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Save",
-                onClick = viewModel::saveEdit,
-                enabled = !state.isSaving,
-                isLoading = state.isSaving,
-                compact = true,
+            DialogLabel("Ledger Page")
+            AppTextField(
+                value = state.editLedger,
+                onValueChange = viewModel::onEditLedger,
+                label = "Enter ledger page",
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-        dismissButton = {
-            // Held while the save is in flight — dismissing then would let the
-            // late result close or overwrite whatever dialog came next.
-            LinkButton(text = "Cancel", onClick = viewModel::cancelEdit, enabled = !state.isSaving)
-        },
-    )
+            // Refusals show here, in the dialog: the snackbar sits behind
+            // the scrim, where "approved voucher" would go by unseen.
+            state.editError?.let { message ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.dangerText,
+                )
+            }
+        }
+    }
 }
 
 /** A field caption inside the edit dialog — dark on the dialog surface (the shared

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import com.example.cashbookbd.ui.components.AppDialogFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,12 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -370,13 +369,14 @@ fun ProductionInvoiceScreen(
     }
 
     state.shortage?.let { shortage ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissShortage,
-            title = { Text(if (shortage.blocked) "Not enough stock" else "Not enough stock — save anyway?") },
-            text = { Text(shortage.message) },
+        // Blocked: nothing to confirm, only Cancel.
+        AppDialogFrame(
+            title = if (shortage.blocked) "Not enough stock" else "Not enough stock — save anyway?",
+            onDismiss = viewModel::dismissShortage,
+            content = { Text(shortage.message) },
             confirmButton = {
                 if (!shortage.blocked) {
-                    LinkButton(text = "Continue Save", onClick = viewModel::continueAfterShortage)
+                    PrimaryButton(text = "Continue Save", onClick = viewModel::continueAfterShortage, compact = true)
                 }
             },
             dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissShortage) },

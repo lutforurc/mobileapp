@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.components.HeroSheet
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -175,122 +175,134 @@ fun CashBankBookScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            item {
-                AppSelectDropdown(
-                    label = "Branch",
-                    options = state.branches.map { SelectorOption(it.id.toString(), it.name) },
-                    selected = state.selectedBranch?.let { SelectorOption(it.id.toString(), it.name) },
-                    onSelected = { option ->
-                        state.branches.firstOrNull { it.id.toString() == option.id }?.let(viewModel::onBranch)
-                    },
-                    placeholder = if (state.isBranchesLoading) "Loading branches…" else "Pick a branch",
-                    modifier = Modifier.fillMaxWidth(),
+        HeroSheet(
+            hero = {
+                val closing = state.report?.closing
+                ReportHero(
+                    figure = closing?.let { AmountFormat.format(it.cash) },
+                    label = "Closing cash",
+                    placeholder = kitRangeText(state.startDate, state.endDate),
+                    note = closing?.let { "Closing bank: " + AmountFormat.format(it.bank) },
                 )
-            }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PickerField(
-                        label = "From",
-                        value = state.startDate.toDisplay(),
-                        trailingIcon = Icons.Filled.DateRange,
-                        modifier = Modifier.weight(1f),
-                        onClick = { pickAccountsDate(context, state.startDate, viewModel::onStartDate) },
-                    )
-                    PickerField(
-                        label = "To",
-                        value = state.endDate.toDisplay(),
-                        trailingIcon = Icons.Filled.DateRange,
-                        modifier = Modifier.weight(1f),
-                        onClick = { pickAccountsDate(context, state.endDate, viewModel::onEndDate) },
-                    )
-                }
-            }
-            if (state.report != null || state.hasApplied) {
+            },
+        ) {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 item {
                     AppSelectDropdown(
-                        label = "Bank Account",
-                        options = listOf(ALL_BANKS) + state.report?.banks.orEmpty(),
-                        selected = state.selectedBank,
-                        onSelected = viewModel::onBank,
+                        label = "Branch",
+                        options = state.branches.map { SelectorOption(it.id.toString(), it.name) },
+                        selected = state.selectedBranch?.let { SelectorOption(it.id.toString(), it.name) },
+                        onSelected = { option ->
+                            state.branches.firstOrNull { it.id.toString() == option.id }?.let(viewModel::onBranch)
+                        },
+                        placeholder = if (state.isBranchesLoading) "Loading branches…" else "Pick a branch",
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-            item {
-                PrimaryButton(
-                    text = "Apply",
-                    onClick = viewModel::apply,
-                    enabled = state.selectedBranch != null && !state.isLoading,
-                    isLoading = state.isLoading,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (state.error != null && state.report == null) {
                 item {
-                    Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PickerField(
+                            label = "From",
+                            value = state.startDate.toDisplay(),
+                            trailingIcon = Icons.Filled.DateRange,
+                            modifier = Modifier.weight(1f),
+                            onClick = { pickAccountsDate(context, state.startDate, viewModel::onStartDate) },
+                        )
+                        PickerField(
+                            label = "To",
+                            value = state.endDate.toDisplay(),
+                            trailingIcon = Icons.Filled.DateRange,
+                            modifier = Modifier.weight(1f),
+                            onClick = { pickAccountsDate(context, state.endDate, viewModel::onEndDate) },
+                        )
+                    }
                 }
-            }
-
-            state.report?.let { report ->
-                if (!report.isBalanced) {
+                if (state.report != null || state.hasApplied) {
                     item {
-                        Text(
-                            text = "This book does not foot — read it with care. " +
-                                (if (!report.cashBalanced) "Cash column is off. " else "") +
-                                (if (!report.bankBalanced) "Bank column is off." else ""),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.appColors.danger,
+                        AppSelectDropdown(
+                            label = "Bank Account",
+                            options = listOf(ALL_BANKS) + state.report?.banks.orEmpty(),
+                            selected = state.selectedBank,
+                            onSelected = viewModel::onBank,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
                 item {
-                    CashBankMoneyRow(
-                        label = "Balance B/D",
-                        debitCash = report.opening.cashDebit,
-                        debitBank = report.opening.bankDebit,
-                        creditCash = report.opening.cashCredit,
-                        creditBank = report.opening.bankCredit,
-                        bold = true,
+                    PrimaryButton(
+                        text = "Apply",
+                        onClick = viewModel::apply,
+                        enabled = state.selectedBranch != null && !state.isLoading,
+                        isLoading = state.isLoading,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (report.rows.isEmpty()) {
+
+                if (state.error != null && state.report == null) {
                     item {
-                        Text(
-                            "Nothing moved in this range.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.appColors.textOnScreenMuted,
-                        )
+                        Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
                 }
-                items(report.rows.size, key = { report.rows[it].rowKey }) { index ->
-                    CashBankVoucherRow(report.rows[index])
-                }
-                item { HorizontalDivider() }
-                item {
-                    CashBankMoneyRow(
-                        label = "Balance C/D",
-                        debitCash = report.closing.cashDebit,
-                        debitBank = report.closing.bankDebit,
-                        creditCash = report.closing.cashCredit,
-                        creditBank = report.closing.bankCredit,
-                        bold = true,
-                    )
-                }
-                item {
-                    CashBankMoneyRow(
-                        label = "Total",
-                        debitCash = report.totals.debitCash,
-                        debitBank = report.totals.debitBank,
-                        creditCash = report.totals.creditCash,
-                        creditBank = report.totals.creditBank,
-                        bold = true,
-                    )
+
+                state.report?.let { report ->
+                    if (!report.isBalanced) {
+                        item {
+                            Text(
+                                text = "This book does not foot — read it with care. " +
+                                    (if (!report.cashBalanced) "Cash column is off. " else "") +
+                                    (if (!report.bankBalanced) "Bank column is off." else ""),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.appColors.danger,
+                            )
+                        }
+                    }
+                    item {
+                        CashBankMoneyRow(
+                            label = "Balance B/D",
+                            debitCash = report.opening.cashDebit,
+                            debitBank = report.opening.bankDebit,
+                            creditCash = report.opening.cashCredit,
+                            creditBank = report.opening.bankCredit,
+                            bold = true,
+                        )
+                    }
+                    if (report.rows.isEmpty()) {
+                        item {
+                            Text(
+                                "Nothing moved in this range.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.appColors.textOnScreenMuted,
+                            )
+                        }
+                    }
+                    items(report.rows.size, key = { report.rows[it].rowKey }) { index ->
+                        CashBankVoucherRow(report.rows[index])
+                    }
+                    item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.appColors.borderStrong) }
+                    item {
+                        CashBankMoneyRow(
+                            label = "Balance C/D",
+                            debitCash = report.closing.cashDebit,
+                            debitBank = report.closing.bankDebit,
+                            creditCash = report.closing.cashCredit,
+                            creditBank = report.closing.bankCredit,
+                            bold = true,
+                        )
+                    }
+                    item {
+                        CashBankMoneyRow(
+                            label = "Total",
+                            debitCash = report.totals.debitCash,
+                            debitBank = report.totals.debitBank,
+                            creditCash = report.totals.creditCash,
+                            creditBank = report.totals.creditBank,
+                            bold = true,
+                        )
+                    }
                 }
             }
         }
@@ -300,17 +312,18 @@ fun CashBankBookScreen(
 @Composable
 private fun CashBankVoucherRow(row: CashBankRow) {
     val muted = MaterialTheme.appColors.textMuted
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // A ruled row on the sheet, not a card (design C: no card lists).
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = SimpleDate.fromApi(row.vrDate)?.toDisplay() ?: row.vrDate,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = muted,
                 )
-                Text(row.vrNo, style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                Text(row.vrNo, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
                 if (row.isContra) {
-                    Text("(C)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.info)
+                    Text("(C)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.info)
                 }
             }
             Text(
@@ -321,10 +334,11 @@ private fun CashBankVoucherRow(row: CashBankRow) {
                 style = MaterialTheme.typography.bodySmall,
             )
             if (row.note.isNotBlank() && row.note != "Contra") {
-                Text(row.note, style = MaterialTheme.typography.labelSmall, color = muted)
+                Text(row.note, style = MaterialTheme.typography.bodySmall, color = muted)
             }
             CashBankMoneyLine(row.debitCash, row.debitBank, row.creditCash, row.creditBank)
         }
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
     }
 }
 
@@ -367,10 +381,10 @@ private fun CashBankMoneyLine(
 @Composable
 private fun MoneyTag(label: String, value: Double, bold: Boolean) {
     Row {
-        Text("$label: ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+        Text("$label: ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
         Text(
             AmountFormat.format(value),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = if (bold) AppFontWeight.SemiBold else null,
         )
     }

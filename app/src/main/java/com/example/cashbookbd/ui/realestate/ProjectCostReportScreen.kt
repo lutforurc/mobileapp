@@ -1,8 +1,8 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -583,11 +583,5 @@ private fun TotalLine(label: String, values: List<String>) {
 
 private fun showReportDatePicker(context: Context, current: SimpleDate?, onPicked: (SimpleDate) -> Unit) {
     val initial = current ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

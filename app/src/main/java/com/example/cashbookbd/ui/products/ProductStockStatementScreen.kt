@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.products
 
+import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -258,7 +259,7 @@ fun ProductStockStatementScreen(
 
 @Composable
 private fun StockStatementTable(rows: List<StockStatementLine>, closing: Double?) {
-    val negative = MaterialTheme.colorScheme.error
+    val negative = MaterialTheme.appColors.dangerText
     val columns = listOf(
         ReportColumn<StockStatementLine>("SL. NO.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { r, _ -> cellText(r.sl.ifBlank { "-" }) },
         ReportColumn<StockStatementLine>("NAME", ReportColWidth.Fixed(170.dp)) { r, _ -> cellText(r.productName.ifBlank { "-" }, maxLines = 3) },

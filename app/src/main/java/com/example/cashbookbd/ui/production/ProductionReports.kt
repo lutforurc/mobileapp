@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import androidx.compose.ui.draw.clip
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +36,9 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ProductionRepository
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.SeededDate
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.production.ProductionMenu
 import com.example.cashbookbd.ui.components.AppDateField
@@ -66,21 +68,33 @@ data class FreeGoodsUiState(
 
 class FreeGoodsViewModel(
     private val repository: ProductionRepository,
-    transactionDate: String?,
+    session: SessionRepository,
 ) : ViewModel() {
-    private val today = SimpleDate.fromDisplay(transactionDate) ?: SimpleDate.today()
+    // Follows the session's fresh transaction date until the user picks one.
+    private val dates = SeededDate(session)
 
     private val _uiState = MutableStateFlow(
-        FreeGoodsUiState(from = today.copy(day = 1), to = today),
+        FreeGoodsUiState(from = dates.today.copy(day = 1), to = dates.today),
     )
     val uiState: StateFlow<FreeGoodsUiState> = _uiState.asStateFlow()
 
     init {
         run()
+        dates.follow(viewModelScope) { fresh ->
+            _uiState.update { it.copy(from = fresh.copy(day = 1), to = fresh) }
+            run()
+        }
     }
 
-    fun onFrom(date: SimpleDate) = _uiState.update { it.copy(from = date) }
-    fun onTo(date: SimpleDate) = _uiState.update { it.copy(to = date) }
+    fun onFrom(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(from = date) }
+    }
+
+    fun onTo(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(to = date) }
+    }
 
     fun run() {
         val state = _uiState.value
@@ -111,8 +125,7 @@ class FreeGoodsViewModel(
                 val app = context.applicationContext
                 FreeGoodsViewModel(
                     repository = ServiceLocator.provideProductionRepository(app),
-                    transactionDate = ServiceLocator.provideSessionManager(app)
-                        .state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                 )
             }
         }
@@ -171,7 +184,7 @@ fun FreeGoodsScreen(
             )
 
             state.error?.let {
-                Text(it, color = MaterialTheme.appColors.danger, style = MaterialTheme.typography.bodySmall)
+                Text(it, color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
             }
 
             val report = state.report
@@ -245,18 +258,26 @@ data class ExpiryUiState(
 
 class ExpiryViewModel(
     private val repository: ProductionRepository,
-    transactionDate: String?,
+    session: SessionRepository,
 ) : ViewModel() {
-    private val today = SimpleDate.fromDisplay(transactionDate) ?: SimpleDate.today()
+    // Follows the session's fresh transaction date until the user picks one.
+    private val dates = SeededDate(session)
 
-    private val _uiState = MutableStateFlow(ExpiryUiState(asOf = today))
+    private val _uiState = MutableStateFlow(ExpiryUiState(asOf = dates.today))
     val uiState: StateFlow<ExpiryUiState> = _uiState.asStateFlow()
 
     init {
         run()
+        dates.follow(viewModelScope) { fresh ->
+            _uiState.update { it.copy(asOf = fresh) }
+            run()
+        }
     }
 
-    fun onAsOf(date: SimpleDate) = _uiState.update { it.copy(asOf = date) }
+    fun onAsOf(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(asOf = date) }
+    }
     fun onDays(v: String) = _uiState.update { it.copy(days = v.filter { c -> c.isDigit() }) }
 
     fun run() {
@@ -286,8 +307,7 @@ class ExpiryViewModel(
                 val app = context.applicationContext
                 ExpiryViewModel(
                     repository = ServiceLocator.provideProductionRepository(app),
-                    transactionDate = ServiceLocator.provideSessionManager(app)
-                        .state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                 )
             }
         }
@@ -347,7 +367,7 @@ fun ProductionExpiryScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             state.error?.let {
-                Text(it, color = MaterialTheme.appColors.danger, style = MaterialTheme.typography.bodySmall)
+                Text(it, color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
             }
 
             if (state.rows.isEmpty()) {
@@ -362,7 +382,8 @@ fun ProductionExpiryScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
+                            .clip(com.example.cashbookbd.ui.theme.CardShape)
+                            .background(MaterialTheme.appColors.cardRow)
                             .clickable { navController.navigate(ProductionMenu.costing(row.productionId)) }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {

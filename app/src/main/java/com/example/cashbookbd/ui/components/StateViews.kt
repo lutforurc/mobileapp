@@ -33,7 +33,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().padding(Spacing.xl),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(color = MaterialTheme.appColors.action)
     }
 }
 
@@ -67,7 +67,7 @@ fun ErrorState(
     ) {
         Text(
             text = text,
-            color = MaterialTheme.colorScheme.error,
+            color = dangerTextColor(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
         )

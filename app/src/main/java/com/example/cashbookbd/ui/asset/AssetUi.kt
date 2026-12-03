@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.asset
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.reports.model.SimpleDate
+import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,25 +122,15 @@ internal fun AssetDateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = modifier,
         onClick = {
-            val start = Regex("^(\\d{4})-(\\d{2})-(\\d{2})").find(value)
-            val calendar = java.util.Calendar.getInstance()
-            val year = start?.groupValues?.get(1)?.toIntOrNull() ?: calendar.get(java.util.Calendar.YEAR)
-            val month = start?.groupValues?.get(2)?.toIntOrNull() ?: (calendar.get(java.util.Calendar.MONTH) + 1)
-            val day = start?.groupValues?.get(3)?.toIntOrNull() ?: calendar.get(java.util.Calendar.DAY_OF_MONTH)
-            DatePickerDialog(
-                context,
-                { _, pickedYear, pickedMonth, pickedDay ->
-                    onPicked(
-                        String.format(
-                            java.util.Locale.US, "%04d-%02d-%02d",
-                            pickedYear, pickedMonth + 1, pickedDay,
-                        ),
-                    )
-                },
-                year,
-                month - 1,
-                day,
-            ).show()
+            // The shared picker opens on the date held (or today when it is blank/unreadable).
+            showDatePicker(context, SimpleDate.fromApi(value.take(10))) { picked ->
+                onPicked(
+                    String.format(
+                        java.util.Locale.US, "%04d-%02d-%02d",
+                        picked.year, picked.month, picked.day,
+                    ),
+                )
+            }
         },
     )
 }

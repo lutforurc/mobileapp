@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.customer
 
+import com.example.cashbookbd.ui.components.AppDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -402,63 +402,53 @@ private fun EditOpeningDialog(
     row: BankOpeningRow,
     viewModel: BankOpeningViewModel,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelEdit,
-        title = { Text(row.name.ifBlank { "Opening balance" }) },
-        text = {
-            Column {
-                DialogLabel("Opening Balance")
-                AppTextField(
-                    value = state.editAmount,
-                    onValueChange = viewModel::onEditAmount,
-                    label = "Enter opening balance",
-                    keyboardType = KeyboardType.Number,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(4.dp))
-                if (row.openingVrNo.isNotBlank()) {
-                    // Re-saving rewrites this voucher in place, so its number —
-                    // and anything printed carrying it — stays put.
-                    Text(
-                        text = "Voucher ${row.openingVrNo}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                }
+    // Cancel and outside-tap are held while the save is in flight — dismissing
+    // then would let the late result close or overwrite whatever came next.
+    AppDialog(
+        title = row.name.ifBlank { "Opening balance" },
+        confirmText = "Save",
+        onConfirm = viewModel::saveEdit,
+        onDismiss = viewModel::cancelEdit,
+        isLoading = state.isSaving,
+    ) {
+        Column {
+            DialogLabel("Opening Balance")
+            AppTextField(
+                value = state.editAmount,
+                onValueChange = viewModel::onEditAmount,
+                label = "Enter opening balance",
+                keyboardType = KeyboardType.Number,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(4.dp))
+            if (row.openingVrNo.isNotBlank()) {
+                // Re-saving rewrites this voucher in place, so its number —
+                // and anything printed carrying it — stays put.
                 Text(
-                    text = "Money in the account is positive; an overdraft is negative. " +
-                        "Saving an empty box sets the opening back to zero.",
+                    text = "Voucher ${row.openingVrNo}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Refusals show here, in the dialog: the snackbar sits behind
-                // the scrim, where "approved voucher" would go by unseen.
-                state.editError?.let { message ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
+                Spacer(Modifier.height(4.dp))
             }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Save",
-                onClick = viewModel::saveEdit,
-                enabled = !state.isSaving,
-                isLoading = state.isSaving,
-                compact = true,
+            Text(
+                text = "Money in the account is positive; an overdraft is negative. " +
+                    "Saving an empty box sets the opening back to zero.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        },
-        dismissButton = {
-            // Held while the save is in flight — dismissing then would let the
-            // late result close or overwrite whatever dialog came next.
-            LinkButton(text = "Cancel", onClick = viewModel::cancelEdit, enabled = !state.isSaving)
-        },
-    )
+            // Refusals show here, in the dialog: the snackbar sits behind
+            // the scrim, where "approved voucher" would go by unseen.
+            state.editError?.let { message ->
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.dangerText,
+                )
+            }
+        }
+    }
 }
 
 /**
@@ -472,40 +462,31 @@ private fun DeleteOpeningDialog(
     row: BankOpeningRow,
     viewModel: BankOpeningViewModel,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelDelete,
-        title = { Text("Delete Opening Balance") },
-        text = {
-            Column {
-                Text("Delete the opening balance of ${row.name.ifBlank { "this account" }}?")
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Amount ${formatMoney(row.openingBalance)}  •  Voucher ${row.openingVrNo}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "The voucher goes to the trash, not away for good. " +
-                        "The account is not deleted.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = "Delete",
-                onClick = viewModel::confirmDelete,
-                enabled = !state.isDeleting,
-                isLoading = state.isDeleting,
-                compact = true,
+    AppDialog(
+        title = "Delete Opening Balance",
+        confirmText = "Delete",
+        onConfirm = viewModel::confirmDelete,
+        onDismiss = viewModel::cancelDelete,
+        destructive = true,
+        isLoading = state.isDeleting,
+    ) {
+        Column {
+            Text("Delete the opening balance of ${row.name.ifBlank { "this account" }}?")
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Amount ${formatMoney(row.openingBalance)}  •  Voucher ${row.openingVrNo}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = AppFontWeight.SemiBold,
             )
-        },
-        dismissButton = {
-            LinkButton(text = "Cancel", onClick = viewModel::cancelDelete, enabled = !state.isDeleting)
-        },
-    )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "The voucher goes to the trash, not away for good. " +
+                    "The account is not deleted.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** A field caption inside the edit dialog — dark on the dialog surface. */

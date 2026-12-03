@@ -64,7 +64,7 @@ class CashbookSdk internal constructor(
     fun currentToken(): String? = tokenManager.getToken()
 
     /** Clears the stored token. Subsequent authenticated calls will 401. */
-    fun logout() = tokenManager.clear()
+    fun logout() { tokenManager.clear(); com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache() }
 
     // ---- API ---------------------------------------------------------------
 

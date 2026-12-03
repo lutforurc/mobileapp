@@ -32,15 +32,24 @@ val PillShape = RoundedCornerShape(percent = 50)
  *  - a dropdown's open list      -> Material's `extraSmall` slot (Theme.kt)
  *  - cards                       -> [CardShape], [AppCard]'s default
  *  - buttons                     -> AppButtons
- * Currently square. Everything else (dialogs, chips, tiles, badges) keeps
- * [AppCornerRadius].
+ * 16dp: design C ("thumb-first", owner's choice 2026-12-03) replaced the
+ * earlier square (radius 0) decision. Everything else (dialogs, chips, tiles,
+ * badges) keeps [AppCornerRadius] or [SmallCornerRadius].
  */
-val BoxCornerRadius = 0.dp
+val BoxCornerRadius = 16.dp
 val BoxShape = RoundedCornerShape(BoxCornerRadius)
 
 /** Cards: the [BoxCornerRadius] -- kept as its own name so screens say "card". */
 val CardCornerRadius = BoxCornerRadius
 val CardShape = BoxShape
 
-/** v2: the large panels -- bottom sheets, the sign-in card's lower edge. */
-val SheetShape = RoundedCornerShape(26.dp)
+/** Design C's small corner: chips, icon tiles, a dropdown's open list. */
+val SmallCornerRadius = 12.dp
+val SmallShape = RoundedCornerShape(SmallCornerRadius)
+
+/**
+ * Design C: the white sheet rising from below the blue zone. Top corners only
+ * -- its bottom edge runs off the screen.
+ */
+val SheetCornerRadius = 28.dp
+val SheetShape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius)

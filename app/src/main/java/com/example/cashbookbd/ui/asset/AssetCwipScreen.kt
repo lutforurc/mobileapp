@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -479,46 +479,33 @@ fun AssetCwipScreen(
     }
 
     state.pendingDelete?.let { work ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Remove this work?") },
-            text = {
-                Text(
-                    "\"${work.name}\" will be removed. Nothing has been spent on it, so nothing " +
+        AppAlertDialog(
+            title = "Remove this work?",
+            message = "\"${work.name}\" will be removed. Nothing has been spent on it, so nothing " +
                         "in the ledger moves.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Remove",
-                    onClick = viewModel::confirmDelete,
-                    enabled = !state.isSaving,
-                    isLoading = state.isSaving,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancelDelete) },
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            dismissText = "Leave it",
+            destructive = true,
+            isLoading = state.isSaving,
+            dismissEnabled = true,
         )
     }
 
     val finishing = state.finishing
     if (state.confirmingFinish && finishing != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancelFinish,
-            title = { Text("Bring it into use?") },
-            text = {
-                Text(
-                    "A voucher will be written: " +
+        AppAlertDialog(
+            title = "Bring it into use?",
+            message = "A voucher will be written: " +
                         AmountFormat.format(finishing.plan?.total ?: 0.0) +
                         " comes out of the work-in-progress head and becomes the cost of one " +
                         "asset, entered as ${finishing.input.code.trim()}. Depreciation starts " +
                         "from ${onTheDay(finishing.input.capitalisedOn)}, and the work is closed.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(text = "Bring it into use", onClick = viewModel::finish, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Not yet", onClick = viewModel::cancelFinish) },
+            confirmText = "Bring it into use",
+            onConfirm = viewModel::finish,
+            onDismiss = viewModel::cancelFinish,
+            dismissText = "Not yet",
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.components.HeroSheet
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
@@ -8,7 +9,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.HighlightedText
 import com.example.cashbookbd.ui.components.LinkButton
@@ -98,16 +100,37 @@ fun CashBookScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-            )
+        HeroSheet(
+            hero = {
+                ReportHero(
+                    // Never a stale figure: while loading, or above an error,
+                    // the old result is not this selection's balance.
+                    figure = uiState.report
+                        ?.takeIf { !uiState.isReportLoading && uiState.reportError == null }
+                        ?.rows?.closingBalance(),
+                    label = "Closing balance",
+                    placeholder = kitRangeText(uiState.startDate, uiState.endDate),
+                )
+            },
+        ) {
+            // One lazy list: the filters (and the loading / empty / error
+            // state) are the table's `above` slot, the rows compose on demand.
+            CashBookTable(
+                rows = if (uiState.showsTable) uiState.report?.rows.orEmpty() else emptyList(),
+                showTable = uiState.showsTable,
+            ) {
+                CompactFields {
+                    FilterCard(
+                        state = uiState,
+                        onBranchSelected = viewModel::onBranchSelected,
+                        onStartDate = viewModel::onStartDateSelected,
+                        onEndDate = viewModel::onEndDateSelected,
+                        onApply = viewModel::apply,
+                    )
+                }
 
-            CashBookResults(state = uiState, onRetry = viewModel::apply)
+                CashBookResults(state = uiState, onRetry = viewModel::apply)
+            }
         }
     }
 }
@@ -177,6 +200,11 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
+/** True once there are rows to draw; every other state is drawn by [CashBookResults]. */
+private val CashBookUiState.showsTable: Boolean
+    get() = !isReportLoading && reportError == null && report != null && !isEmptyResult
+
+/** The loading / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun CashBookResults(state: CashBookUiState, onRetry: () -> Unit) {
     when {
@@ -210,7 +238,7 @@ private fun CashBookResults(state: CashBookUiState, onRetry: () -> Unit) {
             )
         }
 
-        else -> CashBookTable(rows = state.report.rows)
+        else -> Unit // the rows: CashBookTable
     }
 }
 
@@ -229,6 +257,9 @@ private data class CashBookVoucherColumn(
     val isLocalEnv: Boolean,
     val onOpen: (VoucherAttachment) -> Unit,
 )
+
+/** Wide enough for a bold 9-digit amount with lakh grouping in Bangla digits (99,99,99,999.00). */
+private val COL_AMOUNT = 124.dp
 
 // Columns for the horizontally-scrollable table.
 // Order: Date | VR No | Description | Received (credit) | Payment (debit)
@@ -250,17 +281,17 @@ private fun cashBookColumns(
     },
     ReportColumn<CashBookRow>("Description", ReportColWidth.Fixed(210.dp)) { r, _ ->
         if (r.remarks.isBlank()) {
-            cellText(r.particulars, bold = r.isSummary, maxLines = 3, color = r.summaryInk(summaryColor))
+            cellText(r.particulars, bold = r.isSummary, maxLines = 2, color = r.summaryInk(summaryColor))
         } else {
             ReportTableCell.Slot {
                 CashBookDescriptionCell(row = r, rule = matchHighlightRule(r.remarks, rules))
             }
         }
     },
-    ReportColumn<CashBookRow>("Received", ReportColWidth.Fixed(116.dp), TextAlign.End) { r, _ ->
+    ReportColumn<CashBookRow>("Received", ReportColWidth.Fixed(COL_AMOUNT), TextAlign.End) { r, _ ->
         cellText(amountOrDash(r.credit), align = TextAlign.End, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
-    ReportColumn<CashBookRow>("Payment", ReportColWidth.Fixed(116.dp), TextAlign.End) { r, _ ->
+    ReportColumn<CashBookRow>("Payment", ReportColWidth.Fixed(COL_AMOUNT), TextAlign.End) { r, _ ->
         cellText(amountOrDash(r.debit), align = TextAlign.End, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
 ) + listOfNotNull(
@@ -299,14 +330,14 @@ private fun CashBookDescriptionCell(row: CashBookRow, rule: HighlightRule?) {
     } else {
         MaterialTheme.colorScheme.onBackground
     }
-    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp)) {
         if (row.particulars.isNotBlank()) {
             Text(
                 text = row.particulars,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (row.isSummary) AppFontWeight.Bold else AppFontWeight.Normal,
                 color = onScreen,
-                maxLines = 3,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(2.dp))
@@ -315,13 +346,17 @@ private fun CashBookDescriptionCell(row: CashBookRow, rule: HighlightRule?) {
             text = row.remarks,
             borderColor = highlightBorderColor(rule),
             color = onScreen.muted(),
-            maxLines = 3,
+            maxLines = 2,
         )
     }
 }
 
 @Composable
-private fun CashBookTable(rows: List<CashBookRow>) {
+private fun CashBookTable(
+    rows: List<CashBookRow>,
+    showTable: Boolean,
+    above: @Composable () -> Unit,
+) {
     val rules = rememberHighlightRules()
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
@@ -354,8 +389,8 @@ private fun CashBookTable(rows: List<CashBookRow>) {
         columns = columns,
         data = rows,
         rowBackground = { row, _ -> if (row.isSummary) summaryBg else null },
-        // The page scrolls; the table wraps its own height.
-        scrollable = false,
+        above = above,
+        showTable = showTable,
     )
 
     viewing?.let { attachment ->
@@ -367,22 +402,15 @@ private fun CashBookTable(rows: List<CashBookRow>) {
     }
 }
 
+/**
+ * The hero figure: the server's own Balance row, never recomputed. THE SIDE IS
+ * THE SIGN — the API sends credit = max(received − paid, 0) and
+ * debit = max(paid − received, 0), so a balance sitting under Payment (debit)
+ * is a till that paid out more than it took in: negative.
+ */
+private fun List<CashBookRow>.closingBalance(): String? =
+    lastOrNull { it.isSummary && it.particulars.equals("Balance", ignoreCase = true) }
+        ?.let { AmountFormat.format(it.credit - it.debit) }
+
 /** Received/Payment cells read cleaner when zeros show as a dash. */
 private fun amountOrDash(value: Double): String = AmountFormat.formatOrDash(value)
-
-private fun showDatePicker(
-    context: Context,
-    initial: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            // DatePickerDialog months are 0-based; SimpleDate is 1-based.
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
-}

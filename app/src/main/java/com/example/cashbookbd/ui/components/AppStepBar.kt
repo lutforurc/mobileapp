@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,9 +30,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.PillShape
+import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.theme.appColors
-import com.example.cashbookbd.ui.theme.asTint
 
 /**
  * The step indicator for every multi-step form: where you are, how far along,
@@ -92,15 +93,17 @@ private fun StepChip(
     onClick: () -> Unit,
 ) {
     val isCurrent = index == currentStep
-    val action = MaterialTheme.appColors.action
+    val colors = MaterialTheme.appColors
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clip(AppShape)
-            .background(if (isCurrent) action.asTint() else MaterialTheme.appColors.cardMuted)
+            .clip(SmallShape)
+            .background(if (isCurrent) colors.actionSoft else colors.fieldFill)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            // 48dp tall: the chip is the jump target, so it is a full touch target.
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         StepMarker(index = index, currentStep = currentStep)
         Spacer(Modifier.width(6.dp))
@@ -108,7 +111,7 @@ private fun StepChip(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (isCurrent) AppFontWeight.Bold else AppFontWeight.Normal,
-            color = if (isCurrent) action else MaterialTheme.appColors.textMuted,
+            color = if (isCurrent) colors.onActionSoft else colors.textMuted,
             // The row scrolls, so a name has all the width it needs; one line is
             // a guard against an unusually long title, not the usual case.
             maxLines = 1,
@@ -129,7 +132,7 @@ private fun StepMarker(index: Int, currentStep: Int) {
             .background(
                 color = when {
                     isCurrent -> action
-                    isDone -> action.asTint()
+                    isDone -> MaterialTheme.appColors.actionSoft
                     else -> MaterialTheme.appColors.card
                 },
                 shape = CircleShape,
@@ -140,7 +143,7 @@ private fun StepMarker(index: Int, currentStep: Int) {
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
-                tint = action,
+                tint = MaterialTheme.appColors.onActionSoft,
                 modifier = Modifier.size(12.dp),
             )
         } else {
@@ -168,8 +171,8 @@ private fun StepProgress(currentStep: Int, total: Int) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .height(ProgressHeight)
-            .clip(AppShape)
-            .background(MaterialTheme.appColors.cardMuted),
+            .clip(PillShape)
+            .background(MaterialTheme.appColors.fieldFill),
     ) {
         Box(
             modifier = Modifier
@@ -181,7 +184,7 @@ private fun StepProgress(currentStep: Int, total: Int) {
 }
 
 private val StepMarkerSize = 20.dp
-private val ProgressHeight = 3.dp
+private val ProgressHeight = 4.dp
 
 /** How much of the previous chip to leave showing, so the row reads as continuing. */
 private const val StepScrollLead = 48

@@ -7,7 +7,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.RecipeRepository
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.SeededDate
 import com.example.cashbookbd.ui.production.model.RecipeDetail
 import com.example.cashbookbd.ui.production.model.RecipeLine
 import com.example.cashbookbd.ui.production.model.RecipeLineBody
@@ -27,13 +29,14 @@ import kotlinx.coroutines.launch
  */
 class RecipeViewModel(
     private val repository: RecipeRepository,
-    transactionDate: String?,
+    session: SessionRepository,
     canWrite: Boolean,
 ) : ViewModel() {
 
-    private val initialDate =
-        com.example.cashbookbd.ui.reports.model.SimpleDate.fromDisplay(transactionDate)
-            ?: com.example.cashbookbd.ui.reports.model.SimpleDate.today()
+    // The branch's transaction date, kept in step with the session: a cold
+    // start seeds it from cached settings, and the fresh one may differ.
+    private val dates = SeededDate(session)
+    private val initialDate get() = dates.today
 
     private val _uiState = MutableStateFlow(
         RecipeUiState(
@@ -45,6 +48,9 @@ class RecipeViewModel(
 
     init {
         loadRecipes()
+        dates.follow(viewModelScope) { fresh ->
+            _uiState.update { it.copy(form = it.form.copy(effectiveDate = fresh.toApi())) }
+        }
     }
 
     fun onTab(tab: RecipeTab) = _uiState.update { it.copy(tab = tab) }
@@ -97,6 +103,7 @@ class RecipeViewModel(
     }
 
     fun onEffectiveDate(isoDate: String) = _uiState.update {
+        dates.seeded = false
         it.copy(form = it.form.copy(effectiveDate = isoDate))
     }
 
@@ -163,6 +170,8 @@ class RecipeViewModel(
         viewModelScope.launch {
             when (val result = repository.fetchRecipe(id)) {
                 is Resource.Success -> _uiState.update {
+                    // A saved recipe keeps its own date; the session never moves it.
+                    dates.seeded = false
                     it.copy(
                         isOpening = false,
                         form = result.data.recipe,
@@ -188,6 +197,7 @@ class RecipeViewModel(
     }
 
     fun clearForm() = _uiState.update {
+        dates.seeded = true
         it.copy(
             form = RecipeUiState.emptyForm(initialDate.toApi()),
             lines = emptyList(),
@@ -217,6 +227,12 @@ class RecipeViewModel(
 
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
+            // Never post under a date the server has not confirmed (cold start
+            // on cached settings) or one that just moved under the user.
+            dates.problemBeforeSave()?.let { problem ->
+                _uiState.update { it.copy(isSaving = false, error = problem) }
+                return@launch
+            }
             val body = RecipeSaveBody(
                 id = form.id,
                 name = form.name.trim(),
@@ -366,7 +382,7 @@ class RecipeViewModel(
                 val session = ServiceLocator.provideSessionManager(app)
                 RecipeViewModel(
                     repository = ServiceLocator.provideRecipeRepository(app),
-                    transactionDate = session.state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                     canWrite = com.example.cashbookbd.session.Permissions.has(
                         session.permissions,
                         "production.create",

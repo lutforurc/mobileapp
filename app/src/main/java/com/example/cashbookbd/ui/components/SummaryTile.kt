@@ -1,8 +1,6 @@
 package com.example.cashbookbd.ui.components
 
-import com.example.cashbookbd.ui.theme.appColors
-import androidx.compose.foundation.BorderStroke
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.SmallShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,31 +8,29 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * The little figure box the reports put above their tables — the Debit/Credit
+ * The little figure block the reports put above their tables — the Debit/Credit
  * totals, the Gross Profit strip, the Net Profit/Loss band.
  *
- * Every report screen used to paint this itself, so the fill lived in five
- * places at once. The fill is `surfaceContainerHigh`: one step up from the card
- * the tile sits on, which is what makes it read as a raised block without a
- * border. It is drawn with a [Surface] rather than `Modifier.background` so
- * `LocalContentColor` becomes `onSurface` inside — text in the tile inherits a
- * colour that is guaranteed to be legible on the fill, in both themes.
+ * Design C: figures are a strip of numbers, not boxed tiles — so the tile has
+ * no fill, no border and no shadow. Placed in a row (with dividers between, if
+ * the screen wants them) several of them read as one strip on the sheet. It is
+ * still a [Surface] so `LocalContentColor` becomes `onSurface` inside.
  *
  * Callers keep their own inner layout and pass spacing through [modifier] /
- * [contentPadding]; the tile only owns the painted container.
+ * [contentPadding]; the tile only owns the padding and the ink.
  */
 
-/** Shared with the report cards, so the tile reads as part of the same family. */
-private val TileShape = AppShape
+/** Only what a caller's own `background`/`clickable` on the tile clips to. */
+private val TileShape = SmallShape
 
 /** The padding the report summary boxes settled on. */
 private val TilePadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
@@ -49,8 +45,7 @@ fun SummaryTile(
     Surface(
         modifier = modifier,
         shape = TileShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -69,8 +64,7 @@ fun SummaryTileRow(
     Surface(
         modifier = modifier,
         shape = TileShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
+        color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(

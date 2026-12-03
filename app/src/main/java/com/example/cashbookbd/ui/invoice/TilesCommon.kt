@@ -1,12 +1,12 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -217,10 +217,10 @@ fun ReferrerPickerDialog(selectedId: String, onPick: (String) -> Unit, onDismiss
     LaunchedEffect(Unit) { load() }
 
     val options = listOf(SelectorOption("", "— none —")) + rows
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Reference") },
-        text = {
+    AppDialog(
+        onDismiss = onDismiss,
+        title = "Reference",
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppSelectDropdown("Select Reference", options, options.firstOrNull { it.id == picked }, { picked = it.id })
                 if (rows.isEmpty()) Text("Nobody on the list yet.", style = MaterialTheme.typography.bodySmall)
@@ -261,7 +261,10 @@ fun ReferrerPickerDialog(selectedId: String, onPick: (String) -> Unit, onDismiss
                 note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         },
-        confirmButton = { PrimaryButton(text = "Save", compact = true, onClick = { onPick(picked); onDismiss() }) },
-        dismissButton = { LinkButton(text = "Remove", onClick = { onPick(""); onDismiss() }) },
+        confirmText = "Save",
+        onConfirm = { onPick(picked); onDismiss() },
+        showDismiss = false,
+        neutralText = "Remove",
+        onNeutral = { onPick(""); onDismiss() },
     )
 }

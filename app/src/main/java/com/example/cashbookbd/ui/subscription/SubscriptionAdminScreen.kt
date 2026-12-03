@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.theme.SmallShape
+import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -19,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -404,7 +405,7 @@ private fun OverviewTiles(overview: SubscriptionOverview) {
 
 @Composable
 private fun CounterTile(label: String, count: Int, modifier: Modifier = Modifier) {
-    SummaryTile(modifier = modifier) {
+    SummaryTile(modifier = modifier.background(MaterialTheme.appColors.fieldFill, SmallShape)) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -578,52 +579,38 @@ private fun DecisionDialog(
     onDismiss: () -> Unit,
 ) {
     val actionLabel = if (decision.approve) "Approve" else "Reject"
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("$actionLabel payment?") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = buildString {
-                        append("${decision.payment.companyName.ifBlank { "This company" }} — ")
-                        append("${decision.payment.currency} ${AmountFormat.format(decision.payment.amount)}".trim())
-                        append(
-                            if (decision.approve) {
-                                ". Approving activates the subscription and grants full access."
-                            } else {
-                                ". Rejecting keeps the company on billing-only access."
-                            },
-                        )
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                AppTextField(
-                    value = adminNote,
-                    onValueChange = onNote,
-                    label = "Optional note to the tenant",
-                    caption = "Admin Note",
-                    multiline = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = actionLabel,
-                onClick = onConfirm,
-                isLoading = isDeciding,
-                compact = true,
+    AppDialog(
+        title = "$actionLabel payment?",
+        confirmText = actionLabel,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        isLoading = isDeciding,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = buildString {
+                    append("${decision.payment.companyName.ifBlank { "This company" }} — ")
+                    append("${decision.payment.currency} ${AmountFormat.format(decision.payment.amount)}".trim())
+                    append(
+                        if (decision.approve) {
+                            ". Approving activates the subscription and grants full access."
+                        } else {
+                            ". Rejecting keeps the company on billing-only access."
+                        },
+                    )
+                },
+                style = MaterialTheme.typography.bodyMedium,
             )
-        },
-        dismissButton = {
-            SecondaryButton(
-                text = "Cancel",
-                onClick = onDismiss,
-                enabled = !isDeciding,
-                compact = true,
+            AppTextField(
+                value = adminNote,
+                onValueChange = onNote,
+                label = "Optional note to the tenant",
+                caption = "Admin Note",
+                multiline = true,
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-    )
+        }
+    }
 }
 
 /** "pending_payment" → "Pending Payment". */

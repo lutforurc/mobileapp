@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -306,18 +306,15 @@ fun BonusGenerateScreen(
     }
 
     if (state.showConfirm) {
-        AlertDialog(
-            onDismissRequest = viewModel::onConfirmDismiss,
-            title = { Text("Generate bonus?") },
-            text = {
-                Text(
-                    "This will create the \"${state.bonusTitle.label}\" sheet for " +
-                        "${state.rows.size} employee(s), total " +
-                        "${AmountFormat.format(state.totalBonus)}. This posts real vouchers.",
-                )
-            },
-            confirmButton = { LinkButton(text = "Generate", onClick = viewModel::generate) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onConfirmDismiss) },
+        AppAlertDialog(
+            title = "Generate bonus?",
+            message = "This will create the \"${state.bonusTitle.label}\" sheet for " +
+                "${state.rows.size} employee(s), total " +
+                "${AmountFormat.format(state.totalBonus)}. This posts real vouchers.",
+            confirmText = "Generate",
+            onConfirm = viewModel::generate,
+            onDismiss = viewModel::onConfirmDismiss,
+            dismissText = "Cancel",
         )
     }
 

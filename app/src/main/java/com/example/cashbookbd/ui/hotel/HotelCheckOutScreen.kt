@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
@@ -321,10 +321,14 @@ fun HotelCheckOutScreen(
     if (state.confirm && state.plan != null) {
         val plan = state.plan!!
         val chosenRooms = plan.rooms.filter { it.roomResourceId in (state.chosen ?: emptySet()) && !it.alreadyLeft }
-        AlertDialog(
-            onDismissRequest = viewModel::dismissConfirm,
-            title = { Text(if (plan.closesBooking) "Check out" else "Check out ${chosenRooms.size} room${if (chosenRooms.size == 1) "" else "s"}") },
-            text = {
+        AppDialog(
+            title = if (plan.closesBooking) "Check out" else "Check out ${chosenRooms.size} room${if (chosenRooms.size == 1) "" else "s"}",
+            confirmText = "Check out",
+            onConfirm = viewModel::post,
+            onDismiss = viewModel::dismissConfirm,
+            dismissText = "Not yet",
+            isLoading = state.isWorking,
+            content = {
                 Text(
                     buildString {
                         append(plan.booking.bookingNo).append(" · ").append(plan.booking.bookerName)
@@ -353,16 +357,6 @@ fun HotelCheckOutScreen(
                     }
                 )
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Check out",
-                    onClick = viewModel::post,
-                    enabled = !state.isWorking,
-                    isLoading = state.isWorking,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Not yet", onClick = viewModel::dismissConfirm, enabled = !state.isWorking) },
         )
     }
 }

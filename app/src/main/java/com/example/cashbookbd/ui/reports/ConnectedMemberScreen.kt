@@ -1,6 +1,5 @@
 package com.example.cashbookbd.ui.reports
 
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -585,13 +585,5 @@ private fun ConnectedMemberTable(
 }
 
 private fun pickCmDate(context: Context, initial: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

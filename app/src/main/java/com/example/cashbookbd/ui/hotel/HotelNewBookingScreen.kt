@@ -1,7 +1,8 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.theme.PillShape
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -955,7 +956,7 @@ private fun RoomBlock(room: HotelRoom, picked: Boolean, open: Boolean, onTap: ()
             Text("$beds beds", style = MaterialTheme.typography.labelSmall, color = ink.muted())
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                repeat(beds) { Box(Modifier.size(width = 3.dp, height = 8.dp).background(ink.muted(), RoundedCornerShape(1.dp))) }
+                repeat(beds) { Box(Modifier.size(width = 3.dp, height = 8.dp).background(ink.muted(), PillShape)) }
                 if (beds == 0) Box(Modifier.height(8.dp))
             }
         }
@@ -968,7 +969,7 @@ private fun roomBadge(room: HotelRoom): String = when (room.state) {
     "booked" -> "BKD"
     "in_house", "checked_in" -> "IN"
     "closed" -> "OFF"
-    else -> room.state.take(4).uppercase()
+    else -> room.state.take(4)
 }
 
 @Composable
@@ -1010,13 +1011,5 @@ private fun stateColor(state: String) = when (state) {
 }
 
 private fun pickHotelDate(context: Context, initial: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

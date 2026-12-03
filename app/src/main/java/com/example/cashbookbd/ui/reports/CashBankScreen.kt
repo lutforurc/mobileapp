@@ -1,12 +1,14 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.SmallShape
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -426,7 +428,7 @@ private fun ReportContent(report: CashBankReport, range: String?) {
 @Composable
 private fun SummaryBox(label: String, value: String, modifier: Modifier = Modifier) {
     SummaryTile(
-        modifier = modifier,
+        modifier = modifier.background(MaterialTheme.appColors.fieldFill, SmallShape),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
@@ -564,19 +566,3 @@ private fun formatAmount(value: Double): String = AmountFormat.format(value)
 
 /** Zeros render as a dash, like every other report table. */
 private fun formatCell(value: Double): String = AmountFormat.formatOrDash(value)
-
-private fun showDatePicker(
-    context: Context,
-    current: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}

@@ -1,9 +1,10 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -773,7 +773,7 @@ fun UnitSaleScreen(
                         text = "Tk. ${AmountFormat.format(state.received, 0)} has already been " +
                             "received against this sale, so the total cannot be less than that.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                     )
                 }
             } else {
@@ -803,7 +803,7 @@ fun UnitSaleScreen(
                     Text(
                         text = "Booking money cannot be greater than the grand total.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                     )
                 }
 
@@ -854,12 +854,13 @@ fun UnitSaleScreen(
     }
 
     if (state.confirmParkingRemoval) {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissRemoveParking,
-            title = { Text("Remove parking") },
-            text = { Text("Remove parking from this sale?") },
-            confirmButton = { LinkButton(text = "Remove", onClick = viewModel::confirmRemoveParking) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissRemoveParking) },
+        AppDialog(
+            title = "Remove parking",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmRemoveParking,
+            onDismiss = viewModel::dismissRemoveParking,
+            destructive = true,
+            content = { Text("Remove parking from this sale?") },
         )
     }
 }
@@ -907,7 +908,7 @@ private fun EditGuardsNotes(guards: SaleEditGuards?) {
                 text = "This sale sits on an approved voucher. Remove the approval before " +
                     "saving, or the save will be refused.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.appColors.dangerText,
             )
         }
         val papers = buildList {
@@ -942,15 +943,7 @@ private fun showSaleDatePicker(
     initial: SimpleDate,
     onPicked: (SimpleDate) -> Unit,
 ) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
@@ -18,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +50,6 @@ import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.reports.ReportColWidth
@@ -293,12 +292,13 @@ fun GroupReportSetupScreen(
     }
 
     uiState.confirmDelete?.let { item ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Remove report item?") },
-            text = { Text("\"${item.name}\" will be removed from the ${uiState.selectedGroup?.label ?: "group"} report.") },
-            confirmButton = { LinkButton(text = "Remove", onClick = viewModel::confirmDelete) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissDelete) },
+        AppAlertDialog(
+            title = "Remove report item?",
+            message = "\"${item.name}\" will be removed from the ${uiState.selectedGroup?.label ?: "group"} report.",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            destructive = true,
         )
     }
 }

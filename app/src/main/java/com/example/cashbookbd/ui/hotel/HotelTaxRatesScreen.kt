@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.hotel
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -357,12 +357,15 @@ fun HotelTaxRatesScreen(
     }
 
     state.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = { if (!state.isDeleting) viewModel.askDelete(null) },
-            title = { Text("Remove this rate?") },
-            text = { Text("${percent(row.rate)} from ${onTheDay(row.effectiveFrom)} — it has not been used on a bill yet.") },
-            confirmButton = { PrimaryButton(text = "Remove", onClick = viewModel::confirmDelete, isLoading = state.isDeleting, compact = true) },
-            dismissButton = { LinkButton(text = "Keep it", onClick = { viewModel.askDelete(null) }, enabled = !state.isDeleting) },
+        AppDialog(
+            title = "Remove this rate?",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = { viewModel.askDelete(null) },
+            dismissText = "Keep it",
+            destructive = true,
+            isLoading = state.isDeleting,
+            content = { Text("${percent(row.rate)} from ${onTheDay(row.effectiveFrom)} — it has not been used on a bill yet.") },
         )
     }
 }
@@ -426,11 +429,5 @@ private fun RatesTable(
 }
 
 private fun pickDay(context: Context, initial: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

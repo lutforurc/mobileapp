@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
@@ -91,7 +92,30 @@ import com.example.cashbookbd.requisition.RequisitionMenu
 import com.example.cashbookbd.report.ReportMenu
 import com.example.cashbookbd.transaction.TransactionMenu
 import com.example.cashbookbd.vrsettings.VrSettingsMenu
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.SheetShape
+import com.example.cashbookbd.ui.theme.SmallShape
+import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.components.MenuIconWell
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.AddCircle
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalDensity
 import com.example.cashbookbd.ui.components.AccountMenu
 import com.example.cashbookbd.ui.components.InAppMessageOverlay
 import com.example.cashbookbd.ui.components.NotificationBell
@@ -321,13 +345,50 @@ fun AuthenticatedShell(
             )
         },
     ) {
-        // v2: the top bar is the brand gradient, run up under the status bar,
-        // so the status-bar icons go white with it (see app-redesign-v2-plan.md).
+        // Design C: the top bar is the solid blue hero zone, run up under the
+        // status bar, so the status-bar icons go white with it in both themes.
         com.example.cashbookbd.ui.components.LightStatusBarIcons()
-        val onBar = MaterialTheme.brand.onGradient
-        // Only the navigation bar is left to the Scaffold: the top bar pads
-        // itself for the status bar, inside its own gradient.
-        Scaffold(contentWindowInsets = WindowInsets.navigationBars) { innerPadding ->
+        val onBar = MaterialTheme.appColors.onHeroZone
+        val heroZone = MaterialTheme.appColors.heroZone
+
+        // The bottom bar belongs to the section homes only: a form brings its
+        // own sticky bar, a report needs the height. Decided from THIS screen's
+        // own back-stack entry (NavHost hands it out as the lifecycle owner),
+        // so the screen leaving during a transition keeps its own answer.
+        val ownRoute = (androidx.lifecycle.compose.LocalLifecycleOwner.current
+            as? androidx.navigation.NavBackStackEntry)?.destination?.route
+            ?: navController.currentDestination?.route
+        val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val showBottomBar = ownRoute in BottomBarRoutes && !keyboardOpen
+
+        // The same two doors the drawer checks: the permission, and the user's
+        // own "hidden" list from the Arrange Menu page.
+        val menuPrefsRepository = remember { ServiceLocator.provideMenuPreferencesRepository(context) }
+        val hiddenMenus = menuPrefsRepository.state.collectAsStateWithLifecycle().value.hidden
+        val subPrefs by menuPrefsRepository.subState.collectAsStateWithLifecycle()
+        val invoiceTab = canInvoices && "invoice" !in hiddenMenus
+        val reportsTab = canReports && "reports" !in hiddenMenus
+        // "New entry": the four everyday vouchers, each only if its own section
+        // screen would list it (permission, branch rules, the user's hidden set).
+        val quickInvoices = if (!invoiceTab) emptyList() else WebMenuIds.arrange(
+            "invoice",
+            InvoiceMenu.visible(
+                sessionState.permissions,
+                businessTypeId = sessionState.settings?.businessTypeId,
+                deductStockOnDelivery = sessionState.settings?.deductStockOnDelivery == true,
+            ),
+            subPrefs,
+        ) { it.key }.filter { it.key in QuickInvoiceKeys }
+        val quickTransactions = if (!canTransactions || "transaction" in hiddenMenus) emptyList() else WebMenuIds.arrange(
+            "transaction", TransactionMenu.visible(sessionState.permissions), subPrefs,
+        ) { it.key }.filter { it.key in QuickTransactionKeys }
+        var showNewEntry by remember { androidx.compose.runtime.mutableStateOf(false) }
+
+        // The top bar pads itself for the status bar and the bottom of the
+        // screen for the navigation bar; the Scaffold keeps only the side insets.
+        Scaffold(
+            contentWindowInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal),
+        ) { innerPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -339,9 +400,7 @@ fun AuthenticatedShell(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient),
-                        )
+                        .background(heroZone)
                         .windowInsetsPadding(WindowInsets.statusBars)
                         .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -435,16 +494,46 @@ fun AuthenticatedShell(
                                 )
                             }
                         },
-                        isModernMenu = com.example.cashbookbd.core.MenuStylePref.modern(context)
-                            .collectAsStateWithLifecycle().value,
-                        onMenuStyleChange = { com.example.cashbookbd.core.MenuStylePref.set(context, it) },
                         avatarTint = onBar,
                     )
                 }
                 }
 
                 Box(modifier = Modifier.weight(1f)) {
-                    content()
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Every screen rises as a sheet from under the blue bar:
+                        // the blue shows only in the two rounded corners. A
+                        // screen using HeroSheet paints its own blue zone over
+                        // these corners, so there is never a second sheet.
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                // The spacer below already clears the nav bar.
+                                .consumeWindowInsets(WindowInsets.navigationBars)
+                                .background(heroZone)
+                                // Shaped fill, not a clip: an anti-aliased clip left a
+                                // faint arc showing through a HeroSheet's blue zone.
+                                .background(MaterialTheme.colorScheme.background, SheetShape),
+                        ) {
+                            content()
+                        }
+                        if (showBottomBar) Spacer(Modifier.height(BottomBarHeight))
+                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    }
+
+                    if (showBottomBar) {
+                        ShellBottomBar(
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            currentRoute = currentRoute,
+                            showInvoice = invoiceTab,
+                            showNewEntry = quickInvoices.isNotEmpty() || quickTransactions.isNotEmpty(),
+                            showReports = reportsTab,
+                            onNavigate = navigateTo,
+                            onNewEntry = { showNewEntry = true },
+                            onMore = { scope.launch { drawerState.open() } },
+                        )
+                    }
 
                     // Drawn last so a banner sits above the screen's own content.
                     inAppState.current?.let { message ->
@@ -463,6 +552,287 @@ fun AuthenticatedShell(
                         )
                     }
                 }
+            }
+        }
+
+        if (showNewEntry) {
+            NewEntrySheet(
+                invoices = quickInvoices,
+                transactions = quickTransactions,
+                onDismiss = { showNewEntry = false },
+                // Pushed like a tap inside the section's own menu, so Back
+                // returns to wherever the user opened the sheet from.
+                onOpen = { route ->
+                    showNewEntry = false
+                    navController.navigate(route)
+                },
+            )
+        }
+    }
+}
+
+private val BottomBarHeight = 72.dp
+
+/**
+ * Where the bottom bar shows: the dashboards and the section homes the drawer
+ * opens — never a form (it has its own sticky bar) and never a report.
+ */
+private val BottomBarRoutes = setOf(
+    Routes.HOME,
+    Routes.RESELLER_DASHBOARD,
+    Routes.TRANSACTIONS,
+    Routes.INVOICES,
+    Routes.BRANCH_TRANSFER,
+    Routes.REPORTS,
+    ParityRoutes.FINANCIAL_STATEMENT,
+    Routes.PRODUCT_TRACKING,
+    ParityRoutes.COMPANY_SCHEME,
+    Routes.REQUISITIONS,
+    com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
+    Routes.REAL_ESTATE,
+    Routes.HOTEL,
+    com.example.cashbookbd.asset.AssetMenu.ROUTE_HOME,
+    Routes.PRODUCTS,
+    Routes.LABOUR_ITEMS,
+    Routes.ADMIN,
+    Routes.VR_SETTINGS,
+    Routes.HRM,
+    Routes.CUSTOMERS,
+    Routes.LEGACY_HOME,
+    Routes.SUBSCRIPTION,
+)
+
+/** The "New entry" sheet's vouchers, by their section-menu keys. */
+private val QuickInvoiceKeys = setOf("sales", "purchase")
+private val QuickTransactionKeys = setOf("cashReceived", "cashPayment")
+
+/**
+ * The bottom navigation: Home, Invoice, New entry, Reports and More (the
+ * drawer) — five equal items. A destination the user may not open is left out
+ * rather than shown dead. Its surface runs down under the system navigation
+ * bar.
+ *
+ * It magnifies like the macOS Dock: the pointer's x across the bar (a hovering
+ * mouse, or a finger held down) is tracked here and every item scales by its
+ * distance to it. Draw-only, so nothing moves in layout.
+ */
+@Composable
+private fun ShellBottomBar(
+    currentRoute: String,
+    showInvoice: Boolean,
+    showNewEntry: Boolean,
+    showReports: Boolean,
+    onNavigate: (String) -> Unit,
+    onNewEntry: () -> Unit,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.appColors
+    val context = LocalContext.current
+    // "Remove animations" in the system settings switches the magnification off.
+    val reduceMotion = remember {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+    // The pointer's x inside the row; NaN while nothing hovers or presses.
+    var pointerX by remember { androidx.compose.runtime.mutableStateOf(Float.NaN) }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface),
+    ) {
+        HorizontalDivider(color = colors.divider)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(BottomBarHeight)
+                .then(
+                    if (reduceMotion) Modifier else Modifier.pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                // Initial pass: only watched, never consumed —
+                                // the items still get their own clicks.
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull()
+                                // A finger counts only while down; a mouse or
+                                // stylus counts while it hovers too.
+                                pointerX = if (
+                                    change != null &&
+                                    event.type != PointerEventType.Exit &&
+                                    (change.pressed || change.type != PointerType.Touch)
+                                ) change.position.x else Float.NaN
+                            }
+                        }
+                    },
+                ),
+        ) {
+            BottomBarItem("Home", Icons.Filled.Home, pointerX, currentRoute == Routes.HOME) { onNavigate(Routes.HOME) }
+            if (showInvoice) {
+                BottomBarItem("Invoice", InvoiceIcon, pointerX, currentRoute == Routes.INVOICES) { onNavigate(Routes.INVOICES) }
+            }
+            if (showNewEntry) {
+                // An action, not a destination: told apart by its glyph alone.
+                BottomBarItem(
+                    "New entry", Icons.Outlined.AddCircle, pointerX,
+                    selected = false, isAction = true, onClick = onNewEntry,
+                )
+            }
+            if (showReports) {
+                BottomBarItem("Reports", ReportsIcon, pointerX, currentRoute == Routes.REPORTS) { onNavigate(Routes.REPORTS) }
+            }
+            BottomBarItem("More", Icons.Filled.Menu, pointerX, selected = false, onClick = onMore)
+        }
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+}
+
+/** The Dock's magnification: full under the pointer, fading out over [DockReach] item widths. */
+private const val DockMaxScale = 1.35f
+private const val DockReach = 1.65f
+
+/** 1.35x under the pointer, about 1.12x one item away, 1x beyond [DockReach] items (cosine falloff). */
+private fun dockScale(pointerX: Float, centerX: Float, itemWidth: Float): Float {
+    if (pointerX.isNaN() || itemWidth <= 0f) return 1f
+    // Owner's request 2026-12-03: only the item under the pointer grows, never its neighbours.
+    return if (kotlin.math.abs(pointerX - centerX) <= itemWidth / 2f) DockMaxScale else 1f
+}
+
+/**
+ * One bottom-bar item: a glyph over its label, a full 72dp-high target.
+ * [pointerX] is the bar's pointer position (NaN for none), which sets how far
+ * the glyph and label are magnified.
+ */
+@Composable
+private fun RowScope.BottomBarItem(
+    label: String,
+    icon: ImageVector,
+    pointerX: Float,
+    selected: Boolean,
+    isAction: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.appColors
+    val ink = if (selected) colors.onActionSoft else colors.textMuted
+    // This item's centre and width inside the row, for its distance to the pointer.
+    var centerX by remember { androidx.compose.runtime.mutableStateOf(0f) }
+    var itemWidth by remember { androidx.compose.runtime.mutableStateOf(0f) }
+    val target = dockScale(pointerX, centerX, itemWidth)
+    val scale = animateFloatAsState(
+        targetValue = target,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "dockScale",
+    )
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .height(BottomBarHeight)
+            // The most magnified item draws over its neighbours.
+            .zIndex(target)
+            .onGloballyPositioned {
+                itemWidth = it.size.width.toFloat()
+                centerX = it.positionInParent().x + itemWidth / 2f
+            }
+            .then(
+                if (isAction) Modifier.clickable(role = Role.Button, onClick = onClick)
+                else Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick),
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        // Draw-only growth, upward from the bottom edge: layout and the touch
+        // target stay put, and nothing clips it above the bar.
+        Column(
+            modifier = Modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (isAction) colors.action else ink,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = NavigationLabels.of(label),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal,
+                color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * "New entry": the everyday vouchers one tap away. The lists arrive already
+ * filtered exactly as the Invoice and Transaction menus filter them, and each
+ * row opens the same route its menu row does.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun NewEntrySheet(
+    invoices: List<com.example.cashbookbd.invoice.InvoiceItem>,
+    transactions: List<com.example.cashbookbd.transaction.TransactionItem>,
+    onDismiss: () -> Unit,
+    onOpen: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val sessionState by remember { ServiceLocator.provideSessionManager(context) }
+        .state.collectAsStateWithLifecycle()
+    // A Tiles and Sanitary branch has its own Sales/Purchase screens — the
+    // same test InvoiceHomeScreen makes before it routes.
+    var branchInfo by remember {
+        androidx.compose.runtime.mutableStateOf(com.example.cashbookbd.ui.invoice.CurrentBranchCache.value)
+    }
+    LaunchedEffect(sessionState.settings?.branchId) {
+        branchInfo = com.example.cashbookbd.ui.invoice.CurrentBranchCache
+            .load(ServiceLocator.provideWebApi(context.applicationContext))
+    }
+    val isTiles = com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(sessionState.settings, branchInfo)
+
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = SheetShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Text(
+                text = NavigationLabels.of("New entry"),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = AppFontWeight.SemiBold,
+                color = MaterialTheme.appColors.text,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+            invoices.forEach { item ->
+                com.example.cashbookbd.ui.components.MenuListRow(
+                    title = item.title,
+                    onClick = {
+                        onOpen(
+                            when {
+                                item.key == "sales" && isTiles -> ParityRoutes.TILES_SALES
+                                item.key == "purchase" && isTiles -> ParityRoutes.TILES_PURCHASE
+                                else -> Routes.invoiceView(item.key)
+                            },
+                        )
+                    },
+                )
+            }
+            transactions.forEach { item ->
+                com.example.cashbookbd.ui.components.MenuListRow(
+                    title = item.title,
+                    onClick = { onOpen(Routes.txnView(item.key)) },
+                )
             }
         }
     }
@@ -1311,12 +1681,13 @@ private fun DrawerHeader(
     transactionDate: String?,
     onSwitchBranch: (() -> Unit)?,
 ) {
-    val ink = MaterialTheme.brand.onGradient
-    val chipShape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    val ink = MaterialTheme.appColors.onHeroZone
+    val heroZone = MaterialTheme.appColors.heroZone
+    val chipShape = com.example.cashbookbd.ui.theme.PillShape
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(MaterialTheme.brand.headerGradient))
+            .background(heroZone)
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
     ) {
@@ -1334,13 +1705,13 @@ private fun DrawerHeader(
                     initials,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = AppFontWeight.SemiBold,
-                    color = MaterialTheme.brand.headerGradient.first(),
+                    color = heroZone,
                 )
             } else {
                 Icon(
                     Icons.Filled.AccountCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.brand.headerGradient.first(),
+                    tint = heroZone,
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -1358,7 +1729,7 @@ private fun DrawerHeader(
             Text(
                 it,
                 style = MaterialTheme.typography.bodySmall,
-                color = ink.copy(alpha = 0.85f),
+                color = MaterialTheme.appColors.onHeroZoneMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1427,36 +1798,27 @@ private fun DrawerItem(
     iconTint: Color?,
     onClick: () -> Unit,
 ) {
-    // v2: every glyph sits on an IconBadge in its own colour; the selected row
-    // is a soft primary wash with the badge drawn solid, instead of the old
-    // full primary block (the drawer item the polish notes asked to soften).
-    val tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+    // Design C: every glyph sits in a tinted well in its own colour; the
+    // selected row is the soft action fill with the well in its dark teal ink.
+    val tint = if (selected) {
+        MaterialTheme.appColors.onActionSoft
+    } else {
+        iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+    }
     NavigationDrawerItem(
         label = {
             Text(label, fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal)
         },
-        icon = {
-            if (selected) {
-                com.example.cashbookbd.ui.components.IconBadge(
-                    icon = icon,
-                    color = tint,
-                    size = 34.dp,
-                    background = MaterialTheme.colorScheme.primary,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                )
-            } else {
-                com.example.cashbookbd.ui.components.IconBadge(icon = icon, color = tint, size = 34.dp)
-            }
-        },
+        icon = { MenuIconWell(title = label, tint = tint, icon = icon) },
         selected = selected,
         onClick = onClick,
         // M3's default drawer item is a full pill, the one shape the theme's
-        // `shapes` mapping can't reach — pin it to the app-wide radius token.
-        shape = AppShape,
+        // `shapes` mapping can't reach — pin it to the small-radius token.
+        shape = SmallShape,
         colors = NavigationDrawerItemDefaults.colors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-            selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = MaterialTheme.appColors.actionSoft,
+            selectedIconColor = MaterialTheme.appColors.onActionSoft,
+            selectedTextColor = MaterialTheme.appColors.onActionSoft,
             unselectedContainerColor = Color.Transparent,
             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurface,

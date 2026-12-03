@@ -113,9 +113,9 @@ fun CashBookbdTheme(
             // sheets) draws from these slots — mapping them all to [AppShape]
             // is what gives the whole app the single shared corner radius.
             shapes = Shapes(
-                // Menus -- a dropdown's open list -- draw from extraSmall, so
-                // they share the inputs' corner (BoxShape in Shape.kt).
-                extraSmall = BoxShape,
+                // Menus -- a dropdown's open list -- draw from extraSmall:
+                // design C's small corner (SmallShape in Shape.kt).
+                extraSmall = SmallShape,
                 small = AppShape,
                 medium = AppShape,
                 large = AppShape,

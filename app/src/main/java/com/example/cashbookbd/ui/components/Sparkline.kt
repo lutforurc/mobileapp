@@ -1,10 +1,11 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -16,8 +17,8 @@ import kotlin.math.abs
 /**
  * The web dashboard's sparkline, drawn natively: a monotone cubic spline
  * (Fritsch–Carlson tangents — zero at direction changes, clamped to 3× the
- * smaller neighbouring slope) so spiky series don't overshoot, a soft
- * vertical-gradient fill beneath, and a dot on the last point. A flat series
+ * smaller neighbouring slope) so spiky series don't overshoot, and a dot on
+ * the last point — a bare line, no fill (design C has no gradients). A flat series
  * parks on the centre line; fewer than two points draws nothing.
  */
 @Composable
@@ -27,7 +28,8 @@ fun Sparkline(
     modifier: Modifier = Modifier,
 ) {
     if (values.size < 2) return
-    Canvas(modifier = modifier) {
+    // Unsized callers still get a visible curve; a caller's own width/height wins.
+    Canvas(modifier = modifier.fillMaxWidth().defaultMinSize(minHeight = 24.dp)) {
         val w = size.width
         val h = size.height
         // The web pads 3 of its 28 viewBox units top and bottom.
@@ -68,21 +70,6 @@ fun Sparkline(
                 )
             }
         }
-        val fill = Path().apply {
-            addPath(line)
-            lineTo(xs[n - 1], h)
-            lineTo(xs[0], h)
-            close()
-        }
-
-        drawPath(
-            path = fill,
-            brush = Brush.verticalGradient(
-                colors = listOf(color.copy(alpha = 0.22f), color.copy(alpha = 0f)),
-                startY = 0f,
-                endY = h,
-            ),
-        )
         drawPath(
             path = line,
             color = color,

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -353,12 +353,13 @@ fun AuditTrailScreen(
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
+            AppDialog(
+                title = null,
+                confirmText = "OK",
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+                content = { Text(message) },
             )
         }
     }

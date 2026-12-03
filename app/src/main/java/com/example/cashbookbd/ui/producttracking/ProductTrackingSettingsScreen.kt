@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.producttracking
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -463,23 +463,16 @@ fun ProductTrackingSettingsScreen(
     }
 
     state.pendingDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Delete tracking setting?") },
-            text = {
-                Text(
-                    "Remove the tracking setting for \"" +
-                        row.productName.ifBlank { "Product ${row.productId}" } +
-                        "\"? This only works while nothing has been recorded under it — " +
-                        "once transactions exist, switch Active off instead.",
-                )
-            },
-            confirmButton = {
-                LinkButton(text = "Delete", onClick = viewModel::confirmDelete, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::cancelDelete)
-            },
+        AppAlertDialog(
+            title = "Delete tracking setting?",
+            message = "Remove the tracking setting for \"" +
+                row.productName.ifBlank { "Product ${row.productId}" } +
+                "\"? This only works while nothing has been recorded under it — " +
+                "once transactions exist, switch Active off instead.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            destructive = true,
         )
     }
 }

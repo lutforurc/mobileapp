@@ -176,7 +176,7 @@ private fun DateChangeFields(state: VrSettingsFormUiState, viewModel: VrSettings
     }
     // The type, month and year are read out of the numbers (web efd16b0d).
     state.rangeError?.let {
-        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Text(it, color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -380,40 +380,30 @@ fun AssetDepreciationScreen(
     }
 
     if (state.confirmingCharge && plan != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancel,
-            title = { Text("Charge this year's depreciation?") },
-            text = {
-                Text(
-                    "One journal will be written for this property, dated " +
+        AppAlertDialog(
+            title = "Charge this year's depreciation?",
+            message = "One journal will be written for this property, dated " +
                         "${onTheDay(plan.yearEnding)}: ${AmountFormat.format(chargeable)} across " +
                         "${plan.totals.size} category(s). It can be undone afterwards, which " +
                         "writes a second journal reversing it.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(text = "Charge it", onClick = viewModel::charge, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Not yet", onClick = viewModel::cancel) },
+            confirmText = "Charge it",
+            onConfirm = viewModel::charge,
+            onDismiss = viewModel::cancel,
+            dismissText = "Not yet",
         )
     }
 
     if (state.confirmingUndo && plan?.run != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancel,
-            title = { Text("Undo this year's depreciation?") },
-            text = {
-                Text(
-                    "A second journal will be written, reversing every line of the first — the " +
+        AppAlertDialog(
+            title = "Undo this year's depreciation?",
+            message = "A second journal will be written, reversing every line of the first — the " +
                         "books keep both, so what happened can be shown. The " +
                         "${plan.run!!.assetCount} asset(s) go back to what they were worth " +
                         "before, and the year can be charged again.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(text = "Undo it", onClick = viewModel::undo, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancel) },
+            confirmText = "Undo it",
+            onConfirm = viewModel::undo,
+            onDismiss = viewModel::cancel,
+            dismissText = "Leave it",
         )
     }
 }

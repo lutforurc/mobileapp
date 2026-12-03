@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -1009,25 +1009,19 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
     val working = state.isWorking
 
     when (dialog) {
-        FolioDialog.BILL_NIGHTS -> AlertDialog(
-            onDismissRequest = viewModel::close,
-            title = { Text("Generate Bill") },
-            text = {
+        FolioDialog.BILL_NIGHTS -> AppDialog(
+            title = "Generate Bill",
+            confirmText = "Generate Bill",
+            onConfirm = viewModel::billNights,
+            onDismiss = viewModel::close,
+            dismissText = "Not now",
+            isLoading = working,
+            content = {
                 Text(
                     "Put ${folio.unbilledNights} night${if (folio.unbilledNights == 1) "" else "s"} on the bill, " +
                         "at the rates in force on each night? This posts the room rent to the ledger.",
                 )
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Generate Bill",
-                    onClick = viewModel::billNights,
-                    enabled = !working,
-                    isLoading = working,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Not now", onClick = viewModel::close, enabled = !working) },
         )
 
         FolioDialog.CHARGE -> {
@@ -1035,10 +1029,13 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
             val options = folio.chargeTypes
                 .map { SelectorOption(it.code, it.name.ifBlank { it.code.replace('_', ' ') }) }
                 .ifEmpty { FALLBACK_CHARGE_TYPES }
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text("Add a charge") },
-                text = {
+            AppDialog(
+                title = "Add a charge",
+                confirmText = "Add",
+                onConfirm = viewModel::saveCharge,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                content = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1108,20 +1105,20 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         }
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(text = "Add", onClick = viewModel::saveCharge, enabled = !working, isLoading = working, compact = true)
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
 
         FolioDialog.MONEY -> {
             val d = state.money
             val tillOptions = state.tills.map { SelectorOption(it.id.toString(), it.label) }
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text("Take money") },
-                text = {
+            AppDialog(
+                title = "Take money",
+                confirmText = if (d.purpose == "refund") "Refund" else "Receive",
+                onConfirm = viewModel::saveMoney,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                confirmEnabled = !working && state.tills.isNotEmpty(),
+                content = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1194,26 +1191,19 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         )
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(
-                        text = if (d.purpose == "refund") "Refund" else "Receive",
-                        onClick = viewModel::saveMoney,
-                        enabled = !working && state.tills.isNotEmpty(),
-                        isLoading = working,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
 
         FolioDialog.DISCOUNT -> {
             val d = state.discount
             val hasOne = folio.totals.discount > 0
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text(if (hasOne) "Discount" else "Give a discount") },
-                text = {
+            AppDialog(
+                title = if (hasOne) "Discount" else "Give a discount",
+                confirmText = "Allow",
+                onConfirm = viewModel::saveDiscount,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                content = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1258,19 +1248,18 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         }
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(text = "Allow", onClick = viewModel::saveDiscount, enabled = !working, isLoading = working, compact = true)
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
 
         FolioDialog.WRITE_OFF -> {
             val d = state.writeOff
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text("Write off what is owing") },
-                text = {
+            AppDialog(
+                title = "Write off what is owing",
+                confirmText = "Write off",
+                onConfirm = viewModel::saveWriteOff,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                content = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1298,20 +1287,22 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         )
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(text = "Write off", onClick = viewModel::saveWriteOff, enabled = !working, isLoading = working, compact = true)
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
 
         FolioDialog.TRANSFER -> {
             val d = state.transfer
             val bill = state.bill
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text("Bill it to…") },
-                text = {
+            val changesHolder = (d.backToGuest && bill?.carried == true) ||
+                (d.party != null && d.party.id != bill?.owedById)
+            AppDialog(
+                title = "Bill it to…",
+                confirmText = bill?.let { "Move ${hotelMoney(it.outstanding)}" } ?: "Move",
+                onConfirm = viewModel::saveTransfer,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                confirmEnabled = changesHolder,
+                content = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1374,27 +1365,18 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         }
                     }
                 },
-                confirmButton = {
-                    val changesHolder = (d.backToGuest && bill?.carried == true) ||
-                        (d.party != null && d.party.id != bill?.owedById)
-                    PrimaryButton(
-                        text = bill?.let { "Move ${hotelMoney(it.outstanding)}" } ?: "Move",
-                        onClick = viewModel::saveTransfer,
-                        enabled = !working && changesHolder,
-                        isLoading = working,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
 
         FolioDialog.BILL_NAME -> {
             val bill = state.bill
-            AlertDialog(
-                onDismissRequest = viewModel::close,
-                title = { Text("Name on the bill") },
-                text = {
+            AppDialog(
+                title = "Name on the bill",
+                confirmText = "Save",
+                onConfirm = viewModel::saveBillName,
+                onDismiss = viewModel::close,
+                isLoading = working,
+                content = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = "What is printed as \"Billed To\". Leave blank to fall back to " +
@@ -1410,10 +1392,6 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
                         )
                     }
                 },
-                confirmButton = {
-                    PrimaryButton(text = "Save", onClick = viewModel::saveBillName, enabled = !working, isLoading = working, compact = true)
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::close, enabled = !working) },
             )
         }
     }

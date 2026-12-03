@@ -27,6 +27,14 @@ class SessionManager {
         val permissions: List<Permission> = emptyList(),
         /** True while settings are being (re)loaded from the backend. */
         val isLoading: Boolean = false,
+        /**
+         * True while [settings] are the copy cached by the last run of the app
+         * and the server has not confirmed them yet (cold start, refresh still
+         * in flight or failed offline). Anything that must not act on a stale
+         * value — a save dated on the transaction date — checks this first; see
+         * [com.example.cashbookbd.data.repository.SessionRepository.confirmFresh].
+         */
+        val isFromCache: Boolean = false,
     )
 
     private val _state = MutableStateFlow(State())
@@ -34,13 +42,18 @@ class SessionManager {
 
     fun setLoading(loading: Boolean) = _state.update { it.copy(isLoading = loading) }
 
-    fun setSettings(settings: Settings) {
+    fun setSettings(settings: Settings, fromCache: Boolean = false) {
         // Keep the shared amount formatter in step with the current branch, so
         // every screen's figures use this branch's decimal places without each
         // one having to observe the session itself.
         AmountFormat.setDecimalPlaces(settings.decimalPlaces)
         _state.update {
-            it.copy(settings = settings, permissions = settings.permissions, isLoading = false)
+            it.copy(
+                settings = settings,
+                permissions = settings.permissions,
+                isLoading = false,
+                isFromCache = fromCache,
+            )
         }
     }
 

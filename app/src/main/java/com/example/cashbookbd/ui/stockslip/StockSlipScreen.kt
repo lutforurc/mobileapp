@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.stockslip
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -936,26 +936,23 @@ fun StockSlipScreen(
         StockShortageDialog(warning = it, action = "write it off", onCancel = viewModel::dismissShortage, onContinue = viewModel::continueShortage)
     }
     state.askApprove?.let { (row, approve) ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissAsks,
-            title = { Text(if (approve) "Confirm Approval" else "Remove Approval") },
-            text = {
-                Text(
-                    (if (approve) "Are you sure you want to approve ${kind.noun} " else "Take the approval back off ${kind.noun} ") +
-                        "${row.number} ?\n\n${kind.approvedNote}",
-                )
-            },
-            confirmButton = { LinkButton(text = if (approve) "Approve" else "Remove Approval", onClick = viewModel::confirmApproval) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissAsks) },
+        AppAlertDialog(
+            title = if (approve) "Confirm Approval" else "Remove Approval",
+            message = (if (approve) "Are you sure you want to approve ${kind.noun} " else "Take the approval back off ${kind.noun} ") +
+                "${row.number} ?\n\n${kind.approvedNote}",
+            confirmText = if (approve) "Approve" else "Remove Approval",
+            onConfirm = viewModel::confirmApproval,
+            onDismiss = viewModel::dismissAsks,
         )
     }
     state.askDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissAsks,
-            title = { Text("Confirm Deletion") },
-            text = { Text("Are you sure you want to delete ${kind.noun} ${row.number} ?") },
-            confirmButton = { LinkButton(text = "Delete", onClick = viewModel::confirmDelete, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissAsks) },
+        AppAlertDialog(
+            title = "Confirm Deletion",
+            message = "Are you sure you want to delete ${kind.noun} ${row.number} ?",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissAsks,
+            destructive = true,
         )
     }
 }
@@ -1030,7 +1027,7 @@ private fun SlipLineCard(kind: StockSlipKind, sl: Int, line: SlipLine, onEdit: (
                 Text("Note: ${line.note.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
             }
             LinkButton(text = "Edit", onClick = { onEdit(line) })
-            LinkButton(text = "Delete", onClick = { onDelete(line) }, color = MaterialTheme.colorScheme.error)
+            LinkButton(text = "Delete", onClick = { onDelete(line) }, color = MaterialTheme.appColors.dangerText)
         }
     }
 }
@@ -1086,7 +1083,7 @@ private fun SlipListCard(
                     // Edit and Delete: the slip's own permission, and not once signed off.
                     if (canChange && !row.approved) {
                         LinkButton(text = "Edit", onClick = onEdit)
-                        LinkButton(text = "Delete", onClick = onDelete, color = MaterialTheme.colorScheme.error)
+                        LinkButton(text = "Delete", onClick = onDelete, color = MaterialTheme.appColors.dangerText)
                     }
                 }
             }

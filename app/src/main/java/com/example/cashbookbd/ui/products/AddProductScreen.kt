@@ -228,7 +228,7 @@ private fun ProductForm(state: AddProductUiState, viewModel: AddProductViewModel
         }
         MeasurementFieldsBlock(state.measurement, state.units, viewModel::onMeasurement)
         state.measurement.error?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.dangerText)
         }
         AppTextField(
             value = state.orderLevel,

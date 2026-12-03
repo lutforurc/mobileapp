@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -329,20 +329,19 @@ fun HotelRoomsScreen(
     }
 
     state.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = { if (!state.isDeleting) viewModel.askDelete(null) },
-            title = { Text("Delete ${row.displayName}?") },
-            text = {
+        AppDialog(
+            title = "Delete ${row.displayName}?",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = { viewModel.askDelete(null) },
+            dismissText = "Keep it",
+            destructive = true,
+            isLoading = state.isDeleting,
+            content = {
                 Text(
                     "Its beds go with it. A room that has ever been booked cannot be " +
                         "deleted — set it inactive instead, so the older bookings still read.",
                 )
-            },
-            confirmButton = {
-                PrimaryButton(text = "Delete", onClick = viewModel::confirmDelete, isLoading = state.isDeleting, compact = true)
-            },
-            dismissButton = {
-                LinkButton(text = "Keep it", onClick = { viewModel.askDelete(null) }, enabled = !state.isDeleting)
             },
         )
     }

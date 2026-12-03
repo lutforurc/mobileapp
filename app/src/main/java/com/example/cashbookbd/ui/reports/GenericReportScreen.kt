@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.components.HeroSheet
 import androidx.compose.runtime.setValue
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.Spacing
@@ -9,7 +10,7 @@ import com.example.cashbookbd.ui.theme.KpiColors
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,14 +31,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -66,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
@@ -142,22 +143,42 @@ fun GenericReportScreen(
             return@AuthenticatedShell
         }
 
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onLedgerSelected = viewModel::onLedgerSelected,
-                searchLedgers = viewModel::searchLedgers,
-                onChoiceSelected = viewModel::onChoiceSelected,
-                onSelectorSelected = viewModel::onSelectorSelected,
-                searchSelector = viewModel::searchSelector,
-                onMonthYear = viewModel::onMonthYearSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onSearch = viewModel::onSearchChanged,
-                onApply = viewModel::apply,
-            )
-            ReportResults(state = uiState, onRetry = viewModel::apply, editor = editor)
+        HeroSheet(
+            hero = {
+                // No one closing figure fits every generic report, so the blue
+                // zone carries the period the filters are set to (or the title).
+                ReportHero(
+                    figure = null,
+                    label = "",
+                    placeholder = kitRangeText(
+                        uiState.startDate.takeIf { uiState.showStartDate },
+                        uiState.endDate.takeIf { uiState.showEndDate },
+                    ).ifBlank { uiState.title },
+                )
+            },
+        ) {
+            // One lazy list: the filters (and the loading / empty / error
+            // state, and the summary tiles) are the table's `above` slot, the
+            // rows compose on demand.
+            ReportRowList(uiState, editor) {
+                CompactFields {
+                    FilterCard(
+                        state = uiState,
+                        onBranchSelected = viewModel::onBranchSelected,
+                        onLedgerSelected = viewModel::onLedgerSelected,
+                        searchLedgers = viewModel::searchLedgers,
+                        onChoiceSelected = viewModel::onChoiceSelected,
+                        onSelectorSelected = viewModel::onSelectorSelected,
+                        searchSelector = viewModel::searchSelector,
+                        onMonthYear = viewModel::onMonthYearSelected,
+                        onStartDate = viewModel::onStartDateSelected,
+                        onEndDate = viewModel::onEndDateSelected,
+                        onSearch = viewModel::onSearchChanged,
+                        onApply = viewModel::apply,
+                    )
+                }
+                ReportResults(state = uiState, onRetry = viewModel::apply)
+            }
         }
     }
 }
@@ -410,20 +431,16 @@ private fun YearField(value: MonthYear, onSelected: (MonthYear) -> Unit) {
 
     if (showDialog) {
         var year by remember { mutableStateOf(value.year) }
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            confirmButton = {
-                LinkButton(
-                    text = "OK",
-                    onClick = {
-                        onSelected(value.copy(year = year))
-                        showDialog = false
-                    },
-                )
+        AppDialog(
+            title = "Select Year",
+            confirmText = "OK",
+            onConfirm = {
+                onSelected(value.copy(year = year))
+                showDialog = false
             },
-            dismissButton = { LinkButton(text = "Cancel", onClick = { showDialog = false }) },
-            title = { Text("Select Year") },
-            text = {
+            onDismiss = { showDialog = false },
+            dismissText = "Cancel",
+            content = {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -460,14 +477,13 @@ private fun MonthYearPickerDialog(
     var year by remember { mutableStateOf(initial.year) }
     var month by remember { mutableStateOf(initial.month) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            LinkButton(text = "OK", onClick = { onConfirm(MonthYear(year = year, month = month)) })
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = onDismiss) },
-        title = { Text("Select Month & Year") },
-        text = {
+    AppDialog(
+        title = "Select Month & Year",
+        confirmText = "OK",
+        onConfirm = { onConfirm(MonthYear(year = year, month = month)) },
+        onDismiss = onDismiss,
+        dismissText = "Cancel",
+        content = {
             Column {
                 // Year stepper.
                 Row(
@@ -522,11 +538,15 @@ private fun MonthYearPickerDialog(
     )
 }
 
+/** True once there is a result with rows; every other state is drawn by [ReportResults]. */
+private val GenericReportUiState.showsResult: Boolean
+    get() = !isReportLoading && reportError == null && result != null && !isEmptyResult
+
+/** The loading / error / empty states; draws nothing once the result shows. */
 @Composable
 private fun ReportResults(
     state: GenericReportUiState,
     onRetry: () -> Unit,
-    editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
 ) {
     when {
         state.isReportLoading -> CenterBox { CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground) }
@@ -559,27 +579,33 @@ private fun ReportResults(
             )
         }
 
-        else -> ReportRowList(state, editor)
+        else -> Unit // the result: ReportRowList
     }
 }
 
+/**
+ * The whole sheet as one lazy table. [above] is the filter form and the state;
+ * until a result with rows is in, only that is drawn.
+ */
 @Composable
 private fun ReportRowList(
     state: GenericReportUiState,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    above: @Composable () -> Unit,
 ) {
-    val result = state.result ?: return
+    val result = state.result?.takeIf { state.showsResult }
     // The Search box narrows the rows in place — name or code, case-insensitive —
     // the same way the web's Stock Details filters in the browser. The Product
     // box narrows too, but strictly and BEFORE grouping: that happens in the
     // repository, so the band headings, group totals and Grand Total all follow
     // the picked product (web 475c6ce5).
-    val shownRows = remember(result.rows, state.appliedSearch) {
+    val shownRows = remember(result, state.appliedSearch) {
+        val rows = result?.rows.orEmpty()
         val needle = state.appliedSearch.trim()
         if (needle.isBlank()) {
-            result.rows
+            rows
         } else {
-            result.rows.filter { row ->
+            rows.filter { row ->
                 row.cells.any { cell ->
                     cell.value.contains(needle, ignoreCase = true) ||
                         cell.label.contains(needle, ignoreCase = true)
@@ -587,7 +613,10 @@ private fun ReportRowList(
             }
         }
     }
-    val table = remember(shownRows, state.totalColumns, state.ledgerFooter) {
+    val table = remember(
+        shownRows, state.totalColumns, state.ledgerFooter, state.totalRowLabel,
+        state.wideColumns, state.narrowColumns, state.columnWidths, state.leftAlignColumns,
+    ) {
         buildTable(
             shownRows,
             // The Ledger Details footer is one summary line, not a figure under
@@ -601,24 +630,29 @@ private fun ReportRowList(
         )
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        if (result.summary.isNotEmpty()) {
-            SummaryBoxes(result.summary)
-        }
-        if (table.columns.isEmpty()) {
-            CenterBox {
-                Text(
-                    text = "No tabular data to display.",
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                    textAlign = TextAlign.Center,
-                )
+    val ledgerFooter = remember(result, state.ledgerFooter) {
+        if (result != null && state.ledgerFooter) ledgerFooterLine(result) else null
+    }
+    GenericReportTable(
+        table = table,
+        editor = editor,
+        ledgerFooterLine = ledgerFooter,
+        showTable = result != null && table.columns.isNotEmpty(),
+    ) {
+        above()
+        if (result != null) {
+            if (result.summary.isNotEmpty()) {
+                SummaryBoxes(result.summary)
             }
-        } else {
-            GenericReportTable(
-                table = table,
-                editor = editor,
-                ledgerFooterLine = if (state.ledgerFooter) ledgerFooterLine(result) else null,
-            )
+            if (table.columns.isEmpty()) {
+                CenterBox {
+                    Text(
+                        text = "No tabular data to display.",
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 }
@@ -670,7 +704,7 @@ private fun SummaryBoxes(cells: List<ReportCell>) {
                 SummaryTile {
                     Text(
                         text = cell.label,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
@@ -729,7 +763,7 @@ private fun KpiCard(style: KpiStyle, value: String, modifier: Modifier = Modifie
                 Box(Modifier.size(8.dp).clip(CircleShape).background(style.accent))
                 Text(
                     text = style.label,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -759,6 +793,8 @@ private fun GenericReportTable(
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     /** The Ledger Details one-line footer (Opening … Closing); null elsewhere. */
     ledgerFooterLine: String? = null,
+    showTable: Boolean = true,
+    above: @Composable () -> Unit,
 ) {
     val rules = rememberHighlightRules()
     val brand = MaterialTheme.brand
@@ -800,7 +836,7 @@ private fun GenericReportTable(
             editor = editable,
         )
     }
-    val footerRows = when {
+    val footerRows = remember(table, ledgerFooterLine, showVouchers, editable) { when {
         ledgerFooterLine != null -> listOf(
             listOf(
                 ReportFooterCell(
@@ -835,15 +871,15 @@ private fun GenericReportTable(
                 }
             )
         }.orEmpty()
-    }
+    } }
 
     ReportTable(
         columns = columns,
         data = table.rows,
         footerRows = footerRows,
-        // The page itself scrolls (the Daily Account Book pattern): the table
-        // wraps its content height so the filters can travel up out of the way.
-        scrollable = false,
+        // The filters travel up out of the way as the list's first item.
+        above = above,
+        showTable = showTable,
     )
 
     viewing?.let { attachment ->
@@ -882,7 +918,7 @@ private fun buildGenericColumns(
             ReportColumn(
                 header = label,
                 width = ReportColWidth.Fixed(
-                    table.widths.getOrNull(ci) ?: if (numeric) 112.dp else 172.dp
+                    table.widths.getOrNull(ci) ?: if (numeric) 124.dp else 172.dp
                 ),
                 align = align,
             ) { row, index ->
@@ -1145,20 +1181,4 @@ private fun CenterBox(content: @Composable () -> Unit) {
             .padding(horizontal = 24.dp, vertical = 48.dp),
         contentAlignment = Alignment.Center,
     ) { content() }
-}
-
-private fun showDatePicker(
-    context: Context,
-    current: SimpleDate,
-    onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1, // DatePicker months are 0-based.
-        current.day,
-    ).show()
 }

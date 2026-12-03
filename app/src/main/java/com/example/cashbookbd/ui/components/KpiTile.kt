@@ -16,9 +16,10 @@ import com.example.cashbookbd.ui.theme.Spacing
  *
  * The two dashboards each had their own `KpiTile` with a different look, and the
  * hotel dashboard a third; a tile that says the same thing (a labelled figure)
- * should look the same on all of them. Built on [SummaryTile] so the fill and
- * radius match the report summary boxes. [accent] colours the value and the
- * sparkline; null leaves the value in the card's own ink.
+ * should look the same on all of them. Built on [SummaryTile], which in design C
+ * is flat — no box — so a row of these reads as a strip of numbers. [accent]
+ * colours the value and the sparkline; null leaves the value in the card's own
+ * ink.
  */
 @Composable
 fun KpiTile(

@@ -1,7 +1,6 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
-import com.example.cashbookbd.ui.theme.asDivider
 import com.example.cashbookbd.ui.theme.asTint
 
 /**
@@ -28,9 +26,11 @@ import com.example.cashbookbd.ui.theme.asTint
  *
  * Transaction, Invoice, Requisition and VrSettings each drew this themselves,
  * coloured with `onBackground` — so a failure looked the same as a success and
- * neither carried a status colour. This banner fixes that: a tinted fill and
- * border in the theme's danger colour on error, its success colour otherwise,
- * with an icon so the outcome is readable at a glance. A blank [text] draws
+ * neither carried a status colour. This banner fixes that: a flat tinted fill
+ * (12dp corner, no border — design C) in the theme's danger colour on error,
+ * its success colour otherwise, with an icon carrying the status colour. The
+ * words themselves are ink — dark red on error, the card ink on success —
+ * because the brand hues are too weak as small text. A blank [text] draws
  * nothing, so a caller can always call it and let it decide.
  */
 @Composable
@@ -44,10 +44,9 @@ fun FormMessage(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(AppShape)
+            .clip(SmallShape)
             .background(accent.asTint())
-            .border(1.dp, accent.asDivider(), AppShape)
-            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            .padding(horizontal = Spacing.md, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -60,7 +59,7 @@ fun FormMessage(
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = accent,
+            color = if (isError) dangerTextColor() else MaterialTheme.appColors.text,
             modifier = Modifier.weight(1f),
         )
     }

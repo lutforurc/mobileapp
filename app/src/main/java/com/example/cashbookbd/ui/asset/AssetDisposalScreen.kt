@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +35,6 @@ import com.example.cashbookbd.data.repository.AssetRepository
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -349,24 +348,15 @@ fun AssetDisposalScreen(
     }
 
     if (state.confirming) {
-        AlertDialog(
-            onDismissRequest = viewModel::cancel,
-            title = { Text(if (state.isWriteOff) "Write it off?" else "Sell it?") },
-            text = {
-                Text(
-                    "A voucher will be written: the cost comes out of the balance sheet, the " +
+        AppAlertDialog(
+            title = if (state.isWriteOff) "Write it off?" else "Sell it?",
+            message = "A voucher will be written: the cost comes out of the balance sheet, the " +
                         "depreciation owed up to ${onTheDay(state.disposedOn)} is charged, and " +
                         "whatever is left goes through the profit and loss.",
-                )
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = if (state.isWriteOff) "Write it off" else "Sell it",
-                    onClick = viewModel::confirm,
-                    compact = true,
-                )
-            },
-            dismissButton = { LinkButton(text = "Leave it", onClick = viewModel::cancel) },
+            confirmText = if (state.isWriteOff) "Write it off" else "Sell it",
+            onConfirm = viewModel::confirm,
+            onDismiss = viewModel::cancel,
+            dismissText = "Leave it",
         )
     }
 }

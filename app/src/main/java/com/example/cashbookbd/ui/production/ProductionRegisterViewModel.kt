@@ -7,7 +7,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ProductionRepository
+import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.SeededDate
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,8 +20,12 @@ import kotlinx.coroutines.launch
 /** Drives Production Register: the branch's month-to-date window and its batches. */
 class ProductionRegisterViewModel(
     private val productionRepository: ProductionRepository,
-    transactionDate: String?,
+    session: SessionRepository,
 ) : ViewModel() {
+
+    // The window opens on the branch's transaction date and follows the
+    // session's fresh one until the user picks a date of their own.
+    private val dates = SeededDate(session)
 
     private val _uiState = MutableStateFlow(ProductionRegisterUiState())
     val uiState: StateFlow<ProductionRegisterUiState> = _uiState.asStateFlow()
@@ -28,7 +34,11 @@ class ProductionRegisterViewModel(
     private var appliedTo: String = ""
 
     init {
-        val today = SimpleDate.fromDisplay(transactionDate) ?: SimpleDate.today()
+        openOn(dates.today)
+        dates.follow(viewModelScope) { fresh -> openOn(fresh) }
+    }
+
+    private fun openOn(today: SimpleDate) {
         _uiState.update {
             it.copy(
                 // The web opens on the month so far (branchDate.ts).
@@ -39,9 +49,15 @@ class ProductionRegisterViewModel(
         run()
     }
 
-    fun onFrom(date: SimpleDate) = _uiState.update { it.copy(fromDate = date) }
+    fun onFrom(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(fromDate = date) }
+    }
 
-    fun onTo(date: SimpleDate) = _uiState.update { it.copy(toDate = date) }
+    fun onTo(date: SimpleDate) {
+        dates.seeded = false
+        _uiState.update { it.copy(toDate = date) }
+    }
 
     fun run() {
         val state = _uiState.value
@@ -89,8 +105,7 @@ class ProductionRegisterViewModel(
                 val app = context.applicationContext
                 ProductionRegisterViewModel(
                     productionRepository = ServiceLocator.provideProductionRepository(app),
-                    transactionDate = ServiceLocator.provideSessionManager(app)
-                        .state.value.settings?.transactionDate,
+                    session = ServiceLocator.provideSessionRepository(app),
                 )
             }
         }

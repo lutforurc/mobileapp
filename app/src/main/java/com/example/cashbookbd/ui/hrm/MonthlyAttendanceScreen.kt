@@ -551,7 +551,7 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                                     style = MaterialTheme.typography.bodySmall,
                                     textAlign = TextAlign.Center,
                                     color = when (glyph) {
-                                        "✕" -> MaterialTheme.colorScheme.error
+                                        "✕" -> MaterialTheme.appColors.dangerText
                                         // Pink, not red or amber (web 8608682):
                                         // late shared its colour with absent
                                         // here, and the two were being told
@@ -559,7 +559,7 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                                         // palette's highlight pink is the one
                                         // hue this legend has not spent.
                                         "!" -> MaterialTheme.brand.highlight["pink"]
-                                            ?: MaterialTheme.colorScheme.error
+                                            ?: MaterialTheme.appColors.dangerText
                                         "✓" -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.onBackground
                                     },

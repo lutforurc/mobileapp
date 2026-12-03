@@ -1,7 +1,8 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.AppShape
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -394,10 +394,14 @@ fun HotelHallBookingScreen(
     }
 
     if (state.asking) {
-        AlertDialog(
-            onDismissRequest = { if (!state.isSaving) viewModel.notYet() },
-            title = { Text("Take these sittings") },
-            text = {
+        AppDialog(
+            title = "Take these sittings",
+            confirmText = "Book",
+            onConfirm = viewModel::confirm,
+            onDismiss = viewModel::notYet,
+            dismissText = "Not yet",
+            isLoading = state.isSaving,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${state.booker.trim()} takes ${state.picked.size} ${if (state.picked.size == 1) "sitting" else "sittings"}.")
                     Text(state.picked.joinToString(", ") { it.label }, style = MaterialTheme.typography.bodySmall)
@@ -406,8 +410,6 @@ fun HotelHallBookingScreen(
                     Text("${AmountFormat.format(state.total)} before service charge and VAT. Nothing is billed yet — that happens on the folio.")
                 }
             },
-            confirmButton = { PrimaryButton(text = "Book", onClick = viewModel::confirm, isLoading = state.isSaving, compact = true) },
-            dismissButton = { LinkButton(text = "Not yet", onClick = viewModel::notYet, enabled = !state.isSaving) },
         )
     }
 }
@@ -485,11 +487,5 @@ private fun SittingCell(cell: HallSitting, isChosen: Boolean, onClick: () -> Uni
 }
 
 private fun pickHallDate(context: Context, initial: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

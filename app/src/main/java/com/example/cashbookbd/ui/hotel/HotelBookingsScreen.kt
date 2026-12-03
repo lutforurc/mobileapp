@@ -1,6 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
@@ -719,15 +719,7 @@ private fun pickBookingDate(
     onPicked: (SimpleDate) -> Unit,
 ) {
     val start = initial ?: SimpleDate.today()
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        start.year,
-        start.month - 1,
-        start.day,
-    ).show()
+    showDatePicker(context, start, onPicked)
 }
 
 /** A small icon on a soft tinted circle — the card's colour, in one place. */

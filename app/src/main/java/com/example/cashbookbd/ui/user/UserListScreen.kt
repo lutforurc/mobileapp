@@ -19,7 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -467,10 +467,13 @@ private fun TemporaryPasswordDialog(
     onDismiss: () -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Temporary password") },
-        text = {
+    AppDialog(
+        title = "Temporary password",
+        confirmText = "Copy",
+        onConfirm = { clipboard.setText(AnnotatedString(password)) },
+        onDismiss = onDismiss,
+        dismissText = "Close",
+        content = {
             Column {
                 if (email.isNotBlank()) {
                     Text(
@@ -492,12 +495,6 @@ private fun TemporaryPasswordDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        },
-        confirmButton = {
-            LinkButton(text = "Copy", onClick = { clipboard.setText(AnnotatedString(password)) })
-        },
-        dismissButton = {
-            LinkButton(text = "Close", onClick = onDismiss)
         },
     )
 }

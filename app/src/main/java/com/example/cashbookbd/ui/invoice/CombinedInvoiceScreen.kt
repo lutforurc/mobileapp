@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +56,12 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.FormBarFigure
+import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.FormHeroFigure
+import com.example.cashbookbd.ui.components.FormMessage
+import com.example.cashbookbd.ui.components.HeroSheet
+import androidx.compose.ui.text.input.ImeAction
 import com.example.cashbookbd.ui.components.TutorialScreens
 import com.example.cashbookbd.ui.components.TutorialVideoLink
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
@@ -547,148 +552,184 @@ fun CombinedInvoiceScreen(
         modifier = modifier,
         actions = { TutorialVideoLink(screenKey = TutorialScreens.COMBINED_ENTRY_TRADING) },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // Design C: one figure in the blue zone, the fields on the sheet,
+        // Save pinned in the bar below them.
+        HeroSheet(
+            modifier = Modifier.fillMaxSize(),
+            hero = { FormHeroFigure(figure = AmountFormat.format(state.salesTotal), caption = "Sales Tk.") },
         ) {
-            if (state.editLoading) {
-                com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
-            }
-            state.editingNumber?.let { number ->
-                com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(number))
-            }
-            SearchableLedgerDropdown(
-                selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchAccounts,
-                label = "Select Supplier",
-            )
-            SearchableLedgerDropdown(
-                selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchAccounts,
-                label = "Select Customer",
-            )
-            AppTextField(
-                value = state.vehicleNumber,
-                onValueChange = viewModel::onVehicleNumberChange,
-                label = "Vehicle Number",
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SearchableSelectDropdown(
-                selected = state.purchaseOrder?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
-                onSelected = viewModel::onPurchaseOrderSelected,
-                search = viewModel::searchPurchaseOrders,
-                label = "Select Purchase Order",
-                placeholder = "Type 3+ chars to search…",
-                emptyText = "No order found",
-            )
-            SearchableSelectDropdown(
-                selected = state.salesOrder?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
-                onSelected = viewModel::onSalesOrderSelected,
-                search = viewModel::searchSalesOrders,
-                label = "Select Sales Order",
-                placeholder = "Type 3+ chars to search…",
-                emptyText = "No order found",
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppTextField(
-                    value = state.amount,
-                    onValueChange = viewModel::onAmountChange,
-                    label = "Transaction Amount",
-                    caption = "Amount Tk.",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (state.editLoading) {
+                    com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
+                }
+                state.editingNumber?.let { number ->
+                    com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(number))
+                }
+                SearchableLedgerDropdown(
+                    selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchAccounts,
+                    label = "Select Supplier",
+                )
+                SearchableLedgerDropdown(
+                    selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchAccounts,
+                    label = "Select Customer",
                 )
                 AppTextField(
-                    value = state.discount,
-                    onValueChange = viewModel::onDiscountChange,
-                    label = "Discount Amount",
-                    caption = "Discount",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
+                    value = state.vehicleNumber,
+                    onValueChange = viewModel::onVehicleNumberChange,
+                    label = "Vehicle Number",
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                SearchableSelectDropdown(
+                    selected = state.purchaseOrder?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
+                    onSelected = viewModel::onPurchaseOrderSelected,
+                    search = viewModel::searchPurchaseOrders,
+                    label = "Select Purchase Order",
+                    placeholder = "Type 3+ chars to search…",
+                    emptyText = "No order found",
+                )
+                SearchableSelectDropdown(
+                    selected = state.salesOrder?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
+                    onSelected = viewModel::onSalesOrderSelected,
+                    search = viewModel::searchSalesOrders,
+                    label = "Select Sales Order",
+                    placeholder = "Type 3+ chars to search…",
+                    emptyText = "No order found",
+                )
+
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                ProductEntry(state = state, viewModel = viewModel)
+
+                if (state.lines.isNotEmpty()) {
+                    CombinedLinesList(
+                        lines = state.lines,
+                        purchaseTotal = state.purchaseTotal,
+                        salesTotal = state.salesTotal,
+                        onRemove = viewModel::removeLine,
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AppTextField(
+                        value = state.amount,
+                        onValueChange = viewModel::onAmountChange,
+                        label = "Transaction Amount",
+                        imeAction = ImeAction.Next,
+                        caption = "Amount Tk.",
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AppTextField(
+                        value = state.discount,
+                        onValueChange = viewModel::onDiscountChange,
+                        label = "Discount Amount",
+                        imeAction = ImeAction.Next,
+                        caption = "Discount",
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                // The Both/Sales posting toggle — Sales pays the supplier 0.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = state.onlySalesPosting,
+                        onCheckedChange = viewModel::onOnlySalesToggle,
+                        enabled = (state.amount.toDoubleOrNull() ?: 0.0) > 0.0,
+                    )
+                    Text(
+                        text = if (state.onlySalesPosting) "Post amount: Sales only" else "Post amount: Both sides",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 10.dp),
+                    )
+                }
+
+                AppTextField(
+                    value = state.notes,
+                    onValueChange = viewModel::onNotesChange,
+                    label = "Notes",
+                    imeAction = ImeAction.Done,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (state.showNotesApplyTo) {
+                    AppSelectDropdown(
+                        label = "Notes apply to",
+                        options = NOTES_APPLY_OPTIONS,
+                        selected = NOTES_APPLY_OPTIONS.firstOrNull { it.id == state.notesApplyTo },
+                        onSelected = { viewModel.onNotesApplyToSelected(it.id) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // After the lines and before Save, like the Purchase Invoice it
+                // borrows this from: it is not part of entering a line, it says
+                // what the whole entry counts against. Hidden where neither party
+                // tracks anything.
+                if (state.trackedProducts.isNotEmpty()) {
+                    AppSelectDropdown(
+                        label = "Select Product (Optional)",
+                        options = state.trackedProducts,
+                        selected = state.trackedProduct,
+                        onSelected = viewModel::onTrackedProductSelected,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
 
-            // The Both/Sales posting toggle — Sales pays the supplier 0.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(
-                    checked = state.onlySalesPosting,
-                    onCheckedChange = viewModel::onOnlySalesToggle,
-                    enabled = (state.amount.toDoubleOrNull() ?: 0.0) > 0.0,
-                )
-                Text(
-                    text = if (state.onlySalesPosting) "Post amount: Sales only" else "Post amount: Both sides",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(start = 10.dp),
-                )
-            }
-
-            AppTextField(
-                value = state.notes,
-                onValueChange = viewModel::onNotesChange,
-                label = "Notes",
-                modifier = Modifier.fillMaxWidth(),
+            // Outside the scroll, so the result of a save is never off-screen.
+            FormMessage(
+                text = state.message,
+                isError = state.isError,
+                modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
-            if (state.showNotesApplyTo) {
-                AppSelectDropdown(
-                    label = "Notes apply to",
-                    options = NOTES_APPLY_OPTIONS,
-                    selected = NOTES_APPLY_OPTIONS.firstOrNull { it.id == state.notesApplyTo },
-                    onSelected = { viewModel.onNotesApplyToSelected(it.id) },
+
+            FormBottomBar(
+                summary = {
+                    // While Save is off, the bar names what it is waiting for.
+                    val missing = state.saveBlocker()
+                    if (missing != null) {
+                        FormBarFigure(label = missing, value = "")
+                    } else {
+                        FormBarFigure(label = "Purchase Tk.", value = AmountFormat.format(state.purchaseTotal))
+                    }
+                },
+            ) {
+                PrimaryButton(
+                    text = if (state.editingNumber != null) "Update Combined Invoice" else "Save Combined Invoice",
+                    onClick = viewModel::submit,
+                    enabled = state.canSubmit,
+                    isLoading = state.isSubmitting,
                     modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            ProductEntry(state = state, viewModel = viewModel)
-
-            // After the lines and before Save, like the Purchase Invoice it
-            // borrows this from: it is not part of entering a line, it says
-            // what the whole entry counts against. Hidden where neither party
-            // tracks anything.
-            if (state.trackedProducts.isNotEmpty()) {
-                AppSelectDropdown(
-                    label = "Select Product (Optional)",
-                    options = state.trackedProducts,
-                    selected = state.trackedProduct,
-                    onSelected = viewModel::onTrackedProductSelected,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            PrimaryButton(
-                text = if (state.editingNumber != null) "Update Combined Invoice" else "Save Combined Invoice",
-                onClick = viewModel::submit,
-                enabled = state.canSubmit,
-                isLoading = state.isSubmitting,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            state.message?.let { message ->
-                Text(
-                    text = message,
-                    color = if (state.isError) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (state.lines.isNotEmpty()) {
-                CombinedLinesList(
-                    lines = state.lines,
-                    purchaseTotal = state.purchaseTotal,
-                    salesTotal = state.salesTotal,
-                    onRemove = viewModel::removeLine,
                 )
             }
         }
     }
+}
+
+/**
+ * What [CombinedInvoiceUiState.canSubmit] is still waiting for, named by the
+ * field's own label; null when nothing is missing. Mirrors that rule, adds none.
+ */
+private fun CombinedInvoiceUiState.saveBlocker(): String? = when {
+    canSubmit || isSubmitting || editLoading -> null
+    supplier == null -> "Select Supplier"
+    customer == null -> "Select Customer"
+    lines.isEmpty() -> "Add Item"
+    (amount.toDoubleOrNull() ?: -1.0) < 0.0 -> "Transaction Amount"
+    else -> null
 }
 
 /** Product picker + Bag/Variance/Qty/Purchase Rate/Sales Rate + Add. */
@@ -707,6 +748,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             value = state.bag,
             onValueChange = viewModel::onBagChange,
             label = "Bag Number",
+            imeAction = ImeAction.Next,
             caption = "Bag",
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
@@ -724,6 +766,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             value = state.variance,
             onValueChange = viewModel::onVarianceChange,
             label = "Weight Variance",
+            imeAction = ImeAction.Next,
             caption = "Weight Variance",
             enabled = state.varianceEnabled,
             keyboardType = KeyboardType.Decimal,
@@ -733,6 +776,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             value = state.qty,
             onValueChange = viewModel::onQtyChange,
             label = "Quantity",
+            imeAction = ImeAction.Next,
             caption = "Quantity",
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
@@ -743,6 +787,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             value = state.purchaseRate,
             onValueChange = viewModel::onPurchaseRateChange,
             label = "Purchase Rate",
+            imeAction = ImeAction.Next,
             caption = "Purchase Rate",
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
@@ -751,6 +796,7 @@ private fun ProductEntry(state: CombinedInvoiceUiState, viewModel: CombinedInvoi
             value = state.salesRate,
             onValueChange = viewModel::onSalesRateChange,
             label = "Sales Rate",
+            imeAction = ImeAction.Done,
             caption = "Sales Rate",
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
@@ -774,55 +820,53 @@ private fun CombinedLinesList(
 ) {
     // The foot sums the Quantity column beside the money (web 182ed65e).
     val totalQty = lines.sumOf { it.qty }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            lines.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(line.product.rowLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        lines.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(line.product.rowLabel, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    Text(
+                        text = "Qty ${AmountFormat.format(line.qty)}${line.product.unit.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Pur ${AmountFormat.format(line.purchasePrice)} → ${AmountFormat.format(line.purchaseTotal)}   •   " +
+                            "Sale ${AmountFormat.format(line.salesPrice)} → ${AmountFormat.format(line.salesTotal)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (line.variance.isNotBlank() && line.varianceType.isNotBlank()) {
                         Text(
-                            text = "Qty ${AmountFormat.format(line.qty)}${line.product.unit.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""}",
+                            text = "Variance ${line.varianceType}${line.variance}" +
+                                (line.bag.takeIf { it.isNotBlank() }?.let { "   •   Bag $it" } ?: ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            text = "Pur ${AmountFormat.format(line.purchasePrice)} → ${AmountFormat.format(line.purchaseTotal)}   •   " +
-                                "Sale ${AmountFormat.format(line.salesPrice)} → ${AmountFormat.format(line.salesTotal)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (line.variance.isNotBlank() && line.varianceType.isNotBlank()) {
-                            Text(
-                                text = "Variance ${line.varianceType}${line.variance}" +
-                                    (line.bag.takeIf { it.isNotBlank() }?.let { "   •   Bag $it" } ?: ""),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    IconButton(onClick = { onRemove(index) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
                     }
                 }
+                IconButton(onClick = { onRemove(index) }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
+                }
             }
-            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Total", fontWeight = AppFontWeight.Bold)
-                Text("Qty ${AmountFormat.format(totalQty)}", fontWeight = AppFontWeight.Bold)
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Purchase Tk.", fontWeight = AppFontWeight.Bold)
-                Text(AmountFormat.format(purchaseTotal), fontWeight = AppFontWeight.Bold)
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Sales Tk.", fontWeight = AppFontWeight.Bold)
-                Text(AmountFormat.format(salesTotal), fontWeight = AppFontWeight.Bold)
-            }
+        }
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Total", fontWeight = AppFontWeight.Bold)
+            Text("Qty ${AmountFormat.format(totalQty)}", fontWeight = AppFontWeight.Bold)
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Purchase Tk.", fontWeight = AppFontWeight.Bold)
+            Text(AmountFormat.format(purchaseTotal), fontWeight = AppFontWeight.Bold)
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Sales Tk.", fontWeight = AppFontWeight.Bold)
+            Text(AmountFormat.format(salesTotal), fontWeight = AppFontWeight.Bold)
         }
     }
 }

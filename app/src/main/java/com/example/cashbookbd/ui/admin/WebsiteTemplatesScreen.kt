@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -236,7 +236,7 @@ fun WebsiteTemplatesScreen(
                                     } else {
                                         LinkButton(text = "Publish", enabled = !busy, onClick = { viewModel.publish(row) }, color = MaterialTheme.appColors.success)
                                     }
-                                    LinkButton(text = "Delete", enabled = !busy, onClick = { viewModel.askDelete(row) }, color = MaterialTheme.colorScheme.error)
+                                    LinkButton(text = "Delete", enabled = !busy, onClick = { viewModel.askDelete(row) }, color = MaterialTheme.appColors.dangerText)
                                 }
                             }
                         }
@@ -255,12 +255,13 @@ fun WebsiteTemplatesScreen(
     }
 
     state.askDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Delete template?") },
-            text = { Text("Delete \"${row.name}\"? Companies that already used it keep their own copies.") },
-            confirmButton = { LinkButton(text = "Delete", onClick = viewModel::confirmDelete, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissDelete) },
+        AppAlertDialog(
+            title = "Delete template?",
+            message = "Delete \"${row.name}\"? Companies that already used it keep their own copies.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            destructive = true,
         )
     }
 }

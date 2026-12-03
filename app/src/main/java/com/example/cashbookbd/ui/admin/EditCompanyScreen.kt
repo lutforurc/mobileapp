@@ -363,7 +363,7 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
                 Text(
                     text = "Company Name (Bangla) is required while the company runs in Bangla.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = MaterialTheme.appColors.dangerText,
                 )
             }
         }

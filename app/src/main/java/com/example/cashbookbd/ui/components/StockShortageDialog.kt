@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -47,10 +46,10 @@ fun StockShortageDialog(
         "You can $action anyway."
     }
 
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text("Not Enough Stock") },
-        text = {
+    AppDialogFrame(
+        title = "Not Enough Stock",
+        onDismiss = onCancel,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 when {
                     warning.rows.isNotEmpty() -> {

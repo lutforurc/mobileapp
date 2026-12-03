@@ -175,7 +175,12 @@ class SettingsRepository(
                 )
             )
         } catch (e: IOException) {
-            Resource.Error("No internet connection. Please check your network and try again.")
+            // isAmbiguous marks "the server never answered" (offline, timeout):
+            // the one failure a cold start may ride out on the cached settings.
+            Resource.Error(
+                "No internet connection. Please check your network and try again.",
+                isAmbiguous = true,
+            )
         } catch (e: HttpException) {
             if (e.code() == HTTP_UNAUTHORIZED) {
                 Resource.Error("Your session has expired. Please log in again.", isUnauthorized = true)

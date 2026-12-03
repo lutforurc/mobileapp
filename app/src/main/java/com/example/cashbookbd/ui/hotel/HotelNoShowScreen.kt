@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -249,10 +249,15 @@ fun HotelNoShowScreen(
 
     if (state.confirm && state.info != null) {
         val info = state.info!!
-        AlertDialog(
-            onDismissRequest = viewModel::dismissConfirm,
-            title = { Text("Mark ${info.booking.bookingNo} as a no-show?") },
-            text = {
+        AppDialog(
+            title = "Mark ${info.booking.bookingNo} as a no-show?",
+            confirmText = "Mark as a no-show",
+            onConfirm = viewModel::post,
+            onDismiss = viewModel::dismissConfirm,
+            dismissText = "Keep it",
+            destructive = true,
+            isLoading = state.isWorking,
+            content = {
                 Text(
                     buildString {
                         append("${info.nightsHeld} night${if (info.nightsHeld == 1) "" else "s"} go back on sale.")
@@ -265,17 +270,6 @@ fun HotelNoShowScreen(
                     }
                 )
             },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Mark as a no-show",
-                    onClick = viewModel::post,
-                    enabled = !state.isWorking,
-                    isLoading = state.isWorking,
-                    compact = true,
-                    containerColor = MaterialTheme.appColors.danger,
-                )
-            },
-            dismissButton = { LinkButton(text = "Keep it", onClick = viewModel::dismissConfirm, enabled = !state.isWorking) },
         )
     }
 }

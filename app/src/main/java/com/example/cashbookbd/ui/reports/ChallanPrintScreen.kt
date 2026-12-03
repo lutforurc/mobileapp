@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.appColors
 import android.annotation.SuppressLint
 import android.content.Context
 import android.print.PrintAttributes
@@ -86,7 +87,7 @@ fun ChallanPrintScreen(
                         .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(error!!, color = MaterialTheme.colorScheme.error)
+                    Text(error!!, color = MaterialTheme.appColors.dangerText)
                 }
 
                 html == null -> Box(

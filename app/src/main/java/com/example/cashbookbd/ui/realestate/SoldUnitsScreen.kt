@@ -1,12 +1,13 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -814,10 +814,12 @@ fun SoldUnitsScreen(
         } else {
             "B-${(sale.bookingFormVersions.maxOrNull() ?: 0) + 1}"
         }
-        AlertDialog(
-            onDismissRequest = viewModel::cancelGenerate,
-            title = { Text("Generate $paperName?") },
-            text = {
+        AppDialog(
+            title = "Generate $paperName?",
+            confirmText = "Generate",
+            onConfirm = viewModel::confirmGenerate,
+            onDismiss = viewModel::cancelGenerate,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         "This saves $paperName $nextCopy for receipt " +
@@ -847,10 +849,6 @@ fun SoldUnitsScreen(
                     )
                 }
             },
-            confirmButton = {
-                PrimaryButton(text = "Generate", onClick = viewModel::confirmGenerate, compact = true)
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelGenerate) },
         )
     }
 
@@ -860,20 +858,19 @@ fun SoldUnitsScreen(
     state.pendingWithdraw?.let { target ->
         val paperName = if (target.kind == PaperKind.LETTER) "letter" else "booking form"
         val copyName = (if (target.kind == PaperKind.LETTER) "L-" else "B-") + target.version
-        AlertDialog(
-            onDismissRequest = viewModel::cancelWithdraw,
-            title = { Text("Withdraw $paperName $copyName?") },
-            text = {
+        AppDialog(
+            title = "Withdraw $paperName $copyName?",
+            confirmText = "Withdraw",
+            onConfirm = viewModel::confirmWithdraw,
+            onDismiss = viewModel::cancelWithdraw,
+            destructive = true,
+            content = {
                 Text(
                     "This removes the issued copy $copyName for receipt " +
                         "${target.sale.receiptNo.ifBlank { "(no receipt)" }}. It cannot be " +
                         "printed again afterwards, and the number is not reused.",
                 )
             },
-            confirmButton = {
-                LinkButton(text = "Withdraw", onClick = viewModel::confirmWithdraw, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelWithdraw) },
         )
     }
 
@@ -884,10 +881,15 @@ fun SoldUnitsScreen(
     // sale standing instead.
     state.pendingCancel?.let { sale ->
         val reasonOk = state.cancelReason.trim().length >= 3
-        AlertDialog(
-            onDismissRequest = viewModel::dismissCancel,
-            title = { Text("Cancel Sale?") },
-            text = {
+        AppDialog(
+            title = "Cancel Sale?",
+            confirmText = "Cancel Sale",
+            onConfirm = viewModel::confirmCancel,
+            onDismiss = viewModel::dismissCancel,
+            dismissText = "Keep Sale",
+            destructive = true,
+            confirmEnabled = reasonOk,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         "Withdraw the sale for receipt " +
@@ -912,15 +914,6 @@ fun SoldUnitsScreen(
                     }
                 }
             },
-            confirmButton = {
-                LinkButton(
-                    text = "Cancel Sale",
-                    onClick = viewModel::confirmCancel,
-                    enabled = reasonOk,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            },
-            dismissButton = { LinkButton(text = "Keep Sale", onClick = viewModel::dismissCancel) },
         )
     }
 
@@ -954,10 +947,15 @@ private fun SaleNomineeDialog(
     onSave: () -> Unit,
     onClose: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("Nominee") },
-        text = {
+    AppDialog(
+        title = "Nominee",
+        confirmText = "Save",
+        onConfirm = onSave,
+        onDismiss = onClose,
+        isLoading = state.nomineeSaving,
+        confirmEnabled = !state.nomineeLoading && !state.nomineeSaving && shareProblem == null,
+        dismissEnabled = true,
+        content = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -1027,21 +1025,11 @@ private fun SaleNomineeDialog(
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                     )
                 }
             }
         },
-        confirmButton = {
-            PrimaryButton(
-                text = "Save",
-                onClick = onSave,
-                enabled = !state.nomineeLoading && !state.nomineeSaving && shareProblem == null,
-                isLoading = state.nomineeSaving,
-                compact = true,
-            )
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = onClose) },
     )
 }
 
@@ -1491,7 +1479,7 @@ private fun SoldUnitSaleBand(
                         text = "Cancel Sale",
                         onClick = { onCancelSale(sale) },
                         enabled = !isGenerating,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                     )
                 }
                 LinkButton(
@@ -1595,7 +1583,7 @@ private fun PaperChipsRow(
                     Text(
                         text = "✕",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.appColors.dangerText,
                         modifier = Modifier
                             .padding(start = 4.dp)
                             .clickable(enabled = enabled) { onWithdraw(version) },
@@ -1687,13 +1675,5 @@ private fun showSoldUnitsDatePicker(
     initial: SimpleDate,
     onPicked: (SimpleDate) -> Unit,
 ) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

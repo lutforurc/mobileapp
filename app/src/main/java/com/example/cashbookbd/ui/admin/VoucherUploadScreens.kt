@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -341,34 +342,36 @@ fun VoucherUploadScreen(
 
     viewing?.let { (row, attachment) ->
         if (state.canDelete) {
-            AlertDialog(
-                onDismissRequest = { viewing = null },
-                title = { Text(row.vrNo) },
-                text = { Text("Open this attachment, or take it off the voucher?") },
-                confirmButton = {
-                    LinkButton(text = "Remove", color = MaterialTheme.colorScheme.error, onClick = {
-                        viewing = null
-                        viewModel.askRemove(row, attachment.fileName)
-                    })
+            // "Open" is the neutral action, not the dismiss: a tap outside only closes.
+            AppDialog(
+                title = row.vrNo,
+                confirmText = "Remove",
+                onConfirm = {
+                    viewing = null
+                    viewModel.askRemove(row, attachment.fileName)
                 },
-                dismissButton = {
-                    LinkButton(text = "Open", onClick = {
-                        viewing = null
-                        com.example.cashbookbd.ui.components.openVoucherAttachment(context, attachment, isLocal)
-                    })
+                onDismiss = { viewing = null },
+                showDismiss = false,
+                destructive = true,
+                neutralText = "Open",
+                onNeutral = {
+                    viewing = null
+                    com.example.cashbookbd.ui.components.openVoucherAttachment(context, attachment, isLocal)
                 },
+                content = { Text("Open this attachment, or take it off the voucher?") },
             )
         } else {
             VoucherImageViewerDialog(attachment, isLocal) { viewing = null }
         }
     }
     state.askRemove?.let { (_, image) ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissRemove,
-            title = { Text("Remove attachment?") },
-            text = { Text("Remove $image from this voucher?") },
-            confirmButton = { LinkButton(text = "Remove", onClick = viewModel::confirmRemove, color = MaterialTheme.colorScheme.error) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissRemove) },
+        AppAlertDialog(
+            title = "Remove attachment?",
+            message = "Remove $image from this voucher?",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmRemove,
+            onDismiss = viewModel::dismissRemove,
+            destructive = true,
         )
     }
 }
@@ -522,7 +525,7 @@ fun BulkUploadScreen(
                     Card(Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(UriParts.displayName(context, uri), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                            LinkButton(text = "Remove", onClick = { askRemove = i }, color = MaterialTheme.colorScheme.error)
+                            LinkButton(text = "Remove", onClick = { askRemove = i }, color = MaterialTheme.appColors.dangerText)
                         }
                     }
                 }
@@ -532,12 +535,13 @@ fun BulkUploadScreen(
     }
 
     askRemove?.let { index ->
-        AlertDialog(
-            onDismissRequest = { askRemove = null },
-            title = { Text("Remove file?") },
-            text = { Text("Are you sure you want to remove this file?") },
-            confirmButton = { LinkButton(text = "Remove", onClick = { viewModel.remove(index); askRemove = null }) },
-            dismissButton = { LinkButton(text = "Cancel", onClick = { askRemove = null }) },
+        AppAlertDialog(
+            title = "Remove file?",
+            message = "Are you sure you want to remove this file?",
+            confirmText = "Remove",
+            onConfirm = { viewModel.remove(index); askRemove = null },
+            onDismiss = { askRemove = null },
+            destructive = true,
         )
     }
 }

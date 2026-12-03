@@ -1,7 +1,8 @@
 package com.example.cashbookbd.ui.hrm
 
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import java.util.Locale
 
 // Static choice lists, mirroring the web form's DataConstant values.
@@ -652,22 +652,15 @@ private fun OptionalDateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = modifier,
         onClick = {
-            val calendar = Calendar.getInstance()
-            Regex("""^(\d{2})/(\d{2})/(\d{4})$""").find(value)?.let { match ->
+            val current = Regex("""^(\d{2})/(\d{2})/(\d{4})$""").find(value)?.let { match ->
                 val (day, month, year) = match.destructured
-                calendar.set(year.toInt(), month.toInt() - 1, day.toInt())
+                SimpleDate(year = year.toInt(), month = month.toInt(), day = day.toInt())
             }
-            DatePickerDialog(
-                context,
-                { _, year, month, dayOfMonth ->
-                    onSelected(
-                        String.format(Locale.US, "%02d/%02d/%04d", dayOfMonth, month + 1, year),
-                    )
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH),
-            ).show()
+            showDatePicker(context, current) { picked ->
+                onSelected(
+                    String.format(Locale.US, "%02d/%02d/%04d", picked.day, picked.month, picked.year),
+                )
+            }
         },
     )
 }

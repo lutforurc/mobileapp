@@ -51,10 +51,15 @@ class MainActivity : ComponentActivity() {
         com.example.cashbookbd.core.ServerConfig.init(this)
         // The shared English → Bangla label table (the web's dictionary, shipped
         // as an asset). Loaded before the first frame so no screen flashes English.
-        UiDictionary.load(applicationContext)
+        UiDictionary.preload(applicationContext)
         // Honour the last login's "Remember me" choice before any UI reads the
         // stored token: if it was off, this cold start drops the session.
         ServiceLocator.provideAuthRepository(applicationContext).enforceRememberMePolicy()
+        // Cached-first cold start: put the last session's settings (permissions,
+        // colours, language) in memory before the first frame, so the app opens
+        // at once instead of waiting on get-settings. AFTER the policy above —
+        // a dropped token takes its cache with it. AppNavigation refreshes.
+        ServiceLocator.provideSessionRepository(applicationContext).restoreCached()
         enableEdgeToEdge()
         // Apply the stored choice before the first frame so a full-screen user
         // never sees the bars flash in on launch.

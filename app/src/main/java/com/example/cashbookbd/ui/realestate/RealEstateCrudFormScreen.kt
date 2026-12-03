@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.realestate
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -203,24 +204,7 @@ private fun ReCrudFieldRow(
             trailingIcon = Icons.Filled.DateRange,
             modifier = Modifier.fillMaxWidth(),
             onClick = {
-                val calendar = Calendar.getInstance()
-                Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(fieldState.value)?.let { match ->
-                    val (year, month, day) = match.destructured
-                    calendar.set(year.toInt(), month.toInt() - 1, day.toInt())
-                }
-                DatePickerDialog(
-                    context,
-                    { _, year, month, dayOfMonth ->
-                        onValueChanged(
-                            field.key,
-                            String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth),
-                            "",
-                        )
-                    },
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH),
-                ).show()
+                showDatePicker(context, SimpleDate.fromApi(fieldState.value)) { onValueChanged(field.key, it.toApi(), "") }
             },
         )
 

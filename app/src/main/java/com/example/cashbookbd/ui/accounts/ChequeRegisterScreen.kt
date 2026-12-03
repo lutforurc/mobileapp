@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -656,36 +657,28 @@ fun ChequeRegisterScreen(
         }
 
         state.pendingDelete?.let { row ->
-            AlertDialog(
-                onDismissRequest = viewModel::cancelDelete,
-                title = { Text("Delete this cheque?") },
-                text = {
-                    Text(
-                        "Cheque ${row.chequeNo.ifBlank { "—" }} for " +
+            AppAlertDialog(
+                title = "Delete this cheque?",
+                message = "Cheque ${row.chequeNo.ifBlank { "—" }} for " +
                             "${AmountFormat.format(row.amount)} will be removed from the " +
                             "register. Nothing is posted or unposted by this.",
-                    )
-                },
-                confirmButton = {
-                    PrimaryButton(
-                        text = "Delete",
-                        onClick = viewModel::confirmDelete,
-                        enabled = !state.isSaving,
-                        isLoading = state.isSaving,
-                        compact = true,
-                    )
-                },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDelete) },
+                confirmText = "Delete",
+                onConfirm = viewModel::confirmDelete,
+                onDismiss = viewModel::cancelDelete,
+                destructive = true,
+                isLoading = state.isSaving,
+                dismissEnabled = true,
             )
         }
 
         state.message?.let { message ->
-            AlertDialog(
-                onDismissRequest = viewModel::dismissMessage,
-                text = { Text(message) },
-                confirmButton = {
-                    PrimaryButton(text = "OK", onClick = viewModel::dismissMessage, compact = true)
-                },
+            AppDialog(
+                title = null,
+                confirmText = "OK",
+                onConfirm = viewModel::dismissMessage,
+                onDismiss = viewModel::dismissMessage,
+                showDismiss = false,
+                content = { Text(message) },
             )
         }
     }
@@ -866,10 +859,15 @@ private fun DishonourDialog(
     viewModel: ChequeRegisterViewModel,
     context: Context,
 ) {
-    AlertDialog(
-        onDismissRequest = viewModel::cancelDishonour,
-        title = { Text("Bounce cheque ${row.chequeNo.ifBlank { "—" }}?") },
-        text = {
+    AppDialog(
+        title = "Bounce cheque ${row.chequeNo.ifBlank { "—" }}?",
+        confirmText = "Bounce it",
+        onConfirm = viewModel::confirmDishonour,
+        onDismiss = viewModel::cancelDishonour,
+        isLoading = state.isSaving,
+        confirmEnabled = state.plan != null && state.plan.legs.isNotEmpty(),
+        dismissEnabled = true,
+        content = {
             // The body outgrows the screen once the legs are listed.
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
@@ -960,16 +958,6 @@ private fun DishonourDialog(
                 }
             }
         },
-        confirmButton = {
-            PrimaryButton(
-                text = "Bounce it",
-                onClick = viewModel::confirmDishonour,
-                enabled = !state.isSaving && state.plan != null && state.plan.legs.isNotEmpty(),
-                isLoading = state.isSaving,
-                compact = true,
-            )
-        },
-        dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::cancelDishonour) },
     )
 }
 

@@ -1,6 +1,5 @@
 package com.example.cashbookbd.ui.reports
 
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -581,33 +581,22 @@ fun TradeLedgerScreen(
     // Approval locks the voucher against editing, so both directions ask
     // first and name the voucher, like the web's inline Yes/No.
     state.pendingApprove?.let { row ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = viewModel::cancelAction,
-            title = { Text("Approve voucher?") },
-            text = { Text("Approve ${row.challanNo}? An approved voucher can no longer be edited.") },
-            confirmButton = {
-                com.example.cashbookbd.ui.components.LinkButton(text = "Approve", onClick = viewModel::confirmApprove)
-            },
-            dismissButton = {
-                com.example.cashbookbd.ui.components.LinkButton(text = "Cancel", onClick = viewModel::cancelAction)
-            },
+        com.example.cashbookbd.ui.components.AppAlertDialog(
+            title = "Approve voucher?",
+            message = "Approve ${row.challanNo}? An approved voucher can no longer be edited.",
+            confirmText = "Approve",
+            onConfirm = viewModel::confirmApprove,
+            onDismiss = viewModel::cancelAction,
         )
     }
     state.pendingRemoveApproval?.let { row ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = viewModel::cancelAction,
-            title = { Text("Remove approval?") },
-            text = { Text("Withdraw the approval on ${row.challanNo}? The voucher becomes editable again.") },
-            confirmButton = {
-                com.example.cashbookbd.ui.components.LinkButton(
-                    text = "Remove",
-                    onClick = viewModel::confirmRemoveApproval,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            },
-            dismissButton = {
-                com.example.cashbookbd.ui.components.LinkButton(text = "Cancel", onClick = viewModel::cancelAction)
-            },
+        com.example.cashbookbd.ui.components.AppAlertDialog(
+            title = "Remove approval?",
+            message = "Withdraw the approval on ${row.challanNo}? The voucher becomes editable again.",
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmRemoveApproval,
+            onDismiss = viewModel::cancelAction,
+            destructive = true,
         )
     }
     state.pendingChallan?.let { row ->
@@ -641,57 +630,49 @@ private fun ChallanDetailsDialog(
     var account by remember(row.voucherId) { mutableStateOf(row.accName) }
     var fare by remember(row.voucherId) { mutableStateOf(row.truckFare) }
 
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = { if (!saving) onCancel() },
-        title = { Text("Delivery challan ${row.challanNo}".trim()) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (row.vehicleNo.isNotBlank()) {
-                    Text(
-                        text = "Vehicle: ${row.vehicleNo}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
-                }
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "Driver Name",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = mobile,
-                    onValueChange = { mobile = it },
-                    label = "Driver Mobile",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = account,
-                    onValueChange = { account = it },
-                    label = "Bill To (হিসাব হবে)",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                // Text, not a number: an emptied box must stay empty. "Nobody
-                // agreed a fare" and "the fare was nothing" print differently.
-                AppTextField(
-                    value = fare,
-                    onValueChange = { v -> fare = v.filter { it.isDigit() || it == '.' } },
-                    label = "Truck Fare",
-                    modifier = Modifier.fillMaxWidth(),
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = "Delivery challan ${row.challanNo}".trim(),
+        confirmText = "Save & Print",
+        onConfirm = { onConfirm(name, mobile, account, fare) },
+        onDismiss = onCancel,
+        isLoading = saving,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (row.vehicleNo.isNotBlank()) {
+                Text(
+                    text = "Vehicle: ${row.vehicleNo}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.textOnScreenMuted,
                 )
             }
-        },
-        confirmButton = {
-            com.example.cashbookbd.ui.components.LinkButton(
-                text = if (saving) "Saving…" else "Save & Print",
-                onClick = { onConfirm(name, mobile, account, fare) },
-                enabled = !saving,
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "Driver Name",
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-        dismissButton = {
-            com.example.cashbookbd.ui.components.LinkButton(text = "Cancel", onClick = onCancel, enabled = !saving)
-        },
-    )
+            AppTextField(
+                value = mobile,
+                onValueChange = { mobile = it },
+                label = "Driver Mobile",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = account,
+                onValueChange = { account = it },
+                label = "Bill To (হিসাব হবে)",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // Text, not a number: an emptied box must stay empty. "Nobody
+            // agreed a fare" and "the fare was nothing" print differently.
+            AppTextField(
+                value = fare,
+                onValueChange = { v -> fare = v.filter { it.isDigit() || it == '.' } },
+                label = "Truck Fare",
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }
 
 @Composable
@@ -711,7 +692,7 @@ private fun TradeLedgerTable(
     val showVoucher = settings?.showVoucherImage == true
     val isLocalEnv = settings?.isLocalEnv == true
     val green = MaterialTheme.appColors.success
-    val red = MaterialTheme.colorScheme.error
+    val red = MaterialTheme.appColors.dangerText
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     val columns = buildList {
@@ -1009,13 +990,5 @@ private fun money(value: Double): String =
     if (value == 0.0) "-" else AmountFormat.format(value)
 
 private fun pickTradeDate(context: Context, initial: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        initial.year,
-        initial.month - 1,
-        initial.day,
-    ).show()
+    showDatePicker(context, initial, onPicked)
 }

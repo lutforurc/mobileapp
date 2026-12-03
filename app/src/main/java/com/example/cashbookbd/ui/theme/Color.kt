@@ -173,6 +173,25 @@ data class BrandPalette(
     val chartSeries: List<Color>,
     /** The dashboard's "Today at a glance" tile hues — the web KpiRow's own. */
     val glance: GlanceHues,
+
+    // ——— Design C (2026-12-03): solid zones and soft fills, no gradients ———
+    /** The solid blue zone on top — the top bar and the hero under it. */
+    val heroZone: Color,
+    /** Ink on [heroZone]. */
+    val onHeroZone: Color,
+    /** Secondary ink on [heroZone] — captions under the hero figure. */
+    val onHeroZoneMuted: Color,
+    /** A form field's borderless fill. */
+    val fieldFill: Color,
+    /** A disabled primary button's fill — light teal, never a grey slab. */
+    val actionSoft: Color,
+    /** Ink on [actionSoft]. */
+    val onActionSoft: Color,
+    /**
+     * Danger as small text. The accent red is for shapes and icons; as text on
+     * a white sheet it is too light, so text takes this deeper tone.
+     */
+    val dangerText: Color,
 )
 
 /**
@@ -319,6 +338,13 @@ val LightPalette = BrandPalette(
     ),
     chartSeries = ChartSeriesColors,
     glance = GlanceHueSet,
+    heroZone = BrandSheet.BlueDeep,
+    onHeroZone = BrandSheet.White,
+    onHeroZoneMuted = Color(0xFFC9D9E6),
+    fieldFill = Color(0xFFEEF1F5),
+    actionSoft = Color(0xFFD5ECEE),
+    onActionSoft = Color(0xFF0F5F6B),
+    dangerText = Color(0xFFC5281C),
 )
 
 /**
@@ -400,6 +426,18 @@ val DarkPalette = BrandPalette(
     ),
     chartSeries = ChartSeriesColors,
     glance = GlanceHueSet,
+    // A step darker than light's blue, so the zone does not glare over a dark
+    // sheet; the sheet below it is the dark card.
+    heroZone = Color(0xFF17405E),
+    onHeroZone = BrandSheet.White,
+    onHeroZoneMuted = Color(0xFFC9D9E6),
+    // The chip/input step: lighter than both the card and the screen, so a
+    // borderless field still reads as a box on either.
+    fieldFill = Color(0xFF242E39),
+    actionSoft = Color(0xFF173C46),
+    onActionSoft = Color(0xFF9FD8DE),
+    // The dark accent red already reads as text on dark surfaces.
+    dangerText = Color(0xFFFF7A6B),
 )
 
 /**
@@ -469,15 +507,10 @@ fun BrandPalette.withUserColors(mode: com.example.cashbookbd.session.UserThemeMo
     val tableBody = parseUserColor(mode.tableBody)
 
     return copy(
-        primary = primary ?: this.primary,
-        secondary = secondary ?: this.secondary,
-        // The company's own colours reach the top bar too: their primary into
-        // their secondary, each falling back to the shipped stop it replaces.
-        headerGradient = if (primary == null && secondary == null) {
-            headerGradient
-        } else {
-            listOf(primary ?: headerGradient.first(), secondary ?: headerGradient.last())
-        },
+        // Owner's decision 2026-12-03: the brand colours (primary, secondary,
+        // the blue top zone) are the same on every page as on the login screen,
+        // for every company. A company's own primary/secondary no longer moves
+        // them; its surface, border, table and status colours below still apply.
         screen = screen ?: this.screen,
         card = card ?: this.card,
         // Both border weights, like the web (410f2045): once a user names a

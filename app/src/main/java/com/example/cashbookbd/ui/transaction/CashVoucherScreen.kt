@@ -57,6 +57,12 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.FormBarFigure
+import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.FormHeroFigure
+import com.example.cashbookbd.ui.components.FormMessage
+import com.example.cashbookbd.ui.components.HeroSheet
+import androidx.compose.ui.text.input.ImeAction
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
@@ -783,170 +789,202 @@ fun CashVoucherScreen(
             )
         },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // Design C: one figure in the blue zone, the fields on the sheet,
+        // Save pinned in the bar below them.
+        HeroSheet(
+            modifier = Modifier.fillMaxSize(),
+            hero = { FormHeroFigure(figure = com.example.cashbookbd.core.AmountFormat.format(state.total), caption = state.totalLabel) },
         ) {
-            // The search row is gone (web b2135a8d): a voucher arrives from a
-            // report's Edit, and this note says which one is open.
-            if (state.isSearching) {
-                com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
-            }
-            if (state.isEditMode) {
-                com.example.cashbookbd.ui.components.FieldHint(
-                    text = com.example.cashbookbd.navigation.VoucherEdit.note(state.search),
-                )
-            }
-
-            if (state.variant == CashVoucherVariant.HEAD_OFFICE) {
-                AppSelectDropdown(
-                    label = "Select Branch",
-                    options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
-                    selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
-                    onSelected = viewModel::onBranchSelected,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
-                )
-                state.branchesError?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // The search row is gone (web b2135a8d): a voucher arrives from a
+                // report's Edit, and this note says which one is open.
+                if (state.isSearching) {
+                    com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
                 }
-            }
-
-            if (state.variant == CashVoucherVariant.TRADING) {
-                SearchableSelectDropdown(
-                    selected = state.order?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
-                    onSelected = viewModel::onOrderSelected,
-                    search = viewModel::searchOrders,
-                    label = "Select Order (Optional)",
-                    placeholder = "Type 3+ chars to search…",
-                    emptyText = "No order found",
-                )
-            }
-
-            SearchableLedgerDropdown(
-                selectedLedger = state.account?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onAccountSelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchAccounts,
-                label = "Select Account",
-            )
-
-            // `!= 0`, not `> 0`: a party in advance stands negative and must
-            // still be seen — no line at all reads as owing nothing.
-            if (state.isTiles && state.previousBalance != 0.0) {
-                Row(Modifier.fillMaxWidth()) {
-                    Text("Previous Balance", fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(com.example.cashbookbd.core.AmountFormat.format(state.previousBalance), fontWeight = AppFontWeight.SemiBold)
+                if (state.isEditMode) {
+                    com.example.cashbookbd.ui.components.FieldHint(
+                        text = com.example.cashbookbd.navigation.VoucherEdit.note(state.search),
+                    )
                 }
-            }
 
-            // Product tracking: where the branch runs tracking at all, the box
-            // stays put for every party — "No Product" where this party has
-            // nothing tracked (web 16d8de07). On a branch that has not heard
-            // of tracking the list is always empty and the form never changes.
-            if (state.trackedProducts.isNotEmpty() || state.alwaysShowProductField) {
-                AppSelectDropdown(
-                    label = "Select Product (Optional)",
-                    options = if (state.trackedProducts.isEmpty()) {
-                        listOf(SelectorOption(id = "", label = "-- No Product --"))
-                    } else {
-                        listOf(SelectorOption(id = "", label = "None")) + state.trackedProducts
-                    },
-                    selected = state.trackedProduct,
-                    onSelected = viewModel::onTrackedProductSelected,
-                    placeholder = if (state.trackedProducts.isEmpty()) "-- No Product --" else "None",
-                    modifier = Modifier.fillMaxWidth(),
+                if (state.variant == CashVoucherVariant.HEAD_OFFICE) {
+                    AppSelectDropdown(
+                        label = "Select Branch",
+                        options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
+                        selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
+                        onSelected = viewModel::onBranchSelected,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
+                    )
+                    state.branchesError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                if (state.variant == CashVoucherVariant.TRADING) {
+                    SearchableSelectDropdown(
+                        selected = state.order?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
+                        onSelected = viewModel::onOrderSelected,
+                        search = viewModel::searchOrders,
+                        label = "Select Order (Optional)",
+                        placeholder = "Type 3+ chars to search…",
+                        emptyText = "No order found",
+                    )
+                }
+
+                SearchableLedgerDropdown(
+                    selectedLedger = state.account?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onAccountSelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchAccounts,
+                    label = "Select Account",
                 )
-            }
 
-            AppTextField(
-                value = state.remarks,
-                onValueChange = viewModel::onRemarksChange,
-                label = "Enter Remarks",
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (state.remarkSuggestions.isNotEmpty()) {
-                RemarkSuggestions(
-                    suggestions = state.remarkSuggestions,
-                    onPicked = viewModel::onSuggestionPicked,
-                )
-            }
+                // `!= 0`, not `> 0`: a party in advance stands negative and must
+                // still be seen — no line at all reads as owing nothing.
+                if (state.isTiles && state.previousBalance != 0.0) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text("Previous Balance", fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(com.example.cashbookbd.core.AmountFormat.format(state.previousBalance), fontWeight = AppFontWeight.SemiBold)
+                    }
+                }
 
-            AppTextField(
-                value = state.amount,
-                onValueChange = viewModel::onAmountChange,
-                label = "Amount (Tk.)",
-                keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                // Product tracking: where the branch runs tracking at all, the box
+                // stays put for every party — "No Product" where this party has
+                // nothing tracked (web 16d8de07). On a branch that has not heard
+                // of tracking the list is always empty and the form never changes.
+                if (state.trackedProducts.isNotEmpty() || state.alwaysShowProductField) {
+                    AppSelectDropdown(
+                        label = "Select Product (Optional)",
+                        options = if (state.trackedProducts.isEmpty()) {
+                            listOf(SelectorOption(id = "", label = "-- No Product --"))
+                        } else {
+                            listOf(SelectorOption(id = "", label = "None")) + state.trackedProducts
+                        },
+                        selected = state.trackedProduct,
+                        onSelected = viewModel::onTrackedProductSelected,
+                        placeholder = if (state.trackedProducts.isEmpty()) "-- No Product --" else "None",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
-            if (state.isTiles) {
                 AppTextField(
-                    value = state.discount,
-                    onValueChange = viewModel::onDiscountChange,
-                    label = "Discount (Tk.)",
+                    value = state.remarks,
+                    onValueChange = viewModel::onRemarksChange,
+                    label = "Enter Remarks",
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (state.remarkSuggestions.isNotEmpty()) {
+                    RemarkSuggestions(
+                        suggestions = state.remarkSuggestions,
+                        onPicked = viewModel::onSuggestionPicked,
+                    )
+                }
+
+                AppTextField(
+                    value = state.amount,
+                    onValueChange = viewModel::onAmountChange,
+                    label = "Amount (Tk.)",
+                    imeAction = if (state.isTiles) ImeAction.Next else ImeAction.Done,
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                // The arithmetic the desk does in its head.
-                if (state.previousBalance != 0.0) {
-                    val amt = state.amount.toDoubleOrNull() ?: 0.0
-                    val disc = state.discount.toDoubleOrNull() ?: 0.0
-                    fun fmt(v: Double) = com.example.cashbookbd.core.AmountFormat.format(v)
-                    Text(
-                        "Current Balance = Previous Balance − Amount (Tk.) − Discount (Tk.)\n" +
-                            "${fmt(state.previousBalance)} − ${fmt(amt)} − ${fmt(disc)} = ${fmt(state.previousBalance - amt - disc)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+                if (state.isTiles) {
+                    AppTextField(
+                        value = state.discount,
+                        onValueChange = viewModel::onDiscountChange,
+                        label = "Discount (Tk.)",
+                        imeAction = ImeAction.Next,
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // The arithmetic the desk does in its head.
+                    if (state.previousBalance != 0.0) {
+                        val amt = state.amount.toDoubleOrNull() ?: 0.0
+                        val disc = state.discount.toDoubleOrNull() ?: 0.0
+                        fun fmt(v: Double) = com.example.cashbookbd.core.AmountFormat.format(v)
+                        Text(
+                            "Current Balance = Previous Balance − Amount (Tk.) − Discount (Tk.)\n" +
+                                "${fmt(state.previousBalance)} − ${fmt(amt)} − ${fmt(disc)} = ${fmt(state.previousBalance - amt - disc)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    AppTextField(
+                        value = state.manualVoucherNo,
+                        onValueChange = viewModel::onManualVoucherNoChange,
+                        label = "Manual Voucher Number",
+                        imeAction = ImeAction.Done,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                AppTextField(
-                    value = state.manualVoucherNo,
-                    onValueChange = viewModel::onManualVoucherNoChange,
-                    label = "Manual Voucher Number",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SecondaryButton(
                     text = "Add New",
                     onClick = viewModel::addLine,
                     enabled = state.canAdd,
                     icon = Icons.Filled.Add,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 )
+
+                if (state.lines.isNotEmpty()) {
+                    VoucherLinesList(
+                        lines = state.lines,
+                        totalLabel = state.totalLabel,
+                        onEdit = viewModel::editLine,
+                        onRemove = viewModel::removeLine,
+                        total = state.total,
+                    )
+                }
+            }
+
+            // Outside the scroll, so the result of a save is never off-screen.
+            FormMessage(
+                text = state.message,
+                isError = state.isError,
+                modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
+            )
+
+            FormBottomBar(
+                summary = {
+                    // While Save is off, the bar names what it is waiting for.
+                    val missing = state.saveBlocker()
+                    if (missing != null) {
+                        FormBarFigure(label = missing, value = "")
+                    } else {
+                        FormBarFigure(label = state.totalLabel, value = com.example.cashbookbd.core.AmountFormat.format(state.total))
+                    }
+                },
+            ) {
                 PrimaryButton(
                     text = if (state.isEditMode) "Update" else "Save",
                     onClick = viewModel::submit,
                     enabled = state.canSave,
                     isLoading = state.isSubmitting,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            state.message?.let { message ->
-                Text(
-                    text = message,
-                    color = if (state.isError) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (state.lines.isNotEmpty()) {
-                VoucherLinesList(
-                    lines = state.lines,
-                    totalLabel = state.totalLabel,
-                    onEdit = viewModel::editLine,
-                    onRemove = viewModel::removeLine,
-                    total = state.total,
                 )
             }
         }
     }
+}
+
+/**
+ * What [CashVoucherUiState.canSave] is still waiting for, named by the
+ * control's own label; null when nothing is missing. Mirrors that rule, adds none.
+ */
+private fun CashVoucherUiState.saveBlocker(): String? = when {
+    canSave || isSubmitting -> null
+    variant == CashVoucherVariant.HEAD_OFFICE && selectedBranch == null -> "Select Branch"
+    lines.isEmpty() -> "Add New"
+    else -> null
 }
 
 /** Server remark suggestions under the field; tapping one fills it in. */
@@ -978,66 +1016,64 @@ private fun VoucherLinesList(
     onRemove: (Int) -> Unit,
     total: Double,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            lines.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(line.account.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-                        if (line.remarks.isNotBlank()) {
-                            Text(
-                                text = line.remarks,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                            )
-                        }
-                        if (line.orderText.isNotBlank()) {
-                            Text(
-                                text = "Order: ${line.orderText}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        if (line.trackedProductName.isNotBlank()) {
-                            Text(
-                                text = "Product: ${line.trackedProductName}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        // The web's Project / Branch column on Head Office rows.
-                        if (line.branchName.isNotBlank()) {
-                            Text(
-                                text = "Branch: ${line.branchName}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        lines.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(line.account.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    if (line.remarks.isNotBlank()) {
+                        Text(
+                            text = line.remarks,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                        )
                     }
-                    Text(
-                        text = AmountFormat.format(line.amount),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = AppFontWeight.SemiBold,
-                    )
-                    IconButton(onClick = { onEdit(index) }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit line", tint = MaterialTheme.colorScheme.primary)
+                    if (line.orderText.isNotBlank()) {
+                        Text(
+                            text = "Order: ${line.orderText}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    IconButton(onClick = { onRemove(index) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Remove line", tint = MaterialTheme.colorScheme.error)
+                    if (line.trackedProductName.isNotBlank()) {
+                        Text(
+                            text = "Product: ${line.trackedProductName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // The web's Project / Branch column on Head Office rows.
+                    if (line.branchName.isNotBlank()) {
+                        Text(
+                            text = "Branch: ${line.branchName}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
+                Text(
+                    text = AmountFormat.format(line.amount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
+                IconButton(onClick = { onEdit(index) }) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit line", tint = MaterialTheme.colorScheme.primary)
+                }
+                IconButton(onClick = { onRemove(index) }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Remove line", tint = MaterialTheme.colorScheme.error)
+                }
             }
-            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(totalLabel, fontWeight = AppFontWeight.Bold)
-                Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
-            }
+        }
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(totalLabel, fontWeight = AppFontWeight.Bold)
+            Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
         }
     }
 }

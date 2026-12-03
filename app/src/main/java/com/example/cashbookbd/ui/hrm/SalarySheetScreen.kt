@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -264,18 +264,15 @@ fun SalarySheetScreen(
     state.confirmingSerial?.let { serial ->
         val row = state.rows.firstOrNull { it.serial == serial }
         if (row != null) {
-            AlertDialog(
-                onDismissRequest = viewModel::onConfirmDismiss,
-                title = { Text("Pay salary?") },
-                text = {
-                    Text(
-                        "This will pay the full due of ${AmountFormat.format(row.due)} for " +
-                            "${monthLabel(row.paymentMonth)} (${row.employees} employees). " +
-                            "This posts a real cash payment voucher.",
-                    )
-                },
-                confirmButton = { LinkButton(text = "Pay", onClick = { viewModel.pay(row) }) },
-                dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::onConfirmDismiss) },
+            AppAlertDialog(
+                title = "Pay salary?",
+                message = "This will pay the full due of ${AmountFormat.format(row.due)} for " +
+                    "${monthLabel(row.paymentMonth)} (${row.employees} employees). " +
+                    "This posts a real cash payment voucher.",
+                confirmText = "Pay",
+                onConfirm = { viewModel.pay(row) },
+                onDismiss = viewModel::onConfirmDismiss,
+                dismissText = "Cancel",
             )
         }
     }

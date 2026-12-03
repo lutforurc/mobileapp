@@ -1,11 +1,11 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.runtime.getValue
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -262,14 +262,4 @@ private fun DateField(
         icon = Icons.Filled.DateRange,
         modifier = modifier,
     )
-}
-
-private fun showDatePicker(context: Context, current: SimpleDate, onPicked: (SimpleDate) -> Unit) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth -> onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth)) },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
 }

@@ -2,7 +2,8 @@ package com.example.cashbookbd.ui.hrm
 
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.showDatePicker
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -195,15 +196,7 @@ internal fun HrmDateField(
         trailingIcon = Icons.Filled.DateRange,
         modifier = modifier,
         onClick = {
-            DatePickerDialog(
-                context,
-                { _, year, month, dayOfMonth ->
-                    onSelected(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-                },
-                value.year,
-                value.month - 1, // DatePicker months are 0-based.
-                value.day,
-            ).show()
+            showDatePicker(context, value, onSelected)
         },
     )
 }
@@ -228,25 +221,16 @@ internal fun HrmYearField(
 
     if (showDialog) {
         var year by remember { mutableStateOf(value) }
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDialog = false },
-            confirmButton = {
-                com.example.cashbookbd.ui.components.LinkButton(
-                    text = "OK",
-                    onClick = {
-                        onSelected(year)
-                        showDialog = false
-                    },
-                )
+        AppDialog(
+            title = "Select Year",
+            confirmText = "OK",
+            onConfirm = {
+                onSelected(year)
+                showDialog = false
             },
-            dismissButton = {
-                com.example.cashbookbd.ui.components.LinkButton(
-                    text = "Cancel",
-                    onClick = { showDialog = false },
-                )
-            },
-            title = { Text("Select Year") },
-            text = {
+            onDismiss = { showDialog = false },
+            dismissText = "Cancel",
+            content = {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -286,27 +270,18 @@ internal fun HrmMonthField(
             "Jan", "Feb", "Mar", "Apr", "May", "Jun",
             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
         )
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDialog = false },
-            confirmButton = {
-                com.example.cashbookbd.ui.components.LinkButton(
-                    text = "OK",
-                    onClick = {
-                        onSelected(
-                            com.example.cashbookbd.ui.reports.model.MonthYear(year = year, month = month),
-                        )
-                        showDialog = false
-                    },
+        AppDialog(
+            title = "Select Month & Year",
+            confirmText = "OK",
+            onConfirm = {
+                onSelected(
+                    com.example.cashbookbd.ui.reports.model.MonthYear(year = year, month = month),
                 )
+                showDialog = false
             },
-            dismissButton = {
-                com.example.cashbookbd.ui.components.LinkButton(
-                    text = "Cancel",
-                    onClick = { showDialog = false },
-                )
-            },
-            title = { Text("Select Month & Year") },
-            text = {
+            onDismiss = { showDialog = false },
+            dismissText = "Cancel",
+            content = {
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

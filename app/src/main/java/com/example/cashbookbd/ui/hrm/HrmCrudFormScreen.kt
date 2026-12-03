@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.hrm
 
-import android.app.DatePickerDialog
+import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +58,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -458,24 +458,17 @@ private fun CrudFieldRow(
                 trailingIcon = Icons.Filled.DateRange,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
-                    val calendar = Calendar.getInstance()
-                    Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(fieldState.value)?.let { match ->
+                    val current = Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(fieldState.value)?.let { match ->
                         val (year, month, day) = match.destructured
-                        calendar.set(year.toInt(), month.toInt() - 1, day.toInt())
+                        SimpleDate(year = year.toInt(), month = month.toInt(), day = day.toInt())
                     }
-                    DatePickerDialog(
-                        context,
-                        { _, year, month, dayOfMonth ->
-                            onValueChanged(
-                                field.key,
-                                String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth),
-                                "",
-                            )
-                        },
-                        calendar.get(Calendar.YEAR),
-                        calendar.get(Calendar.MONTH),
-                        calendar.get(Calendar.DAY_OF_MONTH),
-                    ).show()
+                    showDatePicker(context, current) { picked ->
+                        onValueChanged(
+                            field.key,
+                            String.format(Locale.US, "%04d-%02d-%02d", picked.year, picked.month, picked.day),
+                            "",
+                        )
+                    }
                 },
             )
         }

@@ -344,11 +344,11 @@ fun LeaveApplicationsScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                FieldFrame(label = "Reason") {
+                FieldFrame(label = "Reason (optional)") {
                     FieldTextInput(
                         value = state.reason,
                         onValueChange = viewModel::onReason,
-                        placeholder = "Reason (optional)",
+                        placeholder = "",
                     )
                 }
                 Spacer(Modifier.height(16.dp))

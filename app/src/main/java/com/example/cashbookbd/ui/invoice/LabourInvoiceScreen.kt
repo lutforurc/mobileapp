@@ -4,7 +4,6 @@ import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +43,12 @@ import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.FieldButton
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.FormBarFigure
+import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.FormHeroFigure
+import com.example.cashbookbd.ui.components.FormMessage
+import com.example.cashbookbd.ui.components.HeroSheet
+import androidx.compose.ui.text.input.ImeAction
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
@@ -87,106 +91,131 @@ fun LabourInvoiceScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // Design C: one figure in the blue zone, the fields on the sheet,
+        // Save pinned in the bar below them.
+        HeroSheet(
+            modifier = Modifier.fillMaxSize(),
+            hero = { FormHeroFigure(figure = AmountFormat.format(state.total), caption = "Total Tk.") },
         ) {
-            SearchableLedgerDropdown(
-                selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchAccounts,
-                label = "Select Supplier",
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SearchableLedgerDropdown(
+                    selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchAccounts,
+                    label = "Select Supplier",
+                )
 
-            AppTextField(
-                value = state.notes,
-                onValueChange = viewModel::onNotesChange,
-                label = "Notes",
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            AppTextField(
-                value = state.billNo,
-                onValueChange = viewModel::onBillNoChange,
-                label = "Bill Number",
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            FieldButton(
-                text = "Bill Date: ${state.billDate?.toDisplay() ?: "—"}",
-                onClick = { showDatePicker(context, state.billDate ?: SimpleDate.today(), viewModel::onBillDateChange) },
-                icon = Icons.Filled.DateRange,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppTextField(
-                    value = state.paymentAmt,
-                    onValueChange = viewModel::onPaymentChange,
-                    label = "Payment Amount",
-                    caption = "Payment Amount",
-                    // The Cash supplier (account 17) always pays the computed amount.
-                    enabled = !state.isCashSupplier,
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
-                )
-                AppTextField(
-                    value = state.discount,
-                    onValueChange = viewModel::onDiscountChange,
-                    label = "Discount Amount",
-                    caption = "Discount",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    text = "Total Tk.",
-                    fontWeight = AppFontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = AmountFormat.format(state.total),
-                    fontWeight = AppFontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            ItemEntry(state = state, viewModel = viewModel)
-
-            PrimaryButton(
-                text = "Save Invoice",
-                onClick = viewModel::submit,
-                enabled = state.canSubmit,
-                isLoading = state.isSubmitting,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            state.message?.let { message ->
-                Text(
-                    text = message,
-                    color = if (state.isError) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium,
+                    value = state.notes,
+                    onValueChange = viewModel::onNotesChange,
+                    label = "Notes",
+                    imeAction = ImeAction.Next,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                AppTextField(
+                    value = state.billNo,
+                    onValueChange = viewModel::onBillNoChange,
+                    label = "Bill Number",
+                    imeAction = ImeAction.Done,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                FieldButton(
+                    text = "Bill Date: ${state.billDate?.toDisplay() ?: "—"}",
+                    onClick = { showDatePicker(context, state.billDate ?: SimpleDate.today(), viewModel::onBillDateChange) },
+                    icon = Icons.Filled.DateRange,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                ItemEntry(state = state, viewModel = viewModel)
+
+                if (state.lines.isNotEmpty()) {
+                    LabourLinesList(
+                        lines = state.lines,
+                        editingIndex = state.editingIndex,
+                        total = state.total,
+                        onEdit = viewModel::editLine,
+                        onRemove = viewModel::removeLine,
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AppTextField(
+                        value = state.paymentAmt,
+                        onValueChange = viewModel::onPaymentChange,
+                        label = "Payment Amount",
+                        imeAction = ImeAction.Next,
+                        caption = "Payment Amount",
+                        // The Cash supplier (account 17) always pays the computed amount.
+                        enabled = !state.isCashSupplier,
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AppTextField(
+                        value = state.discount,
+                        onValueChange = viewModel::onDiscountChange,
+                        label = "Discount Amount",
+                        imeAction = ImeAction.Done,
+                        caption = "Discount",
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
-            if (state.lines.isNotEmpty()) {
-                LabourLinesList(
-                    lines = state.lines,
-                    editingIndex = state.editingIndex,
-                    total = state.total,
-                    onEdit = viewModel::editLine,
-                    onRemove = viewModel::removeLine,
+            // Outside the scroll, so the result of a save is never off-screen.
+            FormMessage(
+                text = state.message,
+                isError = state.isError,
+                modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
+            )
+
+            FormBottomBar(
+                summary = {
+                    // While Save is off, the bar names what it is waiting for.
+                    val missing = state.saveBlocker()
+                    if (missing != null) {
+                        FormBarFigure(label = missing, value = "")
+                    } else {
+                        val due = state.total - (state.discount.toDoubleOrNull() ?: 0.0) -
+                            (state.paymentAmt.toDoubleOrNull() ?: 0.0)
+                        FormBarFigure(label = "Due", value = AmountFormat.format(due.coerceAtLeast(0.0)))
+                    }
+                },
+            ) {
+                PrimaryButton(
+                    text = "Save Invoice",
+                    onClick = viewModel::submit,
+                    enabled = state.canSubmit,
+                    isLoading = state.isSubmitting,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
     }
+}
+
+/**
+ * What [LabourInvoiceUiState.canSubmit] is still waiting for, named by the
+ * field's own label; null when nothing is missing. Mirrors that rule, adds none.
+ */
+private fun LabourInvoiceUiState.saveBlocker(): String? = when {
+    canSubmit || isSubmitting -> null
+    supplier == null -> "Select Supplier"
+    lines.isEmpty() -> "Add Labour Item"
+    paymentAmt.isBlank() -> "Payment Amount"
+    (discount.toDoubleOrNull() ?: 0.0) < 0.0 -> "Discount Amount"
+    else -> null
 }
 
 /** Labour item picker + Quantity (unit suffix) / Price + Add New. */
@@ -196,7 +225,7 @@ private fun ItemEntry(state: LabourInvoiceUiState, viewModel: LabourInvoiceViewM
         text = "Add Labour Item",
         style = MaterialTheme.typography.titleSmall,
         fontWeight = AppFontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = MaterialTheme.colorScheme.onSurface,
     )
     SearchableSelectDropdown(
         selected = state.selectedItem?.let { SelectorOption(it.id, it.name, it.category.ifBlank { it.unit }) },
@@ -211,6 +240,7 @@ private fun ItemEntry(state: LabourInvoiceUiState, viewModel: LabourInvoiceViewM
             value = state.qty,
             onValueChange = viewModel::onQtyChange,
             label = "Quantity" + state.selectedItem?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty(),
+            imeAction = ImeAction.Next,
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
         )
@@ -218,6 +248,7 @@ private fun ItemEntry(state: LabourInvoiceUiState, viewModel: LabourInvoiceViewM
             value = state.price,
             onValueChange = viewModel::onPriceChange,
             label = "Price",
+            imeAction = ImeAction.Done,
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
         )
@@ -241,50 +272,48 @@ private fun LabourLinesList(
 ) {
     // The foot sums the Quantity column beside the money (web 182ed65e).
     val totalQty = lines.sumOf { it.qtyValue }
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            lines.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = line.item.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            // The row being edited is called out in primary ink.
-                            color = if (index == editingIndex) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                        )
-                        Text(
-                            text = "${AmountFormat.format(line.qtyValue)}" +
-                                line.item.unit.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty() +
-                                " × ${AmountFormat.format(line.priceValue)} = ${AmountFormat.format(line.amount)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = { onEdit(index) }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary)
-                    }
-                    IconButton(onClick = { onRemove(index) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
-                    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        lines.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = line.item.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        // The row being edited is called out in primary ink.
+                        color = if (index == editingIndex) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                    )
+                    Text(
+                        text = "${AmountFormat.format(line.qtyValue)}" +
+                            line.item.unit.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty() +
+                            " × ${AmountFormat.format(line.priceValue)} = ${AmountFormat.format(line.amount)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { onEdit(index) }) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary)
+                }
+                IconButton(onClick = { onRemove(index) }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
                 }
             }
-            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Total Tk.", fontWeight = AppFontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "Qty ${AmountFormat.format(totalQty)}",
-                        fontWeight = AppFontWeight.Bold,
-                    )
-                    Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
-                }
+        }
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Total Tk.", fontWeight = AppFontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(
+                    text = "Qty ${AmountFormat.format(totalQty)}",
+                    fontWeight = AppFontWeight.Bold,
+                )
+                Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
             }
         }
     }
@@ -294,14 +323,4 @@ private fun showDatePicker(
     context: Context,
     current: SimpleDate,
     onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}
+) = com.example.cashbookbd.ui.components.showDatePicker(context, current, onPicked)

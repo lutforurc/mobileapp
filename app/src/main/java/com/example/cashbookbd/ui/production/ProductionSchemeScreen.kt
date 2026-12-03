@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.production
 
+import androidx.compose.ui.draw.clip
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,12 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -530,23 +530,14 @@ fun ProductionSchemeScreen(
     }
 
     state.confirmRetire?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::onRetireDismissed,
-            title = { Text("Retire scheme") },
-            text = {
-                Text("Retire \"${row.name}\"? The bills it already made keep it; it stops matching new sales.")
-            },
-            confirmButton = {
-                LinkButton(
-                    text = "Retire",
-                    onClick = viewModel::retire,
-                    color = MaterialTheme.appColors.danger,
-                    enabled = !state.isRetiring,
-                )
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::onRetireDismissed)
-            },
+        AppAlertDialog(
+            title = "Retire scheme",
+            message = "Retire \"${row.name}\"? The bills it already made keep it; it stops matching new sales.",
+            confirmText = "Retire",
+            onConfirm = viewModel::retire,
+            onDismiss = viewModel::onRetireDismissed,
+            destructive = true,
+            confirmEnabled = !state.isRetiring,
         )
     }
 }
@@ -561,7 +552,8 @@ private fun SchemeRowCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
+            .clip(com.example.cashbookbd.ui.theme.CardShape)
+            .background(MaterialTheme.appColors.cardRow)
             .clickable(onClick = onEdit)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

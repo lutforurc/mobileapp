@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -457,10 +458,15 @@ fun TutorialVideosScreen(
     }
 
     if (state.showDialog) {
-        AlertDialog(
-            onDismissRequest = viewModel::closeDialog,
-            title = { Text(if (state.dialogRowId == null) "Add Screen" else "Edit Screen") },
-            text = {
+        AppDialog(
+            title = if (state.dialogRowId == null) "Add Screen" else "Edit Screen",
+            confirmText = if (state.isSaving) "Saving…" else "Save",
+            onConfirm = viewModel::submitDialog,
+            onDismiss = viewModel::closeDialog,
+            confirmEnabled = !state.isSaving &&
+                        state.dialogKey.isNotBlank() && state.dialogTitle.isNotBlank(),
+            dismissEnabled = !state.isSaving,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "The key is what the screen asks for: its route with any " +
@@ -488,36 +494,18 @@ fun TutorialVideosScreen(
                     )
                 }
             },
-            confirmButton = {
-                LinkButton(
-                    text = if (state.isSaving) "Saving…" else "Save",
-                    onClick = viewModel::submitDialog,
-                    enabled = !state.isSaving &&
-                        state.dialogKey.isNotBlank() && state.dialogTitle.isNotBlank(),
-                )
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::closeDialog, enabled = !state.isSaving)
-            },
         )
     }
 
     state.confirmDelete?.let { row ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelDelete,
-            title = { Text("Remove screen?") },
-            text = {
-                Text(
-                    "Remove \"${row.title}\" from the list? A screen that still " +
+        AppAlertDialog(
+            title = "Remove screen?",
+            message = "Remove \"${row.title}\" from the list? A screen that still " +
                         "announces itself comes back on its next visit.",
-                )
-            },
-            confirmButton = {
-                LinkButton(text = "Remove", onClick = viewModel::confirmDelete, color = MaterialTheme.colorScheme.error)
-            },
-            dismissButton = {
-                LinkButton(text = "Cancel", onClick = viewModel::cancelDelete)
-            },
+            confirmText = "Remove",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            destructive = true,
         )
     }
 }

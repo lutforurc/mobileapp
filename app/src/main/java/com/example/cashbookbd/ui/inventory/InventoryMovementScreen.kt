@@ -4,7 +4,6 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -211,7 +210,7 @@ private fun BranchTransferHeaderFields(
     if (!state.isSelfFrom && state.fromBranch != null && state.fromBranch.id == state.toBranch?.id) {
         Text(
             text = "${state.fromLabel} and ${state.toLabel} must be different.",
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.appColors.dangerText,
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -238,7 +237,7 @@ private fun BranchTransferHeaderFields(
     if (!state.mobileOk) {
         Text(
             text = "Receiver mobile must be 6–32 digits.",
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.appColors.dangerText,
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -507,14 +506,4 @@ private fun showDatePicker(
     context: Context,
     current: SimpleDate,
     onPicked: (SimpleDate) -> Unit,
-) {
-    DatePickerDialog(
-        context,
-        { _, year, month, dayOfMonth ->
-            onPicked(SimpleDate(year = year, month = month + 1, day = dayOfMonth))
-        },
-        current.year,
-        current.month - 1,
-        current.day,
-    ).show()
-}
+) = com.example.cashbookbd.ui.components.showDatePicker(context, current, onPicked)
