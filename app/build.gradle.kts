@@ -115,6 +115,9 @@ android {
     sourceSets {
         getByName("main") {
             res.srcDir(tenantResDir)
+            // The turning-mark splash is CashBookBD's own artwork: only for a tenant
+            // that wears that mark (see logoHasWhiteInk above).
+            if (logoHasWhiteInk) res.srcDir("src/brandmark/res")
         }
     }
 
