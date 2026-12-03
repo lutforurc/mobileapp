@@ -31,6 +31,8 @@ if __name__ == "__main__":
         # White ink, for the blue zone of the sign-in screen. A tenant that ships
         # its own logo.png must ship this too, or it gets the white plate instead.
         mark(1024, WHITE).save(f"app/src/tenants/{tenant}/res/drawable/logo_dark.png", optimize=True)
+    # The launcher icon's foreground layer (adaptive icon canvas, mark inside the safe zone).
+    mark(432, WHITE, pad=0.255).save("app/src/brandmark/res/drawable/ic_launcher_foreground.png", optimize=True)
     out = "docs/design/logo/"
     mark(512, WHITE, bg=NAVY, pad=0.22).save(out + "store-icon-512-navy.png", optimize=True)
     mark(512, NAVY, bg=WHITE, pad=0.22).save(out + "store-icon-512-white.png", optimize=True)

@@ -156,12 +156,11 @@ data class BrandPalette(
      */
     val menuIcon: Map<String, Color>,
     /**
-     * The receivable-ageing bucket ramp (current → watch → chase → overdue),
-     * the web's `--c-age-*` tokens. Not green/amber/orange/red on purpose:
-     * saturated amber beside a dark card glares under the eye all day, so the
-     * first three buckets are muted — ordered enough to read as a scale — and
-     * only "overdue" carries a real colour, the one thing on the card worth
-     * interrupting somebody for. Each theme dims the ramp to its own surfaces.
+     * The receivable-ageing bucket ramp (current → watch → chase → overdue):
+     * the header navy, the brand teal, the brand orange, then red. It used to
+     * be three muted greys and one real colour (the web's `--c-age-*`); the
+     * owner found the grey bar dull (2026-12-03), so the scale now runs through
+     * the brand's own colours. Each theme has its own steps for its surfaces.
      */
     val ageing: List<Color>,
     /**
@@ -343,10 +342,10 @@ val LightPalette = BrandPalette(
     unitStatus = UnitStatusGradients,
     menuIcon = MenuIconColors,
     ageing = listOf(
-        Color(0xFF9AA6B4),
-        Color(0xFFB8A06A),
-        Color(0xFFC08457),
-        Color(0xFFCB3A4C),
+        Color(0xFF1D5379),
+        Color(0xFF1BAFB3),
+        Color(0xFFE56A35),
+        Color(0xFFD8394B),
     ),
     chartSeries = ChartSeriesColors,
     glance = GlanceHueSet,
@@ -437,10 +436,10 @@ val DarkPalette = BrandPalette(
     // The web's dark-mode `--c-age-*` overrides: a colour that reads as muted
     // on white is still bright against a dark card, so the ramp dims with it.
     ageing = listOf(
-        Color(0xFF6B7684),
-        Color(0xFF968259),
-        Color(0xFFA3714D),
-        Color(0xFFD6606E),
+        Color(0xFF5A9BCB),
+        Color(0xFF3CC3C7),
+        Color(0xFFF08A5B),
+        Color(0xFFEF6B77),
     ),
     chartSeries = ChartSeriesColors,
     glance = GlanceHueSet,

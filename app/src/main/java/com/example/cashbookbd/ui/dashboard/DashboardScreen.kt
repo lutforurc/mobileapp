@@ -706,8 +706,7 @@ private fun dashMoney(value: Double): String {
  */
 @Composable
 private fun DueAgingSection(aging: DueAging) {
-    // The web's ageing ramp: three muted steps and one real colour on
-    // "overdue" — the only bucket worth interrupting somebody for.
+    // The ageing ramp: navy, teal, orange, red -- see BrandPalette.ageing.
     val ramp = MaterialTheme.brand.ageing
     val owed = aging.buckets.sumOf { it.amount.coerceAtLeast(0.0) }
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -722,21 +721,16 @@ private fun DueAgingSection(aging: DueAging) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Spacing.sm))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(12.dp)
-                .clip(PillShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
+        // One rounded bar, the buckets touching edge to edge (owner, 2026-12-03:
+        // no gaps between them).
+        Row(modifier = Modifier.fillMaxWidth().height(14.dp).clip(PillShape)) {
             aging.buckets.forEachIndexed { index, bucket ->
                 if (bucket.amount > 0.0) {
                     Box(
                         modifier = Modifier
                             // Its share of the total; a non-zero bucket keeps a
-                            // 2% floor so it never disappears.
-                            .weight((bucket.amount / owed).toFloat().coerceAtLeast(0.02f))
+                            // 4% floor so it never disappears.
+                            .weight((bucket.amount / owed).toFloat().coerceAtLeast(0.04f))
                             .fillMaxHeight()
                             .background(ramp[index % ramp.size]),
                     )

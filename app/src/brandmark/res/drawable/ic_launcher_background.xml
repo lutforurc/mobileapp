@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The CashBookBD launcher plate: the header navy, so the icon on the phone's
+     home screen is the same colour as the app it opens (owner, 2026-12-03 - the
+     pale plate looked washed out). The mark on it is the white-ink logo_dark. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#1D5379" />
+</shape>

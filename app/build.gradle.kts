@@ -73,18 +73,6 @@ val tenantKey: String = Regex("""^https?://([^./:]+)""")
 // so the directory still exists before anything reads it.
 val tenantResDir: File = layout.buildDirectory.dir("tenantRes/$tenantKey").get().asFile
 
-// Sync, not Copy: the output must mirror the sources exactly. A Copy leaves
-// behind files that were since deleted from the source, which would keep
-// shipping resources long after they were removed.
-val prepareTenantRes = tasks.register<Sync>("prepareTenantRes") {
-    description = "Overlays the active tenant's resources onto the default set."
-    from("src/tenants/default/res")
-    file("src/tenants/$tenantKey/res").takeIf { it.isDirectory }?.let { from(it) }
-    into(tenantResDir)
-    // Later sources win, which is what makes the tenant override the default.
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-}
-
 // Whether the merged `logo_dark` (the mark in white ink, drawn bare on the blue
 // zone of the sign-in screen) really is this tenant's mark. The default set's
 // logo_dark is inherited by everyone, so it only counts when the tenant ships
@@ -93,6 +81,21 @@ val prepareTenantRes = tasks.register<Sync>("prepareTenantRes") {
 val tenantDrawables: File = file("src/tenants/$tenantKey/res/drawable")
 val logoHasWhiteInk: Boolean =
     tenantDrawables.resolve("logo_dark.png").exists() || !tenantDrawables.resolve("logo.png").exists()
+
+// Sync, not Copy: the output must mirror the sources exactly. A Copy leaves
+// behind files that were since deleted from the source, which would keep
+// shipping resources long after they were removed.
+val prepareTenantRes = tasks.register<Sync>("prepareTenantRes") {
+    description = "Overlays the active tenant's resources onto the default set."
+    from("src/tenants/default/res")
+    // CashBookBD's own artwork (navy launcher icon, the moving splash): only for a
+    // tenant that wears that mark, laid over the default set and under the tenant's.
+    if (logoHasWhiteInk) from("src/brandmark/res")
+    file("src/tenants/$tenantKey/res").takeIf { it.isDirectory }?.let { from(it) }
+    into(tenantResDir)
+    // Later sources win, which is what makes the tenant override the default.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
 
 /** Wraps a value as a valid Java string literal for buildConfigField. */
 fun javaStringLiteral(value: String): String {
@@ -115,9 +118,6 @@ android {
     sourceSets {
         getByName("main") {
             res.srcDir(tenantResDir)
-            // The turning-mark splash is CashBookBD's own artwork: only for a tenant
-            // that wears that mark (see logoHasWhiteInk above).
-            if (logoHasWhiteInk) res.srcDir("src/brandmark/res")
         }
     }
 

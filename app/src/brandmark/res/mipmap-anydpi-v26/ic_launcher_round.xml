@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CashBookBD's launcher icon: the white-ink mark on the navy plate. It sits at 49% of the canvas, as large
+     as the square mark can be without a round launcher mask clipping its
+     corners. Overrides the default set's icon; see `brandmark` in app/build.gradle.kts. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
