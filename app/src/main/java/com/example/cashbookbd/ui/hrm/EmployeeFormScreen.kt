@@ -44,6 +44,10 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.FieldFrame
 import com.example.cashbookbd.ui.components.FieldTextInput
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.AppStepBar
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.example.cashbookbd.ui.hrm.model.EmployeeSettings
 import com.example.cashbookbd.ui.hrm.model.HrmOption
 import com.example.cashbookbd.ui.reports.PickerField
@@ -76,6 +80,9 @@ private val YES_NO_OPTIONS = listOf(
     SelectorOption("0", "No"),
     SelectorOption("1", "Yes"),
 )
+
+/** The web form's three steps; each one is saved on its own (owner, 4 Dec 2026). */
+private val EMPLOYEE_STEPS = listOf("Personal Information", "Employment & Attendance", "Salary & Payroll")
 
 data class EmployeeFormUiState(
     /** Null while adding; the raw list-row id while editing. */
@@ -123,6 +130,16 @@ data class EmployeeFormUiState(
     val otRate: String = "",
     val standardWorkMinutes: String = "480",
 
+    /** Which of [EMPLOYEE_STEPS] is on screen. */
+    val currentStep: Int = 0,
+    /**
+     * The employee the steps save into: the edited one, or -- when adding --
+     * the one step 1 created. Null until then; steps 2 and 3 wait for it.
+     */
+    val savedId: String? = employeeId,
+    /** "Saved. Next step." after a step's save; cleared on the next action. */
+    val stepNotice: String? = null,
+
     val isSaving: Boolean = false,
     val saveError: String? = null,
     /** Set on success; the screen posts it back to the list and pops. */
@@ -132,8 +149,7 @@ data class EmployeeFormUiState(
 ) {
     val isEdit: Boolean get() = employeeId != null
 
-    val canSave: Boolean
-        get() = name.isNotBlank() && selectedBranch != null && selectedSex != null && !isSaving
+    val isLastStep: Boolean get() = currentStep == EMPLOYEE_STEPS.lastIndex
 }
 
 class EmployeeFormViewModel(
@@ -172,7 +188,15 @@ class EmployeeFormViewModel(
             }
 
             if (employeeId == null) {
-                _uiState.update { it.copy(isLoading = false) }
+                // As on the web, the branch starts filled: step 1 already saves
+                // the employee, and a branch is part of that row.
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        selectedBranch = it.selectedBranch
+                            ?: bundle.branches.firstOrNull()?.let { b -> SelectorOption(b.id, b.name) },
+                    )
+                }
                 return@launch
             }
 
@@ -253,13 +277,56 @@ class EmployeeFormViewModel(
     // Plain field setters.
     fun set(transform: (EmployeeFormUiState) -> EmployeeFormUiState) = _uiState.update(transform)
 
-    fun save() {
+    /** What one step must have before it is saved, or null. */
+    private fun stepProblem(state: EmployeeFormUiState, index: Int): String? = when (index) {
+        0 -> when {
+            state.name.isBlank() -> "Please enter name"
+            state.fatherName.isBlank() -> "Please enter father name"
+            state.mobile.isBlank() -> "Please enter mobile number"
+            state.dateOfBirth.isBlank() -> "Please enter date of birth"
+            // On step 1 because the employee row cannot be made without it.
+            state.joiningDate.isBlank() -> "Please enter date of joining"
+            state.selectedSex == null -> "Please select gender"
+            state.selectedBranch == null -> "Please select branch"
+            else -> null
+        }
+        1 -> if (state.selectedDesignation == null) "Please select designation" else null
+        else -> null
+    }
+
+    /** Steps 2 and 3 have no employee to belong to until step 1 is saved. */
+    fun goToStep(index: Int) {
         val state = _uiState.value
-        if (!state.canSave) return
+        if (state.isSaving || index !in EMPLOYEE_STEPS.indices) return
+        if (index > 0 && state.savedId == null) {
+            _uiState.update { it.copy(saveError = "Save Personal Information first.", stepNotice = null) }
+            return
+        }
+        _uiState.update { it.copy(currentStep = index, saveError = null, stepNotice = null) }
+    }
+
+    fun back() = goToStep(_uiState.value.currentStep - 1)
+
+    /**
+     * Saves the step on screen, then moves on. Step 1 of a new employee creates
+     * it; every other save updates it -- always with the whole form, as the
+     * update endpoint rewrites every column it is given. The last step leaves.
+     */
+    fun saveStep() {
+        val state = _uiState.value
+        if (state.isSaving) return
+        // The last step answers for all three: nothing half-checked is finished.
+        val upTo = if (state.isLastStep) EMPLOYEE_STEPS.lastIndex else state.currentStep
+        for (index in 0..upTo) {
+            stepProblem(state, index)?.let { problem ->
+                _uiState.update { it.copy(currentStep = index, saveError = problem, stepNotice = null) }
+                return
+            }
+        }
         val branch = state.selectedBranch ?: return
         val sex = state.selectedSex ?: return
 
-        _uiState.update { it.copy(isSaving = true, saveError = null) }
+        _uiState.update { it.copy(isSaving = true, saveError = null, stepNotice = null) }
         viewModelScope.launch {
             fun String.orZero(): String = trim().ifBlank { "0" }
             val payload = JsonObject().apply {
@@ -304,9 +371,26 @@ class EmployeeFormViewModel(
                 addProperty("standard_work_minutes", state.standardWorkMinutes.trim().ifBlank { "480" })
                 addProperty("employee_serial", state.employeeSerial.orZero())
             }
-            when (val result = hrmRepository.saveEmployee(payload, state.employeeId)) {
+
+            val result: Resource<String> = when (val id = state.savedId) {
+                null -> when (val created = hrmRepository.createEmployee(payload)) {
+                    is Resource.Success -> {
+                        _uiState.update { it.copy(savedId = created.data.second) }
+                        Resource.Success(created.data.first)
+                    }
+                    is Resource.Error -> created
+                    Resource.Loading -> Resource.Loading
+                }
+                else -> hrmRepository.saveEmployee(payload, id)
+            }
+
+            when (result) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(isSaving = false, savedMessage = result.data)
+                    if (it.isLastStep) {
+                        it.copy(isSaving = false, savedMessage = result.data)
+                    } else {
+                        it.copy(isSaving = false, currentStep = it.currentStep + 1, stepNotice = "Saved. Next step.")
+                    }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -335,9 +419,9 @@ class EmployeeFormViewModel(
 }
 
 /**
- * Add/Edit Employee — the web form's field set in four sections. On save it
- * posts the full key set (the update endpoint rewrites every column, so
- * everything the form knows must go back).
+ * Add/Edit Employee — the web form's three steps, each saved on its own (owner,
+ * 4 Dec 2026). Every save posts the full key set (the update endpoint rewrites
+ * every column, so everything the form knows must go back).
  */
 @Composable
 fun EmployeeFormScreen(
@@ -387,195 +471,242 @@ fun EmployeeFormScreen(
             return@AuthenticatedShell
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-        ) {
-            item {
-                SectionHeader("Personal")
-                TextRow("Employee Name", state.name, placeholder = "Full name") { value ->
-                    viewModel.set { it.copy(name = value) }
-                }
-                TextRow("Father's Name", state.fatherName) { value ->
-                    viewModel.set { it.copy(fatherName = value) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Mobile", state.mobile, placeholder = "01XXXXXXXXX") { value ->
-                            viewModel.set { it.copy(mobile = value) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("NID", state.nid) { value ->
-                            viewModel.set { it.copy(nid = value) }
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    OptionalDateField(
-                        label = "Date of Birth",
-                        value = state.dateOfBirth,
-                        context = context,
-                        onSelected = { value -> viewModel.set { it.copy(dateOfBirth = value) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                    Column(Modifier.weight(1f)) {
-                        DropdownRow(
-                            label = "Gender",
-                            options = state.settings?.sexes.orEmpty(),
-                            selected = state.selectedSex,
-                        ) { option -> viewModel.set { it.copy(selectedSex = option) } }
-                    }
-                }
-                TextRow("Qualification", state.qualification) { value ->
-                    viewModel.set { it.copy(qualification = value) }
-                }
-                TextRow("Present Address", state.presentAddress) { value ->
-                    viewModel.set { it.copy(presentAddress = value) }
-                }
-                TextRow("Permanent Address", state.permanentAddress) { value ->
-                    viewModel.set { it.copy(permanentAddress = value) }
-                }
+        Column(Modifier.fillMaxSize()) {
+            AppStepBar(
+                steps = EMPLOYEE_STEPS,
+                currentStep = state.currentStep,
+                onStepClick = viewModel::goToStep,
+            )
 
-                SectionHeader("Job")
-                DropdownRow(
-                    label = "Project / Branch",
-                    options = state.settings?.branches.orEmpty(),
-                    selected = state.selectedBranch,
-                ) { option -> viewModel.set { it.copy(selectedBranch = option) } }
-                Spacer(Modifier.height(12.dp))
-                DropdownRow(
-                    label = "Designation",
-                    options = state.settings?.designations.orEmpty(),
-                    selected = state.selectedDesignation,
-                ) { option -> viewModel.set { it.copy(selectedDesignation = option) } }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
-                    modifier = Modifier.padding(top = 12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Salary Sl No", state.employeeSerial, spaced = false) { value ->
-                            viewModel.set { it.copy(employeeSerial = value) }
-                        }
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            ) {
+                item {
+                    when (state.currentStep) {
+                        0 -> PersonalStep(state, viewModel, context)
+                        1 -> EmploymentStep(state, viewModel)
+                        else -> SalaryStep(state, viewModel)
                     }
-                    OptionalDateField(
-                        label = "Joining Date",
-                        value = state.joiningDate,
-                        context = context,
-                        onSelected = { value -> viewModel.set { it.copy(joiningDate = value) } },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        StaticDropdownRow("Status", STATUS_OPTIONS, state.selectedStatus) { option ->
-                            viewModel.set { it.copy(selectedStatus = option) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        StaticDropdownRow(
-                            "Employment Type", EMPLOYMENT_TYPES, state.selectedEmploymentType,
-                        ) { option -> viewModel.set { it.copy(selectedEmploymentType = option) } }
-                    }
-                }
-
-                SectionHeader("Salary")
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Basic Salary", state.basicSalary, spaced = false) { value ->
-                            viewModel.set { it.copy(basicSalary = value) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("House Rent", state.houseRent, spaced = false) { value ->
-                            viewModel.set { it.copy(houseRent = value) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Medical Allowance", state.medical, spaced = false) { value ->
-                            viewModel.set { it.copy(medical = value) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Others Allowance", state.othersAllowance, spaced = false) { value ->
-                            viewModel.set { it.copy(othersAllowance = value) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Loan Deduction", state.loanDeduction, spaced = false) { value ->
-                            viewModel.set { it.copy(loanDeduction = value) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Others Deduction", state.othersDeduction, spaced = false) { value ->
-                            viewModel.set { it.copy(othersDeduction = value) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                StaticDropdownRow("Salary Payable", PAYABLE_OPTIONS, state.selectedPayable) { option ->
-                    viewModel.set { it.copy(selectedPayable = option) }
-                }
-
-                SectionHeader("Attendance & Overtime")
-                DropdownRow(
-                    label = "Attendance Policy (optional)",
-                    options = state.policies,
-                    selected = state.selectedPolicy,
-                ) { option -> viewModel.set { it.copy(selectedPolicy = option) } }
-                Spacer(Modifier.height(12.dp))
-                DropdownRow(
-                    label = "Default Shift (optional)",
-                    options = state.shifts,
-                    selected = state.selectedShift,
-                ) { option -> viewModel.set { it.copy(selectedShift = option) } }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        StaticDropdownRow(
-                            "Overtime Eligible", YES_NO_OPTIONS, state.selectedOvertimeEligible,
-                        ) { option -> viewModel.set { it.copy(selectedOvertimeEligible = option) } }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("OT Rate", state.otRate, spaced = false) { value ->
-                            viewModel.set { it.copy(otRate = value) }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Daily Wage", state.dailyWage, spaced = false) { value ->
-                            viewModel.set { it.copy(dailyWage = value) }
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        TextRow("Std. Work Minutes", state.standardWorkMinutes, spaced = false) { value ->
-                            viewModel.set { it.copy(standardWorkMinutes = value) }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(20.dp))
-                PrimaryButton(
-                    text = if (state.isEdit) "Update Employee" else "Save Employee",
-                    onClick = viewModel::save,
-                    enabled = state.canSave,
-                    isLoading = state.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                state.saveError?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
                 }
             }
+
+            StepActions(state, onBack = viewModel::back, onSave = viewModel::saveStep)
+        }
+    }
+}
+
+@Composable
+private fun PersonalStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewModel, context: Context) {
+    SectionHeader("Personal Information")
+    TextRow("Employee Name", state.name, placeholder = "Full name") { value ->
+        viewModel.set { it.copy(name = value) }
+    }
+    TextRow("Father's Name", state.fatherName) { value ->
+        viewModel.set { it.copy(fatherName = value) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Mobile", state.mobile, placeholder = "01XXXXXXXXX") { value ->
+                viewModel.set { it.copy(mobile = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("NID", state.nid) { value ->
+                viewModel.set { it.copy(nid = value) }
+            }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        OptionalDateField(
+            label = "Date of Birth",
+            value = state.dateOfBirth,
+            context = context,
+            onSelected = { value -> viewModel.set { it.copy(dateOfBirth = value) } },
+            modifier = Modifier.weight(1f),
+        )
+        // Here, not under Job: the employee is saved at the end of this step,
+        // and the row cannot be made without it.
+        OptionalDateField(
+            label = "Joining Date",
+            value = state.joiningDate,
+            context = context,
+            onSelected = { value -> viewModel.set { it.copy(joiningDate = value) } },
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    DropdownRow(
+        label = "Gender",
+        options = state.settings?.sexes.orEmpty(),
+        selected = state.selectedSex,
+    ) { option -> viewModel.set { it.copy(selectedSex = option) } }
+    Spacer(Modifier.height(12.dp))
+    TextRow("Qualification", state.qualification) { value ->
+        viewModel.set { it.copy(qualification = value) }
+    }
+    TextRow("Present Address", state.presentAddress) { value ->
+        viewModel.set { it.copy(presentAddress = value) }
+    }
+    TextRow("Permanent Address", state.permanentAddress) { value ->
+        viewModel.set { it.copy(permanentAddress = value) }
+    }
+}
+
+@Composable
+private fun EmploymentStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewModel) {
+    SectionHeader("Employment & Attendance")
+    DropdownRow(
+        label = "Project / Branch",
+        options = state.settings?.branches.orEmpty(),
+        selected = state.selectedBranch,
+    ) { option -> viewModel.set { it.copy(selectedBranch = option) } }
+    Spacer(Modifier.height(12.dp))
+    DropdownRow(
+        label = "Designation",
+        options = state.settings?.designations.orEmpty(),
+        selected = state.selectedDesignation,
+    ) { option -> viewModel.set { it.copy(selectedDesignation = option) } }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            StaticDropdownRow("Status", STATUS_OPTIONS, state.selectedStatus) { option ->
+                viewModel.set { it.copy(selectedStatus = option) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            StaticDropdownRow(
+                "Employment Type", EMPLOYMENT_TYPES, state.selectedEmploymentType,
+            ) { option -> viewModel.set { it.copy(selectedEmploymentType = option) } }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    DropdownRow(
+        label = "Attendance Policy (optional)",
+        options = state.policies,
+        selected = state.selectedPolicy,
+    ) { option -> viewModel.set { it.copy(selectedPolicy = option) } }
+    Spacer(Modifier.height(12.dp))
+    DropdownRow(
+        label = "Default Shift (optional)",
+        options = state.shifts,
+        selected = state.selectedShift,
+    ) { option -> viewModel.set { it.copy(selectedShift = option) } }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            StaticDropdownRow(
+                "Overtime Eligible", YES_NO_OPTIONS, state.selectedOvertimeEligible,
+            ) { option -> viewModel.set { it.copy(selectedOvertimeEligible = option) } }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("Std. Work Minutes", state.standardWorkMinutes, spaced = false) { value ->
+                viewModel.set { it.copy(standardWorkMinutes = value) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SalaryStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewModel) {
+    SectionHeader("Salary & Payroll")
+    StaticDropdownRow("Salary Payable", PAYABLE_OPTIONS, state.selectedPayable) { option ->
+        viewModel.set { it.copy(selectedPayable = option) }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Basic Salary", state.basicSalary, spaced = false) { value ->
+                viewModel.set { it.copy(basicSalary = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("House Rent", state.houseRent, spaced = false) { value ->
+                viewModel.set { it.copy(houseRent = value) }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Medical Allowance", state.medical, spaced = false) { value ->
+                viewModel.set { it.copy(medical = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("Others Allowance", state.othersAllowance, spaced = false) { value ->
+                viewModel.set { it.copy(othersAllowance = value) }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Daily Wage", state.dailyWage, spaced = false) { value ->
+                viewModel.set { it.copy(dailyWage = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("OT Rate", state.otRate, spaced = false) { value ->
+                viewModel.set { it.copy(otRate = value) }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Loan Deduction", state.loanDeduction, spaced = false) { value ->
+                viewModel.set { it.copy(loanDeduction = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            TextRow("Others Deduction", state.othersDeduction, spaced = false) { value ->
+                viewModel.set { it.copy(othersDeduction = value) }
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    TextRow("Salary Sl No", state.employeeSerial, spaced = false) { value ->
+        viewModel.set { it.copy(employeeSerial = value) }
+    }
+}
+
+/**
+ * Back, and the step's own save: Save & Next (Update & Next once the employee
+ * exists, and always when editing), then Save / Update on the last step.
+ */
+@Composable
+private fun StepActions(state: EmployeeFormUiState, onBack: () -> Unit, onSave: () -> Unit) {
+    val label = when {
+        !state.isLastStep && state.savedId == null -> "Save & Next"
+        !state.isLastStep -> "Update & Next"
+        state.isEdit -> "Update"
+        else -> "Save"
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        (state.saveError ?: state.stepNotice)?.let { message ->
+            Text(
+                message,
+                color = if (state.saveError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+            SecondaryButton(
+                text = "Back",
+                onClick = onBack,
+                enabled = state.currentStep > 0 && !state.isSaving,
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                modifier = Modifier.weight(1f),
+            )
+            PrimaryButton(
+                text = label,
+                onClick = onSave,
+                isLoading = state.isSaving,
+                icon = if (state.isLastStep) null else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

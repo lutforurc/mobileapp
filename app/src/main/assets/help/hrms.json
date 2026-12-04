@@ -192,11 +192,11 @@
         "heading": "ফর্ম পূরণ",
         "menu": "HRM → Employee → Employee",
         "steps": [
-          "ফর্মটি তিন ধাপে — বাঁ দিকের ধাপের বোতাম চেপে যেকোনো ধাপে যাওয়া যায়, নিচে Back ও Next।",
-          "১. Personal Information: Name, Father's Name, National ID, Card No (বেতন শিটে নামের পাশে ছাপা হয়), Date of Birth, Gender, Mobile Number, Present ও Permanent Address এবং Qualification।",
-          "২. Employment & Attendance: Joining Date, Select Designation, Select Branch, Status, Attendance Type, Attendance Policy, Default Shift, Show in Attendance Register, Overtime Eligible, Standard Work Minutes ও Device Code।",
+          "ফর্মটি তিন ধাপে, ধাপগুলো উপরে এক সারিতে। প্রতিটি ধাপ আলাদা করে সেভ হয়: ১ ও ২ নম্বর ধাপে Save & Next (একবার সেভ হলে Update & Next), শেষ ধাপে Save। ১ নম্বর ধাপ সেভ না হওয়া পর্যন্ত ২ ও ৩ নম্বর ধাপে যাওয়া যায় না।",
+          "১. Personal Information: Name, Father's Name, National ID, Card No (বেতন শিটে নামের পাশে ছাপা হয়), Date of Birth, Joining Date, Gender, Mobile Number, Present ও Permanent Address এবং Qualification।",
+          "২. Employment & Attendance: Select Designation, Select Branch, Status, Attendance Type, Attendance Policy, Default Shift, Show in Attendance Register, Overtime Eligible, Standard Work Minutes ও Device Code।",
           "৩. Salary & Payroll: Is Payable?, Basic Salary, House Rent, Medical ও Others Allowance, Daily Wage, OT Rate, Loan ও Others Deduction এবং Salary Sheet Serial Number।",
-          "শেষ ধাপে Save চাপুন। কোনো জরুরি ঘর ফাঁকা থাকলে ফর্ম নিজেই সেই ধাপে ফিরে যায়।",
+          "১ নম্বর ধাপ সেভ হলেই কর্মচারী তৈরি হয়ে তালিকায় আসেন; পরের ধাপগুলো সেই কর্মচারীকেই আপডেট করে। শেষ ধাপে Save চাপলে ফর্ম খালি হয়। কোনো জরুরি ঘর ফাঁকা থাকলে ফর্ম নিজেই সেই ধাপে ফিরে যায়।",
           "কোম্পানিতে বাংলা চালু থাকলে Name, Father's Name, Present ও Permanent Address এবং Qualification-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম ও পিতার নাম আবশ্যক।"
         ]
       },
@@ -216,7 +216,7 @@
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "Edit স্ক্রিনে Gender ঘরটির নাম Select Sex। Update বোতাম সব ধাপেই থাকে, তাই এক ঘর বদলে সরাসরি Update চাপা যায়; তালিকায় ফিরতে Employee List।",
+          "Edit স্ক্রিনে Gender ঘরটির নাম Select Sex। ১ ও ২ নম্বর ধাপে Update & Next — সেভ করে পরের ধাপে যায়; শেষ ধাপে Update — সেভ করে তালিকায় ফেরে। উপরের ধাপে চেপে যেকোনো ধাপে সরাসরি যাওয়া যায়; তালিকায় ফিরতে Employee List।",
           "বেতনের অঙ্কে ভুল থাকলে পরের মাসের Salary Generate ভুল হবে।",
           "Salary Revision থেকে Save করলে Basic ও Others Allowance ঘর দুটিও সেই অঙ্কে ভরে যায়, যাতে পুরোনো ও নতুন হিসাব এক থাকে।"
         ],

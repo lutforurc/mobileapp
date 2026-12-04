@@ -252,6 +252,27 @@ class HrmRepository(
         )
     }
 
+    /**
+     * Creates an employee and hands back the new id with the message: the step
+     * form (Save & Next) updates that same employee on its later steps.
+     */
+    suspend fun createEmployee(payload: JsonObject): Resource<Pair<String, String>> = request {
+        val response = api.post("hrms/employee/store", payload)
+        when (val result = parseMessage(response, fallback = "Employee created successfully")) {
+            is Resource.Success -> {
+                // foundData(): { data: { data: { id … } } }
+                val id = response.body()
+                    ?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?.getAsJsonObject("data")?.getAsJsonObject("data")
+                    ?.get("id")?.takeUnless { it.isJsonNull }?.asString
+                if (id.isNullOrBlank()) Resource.Error("Failed to save employee")
+                else Resource.Success(result.data to id)
+            }
+            is Resource.Error -> result
+            Resource.Loading -> Resource.Loading
+        }
+    }
+
     private suspend fun fetchOptions(
         path: String,
         params: Map<String, String>,
