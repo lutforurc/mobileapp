@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -94,9 +95,9 @@ class TransferListViewModel(
 
     fun onTabSelected(tab: Int) {
         if (tab == _uiState.value.tab) return
-        _uiState.update {
-            it.copy(tab = tab, challans = emptyList(), comparedId = null, comparison = null)
-        }
+        // The other tab's list stays on screen until this tab's lands (load()
+        // replaces it and closes any open comparison then).
+        _uiState.update { it.copy(tab = tab) }
         load()
     }
 
@@ -106,7 +107,7 @@ class TransferListViewModel(
         viewModelScope.launch {
             when (val result = repository.fetchChallans(received)) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(isLoading = false, challans = result.data)
+                    it.copy(isLoading = false, challans = result.data, comparedId = null, comparison = null)
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -223,53 +224,58 @@ fun TransferListScreen(
                 )
             }
 
-            when {
-                state.isLoading -> Box(
-                    Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when {
+                    // First load only: a tab switch keeps the last list up under the overlay.
+                    state.isLoading && state.challans.isEmpty() -> Box(
+                        Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) { AppLoader() }
 
-                state.error != null -> Column(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // A request that failed is not the same as a period with no
-                    // challans, and the list must not read as the second when
-                    // it was the first.
-                    Text(
-                        text = state.error!!,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        textAlign = TextAlign.Center,
-                    )
-                    LinkButton(text = "Retry", onClick = viewModel::load)
-                }
+                    state.error != null -> Column(
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        // A request that failed is not the same as a period with no
+                        // challans, and the list must not read as the second when
+                        // it was the first.
+                        Text(
+                            text = state.error!!,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center,
+                        )
+                        LinkButton(text = "Retry", onClick = viewModel::load)
+                    }
 
-                state.challans.isEmpty() -> Box(
-                    Modifier.fillMaxSize().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (state.tab == 0) "No challan issued yet." else "No challan received yet.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
-                }
-
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(state.challans, key = { it.id }) { challan ->
-                        ChallanCard(
-                            challan = challan,
-                            isOpen = state.comparedId == challan.id,
-                            isComparing = state.comparingId == challan.id,
-                            comparison = state.comparison.takeIf { state.comparedId == challan.id },
-                            onToggle = { viewModel.toggleComparison(challan) },
+                    state.challans.isEmpty() -> Box(
+                        Modifier.fillMaxSize().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (state.tab == 0) "No challan issued yet." else "No challan received yet.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
                         )
                     }
+
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(state.challans, key = { it.id }) { challan ->
+                            ChallanCard(
+                                challan = challan,
+                                isOpen = state.comparedId == challan.id,
+                                isComparing = state.comparingId == challan.id,
+                                comparison = state.comparison.takeIf { state.comparedId == challan.id },
+                                onToggle = { viewModel.toggleComparison(challan) },
+                            )
+                        }
+                    }
                 }
+                // Over the list, not in it: the challans stay put while the tab loads.
+                LoadingOverlay(state.isLoading && state.challans.isNotEmpty())
             }
         }
     }

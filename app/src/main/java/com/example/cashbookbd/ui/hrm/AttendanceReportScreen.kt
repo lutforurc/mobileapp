@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.hrm
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -378,70 +380,75 @@ fun AttendanceReportScreen(
                     }
                 }
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { DateRangeFields(state.from, state.to, viewModel::onFrom, viewModel::onTo, "From", "To") }
-                item { BranchField(state.branch, viewModel::onBranch, label = "Branch") }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppSelectDropdown("Status", STATUS_OPTIONS, state.status, viewModel::onStatus, Modifier.weight(1f))
-                        AppSelectDropdown("Approval", APPROVAL_OPTIONS, state.approval, viewModel::onApproval, Modifier.weight(1f))
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { DateRangeFields(state.from, state.to, viewModel::onFrom, viewModel::onTo, "From", "To") }
+                    item { BranchField(state.branch, viewModel::onBranch, label = "Branch") }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppSelectDropdown("Status", STATUS_OPTIONS, state.status, viewModel::onStatus, Modifier.weight(1f))
+                            AppSelectDropdown("Approval", APPROVAL_OPTIONS, state.approval, viewModel::onApproval, Modifier.weight(1f))
+                        }
                     }
-                }
-                item { PrimaryButton(text = "Load", onClick = viewModel::load, isLoading = state.isLoading, modifier = Modifier.fillMaxWidth()) }
-                item {
-                    val count = { st: String -> rows.count { it.status == st } }
-                    val active = state.employees.count { it.isActiveEmployee() }.takeIf { it > 0 } ?: state.serverActive
-                    val cards = buildList {
-                        add("Active Employee" to active.toString())
-                        add("Attendance Entry" to rows.count { !it.generated }.toString())
-                        add("Absent/Missing" to count("absent").toString())
-                        add("Present" to count("present").toString())
-                        add("Half Day" to count("half_day").toString())
-                        add("Leave" to count("leave").toString())
-                        add("Late" to count("late").toString())
-                        if (type == AttendanceReportType.LATE) add("Late Deduction Days" to (count("late") / 3).toString())
-                        add("Early Out" to count("early_out").toString())
-                        if (type == AttendanceReportType.EARLY_OUT) add("Early Out Deduction Days" to (count("early_out") / 3).toString())
-                        add("Pending Approval" to rows.count { it.approval == "pending" }.toString())
-                        add("Approved" to rows.count { it.approval == "approved" }.toString())
-                        add("Rejected" to rows.count { it.approval == "rejected" }.toString())
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        cards.forEach { (label, value) ->
-                            Card(Modifier.width(104.dp)) {
-                                Column(Modifier.padding(8.dp)) {
-                                    Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, maxLines = 2)
-                                    Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
+                    item { PrimaryButton(text = "Load", onClick = viewModel::load, isLoading = state.isLoading, modifier = Modifier.fillMaxWidth()) }
+                    item {
+                        val count = { st: String -> rows.count { it.status == st } }
+                        val active = state.employees.count { it.isActiveEmployee() }.takeIf { it > 0 } ?: state.serverActive
+                        val cards = buildList {
+                            add("Active Employee" to active.toString())
+                            add("Attendance Entry" to rows.count { !it.generated }.toString())
+                            add("Absent/Missing" to count("absent").toString())
+                            add("Present" to count("present").toString())
+                            add("Half Day" to count("half_day").toString())
+                            add("Leave" to count("leave").toString())
+                            add("Late" to count("late").toString())
+                            if (type == AttendanceReportType.LATE) add("Late Deduction Days" to (count("late") / 3).toString())
+                            add("Early Out" to count("early_out").toString())
+                            if (type == AttendanceReportType.EARLY_OUT) add("Early Out Deduction Days" to (count("early_out") / 3).toString())
+                            add("Pending Approval" to rows.count { it.approval == "pending" }.toString())
+                            add("Approved" to rows.count { it.approval == "approved" }.toString())
+                            add("Rejected" to rows.count { it.approval == "rejected" }.toString())
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            cards.forEach { (label, value) ->
+                                Card(Modifier.width(104.dp)) {
+                                    Column(Modifier.padding(8.dp)) {
+                                        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, maxLines = 2)
+                                        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                when {
-                    state.isLoading && state.entries.isEmpty() -> item { ReportLoading() }
-                    state.error != null -> item { ReportError(state.error!!, viewModel::load) }
-                    else -> item {
-                        ReportTable(
-                            columns = listOf(
-                                ReportColumn<AttendanceRow>("SL. NO.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { _, i -> cellText((i + 1).toString()) },
-                                ReportColumn<AttendanceRow>("DATE", ReportColWidth.Fixed(92.dp)) { r, _ ->
-                                    cellText(SimpleDate.fromApi(r.date)?.toDisplay() ?: r.date)
-                                },
-                                ReportColumn<AttendanceRow>("ID", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(r.serial) },
-                                ReportColumn<AttendanceRow>("EMPLOYEE", ReportColWidth.Fixed(150.dp)) { r, _ -> cellText(r.name, maxLines = 2) },
-                                ReportColumn<AttendanceRow>("BRANCH", ReportColWidth.Fixed(120.dp)) { r, _ -> cellText(r.branch.ifBlank { "-" }) },
-                                ReportColumn<AttendanceRow>("SHIFT", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(r.shift.ifBlank { "-" }) },
-                                ReportColumn<AttendanceRow>("IN", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.inTime)) },
-                                ReportColumn<AttendanceRow>("OUT", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.outTime)) },
-                                ReportColumn<AttendanceRow>("MINUTES", ReportColWidth.Fixed(76.dp), TextAlign.End) { r, _ -> cellText(r.minutes.ifBlank { "-" }) },
-                                ReportColumn<AttendanceRow>("STATUS", ReportColWidth.Fixed(100.dp)) { r, _ -> cellText(normalizeStatus(r.status)) },
-                                ReportColumn<AttendanceRow>("APPROVAL", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(normalizeStatus(r.approval)) },
-                            ),
-                            data = rows,
-                            scrollable = false,
-                        )
+                    when {
+                        // rows, not entries: a table of made-up absent rows is content too.
+                        state.isLoading && rows.isEmpty() -> item { ReportLoading() }
+                        state.error != null -> item { ReportError(state.error!!, viewModel::load) }
+                        else -> item {
+                            ReportTable(
+                                columns = listOf(
+                                    ReportColumn<AttendanceRow>("SL. NO.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { _, i -> cellText((i + 1).toString()) },
+                                    ReportColumn<AttendanceRow>("DATE", ReportColWidth.Fixed(92.dp)) { r, _ ->
+                                        cellText(SimpleDate.fromApi(r.date)?.toDisplay() ?: r.date)
+                                    },
+                                    ReportColumn<AttendanceRow>("ID", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(r.serial) },
+                                    ReportColumn<AttendanceRow>("EMPLOYEE", ReportColWidth.Fixed(150.dp)) { r, _ -> cellText(r.name, maxLines = 2) },
+                                    ReportColumn<AttendanceRow>("BRANCH", ReportColWidth.Fixed(120.dp)) { r, _ -> cellText(r.branch.ifBlank { "-" }) },
+                                    ReportColumn<AttendanceRow>("SHIFT", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(r.shift.ifBlank { "-" }) },
+                                    ReportColumn<AttendanceRow>("IN", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.inTime)) },
+                                    ReportColumn<AttendanceRow>("OUT", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.outTime)) },
+                                    ReportColumn<AttendanceRow>("MINUTES", ReportColWidth.Fixed(76.dp), TextAlign.End) { r, _ -> cellText(r.minutes.ifBlank { "-" }) },
+                                    ReportColumn<AttendanceRow>("STATUS", ReportColWidth.Fixed(100.dp)) { r, _ -> cellText(normalizeStatus(r.status)) },
+                                    ReportColumn<AttendanceRow>("APPROVAL", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(normalizeStatus(r.approval)) },
+                                ),
+                                data = rows,
+                                scrollable = false,
+                            )
+                        }
                     }
                 }
+                // Over the report, not in it: the rows stay put while it reloads.
+                LoadingOverlay(state.isLoading && rows.isNotEmpty())
             }
         }
     }

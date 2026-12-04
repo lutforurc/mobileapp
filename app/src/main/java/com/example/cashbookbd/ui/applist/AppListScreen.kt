@@ -74,6 +74,7 @@ import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportTable
 import com.example.cashbookbd.ui.reports.ReportTableCell
 import com.example.cashbookbd.ui.reports.cellText
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * A list screen (Recycle Bin, Log Changes, Branch/User/Order lists, …). Fetches
@@ -221,22 +222,10 @@ fun AppListScreen(
                         )
                     },
                 )
-                // A page turn keeps the table on screen; the only sign the next
-                // page is on its way is this spinner floating over it on a
-                // small raised disc (so it stays legible on top of table rows).
-                if (state.isPageLoading) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.Center),
-                        shape = CircleShape,
-                        color = MaterialTheme.appColors.card,
-                        shadowElevation = 4.dp,
-                    ) {
-                        AppLoader(
-                            modifier = Modifier.padding(10.dp).size(28.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+                // A page turn, a search or a sort keeps the table on screen; the
+                // only sign the new rows are on their way is the shared loader
+                // floating over it.
+                LoadingOverlay(state.isPageLoading || (state.isLoading && state.rows.isNotEmpty()))
                 SnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier.align(Alignment.BottomCenter),
@@ -585,7 +574,8 @@ private fun ListBody(
     onCellLink: (AppListRow) -> Unit = {},
 ) {
     when {
-        state.isLoading -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        // First load only: a reload keeps the rows up under the overlay.
+        state.isLoading && state.rows.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.error != null -> Center {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

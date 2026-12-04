@@ -53,6 +53,7 @@ import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
@@ -427,7 +428,8 @@ fun ProductTrackingSettingsScreen(
                     )
                 }
                 when {
-                    state.isLoading -> item {
+                    // First load only: a reload keeps the rows up under the overlay.
+                    state.isLoading && state.rows.isEmpty() -> item {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                             AppLoader()
                         }
@@ -459,6 +461,7 @@ fun ProductTrackingSettingsScreen(
                     }
                 }
             }
+            LoadingOverlay(state.isLoading && state.rows.isNotEmpty())
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppShape
@@ -751,7 +752,8 @@ fun SoldUnitsScreen(
 
             // ---- Results ----------------------------------------------------
             when {
-                state.isLoading -> CenteredBox {
+                // First load only: a reload keeps the last result up under the overlay.
+                state.isLoading && state.report == null -> CenteredBox {
                     AppLoader(color = onScreen)
                 }
 
@@ -800,6 +802,8 @@ fun SoldUnitsScreen(
                 }
             }
         }
+        // Over the result, not in it: the table stays put while it reloads.
+        LoadingOverlay(state.isLoading && state.report != null)
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

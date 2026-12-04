@@ -68,6 +68,7 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.KpiTile
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.Sparkline
 import com.example.cashbookbd.ui.components.Text
@@ -193,7 +194,6 @@ fun DashboardScreen(
                                 dashboard = dashboard,
                                 summary = uiState.summary,
                                 prefs = widgetPrefs,
-                                isRefreshing = uiState.isRefreshing,
                                 isConstruction = uiState.isConstruction,
                                 rowActions = uiState.rowActions,
                                 onReceive = viewModel::onReceive,
@@ -202,6 +202,8 @@ fun DashboardScreen(
                 },
             )
 
+            // Over the dashboard, not in it: the figures stay put while it refreshes.
+            LoadingOverlay(uiState.isRefreshing && dashboard != null)
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -338,7 +340,6 @@ private fun DashboardContent(
     dashboard: Dashboard,
     summary: DashboardSummary?,
     prefs: com.example.cashbookbd.data.repository.DashboardPrefs,
-    isRefreshing: Boolean,
     isConstruction: Boolean,
     rowActions: Map<Int, RowActionState>,
     onReceive: (ReceivedFromHo) -> Unit,
@@ -364,12 +365,6 @@ private fun DashboardContent(
         ),
         verticalArrangement = Arrangement.spacedBy(if (compact) Spacing.md else Spacing.xl),
     ) {
-        if (isRefreshing) {
-            item {
-                LinearRefreshHint()
-            }
-        }
-
         // The web's KPI row sits above the widget grid — only its hidden flag
         // counts, its saved order position is ignored.
         if (summary != null && "kpi-row" !in prefs.hidden) {
@@ -534,17 +529,6 @@ private fun CustomizeDialog(
             )
         }
     }
-}
-
-@Composable
-private fun LinearRefreshHint() {
-    Text(
-        text = stringResource(R.string.dashboard_refreshing),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-    )
 }
 
 /** A section's heading on the sheet, with an optional muted note at the end. */
@@ -1141,7 +1125,6 @@ private fun DashboardContentPreview() {
             dashboard = previewDashboard,
             summary = null,
             prefs = com.example.cashbookbd.data.repository.DashboardPrefs(),
-            isRefreshing = false,
             isConstruction = false,
             rowActions = emptyMap(),
             onReceive = {},
@@ -1161,7 +1144,6 @@ private fun DashboardContentDarkPreview() {
             dashboard = previewDashboard,
             summary = null,
             prefs = com.example.cashbookbd.data.repository.DashboardPrefs(),
-            isRefreshing = false,
             isConstruction = false,
             rowActions = emptyMap(),
             onReceive = {},

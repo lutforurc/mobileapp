@@ -142,7 +142,8 @@ class TrialBalanceViewModel(
                             reportError = null,
                             appliedBranchName = branch.name,
                             appliedRange = "${state.startDate.toDisplay()} — ${state.endDate.toDisplay()}",
-                            notes = emptyList(),
+                            // notes: the last ones stay until loadNotes replaces
+                            // them, so the panel does not blink out on a reload.
                         )
                     }
                     if (reportPath == TrialBalanceRepository.PATH_LEVEL3) loadNotes(branch, state.startDate, state.endDate)

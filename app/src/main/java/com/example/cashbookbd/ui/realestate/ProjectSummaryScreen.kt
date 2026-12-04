@@ -253,7 +253,8 @@ fun ProjectSummaryScreen(
             }
 
             when {
-                state.isLoading -> Box(
+                // First load only: a reload keeps the last table up under the overlay.
+                state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
@@ -279,14 +280,14 @@ fun ProjectSummaryScreen(
                     )
                 }
 
-                else -> ProjectSummaryTable(rows = state.rows)
+                else -> ProjectSummaryTable(rows = state.rows, reloading = state.isLoading)
             }
         }
     }
 }
 
 @Composable
-private fun ProjectSummaryTable(rows: List<ProjectOverviewRow>) {
+private fun ProjectSummaryTable(rows: List<ProjectOverviewRow>, reloading: Boolean) {
     val money: (Double) -> String = { AmountFormat.formatOrDash(it) }
     // The web's signed P&L: green when income covers expense, red when not.
     val plColor: @Composable (Double) -> androidx.compose.ui.graphics.Color = { value ->
@@ -360,7 +361,7 @@ private fun ProjectSummaryTable(rows: List<ProjectOverviewRow>) {
         total((if (totalPl >= 0) "+" else "") + money(totalPl)),
     )
 
-    ReportTable(columns = columns, data = rows, footerRows = listOf(footer))
+    ReportTable(columns = columns, data = rows, footerRows = listOf(footer), reloading = reloading)
 }
 
 @Composable

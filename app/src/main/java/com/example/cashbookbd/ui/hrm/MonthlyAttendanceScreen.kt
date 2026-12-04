@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -339,25 +340,30 @@ fun MonthlyAttendanceScreen(
                 )
             }
 
-            when {
-                state.isLoading -> Box(
-                    Modifier.fillMaxSize().padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when {
+                    // First load only: a reload keeps the last result up under the overlay.
+                    state.isLoading && !state.loaded -> Box(
+                        Modifier.fillMaxSize().padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
-                !state.loaded -> Box(
-                    Modifier.fillMaxSize().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "Choose your filters, then tap Load.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
+                    !state.loaded -> Box(
+                        Modifier.fillMaxSize().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "Choose your filters, then tap Load.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                        )
+                    }
+
+                    state.tab == 0 -> SummaryTab(state)
+
+                    else -> MatrixTab(state)
                 }
-
-                state.tab == 0 -> SummaryTab(state)
-
-                else -> MatrixTab(state)
+                // Over the result, not in it: the rows stay put while it reloads.
+                LoadingOverlay(state.isLoading && state.loaded)
             }
         }
     }

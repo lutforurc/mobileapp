@@ -69,6 +69,7 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.PickerField
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -539,7 +540,8 @@ fun HotelNewBookingScreen(
                     }
                 }
 
-                if (state.isLoadingRooms) {
+                // First load only: a new date range keeps the rooms up under the overlay.
+                if (state.isLoadingRooms && state.availability == null) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                             AppLoader()
@@ -820,6 +822,7 @@ fun HotelNewBookingScreen(
                     }
                 }
             }
+            LoadingOverlay(state.isLoadingRooms && state.availability != null)
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

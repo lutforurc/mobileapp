@@ -6,6 +6,7 @@ import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -302,114 +304,119 @@ fun LeaveApplicationsScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-        ) {
-            item {
-                HrmBranchDropdown(
-                    branches = state.branches,
-                    selected = state.selectedBranch,
-                    isLoading = state.isBranchesLoading,
-                    onSelected = viewModel::onBranchSelected,
-                )
-                Spacer(Modifier.height(12.dp))
-                SearchableSelectDropdown(
-                    selected = state.employee,
-                    onSelected = viewModel::onEmployeeSelected,
-                    search = viewModel::searchEmployees,
-                    label = "Select Employee",
-                )
-                Spacer(Modifier.height(12.dp))
-                AppSelectDropdown(
-                    label = "Leave Type",
-                    options = state.leaveTypes.map { SelectorOption(it.id, it.name) },
-                    selected = state.selectedLeaveType?.let { SelectorOption(it.id, it.name) },
-                    onSelected = { option -> viewModel.onLeaveTypeSelected(HrmOption(option.id, option.label)) },
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    HrmDateField(
-                        label = "From",
-                        value = state.fromDate,
-                        context = context,
-                        onSelected = viewModel::onFromDate,
-                        modifier = Modifier.weight(1f),
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            ) {
+                item {
+                    HrmBranchDropdown(
+                        branches = state.branches,
+                        selected = state.selectedBranch,
+                        isLoading = state.isBranchesLoading,
+                        onSelected = viewModel::onBranchSelected,
                     )
-                    HrmDateField(
-                        label = "To",
-                        value = state.toDate,
-                        context = context,
-                        onSelected = viewModel::onToDate,
-                        modifier = Modifier.weight(1f),
+                    Spacer(Modifier.height(12.dp))
+                    SearchableSelectDropdown(
+                        selected = state.employee,
+                        onSelected = viewModel::onEmployeeSelected,
+                        search = viewModel::searchEmployees,
+                        label = "Select Employee",
                     )
-                }
-                Spacer(Modifier.height(12.dp))
-                FieldFrame(label = "Reason (optional)") {
-                    FieldTextInput(
-                        value = state.reason,
-                        onValueChange = viewModel::onReason,
-                        placeholder = "",
+                    Spacer(Modifier.height(12.dp))
+                    AppSelectDropdown(
+                        label = "Leave Type",
+                        options = state.leaveTypes.map { SelectorOption(it.id, it.name) },
+                        selected = state.selectedLeaveType?.let { SelectorOption(it.id, it.name) },
+                        onSelected = { option -> viewModel.onLeaveTypeSelected(HrmOption(option.id, option.label)) },
                     )
-                }
-                Spacer(Modifier.height(16.dp))
-                PrimaryButton(
-                    text = "Apply Leave",
-                    onClick = viewModel::save,
-                    enabled = state.canSave,
-                    isLoading = state.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        HrmDateField(
+                            label = "From",
+                            value = state.fromDate,
+                            context = context,
+                            onSelected = viewModel::onFromDate,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HrmDateField(
+                            label = "To",
+                            value = state.toDate,
+                            context = context,
+                            onSelected = viewModel::onToDate,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    FieldFrame(label = "Reason (optional)") {
+                        FieldTextInput(
+                            value = state.reason,
+                            onValueChange = viewModel::onReason,
+                            placeholder = "",
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    PrimaryButton(
+                        text = "Apply Leave",
+                        onClick = viewModel::save,
+                        enabled = state.canSave,
+                        isLoading = state.isSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-                state.saveMessage?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-                }
-                state.saveError?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
-                }
+                    state.saveMessage?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                    }
+                    state.saveError?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
+                    }
 
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    text = "Applications — this month",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(8.dp))
-            }
-
-            when {
-                state.isListLoading -> item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        horizontalArrangement = Arrangement.Center,
-                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
-                }
-                state.listError != null -> item {
+                    Spacer(Modifier.height(20.dp))
                     Text(
-                        text = state.listError.orEmpty(),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                state.applications.isEmpty() -> item {
-                    Text(
-                        text = "No leave applications in this period.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                else -> items(state.applications, key = { it.id }) { application ->
-                    LeaveApplicationRow(
-                        application = application,
-                        isApproving = state.approvingId == application.id,
-                        onApprove = { viewModel.approve(application.id, approve = true) },
-                        onReject = { viewModel.approve(application.id, approve = false) },
+                        text = "Applications — this month",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = AppFontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(8.dp))
                 }
+
+                when {
+                    // First load only: a reload keeps the last list up under the overlay.
+                    state.isListLoading && state.applications.isEmpty() -> item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalArrangement = Arrangement.Center,
+                        ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    }
+                    state.listError != null -> item {
+                        Text(
+                            text = state.listError.orEmpty(),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    state.applications.isEmpty() -> item {
+                        Text(
+                            text = "No leave applications in this period.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    else -> items(state.applications, key = { it.id }) { application ->
+                        LeaveApplicationRow(
+                            application = application,
+                            isApproving = state.approvingId == application.id,
+                            onApprove = { viewModel.approve(application.id, approve = true) },
+                            onReject = { viewModel.approve(application.id, approve = false) },
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
             }
+            // Over the list, not in it: the applications stay put while it reloads.
+            LoadingOverlay(state.isListLoading && state.applications.isNotEmpty())
         }
     }
 }

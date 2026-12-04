@@ -67,6 +67,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * Reports → Due Installments, rebuilt as a native screen so the rows read like
@@ -331,110 +332,114 @@ fun DueInstallmentsScreen(
         modifier = modifier,
     ) {
         val onScreen = MaterialTheme.colorScheme.onBackground
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(Spacing.field),
-            ) {
-                AppSelectDropdown(
-                    label = "Select Branch",
-                    options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
-                    selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
-                    onSelected = viewModel::onBranchSelected,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
-                )
-                state.branchesError?.let {
-                    Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.field),
+                ) {
+                    AppSelectDropdown(
+                        label = "Select Branch",
+                        options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
+                        selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
+                        onSelected = viewModel::onBranchSelected,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
+                    )
+                    state.branchesError?.let {
+                        Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
+                    }
+
+                    AppSelectDropdown(
+                        label = "Select Status",
+                        options = STATUS_OPTIONS,
+                        selected = state.selectedStatus,
+                        onSelected = viewModel::onStatusSelected,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        PickerField(
+                            label = "Start Date",
+                            value = state.startDate.toDisplay(),
+                            trailingIcon = Icons.Filled.DateRange,
+                            modifier = Modifier.weight(1f),
+                            onClick = { showDueDatePicker(context, state.startDate, viewModel::onStartDateSelected) },
+                        )
+                        PickerField(
+                            label = "End Date",
+                            value = state.endDate.toDisplay(),
+                            trailingIcon = Icons.Filled.DateRange,
+                            modifier = Modifier.weight(1f),
+                            onClick = { showDueDatePicker(context, state.endDate, viewModel::onEndDateSelected) },
+                        )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
+                        Text(
+                            text = "Show All",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onScreen,
+                            modifier = Modifier.padding(start = 10.dp),
+                        )
+                    }
+
+                    FilterActions(
+                        onApply = viewModel::apply,
+                        canApply = state.canApply,
+                        isLoading = state.isLoading,
+                    )
+
+                    state.message?.let { message ->
+                        Text(
+                            text = message,
+                            color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
 
-                AppSelectDropdown(
-                    label = "Select Status",
-                    options = STATUS_OPTIONS,
-                    selected = state.selectedStatus,
-                    onSelected = viewModel::onStatusSelected,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    when {
+                        state.isLoading && !state.hasApplied -> CenteredBox { AppLoader(color = onScreen) }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    PickerField(
-                        label = "Start Date",
-                        value = state.startDate.toDisplay(),
-                        trailingIcon = Icons.Filled.DateRange,
-                        modifier = Modifier.weight(1f),
-                        onClick = { showDueDatePicker(context, state.startDate, viewModel::onStartDateSelected) },
-                    )
-                    PickerField(
-                        label = "End Date",
-                        value = state.endDate.toDisplay(),
-                        trailingIcon = Icons.Filled.DateRange,
-                        modifier = Modifier.weight(1f),
-                        onClick = { showDueDatePicker(context, state.endDate, viewModel::onEndDateSelected) },
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
-                    Text(
-                        text = "Show All",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = onScreen,
-                        modifier = Modifier.padding(start = 10.dp),
-                    )
-                }
-
-                FilterActions(
-                    onApply = viewModel::apply,
-                    canApply = state.canApply,
-                    isLoading = state.isLoading,
-                )
-
-                state.message?.let { message ->
-                    Text(
-                        text = message,
-                        color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-
-            Box(modifier = Modifier.fillMaxWidth()) {
-                when {
-                    state.isLoading -> CenteredBox { AppLoader(color = onScreen) }
-
-                    state.loadError != null -> CenteredBox {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(state.loadError!!, color = onScreen, textAlign = TextAlign.Center)
-                            Spacer(Modifier.height(16.dp))
-                            PrimaryButton(text = "Retry", onClick = viewModel::apply)
+                        state.loadError != null -> CenteredBox {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(state.loadError!!, color = onScreen, textAlign = TextAlign.Center)
+                                Spacer(Modifier.height(16.dp))
+                                PrimaryButton(text = "Retry", onClick = viewModel::apply)
+                            }
                         }
-                    }
 
-                    !state.hasApplied -> CenteredBox {
-                        Text(
-                            text = "Choose your filters, then tap Apply.",
-                            color = onScreen.muted(),
-                            textAlign = TextAlign.Center,
+                        !state.hasApplied -> CenteredBox {
+                            Text(
+                                text = "Choose your filters, then tap Apply.",
+                                color = onScreen.muted(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+
+                        state.rows.isEmpty() -> CenteredBox {
+                            Text(
+                                text = "No installments found for this selection.",
+                                color = onScreen.muted(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+
+                        else -> ReportTable(
+                            columns = dueInstallmentColumns(viewModel),
+                            data = state.rows,
+                            scrollable = false,
                         )
                     }
-
-                    state.rows.isEmpty() -> CenteredBox {
-                        Text(
-                            text = "No installments found for this selection.",
-                            color = onScreen.muted(),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-
-                    else -> ReportTable(
-                        columns = dueInstallmentColumns(viewModel),
-                        data = state.rows,
-                        scrollable = false,
-                    )
                 }
             }
+            // Over the result, not in it: the last one stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.hasApplied)
         }
     }
 

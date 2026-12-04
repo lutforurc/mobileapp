@@ -103,10 +103,10 @@ fun CashBookScreen(
         HeroSheet(
             hero = {
                 ReportHero(
-                    // Never a stale figure: while loading, or above an error,
-                    // the old result is not this selection's balance.
+                    // The last result's figure stays while it reloads, so nothing
+                    // moves; above an error it is not this selection's balance.
                     figure = uiState.report
-                        ?.takeIf { !uiState.isReportLoading && uiState.reportError == null }
+                        ?.takeIf { uiState.reportError == null }
                         ?.rows?.closingBalance(),
                     label = "Closing balance",
                     placeholder = kitRangeText(uiState.startDate, uiState.endDate),
@@ -118,6 +118,7 @@ fun CashBookScreen(
             CashBookTable(
                 rows = if (uiState.showsTable) uiState.report?.rows.orEmpty() else emptyList(),
                 showTable = uiState.showsTable,
+                reloading = uiState.isReportLoading && uiState.report != null,
             ) {
                 CompactFields {
                     FilterCard(
@@ -200,15 +201,18 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
-/** True once there are rows to draw; every other state is drawn by [CashBookResults]. */
+/**
+ * True once there are rows to draw; every other state is drawn by [CashBookResults].
+ * A reload keeps the last rows up (the loader floats over them).
+ */
 private val CashBookUiState.showsTable: Boolean
-    get() = !isReportLoading && reportError == null && report != null && !isEmptyResult
+    get() = reportError == null && report != null && !isEmptyResult
 
-/** The loading / error / empty states; draws nothing once the table shows. */
+/** The first-load / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun CashBookResults(state: CashBookUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.report == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -355,6 +359,7 @@ private fun CashBookDescriptionCell(row: CashBookRow, rule: HighlightRule?) {
 private fun CashBookTable(
     rows: List<CashBookRow>,
     showTable: Boolean,
+    reloading: Boolean,
     above: @Composable () -> Unit,
 ) {
     val rules = rememberHighlightRules()
@@ -391,6 +396,7 @@ private fun CashBookTable(
         rowBackground = { row, _ -> if (row.isSummary) summaryBg else null },
         above = above,
         showTable = showTable,
+        reloading = reloading,
     )
 
     viewing?.let { attachment ->

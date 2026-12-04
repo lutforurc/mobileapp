@@ -45,6 +45,7 @@ import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.muted
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * Delivery History (web `/orders/delivery-history`).
@@ -122,6 +123,8 @@ fun DeliveryHistoryScreen(
             HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 HistoryResults(state = uiState, onRetry = { viewModel.loadHistory() })
+                // Over the result, not in it: the last one stays put while it reloads.
+                LoadingOverlay(uiState.isHistoryLoading && uiState.history != null)
             }
         }
     }
@@ -130,7 +133,7 @@ fun DeliveryHistoryScreen(
 @Composable
 private fun HistoryResults(state: OrderDeliveryUiState, onRetry: () -> Unit) {
     when {
-        state.isHistoryLoading -> CenterBox {
+        state.isHistoryLoading && state.history == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

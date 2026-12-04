@@ -41,6 +41,7 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SummaryTile
 import com.example.cashbookbd.ui.reports.model.SelectorOption
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * Average Price (web `/orders/avg-price`, perm `order.avg.price`): branch,
@@ -85,6 +86,8 @@ fun AveragePriceScreen(
             HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 Results(state = uiState, onRetry = viewModel::runReport)
+                // Over the result, not in it: the last one stays put while it reloads.
+                LoadingOverlay(uiState.isReportLoading && uiState.report != null)
             }
         }
     }
@@ -160,7 +163,7 @@ private fun FilterCard(
 @Composable
 private fun Results(state: AveragePriceUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox {
+        state.isReportLoading && state.report == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

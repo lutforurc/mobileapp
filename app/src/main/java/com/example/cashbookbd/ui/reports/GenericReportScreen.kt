@@ -538,18 +538,21 @@ private fun MonthYearPickerDialog(
     )
 }
 
-/** True once there is a result with rows; every other state is drawn by [ReportResults]. */
+/**
+ * True once there is a result with rows; every other state is drawn by [ReportResults].
+ * A reload keeps the last result up (the loader floats over it).
+ */
 private val GenericReportUiState.showsResult: Boolean
-    get() = !isReportLoading && reportError == null && result != null && !isEmptyResult
+    get() = reportError == null && result != null && !isEmptyResult
 
-/** The loading / error / empty states; draws nothing once the result shows. */
+/** The first-load / error / empty states; draws nothing once the result shows. */
 @Composable
 private fun ReportResults(
     state: GenericReportUiState,
     onRetry: () -> Unit,
 ) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.result == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -638,6 +641,7 @@ private fun ReportRowList(
         editor = editor,
         ledgerFooterLine = ledgerFooter,
         showTable = result != null && table.columns.isNotEmpty(),
+        reloading = state.isReportLoading && state.result != null,
     ) {
         above()
         if (result != null) {
@@ -794,6 +798,7 @@ private fun GenericReportTable(
     /** The Ledger Details one-line footer (Opening … Closing); null elsewhere. */
     ledgerFooterLine: String? = null,
     showTable: Boolean = true,
+    reloading: Boolean = false,
     above: @Composable () -> Unit,
 ) {
     val rules = rememberHighlightRules()
@@ -880,6 +885,7 @@ private fun GenericReportTable(
         // The filters travel up out of the way as the list's first item.
         above = above,
         showTable = showTable,
+        reloading = reloading,
     )
 
     viewing?.let { attachment ->

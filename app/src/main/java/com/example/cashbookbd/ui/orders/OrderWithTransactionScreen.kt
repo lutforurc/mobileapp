@@ -49,6 +49,7 @@ import com.example.cashbookbd.ui.reports.ReportTableCell
 import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import kotlin.math.abs
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * Order With Transaction (web `/orders/with-transaction`, perm `order.view`):
@@ -93,6 +94,8 @@ fun OrderWithTransactionScreen(
             HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
                 Results(state = uiState, onRetry = viewModel::apply)
+                // Over the result, not in it: the last one stays put while it reloads.
+                LoadingOverlay(uiState.isReportLoading && uiState.report != null)
             }
         }
     }
@@ -158,7 +161,7 @@ private fun FilterCard(
 @Composable
 private fun Results(state: OrderWithTransactionUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox {
+        state.isReportLoading && state.report == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

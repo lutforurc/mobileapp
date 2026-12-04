@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -332,7 +333,8 @@ fun SalesSummaryScreen(
 
                 // ---- Result ----
                 when {
-                    state.isLoading -> Box(
+                    // First load only: a reload keeps the last result up under the overlay.
+                    state.isLoading && state.report == null -> Box(
                         Modifier.fillMaxWidth().padding(vertical = 48.dp),
                         contentAlignment = Alignment.Center,
                     ) { AppLoader() }
@@ -349,6 +351,8 @@ fun SalesSummaryScreen(
                 }
                 Spacer(Modifier.height(24.dp))
             }
+            // Over the report, not in it: the result stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.report != null)
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

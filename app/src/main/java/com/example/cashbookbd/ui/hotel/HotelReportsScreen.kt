@@ -186,7 +186,7 @@ class HotelReportsViewModel(
 
     fun onBranch(branch: BranchOption) {
         _uiState.update {
-            it.copy(
+            val cleared = it.copy(
                 branch = branch,
                 register = null, registerError = null,
                 collection = null, collectionError = null,
@@ -194,6 +194,15 @@ class HotelReportsViewModel(
                 due = null, dueError = null,
                 vat = null, vatError = null,
             )
+            // The tab on screen keeps its last answer (dimmed) while the new
+            // branch loads; the hidden tabs are dropped, to read when opened.
+            when (it.tab) {
+                0 -> cleared.copy(register = it.register)
+                1 -> cleared.copy(collection = it.collection)
+                TAB_DUE -> cleared.copy(due = it.due)
+                TAB_VAT -> cleared.copy(vat = it.vat)
+                else -> cleared.copy(performance = it.performance)
+            }
         }
         loadTab(force = true)
     }

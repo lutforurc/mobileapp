@@ -118,10 +118,10 @@ fun LedgerScreen(
     ) {
         HeroSheet(
             hero = {
-                // Never a stale figure: while loading, or above an error, the
-                // old statement is not this selection's balance.
+                // The last figure stays while it reloads, so nothing moves; above
+                // an error the old statement is not this selection's balance.
                 val statement = uiState.statement
-                    ?.takeIf { !uiState.isReportLoading && uiState.reportError == null }
+                    ?.takeIf { uiState.reportError == null }
                 ReportHero(
                     figure = statement?.let { AmountFormat.format(kotlin.math.abs(it.balance)) },
                     label = ledgerBalanceLabel(statement?.balance ?: 0.0),
@@ -134,6 +134,7 @@ fun LedgerScreen(
             LedgerTable(
                 statement = uiState.statement.takeIf { uiState.showsTable },
                 showBranchNames = uiState.appliedAllBranches,
+                reloading = uiState.isReportLoading && uiState.statement != null,
                 editor = editor,
             ) {
                 CompactFields {
@@ -225,15 +226,18 @@ private fun LedgerFilterForm(
 // Results (ledger statement from /reports/api-ledger)
 // ---------------------------------------------------------------------------
 
-/** True once there is a statement to draw; every other state is drawn by [LedgerResults]. */
+/**
+ * True once there is a statement to draw; every other state is drawn by [LedgerResults].
+ * A reload keeps the last statement up (the loader floats over it).
+ */
 private val LedgerUiState.showsTable: Boolean
-    get() = !isReportLoading && reportError == null && statement != null
+    get() = reportError == null && statement != null
 
-/** The loading / error / empty states; draws nothing once the table shows. */
+/** The first-load / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun LedgerResults(state: LedgerUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.statement == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -467,6 +471,7 @@ private fun LedgerStatement.toDisplayRows(): List<LedgerDisplayRow> {
 private fun LedgerTable(
     statement: LedgerStatement?,
     showBranchNames: Boolean,
+    reloading: Boolean,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor,
     above: @Composable () -> Unit,
 ) {
@@ -513,6 +518,7 @@ private fun LedgerTable(
         rowBackground = { row, _ -> if (row.isSummary) summaryBg else null },
         above = above,
         showTable = statement != null,
+        reloading = reloading,
     )
 
     viewing?.let { attachment ->

@@ -140,21 +140,20 @@ class BalanceSheetViewModel(
                             appliedBranchName = branch.name,
                             appliedRange = "${state.startDate.toDisplay()} — ${state.endDate.toDisplay()}",
                             appliedAsOn = state.endDate.toDisplay(),
-                            stockOut = null,
-                            stockIn = null,
                         )
                     }
                     // The stock-movement note's figures, from the same read-only
                     // endpoint the Trial Balance uses. A failed read leaves them
-                    // null, so the note is left out rather than shown as nil.
+                    // null, so the note is left out rather than shown as nil. The
+                    // last figures stay until this read lands, so the note and the
+                    // rows' [n] do not blink out and back on a reload.
                     val params = mapOf(
                         "branch_id" to branch.id.toString(),
                         "start_date" to state.startDate.toApi(),
                         "end_date" to state.endDate.toApi(),
                     )
-                    (webApi?.get("reports/trialbalance-level3-write-off", params) as? Resource.Success)?.data?.jPayload()?.let { o ->
-                        _uiState.update { it.copy(stockOut = o.jNum("product_out"), stockIn = o.jNum("product_in")) }
-                    }
+                    val o = (webApi?.get("reports/trialbalance-level3-write-off", params) as? Resource.Success)?.data?.jPayload()
+                    _uiState.update { it.copy(stockOut = o?.jNum("product_out"), stockIn = o?.jNum("product_in")) }
                 }
 
                 is Resource.Error -> _uiState.update {

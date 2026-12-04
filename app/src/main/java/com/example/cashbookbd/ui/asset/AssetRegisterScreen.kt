@@ -98,6 +98,8 @@ data class AssetRegisterUiState(
     val selectedBranch: BranchOption? = null,
     val isBranchesLoading: Boolean = false,
     val isLoading: Boolean = false,
+    /** A register has been read once: an empty one is still a result that stays up on reload. */
+    val hasLoaded: Boolean = false,
     val error: String? = null,
     val rows: List<AssetRow> = emptyList(),
     val categories: List<AssetCategoryOption> = emptyList(),
@@ -191,6 +193,7 @@ class AssetRegisterViewModel(
                 is Resource.Success -> _uiState.update {
                     it.copy(
                         isLoading = false,
+                        hasLoaded = true,
                         rows = result.data.rows,
                         categories = result.data.categories,
                         currentPage = result.data.currentPage,
@@ -445,7 +448,8 @@ fun AssetRegisterScreen(
                     message = state.error!!,
                     onRetry = { viewModel.load() },
                 )
-                state.isLoading && state.rows.isEmpty() -> AssetLoading()
+                // First read only: an empty register is a result too, and stays up on reload.
+                state.isLoading && !state.hasLoaded -> AssetLoading()
                 else -> Box(modifier = Modifier.weight(1f)) {
                     ReportTable(
                         columns = registerColumns(
@@ -464,12 +468,8 @@ fun AssetRegisterScreen(
                         noDataMessage =
                             "Nothing in the register yet. Add a category first, then the assets " +
                                 "that belong to it.",
+                        reloading = state.isLoading || state.isYearsLoading,
                     )
-                    if (state.isLoading || state.isYearsLoading) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AppLoader()
-                        }
-                    }
                 }
             }
 

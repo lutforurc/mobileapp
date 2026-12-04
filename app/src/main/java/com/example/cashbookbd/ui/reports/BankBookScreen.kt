@@ -82,10 +82,10 @@ fun BankBookScreen(
         HeroSheet(
             hero = {
                 ReportHero(
-                    // Never a stale figure: while loading, or above an error,
-                    // the old result is not this selection's balance.
+                    // The last result's figure stays while it reloads, so nothing
+                    // moves; above an error it is not this selection's balance.
                     figure = uiState.report
-                        ?.takeIf { !uiState.isReportLoading && uiState.reportError == null }
+                        ?.takeIf { uiState.reportError == null }
                         ?.rows?.closingBalance(),
                     label = "Closing balance",
                     placeholder = kitRangeText(uiState.startDate, uiState.endDate),
@@ -97,6 +97,7 @@ fun BankBookScreen(
             BankBookTable(
                 rows = if (uiState.showsTable) uiState.report?.rows.orEmpty() else emptyList(),
                 showTable = uiState.showsTable,
+                reloading = uiState.isReportLoading && uiState.report != null,
             ) {
                 CompactFields {
                     FilterCard(
@@ -179,15 +180,18 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
-/** True once there are rows to draw; every other state is drawn by [BankBookResults]. */
+/**
+ * True once there are rows to draw; every other state is drawn by [BankBookResults].
+ * A reload keeps the last rows up (the loader floats over them).
+ */
 private val BankBookUiState.showsTable: Boolean
-    get() = !isReportLoading && reportError == null && report != null && !isEmptyResult
+    get() = reportError == null && report != null && !isEmptyResult
 
-/** The loading / error / empty states; draws nothing once the table shows. */
+/** The first-load / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun BankBookResults(state: BankBookUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox {
+        state.isReportLoading && state.report == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 
@@ -335,6 +339,7 @@ private fun DescriptionCell(row: BankBookRow) {
 private fun BankBookTable(
     rows: List<BankBookRow>,
     showTable: Boolean,
+    reloading: Boolean,
     above: @Composable () -> Unit,
 ) {
     // The opening balance and the three appended totals are the server's own
@@ -350,6 +355,7 @@ private fun BankBookTable(
         noDataMessage = "No transactions found for this period.",
         above = above,
         showTable = showTable,
+        reloading = reloading,
     )
 }
 

@@ -2,17 +2,21 @@ package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.R
+import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 
@@ -34,6 +38,25 @@ fun LoadingState(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         AppLoader(color = MaterialTheme.appColors.action)
+    }
+}
+
+/**
+ * The spinner floating over content that stays where it is, for a reload of a
+ * screen that already shows something: a loader placed in the flow shoved the
+ * rows down and back (owner, 2026-12-04). Call it last inside the [Box] that
+ * holds the content. It sits on a small plate so rows behind do not blur it.
+ */
+@Composable
+fun BoxScope.LoadingOverlay(visible: Boolean) {
+    if (!visible) return
+    Surface(
+        modifier = Modifier.align(Alignment.Center),
+        shape = SmallShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 6.dp,
+    ) {
+        AppLoader(modifier = Modifier.padding(Spacing.lg), color = MaterialTheme.appColors.action)
     }
 }
 

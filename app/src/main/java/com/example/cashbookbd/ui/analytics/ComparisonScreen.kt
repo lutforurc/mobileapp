@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.analytics
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -318,7 +319,9 @@ fun ComparisonScreen(
                 }
 
                 when {
-                    state.isLoading -> Box(
+                    // First load only: a filter change keeps the last chart up
+                    // under the overlay.
+                    state.isLoading && state.series.isEmpty() -> Box(
                         Modifier.fillMaxWidth().padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) { AppLoader() }
@@ -362,6 +365,8 @@ fun ComparisonScreen(
                     }
                 }
             }
+            // Over the chart, not in it: the lines stay put while it reloads.
+            LoadingOverlay(state.isLoading && state.series.isNotEmpty())
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

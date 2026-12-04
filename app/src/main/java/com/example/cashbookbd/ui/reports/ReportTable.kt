@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.components.HighlightedText
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * The single, shared table used by every report screen — a Compose port of the
@@ -212,6 +213,12 @@ fun <T> ReportTable(
      * Must be a type a Bundle can hold (String, Int, Long).
      */
     rowKey: ((row: T, index: Int) -> Any)? = null,
+    /**
+     * True while a result that is already on screen reloads: the rows stay
+     * where they are and the shared loader floats over them. The first load
+     * (nothing to keep) still draws its loader in [above]. Lazy table only.
+     */
+    reloading: Boolean = false,
 ) {
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
@@ -452,6 +459,7 @@ fun <T> ReportTable(
                 item(contentType = "below") { Column(modifier = pinned) { below() } }
             }
         }
+        LoadingOverlay(reloading)
     }
 }
 

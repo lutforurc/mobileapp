@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -481,7 +482,8 @@ fun UnitPaymentScreen(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                state.isLoading -> Box(
+                // First load only: EDIT's Reload keeps the form up under the overlay.
+                state.isLoading && state.editRow == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -507,6 +509,7 @@ fun UnitPaymentScreen(
                     onBack = { navController.popBackStack() },
                 )
             }
+            LoadingOverlay(state.isLoading && state.editRow != null)
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter),

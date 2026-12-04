@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.ui.components.FilterActions
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SummaryTile
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -97,17 +98,21 @@ fun BalanceSheetReportScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-                onReset = viewModel::reset,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            Results(state = uiState, onRetry = viewModel::apply)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                FilterCard(
+                    state = uiState,
+                    onBranchSelected = viewModel::onBranchSelected,
+                    onStartDate = viewModel::onStartDateSelected,
+                    onEndDate = viewModel::onEndDateSelected,
+                    onApply = viewModel::apply,
+                    onReset = viewModel::reset,
+                )
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Results(state = uiState, onRetry = viewModel::apply)
+            }
+            // Over the sheet, not in it: the last result stays put while it reloads.
+            LoadingOverlay(uiState.isReportLoading && uiState.report != null)
         }
     }
 }
@@ -178,7 +183,8 @@ private fun FilterCard(
 @Composable
 private fun Results(state: BalanceSheetUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        // First load only: a reload keeps the last sheet up under the overlay.
+        state.isReportLoading && state.report == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

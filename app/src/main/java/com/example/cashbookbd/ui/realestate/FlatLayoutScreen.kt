@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.asTint
@@ -168,20 +169,20 @@ class FlatLayoutViewModel(
     fun onBuildingSelected(option: SelectorOption) {
         val id = option.id.toIntOrNull() ?: return
         if (_uiState.value.building?.id == option.id) return
+        // The last building's layout (and its floor tab) stays on screen until
+        // the new one lands, so nothing vanishes while it loads.
         _uiState.update {
-            it.copy(
-                building = option, layout = null, error = null, selectedUnit = null,
-                selectedFloor = null, isLoading = true,
-            )
+            it.copy(building = option, error = null, selectedUnit = null, isLoading = true)
         }
         viewModelScope.launch {
             when (val result = repository.getBuildingLayout(id)) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(layout = result.data, isLoading = false, error = null)
+                    it.copy(layout = result.data, selectedFloor = null, isLoading = false, error = null)
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
                         layout = null,
+                        selectedFloor = null,
                         isLoading = false,
                         error = result.message,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
@@ -235,67 +236,72 @@ fun FlatLayoutScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.field),
-        ) {
-            SearchableSelectDropdown(
-                selected = state.building,
-                onSelected = viewModel::onBuildingSelected,
-                search = viewModel::searchBuildings,
-                label = "Select Building",
-                placeholder = "Type 2+ chars to search…",
-                emptyText = "No buildings found",
-                minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
-            )
-
-            when {
-                state.isLoading -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppLoader()
-                }
-
-                state.error != null -> Text(
-                    text = state.error!!,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
+            ) {
+                SearchableSelectDropdown(
+                    selected = state.building,
+                    onSelected = viewModel::onBuildingSelected,
+                    search = viewModel::searchBuildings,
+                    label = "Select Building",
+                    placeholder = "Type 2+ chars to search…",
+                    emptyText = "No buildings found",
+                    minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
                 )
 
-                state.layout == null -> Text(
-                    text = "Please select a building to view floors & units.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                )
+                when {
+                    // First load only: a reload keeps the last layout up under the overlay.
+                    state.isLoading && state.layout == null -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppLoader()
+                    }
 
-                else -> {
-                    SummaryTiles(state.summary)
-                    FloorTabStrip(
-                        floors = state.sortedFloors,
-                        totalUnits = state.summary.units,
-                        selectedFloor = state.selectedFloor,
-                        onFloorSelected = viewModel::onFloorSelected,
+                    state.error != null -> Text(
+                        text = state.error!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                     )
-                    ViewModeToggle(mode = state.viewMode, onChange = viewModel::onViewModeChange)
-                    when (state.viewMode) {
-                        LayoutViewMode.BUILDING -> BuildingElevation(
-                            buildingName = state.layout?.building.orEmpty(),
-                            floors = state.floorsToShow,
-                            onUnitClick = viewModel::onUnitClicked,
+
+                    state.layout == null -> Text(
+                        text = "Please select a building to view floors & units.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    )
+
+                    else -> {
+                        SummaryTiles(state.summary)
+                        FloorTabStrip(
+                            floors = state.sortedFloors,
+                            totalUnits = state.summary.units,
+                            selectedFloor = state.selectedFloor,
+                            onFloorSelected = viewModel::onFloorSelected,
                         )
-                        LayoutViewMode.GRID ->
-                            state.floorsToShow.forEach { floor -> FloorCard(floor, viewModel::onUnitClicked) }
+                        ViewModeToggle(mode = state.viewMode, onChange = viewModel::onViewModeChange)
+                        when (state.viewMode) {
+                            LayoutViewMode.BUILDING -> BuildingElevation(
+                                buildingName = state.layout?.building.orEmpty(),
+                                floors = state.floorsToShow,
+                                onUnitClick = viewModel::onUnitClicked,
+                            )
+                            LayoutViewMode.GRID ->
+                                state.floorsToShow.forEach { floor -> FloorCard(floor, viewModel::onUnitClicked) }
+                        }
                     }
                 }
             }
+            // Over the layout, not in it: the floors stay put while the next building loads.
+            LoadingOverlay(state.isLoading && state.layout != null)
         }
     }
 

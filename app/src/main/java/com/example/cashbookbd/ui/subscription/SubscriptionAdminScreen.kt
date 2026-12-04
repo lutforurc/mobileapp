@@ -56,6 +56,7 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.SummaryTile
@@ -303,6 +304,7 @@ fun SubscriptionAdminScreen(
 
                 else -> AdminContent(state = state, viewModel = viewModel)
             }
+            LoadingOverlay(state.isLoadingPayments && state.payments.isNotEmpty())
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }
@@ -342,7 +344,8 @@ private fun AdminContent(state: SubscriptionAdminUiState, viewModel: Subscriptio
             }
         }
 
-        if (state.isLoadingPayments) {
+        // Only with no requests listed: a refetch keeps the cards up under the overlay.
+        if (state.isLoadingPayments && state.payments.isEmpty()) {
             item(key = "paymentsLoading") {
                 Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                     AppLoader(color = MaterialTheme.colorScheme.onBackground)

@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 data class CashBankUiState(
     val branches: List<BranchOption> = emptyList(),
@@ -249,17 +250,21 @@ fun CashBankScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-                onReset = viewModel::reset,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            Results(state = uiState, onRetry = viewModel::apply)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                FilterCard(
+                    state = uiState,
+                    onBranchSelected = viewModel::onBranchSelected,
+                    onStartDate = viewModel::onStartDateSelected,
+                    onEndDate = viewModel::onEndDateSelected,
+                    onApply = viewModel::apply,
+                    onReset = viewModel::reset,
+                )
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Results(state = uiState, onRetry = viewModel::apply)
+            }
+            // Over the result, not in it: the last one stays put while it reloads.
+            LoadingOverlay(uiState.isReportLoading && uiState.report != null)
         }
     }
 }
@@ -334,7 +339,7 @@ private fun FilterCard(
 @Composable
 private fun Results(state: CashBankUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox {
+        state.isReportLoading && state.report == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

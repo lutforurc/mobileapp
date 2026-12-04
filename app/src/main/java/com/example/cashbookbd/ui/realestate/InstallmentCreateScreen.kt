@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
@@ -548,121 +549,126 @@ fun InstallmentCreateScreen(
         modifier = modifier,
     ) {
         val onScreen = MaterialTheme.colorScheme.onBackground
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.field),
-        ) {
-            // ---- Sale picker ----------------------------------------------
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.field),
-                verticalAlignment = Alignment.Bottom,
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
-                AppTextField(
-                    value = state.saleQuery,
-                    onValueChange = viewModel::onSaleQueryChange,
-                    label = "Type to search sales…",
-                    caption = "Search Sale",
-                    modifier = Modifier.weight(1f),
-                )
-                PrimaryButton(
-                    text = "Load",
-                    onClick = viewModel::loadSales,
-                    isLoading = state.isSalesLoading,
-                )
-            }
-            state.salesError?.let {
-                Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
-            }
-            AppSelectDropdown(
-                label = "Select Sale",
-                options = state.saleOptions.map { SelectorOption(id = it.id.toString(), label = it.label) },
-                selected = state.selectedSale?.let { SelectorOption(id = it.id.toString(), label = it.label) },
-                onSelected = viewModel::onSaleSelected,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = if (state.isSalesLoading) "Loading sales…" else "Select Sale",
-            )
-
-            // ---- Summary --------------------------------------------------
-            when {
-                state.isSummaryLoading -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center,
+                // ---- Sale picker ----------------------------------------------
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
+                    verticalAlignment = Alignment.Bottom,
                 ) {
-                    AppLoader(color = onScreen)
+                    AppTextField(
+                        value = state.saleQuery,
+                        onValueChange = viewModel::onSaleQueryChange,
+                        label = "Type to search sales…",
+                        caption = "Search Sale",
+                        modifier = Modifier.weight(1f),
+                    )
+                    PrimaryButton(
+                        text = "Load",
+                        onClick = viewModel::loadSales,
+                        isLoading = state.isSalesLoading,
+                    )
                 }
-
-                state.summaryError != null -> Text(
-                    text = state.summaryError!!,
-                    color = onScreen,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-
-                state.summary != null -> SaleSummaryPanel(
-                    summary = state.summary!!,
-                    alreadyCreated = state.hasSavedSchedule,
-                )
-
-                else -> Text(
-                    text = "Select a sale to build its installment schedule.",
-                    color = onScreen.muted(),
-                    modifier = Modifier.padding(vertical = 12.dp),
-                )
-            }
-
-            // ---- Schedule form --------------------------------------------
-            if (state.summary != null) {
-                ScheduleForm(state = state, viewModel = viewModel, context = context)
-            }
-
-            state.message?.let { message ->
-                Text(
-                    text = message,
-                    color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium,
+                state.salesError?.let {
+                    Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
+                }
+                AppSelectDropdown(
+                    label = "Select Sale",
+                    options = state.saleOptions.map { SelectorOption(id = it.id.toString(), label = it.label) },
+                    selected = state.selectedSale?.let { SelectorOption(id = it.id.toString(), label = it.label) },
+                    onSelected = viewModel::onSaleSelected,
                     modifier = Modifier.fillMaxWidth(),
+                    placeholder = if (state.isSalesLoading) "Loading sales…" else "Select Sale",
                 )
-            }
 
-            // ---- Preview --------------------------------------------------
-            if (state.summary != null && !state.hasSavedSchedule && state.previewRows.isNotEmpty()) {
-                Text(
-                    text = "Preview",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.Bold,
-                    color = onScreen,
-                )
-                ReportTable(
-                    columns = previewColumns(state),
-                    data = state.previewRows,
-                    scrollable = false,
-                )
-            }
+                // ---- Summary --------------------------------------------------
+                when {
+                    state.isSummaryLoading -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppLoader(color = onScreen)
+                    }
 
-            // ---- Saved schedule -------------------------------------------
-            if (state.isSavedLoading) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppLoader(color = onScreen)
+                    state.summaryError != null -> Text(
+                        text = state.summaryError!!,
+                        color = onScreen,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+
+                    state.summary != null -> SaleSummaryPanel(
+                        summary = state.summary!!,
+                        alreadyCreated = state.hasSavedSchedule,
+                    )
+
+                    else -> Text(
+                        text = "Select a sale to build its installment schedule.",
+                        color = onScreen.muted(),
+                        modifier = Modifier.padding(vertical = 12.dp),
+                    )
                 }
-            } else if (state.hasSavedSchedule) {
-                Text(
-                    text = "Saved Schedule",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.Bold,
-                    color = onScreen,
-                )
-                ReportTable(
-                    columns = savedColumns(viewModel),
-                    data = state.savedRows,
-                    footerRows = savedFooterRows(state.savedRows),
-                    scrollable = false,
-                )
+
+                // ---- Schedule form --------------------------------------------
+                if (state.summary != null) {
+                    ScheduleForm(state = state, viewModel = viewModel, context = context)
+                }
+
+                state.message?.let { message ->
+                    Text(
+                        text = message,
+                        color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // ---- Preview --------------------------------------------------
+                if (state.summary != null && !state.hasSavedSchedule && state.previewRows.isNotEmpty()) {
+                    Text(
+                        text = "Preview",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = AppFontWeight.Bold,
+                        color = onScreen,
+                    )
+                    ReportTable(
+                        columns = previewColumns(state),
+                        data = state.previewRows,
+                        scrollable = false,
+                    )
+                }
+
+                // ---- Saved schedule -------------------------------------------
+                // First load only: after an edit the saved schedule stays up under the overlay.
+                if (state.isSavedLoading && !state.hasSavedSchedule) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppLoader(color = onScreen)
+                    }
+                } else if (state.hasSavedSchedule) {
+                    Text(
+                        text = "Saved Schedule",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = AppFontWeight.Bold,
+                        color = onScreen,
+                    )
+                    ReportTable(
+                        columns = savedColumns(viewModel),
+                        data = state.savedRows,
+                        footerRows = savedFooterRows(state.savedRows),
+                        scrollable = false,
+                    )
+                }
             }
+            // Over the schedule, not in it: the saved rows stay put while they reload.
+            LoadingOverlay(state.isSavedLoading && state.hasSavedSchedule)
         }
     }
 

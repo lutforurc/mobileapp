@@ -40,6 +40,7 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 
@@ -79,46 +80,50 @@ fun VoucherHistoryScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.field),
-        ) {
-            AppSelectDropdown(
-                label = "Select Branch",
-                options = branchOptions,
-                selected = selectedBranchOption,
-                onSelected = { option ->
-                    state.branches.firstOrNull { it.id.toString() == option.id }
-                        ?.let(viewModel::onBranchSelected)
-                },
-                placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
-            )
-            state.branchesError?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
+            ) {
+                AppSelectDropdown(
+                    label = "Select Branch",
+                    options = branchOptions,
+                    selected = selectedBranchOption,
+                    onSelected = { option ->
+                        state.branches.firstOrNull { it.id.toString() == option.id }
+                            ?.let(viewModel::onBranchSelected)
+                    },
+                    placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
                 )
-            }
-            AppTextField(
-                value = state.voucherNo,
-                onValueChange = viewModel::onVoucherNo,
-                label = "Enter voucher number",
-                caption = "Voucher Number",
-                modifier = Modifier.fillMaxWidth(),
-            )
-            PrimaryButton(
-                text = "View History",
-                onClick = viewModel::apply,
-                enabled = state.canApply,
-                isLoading = state.isLoading,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                state.branchesError?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+                AppTextField(
+                    value = state.voucherNo,
+                    onValueChange = viewModel::onVoucherNo,
+                    label = "Enter voucher number",
+                    caption = "Voucher Number",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                PrimaryButton(
+                    text = "View History",
+                    onClick = viewModel::apply,
+                    enabled = state.canApply,
+                    isLoading = state.isLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-            HistoryResults(state = state, onRetry = viewModel::apply)
+                HistoryResults(state = state, onRetry = viewModel::apply)
+            }
+            // Over the history, not in it: the last result stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.result != null)
         }
     }
 }
@@ -126,7 +131,8 @@ fun VoucherHistoryScreen(
 @Composable
 private fun HistoryResults(state: VoucherHistoryUiState, onRetry: () -> Unit) {
     when {
-        state.isLoading -> ResultsMessage {
+        // First search only: a new search keeps the last result up under the overlay.
+        state.isLoading && state.result == null -> ResultsMessage {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -262,7 +263,6 @@ fun DailyAccountBookScreen(
                 item {
                     FilterActions(onApply = viewModel::apply, onReset = viewModel::reset, isLoading = state.isLoading, modifier = Modifier.fillMaxWidth())
                 }
-                if (state.isLoading) item { ReportLoading() }
                 state.error?.takeIf { !state.isLoading }?.let { item { ReportError(it) } }
 
                 val book = state.report
@@ -288,6 +288,8 @@ fun DailyAccountBookScreen(
                     item { TotalBox("Closing Balance", dabMoney(book.closing), emphasis = true) }
                 }
             }
+            // Over the book, not in it: the rows stay put while it reloads.
+            LoadingOverlay(state.isLoading)
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }

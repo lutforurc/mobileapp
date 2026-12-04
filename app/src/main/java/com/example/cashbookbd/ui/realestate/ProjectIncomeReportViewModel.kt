@@ -125,7 +125,9 @@ class ProjectIncomeReportViewModel(
 
     /** Re-reads the current tab and marks the other two stale. */
     fun apply() {
-        _uiState.update { it.copy(loaded = emptySet()) }
+        // The current tab stays "loaded" so its last result stays on screen
+        // until the new one replaces it; only the other two go stale.
+        _uiState.update { it.copy(loaded = it.loaded.intersect(setOf(it.section))) }
         load(_uiState.value.section)
     }
 

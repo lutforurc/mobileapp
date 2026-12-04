@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.production
 
 import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +29,7 @@ import com.example.cashbookbd.production.ProductionMenu
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.KpiTile
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.production.model.ProductionRegisterRow
 import com.example.cashbookbd.ui.production.model.productionAmountText
 import com.example.cashbookbd.ui.production.model.productionQtyText
@@ -94,14 +96,18 @@ fun ProductionRegisterScreen(
                 )
             }
 
-            when {
-                state.error != null -> ReportError(state.error!!, viewModel::run)
-                state.isLoading -> ReportLoading()
-                state.report == null -> ReportNote("Enter a date range and tap Search.")
-                state.isEmptyResult -> ReportNote(
-                    "No batch in this period (${state.appliedRange ?: "the selected range"})."
-                )
-                else -> RegisterContent(state, viewModel, navController)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when {
+                    state.error != null -> ReportError(state.error!!, viewModel::run)
+                    // First load only: a reload keeps the last register up under the overlay.
+                    state.isLoading && state.report == null -> ReportLoading()
+                    state.report == null -> ReportNote("Enter a date range and tap Search.")
+                    state.isEmptyResult -> ReportNote(
+                        "No batch in this period (${state.appliedRange ?: "the selected range"})."
+                    )
+                    else -> RegisterContent(state, viewModel, navController)
+                }
+                LoadingOverlay(state.isLoading && state.report != null)
             }
         }
     }

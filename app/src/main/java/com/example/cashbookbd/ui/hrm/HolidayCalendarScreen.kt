@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -375,68 +376,73 @@ fun HolidayCalendarScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Column(modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HrmMonthField(
-                        label = "Month / Year",
-                        value = state.monthYear,
-                        onSelected = viewModel::onMonthSelected,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TypeDropdown(
-                        selected = state.typeFilter,
-                        onSelected = viewModel::onTypeSelected,
-                        modifier = Modifier.weight(1f),
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HrmMonthField(
+                            label = "Month / Year",
+                            value = state.monthYear,
+                            onSelected = viewModel::onMonthSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TypeDropdown(
+                            selected = state.typeFilter,
+                            onSelected = viewModel::onTypeSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        HrmBranchDropdown(
+                            branches = state.branches,
+                            selected = state.selectedBranch,
+                            isLoading = state.isBranchesLoading,
+                            onSelected = viewModel::onBranchSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PrimaryButton(
+                            text = "Load",
+                            onClick = viewModel::load,
+                            enabled = state.canLoad,
+                            isLoading = state.isLoading,
+                        )
+                    }
+                    state.error?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            it,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    HrmBranchDropdown(
-                        branches = state.branches,
-                        selected = state.selectedBranch,
-                        isLoading = state.isBranchesLoading,
-                        onSelected = viewModel::onBranchSelected,
-                        modifier = Modifier.weight(1f),
-                    )
-                    PrimaryButton(
-                        text = "Load",
-                        onClick = viewModel::load,
-                        enabled = state.canLoad,
-                        isLoading = state.isLoading,
-                    )
-                }
-                state.error?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        it,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+
+                when {
+                    // First load only: a reload keeps the last calendar up under the overlay.
+                    state.isLoading && !state.loaded -> Box(
+                        Modifier.fillMaxWidth().padding(48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+
+                    !state.loaded -> Box(
+                        Modifier.fillMaxWidth().padding(48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "Choose your filters, then tap Load.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                        )
+                    }
+
+                    else -> CalendarContent(state)
                 }
             }
-
-            when {
-                state.isLoading -> Box(
-                    Modifier.fillMaxWidth().padding(48.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
-
-                !state.loaded -> Box(
-                    Modifier.fillMaxWidth().padding(48.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "Choose your filters, then tap Load.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
-                }
-
-                else -> CalendarContent(state)
-            }
+            // Over the calendar, not in it: the month stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.loaded)
         }
     }
 }

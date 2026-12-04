@@ -29,6 +29,8 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.KpiTile
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import androidx.compose.foundation.layout.Box
+import com.example.cashbookbd.ui.components.LoadingOverlay
 
 /**
  * Cash Flow Statement (react 08ca7cf4): the indirect statement the server builds
@@ -55,33 +57,37 @@ fun CashFlowStatementScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                BranchField(state.branch, viewModel::onBranch, label = "Branch")
-                DateRangeFields(state.startDate, state.endDate, viewModel::onStart, viewModel::onEnd)
-                FilterActions(
-                    onApply = viewModel::apply,
-                    onReset = viewModel::reset,
-                    canApply = state.canApply,
-                    isLoading = state.isLoading,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    BranchField(state.branch, viewModel::onBranch, label = "Branch")
+                    DateRangeFields(state.startDate, state.endDate, viewModel::onStart, viewModel::onEnd)
+                    FilterActions(
+                        onApply = viewModel::apply,
+                        onReset = viewModel::reset,
+                        canApply = state.canApply,
+                        isLoading = state.isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
-            when {
-                state.error != null -> ReportError(state.error!!, viewModel::apply)
-                state.isLoading -> ReportLoading()
-                !state.hasRun && state.report == null -> ReportNote(
-                    "Select a branch and date range, then tap Apply."
-                )
-                state.report != null -> CashFlowContent(state)
-                else -> ReportNote("No cash flow statement loaded yet.")
+                when {
+                    state.error != null -> ReportError(state.error!!, viewModel::apply)
+                    state.isLoading && state.report == null -> ReportLoading()
+                    !state.hasRun && state.report == null -> ReportNote(
+                        "Select a branch and date range, then tap Apply."
+                    )
+                    state.report != null -> CashFlowContent(state)
+                    else -> ReportNote("No cash flow statement loaded yet.")
+                }
             }
+            // Over the result, not in it: the last one stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.report != null)
         }
     }
 }

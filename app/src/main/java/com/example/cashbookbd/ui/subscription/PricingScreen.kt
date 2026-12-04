@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.subscription.model.SubscriptionPlan
 import java.text.DecimalFormat
@@ -68,25 +69,29 @@ fun PricingScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        when {
-            state.isLoading -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
-            state.error != null -> Center {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(16.dp))
-                    PrimaryButton(text = "Retry", onClick = viewModel::loadPlans)
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                // First load only: coming back to the screen keeps the plans up under the overlay.
+                state.isLoading && state.plans.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                state.error != null -> Center {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(16.dp))
+                        PrimaryButton(text = "Retry", onClick = viewModel::loadPlans)
+                    }
+                }
+                state.plans.isEmpty() -> Center {
+                    Text("No plans available.", color = MaterialTheme.appColors.textOnScreenMuted)
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.plans) { PlanCard(it) }
                 }
             }
-            state.plans.isEmpty() -> Center {
-                Text("No plans available.", color = MaterialTheme.appColors.textOnScreenMuted)
-            }
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(state.plans) { PlanCard(it) }
-            }
+            LoadingOverlay(state.isLoading && state.plans.isNotEmpty())
         }
     }
 }

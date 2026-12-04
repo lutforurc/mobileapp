@@ -281,7 +281,8 @@ fun BranchAttendanceScreen(
             }
 
             when {
-                state.isLoading -> Box(
+                // First load only: a reload keeps the last table up under the overlay.
+                state.isLoading && !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
@@ -330,6 +331,7 @@ private fun ResultContent(state: BranchAttendanceUiState) {
             columns = branchAttendanceColumns,
             data = rows,
             noDataMessage = "No data found",
+            reloading = state.isLoading,
         )
     }
 }

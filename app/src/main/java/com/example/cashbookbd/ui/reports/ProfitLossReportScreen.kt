@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -84,17 +85,21 @@ fun ProfitLossReportScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            FilterCard(
-                state = uiState,
-                onBranchSelected = viewModel::onBranchSelected,
-                onStartDate = viewModel::onStartDateSelected,
-                onEndDate = viewModel::onEndDateSelected,
-                onApply = viewModel::apply,
-                onReset = viewModel::reset,
-            )
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
-            Results(state = uiState, onRetry = viewModel::apply)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                FilterCard(
+                    state = uiState,
+                    onBranchSelected = viewModel::onBranchSelected,
+                    onStartDate = viewModel::onStartDateSelected,
+                    onEndDate = viewModel::onEndDateSelected,
+                    onApply = viewModel::apply,
+                    onReset = viewModel::reset,
+                )
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Results(state = uiState, onRetry = viewModel::apply)
+            }
+            // Over the account, not in it: the last result stays put while it reloads.
+            LoadingOverlay(uiState.isReportLoading && uiState.report != null)
         }
     }
 }
@@ -165,7 +170,8 @@ private fun FilterCard(
 @Composable
 private fun Results(state: ProfitLossUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox {
+        // First load only: a reload keeps the last account up under the overlay.
+        state.isReportLoading && state.report == null -> CenterBox {
             AppLoader(color = MaterialTheme.colorScheme.onBackground)
         }
 

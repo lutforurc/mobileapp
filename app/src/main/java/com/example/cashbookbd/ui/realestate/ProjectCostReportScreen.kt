@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.components.showDatePicker
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.AppShape
 import android.content.Context
@@ -214,7 +215,9 @@ fun ProjectCostReportScreen(
 
                 // ---- Result ----
                 when {
-                    state.isLoading -> Box(
+                    // First load of a tab only: a reload keeps the last result up
+                    // under the overlay.
+                    state.isLoading && !state.sectionLoaded -> Box(
                         Modifier.fillMaxWidth().padding(vertical = 48.dp),
                         contentAlignment = Alignment.Center,
                     ) { AppLoader() }
@@ -236,6 +239,8 @@ fun ProjectCostReportScreen(
                 }
                 Spacer(Modifier.height(24.dp))
             }
+            // Over the report, not in it: the result stays put while it reloads.
+            LoadingOverlay(state.isLoading && state.sectionLoaded)
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

@@ -38,6 +38,7 @@ import com.example.cashbookbd.core.DateFormat
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.BrandPill
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.subscription.model.CurrentSubscription
 
@@ -68,23 +69,27 @@ fun MyPlanScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        when {
-            state.isLoading -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
-            state.error != null -> Center {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(16.dp))
-                    PrimaryButton(text = "Retry", onClick = viewModel::loadCurrent)
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                // First load only: coming back to the screen keeps the plan up under the overlay.
+                state.isLoading && state.current == null -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                state.error != null -> Center {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(16.dp))
+                        PrimaryButton(text = "Retry", onClick = viewModel::loadCurrent)
+                    }
                 }
+                !state.hasCurrent -> Center {
+                    Text(
+                        text = "You don't have an active subscription yet.",
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                else -> PlanDetail(state.current!!)
             }
-            !state.hasCurrent -> Center {
-                Text(
-                    text = "You don't have an active subscription yet.",
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            else -> PlanDetail(state.current!!)
+            LoadingOverlay(state.isLoading && state.current != null)
         }
     }
 }

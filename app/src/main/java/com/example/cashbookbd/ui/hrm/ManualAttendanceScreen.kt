@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.AppAlertDialog
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
@@ -841,269 +842,274 @@ fun ManualAttendanceScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-        ) {
-            item {
-                SectionTitle("Attendance Entry")
-                HrmBranchDropdown(
-                    branches = state.branches,
-                    selected = state.selectedBranch,
-                    isLoading = state.isBranchesLoading,
-                    onSelected = viewModel::onBranchSelected,
-                )
-                Spacer(Modifier.height(12.dp))
-                SearchableSelectDropdown(
-                    selected = state.employee,
-                    onSelected = viewModel::onEmployeeSelected,
-                    search = viewModel::searchEmployees,
-                    label = "Select Employee",
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(1f)) {
-                        AppSelectDropdown(
-                            label = "Shift (optional)",
-                            options = state.shifts.map { SelectorOption(it.id, it.name) },
-                            selected = state.selectedShift?.let { SelectorOption(it.id, it.name) },
-                            onSelected = { option ->
-                                viewModel.onShiftSelected(HrmOption(option.id, option.label))
-                            },
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-                        AppSelectDropdown(
-                            label = "Attendance Type",
-                            options = ATTENDANCE_TYPES,
-                            selected = state.employmentType,
-                            onSelected = viewModel::onTypeSelected,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    HrmDateField(
-                        label = "Date",
-                        value = state.date,
-                        context = context,
-                        onSelected = viewModel::onDateSelected,
-                        modifier = Modifier.weight(1f),
-                    )
-                    HrmTimeField(
-                        label = "In Time",
-                        value = state.inTime,
-                        context = context,
-                        onSelected = viewModel::onInTime,
-                        modifier = Modifier.weight(1f),
-                    )
-                    HrmTimeField(
-                        label = "Out Time",
-                        value = state.outTime,
-                        context = context,
-                        onSelected = viewModel::onOutTime,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                // Status right after the clock fields — what came of the day —
-                // and OT last among the extras, since it is worked out rather
-                // than decided (the web's reordering, f4dbdd0: each row is one
-                // question — who and where, then when, then what came of it).
-                AppSelectDropdown(
-                    label = "Status",
-                    options = ATTENDANCE_STATUSES,
-                    selected = state.status,
-                    onSelected = viewModel::onStatusSelected,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    Column(Modifier.weight(2f)) {
-                        FieldFrame(label = "Remarks (optional)") {
-                            FieldTextInput(
-                                value = state.remarks,
-                                onValueChange = viewModel::onRemarks,
-                                placeholder = "",
-                            )
-                        }
-                    }
-                    Column(Modifier.weight(1f)) {
-                        FieldFrame(label = "OT Hr.") {
-                            FieldTextInput(
-                                value = state.otHours,
-                                onValueChange = viewModel::onOtHours,
-                                placeholder = "0.00",
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                // The web's four-button command row: Save Single, Bulk Entry,
-                // Reset, Load — two per row so the labels stay readable on a phone.
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    PrimaryButton(
-                        text = "Save Single",
-                        onClick = viewModel::save,
-                        enabled = state.canSave,
-                        isLoading = state.isSaving,
-                        icon = Icons.Filled.Check,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Bulk Entry",
-                        onClick = viewModel::onBulkClick,
-                        enabled = state.canBulk,
-                        icon = Icons.Filled.Person,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    SecondaryButton(
-                        text = "Reset",
-                        onClick = viewModel::reset,
-                        enabled = !state.isSaving && !state.isBulkSaving,
-                        icon = Icons.Filled.Refresh,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Load",
-                        onClick = viewModel::loadForEntryDate,
-                        enabled = state.selectedBranch != null && !state.isEntriesLoading,
-                        icon = Icons.Filled.Search,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (state.isBulkSaving) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
-                        Spacer(Modifier.height(0.dp))
-                        Text(
-                            "  Saving bulk attendance…",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.appColors.textOnScreenMuted,
-                        )
-                    }
-                }
-
-                state.saveMessage?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-                }
-                state.saveError?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
-                }
-
-                Spacer(Modifier.height(24.dp))
-                // The web's Filter & Approval panel: a badged header, then the
-                // list's own branch + date range, then the three bulk actions.
-                FilterApprovalHeader()
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    HrmDateField(
-                        label = "From",
-                        value = state.listFrom,
-                        context = context,
-                        onSelected = viewModel::onListFrom,
-                        modifier = Modifier.weight(1f),
-                    )
-                    HrmDateField(
-                        label = "To",
-                        value = state.listTo,
-                        context = context,
-                        onSelected = viewModel::onListTo,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.field),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            ) {
+                item {
+                    SectionTitle("Attendance Entry")
                     HrmBranchDropdown(
                         branches = state.branches,
-                        selected = state.listBranch,
+                        selected = state.selectedBranch,
                         isLoading = state.isBranchesLoading,
-                        onSelected = viewModel::onListBranchSelected,
-                        modifier = Modifier.weight(1f),
+                        onSelected = viewModel::onBranchSelected,
                     )
-                    SecondaryButton(
-                        text = "Load",
-                        onClick = viewModel::loadEntries,
-                        enabled = !state.isEntriesLoading,
-                        icon = Icons.Filled.Search,
+                    Spacer(Modifier.height(12.dp))
+                    SearchableSelectDropdown(
+                        selected = state.employee,
+                        onSelected = viewModel::onEmployeeSelected,
+                        search = viewModel::searchEmployees,
+                        label = "Select Employee",
                     )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    // The web's Approve Range sits beside the Load: it reads each
-                    // day of the Fill From/To range and approves what is still
-                    // pending (web d236bd59).
-                    PrimaryButton(
-                        text = "Approve Range",
-                        onClick = viewModel::onRangeApproveClick,
-                        enabled = !state.isRangeApproving && state.listTo.toApi() >= state.listFrom.toApi(),
-                        isLoading = state.isRangeApproving,
-                        icon = Icons.Filled.Check,
-                        modifier = Modifier.weight(1f),
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        Column(Modifier.weight(1f)) {
+                            AppSelectDropdown(
+                                label = "Shift (optional)",
+                                options = state.shifts.map { SelectorOption(it.id, it.name) },
+                                selected = state.selectedShift?.let { SelectorOption(it.id, it.name) },
+                                onSelected = { option ->
+                                    viewModel.onShiftSelected(HrmOption(option.id, option.label))
+                                },
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            AppSelectDropdown(
+                                label = "Attendance Type",
+                                options = ATTENDANCE_TYPES,
+                                selected = state.employmentType,
+                                onSelected = viewModel::onTypeSelected,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        HrmDateField(
+                            label = "Date",
+                            value = state.date,
+                            context = context,
+                            onSelected = viewModel::onDateSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HrmTimeField(
+                            label = "In Time",
+                            value = state.inTime,
+                            context = context,
+                            onSelected = viewModel::onInTime,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HrmTimeField(
+                            label = "Out Time",
+                            value = state.outTime,
+                            context = context,
+                            onSelected = viewModel::onOutTime,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    // Status right after the clock fields — what came of the day —
+                    // and OT last among the extras, since it is worked out rather
+                    // than decided (the web's reordering, f4dbdd0: each row is one
+                    // question — who and where, then when, then what came of it).
+                    AppSelectDropdown(
+                        label = "Status",
+                        options = ATTENDANCE_STATUSES,
+                        selected = state.status,
+                        onSelected = viewModel::onStatusSelected,
                     )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    PrimaryButton(
-                        text = "Bulk Approve",
-                        onClick = viewModel::bulkApprove,
-                        enabled = state.approvableCount > 0 && !state.isBulkApproving,
-                        isLoading = state.isBulkApproving,
-                        icon = Icons.Filled.Check,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Bulk Clear",
-                        onClick = viewModel::onClearClick,
-                        enabled = state.approvedIds.isNotEmpty() && !state.isBulkClearing,
-                        icon = Icons.Filled.Delete,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        Column(Modifier.weight(2f)) {
+                            FieldFrame(label = "Remarks (optional)") {
+                                FieldTextInput(
+                                    value = state.remarks,
+                                    onValueChange = viewModel::onRemarks,
+                                    placeholder = "",
+                                )
+                            }
+                        }
+                        Column(Modifier.weight(1f)) {
+                            FieldFrame(label = "OT Hr.") {
+                                FieldTextInput(
+                                    value = state.otHours,
+                                    onValueChange = viewModel::onOtHours,
+                                    placeholder = "0.00",
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    // The web's four-button command row: Save Single, Bulk Entry,
+                    // Reset, Load — two per row so the labels stay readable on a phone.
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        PrimaryButton(
+                            text = "Save Single",
+                            onClick = viewModel::save,
+                            enabled = state.canSave,
+                            isLoading = state.isSaving,
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Bulk Entry",
+                            onClick = viewModel::onBulkClick,
+                            enabled = state.canBulk,
+                            icon = Icons.Filled.Person,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        SecondaryButton(
+                            text = "Reset",
+                            onClick = viewModel::reset,
+                            enabled = !state.isSaving && !state.isBulkSaving,
+                            icon = Icons.Filled.Refresh,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Load",
+                            onClick = viewModel::loadForEntryDate,
+                            enabled = state.selectedBranch != null && !state.isEntriesLoading,
+                            icon = Icons.Filled.Search,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (state.isBulkSaving) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
+                            Spacer(Modifier.height(0.dp))
+                            Text(
+                                "  Saving bulk attendance…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.appColors.textOnScreenMuted,
+                            )
+                        }
+                    }
 
-                Spacer(Modifier.height(20.dp))
-                AttendanceListHeader(count = state.entries.size)
-                Spacer(Modifier.height(8.dp))
-            }
+                    state.saveMessage?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                    }
+                    state.saveError?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
+                    }
 
-            when {
-                state.isEntriesLoading -> item {
+                    Spacer(Modifier.height(24.dp))
+                    // The web's Filter & Approval panel: a badged header, then the
+                    // list's own branch + date range, then the three bulk actions.
+                    FilterApprovalHeader()
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        horizontalArrangement = Arrangement.Center,
-                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        HrmDateField(
+                            label = "From",
+                            value = state.listFrom,
+                            context = context,
+                            onSelected = viewModel::onListFrom,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HrmDateField(
+                            label = "To",
+                            value = state.listTo,
+                            context = context,
+                            onSelected = viewModel::onListTo,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        HrmBranchDropdown(
+                            branches = state.branches,
+                            selected = state.listBranch,
+                            isLoading = state.isBranchesLoading,
+                            onSelected = viewModel::onListBranchSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Load",
+                            onClick = viewModel::loadEntries,
+                            enabled = !state.isEntriesLoading,
+                            icon = Icons.Filled.Search,
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        // The web's Approve Range sits beside the Load: it reads each
+                        // day of the Fill From/To range and approves what is still
+                        // pending (web d236bd59).
+                        PrimaryButton(
+                            text = "Approve Range",
+                            onClick = viewModel::onRangeApproveClick,
+                            enabled = !state.isRangeApproving && state.listTo.toApi() >= state.listFrom.toApi(),
+                            isLoading = state.isRangeApproving,
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        PrimaryButton(
+                            text = "Bulk Approve",
+                            onClick = viewModel::bulkApprove,
+                            enabled = state.approvableCount > 0 && !state.isBulkApproving,
+                            isLoading = state.isBulkApproving,
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Bulk Clear",
+                            onClick = viewModel::onClearClick,
+                            enabled = state.approvedIds.isNotEmpty() && !state.isBulkClearing,
+                            icon = Icons.Filled.Delete,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+                    AttendanceListHeader(count = state.entries.size)
+                    Spacer(Modifier.height(8.dp))
                 }
-                state.entriesError != null -> item {
-                    Text(
-                        text = state.entriesError.orEmpty(),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                state.entries.isEmpty() -> item {
-                    Text(
-                        text = "No attendance entries in this range.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                // The whole table is one item: header and rows share a single
-                // horizontal scroll so their columns stay aligned, and the outer
-                // LazyColumn keeps handling the vertical scroll.
-                else -> item {
-                    AttendanceTable(entries = state.entries, onEdit = viewModel::startEdit)
+
+                when {
+                    // First load only: a reload keeps the last table up under the overlay.
+                    state.isEntriesLoading && state.entries.isEmpty() -> item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalArrangement = Arrangement.Center,
+                        ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    }
+                    state.entriesError != null -> item {
+                        Text(
+                            text = state.entriesError.orEmpty(),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    state.entries.isEmpty() -> item {
+                        Text(
+                            text = "No attendance entries in this range.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    // The whole table is one item: header and rows share a single
+                    // horizontal scroll so their columns stay aligned, and the outer
+                    // LazyColumn keeps handling the vertical scroll.
+                    else -> item {
+                        AttendanceTable(entries = state.entries, onEdit = viewModel::startEdit)
+                    }
                 }
             }
+            // Over the list, not in it: the entries stay put while it reloads.
+            LoadingOverlay(state.isEntriesLoading && state.entries.isNotEmpty())
         }
     }
 }

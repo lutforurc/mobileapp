@@ -54,6 +54,7 @@ import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -117,7 +118,9 @@ class HotelDashboardViewModel(
         val branchId = _uiState.value.branch?.id
         val today = SimpleDate.today()
         val monthStart = HotelOpsDates.monthStart(today)
-        _uiState.update { it.copy(isLoading = true, counts = null, rooms = null, run = null, takings = null) }
+        // The last figures stay up while they reload (nothing moves); each
+        // band is replaced, or dropped, as its own read lands in [settle].
+        _uiState.update { it.copy(isLoading = true) }
 
         val jobs = mutableListOf<Job>()
         if (canReports) {
@@ -125,7 +128,7 @@ class HotelDashboardViewModel(
             // here displays one — the dashboard asks for the numbers alone.
             jobs += viewModelScope.launch {
                 settle(repository.fetchRegister(today.toApi(), "in_house", branchId, countsOnly = true)) {
-                    copy(counts = it.counts)
+                    copy(counts = it?.counts)
                 }
             }
             jobs += viewModelScope.launch {
@@ -137,7 +140,7 @@ class HotelDashboardViewModel(
         }
         if (canHousekeeping) {
             jobs += viewModelScope.launch {
-                settle(repository.fetchBoard(branchId)) { copy(rooms = it.counts) }
+                settle(repository.fetchBoard(branchId)) { copy(rooms = it?.counts) }
             }
         }
         viewModelScope.launch {
@@ -146,14 +149,20 @@ class HotelDashboardViewModel(
         }
     }
 
-    /** A band that cannot be read disappears — it never shows an error. Only a lost session is acted on. */
+    /**
+     * A band that cannot be read disappears ([into] gets null) — it never
+     * shows an error, and never keeps the last read's figures. Only a lost
+     * session is acted on.
+     */
     private inline fun <T> settle(
         result: Resource<T>,
-        into: HotelDashboardUiState.(T) -> HotelDashboardUiState,
+        into: HotelDashboardUiState.(T?) -> HotelDashboardUiState,
     ) {
         when (result) {
             is Resource.Success -> _uiState.update { it.into(result.data) }
-            is Resource.Error -> if (result.isUnauthorized) _uiState.update { it.copy(sessionExpired = true) }
+            is Resource.Error -> _uiState.update {
+                it.into(null).copy(sessionExpired = it.sessionExpired || result.isUnauthorized)
+            }
             Resource.Loading -> Unit
         }
     }
@@ -216,6 +225,7 @@ fun HotelDashboardScreen(
     val tonight = run?.daily?.lastOrNull()
     val nights = run?.daily.orEmpty()
     val notReady = state.rooms?.let { it.dirty + it.cleaning }
+    val hasFigures = state.counts != null || state.rooms != null || run != null || state.takings != null
 
     AuthenticatedShell(
         title = "Hotel Dashboard",
@@ -224,101 +234,106 @@ fun HotelDashboardScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = state.branch?.name ?: "The property",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = AppFontWeight.Bold,
-                    )
-                    Text(
-                        text = when {
-                            run != null -> "This month so far · ${HotelOpsDates.display(run.from)} to ${HotelOpsDates.display(run.to)}"
-                            state.isLoading -> "Reading the property…"
-                            else -> "This month so far"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = state.branch?.name ?: "The property",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = AppFontWeight.Bold,
+                        )
+                        Text(
+                            text = when {
+                                run != null -> "This month so far · ${HotelOpsDates.display(run.from)} to ${HotelOpsDates.display(run.to)}"
+                                state.isLoading -> "Reading the property…"
+                                else -> "This month so far"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                        )
+                    }
+                    LinkButton(
+                        text = "Refresh",
+                        onClick = viewModel::load,
+                        icon = Icons.Filled.Refresh,
+                        enabled = !state.isLoading,
                     )
                 }
-                LinkButton(
-                    text = "Refresh",
-                    onClick = viewModel::load,
-                    icon = Icons.Filled.Refresh,
-                    enabled = !state.isLoading,
+                // First load only: a reload keeps the figures up under the overlay.
+                if (state.isLoading && !hasFigures) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                HotelOpsBranchPicker(
+                    branches = state.branches,
+                    selected = state.branch,
+                    onSelected = viewModel::onBranch,
                 )
-            }
-            if (state.isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            HotelOpsBranchPicker(
-                branches = state.branches,
-                selected = state.branch,
-                onSelected = viewModel::onBranch,
-            )
 
-            // Tonight. The desk's band, first: at nine in the morning nobody
-            // is asking about the month.
-            if (state.counts != null || tonight != null || state.rooms != null) {
-                TonightBand(counts = state.counts, tonight = tonight, rooms = run?.rooms, board = state.rooms, notReady = notReady)
-            }
+                // Tonight. The desk's band, first: at nine in the morning nobody
+                // is asking about the month.
+                if (state.counts != null || tonight != null || state.rooms != null) {
+                    TonightBand(counts = state.counts, tonight = tonight, rooms = run?.rooms, board = state.rooms, notReady = notReady)
+                }
 
-            // The month. The owner's band.
-            if (totals != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HotelOpsFigure(
-                        label = "Occupancy",
-                        value = hotelOpsPercent(totals.occupancy, 2),
-                        working = "${totals.roomNightsSold} of ${totals.roomNightsAvailable} room-nights",
-                        modifier = Modifier.weight(1f),
-                    )
-                    HotelOpsFigure(
-                        label = "ADR",
-                        value = hotelOpsMoney(totals.adr),
-                        working = "per room-night SOLD",
-                        modifier = Modifier.weight(1f),
+                // The month. The owner's band.
+                if (totals != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HotelOpsFigure(
+                            label = "Occupancy",
+                            value = hotelOpsPercent(totals.occupancy, 2),
+                            working = "${totals.roomNightsSold} of ${totals.roomNightsAvailable} room-nights",
+                            modifier = Modifier.weight(1f),
+                        )
+                        HotelOpsFigure(
+                            label = "ADR",
+                            value = hotelOpsMoney(totals.adr),
+                            working = "per room-night SOLD",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HotelOpsFigure(
+                            label = "RevPAR",
+                            value = hotelOpsMoney(totals.revpar),
+                            working = "per room the property HAS",
+                            tone = MaterialTheme.colorScheme.primary,
+                            lead = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HotelOpsFigure(
+                            label = "Room revenue",
+                            value = hotelOpsMoney(totals.revenue),
+                            working = "${run.rooms} rooms over ${run.days} nights",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+
+                if (nights.isNotEmpty() && run != null) {
+                    NightByNight(nights = nights, rooms = run.rooms)
+                }
+
+                if (run != null && run.byRoomType.isNotEmpty()) {
+                    ByRoomType(run = run)
+                }
+
+                state.takings?.let { MoneyTaken(takings = it) }
+
+                if (!state.isLoading && state.counts == null && state.rooms == null && run == null && state.takings == null) {
+                    HotelOpsProblem(
+                        text = "Nothing on this property can be read with your permissions.",
+                        onRetry = viewModel::load,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HotelOpsFigure(
-                        label = "RevPAR",
-                        value = hotelOpsMoney(totals.revpar),
-                        working = "per room the property HAS",
-                        tone = MaterialTheme.colorScheme.primary,
-                        lead = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    HotelOpsFigure(
-                        label = "Room revenue",
-                        value = hotelOpsMoney(totals.revenue),
-                        working = "${run.rooms} rooms over ${run.days} nights",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                Spacer(Modifier.height(16.dp))
             }
-
-            if (nights.isNotEmpty() && run != null) {
-                NightByNight(nights = nights, rooms = run.rooms)
-            }
-
-            if (run != null && run.byRoomType.isNotEmpty()) {
-                ByRoomType(run = run)
-            }
-
-            state.takings?.let { MoneyTaken(takings = it) }
-
-            if (!state.isLoading && state.counts == null && state.rooms == null && run == null && state.takings == null) {
-                HotelOpsProblem(
-                    text = "Nothing on this property can be read with your permissions.",
-                    onRetry = viewModel::load,
-                )
-            }
-            Spacer(Modifier.height(16.dp))
+            // Over the figures, not in them: the last read stays put while it reloads.
+            LoadingOverlay(state.isLoading && hasFigures)
         }
     }
 }

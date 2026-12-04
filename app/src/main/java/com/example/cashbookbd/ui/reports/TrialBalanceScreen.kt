@@ -101,6 +101,7 @@ fun TrialBalanceScreen(
         TrialBalanceTable(
             rows = if (showTable) uiState.report?.rows.orEmpty() else emptyList(),
             showTable = showTable,
+            reloading = uiState.isReportLoading && uiState.report != null,
             withNotes = uiState.notes.isNotEmpty(),
             stockNote = uiState.notes.any { it.n == 6 },
             above = {
@@ -187,15 +188,18 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
-/** True once there are rows to draw under the summary boxes. */
+/**
+ * True once there are rows to draw under the summary boxes. A reload keeps the
+ * last rows up (the loader floats over them).
+ */
 private val TrialBalanceUiState.showsTable: Boolean
-    get() = !isReportLoading && reportError == null && report?.isEmpty == false
+    get() = reportError == null && report?.isEmpty == false
 
 /** Everything between the filters and the table: a state, or the report's summary. */
 @Composable
 private fun Results(state: TrialBalanceUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.report == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -373,6 +377,7 @@ private fun trialBalanceHeaderGroups(movementHeader: String) = listOf(
 private fun TrialBalanceTable(
     rows: List<TrialBalanceRow>,
     showTable: Boolean,
+    reloading: Boolean,
     withNotes: Boolean = false,
     stockNote: Boolean = false,
     above: @Composable () -> Unit,
@@ -409,6 +414,7 @@ private fun TrialBalanceTable(
         above = above,
         below = below,
         showTable = showTable,
+        reloading = reloading,
     )
 }
 

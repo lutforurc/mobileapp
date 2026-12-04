@@ -93,6 +93,7 @@ fun DueListScreen(
         DueTable(
             report = uiState.report.takeIf { showTable },
             showAgeing = uiState.showAgeing,
+            reloading = uiState.isReportLoading && uiState.report != null,
         ) {
             CompactFields {
                 FilterCard(
@@ -183,15 +184,18 @@ private fun FilterCard(
 // Results
 // ---------------------------------------------------------------------------
 
-/** True once there are rows to draw; every other state is drawn by [Results]. */
+/**
+ * True once there are rows to draw; every other state is drawn by [Results].
+ * A reload keeps the last rows up (the loader floats over them).
+ */
 private val DueListUiState.showsTable: Boolean
-    get() = !isReportLoading && reportError == null && report != null && !isEmptyResult
+    get() = reportError == null && report != null && !isEmptyResult
 
-/** The loading / error / empty states; draws nothing once the table shows. */
+/** The first-load / error / empty states; draws nothing once the table shows. */
 @Composable
 private fun Results(state: DueListUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.report == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -309,6 +313,7 @@ private fun dueListColumns(showAgeing: Boolean): List<ReportColumn<DueRow>> {
 private fun DueTable(
     report: com.example.cashbookbd.ui.reports.model.DueListReport?,
     showAgeing: Boolean,
+    reloading: Boolean,
     above: @Composable () -> Unit,
 ) {
     val columns = dueListColumns(showAgeing)
@@ -321,6 +326,7 @@ private fun DueTable(
         footerRows = footerRows,
         above = above,
         showTable = report != null,
+        reloading = reloading,
     )
 }
 

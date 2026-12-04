@@ -164,7 +164,12 @@ class HotelCalendarViewModel(
     }
 
     fun onBranch(branch: BranchOption) {
-        _uiState.update { it.copy(branch = branch, month = null, tape = null, tapeError = null) }
+        // The view on screen keeps its last result (dimmed) while the new
+        // branch loads; only the hidden one is dropped, to reload when opened.
+        _uiState.update {
+            if (it.view == "month") it.copy(branch = branch, tape = null, tapeError = null)
+            else it.copy(branch = branch, month = null)
+        }
         loadCurrent()
     }
 

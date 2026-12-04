@@ -51,6 +51,7 @@ import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -97,6 +98,8 @@ private fun facilityFits(appliesTo: String, kind: String?): Boolean {
 data class HotelRoomFormUiState(
     val roomId: Long? = null,
     val isLoading: Boolean = true,
+    /** The room has been read once: a re-read after a save keeps the form up. */
+    val loaded: Boolean = false,
     val loadError: String? = null,
     val types: List<HotelResourceType> = emptyList(),
     val buildings: List<HotelDdlOption> = emptyList(),
@@ -215,6 +218,7 @@ class HotelRoomFormViewModel(
                     _uiState.update { s ->
                         s.copy(
                             isLoading = false,
+                            loaded = true,
                             displayName = room.displayName,
                             resourceTypeId = room.resourceTypeId,
                             buildingId = room.buildingId,
@@ -482,7 +486,8 @@ fun HotelRoomFormScreen(
         }
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
+                // First read only: the re-read after a save keeps the form (and its scroll) up under the overlay.
+                state.isLoading && !state.loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
                 state.loadError != null -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     Text(state.loadError.orEmpty(), color = MaterialTheme.appColors.textOnScreen, textAlign = TextAlign.Center)
                 }
@@ -492,6 +497,7 @@ fun HotelRoomFormScreen(
                     onCancel = { navController.popBackStack() },
                 )
             }
+            LoadingOverlay(state.isLoading && state.loaded)
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

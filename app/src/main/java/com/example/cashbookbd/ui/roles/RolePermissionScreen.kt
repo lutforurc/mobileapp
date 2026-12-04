@@ -39,6 +39,7 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AddButton
 import com.example.cashbookbd.ui.components.AppSelectDropdown
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import java.util.Locale
@@ -117,6 +118,7 @@ fun RolePermissionScreen(
                     onAddRole = { navController.navigate(Routes.ADD_ROLE) },
                 )
             }
+            LoadingOverlay(state.isLoadingPermissions && state.visiblePermissions.isNotEmpty())
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }
@@ -205,7 +207,8 @@ private fun RolePermissionBody(
         }
 
         when {
-            state.isLoadingPermissions -> Box(
+            // Only with nothing listed: otherwise the switches stay put under the overlay.
+            state.isLoadingPermissions && groups.isEmpty() -> Box(
                 Modifier.fillMaxWidth().padding(vertical = 32.dp),
                 contentAlignment = Alignment.Center,
             ) { AppLoader() }

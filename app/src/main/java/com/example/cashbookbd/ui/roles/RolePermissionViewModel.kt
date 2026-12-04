@@ -70,8 +70,10 @@ class RolePermissionViewModel(
     }
 
     fun selectRole(role: RoleOption) {
+        // The switches keep their last values until the answer lands (the screen
+        // floats a loader over them, and Update is off while this is true).
         _uiState.update {
-            it.copy(selectedRole = role, selectedPermissionIds = emptySet(), isLoadingPermissions = true)
+            it.copy(selectedRole = role, isLoadingPermissions = true)
         }
         viewModelScope.launch {
             when (val result = repository.loadSelectedPermissionIds(role.id)) {
@@ -84,6 +86,8 @@ class RolePermissionViewModel(
                     if (state.selectedRole?.id != role.id) state
                     else state.copy(
                         isLoadingPermissions = false,
+                        // Never leave another role's set under this one.
+                        selectedPermissionIds = emptySet(),
                         message = result.message,
                         sessionExpired = state.sessionExpired || result.isUnauthorized,
                     )

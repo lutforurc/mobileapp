@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -284,23 +285,28 @@ fun OvertimeMatrixScreen(
                 }
             }
 
-            when {
-                state.isLoading -> Box(
-                    Modifier.fillMaxSize().padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                when {
+                    // First load only: a reload keeps the last matrix up under the overlay.
+                    state.isLoading && !state.loaded -> Box(
+                        Modifier.fillMaxSize().padding(24.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
 
-                !state.loaded -> Box(
-                    Modifier.fillMaxSize().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "Choose your filters, then tap Load.",
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
+                    !state.loaded -> Box(
+                        Modifier.fillMaxSize().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "Choose your filters, then tap Load.",
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                        )
+                    }
+
+                    else -> MatrixContent(state)
                 }
-
-                else -> MatrixContent(state)
+                // Over the matrix, not in it: the rows stay put while it reloads.
+                LoadingOverlay(state.isLoading && state.loaded)
             }
         }
     }

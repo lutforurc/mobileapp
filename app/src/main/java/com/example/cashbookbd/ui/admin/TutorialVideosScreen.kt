@@ -43,6 +43,7 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -409,7 +410,8 @@ fun TutorialVideosScreen(
                 }
 
                 when {
-                    state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    // First load only: a reload keeps the rows up under the overlay.
+                    state.isLoading && state.rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         AppLoader()
                     }
 
@@ -453,6 +455,7 @@ fun TutorialVideosScreen(
                     }
                 }
             }
+            LoadingOverlay(state.isLoading && state.rows.isNotEmpty())
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
     }

@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.transaction
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.muted
@@ -312,83 +313,88 @@ fun InstallmentsScreen(
         modifier = modifier,
     ) {
         val onScreen = MaterialTheme.colorScheme.onBackground
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenGutter, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.field),
-        ) {
-            SearchableLedgerDropdown(
-                selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
-                searchLedgers = viewModel::searchCustomers,
-                label = "Select Customer",
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
-                Text(
-                    text = "Show All",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = onScreen,
-                    modifier = Modifier.padding(start = 10.dp).weight(1f),
-                )
-                if (state.earlyPayment != null) {
-                    SecondaryButton(
-                        text = "Early Payment",
-                        onClick = viewModel::onEarlyPaymentOpen,
-                        compact = true,
-                    )
-                }
-            }
-
-            state.message?.let { message ->
-                Text(
-                    text = message,
-                    color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            when {
-                state.isLoading -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AppLoader(color = onScreen)
-                }
-
-                state.loadError != null -> Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(state.loadError!!, color = onScreen, textAlign = TextAlign.Center)
-                }
-
-                state.customer == null -> Text(
-                    text = "Select a customer to see their installments.",
-                    color = onScreen.muted(),
-                    modifier = Modifier.padding(vertical = 24.dp),
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.field),
+            ) {
+                SearchableLedgerDropdown(
+                    selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                    onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
+                    searchLedgers = viewModel::searchCustomers,
+                    label = "Select Customer",
                 )
 
-                else -> {
-                    ReportTable(
-                        columns = installmentColumns(state, viewModel),
-                        data = state.rows,
-                        noDataMessage = "No data found",
-                        scrollable = false,
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
                     Text(
-                        text = "Total due amount: ${AmountFormat.format(state.totalDue)}",
+                        text = "Show All",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = onScreen,
-                        fontWeight = AppFontWeight.Bold,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        modifier = Modifier.padding(start = 10.dp).weight(1f),
+                    )
+                    if (state.earlyPayment != null) {
+                        SecondaryButton(
+                            text = "Early Payment",
+                            onClick = viewModel::onEarlyPaymentOpen,
+                            compact = true,
+                        )
+                    }
+                }
+
+                state.message?.let { message ->
+                    Text(
+                        text = message,
+                        color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
+
+                when {
+                    // First load only: a reload keeps the last table up under the overlay.
+                    state.isLoading && state.rows.isEmpty() -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppLoader(color = onScreen)
+                    }
+
+                    state.loadError != null -> Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(state.loadError!!, color = onScreen, textAlign = TextAlign.Center)
+                    }
+
+                    state.customer == null -> Text(
+                        text = "Select a customer to see their installments.",
+                        color = onScreen.muted(),
+                        modifier = Modifier.padding(vertical = 24.dp),
+                    )
+
+                    else -> {
+                        ReportTable(
+                            columns = installmentColumns(state, viewModel),
+                            data = state.rows,
+                            noDataMessage = "No data found",
+                            scrollable = false,
+                        )
+                        Text(
+                            text = "Total due amount: ${AmountFormat.format(state.totalDue)}",
+                            color = onScreen,
+                            fontWeight = AppFontWeight.Bold,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        )
+                    }
+                }
             }
+            // Over the table, not in it: the installments stay put while they reload.
+            LoadingOverlay(state.isLoading && state.rows.isNotEmpty())
         }
     }
 

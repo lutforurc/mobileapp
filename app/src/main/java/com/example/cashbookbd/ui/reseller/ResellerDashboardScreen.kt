@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Refresh
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CardDefaults
 import com.example.cashbookbd.ui.components.AppLoader
+import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -99,11 +100,10 @@ fun ResellerDashboardScreen(
                     ErrorState(message = uiState.errorMessage!!, onRetry = viewModel::load)
 
                 uiState.dashboard != null ->
-                    ResellerDashboardContent(
-                        dashboard = uiState.dashboard!!,
-                        isRefreshing = uiState.isRefreshing,
-                    )
+                    ResellerDashboardContent(dashboard = uiState.dashboard!!)
             }
+            // Over the dashboard, not in it: the figures stay put while it refreshes.
+            LoadingOverlay(uiState.isRefreshing && uiState.dashboard != null)
         }
     }
 }
@@ -138,25 +138,12 @@ private fun ErrorState(message: String, onRetry: () -> Unit) {
 @Composable
 private fun ResellerDashboardContent(
     dashboard: ResellerDashboard,
-    isRefreshing: Boolean,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (isRefreshing) {
-            item {
-                Text(
-                    text = "Refreshing…",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-
         item { KpiGrid(dashboard.overview) }
 
         item {
@@ -487,7 +474,7 @@ private fun groupLakh(digits: String): String {
 @Composable
 private fun ResellerDashboardPreview() {
     CashBookbdTheme(darkTheme = false) {
-        ResellerDashboardContent(dashboard = previewResellerDashboard, isRefreshing = false)
+        ResellerDashboardContent(dashboard = previewResellerDashboard)
     }
 }
 
@@ -495,6 +482,6 @@ private fun ResellerDashboardPreview() {
 @Composable
 private fun ResellerDashboardDarkPreview() {
     CashBookbdTheme(darkTheme = true) {
-        ResellerDashboardContent(dashboard = previewResellerDashboard, isRefreshing = false)
+        ResellerDashboardContent(dashboard = previewResellerDashboard)
     }
 }

@@ -73,16 +73,17 @@ fun GeneralLedgerScreen(
         modifier = modifier,
     ) {
         // The table shows once a report with rows is in; every other state is
-        // drawn in the list's `above` slot, under the filters.
-        val showTable = state.error == null && !state.isLoading &&
+        // drawn in the list's `above` slot, under the filters. A reload keeps
+        // the last report up (the loader floats over it).
+        val showTable = state.error == null &&
             state.report != null && !state.isEmptyResult
         HeroSheet(
             hero = {
                 // One Accounts Head has a closing balance; a page of them does not.
-                // Never a stale figure: while loading, or above an error, the old
-                // report is not this selection's balance.
+                // The last figure stays while it reloads, so nothing moves; above
+                // an error the old report is not this selection's balance.
                 val only = state.report
-                    ?.takeIf { !state.isLoading && state.error == null }
+                    ?.takeIf { state.error == null }
                     ?.accounts?.singleOrNull()
                 ReportHero(
                     figure = only?.let { generalLedgerBalanceText(it.closingBalance) },
@@ -96,6 +97,7 @@ fun GeneralLedgerScreen(
             GeneralLedgerTable(
                 accounts = if (showTable) state.report?.accounts.orEmpty() else emptyList(),
                 showTable = showTable,
+                reloading = state.isLoading && state.report != null,
                 editor = editor,
                 above = {
                     CompactFields {
@@ -136,7 +138,7 @@ fun GeneralLedgerScreen(
 
                     when {
                         state.error != null -> ReportError(state.error!!, viewModel::apply)
-                        state.isLoading -> ReportLoading()
+                        state.isLoading && state.report == null -> ReportLoading()
                         state.report == null -> ReportNote(
                             "Select a branch, an Accounts Head (or All Accounts) and a date range, then tap Apply."
                         )
@@ -279,6 +281,7 @@ private val GL_COL_BALANCE = 152.dp
 private fun GeneralLedgerTable(
     accounts: List<GeneralLedgerAccount>,
     showTable: Boolean,
+    reloading: Boolean,
     editor: VoucherRowEditor,
     above: @Composable () -> Unit,
     below: @Composable () -> Unit,
@@ -372,6 +375,7 @@ private fun GeneralLedgerTable(
         above = above,
         below = below,
         showTable = showTable,
+        reloading = reloading,
     )
 }
 

@@ -331,7 +331,9 @@ fun SalarySheetScreen(
             }
 
             when {
-                state.isLoading || state.isDetailLoading -> Box(
+                // First load only: a reload (or opening a month) keeps the table
+                // up under the overlay.
+                (state.isLoading || state.isDetailLoading) && !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
@@ -465,6 +467,7 @@ fun SalarySheetScreen(
                         data = state.rows,
                         modifier = Modifier.weight(1f),
                         noDataMessage = "No salary sheets for this year.",
+                        reloading = state.isLoading || state.isDetailLoading,
                     )
                 }
             }
