@@ -51,7 +51,7 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
             canEdit = { row -> VoucherEdit.canEdit(session.permissions, row) },
             onEdit = { row ->
                 val isTiles = TilesBranch.isTiles(session.settings, branchInfo)
-                VoucherEdit.open(navController, row, isTiles)?.let {
+                VoucherEdit.open(navController, row, isTiles, branchInfo?.isRealEstate == true)?.let {
                     Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                 }
             },

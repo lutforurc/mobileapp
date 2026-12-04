@@ -8,6 +8,8 @@ import com.example.cashbookbd.session.Permissions
 enum class VoucherEditTarget {
     CASH_RECEIVED, CASH_PAYMENT, BANK_RECEIVED, BANK_PAYMENT, EMPLOYEE_LOAN,
     SALES, PURCHASE, SALES_RETURN, PURCHASE_RETURN, COMBINED,
+    /** A Real Estate branch's purchase (4-/9-), written on Project Purchase. */
+    PROJECT_PURCHASE,
 }
 
 /** What a report row knows about its voucher — the facts the web's Edit reads. */
@@ -101,11 +103,20 @@ object VoucherEdit {
 
     /**
      * Opens the row's voucher on its own screen. [isTiles] picks the Tiles and
-     * Sanitary invoice screens, as the Invoice menu does. Returns a message
-     * when the voucher has no screen here, else null.
+     * Sanitary invoice screens, as the Invoice menu does; [isRealEstate] sends a
+     * purchase to Project Purchase, the only screen such a branch buys on (web
+     * PurchaseIndex, owner 4 Dec 2026). Returns a message when the voucher has
+     * no screen here, else null.
      */
-    fun open(navController: NavHostController, row: VoucherEditRow, isTiles: Boolean): String? {
-        val target = target(row) ?: return "Edit route not found for this voucher."
+    fun open(
+        navController: NavHostController,
+        row: VoucherEditRow,
+        isTiles: Boolean,
+        isRealEstate: Boolean = false,
+    ): String? {
+        val target = target(row)
+            ?.let { if (isRealEstate && it == VoucherEditTarget.PURCHASE) VoucherEditTarget.PROJECT_PURCHASE else it }
+            ?: return "Edit route not found for this voucher."
         val number = if (target == VoucherEditTarget.COMBINED) row.combinedNumber else editableNo(row)
         if (number.isBlank()) return "Edit route not found for this voucher."
         handOff(target, number)
@@ -124,5 +135,6 @@ object VoucherEdit {
         VoucherEditTarget.SALES_RETURN -> if (isTiles) ParityRoutes.TILES_SALES_RETURN else Routes.invoiceView("salesReturn")
         VoucherEditTarget.PURCHASE_RETURN -> if (isTiles) ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView("purchaseReturn")
         VoucherEditTarget.COMBINED -> if (isTiles) ParityRoutes.TILES_COMBINED else Routes.COMBINED_INVOICE
+        VoucherEditTarget.PROJECT_PURCHASE -> Routes.PROJECT_PURCHASE
     }
 }

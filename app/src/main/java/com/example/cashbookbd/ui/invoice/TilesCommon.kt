@@ -57,6 +57,8 @@ data class CurrentBranchInfo(
     /** The trade's name ("Tiles and Sanitary"), from `business_type` or the branch name. */
     val businessType: String = "",
     val name: String = "",
+    /** A Real Estate branch: it buys on Project Purchase, not the Purchase screen. */
+    val isRealEstate: Boolean = false,
 ) {
     fun label(key: String, fallback: String) = labels[key]?.takeIf { it.isNotBlank() } ?: fallback
 
@@ -141,6 +143,7 @@ object CurrentBranchCache {
             ).associateWith { o.jStr(it) },
             businessType = o.nameOrText("business_type"),
             name = o.jStr("name"),
+            isRealEstate = o.flag("is_real_estate"),
         )
         value = info
         return info

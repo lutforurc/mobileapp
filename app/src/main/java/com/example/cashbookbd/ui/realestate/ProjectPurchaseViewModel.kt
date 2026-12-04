@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cashbookbd.navigation.VoucherEdit
+import com.example.cashbookbd.navigation.VoucherEditTarget
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ProjectCostRepository
 import com.example.cashbookbd.data.repository.ProjectPurchaseLine
@@ -94,7 +96,15 @@ class ProjectPurchaseViewModel(
         _uiState.update { it.copy(isLoadingDdls = true, ddlError = null) }
         viewModelScope.launch {
             when (val projects = repository.projectsDdl()) {
-                is Resource.Success -> _uiState.update { it.copy(isLoadingDdls = false, projects = projects.data) }
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isLoadingDdls = false, projects = projects.data) }
+                    // A report's Edit left a voucher for this screen: load it as
+                    // if typed, now that its lines can be named from the projects.
+                    VoucherEdit.take(VoucherEditTarget.PROJECT_PURCHASE)?.takeIf { it.isNotBlank() }?.let { vrNo ->
+                        _uiState.update { it.copy(searchQuery = vrNo) }
+                        onSearch()
+                    }
+                }
                 is Resource.Error -> _uiState.update {
                     it.copy(
                         isLoadingDdls = false,
