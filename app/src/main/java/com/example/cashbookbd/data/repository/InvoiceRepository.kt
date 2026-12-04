@@ -1,6 +1,7 @@
 package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jAsObj
 import com.example.cashbookbd.data.remote.ReportApiService
 import com.example.cashbookbd.data.remote.TransactionApiService
 import com.example.cashbookbd.invoice.InvoiceKind
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
+import java.io.InterruptedIOException
 
 /**
  * An invoice submit that reached the server: either it saved a voucher, or it
@@ -267,7 +269,9 @@ class InvoiceRepository(
                     "You do not have permission for this action."
                 )
             }
-            parseResult(response.body())
+            parseResult(response.answer())
+        } catch (e: InterruptedIOException) {
+            Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: HttpException) {
@@ -352,7 +356,9 @@ class InvoiceRepository(
                     "You do not have permission for this action."
                 )
             }
-            parseCombinedResult(response.body())
+            parseCombinedResult(response.answer())
+        } catch (e: InterruptedIOException) {
+            Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: HttpException) {
@@ -638,7 +644,8 @@ class InvoiceRepository(
             return Resource.Error(errorMessage ?: message ?: "The invoice could not be saved.")
         }
 
-        val vrNo = obj.getAsJsonObject("data")?.getAsJsonObject("data")
+        // The updates answer `foundData([])`: data.data is an array, not an object.
+        val vrNo = obj.get("data").jAsObj()?.get("data").jAsObj()
             ?.get("vr_no")?.takeUnless { it.isJsonNull }?.asString
         return Resource.Success(
             InvoiceOutcome.Saved(

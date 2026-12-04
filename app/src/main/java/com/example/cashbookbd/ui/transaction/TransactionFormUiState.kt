@@ -64,7 +64,9 @@ data class TransactionFormUiState(
             !isSupported || isSubmitting || editLoading -> false
             // Bank: the bank account plus at least one added row — like the
             // web, which saves only what was added to the table.
-            isBankBatch -> selections["bank"] != null && lines.isNotEmpty()
+            // A row still in the entry fields (typed, or taken out by Edit)
+            // must be added first, or Save would silently drop it.
+            isBankBatch -> selections["bank"] != null && lines.isNotEmpty() && !canAddLine
             else -> fields.all { selections[it.key] != null } &&
                 (amount.toDoubleOrNull() ?: 0.0) > 0.0
         }

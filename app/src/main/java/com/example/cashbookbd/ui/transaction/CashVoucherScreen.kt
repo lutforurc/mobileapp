@@ -240,6 +240,9 @@ data class CashVoucherUiState(
 
     val canSave: Boolean
         get() = lines.isNotEmpty() &&
+            // A row still in the entry fields (typed, or taken out by Edit)
+            // must be added first, or Save would silently drop it.
+            !canAdd &&
             !isSubmitting &&
             (variant != CashVoucherVariant.HEAD_OFFICE || selectedBranch != null)
 }
@@ -984,7 +987,7 @@ fun CashVoucherScreen(
 private fun CashVoucherUiState.saveBlocker(): String? = when {
     canSave || isSubmitting -> null
     variant == CashVoucherVariant.HEAD_OFFICE && selectedBranch == null -> "Select Branch"
-    lines.isEmpty() -> "Add New"
+    lines.isEmpty() || canAdd -> "Add New"
     else -> null
 }
 

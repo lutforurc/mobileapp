@@ -77,7 +77,15 @@ fun AppTextField(
     ) {
         FieldTextInput(
             value = value,
-            onValueChange = onValueChange,
+            // A Bangla keyboard types ০-৯, which the number filters' isDigit()
+            // keeps but toDoubleOrNull() rejects: numeric fields take them as 0-9.
+            onValueChange = if (keyboardType == KeyboardType.Decimal || keyboardType == KeyboardType.Number ||
+                keyboardType == KeyboardType.NumberPassword || keyboardType == KeyboardType.Phone
+            ) {
+                { text -> onValueChange(text.map { if (it in '০'..'৯') '0' + (it - '০') else it }.joinToString("")) }
+            } else {
+                onValueChange
+            },
             placeholder = if (floatsName) "" else label,
             enabled = enabled,
             singleLine = !multiline,

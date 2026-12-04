@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
+import java.io.InterruptedIOException
 
 /** Outcome of a voucher-delete attempt. [requiresConfirmation] means it is already deleted. */
 data class VrDeleteOutcome(val message: String, val requiresConfirmation: Boolean)
@@ -105,10 +106,12 @@ class VrSettingsRepository(
             )
             HTTP_FORBIDDEN -> Resource.Error("You do not have permission for this action.")
             else -> {
-                val obj = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+                val obj = response.answer()?.takeIf { it.isJsonObject }?.asJsonObject
                 if (obj == null) Resource.Error("Invalid response from server.") else parse(obj)
             }
         }
+    } catch (e: InterruptedIOException) {
+        Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
     } catch (e: IOException) {
         Resource.Error("No internet connection. Please check your network and try again.")
     } catch (e: HttpException) {

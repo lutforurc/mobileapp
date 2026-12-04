@@ -527,6 +527,8 @@ class TilesInvoiceViewModel(
 
     fun save(allowNegative: Boolean = false) {
         val s = _uiState.value
+        // A double tap (or the shortage dialog's Continue) must not post twice.
+        if (s.isSaving) return
         val party = s.party
         val problem = when {
             party == null -> "Please select an account."

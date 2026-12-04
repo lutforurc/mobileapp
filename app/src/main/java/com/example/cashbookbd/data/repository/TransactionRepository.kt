@@ -1,7 +1,9 @@
 package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jAsObj
 import com.example.cashbookbd.data.remote.TransactionApiService
+import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.transaction.TxnFormSpec
 import com.example.cashbookbd.transaction.TxnKind
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -10,13 +12,41 @@ import com.example.cashbookbd.ui.transaction.model.InstallmentRow
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.URLEncoder
+
+/**
+ * A save (or delete) that timed out may still have gone through: the user
+ * must look before trying again, or the voucher is entered twice.
+ */
+internal const val SAVE_TIMED_OUT =
+    "The server took too long to answer, so it is not known whether this was saved. Check the list before trying again."
+
+/**
+ * The answer's JSON the way [WebApi.postEnvelope] reads it: body(), else a
+ * non-2xx errorBody(). A refusal that is not itself `success: false` (Laravel's
+ * 422 `{message, errors}`, a 500) becomes one carrying the server's own words,
+ * so the parsers show it instead of "Invalid response from server.".
+ */
+internal fun Response<JsonElement>.answer(): JsonElement? {
+    if (isSuccessful) return body()
+    val obj = errorBody()?.string()?.let { raw -> runCatching { JsonParser.parseString(raw).jAsObj() }.getOrNull() }
+    if (obj?.get("success")?.takeIf { it.isJsonPrimitive }?.asBoolean == false) return obj
+    return JsonObject().apply {
+        addProperty("success", false)
+        addProperty(
+            "message",
+            obj?.let { WebApi.messageOf(it) }.orEmpty().ifBlank { "Server error (${code()}). Please try again later." },
+        )
+    }
+}
 
 /** The chosen account for one form field: its id (sent) and display name. */
 data class TxnSelection(val id: String, val name: String)
@@ -162,7 +192,9 @@ class TransactionRepository(
                     "You do not have permission for this action."
                 )
             }
-            parseResult(response.body())
+            parseResult(response.answer())
+        } catch (e: InterruptedIOException) {
+            Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: HttpException) {
@@ -796,7 +828,9 @@ class TransactionRepository(
                     "You do not have permission for this action."
                 )
             }
-            parseResult(response.body())
+            parseResult(response.answer())
+        } catch (e: InterruptedIOException) {
+            Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: HttpException) {
