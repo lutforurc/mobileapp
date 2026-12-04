@@ -85,6 +85,8 @@ fun HotelHomeScreen(
                         HotelMenu.DASHBOARD_KEY -> navController.navigate(Routes.HOTEL_DASHBOARD)
                         HotelMenu.SETUP_KEY -> navController.navigate(Routes.HOTEL_SETUP)
                         HotelMenu.BOOKINGS_KEY -> navController.navigate(Routes.HOTEL_BOOKINGS)
+                        HotelMenu.SETTLED_BOOKINGS_KEY -> navController.navigate(HotelMenu.ROUTE_SETTLED_BOOKINGS)
+                        HotelMenu.BOOKING_DUE_KEY -> navController.navigate(HotelMenu.ROUTE_BOOKING_DUE)
                         HotelMenu.HALL_BOOKINGS_KEY -> navController.navigate(HotelMenu.ROUTE_HALL_BOOKING)
                         HotelMenu.CALENDAR_KEY -> navController.navigate(Routes.HOTEL_CALENDAR)
                         HotelMenu.HOUSEKEEPING_KEY -> navController.navigate(Routes.HOTEL_HOUSEKEEPING)

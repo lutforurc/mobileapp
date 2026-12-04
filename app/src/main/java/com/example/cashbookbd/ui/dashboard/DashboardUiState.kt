@@ -17,6 +17,8 @@ data class DashboardUiState(
     val heading: String? = null,
     /** The same heading's local name, when the API sends one; drawn only in Bangla. */
     val headingLocal: String? = null,
+    /** `user/current-branch`'s is_lodging: the web's Dashboard is the hotel's own for such a branch. */
+    val isLodging: Boolean = false,
     /**
      * The KPI/ageing/low-stock payload — loaded beside the dashboard, null
      * until it arrives (or on failure); its cards simply don't render then.

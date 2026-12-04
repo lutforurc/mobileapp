@@ -86,6 +86,7 @@ fun BranchTransferHomeScreen(
                         BranchTransferMenu.BRANCH_RECEIVE_KEY,
                         BranchTransferMenu.MATERIAL_ISSUE_KEY,
                         -> Routes.inventoryView(item.key)
+                        BranchTransferMenu.MATERIAL_ISSUE_LIST_KEY -> Routes.appListView(item.key)
                         BranchTransferMenu.TRANSFER_LIST_KEY -> ParityRoutes.TRANSFER_LIST
                         BranchTransferMenu.RECEIVE_LIST_KEY -> ParityRoutes.RECEIVE_LIST
                         BranchTransferMenu.PRODUCT_OUT_KEY -> ParityRoutes.PRODUCT_OUT

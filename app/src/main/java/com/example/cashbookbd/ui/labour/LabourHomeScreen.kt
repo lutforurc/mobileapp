@@ -76,7 +76,7 @@ fun LabourHomeScreen(
             return@AuthenticatedShell
         }
 
-        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "labour_items", items = items, keyOf = { it.title }, arranged = true) { item ->
+        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "labour_items", items = items, keyOf = { it.key }, arranged = true) { item ->
                 LabourRowItem(
                     item = item,
                     // Both entries are AppLists keys.

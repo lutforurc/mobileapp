@@ -55,7 +55,8 @@ fun SectionHeading(title: String, modifier: Modifier = Modifier, major: Boolean 
 /**
  * The one body every section-home screen draws: its already-permission-filtered
  * [items] under the web's [MenuGroups] headings, or — once the user has
- * arranged the menu ([arranged]) — in their saved flat order, exactly as the
+ * arranged the menu ([arranged]) — in their saved order under their saved
+ * headings ([com.example.cashbookbd.navigation.WebMenuIds.arrangedRows]), exactly as the
  * web switches between its `SIDEBAR_SUB_DEFAULTS` and the user's own order.
  *
  * Normal menu (Design C): one list of full-width rows on the white sheet, each
@@ -71,8 +72,12 @@ fun <T> SectionMenuList(
     modifier: Modifier = Modifier,
     itemContent: @Composable (T) -> Unit,
 ) {
-    val rows: List<MenuGroups.Row<T>> = remember(menuId, items, arranged) {
-        if (arranged) items.map { MenuGroups.Row.Entry(it) }
+    // An arranged menu keeps the web's headings: its saved dividers and tab-group names.
+    val context = LocalContext.current
+    val subPrefs by remember { com.example.cashbookbd.di.ServiceLocator.provideMenuPreferencesRepository(context) }
+        .subState.collectAsStateWithLifecycle()
+    val rows: List<MenuGroups.Row<T>> = remember(menuId, items, arranged, subPrefs) {
+        if (arranged) com.example.cashbookbd.navigation.WebMenuIds.arrangedRows(menuId, items, subPrefs, keyOf)
         else MenuGroups.rows(menuId, items, keyOf)
     }
 

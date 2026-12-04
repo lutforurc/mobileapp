@@ -98,6 +98,7 @@ private fun NavHostController.openTransaction(item: TransactionItem) {
         // report stays under Reports.
         item.key == "installments" -> Routes.INSTALLMENTS
         item.key == "purchaseAdvance" -> Routes.PURCHASE_ADVANCE
+        item.key == "interBranchTransfers" -> INTER_BRANCH_ROUTE
         item.key == com.example.cashbookbd.hotel.HotelMenu.ASSET_PURCHASE_KEY ->
             com.example.cashbookbd.hotel.HotelMenu.ROUTE_ASSET_PURCHASE
         item.key == com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY ->

@@ -137,7 +137,7 @@ class ArrangeMenuViewModel(
         val table = com.example.cashbookbd.navigation.WebMenuIds.forMenu(menuId)
         val titles = subTitles(menuId)
         val keys = com.example.cashbookbd.navigation.WebMenuIds.arrange(
-            menuId, titles.keys.toList(), subPrefs.value,
+            menuId, defaultOrder(menuId, titles.keys.toList()), subPrefs.value,
         ) { it }
         // A web tab-group id is one entry, named by its MenuGroups heading.
         val shared = table.values.groupingBy { it }.eachCount()
@@ -171,16 +171,45 @@ class ArrangeMenuViewModel(
         repository.updateSub(current.copy(hidden = hidden))
     }
 
-    /** Swaps within the menu and writes the whole menu's stretch back. */
+    /** The order the menu shows before it is arranged: its [MenuGroups] defaults. */
+    private fun defaultOrder(menuId: String, keys: List<String>): List<String> =
+        com.example.cashbookbd.navigation.MenuGroups.rows(menuId, keys) { it }
+            .filterIsInstance<com.example.cashbookbd.navigation.MenuGroups.Row.Entry<String>>()
+            .map { it.item }
+
+    /**
+     * Swaps an entry with its neighbour entry and writes the whole menu's
+     * stretch back — the web's idsOf/writeGroup: the headings (`divider:` ids)
+     * stay where they are, so a move here never strips the web's headings.
+     */
     fun subMove(menuId: String, webId: String, up: Boolean) {
         val current = subPrefs.value
-        val ids = subEntries(menuId).map { it.second }.toMutableList()
-        val from = ids.indexOf(webId)
-        val to = if (up) from - 1 else from + 1
-        if (from < 0 || to < 0 || to >= ids.size) return
-        ids[from] = ids[to].also { ids[to] = ids[from] }
-        // The web's writeGroup: every other menu's ids stay untouched.
         val prefix = "$menuId/"
+        val entries = subEntries(menuId).map { it.second }
+        val ids: MutableList<String> = if (com.example.cashbookbd.navigation.WebMenuIds.isArranged(menuId, current)) {
+            val saved = current.order.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+                .filter { it in entries || com.example.cashbookbd.data.repository.isMenuDivider(it) }
+            (saved + entries.filter { it !in saved }).toMutableList()
+        } else {
+            // Never arranged: start from the web's defaults, dividers included.
+            val dividers = com.example.cashbookbd.navigation.WebMenuIds.defaultDividers[menuId].orEmpty()
+            val table = com.example.cashbookbd.navigation.WebMenuIds.forMenu(menuId)
+            com.example.cashbookbd.navigation.MenuGroups.rows(menuId, defaultOrder(menuId, subTitles(menuId).keys.toList())) { it }
+                .mapNotNull { row ->
+                    when (row) {
+                        is com.example.cashbookbd.navigation.MenuGroups.Row.Heading -> dividers[row.title]
+                        is com.example.cashbookbd.navigation.MenuGroups.Row.Entry -> table[row.item]
+                    }
+                }
+                .distinct().toMutableList()
+        }
+        val slots = ids.indices.filter { !com.example.cashbookbd.data.repository.isMenuDivider(ids[it]) }
+        val at = slots.indexOfFirst { ids[it] == webId }
+        val other = slots.getOrNull(if (up) at - 1 else at + 1)
+        if (at < 0 || other == null) return
+        val from = slots[at]
+        ids[from] = ids[other].also { ids[other] = ids[from] }
+        // The web's writeGroup: every other menu's ids stay untouched.
         val others = current.order.filter { !it.startsWith(prefix) }
         repository.updateSub(current.copy(order = others + ids.map { "$prefix$it" }))
     }

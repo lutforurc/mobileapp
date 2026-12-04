@@ -29,6 +29,15 @@ object ReportEndpoints {
         "bankInformation" to "reports/bank-information-data",
         "connectedMember" to "reports/connected-member-data",
         "productProfitLoss" to "reports/product-profit-loss",
+        // Financial Statement: Profit Analysis / Periodic Statements / Final Accounts.
+        "productProfitSummary" to "reports/product-profit-summary",
+        "profitLossDateWise" to "reports/profit-loss-date-wise",
+        "monthlyStatement" to "reports/monthly-statement",
+        "businessSummary" to "reports/business-summary",
+        "businessSummaryDetail" to "reports/business-summary-detail",
+        // Branch Transfer → Product Out: the Material Issue reports.
+        "materialIssueProductWise" to "material-issue/report/product-wise",
+        "materialIssueSummary" to "material-issue/report/summary",
         "customerSupplierStatement" to "reports/ledger-with-product",
         "dueInstallments" to "accounts/installment/filter",
         "employeeInstallments" to "accounts/installment/employees",
@@ -60,6 +69,14 @@ object ReportEndpoints {
         // Requisition section (RequisitionController in the Laravel api.php).
         "requisitionComparison" to "requisition/comparison",
 
+        // Import section (Import/ImportReportController — import.report + the
+        // branch's import_module switch).
+        "importRegister" to "import/report/register",
+        "importSupplierDue" to "import/report/due",
+        "importLcStatus" to "import/report/lc-status",
+        "importProductHistory" to "import/report/product-history",
+        "importLeadTime" to "import/report/supplier-lead-time",
+
         // HRM section (see the hrms route group in the Laravel api.php).
         "hrmAttendanceReport" to "hrms/attendance/entries/report",
         "hrmAuditHistory" to "hrms/attendance/entries/audit-history",
@@ -70,6 +87,8 @@ object ReportEndpoints {
         "hrmSalarySheet" to "hrms/salary-sheet",
         "hrmMismatchPayment" to "reports/hrm-mismatch-payment/data",
         "hrmBonusSheet" to "hrms/festival-bonus-sheet",
+        "hrmLeaveBalance" to "hrms/attendance/leave-balances",
+        "hrmDepartmentSalaryCost" to "hrms/salary-department-cost",
     )
 
     fun path(endpointKey: String): String? = map[endpointKey]

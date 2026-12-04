@@ -10,44 +10,26 @@ import com.example.cashbookbd.data.repository.MenuPreferences
  */
 object WebMenuIds {
 
-    private val REPORTS: Map<String, String> = mapOf(
-        "ageing" to "ageing_report",
-        "cashbook" to "reports/cashbook",
-        "bankbook" to "report_bankbook",
-        "cashBankReceivedPayment" to "cash_bank_received_payment",
-        "profitLoss" to "profit_loss",
-        "productProfitLoss" to "product_profit_loss",
-        "bankInformation" to "bank_information",
-        "connectedMember" to "connected_member",
-        "balanceSheet" to "balance_sheet",
-        "trialBalanceLevel3" to "trial_balance_level3",
-        "trialBalanceLevel4" to "trial_balance_level4",
-        "expenseReport" to "expense_report",
-        "dueInstallments" to "reports/due-installments",
-        "employeeInstallments" to "reports/employee-installment",
-        "ledger" to "reports/ledger",
-        "customerSupplierStatement" to "customer_supplier_statement",
-        "productInOut" to "product_ledger_data",
-        "dateWiseInOut" to "report_date_wise_in_out",
-        "labourLedger" to "reports/labour/ledger",
-        "dueList" to "reports/due-list",
-        "collectionSheet" to "somity_collection_sheet",
-        "monthlyReport" to "somity_monthly_report",
-        "dateWiseTotal" to "reports/date-wise-total-data",
-        "productStock" to "reports/product/stock",
-        "stockDetails" to "somity_stock_details",
-        "imeiStock" to "report_imei_stock",
-        "godownStock" to "report_godown_stock",
-        "categoryWiseInOut" to "reports/cat-wise/in-out",
-        "purchaseLedger" to "reports/purchase-ledger",
-        "salesLedger" to "reports/sales-ledger",
-        "purchaseReturnLedger" to "reports/purchase-return-ledger",
-        "salesReturnLedger" to "reports/sales-return-ledger",
-        "deliveryReport" to "reports/delivery",
-        "customerSales" to "report_customer_sales",
-        "dailyAccountBook" to "reports/daily-account-book",
-        "salesReferrer" to "reports/sales-referrer",
-        "groupReport" to "reports/group-report",
+    /** Reports — five tab-group entries (web 5a0133e5), group ids as below. */
+    private val REPORTS: Map<String, String> = group(
+        "reports/cashbook" to listOf(
+            "cashbook", "cashBankBook", "dailyAccountBook", "bankbook",
+            "cashBankReceivedPayment", "bankInformation", "dateWiseTotal", "voucherRegister",
+        ),
+        "reports/ledger" to listOf(
+            "ledger", "customerSupplierStatement", "labourLedger", "dueList", "ageing", "groupReport",
+        ),
+        "reports/purchase-ledger" to listOf(
+            "purchaseLedger", "salesLedger", "purchaseReturnLedger", "salesReturnLedger",
+            "customerSales", "deliveryReport", "salesReferrer",
+        ),
+        "reports/product/stock" to listOf(
+            "productStock", "stockDetails", "godownStock", "imeiStock",
+            "productInOut", "dateWiseInOut", "categoryWiseInOut",
+        ),
+        "reports/due-installments" to listOf(
+            "dueInstallments", "employeeInstallments", "collectionSheet", "connectedMember", "monthlyReport",
+        ),
     )
 
     private val TRANSACTION: Map<String, String> = mapOf(
@@ -66,7 +48,47 @@ object WebMenuIds {
         "hotelReceivedEntry" to "hotel_received_entry",
         "hotelPaymentEntry" to "hotel_payment_entry",
         "journal" to "accounts/journal",
+        "interBranchTransfers" to "accounts/inter-branch",
         "hotelAssetPurchase" to "hotel_asset_purchase",
+    )
+
+    private val INVOICE: Map<String, String> = mapOf(
+        "sales" to "invoice/sales",
+        "salesImport" to "inv_sales_import",
+        "delivery" to "inv_delivery",
+        "salesReturn" to "inv_sales_return",
+        "purchase" to "invoice/purchase",
+        "purchaseImport" to "inv_purchase_import",
+        "purchaseReturn" to "inv_purchase_return",
+        "tradingCombined" to "inv_trading_combined",
+        "labourInvoice" to "invoice/labour-invoice",
+    )
+
+    /** Branch Transfer — four tab-group entries (web e0932d50, BT_*_TABS). */
+    private val BRANCH_TRANSFER: Map<String, String> = group(
+        "branch_transfer" to listOf("branchIssue", "branchReceive", "transferList", "receiveList"),
+        "report_branch_transfer" to listOf("branchTransferReport", "branchReceiveReport", "branchStockReport"),
+        "material_issue" to listOf("materialIssue", "materialIssueList", "materialIssueProductWise", "materialIssueSummary", "productOut", "productOutRegister", "productOutReasons"),
+        "product_in" to listOf("productIn", "productInRegister", "productInReasons"),
+    )
+
+    /** Products — three tab-group entries. */
+    private val PRODUCTS: Map<String, String> = group(
+        "product/product-list" to listOf("productList", "productStockStatement", "productOpeningImport"),
+        "category/category-list" to listOf("categoryList", "brandList", "productGroupList", "packSizeList", "productUnit"),
+        "product_low_stock" to listOf("lowStock", "negativeStock", "slowMoving", "warehouseDifference"),
+    )
+
+    /** Customers — two tab-group entries. */
+    private val CUSTOMER: Map<String, String> = group(
+        "customer-supplier/list" to listOf("customers", "customerOpeningImport"),
+        "coal1/coal1-list" to listOf("coaL1", "coaL2", "coaL3", "coaL4", "bankOpening"),
+    )
+
+    /** VR Settings — two tab-group entries. */
+    private val VR_SETTINGS: Map<String, String> = group(
+        "admin_change_date" to listOf("voucherDateChange", "voucherDelete", "installmentDelete", "recycleBin"),
+        "voucher_history" to listOf("history", "logChanges", "reportMismatch", "auditTrail", "mitchMatch"),
     )
 
     /**
@@ -91,25 +113,31 @@ object WebMenuIds {
     /** HRM — nine tab-group entries (web 8038c01b), group ids as above. */
     private val HRM: Map<String, String> = group(
         "hrms/employees" to listOf("hrmEmployees"),
-        "hrms_designation_list" to listOf("hrmDesignations", "hrmDesignationLevels"),
-        "hrms_attendance_entries" to listOf("manualAttendance", "leaveApplications"),
+        "hrms_designation_list" to listOf("hrmDesignations", "hrmDesignationLevels", "hrmDepartments", "hrmGrades"),
+        "hrms_attendance_entries" to listOf(
+            "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmUnmatchedPunches",
+        ),
         "hrms_attendance_report" to listOf(
             "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmOvertimeReport",
             "hrmEmployeeAttendance", "hrmBranchAttendance", "hrmAttendanceAlerts", "hrmHolidayCalendar",
         ),
-        "hrms_attendance_setup" to listOf("attendanceSetup", "hrmAuditHistory"),
+        "hrms_attendance_setup" to listOf("attendanceSetup", "hrmAttendanceDevices", "hrmAuditHistory"),
         "hrms/salary/salary-generate" to listOf("salaryGenerate", "bonusGenerate"),
-        "hrms/salary-sheet" to listOf("hrmSalarySheet", "hrmBonusReports", "hrmSalaryMismatch"),
+        "hrms_salary_component_list" to listOf("hrmSalaryComponents", "hrmSalaryStructures"),
+        "hrms/salary-sheet" to listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmSalaryMismatch"),
         "employee_loan_balance" to listOf("hrmLoanBalance", "hrmLoanLedger"),
     )
 
     /** Real Estate — four tab-group entries (web e0932d50). */
     private val REAL_ESTATE: Map<String, String> = group(
         "real-estate/area-list" to listOf(
-            "reAreas", "reProjects", "reBuildings", "reFloors", "reUnits", "reChargeTypes", "flatLayout",
+            "reAreas", "reProjects", "reBuildings", "reFloors", "reUnits", "reChargeTypes", "flatLayout", "reFittingTemplates",
         ),
-        "real-estate/unit-sales" to listOf("unitSales", "soldUnits", "reInstallmentCreate", "reCheckRegister", "reSalesSummary"),
-        "real_estate_project_expense" to listOf("projectExpense", "projectIncome", "projectPurchase", "projectLabour"),
+        "real-estate/unit-sales" to listOf(
+            "unitSales", "soldUnits", "reBuyerDues", "reInstallmentCreate", "reCheckRegister", "reSalesSummary",
+            "reUnitHandover", "reUnitFittings",
+        ),
+        "real_estate_project_expense" to listOf("projectExpense", "projectBankExpense", "projectIncome", "projectPurchase", "projectLabour"),
         "real_estate_project_summary_report" to listOf("reProjectSummary", "projectCostReport", "projectIncomeReport"),
     )
 
@@ -119,30 +147,20 @@ object WebMenuIds {
     /** Hotel — the web's five-entry group. */
     private val HOTEL: Map<String, String> = mapOf(
         "hotelBookings" to "hotel_bookings",
-        "hotelHallBookings" to "hotel_hall_bookings",
         "hotelCalendar" to "hotel_calendar",
         "hotelHousekeeping" to "hotel_housekeeping",
         "hotelAmenityIssue" to "hotel_amenity_issue",
         "hotelReports" to "hotel_reports",
+        "hotelBookingDue" to "hotel_booking_due",
         "hotelSetup" to "hotel_setup",
     )
 
     /** Financial Statement — the web's own top-level statements menu. */
-    private val FINANCIAL_STATEMENT: Map<String, String> = mapOf(
-        "productProfitLoss" to "product_profit_loss",
-        "productProfitSummary" to "product_profit_summary",
-        "invoiceWiseProfit" to "invoice_wise_profit",
-        "profitLossDateWise" to "profit_loss_date_wise",
-        "monthlyStatement" to "monthly_statement",
-        "trialBalanceLevel4" to "trial_balance_level4",
-        "trialBalanceLevel3" to "trial_balance_level3",
-        "trialBalance" to "trial_balance",
-        "expenseReport" to "expense_report",
-        "profitLoss" to "profit_loss",
-        "balanceSheet" to "balance_sheet",
-        "businessSummary" to "business_summary",
-        "cashFlowStatement" to "cash_flow_statement",
-        "generalLedger" to "general_ledger",
+    private val FINANCIAL_STATEMENT: Map<String, String> = group(
+        "product_profit_loss" to listOf("productProfitLoss", "productProfitSummary", "invoiceWiseProfit"),
+        "profit_loss_date_wise" to listOf("profitLossDateWise", "monthlyStatement", "expenseReport"),
+        "trial_balance_level4" to listOf("trialBalanceLevel4", "trialBalanceLevel3", "trialBalance"),
+        "profit_loss" to listOf("profitLoss", "balanceSheet", "businessSummary", "cashFlowStatement", "generalLedger"),
     )
 
     /** Production — the web's nine-entry group. */
@@ -162,7 +180,7 @@ object WebMenuIds {
     private val ASSET: Map<String, String> = group(
         "asset_setup" to listOf(
             "assetItems", "assetRegister", "assetHandovers", "assetVerification",
-            "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip",
+            "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip", "assetSetup",
         ),
     )
 
@@ -172,10 +190,24 @@ object WebMenuIds {
         "labourItems" to "labour_item",
     )
 
+    /** The drawer's two groups (AuthenticatedShell): their entries carry the web ids as keys. */
+    private val DASHBOARD: Map<String, String> = mapOf(
+        "dashboard" to "dashboard",
+        "delivery_dashboard" to "delivery_dashboard",
+    )
+    private val ANALYTICS: Map<String, String> = mapOf("item/item-chart" to "item/item-chart")
+
     /** The arrangeable menus and their mobile-key → web-id tables. */
     val menus: Map<String, Map<String, String>> = mapOf(
+        "dashboard" to DASHBOARD,
+        "al-charts" to ANALYTICS,
         "reports" to REPORTS,
         "transaction" to TRANSACTION,
+        "invoice" to INVOICE,
+        "branch-transfer" to BRANCH_TRANSFER,
+        "products" to PRODUCTS,
+        "customer-supplier" to CUSTOMER,
+        "vr_settings" to VR_SETTINGS,
         "admin" to ADMIN,
         "hrm" to HRM,
         "real-estate" to REAL_ESTATE,
@@ -187,6 +219,18 @@ object WebMenuIds {
     )
 
     fun forMenu(menuId: String): Map<String, String> = menus[menuId].orEmpty()
+
+    /**
+     * The web's `divider:` ids in SIDEBAR_SUB_DEFAULTS, by the [MenuGroups]
+     * heading each one is — so a first arrangement saved from the phone keeps
+     * the headings the web drew before it (their keys are fixed on the web).
+     */
+    val defaultDividers: Map<String, Map<String, String>> = mapOf(
+        "transaction" to listOf("tcash:Cash", "tbank:Bank", "tgen:Journal & Others", "tper:Period End"),
+        "invoice" to listOf("isale:Sales", "ipur:Purchase", "ioth:Other"),
+        "hotel" to listOf("hbook:Bookings", "hops:Operations", "hset:Reports & Setup"),
+        "hrm" to listOf("hemp:Employees", "hatt:Attendance", "hsal:Salary & Bonus", "hloan:Loan"),
+    ).mapValues { (_, ids) -> ids.associate { it.substringAfter(':') to "divider:$it" } }
 
     /**
      * Whether the user's own arrangement has anything to say about this menu —
@@ -236,5 +280,72 @@ object WebMenuIds {
             if (webId == null) placed.add(item) else byWebId.remove(webId)?.let { placed.addAll(it) }
         }
         return placed
+    }
+
+    /**
+     * An arranged menu as the web draws it: [items] (already through [arrange])
+     * in the saved entry order, each `divider:` the saved order holds as a
+     * heading (dropped while nothing follows it), and a tab-group entry's
+     * name ([MenuGroups] title) above its tabs. A menu the user has not
+     * arranged comes back flat — the callers draw [MenuGroups.rows] for that.
+     */
+    fun <T> arrangedRows(
+        menuId: String,
+        items: List<T>,
+        sub: MenuPreferences,
+        keyOf: (T) -> String,
+    ): List<MenuGroups.Row<T>> {
+        if (!isArranged(menuId, sub)) return items.map { MenuGroups.Row.Entry(it) }
+        val table = forMenu(menuId)
+        val shared = table.values.groupingBy { it }.eachCount()
+        // A divider heads tab-group headings where the menu has them (HRM).
+        val major = shared.values.any { it > 1 }
+        val byWebId = LinkedHashMap<String, MutableList<T>>()
+        items.forEach { item -> table[keyOf(item)]?.let { byWebId.getOrPut(it) { mutableListOf() } += item } }
+
+        val out = mutableListOf<MenuGroups.Row<T>>()
+        var pending: String? = null
+        fun flush() {
+            pending?.let { out += MenuGroups.Row.Heading(it, major = major) }
+            pending = null
+        }
+        val prefix = "$menuId/"
+        sub.order.asSequence().filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.forEach { id ->
+            if (com.example.cashbookbd.data.repository.isMenuDivider(id)) {
+                pending = com.example.cashbookbd.data.repository.menuDividerLabel(id)
+                return@forEach
+            }
+            val members = byWebId.remove(id) ?: return@forEach
+            flush()
+            emitEntry(menuId, id, members, shared, keyOf, out)
+        }
+        // What the saved order never saw lands at the end, under the last heading.
+        val placed = out.filterIsInstance<MenuGroups.Row.Entry<T>>().map { it.item }.toSet()
+        val rest = items.filter { it !in placed }
+        if (rest.isNotEmpty()) flush()
+        rest.forEach { item ->
+            val webId = table[keyOf(item)]
+            if (webId == null) out += MenuGroups.Row.Entry(item)
+            else byWebId.remove(webId)?.let { emitEntry(menuId, webId, it, shared, keyOf, out) }
+        }
+        return out
+    }
+
+    /** One web entry: a tab group's name above its tabs, a plain entry alone. */
+    private fun <T> emitEntry(
+        menuId: String,
+        webId: String,
+        members: List<T>,
+        shared: Map<String, Int>,
+        keyOf: (T) -> String,
+        out: MutableList<MenuGroups.Row<T>>,
+    ) {
+        if ((shared[webId] ?: 0) > 1) {
+            MenuGroups.groupsFor(menuId).firstOrNull { keyOf(members.first()) in it.keys }
+                // "Loan" right under a "Loan" divider adds nothing.
+                ?.takeIf { (out.lastOrNull() as? MenuGroups.Row.Heading)?.title != it.title }
+                ?.let { out += MenuGroups.Row.Heading(it.title) }
+        }
+        members.forEach { out += MenuGroups.Row.Entry(it) }
     }
 }

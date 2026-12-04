@@ -35,9 +35,18 @@ import com.example.cashbookbd.report.ReportMenu
 private val VR_AUDIT_REPORT_KEYS = setOf("auditTrail", "mitchMatch")
 
 /** The reports the Reports menu lists: not a financial statement, not a VR Settings audit tab. */
-fun reportsMenuItems(permissions: List<com.example.cashbookbd.session.Permission>?): List<ReportConfig> =
+fun reportsMenuItems(
+    permissions: List<com.example.cashbookbd.session.Permission>?,
+    businessTypeId: Int? = null,
+): List<ReportConfig> =
     ReportMenu.visible(permissions)
         .filterNot { it.key in FINANCIAL_STATEMENT_KEYS || it.key in VR_AUDIT_REPORT_KEYS }
+        // Closing Stock has no Reports entry on the web (only its header search).
+        .filterNot { it.key == "closingStock" }
+        // The web's REPORT_INSTALLMENT_TABS: these two only on business type 4.
+        .filter { it.key !in BUSINESS_TYPE_4_REPORTS || businessTypeId == 4 }
+
+private val BUSINESS_TYPE_4_REPORTS = setOf("dueInstallments", "employeeInstallments")
 
 /**
  * The single "Reports" parent section. Lists every report the current user is
@@ -61,7 +70,7 @@ fun ReportsHomeScreen(
 
     val reports = com.example.cashbookbd.navigation.WebMenuIds.arrange(
         "reports",
-        reportsMenuItems(sessionState.permissions),
+        reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId),
         subPrefs,
     ) { it.key }
 

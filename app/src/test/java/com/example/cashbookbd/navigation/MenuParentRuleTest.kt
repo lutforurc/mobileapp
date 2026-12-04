@@ -16,7 +16,8 @@ class MenuParentRuleTest {
 
     @Test fun `one entry key opens its menu with only that entry`() {
         assertTrue(HrmMenu.hasParentAccess(perms("hrm.leave.view")))
-        assertEquals(listOf("Leave Applications"), HrmMenu.visible(perms("hrm.leave.view")).map { it.title })
+        // Web ATTENDANCE_TABS: Leave Applications and Leave Balance share hrm.leave.view.
+        assertEquals(listOf("Leave Applications", "Leave Balance"), HrmMenu.visible(perms("hrm.leave.view")).map { it.title })
     }
 
     @Test fun `a borrowed key no longer opens platform screens`() =

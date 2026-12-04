@@ -952,6 +952,10 @@ object BranchForm {
                     "help_module", "Help Module?",
                     description = "Shows the Help menu: the user manual of every screen.",
                 ),
+                BranchField.Toggle(
+                    "old_software_module", "Old Software Module?",
+                    description = "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
+                ),
                 BranchField.Text(
                     "company_scheme_due_days", "Scheme Due Days", KeyboardType.Number,
                     description = "Days after the sale the brand is due to pay. The scheme sale form offers this as its due date; it can still be changed there.",

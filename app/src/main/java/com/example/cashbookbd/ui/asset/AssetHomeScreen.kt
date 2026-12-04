@@ -82,6 +82,7 @@ fun AssetHomeScreen(
                             AssetMenu.SCHEDULE_KEY -> navController.navigate(AssetMenu.ROUTE_SCHEDULE)
                             AssetMenu.HANDOVERS_KEY -> navController.navigate(AssetMenu.ROUTE_HANDOVERS)
                             AssetMenu.VERIFICATION_KEY -> navController.navigate(AssetMenu.ROUTE_VERIFICATION)
+                            AssetMenu.SETUP_KEY -> navController.navigate(AssetMenu.ROUTE_SETUP)
                             else -> Unit
                         }
                     },

@@ -1,0 +1,367 @@
+{
+  "realestate-area": {
+    "title": "প্রকল্পের এলাকা",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রকল্পের লোকেশন বা এলাকা নাম, অক্ষাংশ-দ্রাঘিমাংশ ও বিবরণসহ রাখা হয়। প্রকল্প তৈরির আগে এলাকাটি থাকা দরকার।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.area.view permission থাকলে।"] },
+      { "heading": "এলাকা তৈরি", "menu": "Real Estate → Setup → Location → New Location", "steps": ["New Location চাপুন।", "Enter Area Name, Enter Latitude, Enter Longitude ও Enter Description লিখুন।", "Enter Notes ও Select Status দিন, Save চাপুন; বদলাতে Update।"] },
+      { "heading": "তালিকা", "steps": ["List of Project Locations-এ Name of areas, Branch ও Company দেখা যায়।", "Action থেকে Edit বা Delete করুন।"] },
+      { "heading": "সতর্কতা", "warning": "যে এলাকায় প্রকল্প আছে সেটি মোছার আগে প্রকল্পগুলো সরান।" }
+    ]
+  },
+  "realestate-project": {
+    "title": "প্রকল্প / জমি",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "একটি প্রকল্প বা জমির টুকরো তার এলাকা, মালিক, দাম ও তারিখসহ লেখা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.project.view permission থাকলে।"] },
+      { "heading": "প্রকল্প তৈরি", "menu": "Real Estate → Setup → Projects → New Project", "steps": ["Select Branch, Select Location ও Select Land Owner নির্বাচন করুন।", "Project / Land Name, Location Details, Area (Sq. Ft), Purchase Price ও Sale Price লিখুন।", "Notes, Purchase Date ও Sales Date দিন।", "Select Status দিয়ে Save চাপুন; বদলাতে Update।"] },
+      { "heading": "তালিকা", "steps": ["List of Projects-এ Name of Project, Area, Location ও Branch দেখা যায়; উপরের ফিল্টার দিয়ে নির্বাচন করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Purchase Price ও Sale Price ভুল দিলে লাভের হিসাব ভুল হবে; Area ছাড়া ইউনিটের হিসাব মিলবে না।" }
+    ]
+  },
+  "realestate-building": {
+    "title": "বিল্ডিং",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রকল্পের ভিতরে একটি বিল্ডিং, তার ফ্লোর, নির্মাণ খরচ ও তারিখ লেখা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.building.view permission থাকলে।"] },
+      { "heading": "বিল্ডিং তৈরি", "menu": "Real Estate → Setup → Buildings → New Project", "steps": ["Select Project ও Building Name দিন।", "Total Floors, Construction Cost, Total Cost ও Sale Price লিখুন।", "Start Date, Completion Date ও Sale Date দিন; Notes ও Select Status দিন।", "Save চাপুন; বদলাতে Update।"] },
+      { "heading": "তালিকা", "steps": ["Real Estate Building List-এ Name of Building, Project Name, Location ও ফ্ল্যাটের সংখ্যা দেখা যায়।", "ফ্ল্যাটগুলো Floor ও Unit হিসেবে খুলে দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Total Cost ভুল হলে ফ্লোর ও ইউনিটের দাম ভুলভাবে ভাগ হবে।" }
+    ]
+  },
+  "realestate-floor": {
+    "title": "ফ্লোর",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "বিল্ডিংয়ের একটি ফ্লোর, তার ইউনিট সংখ্যা, খরচ ও দাম লেখা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.floor.view permission থাকলে।"] },
+      { "heading": "ফ্লোর তৈরি", "menu": "Real Estate → Setup → Floors", "steps": ["Select Building নির্বাচন করুন।", "Flat Name ও Floor No দিন; Total Units লিখুন।", "Allocated Cost ও Sale Price দিন।", "Sale Date, Notes ও Select Status দিয়ে Save/Update চাপুন।"] },
+      { "heading": "তালিকা", "steps": ["Floor List-এ Floor No, Flat Name, Building Name, Units ও Status দেখা যায়।", "Action থেকে Edit বা Delete করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Allocated Cost ও Sale Price ঠিক না হলে ইউনিটের দাম মিলবে না।" }
+    ]
+  },
+  "realestate-flat-layout": {
+    "title": "বিল্ডিং লেআউট",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "বিল্ডিংয়ের ফ্লোর ও ইউনিটের অবস্থা ছবির মতো দেখা যায় — কোনটি Available, Sold, Under Dev বা Parking।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.layout.view permission থাকলে।"] },
+      { "heading": "লেআউট দেখা", "menu": "Real Estate → Setup → Layout", "steps": ["উপরে বিল্ডিং ও ফ্লোরের ট্যাব নির্বাচন করুন।", "Building ও Grid টগল দিয়ে দেখার ধরন বদলান।"] },
+      { "heading": "একটি ইউনিট দেখা", "steps": ["ইউনিটে চাপলে Unit Details খোলে — Status, Type, Size ও Total Price; Customer, Mobile, Rate, Paid ও Due দেখা যায়।", "সেখান থেকে Sale / Booking, Payment Entry, Edit Unit বা Unit List-এ যাওয়া যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Status ভুল থাকলে ইউনিট Available/Under Dev-এ ভুল দেখাবে — Unit List থেকে ঠিক করুন।" }
+    ]
+  },
+  "realestate-unit-list": {
+    "title": "ইউনিটের তালিকা",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "ফ্ল্যাট ও পার্কিং ইউনিটের তালিকা — নম্বর, ধরন, সাইজ, দাম ও অবস্থা।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.unit.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Real Estate → Setup → Units", "steps": ["Branch ফিল্টার দিয়ে নির্বাচন করুন।", "New Unit চাপলে নতুন ইউনিটের ফর্ম খোলে।", "Unit No, Unit Type, Flat Name, Building Name, Location, Size, Unit Price, Total Price ও Status দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Under Dev ইউনিটের তথ্য বদলানো যায় না — আগে অবস্থা বদলাতে হবে।" }
+    ]
+  },
+  "realestate-unit-form": {
+    "title": "ইউনিট তৈরি",
+    "module": "Real Estate",
+    "updated": "06/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "একটি ইউনিট বা পার্কিং স্পেসের সাইজ, খরচ, দর ও অবস্থা লেখা হয়।",
+    "sections": [
+      { "heading": "ফর্ম", "menu": "Real Estate → Setup → Units → New Unit", "steps": ["Select Floor নির্বাচন করুন।", "Unit No ও Size (sqft) দিন।", "Allocated Cost ও Unite Rate লিখুন।", "Sale Date, Notes, Select Unit Type (Unit/Parking) ও Select Status দিন।", "Save চাপুন; বদলাতে Update।"] },
+      { "heading": "সতর্কতা", "warning": "Select Unit Type ভুল হলে পার্কিং ইউনিট হিসেবে বা উল্টোভাবে হিসাব হবে।" }
+    ]
+  },
+  "realestate-charge-type": {
+    "title": "ইউনিট চার্জের ধরন",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "ইউনিট বিক্রির সঙ্গে যে বাড়তি চার্জ যোগ বা বাদ হয় (যেমন কর, রেজিস্ট্রি), তার ধরন তৈরি করা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.charge.view permission থাকলে।"] },
+      { "heading": "চার্জের ধরন", "menu": "Real Estate → Setup → Charges", "steps": ["New Charge Type চাপুন।", "Charge Type Name, Effect ((+) Add বা (−) Subtract), Notes, Sort Order ও Status দিন।", "Save চাপুন; বদলাতে Update।"] },
+      { "heading": "তালিকা", "steps": ["Name, Effect, Notes, Status ও Sort দেখা যায়; Action থেকে Edit বা Delete করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Effect ভুল দিলে চার্জ যোগের বদলে বাদ যাবে, ফলে বিক্রির মোট দাম ভুল হবে।" }
+    ]
+  },
+  "realestate-unit-sale": {
+    "title": "ইউনিট বিক্রির দাম তৈরি",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "ইউনিট, পার্কিং ও বাড়তি চার্জ মিলিয়ে বিক্রির মোট দাম তৈরি হয়; বুকিংয়ের টাকাও এখানে লেখা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.unit.sale.view permission থাকলে।"] },
+      { "heading": "নতুন বিক্রি", "menu": "Real Estate → Sales → Unit Sales", "steps": ["Select Customer ও Select Unit নির্বাচন করুন; দরকার হলে Select Parking।", "Charge Type ও Amount (Tk.) দিয়ে Add Charge চাপুন।", "Payment Mode, Money Receipt No., Booking Tk. ও প্রয়োজনে Check/Ref. Number, Bank Name, Branch Name দিন।", "Nominee দরকার হলে নির্বাচন করুন; Save চাপুন।"] },
+      { "heading": "সম্পাদনা", "steps": ["Edit-এ Sale Date ও Note (Why this was corrected) দিন।", "Received so far-এর নিচে মোট দাম নামানো যাবে না; টাকা payment screen থেকে ঠিক করুন।"] },
+      { "heading": "সতর্কতা", "warning": "অনুমোদিত ভাউচারে থাকা বিক্রি বদলাতে আগে অনুমোদন সরাতে হবে। Nominee-দের share ১০০%-এ মিলতে হবে।" }
+    ]
+  },
+  "realestate-sold-units": {
+    "title": "বিক্রি হওয়া ইউনিট",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "গ্রাহক ধরে কোন ইউনিট বা পার্কিং বিক্রি হলো, কত টাকা এসেছে ও কত বাকি — সাথে বিক্রির কাগজপত্র।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.sold.unit.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Real Estate → Sales → Sold Units", "steps": ["Project, Building, Search, Sale Date From/To দিন।", "Only units having due চালু করলে শুধু বাকি থাকা ইউনিট আসবে।", "Search চাপুন।"] },
+      { "heading": "ফল ও কাজ", "steps": ["Customer, Unit / Parking, Amount, Total, Received ও Due দেখা যায়; উপরে Customers, Sold Units, Parking Value, Sale Value, Received ও Due কার্ড।", "Action থেকে EDIT, CANCEL, Booking Form (B-n), Allotment Letter (L-n), DEED ও Payment করা যায়।", "Print কাগজ বের করে।"] },
+      { "heading": "সতর্কতা", "warning": "CANCEL করলে ইউনিট আবার বাজারে ফিরবে এবং ভাউচার Recycle Bin-এ যাবে; আগে নিশ্চিত হোন।" }
+    ]
+  },
+  "realestate-installment": {
+    "title": "কিস্তির সূচি",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "বুকিং ও ডাউন পেমেন্ট বাদ দিয়ে একজন ক্রেতার কিস্তির সূচি তৈরি করা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.installment.create permission থাকলে।"] },
+      { "heading": "সূচি তৈরি", "menu": "Real Estate → Sales → Installment Create", "steps": ["Unit Sale নির্বাচন করুন বা Customer / Mobile / Unit লিখে Load চাপুন।", "Sale Summary-তে Total Sale, Booking Money, Down Payment ও Installment Base দেখুন।", "Installment Amount, Installments No., Start Date দিন।", "Early Payment Discount দরকার হলে দিন; Create Installments চাপুন।"] },
+      { "heading": "ফল ও প্রিন্ট", "steps": ["Inst No, Due Date, Amount, Early Pay Date, Early Discount ও Status দেখা যায়।", "Print Installment Statement দিয়ে সূচি ও রশিদ ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "Already Created দেখালে আর নতুন সূচি তৈরি হবে না — আগের সূচি দেখে নিন।" }
+    ]
+  },
+  "realestate-project-expense-income": {
+    "title": "প্রকল্পের খরচ ও আয়",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রকল্প ও বিল্ডিং ধরে খরচ (Project Expense) বা আয় (Project Income) লেখা হয়। দুই স্ক্রিনের ঘরগুলো একই।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["Project Expense মেনু দেখা যায় শুধু Roles-এ real.estate.project.expense.view permission থাকলে।", "Project Income মেনু দেখা যায় শুধু Roles-এ real.estate.project.income.view permission থাকলে।"] },
+      { "heading": "লেখার ধাপ", "menu": "Real Estate → Project Entry → Cash Expense / Bank Expense / Project Income", "steps": ["ক্যাশে খরচ হলে Cash Expense ট্যাব, ব্যাংক থেকে হলে Bank Expense ট্যাব। Bank Expense-এ আগে Bank Payment Account নির্বাচন করুন — ভাউচারটি Bank Payment হয়ে সেই ব্যাংক থেকে কাটে; পুরোনো ব্যাংক ভাউচার খুলে ব্যাংক বদলানোও যায়।", "Select Account নির্বাচন করুন।", "Select Project (Optional) ও Select Building নির্বাচন করুন।", "Enter Remarks ও Amount (Tk.) দিন; Voucher Note লিখুন।", "Add New দিয়ে লাইন যোগ করুন, তারপর Save/Update চাপুন।"] },
+      { "heading": "সম্পাদনা", "steps": ["Search Voucher দিয়ে পুরনো ভাউচার খুলুন।", "ক্যাশ ছাড়া অন্য হিসাব থেকে হলে উপরে লেখা থাকে — Save করলে সেটিই থাকবে।"] },
+      { "heading": "সতর্কতা", "warning": "Project না বাছলে খরচ বা আয় কোনো প্রকল্পের হিসাবে ধরা হবে না; রিপোর্টে আলাদা দেখাবে।" }
+    ]
+  },
+  "realestate-project-purchase-labour": {
+    "title": "প্রকল্পের ক্রয় ও লেবার বিল",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রকল্পের জন্য সরবরাহকারীর মাল (Project Purchase) বা শ্রমিকের কাজ (Project Labour) বিল ও তার পরিশোধ লেখা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["Project Purchase মেনু দেখা যায় শুধু Roles-এ real.estate.project.purchase.view permission থাকলে।", "Project Labour মেনু দেখা যায় শুধু Roles-এ real.estate.project.labour.view permission থাকলে।"] },
+      { "heading": "বিল লেখা", "menu": "Real Estate → Project Entry → Project Purchase / Project Labour", "steps": ["Select Supplier ও Notes দিন।", "Invoice/Bill Number, Invoice Date, Vehicle Number, Discount Amount ও Payment Amount দিন।", "Select Project ও Select Building নির্বাচন করুন।", "Select Product বা Select Labour Item, Quantity ও Price/Rate দিয়ে Add New চাপুন।", "Save/Update চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Project Purchase-এ Purchase Invoice-এর মতো Select Purchase Order, Service Charge, Transportation ও TDS / VAT ঘর আছে। তিনটি চার্জই বিল্ডিংয়ের খরচ — মালের দামের অনুপাতে বিল্ডিং ধরে ভাগ হয় (Transportation → Carrying Inward, TDS / VAT → Construction VAT / TDS, Service Charge → Construction Service Charge) এবং সুইচ চালু থাকলে WIP-এ যায়; সরবরাহকারীর পাওনা সেই অঙ্কে বাড়ে।", "Payment Amount এখনই দেওয়া টাকা; নিচের হিসাবে Previous Balance, Current Invoice, Discount, Payment ও Total Tk. দেখায়।", "Search Invoice দিয়ে পুরনো বিল খোলা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Payment Amount ভুল দিলে সরবরাহকারী বা শ্রমিকের বাকি ভুল হবে।" }
+    ]
+  },
+  "realestate-project-cost-report": {
+    "title": "প্রকল্পের খরচ",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রতিটি প্রকল্প ও বিল্ডিংয়ে কত খরচ হলো, এবং কোন খরচ কোনো প্রকল্পে লেখা হয়নি — তা দেখা যায়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.project.cost.view permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Project Reports → Project Cost", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
+      { "heading": "ট্যাব", "steps": ["Project Summary — Area, Direct, Project-wide, Total ও Per sqft।", "Building Detail — Head, Direct, Allocated ও Total।", "Expenses Without a Project — Date, Voucher, Head, Remarks ও Amount।"] },
+      { "heading": "সতর্কতা", "warning": "উপরে লাল ব্লকে যে খরচ দেখানো যায় না তা আলাদা করে দেখুন — সেগুলো কোনো প্রকল্পের অঙ্কে নেই।" }
+    ]
+  },
+  "realestate-project-income-report": {
+    "title": "প্রকল্পের আয়",
+    "module": "Real Estate",
+    "updated": "27/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রতিটি প্রকল্প কত আয় করেছে, কোনটি বিল্ডিংয়ের এবং কোনটি পুরো প্রকল্পের — তা দেখা যায়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.project.income.report.view permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Project Reports → Project Income Report", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
+      { "heading": "ট্যাব", "steps": ["Project Summary — Booked (বিক্রিত), Building, Project-wide, Total, এর মধ্যে হস্তান্তরে, আর অগ্রিম, এখনো আয় নয়।", "Booked — এই সময়ে যত বিক্রয় হয়েছে তার চুক্তিমূল্য (আয় হোক বা না হোক)। Total — হিসাবে আয় হিসেবে যা এসেছে; এর মধ্যে হস্তান্তরে — তার কতটা ফ্ল্যাট হস্তান্তর থেকে স্বীকৃত। অগ্রিম, এখনো আয় নয় — শেষ তারিখ পর্যন্ত বিক্রিত কিন্তু হস্তান্তর হয়নি এমন বিক্রয় (দাম Advance against Unit Sale-এ)।", "পুরোনো নিয়মে বিক্রয় বিক্রয়ের দিনেই আয় হত; সেগুলো Advance-এ সরানোর জার্নাল যে তারিখে দেওয়া হয় সেই বছরে Total কম (এমনকি ঋণাত্মক) দেখাতে পারে — সেটাই সঠিক সমন্বয়।", "Income Detail — Project, Building, Head ও Amount।", "Unit Profit — হস্তান্তরিত প্রতিটি ফ্ল্যাট: Project, Building, Unit, ক্রেতা, হস্তান্তরের তারিখ, Voucher, আয়, খরচ, লাভ ও লাভের হার। আয় আর খরচ হস্তান্তরের দিনেই স্থির হয়; বাতিল হওয়া হস্তান্তর আসে না। তারিখের পরিসর হস্তান্তরের তারিখ ধরে।", "Income Without a Project — Date, Voucher, Head, Remarks ও Amount।"] },
+      { "heading": "সতর্কতা", "warning": "Project-wide আয় বিল্ডিংয়ে ভাগ করা হয় না — একটি হোর্ডিংয়ের ভাড়া ফ্ল্যাটের মাপে ভাগ হবে না।" }
+    ]
+  },
+  "realestate-project-summary-report": {
+    "title": "প্রকল্পের সারসংক্ষেপ",
+    "module": "Real Estate",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রতিটি প্রকল্পের খরচ, আয়, ক্রয়, লেবার, ইউনিট, বিক্রি, আদায় ও বাকি এক সারিতে দেখা যায়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.project.summary.view permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Project Reports → Project Summary", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Project, Expense, Income, Purchase, Labour, Units, Sold, Received, Outstanding ও P&L দেখা যায়।", "নিচে Total সারি; Print কাগজ বের করে।"] },
+      { "heading": "সতর্কতা", "warning": "তারিখের পরিসর বদলালে সব অঙ্ক বদলাবে — একই পরিসরে তুলনা করুন।" }
+    ]
+  },
+  "realestate-unit-handover": {
+    "title": "ইউনিট হস্তান্তর",
+    "module": "Real Estate",
+    "updated": "27/11/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "বিল্ডিংয়ের নির্মাণ সম্পূর্ণ হলে বিক্রিত ফ্ল্যাট ক্রেতাকে, আর জমির মালিকের ফ্ল্যাট মালিককে হস্তান্তর করা হয়। হস্তান্তরের দিনেই বিক্রয়মূল্য আয় হয় এবং ফ্ল্যাটের প্রকৃত খরচ WIP থেকে খরচে যায়।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "Unit Handover মেনু দেখা যায় Roles-এ real.estate.unit.handover.view থাকলে; সম্পূর্ণ চিহ্নিত করা, জমির মালিকের অংশ ও হস্তান্তর করতে real.estate.unit.handover.create লাগে।"
+        ]
+      },
+      {
+        "heading": "আগে যা চালু থাকতে হবে",
+        "steps": [
+          "Branch → Real Estate Setup-এ ইউনিট বিক্রয় অগ্রিমে যাবে? ও নির্মাণ খরচ WIP-এ যাবে? দুটিই চালু।",
+          "বিক্রয়ের দাম Advance against Unit Sale খাতে থাকতে হবে; আগের নিয়মে Sales-এ থাকা বিক্রয় আগে সরাতে হয়।"
+        ]
+      },
+      {
+        "heading": "ধাপগুলো",
+        "menu": "Real Estate → Sales → Unit Handover",
+        "steps": [
+          "বিল্ডিং ও তারিখ নির্বাচন করুন।",
+          "নির্মাণ শেষ হলে এই তারিখে সম্পূর্ণ চিহ্নিত করুন চাপুন। কোনো ফ্ল্যাট হস্তান্তর না হওয়া পর্যন্ত বাতিল করা যায়।",
+          "জমির মালিকের ফ্ল্যাটে জমির মালিকের অংশ চাপুন — ফ্ল্যাটটি আর বিক্রয়ের তালিকায় আসে না।",
+          "ফ্ল্যাটের সারিতে হস্তান্তর চাপুন। ক্রেতার বাকি থাকলে সতর্কবার্তা আসে, তবুও হস্তান্তর করা যায়।", "হস্তান্তরের সাথে সাথে একটি Handover Letter (হস্তান্তর পত্র) তৈরি হয়ে জমা থাকে — Ref No, ক্রেতা, ফ্ল্যাটের বিবরণ, পরিশোধের অবস্থা, হস্তান্তরের শর্ত, এবং কোম্পানি ও ক্রেতার সইয়ের জায়গা। সারির হস্তান্তর পত্র বোতাম চাপলে PDF খোলে; পরে যতবার খুলুন, সেদিনের চিঠিটাই আসে।", "বিল্ডিং সম্পূর্ণ হওয়ার পরে কোনো বিল এলে নির্মাণ কার্ডের খরচ সমন্বয় চাপুন: প্রতিটি হস্তান্তরিত ফ্ল্যাটের এ পর্যন্ত ধরা খরচ, হওয়া উচিত খরচ (বিল্ডিংয়ের আজকের খরচ × হস্তান্তরের দিনের ভাগ) আর পার্থক্য দেখায়; জার্নাল দিন চাপলে উপরের তারিখে একটি জার্নাল (Cost of Units Sold বনাম Construction WIP) যায়। আগের ভাউচার বদলায় না; আবার চালালে শুধু নতুন পার্থক্য যায়।", "ভুল হস্তান্তর ফেরাতে সেই সারিতে হস্তান্তর বাতিল চাপুন ও কারণ লিখুন। উপরের তারিখে একটি বাতিল-জার্নাল তৈরি হয় যা আয় ফিরিয়ে নেয় ও খরচ আবার WIP-এ রাখে; আগের ভাউচার মোছে না। ফ্ল্যাট আবার বিক্রিত হয় এবং আবার হস্তান্তর করা যায়।", "প্রিন্ট চাপলে পুরো বিল্ডিংয়ের তালিকা (খরচ, ইউনিটের অবস্থা ও মোট) এক পাতায় ছাপা হয়।"
+        ]
+      },
+      {
+        "heading": "ফল পড়া",
+        "steps": ["Project Purchase-এ কেনা মাল প্রথমে স্টকে থাকে; Material Issue দিয়ে বিল্ডিংয়ে ইস্যু করলে তবেই সেটা বিল্ডিংয়ের খরচ (Construction WIP) হয়। Transportation, TDS / VAT ও Service Charge স্টকে থাকে না, তাই সেগুলো সেভের সঙ্গে সঙ্গেই বিল্ডিংয়ের খরচে যায়।", 
+          "বিল্ডিংয়ের প্রকৃত খরচ = এই বিল্ডিংয়ে tag করা খরচ + প্রজেক্টের সাধারণ খরচের ভাগ (বর্গফুট অনুপাতে)।",
+          "খরচের ভাগ = ফ্ল্যাট (ও তার বিক্রিত পার্কিং)-এর বর্গফুট ÷ বিল্ডিংয়ের সব ইউনিটের বর্গফুট; জমির মালিকের ফ্ল্যাট এতে নেই।",
+          "হস্তান্তরে একটি Journal Voucher তৈরি হয়: Advance against Unit Sale থেকে Unit Sales Revenue, আর Construction WIP থেকে Cost of Units Sold। জমির মালিকের হস্তান্তরে কোনো ভাউচার হয় না।",
+          "Received Amt হলো ক্রেতার লেজারে এ পর্যন্ত জমা হওয়া মোট টাকা; Due হলো বাকি।", "টেবিলে ফ্ল্যাটের সাথে অবিক্রিত পার্কিংও আলাদা সারিতে থাকে, তাই নিচের Total সারিতে খরচের ভাগ ১০০% হয় (জমির মালিকের অংশ বাদে)। বিক্রিত পার্কিং তার ফ্ল্যাটের সারিতেই যোগ হয়।", "হস্তান্তরের দিনের খরচ স্থির থাকে, পরে বদলায় না।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "খরচ tag ছাড়া লেখা হলে তা বিল্ডিংয়ের খরচে আসে না — হস্তান্তরের আগে Project Cost → Untagged Expense খালি করুন।"
+      }
+    ]
+  },
+  "realestate-buyer-dues": {
+    "title": "ক্রেতার বাকি ও কিস্তি",
+    "module": "Real Estate",
+    "updated": "28/11/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "প্রতিটি চালু ফ্ল্যাট বিক্রয়ের ক্রেতা কত দিয়েছেন, কত বাকি, পরের কিস্তি কবে আর কত মেয়াদোত্তীর্ণ — এক তালিকায় দেখা যায়।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "মেনুটি দেখা যায় Roles-এ real.estate.sold.unit.view permission থাকলে (Sold Units-এর মতো)।"
+        ]
+      },
+      {
+        "heading": "রিপোর্ট দেখা",
+        "menu": "Real Estate → Sales → Buyer Dues",
+        "steps": [
+          "তারিখ পর্যন্ত ঘরে তারিখ দিন — সেই তারিখের আগে যার কিস্তির তারিখ পেরিয়েছে কিন্তু পরিশোধ হয়নি, সেটাই মেয়াদোত্তীর্ণ।",
+          "উপরের কার্ডে মোট বিক্রয়মূল্য, জমা, বাকি, মেয়াদোত্তীর্ণ (কতজন ক্রেতা) আর কিস্তির তালিকা নেই এমন বিক্রয়ের সংখ্যা।",
+          "মেয়াদোত্তীর্ণ ক্রেতা তালিকার উপরে, লাল রঙে।",
+          "Print — All (খালি) দিলে এক পাতায়; সংখ্যা দিলে প্রতি পাতায় ততটি সারি।"
+        ]
+      },
+      {
+        "heading": "কলাম",
+        "steps": [
+          "জমা ও বাকি — ক্রেতার লেজার থেকে (Unit Handover-এর মতো একই হিসাব)।",
+          "পরিশোধিত / মোট কিস্তি — কিস্তির তালিকা থেকে; তালিকা না থাকলে \"তালিকা নেই\"।",
+          "পরের কিস্তি — প্রথম অপরিশোধিত কিস্তির তারিখ ও বাকি অংশ।",
+          "মেয়াদোত্তীর্ণ — তারিখ পেরোনো অপরিশোধিত কিস্তির মোট বাকি (কয়টি কিস্তি)।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "একজন ক্রেতার দুটি ফ্ল্যাট থাকলে জমা ও বাকি তাঁর পুরো লেজার থেকে আসে, তাই দুই সারিতেই একই অঙ্ক দেখাবে।"
+      }
+    ]
+  },
+  "realestate-fittings": {
+    "title": "ইউনিট ফিটিংস ও পরিবর্তন চার্জ",
+    "module": "Real Estate",
+    "updated": "30/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রতিটি ফ্ল্যাটে কোম্পানি কোন মাল কত সংখ্যায় দেবে তা আগে ঠিক থাকে, প্রিন্ট করে ক্রেতাকে দেওয়া হয়। ক্রেতা কোনো মাল বদলালে শুধু সেই মালের বাড়তি দাম তাঁর বকেয়ায় যোগ হয়।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "Fitting Templates ও Unit Fittings দেখা যায় Roles-এ real.estate.fittings.view থাকলে; টেমপ্লেট ও ইউনিটের তালিকা সংরক্ষণ, বসানো ও মোছার জন্য real.estate.fittings.create লাগে।"
+        ]
+      },
+      {
+        "heading": "১. টেমপ্লেট",
+        "menu": "Real Estate → Setup → Fitting Templates",
+        "steps": [
+          "নতুন আলাদা কোনো তালিকা বানাতে হয় না: মাল আসে Product List থেকে, ব্র্যান্ড আসে Brand তালিকা থেকে।",
+          "নতুন টেমপ্লেট চাপুন, নাম দিন (যেমন 1200 sft টাইপ)।",
+          "প্রতিটি লাইনে প্রোডাক্ট নির্বাচন করুন — তার একক ও দর নিজে বসে (দর = প্রোডাক্টের বিক্রয়মূল্য, না থাকলে ক্রয়মূল্য); দরকারে লাইনে বদলানো যায়।",
+          "ব্র্যান্ড ঘরে Brand তালিকা থেকে এক বা একাধিক ব্র্যান্ড নির্বাচন করুন (যেমন RAK, Akij, Monalisa)। ব্র্যান্ড শুধু প্রিন্টে দেখানোর জন্য — তালিকার যেকোনো ব্র্যান্ড লাগালে চার্জ নেই।",
+          "সংখ্যা লিখে সংরক্ষণ চাপুন। টেমপ্লেট মুছলেও ফ্ল্যাটে বসানো তালিকা থেকে যায়।"
+        ]
+      },
+      {
+        "heading": "২. সব ইউনিটে একবারে বসানো ও মোছা",
+        "menu": "Real Estate → Sales → Unit Fittings",
+        "steps": [
+          "বিল্ডিং নির্বাচন করুন, টেমপ্লেট নির্বাচন করুন। ভিন্ন সাইজের ফ্ল্যাট থাকলে সাইজ নির্বাচন করুন।",
+          "সব ইউনিটে বসান চাপুন — যে ফ্ল্যাটে আগে থেকে তালিকা আছে তা বাদ যায়, যাতে ক্রেতার পরিবর্তন মুছে না যায়। শেষে কয়টিতে বসল ও কয়টি বাদ গেল দেখায়।",
+          "ভুল টেমপ্লেট বসলে সব মুছুন চাপুন: বিল্ডিংয়ের (সাইজ বাছা থাকলে সেই সাইজের) সব ফ্ল্যাটের তালিকা মুছে যায়। যে ফ্ল্যাটে ক্রেতার পরিবর্তন বা চার্জের ভাউচার আছে সেটি থাকে — মুছতে চাইলে আগে সেই ফ্ল্যাট খুলে পরিবর্তন তুলে দিন। টেমপ্লেট নিজে মোছে না; আবার সব ইউনিটে বসান চাপা যায়।"
+        ]
+      },
+      {
+        "heading": "৩. পরিবর্তন লেখা ও চার্জ",
+        "menu": "Real Estate → Sales → Unit Fittings",
+        "steps": [
+          "ফ্ল্যাটের সারিতে খুলুন চাপুন। ডিফল্ট মালগুলো দেখায়।",
+          "ক্রেতা যে লাইন বদলাতে চান শুধু সেখানে বদলে নিলেন ঘরে Product List থেকে নতুন প্রোডাক্ট নির্বাচন করুন (দর নিজে বসে), দরকারে ব্র্যান্ড, নতুন সংখ্যা ও নতুন দর দিন। না-বদলানো লাইনের কোনো হিসাব হয় না।",
+          "চার্জ: (নতুন দর − ডিফল্ট দর) × সংখ্যা; সংখ্যা বাড়ালে বাড়তি সংখ্যার পুরো নতুন দর যোগ হয়। সস্তা মাল নিলে বা সংখ্যা কমালে চার্জ 0 — কোনো ফেরত নেই।",
+          "উদাহরণ: সিমেন্ট (485) বদলে অন্য প্রোডাক্ট (1500), 100 ব্যাগ → (1500 − 485) × 100 = 1,01,500।",
+          "তারিখ দিয়ে সংরক্ষণ চাপুন। মোট চার্জ একটি জার্নালে যায়: ক্রেতার খাতা ডেবিট, Fittings Upgrade Charge ক্রেডিট। আবার বদলালে একই ভাউচার নতুন অঙ্কে বদলায়; সব পরিবর্তন তুলে দিলে ভাউচারটি বাতিল হয়।",
+          "বিক্রি না হওয়া ফ্ল্যাটে চার্জ পোস্ট হয় না — আগে ফ্ল্যাট বিক্রি করুন। অনুমোদিত ভাউচারের চার্জ আর বদলানো যায় না।",
+          "চার্জের টাকা আদায় হয় আগের মতোই, কিস্তি বা টাকা গ্রহণের স্ক্রিন দিয়ে।"
+        ]
+      },
+      {
+        "heading": "৪. প্রিন্ট",
+        "steps": [
+          "খোলা ফ্ল্যাটে প্রিন্ট চাপুন: ফ্ল্যাট ও ক্রেতার তথ্য, ডিফল্ট মালের তালিকা, আর পরিবর্তন থাকলে প্রতিটি পরিবর্তনের চার্জ ও মোট; মন্তব্য ঘরে কিছু লেখা থাকলে তা সইয়ের উপরে ছাপা হয় (যেমন এটাই চূড়ান্ত) — নিচে ক্রেতা ও কোম্পানির সইয়ের জায়গা। প্রতি পাতায় কোম্পানির প্যাড ও পাতা নম্বর থাকে। প্রিন্ট বোতামের পাশের প্রথম ঘরে প্রতি পাতায় কয়টি লাইন (All = এক টানা) আর দ্বিতীয় ঘরে লেখার আকার দেওয়া যায়।"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "cash-book": {
+    "title": "ক্যাশ বই",
+    "module": "Cash Book",
+    "updated": "09/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "নির্বাচিত শাখার নগদ আয়-ব্যয় তারিখ ধরে এই রিপোর্টে দেখা যায়, সাথে ব্যালেন্স। নগদে কেনাকাটার সারির Description-এ যে হিসাবে খরচ হয়েছে তার নাম আসে (যেমন Food Management A/c); সাপ্লায়ার থাকলে সাপ্লায়ারের নামের নিচে Purchase লেখা থাকে।",
+    "sections": [
+      {
+        "heading": "রিপোর্ট দেখার ধাপ",
+        "menu": "Reports → Cash & Bank → Cash Book",
+        "steps": [
+          "Select Branch থেকে শাখা নির্বাচন করুন।",
+          "Start Date ও End Date দিন।",
+          "Apply চাপুন।"
+        ]
+      },
+      {
+        "heading": "বাটনগুলো",
+        "steps": [
+          "Reset — বাছাই মুছে দেয়।",
+          "Print — এই রিপোর্টের কাগজ বের করে।"
+        ],
+        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। শাখা ভুল হলে অন্য শাখার ক্যাশ দেখাবে।"
+      }
+    ]
+  },
+  "bank-book": {
+    "title": "ব্যাংক বই",
+    "module": "Cash Book",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "নির্বাচিত শাখার ব্যাংক লেনদেন তারিখ ধরে এই রিপোর্টে দেখা যায়, সাথে ব্যালেন্স।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ bank.book permission থাকলে।"] },
+      {
+        "heading": "রিপোর্ট দেখার ধাপ",
+        "menu": "Reports → Cash & Bank → Bank Book",
+        "steps": [
+          "Select Branch থেকে শাখা নির্বাচন করুন।",
+          "Start Date ও End Date দিন।",
+          "Apply চাপুন।"
+        ]
+      },
+      {
+        "heading": "বাটনগুলো",
+        "steps": [
+          "Reset — বাছাই মুছে দেয়।",
+          "Print — এই রিপোর্টের কাগজ বের করে।"
+        ],
+        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। শাখা ভুল হলে অন্য শাখার ব্যাংক লেনদেন দেখাবে।"
+      }
+    ]
+  }
+}

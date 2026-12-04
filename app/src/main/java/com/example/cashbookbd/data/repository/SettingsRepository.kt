@@ -81,6 +81,9 @@ class SettingsRepository(
                     branchTypesId = payload?.branch?.branchTypesId,
                     combinedInvoiceNote = payload?.branch?.combinedInvoiceNote?.trim()
                         .let { !it.isNullOrEmpty() && it != "0" },
+                    // A meta() string; Gson reads a never-written boolean false as "false".
+                    invoiceVariantCombined = payload?.branch?.invoiceVariantCombined?.trim()
+                        ?.takeUnless { it == "false" }.orEmpty(),
                     userName = payload?.user?.name?.takeIf { it.isNotBlank() },
                     userEmail = payload?.user?.email?.takeIf { it.isNotBlank() },
                     userPhotoUrl = payload?.user?.profilePhoto?.takeIf { it.isNotBlank() },
@@ -172,6 +175,23 @@ class SettingsRepository(
                     deleteWithOpeningInvoice = payload?.branch?.deleteWithOpeningInvoice.isOnFlag(),
                     deleteWithOpeningInvoiceDate = payload?.branch?.deleteWithOpeningInvoiceDate?.trim()?.take(10).orEmpty(),
                     productListInlineEdit = payload?.branch?.productListInlineEdit.isOnFlag(),
+                    modulesOn = payload?.branch.let { b ->
+                        com.example.cashbookbd.session.MenuPermissions.modulesOn(
+                            mapOf(
+                                "import_module" to b?.importModule,
+                                "manufactur_control" to b?.manufacturControl,
+                                "branch_transfer_module" to b?.branchTransferModule,
+                                "labour_module" to b?.labourModule,
+                                "hrm_module" to b?.hrmModule,
+                                "product_tracking" to b?.productTracking,
+                                "company_scheme" to b?.companyScheme,
+                                "requisition_module" to b?.requisitionModule,
+                                "asset_module" to b?.assetModule,
+                                "help_module" to b?.helpModule,
+                                "old_software_module" to b?.oldSoftwareModule,
+                            ),
+                        )
+                    },
                 )
             )
         } catch (e: IOException) {

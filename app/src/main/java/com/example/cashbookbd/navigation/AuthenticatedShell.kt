@@ -9,6 +9,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +41,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.filled.DirectionsBoat
+import androidx.compose.material.icons.filled.HelpCenter
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
@@ -180,7 +186,7 @@ fun AuthenticatedShell(
     LaunchedEffect(Unit) { inAppMessages.ensureLoaded() }
 
     // The single "Reports" section: any report its own menu lists.
-    val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions).isNotEmpty()
+    val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId).isNotEmpty()
     // The web's separate Financial Statement menu.
     val canFinancial = com.example.cashbookbd.session.Permissions.hasAny(
         sessionState.permissions,
@@ -195,14 +201,14 @@ fun AuthenticatedShell(
     // The "Admin" section is shown when the user has any admin permission.
     val canAdmin = AdminMenu.hasParentAccess(sessionState.permissions)
     // The "HRM" section is shown when the user has any HRM permission.
-    val canHrm = HrmMenu.hasParentAccess(sessionState.permissions)
+    val canHrm = HrmMenu.hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "hrm")
     // The "Requisition" section is shown when the user has any requisition permission.
-    val canRequisition = RequisitionMenu.hasParentAccess(sessionState.permissions)
+    val canRequisition = RequisitionMenu.hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "requisition")
     // "Production" needs both doors open: a production.* key AND the branch's
     // Manufacture switch, exactly as the web sidebar checks them.
     val canProduction = com.example.cashbookbd.production.ProductionMenu
         .hasParentAccess(sessionState.permissions) &&
-        sessionState.settings?.manufacturControl == true
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "production")
     // "Real Estate" shows only for business type 9 branches with the section
     // permission — the same condition as the web sidebar.
     val canRealEstate = RealEstateMenu.hasParentAccess(sessionState.permissions) &&
@@ -214,12 +220,14 @@ fun AuthenticatedShell(
     // "Subscription" shows for any authenticated user (My Plan is universal).
     val canSubscription = SubscriptionMenu.hasParentAccess(sessionState.permissions)
     // "Old Software" — the read-only archived-ERP screens (legacy.record.view / legacy.old.record.view).
-    val canLegacy = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "legacy")
-    // The Delivery System dashboard: delivery.view on a deliver-to-deduct branch.
+    val canLegacy = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "legacy") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "legacy")
+    // The Delivery System dashboard: delivery.dashboard.view on a deliver-to-deduct branch (web Sidebar + App.tsx).
     val canDeliveryDashboard = sessionState.settings?.deductStockOnDelivery == true &&
-        com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "delivery.view")
+        com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "delivery.dashboard.view")
     // "Company Scheme" — the IMEI-wise receivable lists (web 3b830761).
-    val canCompanyScheme = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "company_scheme")
+    val canCompanyScheme = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "company_scheme") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "company_scheme")
     // "Reseller Dashboard" shows only for reseller accounts (reseller.dashboard.view),
     // mirroring the web's top-level Reseller Dashboard sidebar link.
     val canReseller = com.example.cashbookbd.session.MenuPermissions
@@ -229,10 +237,10 @@ fun AuthenticatedShell(
         .has(sessionState.permissions, "analytics.comparison")
     // "Branch Transfer" — the web's own group for stock crossing a branch line.
     val canBranchTransfer = com.example.cashbookbd.inventory.BranchTransferMenu
-        .hasParentAccess(sessionState.permissions)
+        .hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "branch-transfer")
     // "Labour Items" — the web's master-data group for labour categories/items.
     val canLabourItems = com.example.cashbookbd.labour.LabourMenu
-        .hasParentAccess(sessionState.permissions)
+        .hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "labour_items")
 
     // Tasks newly handed to this user, for the account menu's badge — the
     // web sidebar's own count (user-todos/summary). Fetched once per screen,
@@ -257,14 +265,23 @@ fun AuthenticatedShell(
     }
     // "Product Tracking" — the web's group for the settings + two reports.
     val canProductTracking = com.example.cashbookbd.producttracking.ProductTrackingMenu
-        .hasParentAccess(sessionState.permissions)
+        .hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "product_tracking")
     // "Hotel" — permission alone, never a business type: the Real Estate check
     // reads an auto-increment id that differs per tenant, and the hotel
     // permissions are granted to nobody until a property is actually set up.
     val canHotel = HotelMenu.hasParentAccess(sessionState.permissions)
     // "Assets" — the fixed-asset register; permission alone, like the hotel,
     // and granted to nobody until --asset-grant is run.
-    val canAssets = com.example.cashbookbd.asset.AssetMenu.hasParentAccess(sessionState.permissions)
+    val canAssets = com.example.cashbookbd.asset.AssetMenu.hasParentAccess(sessionState.permissions) &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "asset")
+    // "Import" — any import.* key AND the branch's Import Module switch (web 62b0b2a3).
+    val canImport = com.example.cashbookbd.importmgmt.ImportMenu.hasParentAccess(
+        sessionState.permissions,
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "import"),
+    )
+    // "Help" — help.view AND the branch's Help Module switch, last on the web.
+    val canHelp = com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "help.view") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "help")
 
     val themeManager = remember { ServiceLocator.provideThemeManager(context) }
     val themeMode by themeManager.mode.collectAsStateWithLifecycle()
@@ -328,6 +345,8 @@ fun AuthenticatedShell(
                 canProductTracking = canProductTracking,
                 canHotel = canHotel,
                 canAssets = canAssets,
+                canImport = canImport,
+                canHelp = canHelp,
                 onDestinationClick = { route ->
                     scope.launch { drawerState.close() }
                     navigateTo(route)
@@ -597,6 +616,7 @@ private val BottomBarRoutes = setOf(
     ParityRoutes.COMPANY_SCHEME,
     Routes.REQUISITIONS,
     com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
+    com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_HOME,
     Routes.REAL_ESTATE,
     Routes.HOTEL,
     com.example.cashbookbd.asset.AssetMenu.ROUTE_HOME,
@@ -897,6 +917,8 @@ private fun AppDrawerContent(
     canProductTracking: Boolean,
     canHotel: Boolean,
     canAssets: Boolean,
+    canImport: Boolean = false,
+    canHelp: Boolean = false,
     onDestinationClick: (String) -> Unit,
     userName: String? = null,
     userEmail: String? = null,
@@ -934,13 +956,21 @@ private fun AppDrawerContent(
             // one-icon-per-menu set (web af330122). Material-icons-core ships a
             // small curated set, so the nearest sensible glyph stands in.
             val permitted = buildList {
-                add(DrawerEntry("dashboard", "Dashboard", Icons.Filled.Home, currentRoute == Routes.HOME, Routes.HOME))
-                // The web's Dashboard group carries the Delivery System beside
-                // the main page, on a branch that deducts stock on delivery.
-                if (canDeliveryDashboard) add(
+                // The web's Dashboard group: the main page, and the Delivery
+                // System beside it on a branch that deducts stock on delivery.
+                add(
                     DrawerEntry(
-                        "delivery_dashboard", "Delivery System", Icons.Filled.Share,
-                        currentRoute == ParityRoutes.DELIVERY_DASHBOARD, ParityRoutes.DELIVERY_DASHBOARD,
+                        "dashboard", "Dashboard", Icons.Filled.Home,
+                        currentRoute == Routes.HOME || currentRoute == ParityRoutes.DELIVERY_DASHBOARD, Routes.HOME,
+                        children = buildList {
+                            add(DrawerChild("dashboard", "Dashboard", currentRoute == Routes.HOME, Routes.HOME))
+                            if (canDeliveryDashboard) add(
+                                DrawerChild(
+                                    "delivery_dashboard", "Delivery System",
+                                    currentRoute == ParityRoutes.DELIVERY_DASHBOARD, ParityRoutes.DELIVERY_DASHBOARD,
+                                )
+                            )
+                        },
                     )
                 )
                 if (canReseller) add(DrawerEntry("reseller", "Reseller Dashboard", ResellerIcon, currentRoute == Routes.RESELLER_DASHBOARD, Routes.RESELLER_DASHBOARD))
@@ -978,6 +1008,11 @@ private fun AppDrawerContent(
                         com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
                     )
                 )
+                // The web puts Import between Production and Real Estate (web FaShip).
+                if (canImport) {
+                    val importHome = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_HOME
+                    add(DrawerEntry("import", "Import", Icons.Filled.DirectionsBoat, currentRoute == importHome, importHome))
+                }
                 if (canRealEstate) add(DrawerEntry("real-estate", "Real Estate", Icons.Filled.Apartment, currentRoute == Routes.REAL_ESTATE, Routes.REAL_ESTATE))
                 // Beside Real Estate: the other property module, and the web
                 // sidebar keeps them together for the same reason.
@@ -996,10 +1031,28 @@ private fun AppDrawerContent(
                 if (canVrSettings) add(DrawerEntry("vr_settings", "VR Settings", VrSettingsIcon, currentRoute == Routes.VR_SETTINGS, Routes.VR_SETTINGS))
                 if (canHrm) add(DrawerEntry("hrm", "HRM", HrmIcon, currentRoute == Routes.HRM, Routes.HRM))
                 if (canCustomers) add(DrawerEntry("customer-supplier", "Customers", Icons.Filled.Person, currentRoute == Routes.CUSTOMERS, Routes.CUSTOMERS))
-                // One screen, like the web's one-item Analytics group.
-                if (canAnalytics) add(DrawerEntry("al-charts", "Analytics", Icons.Filled.Info, currentRoute == Routes.ANALYTICS_COMPARISON, Routes.ANALYTICS_COMPARISON))
+                // The web's Analytics group, with its one entry.
+                if (canAnalytics) add(
+                    DrawerEntry(
+                        "al-charts", "Analytics", Icons.Filled.Info,
+                        currentRoute == Routes.ANALYTICS_COMPARISON, Routes.ANALYTICS_COMPARISON,
+                        children = listOf(
+                            DrawerChild(
+                                "item/item-chart", "Comparison",
+                                currentRoute == Routes.ANALYTICS_COMPARISON, Routes.ANALYTICS_COMPARISON,
+                            ),
+                        ),
+                    )
+                )
                 // "Old Software" — an archived old ERP's own read-only records; nothing here posts to the books.
                 if (canLegacy) add(DrawerEntry("legacy", "Old Software", Icons.Filled.Info, currentRoute == Routes.LEGACY_HOME, Routes.LEGACY_HOME))
+                // The user manual — last on the web sidebar.
+                if (canHelp) add(
+                    DrawerEntry(
+                        "help", "Help", Icons.Filled.HelpCenter,
+                        currentRoute == com.example.cashbookbd.ui.help.HELP_ROUTE, com.example.cashbookbd.ui.help.HELP_ROUTE,
+                    )
+                )
                 // Mobile-only tail: the web keeps Subscription in the header menu.
                 if (canSubscription) add(DrawerEntry("subscription", "Subscription", SubscriptionIcon, currentRoute == Routes.SUBSCRIPTION, Routes.SUBSCRIPTION))
             }
@@ -1009,6 +1062,11 @@ private fun AppDrawerContent(
             val menuPrefs by menuPrefsRepository.state.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { menuPrefsRepository.refresh() }
 
+            // A group's own entries follow the user's inside-the-menu order (sidebar-sub).
+            val subPrefs by menuPrefsRepository.subState.collectAsStateWithLifecycle()
+            // One group open at a time, as on the web; the current page's group starts open.
+            var openGroup by rememberSaveable { mutableStateOf(permitted.firstOrNull { e -> e.children.any { it.selected } }?.id) }
+
             val byId = permitted.associateBy { it.id }
             applyMenuOrder(permitted.map { it.id }, menuPrefs.order).forEach { id ->
                 if (id in menuPrefs.hidden) return@forEach
@@ -1016,8 +1074,27 @@ private fun AppDrawerContent(
                     DrawerSectionDivider(menuDividerLabel(id))
                 } else {
                     byId[id]?.let { entry ->
-                        DrawerItem(NavigationLabels.of(entry.label), entry.icon, entry.selected, MaterialTheme.brand.menuIcon[entry.id]) {
-                            onDestinationClick(entry.route)
+                        if (entry.children.isEmpty()) {
+                            DrawerItem(NavigationLabels.of(entry.label), entry.icon, entry.selected, MaterialTheme.brand.menuIcon[entry.id]) {
+                                onDestinationClick(entry.route)
+                            }
+                        } else {
+                            val children = WebMenuIds.arrange(entry.id, entry.children, subPrefs) { it.id }
+                            if (children.isEmpty()) return@let
+                            val open = openGroup == entry.id
+                            DrawerItem(
+                                NavigationLabels.of(entry.label), entry.icon, entry.selected, MaterialTheme.brand.menuIcon[entry.id],
+                                expanded = open,
+                            ) { openGroup = if (open) null else entry.id }
+                            androidx.compose.animation.AnimatedVisibility(visible = open) {
+                                Column {
+                                    children.forEach { child ->
+                                        DrawerSubItem(NavigationLabels.of(child.label), child.selected) {
+                                            onDestinationClick(child.route)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1673,14 +1750,21 @@ private val InvoiceIcon: ImageVector by lazy {
     }.build()
 }
 
-/** One drawer destination as data, so the user's saved order can place it. */
+/**
+ * One drawer destination as data, so the user's saved order can place it.
+ * With [children] it is a web sidebar group: tapping it opens its submenu.
+ */
 private data class DrawerEntry(
     val id: String,
     val label: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val selected: Boolean,
     val route: String,
+    val children: List<DrawerChild> = emptyList(),
 )
+
+/** A group's entry, under the web's sidebar-sub id ([id]). */
+private data class DrawerChild(val id: String, val label: String, val selected: Boolean, val route: String)
 
 /**
  * The drawer's v2 header: the signed-in user on the brand gradient -- initials,
@@ -1809,6 +1893,8 @@ private fun DrawerItem(
     selected: Boolean,
     /** The web sidebar's per-menu glyph colour; null keeps the quiet default. */
     iconTint: Color?,
+    /** Non-null for a group: draws the chevron, turned down while open. */
+    expanded: Boolean? = null,
     onClick: () -> Unit,
 ) {
     // Design C: every glyph sits in a tinted well in its own colour; the
@@ -1823,7 +1909,17 @@ private fun DrawerItem(
             Text(label, fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal)
         },
         icon = { MenuIconWell(title = label, tint = tint, icon = icon) },
-        selected = selected,
+        badge = expanded?.let { open ->
+            {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.rotate(if (open) 90f else 0f),
+                )
+            }
+        },
+        // A group is "selected" only while shut: open, its entry carries the mark.
+        selected = selected && expanded != true,
         onClick = onClick,
         // M3's default drawer item is a full pill, the one shape the theme's
         // `shapes` mapping can't reach — pin it to the small-radius token.
@@ -1837,6 +1933,26 @@ private fun DrawerItem(
             unselectedTextColor = MaterialTheme.colorScheme.onSurface,
         ),
         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+    )
+}
+
+/** A group's entry in the drawer: indented under its group, no icon well (the web's submenu). */
+@Composable
+private fun DrawerSubItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    NavigationDrawerItem(
+        label = {
+            Text(label, fontWeight = if (selected) AppFontWeight.SemiBold else AppFontWeight.Normal)
+        },
+        selected = selected,
+        onClick = onClick,
+        shape = SmallShape,
+        colors = NavigationDrawerItemDefaults.colors(
+            selectedContainerColor = MaterialTheme.appColors.actionSoft,
+            selectedTextColor = MaterialTheme.appColors.onActionSoft,
+            unselectedContainerColor = Color.Transparent,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(start = 40.dp),
     )
 }
 

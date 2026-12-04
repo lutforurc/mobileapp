@@ -366,6 +366,13 @@ object Routes {
     /** Project Income — summary / detail / untagged, one screen. */
     const val PROJECT_INCOME_REPORT = "realestate/project-income-report"
 
+    /** Project Entry → Bank Expense: the Cash Expense form paid out of a bank. */
+    const val PROJECT_BANK_EXPENSE = "realestate/project-bank-expense"
+    const val BUYER_DUES = "realestate/buyer-dues"
+    const val UNIT_HANDOVER = "realestate/unit-handover"
+    const val FITTING_TEMPLATES = "realestate/fitting-templates"
+    const val UNIT_FITTINGS = "realestate/unit-fittings"
+
     const val UNIT_PAYMENT_ADD = "realestate/payment/add"
     const val UNIT_PAYMENT_EDIT = "realestate/payment/edit"
     const val UNIT_PAYMENT_ID_ARG = "paymentId"
@@ -770,6 +777,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         // The forms and reports of the 2026-10 web parity pass.
         parityGraph(navController = navController, backToLogin = backToLogin)
+        importGraph(navController = navController, backToLogin = backToLogin)
 
         composable(Routes.HOME) {
             DashboardScreen(
@@ -1264,6 +1272,32 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     initialVrNo = entry.arguments?.getString(Routes.PROJECT_EXPENSE_VR_ARG)
                         ?.takeIf { it.isNotBlank() },
                 )
+            }
+        }
+
+        composable(Routes.PROJECT_BANK_EXPENSE) {
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.BANK_EXPENSE_KEY)) {
+                ProjectExpenseScreen(navController = navController, onLogout = backToLogin, title = "Bank Expense", bank = true)
+            }
+        }
+        composable(Routes.BUYER_DUES) {
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.BUYER_DUES_KEY)) {
+                com.example.cashbookbd.ui.realestate.BuyerDuesScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+        composable(Routes.UNIT_HANDOVER) {
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.UNIT_HANDOVER_KEY)) {
+                com.example.cashbookbd.ui.realestate.UnitHandoverScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+        composable(Routes.FITTING_TEMPLATES) {
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.FITTING_TEMPLATES_KEY)) {
+                com.example.cashbookbd.ui.realestate.FittingTemplatesScreen(navController = navController, onLogout = backToLogin)
+            }
+        }
+        composable(Routes.UNIT_FITTINGS) {
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.UNIT_FITTINGS_KEY)) {
+                com.example.cashbookbd.ui.realestate.UnitFittingsScreen(navController = navController, onLogout = backToLogin)
             }
         }
 
@@ -2167,6 +2201,26 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
 
+        composable(com.example.cashbookbd.ui.hrm.SalaryStructureForm.ADD_ROUTE) {
+            PermissionGate(anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
+                com.example.cashbookbd.ui.hrm.SalaryStructureFormScreen(
+                    structureId = null,
+                    navController = navController,
+                    onLogout = backToLogin,
+                )
+            }
+        }
+
+        composable(com.example.cashbookbd.ui.hrm.SalaryStructureForm.EDIT_ROUTE) { entry ->
+            PermissionGate(anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
+                com.example.cashbookbd.ui.hrm.SalaryStructureFormScreen(
+                    structureId = entry.arguments?.getString(com.example.cashbookbd.ui.hrm.SalaryStructureForm.ID_ARG),
+                    navController = navController,
+                    onLogout = backToLogin,
+                )
+            }
+        }
+
         composable(Routes.CUSTOMERS) {
             PermissionGate(anyOf = CustomerMenu.all.flatMap { it.anyOf }) {
                 CustomerHomeScreen(
@@ -2351,7 +2405,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 TrialBalanceScreen(
                     navController = navController,
                     onLogout = backToLogin,
-                    title = "Trial Balance",
+                    title = "Trial Balance Group",
                     reportPath = com.example.cashbookbd.data.repository.TrialBalanceRepository.PATH_LEVEL3,
                 )
             }

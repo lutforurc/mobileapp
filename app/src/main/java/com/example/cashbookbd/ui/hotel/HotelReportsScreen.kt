@@ -148,9 +148,10 @@ class HotelReportsViewModel(
     private val repository: HotelOpsRepository,
     private val reportRepository: ReportRepository,
     private val ownBranchId: Long?,
+    initialTab: Int = 0,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HotelReportsUiState(registerLoading = true))
+    private val _uiState = MutableStateFlow(HotelReportsUiState(tab = initialTab, registerLoading = initialTab == 0))
     val uiState: StateFlow<HotelReportsUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
@@ -404,13 +405,14 @@ class HotelReportsViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, initialTab: Int = 0) = viewModelFactory {
             initializer {
                 val app = context.applicationContext
                 HotelReportsViewModel(
                     repository = HotelOpsRepository.get(app),
                     reportRepository = ServiceLocator.provideReportRepository(app),
                     ownBranchId = ServiceLocator.provideSessionManager(app).state.value.settings?.branchId,
+                    initialTab = initialTab,
                 )
             }
         }
@@ -433,8 +435,14 @@ fun HotelReportsScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * The web's own "Booking-wise Due" menu entry (hotel.booking.due.view):
+     * this screen pinned to its Due tab, the tab bar hidden.
+     */
+    dueOnly: Boolean = false,
     viewModel: HotelReportsViewModel = viewModel(
-        factory = HotelReportsViewModel.provideFactory(LocalContext.current),
+        key = if (dueOnly) "hotel-booking-due" else "hotel-reports",
+        factory = HotelReportsViewModel.provideFactory(LocalContext.current, if (dueOnly) TAB_DUE else 0),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -448,14 +456,14 @@ fun HotelReportsScreen(
     }
 
     AuthenticatedShell(
-        title = "Hotel Reports",
+        title = if (dueOnly) "Booking-wise Due" else "Hotel Reports",
         currentRoute = Routes.HOTEL,
         navController = navController,
         onLogout = onLogout,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            PrimaryScrollableTabRow(
+            if (!dueOnly) PrimaryScrollableTabRow(
                 selectedTabIndex = state.tab,
                 edgePadding = 8.dp,
             ) {

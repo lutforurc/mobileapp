@@ -43,6 +43,8 @@ object TransactionMenu {
         TransactionItem("hotelReceivedEntry", "Received Entry", listOf("received.entry.create")),
         TransactionItem("hotelPaymentEntry", "Payment Entry", listOf("payment.entry.create")),
         TransactionItem("journal", "Journal", listOf("journal.create")),
+        // Watch / receive / reverse money sent between branches (web InterBranchTransfers).
+        TransactionItem("interBranchTransfers", "Inter-Branch Transfers", listOf("interbranch.transfer.view")),
         // Moved from Hotel (web 2026-11-14); the key keeps its hotel name so a
         // saved arrangement still finds it.
         TransactionItem("hotelAssetPurchase", "Asset & Inventory Purchase", listOf("hotel.accounts.transaction.create")),

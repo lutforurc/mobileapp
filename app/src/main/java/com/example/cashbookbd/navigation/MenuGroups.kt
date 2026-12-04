@@ -89,7 +89,7 @@ object MenuGroups {
         Group("Bank", listOf("bankReceived", "bankPayment", "bankReconciliation", "chequeRegister")),
         Group(
             "Journal & Others",
-            listOf("hotelReceivedEntry", "hotelPaymentEntry", "journal", "installments", "employeeLoan"),
+            listOf("hotelReceivedEntry", "hotelPaymentEntry", "journal", "interBranchTransfers", "installments", "employeeLoan"),
         ),
         Group("Period End", listOf("budget", "yearClosing")),
     )
@@ -97,14 +97,14 @@ object MenuGroups {
     private val INVOICE = listOf(
         Group("Sales", listOf("sales", "salesImport", "delivery", "salesReturn")),
         Group("Purchase", listOf("purchase", "purchaseImport", "purchaseReturn")),
-        Group("Other", listOf("tradingCombined", "labourInvoice")),
+        Group("Other", listOf("tradingCombined", "tilesCombined", "labourInvoice")),
     )
 
     private val BRANCH_TRANSFER = listOf(
         // The web's four tab groups (BT_*_TABS) as headings, tabs in its order.
         Group("Transfer", listOf("branchIssue", "branchReceive", "transferList", "receiveList")),
         Group("Transfer Reports", listOf("branchTransferReport", "branchReceiveReport", "branchStockReport")),
-        Group("Product Out", listOf("materialIssue", "productOut", "productOutRegister", "productOutReasons")),
+        Group("Product Out", listOf("materialIssue", "materialIssueList", "materialIssueProductWise", "materialIssueSummary", "productOut", "productOutRegister", "productOutReasons")),
         Group("Product In", listOf("productIn", "productInRegister", "productInReasons")),
     )
 
@@ -147,8 +147,16 @@ object MenuGroups {
      */
     private val HRM = listOf(
         Group("Employees", listOf("hrmEmployees"), section = "Employees"),
-        Group("Structure", listOf("hrmDesignations", "hrmDesignationLevels"), section = "Employees"),
-        Group("Attendance", listOf("manualAttendance", "leaveApplications"), section = "Attendance"),
+        Group(
+            "Structure",
+            listOf("hrmDesignations", "hrmDesignationLevels", "hrmDepartments", "hrmGrades"),
+            section = "Employees",
+        ),
+        Group(
+            "Attendance",
+            listOf("manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmUnmatchedPunches"),
+            section = "Attendance",
+        ),
         Group(
             "Attendance Reports",
             listOf(
@@ -158,11 +166,20 @@ object MenuGroups {
             ),
             section = "Attendance",
         ),
-        Group("Attendance Settings", listOf("attendanceSetup", "hrmAuditHistory"), section = "Attendance"),
+        Group(
+            "Attendance Settings",
+            listOf("attendanceSetup", "hrmAttendanceDevices", "hrmAuditHistory"),
+            section = "Attendance",
+        ),
         Group("Salary & Bonus Generate", listOf("salaryGenerate", "bonusGenerate"), section = "Salary & Bonus"),
         Group(
+            "Salary Setup",
+            listOf("hrmSalaryComponents", "hrmSalaryStructures"),
+            section = "Salary & Bonus",
+        ),
+        Group(
             "Salary Reports",
-            listOf("hrmSalarySheet", "hrmBonusReports", "hrmSalaryMismatch"),
+            listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmSalaryMismatch"),
             section = "Salary & Bonus",
         ),
         Group("Loan", listOf("hrmLoanBalance", "hrmLoanLedger"), section = "Loan"),
@@ -173,11 +190,17 @@ object MenuGroups {
             "Setup",
             listOf(
                 "reAreas", "reProjects", "reBuildings", "reFloors", "reUnits",
-                "reChargeTypes", "flatLayout",
+                "reChargeTypes", "flatLayout", "reFittingTemplates",
             ),
         ),
-        Group("Sales", listOf("unitSales", "soldUnits", "reInstallmentCreate", "reCheckRegister", "reSalesSummary")),
-        Group("Project Entry", listOf("projectExpense", "projectIncome", "projectPurchase", "projectLabour")),
+        Group(
+            "Sales",
+            listOf(
+                "unitSales", "soldUnits", "reBuyerDues", "reInstallmentCreate", "reCheckRegister",
+                "reSalesSummary", "reUnitHandover", "reUnitFittings",
+            ),
+        ),
+        Group("Project Entry", listOf("projectExpense", "projectBankExpense", "projectIncome", "projectPurchase", "projectLabour")),
         Group("Project Reports", listOf("reProjectSummary", "projectCostReport", "projectIncomeReport")),
     )
 
@@ -187,18 +210,18 @@ object MenuGroups {
             "Categories & Register",
             listOf(
                 "assetItems", "assetRegister", "assetHandovers", "assetVerification",
-                "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip",
+                "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip", "assetSetup",
             ),
         ),
     )
 
     private val HOTEL = listOf(
-        Group("Bookings", listOf("hotelBookings", "hotelCalendar")),
+        Group("Bookings", listOf("hotelBookings", "hotelSettledBookings", "hotelCalendar")),
         Group(
             "Operations",
             listOf("hotelHousekeeping", "hotelAmenityIssue"),
         ),
-        Group("Reports & Setup", listOf("hotelReports", "hotelSetup")),
+        Group("Reports & Setup", listOf("hotelReports", "hotelBookingDue", "hotelSetup")),
     )
 
     private val CUSTOMER = listOf(
@@ -213,6 +236,21 @@ object MenuGroups {
 
     /** Keyed by the drawer/menu id the section-home screens pass in. */
     /** Production (Manufacturing): the web puts all nine entries in one group. */
+    /**
+     * Import (web 62b0b2a3): four pages with no heading, then a "Reports"
+     * label row over the seven reports. A blank title draws no heading.
+     */
+    private val IMPORT = listOf(
+        Group("", listOf("importDashboard", "importFiles", "importHsCodes", "importSettings")),
+        Group(
+            "Reports",
+            listOf(
+                "importRegister", "importLandedCost", "importSupplierDue", "importLcStatus",
+                "importEstimateVsActual", "importProductHistory", "importLeadTime",
+            ),
+        ),
+    )
+
     private val PRODUCTION = listOf(
         Group(
             "Production",
@@ -228,6 +266,7 @@ object MenuGroups {
         "reports" to REPORTS,
         "financial_statement" to FINANCIAL_STATEMENT,
         "production" to PRODUCTION,
+        "import" to IMPORT,
         "transaction" to TRANSACTION,
         "invoice" to INVOICE,
         "branch-transfer" to BRANCH_TRANSFER,
@@ -264,7 +303,7 @@ object MenuGroups {
                 if (group.section != null && group.section != section) out += Row.Heading(group.section, major = true)
                 section = group.section
                 // "Loan" under "Loan": the entry adds nothing to its own section heading.
-                if (group.title != group.section) out += Row.Heading(group.title)
+                if (group.title.isNotEmpty() && group.title != group.section) out += Row.Heading(group.title)
                 members.forEach { out += Row.Entry(it) }
             }
         }

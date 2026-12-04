@@ -61,7 +61,7 @@ object MenuPermissions {
             "delivery.view",
         ),
         // Company scheme: the receivable lists. The sale itself is Invoice → Sales.
-        "company_scheme" to listOf("company.scheme.view"),
+        "company_scheme" to listOf("company.scheme.view", "company.scheme.receipts.view"),
         // Product Tracking opens on any of its screens' own permissions.
         "product_tracking" to listOf("product.tracking.settings.view", "product.tracking.report.view"),
         "requisition" to listOf(
@@ -163,4 +163,31 @@ object MenuPermissions {
     /** True when the user holds any child permission of [menuKey]. */
     fun hasMenu(permissions: List<Permission>?, menuKey: String): Boolean =
         Permissions.hasAny(permissions, map[menuKey].orEmpty())
+
+    /**
+     * Branch Settings → Modules (web branchModules.ts): drawer menu id → the
+     * `settings/get-settings` branch key that switches it. Off, the menu hides
+     * on top of the permission check, never instead of it.
+     */
+    val branchModules: Map<String, String> = linkedMapOf(
+        "import" to "import_module",
+        "production" to "manufactur_control",
+        "branch-transfer" to "branch_transfer_module",
+        "labour_items" to "labour_module",
+        "hrm" to "hrm_module",
+        "product_tracking" to "product_tracking",
+        "company_scheme" to "company_scheme",
+        "requisition" to "requisition_module",
+        "asset" to "asset_module",
+        "help" to "help_module",
+        "legacy" to "old_software_module",
+    )
+
+    /** The menu ids whose switch reads "1" in [values] (branch key → raw value). */
+    fun modulesOn(values: Map<String, String?>): Set<String> =
+        branchModules.filterValues { values[it]?.trim()?.toDoubleOrNull() == 1.0 }.keys
+
+    /** Web isModuleOn: a menu not in [branchModules] is always on; no settings = off. */
+    fun isModuleOn(settings: Settings?, menuId: String): Boolean =
+        menuId !in branchModules || menuId in settings?.modulesOn.orEmpty()
 }

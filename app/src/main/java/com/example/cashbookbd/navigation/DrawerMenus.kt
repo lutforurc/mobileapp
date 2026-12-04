@@ -17,9 +17,8 @@ data class DrawerMenuDef(val id: String, val title: String)
 object DrawerMenus {
 
     val all: List<DrawerMenuDef> = listOf(
+        // A group, as on the web: Dashboard and Delivery System open from it.
         DrawerMenuDef("dashboard", "Dashboard"),
-        // Mobile's flat drawer gives the web Dashboard group's second page a row.
-        DrawerMenuDef("delivery_dashboard", "Delivery System"),
         DrawerMenuDef("reseller", "Reseller Dashboard"),
         DrawerMenuDef("transaction", "Transaction"),
         DrawerMenuDef("invoice", "Invoice"),
@@ -30,6 +29,7 @@ object DrawerMenus {
         DrawerMenuDef("company_scheme", "Company Scheme"),
         DrawerMenuDef("requisition", "Requisition"),
         DrawerMenuDef("production", "Production"),
+        DrawerMenuDef("import", "Import"),
         DrawerMenuDef("real-estate", "Real Estate"),
         DrawerMenuDef("hotel", "Hotel"),
         DrawerMenuDef("asset", "Assets"),
@@ -41,6 +41,7 @@ object DrawerMenus {
         DrawerMenuDef("customer-supplier", "Customers"),
         DrawerMenuDef("al-charts", "Analytics"),
         DrawerMenuDef("legacy", "Old Software"),
+        DrawerMenuDef("help", "Help"),
         DrawerMenuDef("subscription", "Subscription"),
     )
 

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.core.jBool
 import com.example.cashbookbd.data.remote.dto.ReceiveRequest
 import com.example.cashbookbd.data.repository.DashboardRepository
 import com.example.cashbookbd.invoice.CONSTRUCTION_BUSINESS_TYPE_ID
@@ -72,7 +73,8 @@ class DashboardViewModel(
             // Both are kept raw: the screen picks one by the language it is
             // drawing in, so switching languages cannot leave a stale heading.
             val english = type.ifBlank { branch?.jStr("name").orEmpty() }
-            _uiState.update { it.copy(heading = english, headingLocal = local) }
+            val lodging = branch?.jBool("is_lodging") == true
+            _uiState.update { it.copy(heading = english, headingLocal = local, isLodging = lodging) }
         }
     }
 

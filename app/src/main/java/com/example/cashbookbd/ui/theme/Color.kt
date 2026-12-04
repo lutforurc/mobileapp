@@ -252,6 +252,8 @@ private val MenuIconColors: Map<String, Color> = mapOf(
     "company_scheme" to Color(0xFFEAB308),      // yellow-500
     "requisition" to Color(0xFF14B8A6),         // teal-500
     "production" to Color(0xFF0891B2),          // cyan-600
+    "import" to Color(0xFF0284C7),              // sky-600, the web's FaShip
+    "help" to Color(0xFFD97706),                // amber-600, the web's FiHelpCircle
     "real-estate" to Color(0xFFF43F5E),         // rose-500
     "hotel" to Color(0xFFEC4899),               // pink-500
     "asset" to Color(0xFF6366F1),               // indigo-500

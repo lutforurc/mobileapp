@@ -1,0 +1,130 @@
+{
+  "print-layout": {
+    "title": "ছাপার কাগজের নকশা",
+    "module": "Settings",
+    "updated": "29/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "চালান, অর্ডার, হোটেল রিসিভ ও বিলের কাগজে কোন অংশ কোথায় বসবে তা সাজানো হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ print.template.view permission থাকলে।"] },
+      { "heading": "নকশা সাজানো", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Branch, Paper, Start from, Text size ও Rows per page নির্বাচন করুন।", "কোম্পানিতে বাংলা চালু থাকলে Print language-এ English বা বাংলা বাছুন — বাংলা বাছলে গ্রাহক ও পণ্যের বাংলা নাম ছাপায় আসে (যার বাংলা নাম নেই তার ইংরেজি নামই থাকে)।", "Parts of the paper থেকে অংশ যোগ করুন; বাঁ প্যানেলে সেটিংস, মাঝে ব্যান্ড, ডানে What it will look like দেখুন।", "Left margin, Right margin, Print sideways, Half page ও Print the page foot ঠিক করুন।", "Name of this layout লিখে Save; Test Print দিয়ে পরীক্ষা করুন।"] },
+      { "heading": "বেতন শিট", "steps": ["Paper-এ বেতন শিট নির্বাচন করুন; Start from-এ Salary Sheet (Bangla) নিলে সব শিরোনাম বাংলায় তৈরি থাকে, ইংরেজির জন্য Standard Salary Sheet। সাজিয়ে Save করুন।", "Name and Designation কলামটি Own format: এর ঘরে প্রতি লাইনে একটি তথ্য — যেমন নাম, পদবী, কার্ড নম্বর — একটার নিচে আরেকটা ছাপে। প্রয়োজনমতো লাইন যোগ বা মুছুন।", "তালিকায় নেই এমন বেতন-খাতও খাতের কোড দিয়ে বসানো যায়, যেমন {mobile_bill}।", "কলামের Group heading-এ একই লেখা দিলে পাশাপাশি কলামগুলোর উপরে একটি যৌথ শিরোনাম বসে, যেমন কর্তন। Vertical heading টিক দিলে কলামের নাম ৯০° ঘুরে খাড়া ছাপে। Vertical text টিক দিলে কলামের ভেতরের লেখা ও মোটও খাড়া ছাপে।", "Salary Sheet স্ক্রিনের Print এই নকশায় ছাপে; নকশা না থাকলে আগের ছাপাই থাকে। ওভারটাইম শিট আগের মতোই ছাপে।"] },
+      { "heading": "সতর্কতা", "warning": "শুধু 'prints' চিহ্নিত নকশাই প্রিন্টারে যায়। কিছু না থাকলে built-in নকশা ছাপে। উপরে-নিচের মার্জিন সব রিপোর্টের জন্য এক — আলাদা করতে Blank Space অংশ বসান।" }
+    ]
+  },
+  "menu-arrangement": {
+    "title": "মেনু সাজানো",
+    "module": "Settings",
+    "updated": "24/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "নিজের সাইডবারে মেনু ও তার ভেতরের লিংকের ক্রম, দেখানো-লুকানো ঠিক করা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ menu.arrangement permission থাকলে।"] },
+      { "heading": "সাজানো", "menu": "Admin → Settings → Arrange Menu", "steps": ["Main menu-তে Drag বা Move up / Move down দিয়ে মেনু সাজান।", "Show/Hide দিয়ে যা ব্যবহার করেন না তা লুকান।", "Divider name / Divider / Line দিয়ে ভাগ; Right প্যানেলে Inside {menu} সাজান।"] },
+      { "heading": "ট্যাব সাজানো", "steps": ["যে পেজে উপরে ট্যাব আছে (যেমন Reports → Stock), সেখানে কোনো ট্যাব মাউস দিয়ে টেনে অন্য ট্যাবের উপর ছেড়ে দিন — ক্রম বদলে যাবে।", "ক্রম আপনার নিজের, সার্ভারে সেভ হয়; অন্য কম্পিউটারেও একই থাকে। সাইডবারের মেনু আপনার সাজানো প্রথম ট্যাবটাই খোলে।", "আগের ক্রমে ফিরতে ট্যাবের সারির ডানদিকে Reset order চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "এটি শুধু আপনার নিজের মেনু — অন্য ব্যবহারকারীর মেনু বদলায় না। Reset দিয়ে আগের অবস্থায় ফেরানো যায়।" }
+    ]
+  },
+  "software-info": {
+    "title": "সফটওয়্যারের তথ্য",
+    "module": "Settings",
+    "updated": "11/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "সব রিপোর্টের নিচে যে সফটওয়্যার কোম্পানির নাম ও মোবাইল ছাপে তা ঠিক করা হয়।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ software.information permission থাকলে।"] },
+      { "heading": "তথ্য", "menu": "Admin → Company & Branch → Software Information", "steps": ["Software Company Name ও Mobile Number লিখুন।", "Email, Website ও Address (ঐচ্ছিক) দিন।", "Update চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "এখানে দেওয়া নাম-মোবাইল সব রিপোর্টে যাবে; ছাপার আগে বানান মিলিয়ে নিন।" }
+    ]
+  },
+  "product-tracking-settings": {
+    "title": "পণ্য ট্র্যাকিং সেটিং",
+    "module": "Settings",
+    "updated": "06/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "কোন পণ্য আলাদা বিল ও নগদ লেনদেনে দেখা যাবে তা ঠিক করা হয়।",
+    "sections": [
+      { "heading": "সেটিং যোগ", "menu": "Settings → Product Tracking", "steps": ["Product, Customer / Supplier (For all parties) ও Branch (All Branch) নির্বাচন করুন।", "Sales Bill, Purchase Bill, Cash Received, Cash Payment ও Active চালু করুন।", "Add চাপুন; তালিকায় Customer / Supplier, Product ও প্রতিটি সুইচ দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "এই সেটিং না থাকলে Cash Received ও Cash Payment ফর্মে Product ড্রপডাউন আসবে না। Delete করলে পুরনো ভাউচার মোছে না।" }
+    ]
+  },
+  "voucher-delete": {
+    "title": "ভাউচার মোছা",
+    "module": "Settings",
+    "updated": "13/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "একটি ভাউচার ও তার লেনদেন Recycle Bin-এ পাঠানো হয়।",
+    "sections": [
+      { "heading": "মোছা", "menu": "VR Settings → Corrections → Voucher Delete", "steps": ["Enter Voucher Number ঘরে নম্বর লিখুন।", "Delete Voucher চাপুন; Confirm Deletion-এ সায় দিন।", "Home দিয়ে ফিরুন।"] },
+      { "heading": "যে ভাউচার এখান থেকে মোছা যায় না", "steps": ["Production batch-এর নিজের ভাউচার: Production স্ক্রিন থেকে batch-টি Reverse করুন।", "যে খরচের ভাউচার থেকে কোনো posted batch-এ খরচ বণ্টন করা হয়েছে: আগে সেই batch Reverse করুন, তারপর ভাউচারটি মুছুন।"] },
+      { "heading": "সতর্কতা", "warning": "ভাউচার Recycle Bin-এ যায়, সাথে সাথে চিরতরে মোছে না। ইতিমধ্যে মোছা ভাউচার হলে আলাদা জানালা আসে — Continue করলে আবার মোছা হবে।" }
+    ]
+  },
+  "installment-delete": {
+    "title": "কিস্তি মোছা",
+    "module": "Settings",
+    "updated": "06/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "একটি ভাউচারের কিস্তি পরিকল্পনা মুছে ফেলা হয়।",
+    "sections": [
+      { "heading": "মোছা", "menu": "VR Settings → Corrections → Installment Delete", "steps": ["Enter Voucher Number দিন।", "Delete Installment চাপুন; Confirm Deletion-এ Confirm করুন।", "Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "কিস্তি মুছলে ওই বিক্রয়ের কিস্তি-ভিত্তিক রিপোর্ট ও ডিউ তালিকা বদলে যাবে; ভাউচার নিজে মুছে যায় না।" }
+    ]
+  },
+  "recycle-bin": {
+    "title": "রিসাইকেল বিন",
+    "module": "Settings",
+    "updated": "15/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "মোছা ভাউচার দেখা, ফিরিয়ে আনা বা চিরতরে মুছে ফেলার জায়গা।",
+    "sections": [
+      { "heading": "তালিকা", "menu": "VR Settings → Corrections → Recycle Bin", "steps": ["Search দিয়ে Voucher No, নাম বা তারিখ খুঁজুন।", "Sl. No., Voucher No, Voucher Date, Name, Deleted At, Deleted By, Debit, Credit ও Action দেখা যায়।", "Name-এ বিক্রির ভাউচার Sales (পার্টি) আর কেনার ভাউচার Purchase (পার্টি) হিসেবে দেখায়।", "প্রিন্ট প্রিভিউ দেখুন, Restore দিয়ে ফেরান, Remove দিয়ে চিরতরে মুছুন।"] },
+      { "heading": "সতর্কতা", "warning": "Remove করলে আর ফেরানো যায় না। Restore করলে ভাউচার আগের জায়গায় ফিরে যায়, কিন্তু সংশ্লিষ্ট রিপোর্ট নতুন করে চালাতে হবে।" }
+    ]
+  },
+  "report-mismatch": {
+    "title": "রিপোর্টের অমিল",
+    "module": "Settings",
+    "updated": "04/12/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "যে ভাউচারগুলো রিপোর্টে অমিল তৈরি করে — যেমন কোম্পানি ছাড়া বা ডেবিট-ক্রেডিট সমান নয় — তাদের তালিকা।",
+    "sections": [
+      { "heading": "অমিল দেখা", "menu": "VR Settings → Audit → Report Mismatch", "steps": ["Refresh চাপুন।", "Sl. No., Type (No Company / Unbalanced), Voucher No, Voucher Date, Details, Branch, Amount ও Status দেখা যায়।", "Action-এর Fix দিয়ে তারিখ, শাখা ও অঙ্ক দেখে ঠিক করুন।"] },
+      { "heading": "কোন Unbalanced ভাউচারে Fix আসে", "steps": ["ডিসকাউন্টসহ walk-in sale, যার Sales লাইনে ইনভয়েসের মোটের বদলে নেট অঙ্ক বসেছিল — Fix সেই Sales লাইনে ইনভয়েসের মোট বসায়।", "ক্যাশ Received/Payment ভাউচার, যার নম্বর আরেকটি ভাউচারেরও আছে, আর পুরনো Voucher Modification স্ক্রিন যার ক্যাশ লাইনে সেই অন্য ভাউচারগুলোর টাকাও যোগ করেছিল — Fix ক্যাশ লাইনে এই ভাউচারের নিজের পার্টি লাইনের যোগফল বসায়। Details-এ আগের ও নতুন অঙ্ক লেখা থাকে।", "বাকি Unbalanced ভাউচারে Fix-এর বদলে সমন্বয় (Adjust) বোতাম আসে।"] },
+      { "heading": "সমন্বয় (Adjust)", "steps": ["কাগজের ভাউচার দেখে ঠিক করুন কোন লাইনটি ভুল।", "সমন্বয় চাপুন; ভাউচারের যে লাইনগুলো পার্থক্যটা নিতে পারে, সেগুলো আগের → নতুন অঙ্কসহ দেখায়।", "ভুল লাইনটি বেছে নিয়ে সমন্বয় চাপুন — শুধু সেই লাইন ঠিক পার্থক্যের সমান বদলায়, ভাউচার মিলে যায়; আগের অঙ্ক ভাউচারের ইতিহাসে থাকে।", "একাধিক লাইন বদলাতে হলে (যেমন পার্টি ও ক্যাশ দুটোই) ভাউচারের নিজের স্ক্রিন থেকে এডিট করুন। কোনো লাইন বদলালে শূন্যের নিচে নামলে বা লাইনের অঙ্ক 0/0 হলে সেটি তালিকায় আসে না; কোনো লাইনই না এলে Cannot be fixed here দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "No Company মানে Profit & Loss ভাউচারটি গোনে, Balance Sheet গোনে না। Recycled ব্যাজ মানে ভাউচার রিসাইকেল বিনে। Fix শুধু একটি অঙ্ক বা কোম্পানি বদলায়; তারিখ বা ভাউচার নম্বর বদলায় না। বন্ধ বছরের ভাউচার Fix হয় না।" }
+    ]
+  },
+  "voucher-history": {
+    "title": "ভাউচারের পুরনো অবস্থা",
+    "module": "Settings",
+    "updated": "06/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "একটি ভাউচার আগে কী লিখেছিল আর এখন কী লিখছে, তার তুলনা।",
+    "sections": [
+      { "heading": "ইতিহাস", "menu": "VR Settings → Audit → History", "steps": ["Select Branch ও Voucher Number দিন; View History চাপুন।", "Before ও After অংশে পুরনো-নতুন অবস্থা দেখা যায়।", "What changed-এ Field, Before ও After সারি; পণ্য, ক্রয় বা এন্ট্রি না থাকলে তা-ও লেখা থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "ভাউচার নম্বর না দিলে জানানো হবে। এখানে কিছু বদলানো যায় না — শুধু দেখার ইতিহাস।" }
+    ]
+  },
+  "voucher-activity": {
+    "title": "ভাউচার বদলের তালিকা",
+    "module": "Settings",
+    "updated": "06/11/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "কে, কখন, কোন ভাউচারে কী কাজ করেছে তার তালিকা।",
+    "sections": [
+      { "heading": "তালিকা", "menu": "VR Settings → Audit → Log Changes", "steps": ["Branch নির্বাচন করুন এবং পৃষ্ঠার সংখ্যা ঠিক করুন।", "Sl. No., Vr No, Vr Date, Action, Action Time, Action By, Branch ও status দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — কোনো সারি এখান থেকে বদলানো বা মোছা যায় না।" }
+    ]
+  }
+}

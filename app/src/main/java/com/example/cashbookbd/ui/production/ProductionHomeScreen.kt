@@ -61,7 +61,7 @@ fun ProductionHomeScreen(
             return@AuthenticatedShell
         }
 
-        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "production", items = items, keyOf = { it.title }, arranged = true) { item ->
+        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "production", items = items, keyOf = { it.key }, arranged = true) { item ->
                 ProductionRowItem(
                     item = item,
                     onClick = {

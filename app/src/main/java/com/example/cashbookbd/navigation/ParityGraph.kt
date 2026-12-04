@@ -24,6 +24,10 @@ object ParityRoutes {
     const val CASH_FLOW_STATEMENT = "reports/cash-flow-statement"
     const val GENERAL_LEDGER = "reports/general-ledger"
     const val INVOICE_WISE_PROFIT = "reports/invoice-wise-profit"
+    // Financial Statement's bespoke statements (ui/reports/PeriodicStatementScreens.kt).
+    const val PROFIT_LOSS_DATE_WISE = "reports/profit-loss-date-wise"
+    const val MONTHLY_STATEMENT = "reports/monthly-statement"
+    const val BUSINESS_SUMMARY = "reports/business-summary"
     const val FINANCIAL_STATEMENT = "reports/financial-statement"
     const val DAILY_ACCOUNT_BOOK = "reports/daily-account-book"
     const val SALES_REFERRER = "reports/sales-referrer"
@@ -89,6 +93,7 @@ object ParityRoutes {
     const val TILES_PURCHASE = "invoice/tiles/purchase"
     const val TILES_SALES_RETURN = "invoice/tiles/sales-return"
     const val TILES_PURCHASE_RETURN = "invoice/tiles/purchase-return"
+    const val TILES_COMBINED = "invoice/tiles/combined"
 
     // ---- VR Settings ----
     const val REPORT_MISMATCH = "vr-settings/report-mismatch"
@@ -121,6 +126,21 @@ fun NavGraphBuilder.parityGraph(
     composable(ParityRoutes.INVOICE_WISE_PROFIT) {
         PermissionGate(anyOf = com.example.cashbookbd.report.ReportMenu.permissionsFor("invoiceWiseProfit")) {
             com.example.cashbookbd.ui.reports.InvoiceWiseProfitScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.PROFIT_LOSS_DATE_WISE) {
+        PermissionGate(anyOf = com.example.cashbookbd.report.ReportMenu.permissionsFor("profitLossDateWise")) {
+            com.example.cashbookbd.ui.reports.ProfitLossDateWiseScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.MONTHLY_STATEMENT) {
+        PermissionGate(anyOf = com.example.cashbookbd.report.ReportMenu.permissionsFor("monthlyStatement")) {
+            com.example.cashbookbd.ui.reports.MonthlyStatementScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.BUSINESS_SUMMARY) {
+        PermissionGate(anyOf = com.example.cashbookbd.report.ReportMenu.permissionsFor("businessSummary")) {
+            com.example.cashbookbd.ui.reports.BusinessSummaryScreen(navController, backToLogin)
         }
     }
 
@@ -260,7 +280,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.DELIVERY_DASHBOARD) {
-        PermissionGate(anyOf = listOf("delivery.view")) {
+        PermissionGate(anyOf = listOf("delivery.dashboard.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryDashboardScreen(navController, backToLogin)
         }
     }
@@ -331,13 +351,38 @@ fun NavGraphBuilder.parityGraph(
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.PURCHASE_RETURN)
         }
     }
+    composable(ParityRoutes.TILES_COMBINED) {
+        PermissionGate(anyOf = listOf("tiles.combined.create")) {
+            com.example.cashbookbd.ui.invoice.TilesCombinedInvoiceScreen(navController, backToLogin)
+        }
+    }
+    composable(com.example.cashbookbd.hotel.HotelMenu.ROUTE_SETTLED_BOOKINGS) {
+        PermissionGate(anyOf = listOf("hotel.booking.view")) {
+            com.example.cashbookbd.ui.hotel.HotelBookingsScreen(navController, backToLogin, settled = true)
+        }
+    }
+    composable(com.example.cashbookbd.hotel.HotelMenu.ROUTE_BOOKING_DUE) {
+        PermissionGate(anyOf = listOf("hotel.booking.due.view")) {
+            com.example.cashbookbd.ui.hotel.HotelReportsScreen(navController, backToLogin, dueOnly = true)
+        }
+    }
+    composable(com.example.cashbookbd.asset.AssetMenu.ROUTE_SETUP) {
+        PermissionGate(anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
+            com.example.cashbookbd.ui.asset.AssetChartSetupScreen(navController, backToLogin)
+        }
+    }
+    composable(com.example.cashbookbd.ui.transaction.INTER_BRANCH_ROUTE) {
+        PermissionGate(anyOf = listOf("interbranch.transfer.view")) {
+            com.example.cashbookbd.ui.transaction.InterBranchTransfersScreen(navController, backToLogin)
+        }
+    }
     composable(com.example.cashbookbd.asset.AssetMenu.ROUTE_ITEMS) {
         PermissionGate(anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
             com.example.cashbookbd.ui.asset.AssetItemsScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.PRODUCT_STOCK_STATEMENT) {
-        PermissionGate(anyOf = listOf("products.view")) {
+        PermissionGate(anyOf = com.example.cashbookbd.products.ProductsMenu.STOCK_STATEMENT_PERMISSIONS) {
             com.example.cashbookbd.ui.products.ProductStockStatementScreen(navController, backToLogin)
         }
     }

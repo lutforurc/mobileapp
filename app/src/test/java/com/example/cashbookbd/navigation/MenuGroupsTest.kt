@@ -41,6 +41,7 @@ class MenuGroupsTest {
         "vr_settings" to VrSettingsMenu.all.map { it.key }.toSet(),
         "production" to com.example.cashbookbd.production.ProductionMenu.all.map { it.key }.toSet(),
         "asset" to com.example.cashbookbd.asset.AssetMenu.all.map { it.key }.toSet(),
+        "import" to com.example.cashbookbd.importmgmt.ImportMenu.all.map { it.key }.toSet(),
         // The financial statements are reports, but their own menu lists them.
         "financial_statement" to com.example.cashbookbd.ui.reports.FINANCIAL_STATEMENT_KEYS.toSet(),
     )

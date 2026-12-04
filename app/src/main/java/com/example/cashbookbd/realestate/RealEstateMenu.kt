@@ -36,6 +36,11 @@ object RealEstateMenu {
     const val PROJECT_COST_REPORT_KEY = "projectCostReport"
     const val PROJECT_INCOME_REPORT_KEY = "projectIncomeReport"
     const val SALES_SUMMARY_KEY = "reSalesSummary"
+    const val BANK_EXPENSE_KEY = "projectBankExpense"
+    const val BUYER_DUES_KEY = "reBuyerDues"
+    const val UNIT_HANDOVER_KEY = "reUnitHandover"
+    const val FITTING_TEMPLATES_KEY = "reFittingTemplates"
+    const val UNIT_FITTINGS_KEY = "reUnitFittings"
 
     val all: List<RealEstateItem> = listOf(
         // Each screen answers to a permission of its own since api 758e5b79 /
@@ -53,9 +58,12 @@ object RealEstateMenu {
         RealEstateItem("reUnits", "Units", listOf("real.estate.unit.view")),
         RealEstateItem("reChargeTypes", "Charges", listOf("real.estate.charge.view")),
         RealEstateItem(FLAT_LAYOUT_KEY, "Layout", listOf("real.estate.layout.view")),
+        RealEstateItem(FITTING_TEMPLATES_KEY, "Fitting Templates", listOf("real.estate.fittings.view")),
         // Sales
         RealEstateItem(UNIT_SALES_KEY, "Unit Sales", listOf("real.estate.unit.sale.view")),
         RealEstateItem(SOLD_UNITS_KEY, "Sold Units", listOf("real.estate.sold.unit.view")),
+        // The web gates Buyer Dues on the Sold Units permission.
+        RealEstateItem(BUYER_DUES_KEY, "Buyer Dues", listOf("real.estate.sold.unit.view")),
         RealEstateItem(INSTALLMENT_CREATE_KEY, "Installment Create", listOf("real.estate.installment.create")),
         // Check Register carries its own permission on the web route.
         RealEstateItem("reCheckRegister", "Check Register", listOf("check.register.view")),
@@ -63,10 +71,13 @@ object RealEstateMenu {
         // reading what every buyer paid is not handed out with the right to
         // enter a sale.
         RealEstateItem(SALES_SUMMARY_KEY, "Sales Summary", listOf("real.estate.sales.summary")),
+        RealEstateItem(UNIT_HANDOVER_KEY, "Unit Handover", listOf("real.estate.unit.handover.view")),
+        RealEstateItem(UNIT_FITTINGS_KEY, "Unit Fittings", listOf("real.estate.fittings.view")),
         // Project Entry. Income has an entry of its own rather than taking over
         // Cash Received the way Project Expense took over Cash Payment: most of
         // what a real-estate branch takes in is a unit sale.
         RealEstateItem(PROJECT_EXPENSE_KEY, "Cash Expense", listOf("real.estate.project.expense.view")),
+        RealEstateItem(BANK_EXPENSE_KEY, "Bank Expense", listOf("real.estate.project.expense.view")),
         RealEstateItem(PROJECT_INCOME_KEY, "Project Income", listOf("real.estate.project.income.view")),
         RealEstateItem(PROJECT_PURCHASE_KEY, "Project Purchase", listOf("real.estate.project.purchase.view")),
         RealEstateItem(PROJECT_LABOUR_KEY, "Project Labour", listOf("real.estate.project.labour.view")),

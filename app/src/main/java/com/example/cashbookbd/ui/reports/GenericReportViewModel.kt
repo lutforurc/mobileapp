@@ -292,7 +292,11 @@ class GenericReportViewModel(
                 ledgerId = if (state.showLedger) state.selectedLedger?.id?.toLong() else null,
                 choiceValue = if (state.showChoice) state.selectedChoice?.value else null,
                 selectorValues = selectorValues,
-                monthYear = if (cfg.monthYearParam != null) state.monthYear.toParam() else null,
+                monthYear = if (cfg.monthYearParam != null) {
+                    state.monthYear.toParam().replace("/", cfg.monthYearSeparator)
+                } else {
+                    null
+                },
                 month = if (cfg.monthParam != null) state.monthYear.month.toString() else null,
                 year = if (cfg.yearParam != null) state.monthYear.year.toString() else null,
                 narrowProductId = productFieldId,

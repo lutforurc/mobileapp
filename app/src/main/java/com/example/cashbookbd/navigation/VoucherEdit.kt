@@ -108,9 +108,6 @@ object VoucherEdit {
         val target = target(row) ?: return "Edit route not found for this voucher."
         val number = if (target == VoucherEditTarget.COMBINED) row.combinedNumber else editableNo(row)
         if (number.isBlank()) return "Edit route not found for this voucher."
-        if (target == VoucherEditTarget.COMBINED && isTiles) {
-            return "The Tiles Combined Invoice is edited on the web."
-        }
         handOff(target, number)
         navController.navigate(route(target, isTiles))
         return null
@@ -126,6 +123,6 @@ object VoucherEdit {
         VoucherEditTarget.PURCHASE -> if (isTiles) ParityRoutes.TILES_PURCHASE else Routes.invoiceView("purchase")
         VoucherEditTarget.SALES_RETURN -> if (isTiles) ParityRoutes.TILES_SALES_RETURN else Routes.invoiceView("salesReturn")
         VoucherEditTarget.PURCHASE_RETURN -> if (isTiles) ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView("purchaseReturn")
-        VoucherEditTarget.COMBINED -> Routes.COMBINED_INVOICE
+        VoucherEditTarget.COMBINED -> if (isTiles) ParityRoutes.TILES_COMBINED else Routes.COMBINED_INVOICE
     }
 }

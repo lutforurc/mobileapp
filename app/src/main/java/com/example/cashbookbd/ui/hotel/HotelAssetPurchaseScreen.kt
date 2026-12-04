@@ -307,7 +307,7 @@ fun HotelAssetPurchaseScreen(
         else -> "Select an item"
     }
 
-    AuthenticatedShell(title = "Accounts Transaction", currentRoute = Routes.TRANSACTIONS, navController = navController, onLogout = onLogout) {
+    AuthenticatedShell(title = "Asset & Inventory Purchase", currentRoute = Routes.TRANSACTIONS, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item { Text("Asset & Inventory", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted) }

@@ -66,6 +66,8 @@ data class Settings(
     val branchTypesId: Int? = null,
     /** Branch setting: the Combined Invoice shows its notes apply-to (Both/Purchase/Sales) switch. */
     val combinedInvoiceNote: Boolean = false,
+    /** Which Combined Invoice the branch chose ("" = Automatic, by trade). */
+    val invoiceVariantCombined: String = "",
     /**
      * Branch flag `is_opening` ("Opening ongoing"): the business is still keying
      * in its opening balances. The Product List then offers the per-row opening
@@ -189,7 +191,9 @@ data class Settings(
     /** Invoices dated before this day (yyyy-MM-dd) may go with their product. */
     val deleteWithOpeningInvoiceDate: String = "",
     /** Product List edits Measurement / Package in place. */
-    val productListInlineEdit: Boolean = false,)
+    val productListInlineEdit: Boolean = false,
+    /** Branch Settings → Modules: the drawer menu ids switched on (see MenuPermissions.branchModules). */
+    val modulesOn: Set<String> = emptySet(),)
 
 /**
  * One mode's worth of a user's own colours, as "#RRGGBB" strings straight off

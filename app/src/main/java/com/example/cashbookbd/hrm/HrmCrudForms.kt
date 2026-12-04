@@ -39,6 +39,12 @@ data class CrudField(
     val choices: List<SelectorOption> = emptyList(),
     /** [CrudFieldKind.DDL] only: the GET path its options come from. */
     val sourcePath: String? = null,
+    /** Read-only on an edit (a pay head's code "never changes once saved"). */
+    val lockedOnEdit: Boolean = false,
+    /** [CrudFieldKind.EMPLOYEE] only: the row key holding the picked name (default `<key minus _id>_name`). */
+    val displayKey: String? = null,
+    /** Shown on edit only (the web's Active tick); the default still rides along on create. */
+    val editOnly: Boolean = false,
 )
 
 /** Where the update call carries the row id. */
@@ -82,6 +88,12 @@ data class HrmCrudSpec(
     val fields: List<CrudField>,
     /** Keys the web form holds but doesn't display, sent with these defaults. */
     val hiddenDefaults: Map<String, String> = emptyMap(),
+    /**
+     * When set, the one row is posted as a one-element list under this key —
+     * `{rows: [{…}]}` for the Import HS codes' batch upsert (create and update
+     * share [storePath]; the id rides inside the row).
+     */
+    val bodyListKey: String? = null,
 )
 
 private val YES_NO = listOf(
@@ -300,6 +312,175 @@ object HrmCrudForms {
             ),
             hiddenDefaults = mapOf("status" to "1"),
         ),
+        // ---- Structure: Departments / Grades (web AddDepartment/AddGrade) ----
+        // Company-wide lists. Update = id in the body; edit has a real endpoint.
+        // Refusals (duplicate name) are notFound() = success:false at HTTP 201.
+        // Status is the web's edit-only Active tick; create sends status 1.
+        HrmCrudSpec(
+            key = "hrmDepartments",
+            title = "Department",
+            anyOf = listOf("hrm.department.view"),
+            listPath = "hrms/departments/list",
+            storePath = "hrms/departments/store",
+            updatePath = "hrms/departments/update",
+            updateStyle = CrudUpdateStyle.BODY_ID,
+            editFetch = CrudEditFetch.ENDPOINT,
+            editPath = "hrms/departments/edit",
+            fields = listOf(
+                CrudField("name", "Department Name", CrudFieldKind.TEXT, required = true),
+                CrudField("name_local", "Department Name (Bangla)", CrudFieldKind.TEXT),
+                CrudField("description", "Description", CrudFieldKind.TEXT),
+                CrudField("description_local", "Description (Bangla)", CrudFieldKind.TEXT),
+                CrudField(
+                    "head_employee_id", "Department Head", CrudFieldKind.EMPLOYEE,
+                    displayKey = "head_name",
+                ),
+                CrudField(
+                    "status", "Status", CrudFieldKind.CHOICE, default = "1",
+                    choices = ACTIVE_INACTIVE, editOnly = true,
+                ),
+            ),
+        ),
+        // The web form's "apply structure to this grade's employees" panel
+        // (POST hrms/grades/{id}/apply-structure) stays web-only.
+        HrmCrudSpec(
+            key = "hrmGrades",
+            title = "Grade",
+            anyOf = listOf("hrm.grade.view"),
+            listPath = "hrms/grades/list",
+            storePath = "hrms/grades/store",
+            updatePath = "hrms/grades/update",
+            updateStyle = CrudUpdateStyle.BODY_ID,
+            editFetch = CrudEditFetch.ENDPOINT,
+            editPath = "hrms/grades/edit",
+            fields = listOf(
+                CrudField("name", "Grade Name", CrudFieldKind.TEXT, required = true),
+                CrudField("name_local", "Grade Name (Bangla)", CrudFieldKind.TEXT),
+                CrudField("description", "Description", CrudFieldKind.TEXT),
+                CrudField("description_local", "Description (Bangla)", CrudFieldKind.TEXT),
+                // Options need salary.structure.manage or salary.revision.manage
+                // server-side; without either the list is simply empty.
+                CrudField(
+                    "structure_id", "Salary Structure", CrudFieldKind.DDL,
+                    sourcePath = "hrms/salary/structures/ddl",
+                ),
+                CrudField(
+                    "status", "Status", CrudFieldKind.CHOICE, default = "1",
+                    choices = ACTIVE_INACTIVE, editOnly = true,
+                ),
+            ),
+        ),
+        // The web's SalaryComponentForm (pay heads). Refusals (duplicate
+        // name/code, a system pay head's code/type) are success:false with the
+        // reason. The web swaps Percent Of/Percentage in for the amount when
+        // Calculation is "percent"; this engine shows all three — the server
+        // keeps percent_base only on a percent pay head. Bangla name stays web-only.
+        HrmCrudSpec(
+            key = "hrmSalaryComponents",
+            title = "Salary Component",
+            anyOf = listOf("salary.component.manage"),
+            listPath = "hrms/salary/components",
+            storePath = "hrms/salary/components/store",
+            updatePath = "hrms/salary/components/update",
+            updateStyle = CrudUpdateStyle.PATH_ID,
+            editFetch = CrudEditFetch.ENDPOINT,
+            editPath = "hrms/salary/components/edit",
+            fields = listOf(
+                CrudField("name", "Pay Head Name", CrudFieldKind.TEXT, required = true),
+                CrudField("short_name", "Short Name", CrudFieldKind.TEXT),
+                CrudField("code", "Code", CrudFieldKind.TEXT, required = true, lockedOnEdit = true),
+                CrudField(
+                    "component_type", "Type", CrudFieldKind.CHOICE, required = true, default = "earning",
+                    choices = listOf(SelectorOption("earning", "Earning"), SelectorOption("deduction", "Deduction")),
+                ),
+                CrudField(
+                    "category", "Category", CrudFieldKind.CHOICE, default = "allowance",
+                    choices = listOf(
+                        SelectorOption("basic", "Basic"),
+                        SelectorOption("allowance", "Allowance"),
+                        SelectorOption("bonus", "Bonus"),
+                        SelectorOption("benefit", "Benefit"),
+                        SelectorOption("overtime", "Overtime"),
+                        SelectorOption("statutory", "Statutory"),
+                        SelectorOption("loan", "Loan"),
+                        SelectorOption("other", "Other"),
+                    ),
+                ),
+                CrudField(
+                    "calculation_type", "Calculation", CrudFieldKind.CHOICE, default = "fixed",
+                    choices = listOf(
+                        SelectorOption("fixed", "Fixed amount"),
+                        SelectorOption("percent", "Percent of Basic / Gross"),
+                        SelectorOption("per_day", "Per day (present days × rate)"),
+                    ),
+                ),
+                CrudField(
+                    "percent_base", "Percent Of", CrudFieldKind.CHOICE, default = "basic",
+                    choices = listOf(SelectorOption("basic", "Basic"), SelectorOption("gross", "Gross")),
+                ),
+                CrudField("default_percent", "Percentage", CrudFieldKind.NUMBER),
+                CrudField("default_amount", "Default Amount / Per-day Rate", CrudFieldKind.NUMBER),
+                CrudField(
+                    "rounding", "Rounding", CrudFieldKind.CHOICE, default = "none",
+                    choices = listOf(
+                        SelectorOption("none", "No rounding"),
+                        SelectorOption("nearest_1", "Nearest 1"),
+                        SelectorOption("nearest_10", "Nearest 10"),
+                        SelectorOption("up_10", "Up to 10"),
+                    ),
+                ),
+                CrudField("prorate", "Prorate by payable days", CrudFieldKind.CHOICE, default = "1", choices = YES_NO),
+                CrudField("include_in_gross", "Include in Gross", CrudFieldKind.CHOICE, default = "1", choices = YES_NO),
+                CrudField(
+                    "include_in_deduction_base", "In attendance-deduction base", CrudFieldKind.CHOICE,
+                    default = "0", choices = YES_NO,
+                ),
+                CrudField(
+                    "salary_sheet_types", "Appears On", CrudFieldKind.CHOICE, default = "monthly",
+                    choices = listOf(
+                        SelectorOption("monthly", "Monthly"),
+                        SelectorOption("monthly,overtime", "Monthly + Overtime"),
+                        SelectorOption("overtime", "Overtime"),
+                    ),
+                ),
+                CrudField("sort_order", "Order", CrudFieldKind.NUMBER, default = "0"),
+            ),
+        ),
+        // The web's AttendanceDevices register form (no edit endpoint — the
+        // web prefills from the list row). The serial is what the terminal
+        // identifies itself by; a duplicate is refused with success:false.
+        HrmCrudSpec(
+            key = "hrmAttendanceDevices",
+            title = "Device",
+            anyOf = listOf("hrm.attendance.device.manage"),
+            listPath = "hrms/attendance/devices",
+            storePath = "hrms/attendance/devices/store",
+            updatePath = "hrms/attendance/devices/update",
+            updateStyle = CrudUpdateStyle.PATH_ID,
+            editFetch = CrudEditFetch.FROM_LIST,
+            fields = listOf(
+                CrudField("device_name", "Device Name", CrudFieldKind.TEXT, required = true),
+                CrudField("serial_no", "Serial Number (on the device)", CrudFieldKind.TEXT, required = true),
+                CrudField("device_code", "Device Code (optional)", CrudFieldKind.TEXT),
+                CrudField(
+                    "device_type", "Type", CrudFieldKind.CHOICE, default = "biometric",
+                    choices = listOf(
+                        SelectorOption("biometric", "Biometric / Face"),
+                        SelectorOption("mobile", "Mobile"),
+                        SelectorOption("web", "Web"),
+                        SelectorOption("gps", "GPS"),
+                        SelectorOption("other", "Other"),
+                    ),
+                ),
+                CrudField("branch_id", "Branch", CrudFieldKind.BRANCH),
+                CrudField("ip_address", "Local IP (optional)", CrudFieldKind.TEXT),
+                CrudField("comm_key", "Comm Key (optional)", CrudFieldKind.TEXT),
+                CrudField(
+                    "status", "Status", CrudFieldKind.CHOICE, default = "1",
+                    choices = listOf(SelectorOption("1", "On"), SelectorOption("0", "Off")),
+                ),
+            ),
+        ),
         // ---- Labour Items (not HRM, but the same engine) ----
         // The web's LabourCategoryAdd/LabourItemAdd (react b1cfc84): one page
         // for New and Edit, prefilled from the list row — the API has no edit
@@ -307,6 +488,31 @@ object HrmCrudForms {
         // and refused deletes come back as success:false at HTTP 422 with the
         // reason. Units come from the product unit list rather than a second
         // list of the same units.
+        // Import → HS Codes: one upsert endpoint for add and edit, the row
+        // posted as {rows:[{id?, code, description, cd…at, effective_from}]};
+        // rates are percents. Refusals (a duplicate code) come back as 422.
+        HrmCrudSpec(
+            key = com.example.cashbookbd.importmgmt.ImportMenu.HS_CODES_KEY,
+            title = "HS Code",
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_SETUP),
+            listPath = "import/hs-code/list",
+            storePath = "import/hs-code/save",
+            updatePath = "import/hs-code/save",
+            updateStyle = CrudUpdateStyle.BODY_ID,
+            editFetch = CrudEditFetch.FROM_LIST,
+            bodyListKey = "rows",
+            fields = listOf(
+                CrudField("code", "HS Code", CrudFieldKind.TEXT, required = true),
+                CrudField("description", "Description", CrudFieldKind.TEXT),
+                CrudField("cd", "CD %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("rd", "RD %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("sd", "SD %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("vat", "VAT %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("ait", "AIT %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("at", "AT %", CrudFieldKind.NUMBER, default = "0"),
+                CrudField("effective_from", "Effective From", CrudFieldKind.DATE),
+            ),
+        ),
         HrmCrudSpec(
             key = "labourCategories",
             title = "Labour Category",

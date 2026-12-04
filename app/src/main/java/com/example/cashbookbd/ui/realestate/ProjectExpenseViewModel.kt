@@ -58,6 +58,8 @@ data class ProjectExpenseUiState(
      */
     val paidFrom: Int? = null,
     val paidFromName: String = "",
+    /** Bank Expense tab: the bank accounts it may pay out of (`coal3/l4-list/2`). */
+    val banks: List<SelectorOption> = emptyList(),
 
     val isSaving: Boolean = false,
     val actionMessage: String? = null,
@@ -80,6 +82,9 @@ class ProjectExpenseViewModel(
     private val orderRepository: OrderReportsRepository,
     /** A voucher number handed in by the untagged report's Tag button. */
     private val initialVrNo: String? = null,
+    /** The Bank Expense tab: same form, paid out of a bank picked at the top. */
+    val bank: Boolean = false,
+    private val bankAccounts: (suspend () -> Resource<List<SelectorOption>>)? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectExpenseUiState())
@@ -93,6 +98,14 @@ class ProjectExpenseViewModel(
 
     init {
         loadDdls()
+        if (bank) viewModelScope.launch {
+            (bankAccounts?.invoke() as? Resource.Success)?.let { r -> _uiState.update { it.copy(banks = r.data) } }
+        }
+    }
+
+    /** Bank tab: the bank the voucher pays out of (web's paid_from box). */
+    fun onBankSelected(option: SelectorOption) = _uiState.update {
+        it.copy(paidFrom = option.id.toIntOrNull(), paidFromName = option.label)
     }
 
     fun loadDdls() {
@@ -299,6 +312,11 @@ class ProjectExpenseViewModel(
             _uiState.update { it.copy(actionMessage = "Finish the line you are editing first — Save Line, or Cancel.") }
             return
         }
+        // Web: the bank tab refuses to save until a listed bank is picked.
+        if (bank && state.banks.none { it.id.toIntOrNull() == state.paidFrom }) {
+            _uiState.update { it.copy(actionMessage = "Select a bank account.") }
+            return
+        }
         if (state.rows.isEmpty()) {
             _uiState.update { it.copy(actionMessage = "Add at least one line before saving.") }
             return
@@ -323,8 +341,9 @@ class ProjectExpenseViewModel(
                         order = null,
                         editingVrNo = null,
                         editingMtmId = null,
-                        paidFrom = null,
-                        paidFromName = "",
+                        // The bank tab keeps its bank for the next voucher.
+                        paidFrom = if (bank) it.paidFrom else null,
+                        paidFromName = if (bank) it.paidFromName else "",
                         editingRowKey = null,
                         account = "",
                         accountName = "",
@@ -421,13 +440,15 @@ class ProjectExpenseViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context, initialVrNo: String? = null) = viewModelFactory {
+        fun provideFactory(context: Context, initialVrNo: String? = null, bank: Boolean = false) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 ProjectExpenseViewModel(
                     repository = ServiceLocator.provideProjectCostRepository(appContext),
                     orderRepository = ServiceLocator.provideOrderReportsRepository(appContext),
                     initialVrNo = initialVrNo,
+                    bank = bank,
+                    bankAccounts = ServiceLocator.provideUnitSalePaymentRepository(appContext)::getBankAccounts,
                 )
             }
         }

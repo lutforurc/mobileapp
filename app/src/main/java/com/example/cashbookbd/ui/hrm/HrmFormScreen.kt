@@ -56,6 +56,7 @@ fun HrmFormScreen(
     when (hrmKey) {
         "manualAttendance" -> ManualAttendanceScreen(navController, onLogout, modifier)
         "leaveApplications" -> LeaveApplicationsScreen(navController, onLogout, modifier)
+        "hrmUnmatchedPunches" -> UnmatchedPunchesScreen(navController, onLogout, modifier)
         "attendanceSetup" -> AttendanceSetupScreen(navController, onLogout, modifier)
         "hrmMonthlyAttendance" -> MonthlyAttendanceScreen(navController, onLogout, modifier)
         "hrmOvertimeReport" -> OvertimeMatrixScreen(navController, onLogout, modifier)

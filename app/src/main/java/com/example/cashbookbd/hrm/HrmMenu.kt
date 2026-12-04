@@ -25,9 +25,13 @@ object HrmMenu {
         // Structure
         HrmItem("hrmDesignations", "Designations", listOf("hrm.designation.view")),
         HrmItem("hrmDesignationLevels", "Designation Levels", listOf("hrm.designation.level.view")),
+        HrmItem("hrmDepartments", "Departments", listOf("hrm.department.view")),
+        HrmItem("hrmGrades", "Grades", listOf("hrm.grade.view")),
         // Attendance
         HrmItem("manualAttendance", "Attendance Register", listOf("hrm.attendance.view")),
         HrmItem("leaveApplications", "Leave Applications", listOf("hrm.leave.view")),
+        HrmItem("hrmLeaveBalance", "Leave Balance", listOf("hrm.leave.view")),
+        HrmItem("hrmUnmatchedPunches", "Unmatched Punches", listOf("hrm.attendance.view")),
         // Attendance Reports
         HrmItem("hrmAttendanceReport", "Daily", listOf("hrm.attendance.report.view")),
         HrmItem("hrmMonthlyAttendance", "Monthly", listOf("hrm.attendance.monthly.view")),
@@ -38,14 +42,19 @@ object HrmMenu {
         HrmItem("hrmHolidayCalendar", "Holiday Calendar", listOf("hrm.holiday.calendar.view")),
         // Attendance Settings
         HrmItem("attendanceSetup", "Attendance Setup", listOf("hrm.attendance.setup.view")),
+        HrmItem("hrmAttendanceDevices", "Attendance Devices", listOf("hrm.attendance.device.manage")),
         HrmItem("hrmAuditHistory", "Audit History", listOf("hrm.attendance.audit.view")),
         // Salary & Bonus Generate
         HrmItem("salaryGenerate", "Salary Generate", listOf("salary.generate")),
         HrmItem("bonusGenerate", "Bonus Generate", listOf("festival.bonus.generate")),
+        // Salary Setup
+        HrmItem("hrmSalaryComponents", "Salary Components", listOf("salary.component.manage")),
+        HrmItem("hrmSalaryStructures", "Salary Structures", listOf("salary.structure.manage")),
         // Salary Reports. Bonus sheets and the duplicate loan-deduction detector
         // are generic reports (keys resolve in ReportMenu).
         HrmItem("hrmSalarySheet", "Salary Reports", listOf("salary.sheet.view")),
         HrmItem("hrmBonusReports", "Bonus Reports", listOf("festival.bonus.view")),
+        HrmItem("hrmDepartmentSalaryCost", "Department Salary Cost", listOf("salary.sheet.view")),
         HrmItem("hrmSalaryMismatch", "Salary Mismatch", listOf("hrm.mismatch.payment.view")),
         // Loan
         HrmItem("hrmLoanBalance", "Loan Balance", listOf("employee.loan.balance.view")),

@@ -75,13 +75,17 @@ fun ProjectExpenseScreen(
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     initialVrNo: String? = null,
-    title: String = "Project Expense",
+    title: String = "Cash Expense",
     /** Which drawer section to light up — this screen answers to two of them. */
     drawerRoute: String = Routes.REAL_ESTATE,
+    /** The web's Bank Expense tab: the same form with a Paid From bank box. */
+    bank: Boolean = false,
     viewModel: ProjectExpenseViewModel = viewModel(
+        key = if (bank) "projectBankExpense" else null,
         factory = ProjectExpenseViewModel.provideFactory(
             androidx.compose.ui.platform.LocalContext.current,
             initialVrNo,
+            bank,
         ),
     ),
 ) {
@@ -118,7 +122,7 @@ fun ProjectExpenseScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Text(
-                    text = "An ordinary cash payment. An expense line may also say which " +
+                    text = (if (bank) "A bank payment." else "An ordinary cash payment.") + " An expense line may also say which " +
                         "project — and which building — the money belongs to; without one " +
                         "it stays a branch expense.",
                     style = MaterialTheme.typography.bodySmall,
@@ -142,7 +146,16 @@ fun ProjectExpenseScreen(
                         color = MaterialTheme.appColors.textOnScreenMuted,
                     )
                 }
-                if (state.paidFromBank) {
+                if (bank) {
+                    Spacer(Modifier.height(10.dp))
+                    AppSelectDropdown(
+                        label = "Bank Payment Account",
+                        options = state.banks,
+                        selected = state.banks.firstOrNull { it.id.toIntOrNull() == state.paidFrom },
+                        onSelected = viewModel::onBankSelected,
+                        placeholder = "Select a bank account",
+                    )
+                } else if (state.paidFromBank) {
                     // A voucher reached from the untagged report may be a bank
                     // payment; the rewrite keeps it that way, and says so.
                     Spacer(Modifier.height(8.dp))

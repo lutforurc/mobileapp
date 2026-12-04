@@ -122,6 +122,22 @@ class HrmRepository(
         Resource.Error("Record not found.")
     }
 
+    /**
+     * A ddl's whole rows (not just id/name) — the salary-structure builder
+     * needs each pay head's code, type and defaults. success:false = empty.
+     */
+    suspend fun getDdlRows(path: String): Resource<List<JsonObject>> = request {
+        val response = api.get(path, emptyMap())
+        checkHttp(response)?.let { return@request it }
+        val root = response.body() ?: return@request Resource.Success(emptyList())
+        if (root.isJsonObject && root.asJsonObject.get("success")
+                ?.takeUnless { it.isJsonNull }?.asBoolean == false
+        ) {
+            return@request Resource.Success(emptyList())
+        }
+        Resource.Success(rowsOf(unwrap(root)).mapNotNull { it.asObjectOrNull() })
+    }
+
     /** Posts a CRUD store/update body; the message parse handles both envelopes. */
     suspend fun submitCrud(
         path: String,
@@ -247,6 +263,56 @@ class HrmRepository(
                 val id = obj.text("id") ?: return@mapNotNull null
                 HrmOption(id = id, name = obj.text("name").orEmpty())
             }
+        }
+    }
+
+    // ---- Unmatched punches (web UnmatchedPunches.tsx) ----
+
+    /** Device codes with punches but no employee; blank [branchId] = all branches. */
+    suspend fun unmatchedPunches(branchId: Long): Resource<List<com.example.cashbookbd.ui.hrm.UnmatchedPunch>> = request {
+        val response = api.get(
+            "hrms/attendance/unmatched-punches",
+            if (branchId > 0) mapOf("branch_id" to branchId.toString()) else emptyMap(),
+        )
+        parseEnvelope(response) { payload ->
+            rowsOf(payload).mapNotNull { row ->
+                val obj = row.asObjectOrNull() ?: return@mapNotNull null
+                com.example.cashbookbd.ui.hrm.UnmatchedPunch(
+                    deviceId = obj.text("device_id").orEmpty(),
+                    code = obj.text("device_employee_code").orEmpty(),
+                    deviceName = obj.text("device_name").orEmpty(),
+                    punchTotal = obj.number("punch_total").toLong(),
+                    firstPunchAt = obj.text("first_punch_at").orEmpty(),
+                    lastPunchAt = obj.text("last_punch_at").orEmpty(),
+                )
+            }
+        }
+    }
+
+    /**
+     * Claims a code for an employee; the server rebuilds every day it sent.
+     * Returns the web's toast text ("Mapped. N days rebuilt …").
+     */
+    suspend fun assignUnmatched(deviceId: String, code: String, employeeId: String): Resource<String> = request {
+        val body = JsonObject().apply {
+            addProperty("device_id", deviceId.toLongOrNull() ?: 0L)
+            addProperty("device_employee_code", code)
+            addProperty("employee_id", employeeId.toLongOrNull() ?: 0L)
+        }
+        val response = api.post("hrms/attendance/unmatched-punches/assign", body)
+        when (val result = parseMessage(response, "Mapped")) {
+            is Resource.Success -> {
+                val rebuilt = response.body()?.let { unwrap(it).asObjectOrNull() }
+                    ?.number("days_rebuilt")?.toLong() ?: 0L
+                Resource.Success(
+                    if (rebuilt > 0) {
+                        "Mapped. $rebuilt day${if (rebuilt == 1L) "" else "s"} rebuilt from the punches on file."
+                    } else {
+                        "Mapped"
+                    },
+                )
+            }
+            else -> result
         }
     }
 

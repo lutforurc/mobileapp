@@ -231,7 +231,7 @@ class HrmCrudFormViewModel(
     /** The employee typeahead's label comes from the row (`employee_name`). */
     private fun displayFor(field: CrudField, row: JsonObject): String {
         if (field.kind != CrudFieldKind.EMPLOYEE) return ""
-        val nameKey = field.key.removeSuffix("_id") + "_name"
+        val nameKey = field.displayKey ?: (field.key.removeSuffix("_id") + "_name")
         return row.get(nameKey)?.takeUnless { it.isJsonNull }
             ?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
     }
@@ -266,7 +266,17 @@ class HrmCrudFormViewModel(
                 } else {
                     currentSpec.hiddenDefaults.forEach { (key, value) -> put(key, value) }
                 }
-                state.fields.forEach { fieldState -> put(fieldState.field.key, fieldState.value) }
+                state.fields.forEach { fieldState ->
+                    val text = fieldState.value.trim()
+                    // A TEXT field stays a string even when it is all digits (a
+                    // device serial or comm key) — Laravel's `string` rule
+                    // refuses a JSON number.
+                    if (fieldState.field.kind == CrudFieldKind.TEXT && text.isNotEmpty()) {
+                        addProperty(fieldState.field.key, text)
+                    } else {
+                        put(fieldState.field.key, fieldState.value)
+                    }
+                }
                 if (currentSpec.updateStyle == CrudUpdateStyle.BODY_ID && crudId != null) {
                     addProperty("id", crudId.toLongOrNull() ?: 0L)
                 }
@@ -279,7 +289,9 @@ class HrmCrudFormViewModel(
             }
             val result = hrmRepository.submitCrud(
                 path = path,
-                body = body,
+                body = currentSpec.bodyListKey?.let { listKey ->
+                    JsonObject().apply { add(listKey, com.google.gson.JsonArray().apply { add(body) }) }
+                } ?: body,
                 fallback = "${currentSpec.title} saved successfully",
             )
             when (result) {
@@ -389,7 +401,7 @@ fun HrmCrudFormScreen(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             ) {
                 item {
-                    state.fields.forEach { fieldState ->
+                    state.fields.filter { state.isEdit || !it.field.editOnly }.forEach { fieldState ->
                         CrudFieldRow(
                             fieldState = fieldState,
                             state = state,
@@ -439,6 +451,7 @@ private fun CrudFieldRow(
                 value = fieldState.value,
                 onValueChange = { onValueChanged(field.key, it, "") },
                 placeholder = if (field.kind == CrudFieldKind.NUMBER) "0" else "",
+                enabled = !(field.lockedOnEdit && state.isEdit),
             )
         }
 

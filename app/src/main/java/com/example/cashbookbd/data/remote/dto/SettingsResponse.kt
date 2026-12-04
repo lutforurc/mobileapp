@@ -154,6 +154,10 @@ data class SettingsBranchDto(
      * other branch flags: "" and "0" both mean off.
      */
     @SerializedName("manufactur_control") val manufacturControl: String? = null,
+    /** Branch Settings → Modules: "1" shows the Import menu (web isModuleOn). */
+    @SerializedName("import_module") val importModule: String? = null,
+    /** Branch Settings → Modules: "1" shows the Help menu (the server settles unset as "1"). */
+    @SerializedName("help_module") val helpModule: String? = null,
     /**
      * Which inventory system the branch runs (1 general, 2 electronics,
      * 3 construction, 4 trading) — the key the invoice variants switch on.
@@ -168,6 +172,8 @@ data class SettingsBranchDto(
      * switch. A meta() string — "" when never set; the mapper derives a Boolean.
      */
     @SerializedName("combined_invoice_note") val combinedInvoiceNote: String? = null,
+    /** Branch Setup -> Invoice Setup: "" Automatic, "trading", "tiles" or "not_applicable". */
+    @SerializedName("invoice_variant_combined") val invoiceVariantCombined: String? = null,
     /**
      * Read as a string, not an Int: it comes from `meta()`, which returns "" for
      * a branch that never set it, and an empty string coerced to Int would fail
@@ -259,7 +265,16 @@ data class SettingsBranchDto(
     @SerializedName("delete_with_opening_invoice") val deleteWithOpeningInvoice: String? = null,
     @SerializedName("delete_with_opening_invoice_date") val deleteWithOpeningInvoiceDate: String? = null,
     /** "Editable Measurement on Product List?" (web f6f7ff4f). */
-    @SerializedName("product_list_inline_edit") val productListInlineEdit: String? = null,)
+    @SerializedName("product_list_inline_edit") val productListInlineEdit: String? = null,
+    // Branch Settings → Modules switches (api SettingsController settles them to "1"/"0").
+    // import_module / help_module are declared above, beside manufactur_control.
+    @SerializedName("branch_transfer_module") val branchTransferModule: String? = null,
+    @SerializedName("labour_module") val labourModule: String? = null,
+    @SerializedName("hrm_module") val hrmModule: String? = null,
+    @SerializedName("company_scheme") val companyScheme: String? = null,
+    @SerializedName("requisition_module") val requisitionModule: String? = null,
+    @SerializedName("asset_module") val assetModule: String? = null,
+    @SerializedName("old_software_module") val oldSoftwareModule: String? = null,)
 
 /**
  * A permission as sent by the backend. It may arrive as an object

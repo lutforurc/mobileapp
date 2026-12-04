@@ -125,6 +125,20 @@ data class ReportRunningBalance(
 )
 
 /**
+ * A row appended under the report's rows from a number at [path] (a dot path
+ * into the payload), shown only when that number is not nought: [label] in
+ * [labelColumn], the number in [valueColumn]. Product Profit Summary's
+ * "Discount & other adjustments", which brings the total onto the P&L's
+ * Gross Profit.
+ */
+data class ReportExtraRow(
+    val path: String,
+    val labelColumn: String,
+    val label: String,
+    val valueColumn: String,
+)
+
+/**
  * A single-select dropdown filter some reports need (e.g. Bank Information's
  * balance/loan type). The chosen [ReportChoice.value] is sent under [paramKey].
  */
@@ -156,7 +170,8 @@ data class ReportConfig(
     val method: ReportMethod,
     val filterType: ReportFilterType,
     val native: Boolean = false,
-    val branchParam: String = "branch_id",
+    /** Null = no branch is sent (the Material Issue reports read the whole company, like the web). */
+    val branchParam: String? = "branch_id",
     val startParam: String? = "start_date",
     val endParam: String? = "end_date",
     /** Optional second date-key pair some endpoints expect alongside the first. */
@@ -187,6 +202,8 @@ data class ReportConfig(
      * this key (Collection Sheet's `month_year`).
      */
     val monthYearParam: String? = null,
+    /** Separator [monthYearParam] uses between month and year ("-" = `MM-yyyy`). */
+    val monthYearSeparator: String = "/",
     /**
      * When set (with [yearParam]), the month/year picker sends the month number
      * ("1".."12") under this key and the year under [yearParam] — the HRM
@@ -395,6 +412,15 @@ data class ReportConfig(
      * [groupByColumn] band carrying its quantity, weighted rate and value.
      */
     val stockGroupSummary: Boolean = false,
+    /**
+     * The summary tiles to show, raw summary key → label, in this order.
+     * Empty = every scalar the payload's summary carries.
+     */
+    val summaryLabels: Map<String, String> = emptyMap(),
+    /** No summary tiles when the rows hold more than one value in this column (kilos and pieces don't add). */
+    val summaryOneUnitColumn: String? = null,
+    /** A last row read from the payload: the web's adjustment line under the rows. */
+    val extraRow: ReportExtraRow? = null,
 ) {
     /** True when the generic filter → result flow can run this report today. */
     val isGenericSupported: Boolean
@@ -547,6 +573,14 @@ private val INSTALLMENT_STATUS_CHOICE = ReportChoiceParam(
         ReportChoice("Upcoming", "upcoming"),
         ReportChoice("Partial", "partial"),
     ),
+)
+
+/** The Import Register's status filter (web IMPORT_STATUSES; blank = all). */
+private val IMPORT_STATUS_CHOICE = ReportChoiceParam(
+    paramKey = "status",
+    label = "Status",
+    options = listOf(ReportChoice("All statuses", "")) +
+        com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS.map { (code, label) -> ReportChoice(label, code) },
 )
 
 /**
@@ -1004,6 +1038,157 @@ object ReportMenu {
             // here it is the plain signed sum.
             totalColumns = listOf("sold_qty", "purchase_total", "sale_total", "profit"),
             totalRowLabel = "Summary",
+        ),
+        // Financial Statement → Profit Analysis: one row per product, sales
+        // less the cost of what was sold. Unfiltered, the gap to the P&L's
+        // Gross Profit is its own last row, so the Grand Total is that figure.
+        ReportConfig(
+            key = "productProfitSummary",
+            title = "Product Profit Summary",
+            routeName = "ReportProductProfitSummary",
+            webPath = "/reports/product-profit-summary",
+            anyOf = listOf("productwise.profit.summary"),
+            endpointKey = "productProfitSummary",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            startParam = "startDate",
+            endParam = "endDate",
+            // The month so far: the server refuses a run over 31 days.
+            startDateDefault = ReportConfig.StartDateDefault.MONTH_FIRST,
+            selectors = listOf(
+                ReportSelector("category_id", "Category", ReportSelectorSource.CATEGORY, required = false),
+                ReportSelector("brand_id", "Brand", ReportSelectorSource.BRAND, required = false),
+                ReportSelector("group_id", "Group", ReportSelectorSource.PRODUCT_GROUP, required = false),
+            ),
+            hiddenColumns = listOf("product_id", "category_name", "brand_name", "group_name"),
+            productLabelColumn = "product_name",
+            leftAlignColumns = listOf("product_name"),
+            columnWidths = mapOf("product_name" to 260),
+            columnOrder = listOf("product_name", "unit", "sales_qty", "sales_amount", "cost_amount", "profit"),
+            columnLabels = mapOf(
+                "product_name" to "Code - Product Name",
+                "sales_qty" to "Qty",
+                "profit" to "Profit Amount",
+            ),
+            totalColumns = listOf("sales_qty", "sales_amount", "cost_amount", "profit"),
+            totalRowLabel = "Grand Total",
+            summaryLabels = linkedMapOf(
+                "total_qty" to "Qty.",
+                "total_sales" to "Sales",
+                "total_cost" to "Cost",
+                "total_profit" to "Profit / Loss",
+            ),
+            extraRow = ReportExtraRow(
+                path = "summary.adjustment",
+                labelColumn = "product_name",
+                label = "Discount & other adjustments",
+                valueColumn = "profit",
+            ),
+        ),
+        // Financial Statement → Periodic Statements / Final Accounts: bespoke
+        // screens (ui/reports/PeriodicStatementScreens.kt); listed here so the
+        // menu and the route gate find them.
+        ReportConfig(
+            key = "profitLossDateWise",
+            title = "Profit Loss (Date Wise)",
+            routeName = "ReportProfitLossDateWise",
+            webPath = "/reports/profit-loss-date-wise",
+            anyOf = listOf("profit.loss.date.wise"),
+            endpointKey = "profitLossDateWise",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            native = true,
+        ),
+        ReportConfig(
+            key = "monthlyStatement",
+            title = "Monthly Statement",
+            routeName = "ReportMonthlyStatement",
+            webPath = "/reports/monthly-statement",
+            anyOf = listOf("monthly.statement"),
+            endpointKey = "monthlyStatement",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            native = true,
+        ),
+        ReportConfig(
+            key = "businessSummary",
+            title = "Business Summary",
+            routeName = "ReportBusinessSummary",
+            webPath = "/reports/business-summary",
+            anyOf = listOf("business.summary"),
+            endpointKey = "businessSummary",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            native = true,
+        ),
+        // Branch Transfer → Product Out: the two Material Issue reports (web
+        // dec6cb64). Neither sends a branch — the web asks company-wide.
+        ReportConfig(
+            key = "materialIssueProductWise",
+            title = "Product-wise Report",
+            routeName = "ReportMaterialIssueProductWise",
+            webPath = "/inventory/material-issue/report/product-wise",
+            section = ReportConfig.SECTION_BRANCH_TRANSFER,
+            anyOf = listOf("material.issue.create"),
+            endpointKey = "materialIssueProductWise",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            branchParam = null,
+            hideBranchField = true,
+            startParam = "from_date",
+            endParam = "to_date",
+            startDateDefault = ReportConfig.StartDateDefault.MONTH_FIRST,
+            selectors = listOf(
+                ReportSelector("from_warehouse_id", "Warehouse", ReportSelectorSource.WAREHOUSE, required = false),
+                // The web searches requisition items; product ids are what the
+                // endpoint takes, so the product search is used here.
+                ReportSelector("product_id", "Material", ReportSelectorSource.PRODUCT),
+            ),
+            // `description` is the server's "Purchase with …" / "Issue …" line.
+            hiddenColumns = listOf("kind", "detail"),
+            dateColumns = listOf("date"),
+            columnOrder = listOf("date", "description", "unit_name", "total_qty", "issue_qty", "remaining", "note"),
+            columnLabels = mapOf(
+                "unit_name" to "Unit",
+                "issue_qty" to "Issue Qty",
+                "remaining" to "Remaining",
+                "note" to "Notes",
+            ),
+            wideColumns = listOf("description"),
+            // The web's foot line: Total · Issued · Remaining (a running
+            // balance, so never a column sum).
+            summaryLabels = linkedMapOf("total_qty" to "Total", "issue_qty" to "Issued", "remaining" to "Remaining"),
+        ),
+        ReportConfig(
+            key = "materialIssueSummary",
+            title = "Summary Report",
+            routeName = "ReportMaterialIssueSummary",
+            webPath = "/inventory/material-issue/report/summary",
+            section = ReportConfig.SECTION_BRANCH_TRANSFER,
+            anyOf = listOf("material.issue.create"),
+            endpointKey = "materialIssueSummary",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            branchParam = null,
+            hideBranchField = true,
+            startParam = "from_date",
+            endParam = "to_date",
+            startDateDefault = ReportConfig.StartDateDefault.MONTH_FIRST,
+            selectors = listOf(
+                ReportSelector("from_warehouse_id", "Warehouse", ReportSelectorSource.WAREHOUSE, required = false),
+            ),
+            // The web dropped the Notes column.
+            hiddenColumns = listOf("product_id", "note"),
+            leftAlignColumns = listOf("product_name"),
+            columnLabels = mapOf(
+                "product_name" to "Materials Name",
+                "unit_name" to "Unit",
+                "issue_qty" to "Issue Qty",
+                "remaining" to "Remaining",
+            ),
+            summaryLabels = linkedMapOf("total_qty" to "Total", "issue_qty" to "Issued", "remaining" to "Remaining"),
+            // Kilos and pieces do not add up: no grand total over mixed units.
+            summaryOneUnitColumn = "unit_name",
         ),
         ReportConfig(
             key = "customerSupplierStatement",
@@ -2077,6 +2262,83 @@ object ReportMenu {
                 "payment_amount" to "Paid",
             ),
         ),
+        // The web's LeaveBalance (Attendance tab): per employee per leave type,
+        // the year's quota, taken and remaining. GET year/branch_id/employee_id,
+        // rows at data.data.rows. Web route gate hrm.leave.view. The web's
+        // "All Branches" choice is not offered by the generic branch picker.
+        ReportConfig(
+            key = "hrmLeaveBalance",
+            title = "Leave Balance",
+            routeName = "HrmLeaveBalance",
+            webPath = "/hrms/attendance/leave-balance",
+            anyOf = listOf("hrm.leave.view"),
+            endpointKey = "hrmLeaveBalance",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_YEAR,
+            startParam = null,
+            endParam = null,
+            yearParam = "year",
+            selectors = listOf(
+                ReportSelector(
+                    paramKey = "employee_id",
+                    label = "All Employees",
+                    source = ReportSelectorSource.EMPLOYEE,
+                    required = false,
+                ),
+            ),
+            section = ReportConfig.SECTION_HRM,
+            hiddenColumns = listOf("employee_id", "leave_type_id"),
+            columnOrder = listOf(
+                "employee_serial", "employee_name", "leave_type_name", "quota", "taken", "remaining",
+            ),
+            columnLabels = mapOf(
+                "employee_serial" to "ID",
+                "employee_name" to "Employee",
+                "leave_type_name" to "Leave Type",
+                "quota" to "Quota",
+                "taken" to "Taken",
+                "remaining" to "Remaining",
+            ),
+            textColumns = listOf("employee_serial"),
+        ),
+        // The web's DepartmentSalaryCost: one month's live monthly + overtime
+        // sheets per department. GET month_id "MM-YYYY" (server regex), branch
+        // optional; rows at data.data. No server-side permission — the web tab
+        // gates it on salary.sheet.view.
+        ReportConfig(
+            key = "hrmDepartmentSalaryCost",
+            title = "Department Salary Cost",
+            routeName = "HrmDepartmentSalaryCost",
+            webPath = "/hrms/salary-department-cost",
+            anyOf = listOf("salary.sheet.view"),
+            endpointKey = "hrmDepartmentSalaryCost",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            startParam = null,
+            endParam = null,
+            monthYearParam = "month_id",
+            monthYearSeparator = "-",
+            section = ReportConfig.SECTION_HRM,
+            hiddenColumns = listOf("department_id", "department_name_local"),
+            columnOrder = listOf(
+                "department_name", "employees", "gross", "deduction", "net", "overtime", "total_cost",
+            ),
+            columnLabels = mapOf(
+                "department_name" to "Department",
+                "employees" to "Employees",
+                "gross" to "Total",
+                "deduction" to "Deduction",
+                "net" to "Net Salary",
+                "overtime" to "Overtime",
+                "total_cost" to "Total Cost",
+            ),
+            totalColumns = listOf("employees", "gross", "deduction", "net", "overtime", "total_cost"),
+            totalRowLabel = "Grand Total",
+            zeroDashColumns = listOf("gross", "deduction", "net", "overtime", "total_cost"),
+            // Only the no-department line has a blank cell (its name) — the web
+            // prints "No Department" there.
+            replaceValues = mapOf("" to "No Department"),
+        ),
 
         // ---- Requisition section (listed by RequisitionMenu) ----
         ReportConfig(
@@ -2110,6 +2372,158 @@ object ReportMenu {
                 "purchase_total" to "Total Expense",
                 "difference" to "Balance",
             ),
+        ),
+        // ---- Import section (listed by ImportMenu; web 62b0b2a3) ----
+        // The server scopes every import report to the caller's company and
+        // branches itself, so no Branch box. The web opens with no dates (all
+        // files); here the range opens on the year so far.
+        ReportConfig(
+            key = "importRegister",
+            title = "Import Register",
+            routeName = "ImportRegister",
+            webPath = "/import/report/register",
+            section = com.example.cashbookbd.importmgmt.ImportMenu.REPORT_SECTION,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_REPORT),
+            endpointKey = "importRegister",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            startParam = "from_date",
+            endParam = "to_date",
+            startDateDefault = ReportConfig.StartDateDefault.YEAR_FIRST,
+            hideBranchField = true,
+            choiceParam = IMPORT_STATUS_CHOICE,
+            ledgerParam = "supplier_id",
+            ledgerRequired = false,
+            hiddenColumns = listOf("file_id"),
+            columnOrder = listOf(
+                "file_no", "pi_date", "pi_no", "supplier_name", "status", "currency",
+                "total_foreign", "total_bdt", "landed_cost_bdt", "landed_bdt",
+                "purchase_vr_no", "posted_at", "paid_foreign", "due_foreign",
+            ),
+            columnLabels = mapOf(
+                "file_no" to "File No", "pi_date" to "PI Date", "pi_no" to "PI No",
+                "supplier_name" to "Supplier", "total_foreign" to "Total (Foreign)",
+                "total_bdt" to "Total (BDT)", "landed_cost_bdt" to "Landed Cost",
+                "landed_bdt" to "Landed (BDT)", "purchase_vr_no" to "Purchase Voucher",
+                "posted_at" to "Posted On", "paid_foreign" to "Paid (Foreign)",
+                "due_foreign" to "Due (Foreign)",
+            ),
+            textColumns = listOf("file_no", "pi_no", "purchase_vr_no"),
+            dateColumns = listOf("pi_date", "posted_at"),
+            zeroDashColumns = listOf(
+                "total_foreign", "total_bdt", "landed_cost_bdt", "landed_bdt", "paid_foreign", "due_foreign",
+            ),
+            replaceValues = com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS,
+        ),
+        ReportConfig(
+            key = "importSupplierDue",
+            title = "Supplier Due",
+            routeName = "ImportSupplierDue",
+            webPath = "/import/report/due",
+            section = com.example.cashbookbd.importmgmt.ImportMenu.REPORT_SECTION,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_REPORT),
+            endpointKey = "importSupplierDue",
+            method = ReportMethod.GET,
+            // "As of": days left are counted from this date.
+            filterType = ReportFilterType.BRANCH_END_DATE,
+            startParam = null,
+            endParam = "as_of",
+            hideBranchField = true,
+            ledgerParam = "supplier_id",
+            ledgerRequired = false,
+            hiddenColumns = listOf("file_id"),
+            columnLabels = mapOf(
+                "file_no" to "File No", "supplier_name" to "Supplier",
+                "total_foreign" to "Total (Foreign)", "paid_foreign" to "Paid (Foreign)",
+                "due_foreign" to "Due (Foreign)", "file_rate" to "FX Rate",
+                "due_bdt" to "Due (BDT)", "payment_terms" to "Payment Terms",
+                "due_date" to "Due Date", "days_left" to "Days Left",
+            ),
+            textColumns = listOf("file_no"),
+            dateColumns = listOf("due_date"),
+            zeroDashColumns = listOf("total_foreign", "paid_foreign", "due_foreign", "due_bdt"),
+            replaceValues = com.example.cashbookbd.importmgmt.ImportMenu.PAYMENT_TERMS_LABELS,
+        ),
+        ReportConfig(
+            key = "importLcStatus",
+            title = "LC Status",
+            routeName = "ImportLcStatus",
+            webPath = "/import/report/lc-status",
+            section = com.example.cashbookbd.importmgmt.ImportMenu.REPORT_SECTION,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_REPORT),
+            endpointKey = "importLcStatus",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            hideBranchField = true,
+            // The web's Open LCs / All LCs switch; the server reads blank as open.
+            choiceParam = ReportChoiceParam(
+                paramKey = "status",
+                label = "Show",
+                options = listOf(ReportChoice("Open LCs", "open"), ReportChoice("All LCs", "all")),
+            ),
+            hiddenColumns = listOf("file_id"),
+            columnLabels = mapOf(
+                "file_no" to "File No", "lc_no" to "LC No", "lc_bank_name" to "LC Bank",
+                "lc_date" to "LC Date", "lc_expiry_date" to "LC Expiry",
+                "last_shipment_date" to "Last Shipment", "days_to_expiry" to "Days to Expiry",
+                "lc_margin_percent" to "Margin %", "margin_held_bdt" to "Margin Held",
+                "total_foreign" to "Total (Foreign)", "paid_foreign" to "Paid (Foreign)",
+            ),
+            textColumns = listOf("file_no", "lc_no"),
+            dateColumns = listOf("lc_date", "lc_expiry_date", "last_shipment_date"),
+            totalColumns = listOf("margin_held_bdt", "total_foreign", "paid_foreign"),
+            zeroDashColumns = listOf("lc_margin_percent", "margin_held_bdt", "total_foreign", "paid_foreign"),
+            replaceValues = com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS,
+        ),
+        ReportConfig(
+            key = "importProductHistory",
+            title = "Product Import History",
+            routeName = "ImportProductHistory",
+            webPath = "/import/report/product-history",
+            section = com.example.cashbookbd.importmgmt.ImportMenu.REPORT_SECTION,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_REPORT),
+            endpointKey = "importProductHistory",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            hideBranchField = true,
+            selectors = listOf(
+                ReportSelector(paramKey = "product_id", label = "Select Product", source = ReportSelectorSource.PRODUCT),
+            ),
+            hiddenColumns = listOf("file_id"),
+            columnLabels = mapOf(
+                "file_no" to "File No", "supplier_name" to "Supplier",
+                "unit_price_foreign" to "Unit Price (Foreign)", "fx_rate" to "FX Rate",
+                "unit_price_bdt" to "Unit Price (BDT)", "landed_unit_cost" to "Landed Unit Cost",
+            ),
+            textColumns = listOf("file_no"),
+            dateColumns = listOf("date"),
+            totalColumns = listOf("qty"),
+            zeroDashColumns = listOf("qty", "unit_price_foreign", "unit_price_bdt", "landed_unit_cost"),
+            replaceValues = com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS,
+        ),
+        ReportConfig(
+            key = "importLeadTime",
+            title = "Supplier Lead Time",
+            routeName = "ImportLeadTime",
+            webPath = "/import/report/supplier-lead-time",
+            section = com.example.cashbookbd.importmgmt.ImportMenu.REPORT_SECTION,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_REPORT),
+            endpointKey = "importLeadTime",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            startParam = "from_date",
+            endParam = "to_date",
+            startDateDefault = ReportConfig.StartDateDefault.YEAR_FIRST,
+            hideBranchField = true,
+            columnLabels = mapOf(
+                "supplier_name" to "Supplier",
+                "avg_pi_to_shipment" to "PI → Shipment (avg days)",
+                "avg_pi_to_arrival" to "PI → Arrival (avg days)",
+                "avg_arrival_to_cleared" to "Arrival → Cleared (avg days)",
+                "min_pi_to_arrival" to "Fastest (days)",
+                "max_pi_to_arrival" to "Slowest (days)",
+            ),
+            totalColumns = listOf("files"),
         ),
         // Salary Reports is NOT here: it needs the web's Paid/Due action column
         // and payment flow, so it has a native screen — see

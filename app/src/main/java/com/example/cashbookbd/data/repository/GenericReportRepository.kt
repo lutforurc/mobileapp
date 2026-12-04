@@ -143,7 +143,7 @@ class GenericReportRepository(
             if (config.dateStyle == ReportDateStyle.DISPLAY) date.toDisplay() else date.toApi()
 
         val params = LinkedHashMap<String, String>()
-        params[config.branchParam] = branchId.toString()
+        config.branchParam?.let { params[it] = branchId.toString() }
         // Skip a blank choice value (e.g. status "All") so it isn't sent as an empty filter.
         config.choiceParam?.let { choice ->
             choiceValue?.takeIf { it.isNotBlank() }?.let { params[choice.paramKey] = it }
@@ -192,10 +192,22 @@ class GenericReportRepository(
         }
 
         val payload = unwrap(root)
+        val rows = buildRows(payload, config, narrowProductId, narrowProductLabel)
+        val labels = config.summaryLabels.mapKeys { it.key.lowercase(Locale.US) }
+        val summary = extractSummary(payload).let { cells ->
+            if (labels.isEmpty()) cells
+            else labels.mapNotNull { (key, label) ->
+                cells.firstOrNull { it.key.lowercase(Locale.US) == key }?.copy(label = label)
+            }
+        }
+        val mixedUnits = config.summaryOneUnitColumn?.let { col ->
+            rows.map { row -> row.cells.firstOrNull { it.key.equals(col, ignoreCase = true) }?.value.orEmpty() }
+                .distinct().size > 1
+        } == true
         return Resource.Success(
             ReportResult(
-                rows = buildRows(payload, config, narrowProductId, narrowProductLabel),
-                summary = extractSummary(payload),
+                rows = rows,
+                summary = if (mixedUnits) emptyList() else summary,
             )
         )
     }
@@ -263,7 +275,7 @@ class GenericReportRepository(
                 }
             ReportResponseShape.KEYED_OBJECTS -> keyedObjectRows(payload).map { it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }) }
             ReportResponseShape.NORMAL -> {
-                val raw = extractRows(payload)
+                val raw = extractRows(payload) + listOfNotNull(config.extraRow?.let { extraRow(payload, it) })
                 // The Product box narrows strictly, before anything is summed
                 // (web 475c6ce5).
                 val narrowed = if (narrowProductId.isBlank()) raw
@@ -514,6 +526,18 @@ class GenericReportRepository(
             if (inner != null) return inner
         }
         return data
+    }
+
+    /** [ReportConfig.extraRow]: a label + the number at its path, or null when that number is nought. */
+    private fun extraRow(payload: JsonElement, spec: com.example.cashbookbd.report.ReportExtraRow): JsonElement? {
+        var node: JsonElement? = payload
+        spec.path.split('.').forEach { key -> node = node?.takeIf { it.isJsonObject }?.asJsonObject?.get(key) }
+        val value = node?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+            ?.takeIf { it != 0.0 } ?: return null
+        return com.google.gson.JsonObject().apply {
+            addProperty(spec.labelColumn, spec.label)
+            addProperty(spec.valueColumn, value)
+        }
     }
 
     private fun extractRows(payload: JsonElement): List<JsonElement> {

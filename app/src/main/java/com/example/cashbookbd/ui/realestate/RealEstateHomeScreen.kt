@@ -96,6 +96,11 @@ fun RealEstateHomeScreen(
                         item.key == RealEstateMenu.PROJECT_COST_REPORT_KEY -> Routes.PROJECT_COST_REPORT
                         item.key == RealEstateMenu.PROJECT_INCOME_REPORT_KEY -> Routes.PROJECT_INCOME_REPORT
                         item.key == RealEstateMenu.SALES_SUMMARY_KEY -> Routes.SALES_SUMMARY
+                        item.key == RealEstateMenu.BANK_EXPENSE_KEY -> Routes.PROJECT_BANK_EXPENSE
+                        item.key == RealEstateMenu.BUYER_DUES_KEY -> Routes.BUYER_DUES
+                        item.key == RealEstateMenu.UNIT_HANDOVER_KEY -> Routes.UNIT_HANDOVER
+                        item.key == RealEstateMenu.FITTING_TEMPLATES_KEY -> Routes.FITTING_TEMPLATES
+                        item.key == RealEstateMenu.UNIT_FITTINGS_KEY -> Routes.UNIT_FITTINGS
                         AppLists.byKey(item.key) != null -> Routes.appListView(item.key)
                         else -> return@RealEstateRowItem
                     }

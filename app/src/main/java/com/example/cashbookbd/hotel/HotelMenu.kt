@@ -35,6 +35,13 @@ object HotelMenu {
     const val ASSET_PURCHASE_KEY = "hotelAssetPurchase"
     const val PAYMENT_ENTRY_KEY = "hotelPaymentEntry"
     const val RECEIVED_ENTRY_KEY = "hotelReceivedEntry"
+    const val SETTLED_BOOKINGS_KEY = "hotelSettledBookings"
+    const val BOOKING_DUE_KEY = "hotelBookingDue"
+
+    /** The web's Bookings page tab "Settled Booking List" (HOTEL_BOOKING_TABS). */
+    const val ROUTE_SETTLED_BOOKINGS = "hotel/bookings/settled"
+    /** The web's own Booking-wise Due entry: Hotel Reports pinned to its Due tab. */
+    const val ROUTE_BOOKING_DUE = "hotel/booking-due"
 
     const val ROUTE_ASSET_PURCHASE = "hotel/assets/purchase"
     const val ROUTE_PAYMENT_ENTRY = "hotel/payment-entry"
@@ -50,18 +57,15 @@ object HotelMenu {
     )
 
     val all: List<HotelItem> = listOf(
-        // The property at a glance — the web shows this on its main dashboard
-        // for a lodging branch; here it heads the section (a mobile-only
-        // entry, so it has no web id to be arranged or hidden by).
-        HotelItem(
-            DASHBOARD_KEY, "Dashboard",
-            listOf("hotel.booking.view", "hotel.report.view", "hotel.housekeeping.view"),
-        ),
+        // No Dashboard row: as on the web, the hotel dashboard IS the main
+        // Dashboard for a lodging branch (DashboardScreen), not a Hotel entry.
         // Bookings first: setup is a sitting done once, this is the screen
         // somebody opens every day.
         HotelItem(BOOKINGS_KEY, "Bookings", listOf("hotel.booking.view")),
-        // A hall is let by the sitting, not the night — its own screen.
-        HotelItem(HALL_BOOKINGS_KEY, "Hall Booking", listOf("hotel.booking.view")),
+        // Checked out with nothing owed — a tab beside Bookings on the web.
+        HotelItem(SETTLED_BOOKINGS_KEY, "Settled Booking List", listOf("hotel.booking.view")),
+        // Hall Booking (HALL_BOOKINGS_KEY) has no row: the web comments its
+        // sidebar entry out. The screen stays wired at ROUTE_HALL_BOOKING.
         // What next week looks like — the question the bookings list cannot
         // answer.
         HotelItem(CALENDAR_KEY, "Calendar", listOf("hotel.booking.view")),
@@ -72,6 +76,8 @@ object HotelMenu {
         HotelItem(AMENITY_ISSUE_KEY, "Amenity Issue", listOf("material.issue.create", "hotel.resource.view", "hotel.housekeeping.view")),
         // Payment / Received Entry moved to Transaction → Journal & Others (web).
         HotelItem(REPORTS_KEY, "Reports", listOf("hotel.report.view")),
+        // Ended stays that still owe — the list to work down.
+        HotelItem(BOOKING_DUE_KEY, "Booking-wise Due", listOf("hotel.booking.due.view")),
         HotelItem(SETUP_KEY, "Rooms & Seats Setup", SETUP_ANY),
     )
 

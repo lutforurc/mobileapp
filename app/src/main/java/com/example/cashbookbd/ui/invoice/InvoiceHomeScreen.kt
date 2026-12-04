@@ -70,6 +70,9 @@ fun InvoiceHomeScreen(
             sessionState.permissions,
             businessTypeId = sessionState.settings?.businessTypeId,
             deductStockOnDelivery = sessionState.settings?.deductStockOnDelivery == true,
+            // Branch Setup's explicit choice wins; Automatic falls back to the trade (web).
+            combinedVariant = sessionState.settings?.invoiceVariantCombined?.ifBlank { null }
+                ?: if (isTiles) "tiles" else null,
         ),
         subPrefs,
     ) { it.key }
@@ -103,6 +106,7 @@ fun InvoiceHomeScreen(
                 onClick = {
                     val route = when (item.key) {
                         InvoiceMenu.COMBINED_KEY -> Routes.COMBINED_INVOICE
+                        InvoiceMenu.TILES_COMBINED_KEY -> com.example.cashbookbd.navigation.ParityRoutes.TILES_COMBINED
                         InvoiceMenu.LABOUR_INVOICE_KEY -> Routes.LABOUR_INVOICE
                         InvoiceMenu.DELIVERY_KEY -> com.example.cashbookbd.navigation.ParityRoutes.delivery(null)
                         "purchaseImport" -> com.example.cashbookbd.navigation.ParityRoutes.PURCHASE_IMPORT

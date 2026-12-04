@@ -343,7 +343,7 @@ fun SalesReferrerScreen(
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
 
-    AuthenticatedShell(title = "Referrers", currentRoute = Routes.REPORTS, navController = navController, onLogout = onLogout) {
+    AuthenticatedShell(title = "Referer", currentRoute = Routes.REPORTS, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),

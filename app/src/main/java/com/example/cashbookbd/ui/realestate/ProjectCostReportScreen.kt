@@ -100,7 +100,7 @@ fun ProjectCostReportScreen(
     }
 
     AuthenticatedShell(
-        title = "Project Cost Report",
+        title = "Project Cost",
         currentRoute = Routes.REAL_ESTATE,
         navController = navController,
         onLogout = onLogout,

@@ -16,6 +16,7 @@ class MenuIconCoverageTest {
         "customer" to com.example.cashbookbd.customer.CustomerMenu.all.map { it.title },
         "hotel" to com.example.cashbookbd.hotel.HotelMenu.all.map { it.title },
         "hrm" to com.example.cashbookbd.hrm.HrmMenu.all.map { it.title },
+        "import" to com.example.cashbookbd.importmgmt.ImportMenu.all.map { it.title },
         "branchTransfer" to com.example.cashbookbd.inventory.BranchTransferMenu.all.map { it.title },
         "invoice" to com.example.cashbookbd.invoice.InvoiceMenu.all.map { it.title },
         "labour" to com.example.cashbookbd.labour.LabourMenu.all.map { it.title },

@@ -319,7 +319,7 @@ object AppLists {
 
         AppListSpec(
             key = "companyList",
-            title = "Company List",
+            title = "Company Settings",
             endpoint = "company/company-list",
             method = ListMethod.GET,
             params = mapOf("search" to ""),
@@ -341,7 +341,7 @@ object AppLists {
 
         AppListSpec(
             key = "branchList",
-            title = "Branch List",
+            title = "Branch Settings",
             endpoint = "branch/branch-list",
             method = ListMethod.GET,
             params = mapOf("search" to ""),
@@ -649,7 +649,7 @@ object AppLists {
         // ---- Products (master lists) ----
         AppListSpec(
             key = "brandList",
-            title = "Brand List",
+            title = "Brand",
             endpoint = "product/brand/list",
             method = ListMethod.GET,
             params = mapOf("search" to ""),
@@ -665,7 +665,7 @@ object AppLists {
         ),
         AppListSpec(
             key = "categoryList",
-            title = "Category List",
+            title = "Category",
             endpoint = "category/category-list",
             method = ListMethod.GET,
             params = mapOf("search" to ""),
@@ -917,7 +917,7 @@ object AppLists {
         ),
         AppListSpec(
             key = "reFloors",
-            title = "Floor List",
+            title = "Floors",
             endpoint = "real-estate/flats/list",
             method = ListMethod.GET,
             columns = listOf(
@@ -939,7 +939,7 @@ object AppLists {
         ),
         AppListSpec(
             key = "reUnits",
-            title = "Unit List",
+            title = "Units",
             endpoint = "real-estate/units/list",
             method = ListMethod.GET,
             columns = listOf(
@@ -1105,6 +1105,79 @@ object AppLists {
         // success:false at HTTP 422 with the reason — items under a category,
         // bills under an item). Permissions per action, exactly the web's:
         // .view sees the list, .edit adds/edits/switches, .delete deletes.
+        // ---- Import (web 62b0b2a3) ----
+        // Every import file of the branch. The file itself (items, costs,
+        // shipments, papers, payments, posting) is edited on the web; here the
+        // File No opens its Landed Cost Sheet. foundData plain array, no paging.
+        AppListSpec(
+            key = com.example.cashbookbd.importmgmt.ImportMenu.FILES_KEY,
+            title = "Import Files",
+            endpoint = "import/file/list",
+            method = ListMethod.GET,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_VIEW),
+            searchable = true,
+            filterKey = "status",
+            filterLabel = "Status",
+            filterOptions = listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", "All statuses")) +
+                com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS.map { (code, label) ->
+                    com.example.cashbookbd.ui.reports.model.SelectorOption(code, label)
+                },
+            columns = listOf(
+                AppListColumn("file_no", "File No"),
+                AppListColumn("pi_date", "Date", format = CellFormat.DATE_DMY),
+                AppListColumn("supplier_name", "Supplier"),
+                AppListColumn("pi_no", "PI No"),
+                AppListColumn("lc_no", "LC No"),
+                AppListColumn("lc_expiry_date", "LC Expiry", format = CellFormat.DATE_DMY),
+                AppListColumn("status", "Status", valueMap = com.example.cashbookbd.importmgmt.ImportMenu.STATUS_LABELS),
+                AppListColumn("item_count", "Items", numeric = true),
+                AppListColumn("total_foreign", "Total (Foreign)", numeric = true),
+                AppListColumn("total_bdt", "Total (BDT)", numeric = true),
+                AppListColumn("cost_bdt", "Cost (BDT)", numeric = true),
+                AppListColumn("landed_bdt", "Landed (BDT)", numeric = true),
+            ),
+            cellLink = ListCellLink(
+                columnKey = "file_no",
+                routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_LANDED_COST,
+                idKey = "id",
+                labelKey = "file_no",
+            ),
+        ),
+        // The company's HS code master. Save is one upsert endpoint taking
+        // {rows:[…]} (HrmCrudForms importHsCodes); delete POST destroy/{id}.
+        AppListSpec(
+            key = com.example.cashbookbd.importmgmt.ImportMenu.HS_CODES_KEY,
+            title = "HS Codes",
+            endpoint = "import/hs-code/list",
+            method = ListMethod.GET,
+            anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_VIEW),
+            searchable = true,
+            columns = listOf(
+                AppListColumn("code", "HS Code"),
+                AppListColumn("description", "Description"),
+                AppListColumn("cd", "CD %", numeric = true),
+                AppListColumn("rd", "RD %", numeric = true),
+                AppListColumn("sd", "SD %", numeric = true),
+                AppListColumn("vat", "VAT %", numeric = true),
+                AppListColumn("ait", "AIT %", numeric = true),
+                AppListColumn("at", "AT %", numeric = true),
+                AppListColumn("effective_from", "Effective From", format = CellFormat.DATE_DMY),
+            ),
+            addAction = ListAddAction(
+                label = "Add Code",
+                route = Routes.hrmCrudAdd(com.example.cashbookbd.importmgmt.ImportMenu.HS_CODES_KEY),
+                anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_SETUP),
+            ),
+            editAction = ListEditAction(
+                route = Routes.hrmCrudEditBase(com.example.cashbookbd.importmgmt.ImportMenu.HS_CODES_KEY),
+                idKey = "id",
+                anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_SETUP),
+            ),
+            deleteAction = ListDeleteAction(
+                endpointBase = "import/hs-code/destroy",
+                anyOf = listOf(com.example.cashbookbd.importmgmt.ImportMenu.PERM_SETUP),
+            ),
+        ),
         AppListSpec(
             key = "labourCategories",
             title = "Labour Categories",
@@ -1205,7 +1278,144 @@ object AppLists {
             addAction = ListAddAction(label = "Add Designation", route = Routes.hrmCrudAdd("hrmDesignations")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmDesignations"), idKey = "id"),
         ),
+        // Departments / Grades (web Departments.tsx / Grades.tsx): company-wide,
+        // search + paginator (foundData; empty = notFound success:false), delete
+        // POST delete/{id} — refused with a message while employees sit in it.
+        // The web gates the page, New, Edit and Delete on .view alone.
+        AppListSpec(
+            key = "hrmDepartments",
+            title = "Departments",
+            endpoint = "hrms/departments/list",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("serial_no", "Sl"),
+                AppListColumn("name", "Department Name"),
+                AppListColumn("description", "Description"),
+                AppListColumn("head_name", "Department Head"),
+                AppListColumn("employee_count", "Employees"),
+                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+            ),
+            anyOf = listOf("hrm.department.view"),
+            paginated = true,
+            perPage = 10,
+            searchable = true,
+            addAction = ListAddAction(label = "New Department", route = Routes.hrmCrudAdd("hrmDepartments")),
+            editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmDepartments"), idKey = "id"),
+            deleteAction = ListDeleteAction(endpointBase = "hrms/departments/delete"),
+        ),
+        AppListSpec(
+            key = "hrmGrades",
+            title = "Grades",
+            endpoint = "hrms/grades/list",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("serial_no", "Sl"),
+                AppListColumn("name", "Grade Name"),
+                AppListColumn("description", "Description"),
+                AppListColumn("structure_name", "Salary Structure"),
+                AppListColumn("employee_count", "Employees"),
+                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+            ),
+            anyOf = listOf("hrm.grade.view"),
+            paginated = true,
+            perPage = 10,
+            searchable = true,
+            addAction = ListAddAction(label = "New Grade", route = Routes.hrmCrudAdd("hrmGrades")),
+            editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmGrades"), idKey = "id"),
+            deleteAction = ListDeleteAction(endpointBase = "hrms/grades/delete"),
+        ),
 
+        // ---- HRM: Salary Setup (web SalaryComponents / SalaryStructures) ----
+        // Company-wide, search + paginator at data.data.data; empty = notFound
+        // success:false. Nothing is deleted — the switch disables (POST
+        // status/{id} {status}). The server itself denies without the
+        // .manage permission, so list, form and switch share it.
+        AppListSpec(
+            key = "hrmSalaryComponents",
+            title = "Salary Components",
+            endpoint = "hrms/salary/components",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("serial_no", "Sl"),
+                AppListColumn("name", "Pay Head", sublineKey = "short_name"),
+                AppListColumn("code", "Code"),
+                AppListColumn(
+                    "component_type", "Type",
+                    valueMap = mapOf("earning" to "Earning", "deduction" to "Deduction", "employer_contribution" to "Employer"),
+                ),
+                AppListColumn(
+                    "calculation_type", "Calculation",
+                    valueMap = mapOf(
+                        "fixed" to "Fixed", "percent" to "Percent", "per_day" to "Per day",
+                        "formula" to "Formula", "system" to "System",
+                    ),
+                ),
+                AppListColumn("prorate", "Prorate", valueMap = mapOf("1" to "Yes", "0" to "-")),
+                AppListColumn("sort_order", "Order", numeric = true),
+                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+            ),
+            anyOf = listOf("salary.component.manage"),
+            paginated = true,
+            perPage = 10,
+            searchable = true,
+            statusToggle = ListStatusToggle(endpoint = "hrms/salary/components/status", idInPath = true),
+            addAction = ListAddAction(label = "New Pay Head", route = Routes.hrmCrudAdd("hrmSalaryComponents")),
+            editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmSalaryComponents"), idKey = "id"),
+        ),
+        AppListSpec(
+            key = "hrmSalaryStructures",
+            title = "Salary Structures",
+            endpoint = "hrms/salary/structures",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("serial_no", "Sl"),
+                AppListColumn("name", "Structure", sublineKey = "code"),
+                AppListColumn("is_default", "Default", valueMap = mapOf("1" to "Default", "0" to "-")),
+                AppListColumn("description", "Description"),
+                AppListColumn("component_count", "Pay Heads", numeric = true),
+                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+            ),
+            anyOf = listOf("salary.structure.manage"),
+            paginated = true,
+            perPage = 10,
+            searchable = true,
+            statusToggle = ListStatusToggle(endpoint = "hrms/salary/structures/status", idInPath = true),
+            addAction = ListAddAction(
+                label = "New Structure",
+                route = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ADD_ROUTE,
+            ),
+            editAction = ListEditAction(route = com.example.cashbookbd.ui.hrm.SalaryStructureForm.EDIT_BASE, idKey = "id"),
+        ),
+        // ---- HRM: Attendance Devices (web AttendanceDevices register) ----
+        // Plain array at data.data (no paginator); the device is never
+        // deleted, only switched off. Mapping/commands/punches/analytics and
+        // the device settings panel stay web-only.
+        AppListSpec(
+            key = "hrmAttendanceDevices",
+            title = "Attendance Devices",
+            endpoint = "hrms/attendance/devices",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("device_name", "Device", sublineKey = "device_code"),
+                AppListColumn("serial_no", "Serial No."),
+                AppListColumn(
+                    "device_type", "Type",
+                    valueMap = mapOf(
+                        "biometric" to "Biometric / Face", "mobile" to "Mobile", "web" to "Web",
+                        "gps" to "GPS", "other" to "Other",
+                    ),
+                ),
+                AppListColumn("branch_name", "Branch"),
+                AppListColumn("mapped_employees", "Employees", numeric = true),
+                AppListColumn("punch_total", "Punches", numeric = true),
+                AppListColumn("last_seen_at", "Last Contact"),
+                AppListColumn("status", "Status", valueMap = mapOf("1" to "On", "0" to "Off")),
+            ),
+            anyOf = listOf("hrm.attendance.device.manage"),
+            statusToggle = ListStatusToggle(endpoint = "hrms/attendance/devices/status", idInPath = true),
+            addAction = ListAddAction(label = "Register a Device", route = Routes.hrmCrudAdd("hrmAttendanceDevices")),
+            editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmAttendanceDevices"), idKey = "id"),
+        ),
         // ---- HRM: Attendance Setup (read-only views of the web's setup tabs) ----
         AppListSpec(
             key = "hrmShifts",
@@ -1511,6 +1721,36 @@ object AppLists {
             editAction = ListEditAction(
                 route = Routes.hrmCrudEditBase("hotelChargeTypes"), idKey = "id",
                 anyOf = listOf("hotel.charge.type.view"),
+            ),
+        ),
+        // Branch Transfer → Product Out → Issue List (web fee766da): the
+        // issued challans on their own, on the list endpoint's permission.
+        // Edit (the form has no correction mode here) and Print stay on the web.
+        AppListSpec(
+            key = "materialIssueList",
+            title = "Issue List",
+            endpoint = "material-issue/list",
+            method = ListMethod.GET,
+            columns = listOf(
+                AppListColumn("issue_no", "Issue No"),
+                AppListColumn("issue_date", "Date", format = CellFormat.DATE_DMY),
+                AppListColumn("project_name", "Project / Site"),
+                AppListColumn("warehouse_name", "Warehouse"),
+                AppListColumn("received_by", "Received By"),
+                AppListColumn("item_count", "Items", numeric = true),
+                AppListColumn("total_qty", "Total Qty", numeric = true),
+            ),
+            anyOf = listOf("asset.issue.view"),
+            paginated = true,
+            perPage = 10,
+            // The endpoint reads camelCase `perPage`.
+            perPageParam = "perPage",
+            // Issue No, project, receiver, and the lines' product / work item.
+            searchable = true,
+            // To the recycle bin; a refusal (closed year, another branch) comes back as the message.
+            deleteAction = ListDeleteAction(
+                endpointBase = "material-issue/destroy",
+                anyOf = listOf("material.issue.create"),
             ),
         ),
     )

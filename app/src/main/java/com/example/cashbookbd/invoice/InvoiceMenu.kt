@@ -21,6 +21,8 @@ data class InvoiceItem(
     val businessTypeId: Int? = null,
     /** Shown only where the branch deducts stock on delivery (web 760144c6). */
     val needsDeliveryStock: Boolean = false,
+    /** Shown only where the branch's Combined Invoice resolves to this form ("tiles"). */
+    val combinedVariant: String? = null,
 )
 
 /** The Invoice menu registry and its permission rules. */
@@ -34,6 +36,9 @@ object InvoiceMenu {
 
     /** Routes to the Delivery screen (ui/delivery). */
     const val DELIVERY_KEY = "delivery"
+
+    /** Routes to the Tiles and Sanitary Combined Invoice (ParityRoutes.TILES_COMBINED). */
+    const val TILES_COMBINED_KEY = "tilesCombined"
 
     val all: List<InvoiceItem> = listOf(
         InvoiceItem("purchase", "Purchase", listOf("purchase.create"), supported = true),
@@ -51,6 +56,15 @@ object InvoiceMenu {
             supported = true,
             allOf = listOf("purchase.create", "sales.create"),
             businessTypeId = 8,
+        ),
+        // The Tiles and Sanitary shop's own combined form (web inv_tiles_combined):
+        // Branch Setup's Invoice Setup choice, else the tiles trade, picks it.
+        InvoiceItem(
+            TILES_COMBINED_KEY,
+            "Combined Invoice",
+            listOf("tiles.combined.create"),
+            supported = true,
+            combinedVariant = "tiles",
         ),
         InvoiceItem("purchaseReturn", "Purchase Return", listOf("purchase.return.view"), supported = true),
         InvoiceItem("salesReturn", "Sales Return", listOf("sales.return"), supported = true),
@@ -77,11 +91,14 @@ object InvoiceMenu {
         permissions: List<Permission>?,
         businessTypeId: Int? = null,
         deductStockOnDelivery: Boolean = false,
+        /** The branch's resolved Combined Invoice ("tiles", "trading", …); null = unknown. */
+        combinedVariant: String? = null,
     ): List<InvoiceItem> =
         all.filter { item ->
             Permissions.hasAny(permissions, item.anyOf) &&
                 item.allOf.all { Permissions.has(permissions, it) } &&
                 (item.businessTypeId == null || item.businessTypeId == businessTypeId) &&
-                (!item.needsDeliveryStock || deductStockOnDelivery)
+                (!item.needsDeliveryStock || deductStockOnDelivery) &&
+                (item.combinedVariant == null || item.combinedVariant == combinedVariant)
         }
 }

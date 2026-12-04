@@ -144,9 +144,12 @@ data class HotelBookingsUiState(
 
 class HotelBookingsViewModel(
     private val repository: HotelRepository,
+    settled: Boolean = false,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HotelBookingsUiState())
+    // Settled Booking List (web ec32a5d7): checked out with nothing owed. The
+    // server keeps those out of every other status and serves them on "settled".
+    private val _uiState = MutableStateFlow(HotelBookingsUiState(status = if (settled) "settled" else ""))
     val uiState: StateFlow<HotelBookingsUiState> = _uiState.asStateFlow()
 
     init {
@@ -222,10 +225,11 @@ class HotelBookingsViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, settled: Boolean = false) = viewModelFactory {
             initializer {
                 HotelBookingsViewModel(
                     repository = ServiceLocator.provideHotelRepository(context.applicationContext),
+                    settled = settled,
                 )
             }
         }
@@ -244,8 +248,11 @@ fun HotelBookingsScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The Settled Booking List: the same list, fixed on settled stays. */
+    settled: Boolean = false,
     viewModel: HotelBookingsViewModel = viewModel(
-        factory = HotelBookingsViewModel.provideFactory(LocalContext.current),
+        key = if (settled) "hotel-bookings-settled" else "hotel-bookings",
+        factory = HotelBookingsViewModel.provideFactory(LocalContext.current, settled),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -277,14 +284,14 @@ fun HotelBookingsScreen(
     }
 
     AuthenticatedShell(
-        title = "Bookings",
+        title = if (settled) "Settled Booking List" else "Bookings",
         currentRoute = Routes.HOTEL,
         navController = navController,
         onLogout = onLogout,
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Row(
+            if (!settled) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())

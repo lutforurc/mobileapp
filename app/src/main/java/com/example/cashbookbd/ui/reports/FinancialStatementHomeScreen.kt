@@ -133,6 +133,9 @@ private fun NavHostController.openStatement(report: ReportConfig) {
         "profitLoss" -> Routes.PROFIT_LOSS
         "balanceSheet" -> Routes.BALANCE_SHEET
         "expenseReport" -> Routes.EXPENSE_REPORT
+        "profitLossDateWise" -> ParityRoutes.PROFIT_LOSS_DATE_WISE
+        "monthlyStatement" -> ParityRoutes.MONTHLY_STATEMENT
+        "businessSummary" -> ParityRoutes.BUSINESS_SUMMARY
         else -> Routes.reportView(report.key)
     }
     navigate(route)

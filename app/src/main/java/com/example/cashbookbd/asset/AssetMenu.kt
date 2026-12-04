@@ -43,6 +43,7 @@ object AssetMenu {
     const val SCHEDULE_KEY = "assetSchedule"
     const val HANDOVERS_KEY = "assetHandovers"
     const val VERIFICATION_KEY = "assetVerification"
+    const val SETUP_KEY = "assetSetup"
 
     const val PERM_CATEGORY_VIEW = "asset.category.view"
     const val PERM_REGISTER_VIEW = "asset.register.view"
@@ -95,9 +96,10 @@ object AssetMenu {
     const val ROUTE_SCHEDULE = "asset/schedule"
     const val ROUTE_HANDOVERS = "asset/handovers"
     const val ROUTE_VERIFICATION = "asset/verification"
+    const val ROUTE_SETUP = "asset/setup"
 
     val all: List<AssetItem> = listOf(
-        // The web page's tab order (AssetSetup.tsx TABS). Its Setup tab is not ported.
+        // The web page's tab order (AssetSetup.tsx TABS).
         AssetItem(ITEMS_KEY, "Items", "What a purchase is picked from", listOf(PERM_CATEGORY_VIEW)),
         AssetItem(REGISTER_KEY, "Register", "What the company owns", listOf(PERM_REGISTER_VIEW)),
         AssetItem(HANDOVERS_KEY, "Handovers", "Who has what", listOf(PERM_REGISTER_VIEW)),
@@ -106,6 +108,8 @@ object AssetMenu {
         AssetItem(DEPRECIATION_KEY, "Depreciation", "The yearly charge", listOf(PERM_DEPRECIATION_RUN)),
         AssetItem(SCHEDULE_KEY, "Schedule", "The year-end note", listOf(PERM_REGISTER_VIEW)),
         AssetItem(CWIP_KEY, "Under construction", "Not an asset yet", listOf(PERM_REGISTER_VIEW)),
+        // The one-time chart setup (AssetChartSetupTab); the server checks asset.category.view.
+        AssetItem(SETUP_KEY, "Setup", "The heads this module needs", listOf(PERM_CATEGORY_VIEW)),
     )
 
     /** The web's `asset` menuPermissions key, verbatim. */

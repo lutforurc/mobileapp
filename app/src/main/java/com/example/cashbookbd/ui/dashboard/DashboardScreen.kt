@@ -97,6 +97,12 @@ fun DashboardScreen(
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // The web's DashboardIndex: a lodging branch's Dashboard is the hotel's own
+    // (Hotel has no Dashboard row on the web, so this is how it is reached).
+    if (uiState.isLodging) {
+        com.example.cashbookbd.ui.hotel.HotelDashboardScreen(navController = navController, onLogout = onLogout)
+        return
+    }
     // The hero greets the signed-in user by name.
     val dashContext = LocalContext.current
     val userName = remember { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(dashContext) }
