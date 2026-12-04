@@ -51,6 +51,7 @@ import com.example.cashbookbd.data.repository.HotelPerformanceDay
 import com.example.cashbookbd.data.repository.HotelRegisterCounts
 import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.session.allowsCard
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.LinkButton
@@ -211,6 +212,11 @@ fun HotelDashboardScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Roles → Dashboard Cards, by the web's hotel card ids (config/dashboard_cards.php).
+    val context = LocalContext.current
+    val settings = androidx.compose.runtime.remember { ServiceLocator.provideSessionManager(context) }
+        .state.collectAsStateWithLifecycle().value.settings
+    val allows: (String) -> Boolean = { settings.allowsCard("hotel", it) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -277,19 +283,19 @@ fun HotelDashboardScreen(
                 // Tonight. The desk's band, first: at nine in the morning nobody
                 // is asking about the month.
                 if (state.counts != null || tonight != null || state.rooms != null) {
-                    TonightBand(counts = state.counts, tonight = tonight, rooms = run?.rooms, board = state.rooms, notReady = notReady)
+                    TonightBand(counts = state.counts, tonight = tonight, rooms = run?.rooms, board = state.rooms, notReady = notReady, allows = allows)
                 }
 
                 // The month. The owner's band.
                 if (totals != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HotelOpsFigure(
+                        if (allows("performance-occupancy")) HotelOpsFigure(
                             label = "Occupancy",
                             value = hotelOpsPercent(totals.occupancy, 2),
                             working = "${totals.roomNightsSold} of ${totals.roomNightsAvailable} room-nights",
                             modifier = Modifier.weight(1f),
                         )
-                        HotelOpsFigure(
+                        if (allows("performance-adr")) HotelOpsFigure(
                             label = "ADR",
                             value = hotelOpsMoney(totals.adr),
                             working = "per room-night SOLD",
@@ -297,7 +303,7 @@ fun HotelDashboardScreen(
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HotelOpsFigure(
+                        if (allows("performance-revpar")) HotelOpsFigure(
                             label = "RevPAR",
                             value = hotelOpsMoney(totals.revpar),
                             working = "per room the property HAS",
@@ -305,7 +311,7 @@ fun HotelDashboardScreen(
                             lead = true,
                             modifier = Modifier.weight(1f),
                         )
-                        HotelOpsFigure(
+                        if (allows("performance-revenue")) HotelOpsFigure(
                             label = "Room revenue",
                             value = hotelOpsMoney(totals.revenue),
                             working = "${run.rooms} rooms over ${run.days} nights",
@@ -314,15 +320,15 @@ fun HotelDashboardScreen(
                     }
                 }
 
-                if (nights.isNotEmpty() && run != null) {
+                if (nights.isNotEmpty() && run != null && allows("nights")) {
                     NightByNight(nights = nights, rooms = run.rooms)
                 }
 
-                if (run != null && run.byRoomType.isNotEmpty()) {
+                if (run != null && run.byRoomType.isNotEmpty() && allows("room-types")) {
                     ByRoomType(run = run)
                 }
 
-                state.takings?.let { MoneyTaken(takings = it) }
+                if (allows("takings")) state.takings?.let { MoneyTaken(takings = it) }
 
                 if (!state.isLoading && state.counts == null && state.rooms == null && run == null && state.takings == null) {
                     HotelOpsProblem(
@@ -345,25 +351,26 @@ private fun TonightBand(
     rooms: Int?,
     board: HkCounts?,
     notReady: Int?,
+    allows: (String) -> Boolean = { true },
 ) {
     val dash = "—"
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HotelOpsFigure(
+            if (allows("tonight-inhouse")) HotelOpsFigure(
                 label = "In the building",
                 value = counts?.inHouse?.toString() ?: dash,
                 working = "guests sleeping here tonight",
                 tone = MaterialTheme.appColors.info,
                 modifier = Modifier.weight(1f),
             )
-            HotelOpsFigure(
+            if (allows("tonight-arrivals")) HotelOpsFigure(
                 label = "Arriving",
                 value = counts?.arrivals?.toString() ?: dash,
                 working = "expected at the desk today",
                 tone = MaterialTheme.appColors.success,
                 modifier = Modifier.weight(1f),
             )
-            HotelOpsFigure(
+            if (allows("tonight-departures")) HotelOpsFigure(
                 label = "Leaving",
                 value = counts?.departures?.toString() ?: dash,
                 working = "rooms to turn round today",
@@ -375,7 +382,7 @@ private fun TonightBand(
             // Free is rooms LESS sold LESS held. A room on hold is neither
             // sold nor free, and offering it is how the desk promises a bed
             // somebody is already waiting on.
-            HotelOpsFigure(
+            if (allows("tonight-free")) HotelOpsFigure(
                 label = "Free tonight",
                 value = tonight?.free?.toString() ?: dash,
                 working = tonight?.let {
@@ -387,7 +394,7 @@ private fun TonightBand(
                 },
                 modifier = Modifier.weight(1f),
             )
-            HotelOpsFigure(
+            if (allows("tonight-notready")) HotelOpsFigure(
                 label = "Not ready",
                 value = notReady?.toString() ?: dash,
                 working = if (board != null) {

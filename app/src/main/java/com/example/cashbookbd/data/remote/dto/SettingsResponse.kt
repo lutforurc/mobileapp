@@ -67,6 +67,8 @@ data class SettingsPayload(
     @SerializedName("is_platform_admin") val isPlatformAdmin: com.google.gson.JsonElement? = null,
     /** Super Administrator or Administrator: Branch Settings shows every step. true/1, either. */
     @SerializedName("is_administrator") val isAdministrator: com.google.gson.JsonElement? = null,
+    /** Roles → Dashboard Cards: null, or `{ dashboardKey: [cardId, ...] }`. */
+    @SerializedName("dashboard_cards") val dashboardCards: com.google.gson.JsonElement? = null,
 )
 
 /** `settings.data.company`: the financial year's first month (spec §41). */

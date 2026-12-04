@@ -182,6 +182,12 @@ data class Settings(
     val isPlatformAdmin: Boolean = false,
     /** Super Administrator or Administrator (server verdict): every Branch Settings step. */
     val isAdministrator: Boolean = false,
+    /**
+     * Roles → Dashboard Cards (set by the Owner on the web): dashboard key
+     * ("trading", "normal", "construction", "hotel", "real-estate") → the
+     * card ids this role sees. Null, or a key missing, = every card.
+     */
+    val dashboardCards: Map<String, List<String>>? = null,
     /** The company's financial year opens in this month (1–12, July by default). */
     val fyStartMonth: Int = 7,
     /** Ledgers draw each voucher's product lines; off shows the row totals only. */
@@ -196,6 +202,14 @@ data class Settings(
     val productListInlineEdit: Boolean = false,
     /** Branch Settings → Modules: the drawer menu ids switched on (see MenuPermissions.branchModules). */
     val modulesOn: Set<String> = emptySet(),)
+
+/**
+ * May this role see [card] on [dashboard]? No settings, no map or no list for
+ * that dashboard = yes; a list = only the ids in it (empty = none). The web's
+ * `roleAllowedCards` and the API's `DashboardCards::allows`.
+ */
+fun Settings?.allowsCard(dashboard: String, card: String): Boolean =
+    this?.dashboardCards?.get(dashboard)?.contains(card) ?: true
 
 /**
  * One mode's worth of a user's own colours, as "#RRGGBB" strings straight off

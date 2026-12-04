@@ -45,7 +45,9 @@ class DashboardViewModel(
     /** The user's layout: widget order, hidden ids, density. */
     val widgetPrefs = prefsRepository?.state
 
-    private val _uiState = MutableStateFlow(DashboardUiState(isConstruction = isConstruction))
+    private val _uiState = MutableStateFlow(
+        DashboardUiState(isConstruction = isConstruction, cardsKey = dashboardKey),
+    )
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
@@ -103,7 +105,15 @@ class DashboardViewModel(
             // drawing in, so switching languages cannot leave a stale heading.
             val english = type.ifBlank { branch?.jStr("name").orEmpty() }
             val lodging = branch?.jBool("is_lodging") == true
-            _uiState.update { it.copy(heading = english, headingLocal = local, isLodging = lodging) }
+            // The web's DashboardIndex order: real estate, then trading, before the id map.
+            val cardsKey = when {
+                branch.jBool("is_real_estate") -> "real-estate"
+                branch.jBool("is_trading") -> "trading"
+                else -> dashboardKey
+            }
+            _uiState.update {
+                it.copy(heading = english, headingLocal = local, isLodging = lodging, cardsKey = cardsKey)
+            }
         }
     }
 

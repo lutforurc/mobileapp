@@ -105,8 +105,11 @@ fun DashboardScreen(
     }
     // The hero greets the signed-in user by name.
     val dashContext = LocalContext.current
-    val userName = remember { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(dashContext) }
-        .state.collectAsStateWithLifecycle().value.settings?.userName
+    val sessionSettings = remember { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(dashContext) }
+        .state.collectAsStateWithLifecycle().value.settings
+    val userName = sessionSettings?.userName
+    // Roles → Dashboard Cards: a card the role may not see is not drawn, nor offered in Customize.
+    val allows: (String) -> Boolean = { DashboardCardIds.allows(sessionSettings, uiState.cardsKey, it) }
 
     // Expired/rejected token -> back to login (consume the one-shot flag once).
     LaunchedEffect(uiState.sessionExpired) {
@@ -151,7 +154,8 @@ fun DashboardScreen(
     ) {
         if (showCustomize) {
             CustomizeDialog(
-                widgets = viewModel.declaredWidgets(),
+                // The KPI band is a group; its tiles are filtered one by one.
+                widgets = viewModel.declaredWidgets().filter { it == "kpi-row" || allows(it) },
                 prefs = widgetPrefs,
                 onToggle = viewModel::toggleWidget,
                 onMove = viewModel::moveWidget,
@@ -183,6 +187,8 @@ fun DashboardScreen(
                             transactionDate = dashboard.transactionDate,
                             balance = dashboard.balance,
                             balanceSpark = uiState.summary?.kpis?.get("balance")?.spark,
+                            // The Balance belongs to the web's Balance Summary card.
+                            showBalance = allows("summary"),
                         )
                     }
                 },
@@ -203,6 +209,7 @@ fun DashboardScreen(
                                 isConstruction = uiState.isConstruction,
                                 rowActions = uiState.rowActions,
                                 onReceive = viewModel::onReceive,
+                                allows = allows,
                             )
                     }
                 },
@@ -261,6 +268,7 @@ private fun DashboardHero(
     transactionDate: String,
     balance: Double,
     balanceSpark: List<Double>?,
+    showBalance: Boolean = true,
 ) {
     val ink = MaterialTheme.appColors.onHeroZone
     val muted = MaterialTheme.appColors.onHeroZoneMuted
@@ -302,7 +310,7 @@ private fun DashboardHero(
         Spacer(Modifier.height(Spacing.md))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.dashboard_balance),
+                text = if (showBalance) stringResource(R.string.dashboard_balance) else "",
                 style = MaterialTheme.typography.bodyMedium,
                 color = muted,
                 modifier = Modifier.weight(1f),
@@ -324,7 +332,7 @@ private fun DashboardHero(
                 )
             }
         }
-        Text(
+        if (showBalance) Text(
             text = formatMoney(balance),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = AppFontWeight.Bold,
@@ -332,7 +340,7 @@ private fun DashboardHero(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (balanceSpark != null && balanceSpark.size > 1) {
+        if (showBalance && balanceSpark != null && balanceSpark.size > 1) {
             Spacer(Modifier.height(Spacing.sm))
             Sparkline(
                 values = balanceSpark,
@@ -351,6 +359,8 @@ private fun DashboardContent(
     isConstruction: Boolean,
     rowActions: Map<Int, RowActionState>,
     onReceive: (ReceivedFromHo) -> Unit,
+    /** Roles → Dashboard Cards, by the app's card id (see [DashboardCardIds]). */
+    allows: (String) -> Boolean = { true },
 ) {
     // The user's saved order over the widgets this dashboard has; the web's
     // Compact density tightens the gaps.
@@ -376,11 +386,11 @@ private fun DashboardContent(
         // The web's KPI row sits above the widget grid — only its hidden flag
         // counts, its saved order position is ignored.
         if (summary != null && "kpi-row" !in prefs.hidden) {
-            item { KpiStrip(summary, isConstruction = isConstruction) }
+            item { KpiStrip(summary, isConstruction = isConstruction, allows = allows) }
         }
 
         ordered.forEach { id ->
-            if (id in prefs.hidden) return@forEach
+            if (id in prefs.hidden || !allows(id)) return@forEach
             when (id) {
                 "summary" -> item { SummarySection(dashboard, summary) }
 
@@ -620,7 +630,11 @@ private fun SummarySection(dashboard: Dashboard, summary: DashboardSummary? = nu
  * "good" or "bad".
  */
 @Composable
-private fun KpiStrip(summary: DashboardSummary, isConstruction: Boolean = false) {
+private fun KpiStrip(
+    summary: DashboardSummary,
+    isConstruction: Boolean = false,
+    allows: (String) -> Boolean = { true },
+) {
     // A construction site buys and pays; it does not sell, and it registers no
     // customers of its own — those two figures would print a permanent zero
     // (web 863f16b).
@@ -637,7 +651,9 @@ private fun KpiStrip(summary: DashboardSummary, isConstruction: Boolean = false)
             KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
         )
     }
-    val tiles = specs.mapNotNull { spec -> summary.kpis[spec.key]?.let { spec to it } }
+    // The web's tile ids are "kpi-" + the summary key ("kpi-sales", "kpi-newCustomers", …).
+    val tiles = specs.filter { allows("kpi-${it.key}") }
+        .mapNotNull { spec -> summary.kpis[spec.key]?.let { spec to it } }
     if (tiles.isEmpty()) return
     // Two per row: four money figures side by side do not fit a 360dp phone.
     Column { tiles.chunked(2).forEachIndexed { rowIndex, rowTiles ->

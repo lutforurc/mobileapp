@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.dashboard
 
+import com.example.cashbookbd.session.allowsCard
 import com.example.cashbookbd.ui.dashboard.model.Dashboard
 
 /**
@@ -19,6 +20,13 @@ data class DashboardUiState(
     val headingLocal: String? = null,
     /** `user/current-branch`'s is_lodging: the web's Dashboard is the hotel's own for such a branch. */
     val isLodging: Boolean = false,
+    /**
+     * Which web dashboard this branch opens, for Roles → Dashboard Cards:
+     * "real-estate", "trading", "construction" or "normal" (the API's
+     * DashboardCards::dashboardOf). The app draws the shop layout for the
+     * first two; [DashboardCardIds] maps its cards onto theirs.
+     */
+    val cardsKey: String = "normal",
     /**
      * The KPI/ageing/low-stock payload — loaded beside the dashboard, null
      * until it arrives (or on failure); its cards simply don't render then.
@@ -51,3 +59,31 @@ data class DashboardSnackbar(
     val message: String,
     val isError: Boolean,
 )
+
+/**
+ * The app's dashboard cards by the web's id (config/dashboard_cards.php), so
+ * Roles → Dashboard Cards hides the same card here as on the web.
+ *
+ * "normal" and "construction" share the app's own ids, which are the web's.
+ * Trading and real-estate branches get the app's shop layout, so its cards
+ * are mapped onto those dashboards' ids by meaning; a card with no match
+ * there is always shown.
+ */
+internal object DashboardCardIds {
+    private val mapped = mapOf(
+        "trading" to mapOf(
+            "kpi-sales" to "kpi-sales",
+            "kpi-purchase" to "kpi-purchase",
+            "summary" to "dues-balance",
+            "due-aging" to "dues-receivable",
+            "top-sales" to "top-sales",
+            "top-purchase" to "top-purchase",
+        ),
+        "real-estate" to mapOf("summary" to "balance"),
+    )
+
+    fun allows(settings: com.example.cashbookbd.session.Settings?, dashboard: String, appCard: String): Boolean {
+        val webId = if (dashboard in mapped) mapped.getValue(dashboard)[appCard] else appCard
+        return webId == null || settings.allowsCard(dashboard, webId)
+    }
+}

@@ -169,6 +169,13 @@ class SettingsRepository(
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
                     isAdministrator = payload?.isAdministrator?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
+                    // A key whose value is not a list is no rule, as on the web.
+                    dashboardCards = payload?.dashboardCards?.takeIf { it.isJsonObject }?.asJsonObject
+                        ?.entrySet()
+                        ?.filter { it.value.isJsonArray }
+                        ?.associate { (key, ids) ->
+                            key to ids.asJsonArray.filter { it.isJsonPrimitive }.map { it.asString }
+                        },
                     fyStartMonth = payload?.company?.fyStartMonth?.trim()?.toDoubleOrNull()?.toInt()
                         ?.takeIf { it in 1..12 } ?: 7,
                     // A branch column, numeric; the web reads Number(x) === 1.
