@@ -26,6 +26,7 @@ class DashboardViewModel(
     sessionManager: SessionManager,
     private val prefsRepository: com.example.cashbookbd.data.repository.DashboardPreferencesRepository? = null,
     private val webApi: com.example.cashbookbd.data.remote.WebApi? = null,
+    appContext: Context? = null,
 ) : ViewModel() {
 
     /**
@@ -53,6 +54,32 @@ class DashboardViewModel(
         loadHeading()
     }
 
+    /** current-branch failed (offline): the heading is fetched again on refresh or reconnect. */
+    private var headingMissing = false
+
+    private val connectivity = appContext?.getSystemService(android.net.ConnectivityManager::class.java)
+
+    /** The phone came back online: reload whatever failed while it was offline. */
+    private val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) {
+            viewModelScope.launch {
+                // DNS often lags the link by a moment (seen on the emulator).
+                kotlinx.coroutines.delay(1500)
+                if (_uiState.value.errorMessage != null) refresh()
+                if (headingMissing) loadHeading()
+            }
+        }
+    }
+
+    // After the fields above: an init block runs in declaration order.
+    init {
+        runCatching { connectivity?.registerDefaultNetworkCallback(networkCallback) }
+    }
+
+    override fun onCleared() {
+        runCatching { connectivity?.unregisterNetworkCallback(networkCallback) }
+    }
+
     /**
      * The web's businessTypeName(branch, fallback): the branch's business type
      * from `user/current-branch`, else its name, else the page's own word.
@@ -61,6 +88,8 @@ class DashboardViewModel(
         val api = webApi ?: return
         viewModelScope.launch {
             val branch = (api.get("user/current-branch") as? Resource.Success)?.data?.jPayload()
+            headingMissing = branch == null
+            if (branch == null) return@launch
             val type = branch?.get("business_type")?.let { el ->
                 when {
                     el.isJsonPrimitive -> el.asString
@@ -159,7 +188,10 @@ class DashboardViewModel(
     fun load() = fetch(isRefresh = false)
 
     /** Pull-to-refresh: keep the current content visible while re-fetching. */
-    fun refresh() = fetch(isRefresh = true)
+    fun refresh() {
+        fetch(isRefresh = true)
+        if (headingMissing) loadHeading()
+    }
 
     private fun fetch(isRefresh: Boolean) {
         if (_uiState.value.isLoading || _uiState.value.isRefreshing) return
@@ -175,6 +207,7 @@ class DashboardViewModel(
         viewModelScope.launch {
             when (val result = repository.getDashboard()) {
                 is Resource.Success -> {
+                    autoRetries = 0
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -200,10 +233,25 @@ class DashboardViewModel(
                         errorMessage = result.message,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
-                }
+                }.also { if (!result.isUnauthorized) retryLater() }
 
                 Resource.Loading -> Unit
             }
+        }
+    }
+
+    /**
+     * Offline at launch (or DNS not up yet): try again by itself, 3s, 6s, 12s,
+     * 24s, 48s. The network callback covers a phone offline for longer.
+     */
+    private var autoRetries = 0
+
+    private fun retryLater() {
+        if (autoRetries >= 5) return
+        val wait = 3_000L shl autoRetries++
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(wait)
+            if (_uiState.value.errorMessage != null) refresh()
         }
     }
 
@@ -286,6 +334,7 @@ class DashboardViewModel(
                     sessionManager = ServiceLocator.provideSessionManager(app),
                     prefsRepository = ServiceLocator.provideDashboardPreferencesRepository(app),
                     webApi = ServiceLocator.provideWebApi(app),
+                    appContext = app,
                 )
             }
         }
