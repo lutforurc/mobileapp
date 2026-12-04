@@ -123,6 +123,30 @@ class AppVersionsViewModel(private val api: ReportApiService) : ViewModel() {
 
     fun openNew() = _uiState.update { it.copy(form = AppVersionRow()) }
     fun openEdit(row: AppVersionRow) = _uiState.update { it.copy(form = row) }
+
+    /**
+     * Copy: a NEW Draft row from this one -- same platform, type, notes and
+     * store link, the next free code and name (as the web's Copy). Draft, so
+     * nothing reaches a phone until it is released on purpose.
+     */
+    fun openCopy(row: AppVersionRow) = _uiState.update { s ->
+        val top = s.rows.filter { it.platform == row.platform }
+            .maxByOrNull { it.versionCode.toLongOrNull() ?: 0L } ?: row
+        val next = (top.versionCode.toLongOrNull() ?: 0L) + 1
+        val name = Regex("""(\d+)(?!.*\d)""").replace(top.versionName) { (it.value.toLong() + 1).toString() }
+        s.copy(
+            form = AppVersionRow(
+                platform = row.platform,
+                versionCode = next.toString(),
+                versionName = name,
+                updateType = row.updateType,
+                notesBn = row.notesBn,
+                notesEn = row.notesEn,
+                storeUrl = row.storeUrl,
+            ),
+            message = "Copied as a new Draft version: check the code and name, then Save.",
+        )
+    }
     fun closeForm() = _uiState.update { it.copy(form = null) }
     fun edit(transform: (AppVersionRow) -> AppVersionRow) =
         _uiState.update { s -> s.copy(form = s.form?.let(transform)) }
@@ -291,7 +315,7 @@ fun AppVersionsScreen(
                         Text("No versions yet.", color = MaterialTheme.appColors.textMuted, modifier = Modifier.padding(16.dp))
                     }
                     else -> items(state.rows, key = { it.id }) { row ->
-                        VersionCard(row = row, onEdit = { viewModel.openEdit(row) })
+                        VersionCard(row = row, onEdit = { viewModel.openEdit(row) }, onCopy = { viewModel.openCopy(row) })
                     }
                 }
             }
@@ -383,7 +407,7 @@ fun AppVersionsScreen(
 }
 
 @Composable
-private fun VersionCard(row: AppVersionRow, onEdit: () -> Unit) {
+private fun VersionCard(row: AppVersionRow, onEdit: () -> Unit, onCopy: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -393,6 +417,7 @@ private fun VersionCard(row: AppVersionRow, onEdit: () -> Unit) {
                     fontWeight = AppFontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
+                LinkButton(text = "Copy", onClick = onCopy)
                 LinkButton(text = "Edit", onClick = onEdit)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
