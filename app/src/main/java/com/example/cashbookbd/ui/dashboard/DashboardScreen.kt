@@ -305,14 +305,16 @@ private fun DashboardHero(
                 Icon(
                     Icons.Filled.DateRange,
                     contentDescription = null,
-                    tint = muted,
-                    modifier = Modifier.size(14.dp),
+                    tint = ink,
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(6.dp))
+                // In the card's full ink and bold: the open date is read at a glance (owner, 2026-12-04).
                 Text(
                     text = stringResource(R.string.account_trx_date, LocalDigits.of(transactionDate)),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = muted,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = AppFontWeight.ExtraBold,
+                    color = ink,
                 )
             }
         }

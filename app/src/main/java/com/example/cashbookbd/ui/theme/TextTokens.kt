@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
  */
 object AppFontWeight {
     val Bold = FontWeight.Bold
+    val ExtraBold = FontWeight.ExtraBold
     val SemiBold = FontWeight.SemiBold
     val Normal = FontWeight.Normal
 }
