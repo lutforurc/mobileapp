@@ -195,7 +195,7 @@ data class HotelNewBookingUiState(
             ?: tillOptions.firstOrNull()?.id
 
     val canSave: Boolean
-        get() = hasPicked && bookerName.isNotBlank() && !isSaving &&
+        get() = hasPicked && bookerName.isNotBlank() && !isSaving && !isLoadingRooms &&
             // Refused server-side anyway; said here so the button explains
             // itself rather than the save coming back with a sentence.
             (!isCorporate || companyName.isNotBlank()) &&
@@ -268,7 +268,8 @@ class HotelNewBookingViewModel(
     }
 
     fun toggleRoom(room: HotelRoom) {
-        if (!room.isFree) return
+        // Rooms on screen during a reload belong to the previous dates.
+        if (!room.isFree || _uiState.value.isLoadingRooms) return
         _uiState.update { state ->
             state.copy(
                 pickedRooms = if (room.id in state.pickedRooms) {

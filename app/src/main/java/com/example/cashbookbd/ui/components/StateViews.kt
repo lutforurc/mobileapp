@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.components
 
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,6 +51,14 @@ fun LoadingState(modifier: Modifier = Modifier) {
 @Composable
 fun BoxScope.LoadingOverlay(visible: Boolean) {
     if (!visible) return
+    // Swallows every touch on what it covers: the rows behind are the last
+    // answer, and a button on them (Receive, Edit, Approve) would act on data
+    // that no longer matches the selection being loaded.
+    Box(
+        Modifier
+            .matchParentSize()
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
+    )
     Surface(
         modifier = Modifier.align(Alignment.Center),
         shape = SmallShape,
