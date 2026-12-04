@@ -24,7 +24,7 @@ object DrawerMenus {
         DrawerMenuDef("invoice", "Invoice"),
         DrawerMenuDef("branch-transfer", "Branch Transfer"),
         DrawerMenuDef("reports", "Reports"),
-        DrawerMenuDef("financial_statement", "Financial Statement"),
+        DrawerMenuDef("financial_statement", "Financial Report"),
         DrawerMenuDef("product_tracking", "Product Tracking"),
         DrawerMenuDef("company_scheme", "Company Scheme"),
         DrawerMenuDef("requisition", "Requisition"),

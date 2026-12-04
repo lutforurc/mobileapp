@@ -990,7 +990,7 @@ private fun AppDrawerContent(
                 // The web's own top-level statements menu, right after Reports.
                 if (canFinancial) add(
                     DrawerEntry(
-                        "financial_statement", "Financial Statement", FinancialIcon,
+                        "financial_statement", "Financial Report", FinancialIcon,
                         currentRoute == com.example.cashbookbd.navigation.ParityRoutes.FINANCIAL_STATEMENT,
                         com.example.cashbookbd.navigation.ParityRoutes.FINANCIAL_STATEMENT,
                     )

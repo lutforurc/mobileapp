@@ -90,7 +90,7 @@ fun FinancialStatementHomeScreen(
         .let { WebMenuIds.arrange("financial_statement", it, subPrefs) { config -> config.key } }
 
     AuthenticatedShell(
-        title = "Financial Statement",
+        title = "Financial Report",
         currentRoute = ParityRoutes.FINANCIAL_STATEMENT,
         navController = navController,
         onLogout = onLogout,
