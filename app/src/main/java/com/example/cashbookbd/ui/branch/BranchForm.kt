@@ -153,6 +153,8 @@ data class BranchStep(
     val summary: String,
     val fields: List<BranchField>,
     val anyOf: List<String> = emptyList(),
+    /** Super Administrator and Administrator only, whatever the permissions (web, 4 Dec 2026). */
+    val adminOnly: Boolean = false,
 )
 
 object BranchForm {
@@ -911,6 +913,7 @@ object BranchForm {
         BranchStep(
             title = "Modules",
             summary = "Which modules this branch uses. A module that is off leaves the menu, even for a role that has its permissions.",
+            adminOnly = true,
             fields = listOf(
                 BranchField.Toggle(
                     "import_module", "Import Module?",
@@ -979,7 +982,7 @@ object BranchForm {
         BranchStep(
             title = "SaaS Setup",
             summary = "Platform settings. Only this account sees them.",
-            anyOf = listOf("registration.alert.manage"),
+            adminOnly = true,
             fields = listOf(
                 BranchField.Toggle(
                     "registration_alert", "Notify on registration?",
@@ -1002,11 +1005,35 @@ object BranchForm {
      * than fixed, so the numbering and the "of N" count stay right for everyone
      * who does not see the extra step.
      */
-    fun stepsFor(permissions: List<com.example.cashbookbd.session.Permission>?): List<BranchStep> =
+    fun stepsFor(
+        permissions: List<com.example.cashbookbd.session.Permission>?,
+        isAdministrator: Boolean = false,
+    ): List<BranchStep> =
         steps.filter { step ->
-            step.anyOf.isEmpty() ||
-                com.example.cashbookbd.session.Permissions.hasAny(permissions, step.anyOf)
+            (!step.adminOnly || isAdministrator) &&
+                (step.anyOf.isEmpty() ||
+                    com.example.cashbookbd.session.Permissions.hasAny(permissions, step.anyOf))
         }
+
+    /** business_type: 9 Real Estate; 10 Hotel & Motel, 11 Resort, 13 Hotel / Motel. */
+    private val HOTEL_TYPES = setOf(10, 11, 13)
+
+    /**
+     * Real Estate Setup only for a Real Estate branch, Hotel Setup only for a
+     * hotel, motel or resort -- by the type chosen on Basic Info, so the list
+     * changes the moment the type does. An administrator keeps both (web, 4 Dec 2026).
+     */
+    fun forBusinessType(steps: List<BranchStep>, businessTypeId: String?, isAdministrator: Boolean): List<BranchStep> {
+        if (isAdministrator) return steps
+        val type = businessTypeId?.trim()?.toDoubleOrNull()?.toInt()
+        return steps.filter { step ->
+            when (step.title) {
+                "Real Estate Setup" -> type == 9
+                "Hotel Setup" -> type in HOTEL_TYPES
+                else -> true
+            }
+        }
+    }
 
     /** Keys the server rejects as blank — the create/update validation rules. */
     val requiredKeys: List<String> = listOf(

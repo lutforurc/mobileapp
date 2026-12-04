@@ -62,7 +62,9 @@ data class AddBranchUiState(
      * The wizard for this user — [BranchForm.stepsFor]. The SaaS step is absent
      * for anyone who cannot reach anything on it.
      */
-    val steps: List<BranchStep> = BranchForm.steps,
+    val roleSteps: List<BranchStep> = BranchForm.steps,
+    /** Super Administrator or Administrator: every step, whatever the business type. */
+    val isAdministrator: Boolean = false,
     /** The company runs a local language, so its Bangla boxes are shown. */
     val localLanguageEnabled: Boolean = false,
     /** Language Settings: the company switch and this branch's defaults. */
@@ -78,6 +80,9 @@ data class AddBranchUiState(
     val isEditing: Boolean get() = branchId != null
 
     /** The two steps whose saves have endpoints of their own. */
+    /** The wizard as drawn: [roleSteps] narrowed by the business type on Basic Info. */
+    val steps: List<BranchStep> get() = BranchForm.forBusinessType(roleSteps, values["business_type_id"], isAdministrator)
+
     val hasLanguageStep: Boolean get() = steps.any { it.title == "Language Settings" }
     val hasFaceStep: Boolean get() = steps.any { it.title == "Face Attendance" }
 

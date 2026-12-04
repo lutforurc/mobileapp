@@ -180,6 +180,8 @@ data class Settings(
     val needPackage: Boolean = false,
     /** The platform's own administrator (Website Templates). */
     val isPlatformAdmin: Boolean = false,
+    /** Super Administrator or Administrator (server verdict): every Branch Settings step. */
+    val isAdministrator: Boolean = false,
     /** The company's financial year opens in this month (1–12, July by default). */
     val fyStartMonth: Int = 7,
     /** Ledgers draw each voucher's product lines; off shows the row totals only. */

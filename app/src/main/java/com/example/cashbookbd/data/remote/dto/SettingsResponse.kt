@@ -65,6 +65,8 @@ data class SettingsPayload(
     @SerializedName("company") val company: SettingsCompanyDto? = null,
     /** Platform admin (company 1): opens Website Templates. true/1, either. */
     @SerializedName("is_platform_admin") val isPlatformAdmin: com.google.gson.JsonElement? = null,
+    /** Super Administrator or Administrator: Branch Settings shows every step. true/1, either. */
+    @SerializedName("is_administrator") val isAdministrator: com.google.gson.JsonElement? = null,
 )
 
 /** `settings.data.company`: the financial year's first month (spec §41). */

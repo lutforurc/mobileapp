@@ -167,6 +167,8 @@ class SettingsRepository(
                     ledgerShowProductDetails = payload?.branch?.ledgerShowProductDetails?.trim() != "0",
                     isPlatformAdmin = payload?.isPlatformAdmin?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
+                    isAdministrator = payload?.isAdministrator?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+                        ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
                     fyStartMonth = payload?.company?.fyStartMonth?.trim()?.toDoubleOrNull()?.toInt()
                         ?.takeIf { it in 1..12 } ?: 7,
                     // A branch column, numeric; the web reads Number(x) === 1.
