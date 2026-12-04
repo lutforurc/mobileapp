@@ -108,33 +108,36 @@ fun AppUpdateGate(content: @Composable () -> Unit) {
         }
     }
 
-    when (val p = prompt) {
-        is UpdatePrompt.Mandatory -> {
-            BackHandler(enabled = true) { /* blocked on purpose */ }
-            MandatoryUpdateScreen(p.info) { openStore(context, p.info.storeUrl) }
+    val p = prompt
+    if (p is UpdatePrompt.Mandatory) {
+        BackHandler(enabled = true) { /* blocked on purpose */ }
+        MandatoryUpdateScreen(p.info) { openStore(context, p.info.storeUrl) }
+        return
+    }
+    // One call site for content(): the optional dialog opening or closing must
+    // not dispose and rebuild the navigation (back stack, half-filled forms).
+    content()
+    if (p is UpdatePrompt.Optional) {
+        val info = p.info
+        val close = { AppUpdateState.prompt.value = UpdatePrompt.None }
+        // Back / tap outside counts as "Later", same as the button.
+        val later = {
+            repository.laterCode = info.latestVersionCode ?: 0
+            close()
         }
-        is UpdatePrompt.Optional -> {
-            content()
-            val info = p.info
-            val close = { AppUpdateState.prompt.value = UpdatePrompt.None }
-            Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-                UpdateCard(
-                    info = info,
-                    title = stringResource(R.string.app_update_title),
-                    message = stringResource(R.string.app_update_message, info.latestVersionName.orEmpty()),
-                    modifier = Modifier.padding(horizontal = 28.dp),
-                    onUpdate = {
-                        close()
-                        openStore(context, info.storeUrl)
-                    },
-                    onLater = {
-                        repository.laterCode = info.latestVersionCode ?: 0
-                        close()
-                    },
-                )
-            }
+        Dialog(onDismissRequest = later, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            UpdateCard(
+                info = info,
+                title = stringResource(R.string.app_update_title),
+                message = stringResource(R.string.app_update_message, info.latestVersionName.orEmpty()),
+                modifier = Modifier.padding(horizontal = 28.dp),
+                onUpdate = {
+                    close()
+                    openStore(context, info.storeUrl)
+                },
+                onLater = later,
+            )
         }
-        UpdatePrompt.None -> content()
     }
 }
 
