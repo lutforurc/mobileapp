@@ -22,19 +22,19 @@ import com.example.cashbookbd.ui.importmgmt.LandedCostSheetScreen
  */
 fun NavGraphBuilder.importGraph(navController: NavHostController, backToLogin: () -> Unit) {
     composable(ImportMenu.ROUTE_HOME) {
-        PermissionGate(anyOf = ImportMenu.PARENT_PERMISSIONS) { ImportHomeScreen(navController, backToLogin) }
+        PermissionGate(module = "import", anyOf = ImportMenu.PARENT_PERMISSIONS) { ImportHomeScreen(navController, backToLogin) }
     }
     composable(ImportMenu.ROUTE_DASHBOARD) {
-        PermissionGate(anyOf = listOf(ImportMenu.PERM_VIEW)) { ImportDashboardScreen(navController, backToLogin) }
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_VIEW)) { ImportDashboardScreen(navController, backToLogin) }
     }
     composable(ImportMenu.ROUTE_SETTINGS) {
-        PermissionGate(anyOf = listOf(ImportMenu.PERM_SETUP)) { ImportSettingsScreen(navController, backToLogin) }
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_SETUP)) { ImportSettingsScreen(navController, backToLogin) }
     }
     composable(ImportMenu.ROUTE_ESTIMATE) {
-        PermissionGate(anyOf = listOf(ImportMenu.PERM_REPORT)) { EstimateVsActualScreen(navController, backToLogin) }
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_REPORT)) { EstimateVsActualScreen(navController, backToLogin) }
     }
     composable(ImportMenu.ROUTE_LANDED_COST) {
-        PermissionGate(anyOf = listOf(ImportMenu.PERM_REPORT)) { LandedCostSheetScreen(navController, backToLogin) }
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_REPORT)) { LandedCostSheetScreen(navController, backToLogin) }
     }
     composable(
         ImportMenu.ROUTE_LANDED_COST_FILE,
@@ -43,7 +43,7 @@ fun NavGraphBuilder.importGraph(navController: NavHostController, backToLogin: (
             navArgument(ImportMenu.ARG_FILE_NO) { type = NavType.StringType },
         ),
     ) { entry ->
-        PermissionGate(anyOf = listOf(ImportMenu.PERM_REPORT)) {
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_REPORT)) {
             LandedCostSheetScreen(
                 navController, backToLogin,
                 initialFileId = entry.arguments?.getString(ImportMenu.ARG_FILE_ID)?.toLongOrNull(),
@@ -53,6 +53,6 @@ fun NavGraphBuilder.importGraph(navController: NavHostController, backToLogin: (
     }
     // Help: help.view (web 2026-11-11, seeded onto every role).
     composable(HELP_ROUTE) {
-        PermissionGate(anyOf = listOf("help.view")) { HelpScreen(navController, backToLogin) }
+        PermissionGate(module = "help", anyOf = listOf("help.view")) { HelpScreen(navController, backToLogin) }
     }
 }

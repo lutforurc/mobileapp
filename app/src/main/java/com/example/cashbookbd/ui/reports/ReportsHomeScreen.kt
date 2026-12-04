@@ -38,8 +38,14 @@ private val VR_AUDIT_REPORT_KEYS = setOf("auditTrail", "mitchMatch")
 fun reportsMenuItems(
     permissions: List<com.example.cashbookbd.session.Permission>?,
     businessTypeId: Int? = null,
+    /** Null = the module switches are not checked (the destination gate still is). */
+    settings: com.example.cashbookbd.session.Settings? = null,
 ): List<ReportConfig> =
     ReportMenu.visible(permissions)
+        .filter { r ->
+            settings == null || ReportMenu.MODULE_OF[r.key]
+                ?.let { com.example.cashbookbd.session.MenuPermissions.isModuleOn(settings, it) } ?: true
+        }
         .filterNot { it.key in FINANCIAL_STATEMENT_KEYS || it.key in VR_AUDIT_REPORT_KEYS }
         // Closing Stock has no Reports entry on the web (only its header search).
         .filterNot { it.key == "closingStock" }
@@ -70,7 +76,7 @@ fun ReportsHomeScreen(
 
     val reports = com.example.cashbookbd.navigation.WebMenuIds.arrange(
         "reports",
-        reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId),
+        reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId, sessionState.settings),
         subPrefs,
     ) { it.key }
 

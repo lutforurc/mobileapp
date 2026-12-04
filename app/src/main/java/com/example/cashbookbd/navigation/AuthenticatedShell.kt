@@ -186,16 +186,17 @@ fun AuthenticatedShell(
     LaunchedEffect(Unit) { inAppMessages.ensureLoaded() }
 
     // The single "Reports" section: any report its own menu lists.
-    val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId).isNotEmpty()
+    val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId, sessionState.settings).isNotEmpty()
     // The web's separate Financial Statement menu.
     val canFinancial = com.example.cashbookbd.session.Permissions.hasAny(
         sessionState.permissions,
         com.example.cashbookbd.ui.reports.FINANCIAL_PARENT_PERMISSIONS,
     )
     // The "Transaction" section is shown when the user has any transaction permission.
-    val canTransactions = TransactionMenu.hasParentAccess(sessionState.permissions)
+    val canTransactions = TransactionMenu.hasParentAccess(sessionState.permissions, sessionState.settings)
     // The "Invoice" section is shown when the user has any invoice permission.
-    val canInvoices = InvoiceMenu.hasParentAccess(sessionState.permissions)
+    val canInvoices = InvoiceMenu.hasParentAccess(sessionState.permissions, sessionState.settings) &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "invoice")
     // The "VR Settings" section is shown when the user has any voucher-settings permission.
     val canVrSettings = VrSettingsMenu.hasParentAccess(sessionState.permissions)
     // The "Admin" section is shown when the user has any admin permission.
@@ -224,6 +225,7 @@ fun AuthenticatedShell(
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "legacy")
     // The Delivery System dashboard: delivery.dashboard.view on a deliver-to-deduct branch (web Sidebar + App.tsx).
     val canDeliveryDashboard = sessionState.settings?.deductStockOnDelivery == true &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "invoice") &&
         com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "delivery.dashboard.view")
     // "Company Scheme" — the IMEI-wise receivable lists (web 3b830761).
     val canCompanyScheme = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "company_scheme") &&
@@ -231,7 +233,8 @@ fun AuthenticatedShell(
     // "Reseller Dashboard" shows only for reseller accounts (reseller.dashboard.view),
     // mirroring the web's top-level Reseller Dashboard sidebar link.
     val canReseller = com.example.cashbookbd.session.MenuPermissions
-        .hasMenu(sessionState.permissions, "reseller")
+        .hasMenu(sessionState.permissions, "reseller") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "reseller")
     // "Analytics" holds one screen (the item comparison chart), like the web.
     val canAnalytics = com.example.cashbookbd.session.Permissions
         .has(sessionState.permissions, "analytics.comparison")
@@ -396,11 +399,12 @@ fun AuthenticatedShell(
                 sessionState.permissions,
                 businessTypeId = sessionState.settings?.businessTypeId,
                 deductStockOnDelivery = sessionState.settings?.deductStockOnDelivery == true,
+                settings = sessionState.settings,
             ),
             subPrefs,
         ) { it.key }.filter { it.key in QuickInvoiceKeys }
         val quickTransactions = if (!canTransactions || "transaction" in hiddenMenus) emptyList() else WebMenuIds.arrange(
-            "transaction", TransactionMenu.visible(sessionState.permissions), subPrefs,
+            "transaction", TransactionMenu.visible(sessionState.permissions, sessionState.settings), subPrefs,
         ) { it.key }.filter { it.key in QuickTransactionKeys }
         var showNewEntry by remember { androidx.compose.runtime.mutableStateOf(false) }
 

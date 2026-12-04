@@ -2534,6 +2534,14 @@ object ReportMenu {
 
     fun byKey(key: String?): ReportConfig? = key?.let { byKey[it] }
 
+    /** Reports that close with a Branch Settings → Modules switch: key → menu id. */
+    val MODULE_OF: Map<String, String> = mapOf(
+        "labourLedger" to "labour_items",
+        "deliveryReport" to "invoice",
+        "hrmLoanBalance" to "hrm",
+        "hrmLoanLedger" to "hrm",
+    )
+
     /** True when the user can see the Reports parent section at all. */
     fun hasParentAccess(permissions: List<Permission>?): Boolean =
         Permissions.hasAny(permissions, PARENT_PERMISSIONS)

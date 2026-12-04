@@ -48,7 +48,7 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
     }
     return remember(session.permissions, session.settings, branchInfo) {
         VoucherRowEditor(
-            canEdit = { row -> VoucherEdit.canEdit(session.permissions, row) },
+            canEdit = { row -> VoucherEdit.canEdit(session.permissions, row, session.settings, branchInfo?.isRealEstate == true) },
             onEdit = { row ->
                 val isTiles = TilesBranch.isTiles(session.settings, branchInfo)
                 VoucherEdit.open(navController, row, isTiles, branchInfo?.isRealEstate == true)?.let {

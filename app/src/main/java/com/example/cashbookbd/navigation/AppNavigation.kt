@@ -803,7 +803,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) { backStackEntry ->
             val key = backStackEntry.arguments?.getString(Routes.REPORT_KEY_ARG).orEmpty()
             val report = ReportMenu.byKey(key)
-            PermissionGate(anyOf = report?.anyOf ?: emptyList()) {
+            PermissionGate(modules = listOfNotNull(ReportMenu.MODULE_OF[key]), anyOf = report?.anyOf ?: emptyList()) {
                 GenericReportScreen(
                     reportKey = key,
                     navController = navController,
@@ -841,7 +841,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             val realEstateEditVrNo = remember(realEstatePayment) {
                 if (realEstatePayment) VoucherEdit.take(VoucherEditTarget.CASH_PAYMENT) else null
             }
-            PermissionGate(anyOf = item?.anyOf ?: emptyList()) {
+            PermissionGate(modules = listOfNotNull(item?.module), anyOf = item?.anyOf ?: emptyList()) {
                 if (realEstatePayment) {
                     ProjectExpenseScreen(
                         navController = navController,
@@ -887,7 +887,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.INVOICES) {
-            PermissionGate(anyOf = InvoiceMenu.all.flatMap { it.anyOf }) {
+            PermissionGate(module = "invoice", anyOf = InvoiceMenu.all.flatMap { it.anyOf }) {
                 InvoiceHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -897,7 +897,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable(Routes.COMBINED_INVOICE) {
             // Trading branches with both purchase and sales create permissions.
-            PermissionGate(anyOf = listOf("purchase.create", "sales.create")) {
+            PermissionGate(module = "invoice", anyOf = listOf("purchase.create", "sales.create")) {
                 CombinedInvoiceScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -911,7 +911,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) { backStackEntry ->
             val key = backStackEntry.arguments?.getString(Routes.INVOICE_KEY_ARG).orEmpty()
             val item = InvoiceMenu.byKey(key)
-            PermissionGate(anyOf = item?.anyOf ?: emptyList()) {
+            PermissionGate(module = "invoice", modules = listOfNotNull(item?.module), anyOf = item?.anyOf ?: emptyList()) {
                 InvoiceFormScreen(
                     invoiceKey = key,
                     navController = navController,
@@ -921,7 +921,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.LABOUR_INVOICE) {
-            PermissionGate(anyOf = InvoiceMenu.byKey(InvoiceMenu.LABOUR_INVOICE_KEY)?.anyOf ?: emptyList()) {
+            PermissionGate(modules = listOf("invoice", "labour_items"), anyOf = InvoiceMenu.byKey(InvoiceMenu.LABOUR_INVOICE_KEY)?.anyOf ?: emptyList()) {
                 LabourInvoiceScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -936,7 +936,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             val key = backStackEntry.arguments?.getString(Routes.INVENTORY_KEY_ARG).orEmpty()
             // The inventory forms live in the Branch Transfer menu; gate like
             // their entries.
-            PermissionGate(anyOf = BranchTransferMenu.byKey(key)?.anyOf ?: emptyList()) {
+            PermissionGate(module = "branch-transfer", anyOf = BranchTransferMenu.byKey(key)?.anyOf ?: emptyList()) {
                 InventoryMovementScreen(
                     formKey = key,
                     navController = navController,
@@ -1107,7 +1107,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.PRODUCT_TRACKING_SETTINGS) {
-            PermissionGate(anyOf = listOf("product.tracking.settings.view")) {
+            PermissionGate(module = "product_tracking", anyOf = listOf("product.tracking.settings.view")) {
                 ProductTrackingSettingsScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1116,7 +1116,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.PRODUCT_TRACKING_SUMMARY) {
-            PermissionGate(anyOf = listOf("product.tracking.report.view")) {
+            PermissionGate(module = "product_tracking", anyOf = listOf("product.tracking.report.view")) {
                 ProductTrackingSummaryScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1134,7 +1134,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             ),
         ) { backStackEntry ->
-            PermissionGate(anyOf = listOf("product.tracking.report.view")) {
+            PermissionGate(module = "product_tracking", anyOf = listOf("product.tracking.report.view")) {
                 ProductStatementScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1145,7 +1145,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.LABOUR_ITEMS) {
-            PermissionGate(anyOf = com.example.cashbookbd.labour.LabourMenu.all.flatMap { it.anyOf }) {
+            PermissionGate(module = "labour_items", anyOf = com.example.cashbookbd.labour.LabourMenu.all.flatMap { it.anyOf }) {
                 com.example.cashbookbd.ui.labour.LabourHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1154,7 +1154,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.BRANCH_TRANSFER) {
-            PermissionGate(anyOf = BranchTransferMenu.all.flatMap { it.anyOf }) {
+            PermissionGate(module = "branch-transfer", anyOf = BranchTransferMenu.all.flatMap { it.anyOf }) {
                 BranchTransferHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1163,7 +1163,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.TRANSFER_LIST) {
-            PermissionGate(
+            PermissionGate(module = "branch-transfer",
                 anyOf = BranchTransferMenu.byKey(BranchTransferMenu.TRANSFER_LIST_KEY)?.anyOf
                     ?: emptyList(),
             ) {
@@ -1175,7 +1175,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.REQUISITIONS) {
-            PermissionGate(anyOf = RequisitionMenu.all.flatMap { it.anyOf }) {
+            PermissionGate(module = "requisition", anyOf = RequisitionMenu.all.flatMap { it.anyOf }) {
                 RequisitionHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1184,7 +1184,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.REQUISITION_CREATE) {
-            PermissionGate(anyOf = listOf("requisition.create")) {
+            PermissionGate(module = "requisition", anyOf = listOf("requisition.create")) {
                 RequisitionFormScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1526,7 +1526,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.PRODUCT_TRACKING) {
-            PermissionGate(anyOf = com.example.cashbookbd.producttracking.ProductTrackingMenu.PARENT_PERMISSIONS) {
+            PermissionGate(module = "product_tracking", anyOf = com.example.cashbookbd.producttracking.ProductTrackingMenu.PARENT_PERMISSIONS) {
                 com.example.cashbookbd.ui.producttracking.ProductTrackingHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1758,12 +1758,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         run {
             val asset = com.example.cashbookbd.asset.AssetMenu
             composable(asset.ROUTE_HOME) {
-                PermissionGate(anyOf = asset.PARENT_PERMISSIONS) {
+                PermissionGate(module = "asset", anyOf = asset.PARENT_PERMISSIONS) {
                     com.example.cashbookbd.ui.asset.AssetHomeScreen(navController = navController, onLogout = backToLogin)
                 }
             }
             composable(asset.ROUTE_CATEGORIES) {
-                PermissionGate(anyOf = listOf(asset.PERM_CATEGORY_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_CATEGORY_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetCategoriesScreen(navController = navController, onLogout = backToLogin)
                 }
             }
@@ -1772,14 +1772,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 arguments = listOf(navArgument(asset.ARG_ID) { type = NavType.LongType; defaultValue = 0L }),
             ) { entry ->
                 val id = entry.arguments?.getLong(asset.ARG_ID)?.takeIf { it > 0L }
-                PermissionGate(anyOf = listOf(asset.PERM_CATEGORY_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_CATEGORY_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetCategoryFormScreen(
                         navController = navController, onLogout = backToLogin, categoryId = id,
                     )
                 }
             }
             composable(asset.ROUTE_REGISTER) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetRegisterScreen(navController = navController, onLogout = backToLogin)
                 }
             }
@@ -1792,7 +1792,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             ) { entry ->
                 val id = entry.arguments?.getLong(asset.ARG_ID)?.takeIf { it > 0L }
                 val branch = entry.arguments?.getLong(asset.ARG_BRANCH)?.takeIf { it > 0L }
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetRegisterFormScreen(
                         navController = navController, onLogout = backToLogin, assetId = id, branchId = branch,
                     )
@@ -1805,7 +1805,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 val assetId = entry.arguments?.getLong(asset.ARG_ASSET_ID) ?: 0L
                 // Deliberately the depreciation permission, not the register's:
                 // selling an asset writes a voucher.
-                PermissionGate(anyOf = listOf(asset.PERM_DEPRECIATION_RUN)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_DEPRECIATION_RUN)) {
                     com.example.cashbookbd.ui.asset.AssetDisposalScreen(
                         navController = navController, onLogout = backToLogin, assetId = assetId,
                     )
@@ -1816,36 +1816,36 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 arguments = listOf(navArgument(asset.ARG_ASSET_ID) { type = NavType.LongType }),
             ) { entry ->
                 val assetId = entry.arguments?.getLong(asset.ARG_ASSET_ID) ?: 0L
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetCareScreen(
                         navController = navController, onLogout = backToLogin, assetId = assetId,
                     )
                 }
             }
             composable(asset.ROUTE_DEPRECIATION) {
-                PermissionGate(anyOf = listOf(asset.PERM_DEPRECIATION_RUN)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_DEPRECIATION_RUN)) {
                     com.example.cashbookbd.ui.asset.AssetDepreciationScreen(navController = navController, onLogout = backToLogin)
                 }
             }
             composable(asset.ROUTE_SCHEDULE) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetScheduleScreen(navController = navController, onLogout = backToLogin)
                 }
             }
             composable(asset.ROUTE_HANDOVERS) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetHandoversScreen(navController = navController, onLogout = backToLogin)
                 }
             }
             composable(asset.ROUTE_VERIFICATION) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetVerificationScreen(navController = navController, onLogout = backToLogin)
                 }
             }
             // Under construction: a thing being built is not in the register
             // yet and is not depreciated yet, so it sits between the two.
             composable(asset.ROUTE_CWIP) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetCwipScreen(navController = navController, onLogout = backToLogin)
                 }
             }
@@ -1854,7 +1854,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 arguments = listOf(navArgument(asset.ARG_WORK_ID) { type = NavType.LongType }),
             ) { entry ->
                 val workId = entry.arguments?.getLong(asset.ARG_WORK_ID) ?: 0L
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetCwipCostsScreen(
                         navController = navController, onLogout = backToLogin, workId = workId,
                     )
@@ -1862,7 +1862,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
             // The QR label sheet for the rows on the register screen.
             composable(asset.ROUTE_LABELS) {
-                PermissionGate(anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
+                PermissionGate(module = "asset", anyOf = listOf(asset.PERM_REGISTER_VIEW)) {
                     com.example.cashbookbd.ui.asset.AssetLabelsPrintScreen(navController = navController, onLogout = backToLogin)
                 }
             }
@@ -2083,7 +2083,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.HRM) {
-            PermissionGate(anyOf = HrmMenu.all.flatMap { it.anyOf }) {
+            PermissionGate(module = "hrm", anyOf = HrmMenu.all.flatMap { it.anyOf }) {
                 HrmHomeScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2097,7 +2097,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) { backStackEntry ->
             val key = backStackEntry.arguments?.getString(Routes.HRM_KEY_ARG).orEmpty()
             val item = HrmMenu.byKey(key)
-            PermissionGate(anyOf = item?.anyOf ?: emptyList()) {
+            PermissionGate(module = "hrm", anyOf = item?.anyOf ?: emptyList()) {
                 HrmFormScreen(
                     hrmKey = key,
                     navController = navController,
@@ -2150,7 +2150,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.EMPLOYEE_ADD) {
-            PermissionGate(anyOf = listOf("employee.view")) {
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
                 EmployeeFormScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2159,7 +2159,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable("${Routes.EMPLOYEE_EDIT}/{${Routes.EMPLOYEE_ID_ARG}}") { entry ->
-            PermissionGate(anyOf = listOf("employee.view")) {
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
                 EmployeeFormScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2173,7 +2173,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             arguments = listOf(navArgument(Routes.HRM_CRUD_KEY_ARG) { type = NavType.StringType }),
         ) { entry ->
             val key = entry.arguments?.getString(Routes.HRM_CRUD_KEY_ARG).orEmpty()
-            PermissionGate(anyOf = HrmCrudForms.byKey(key)?.anyOf ?: emptyList()) {
+            PermissionGate(module = "hrm", anyOf = HrmCrudForms.byKey(key)?.anyOf ?: emptyList()) {
                 HrmCrudFormScreen(
                     crudKey = key,
                     crudId = null,
@@ -2191,7 +2191,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             ),
         ) { entry ->
             val key = entry.arguments?.getString(Routes.HRM_CRUD_KEY_ARG).orEmpty()
-            PermissionGate(anyOf = HrmCrudForms.byKey(key)?.anyOf ?: emptyList()) {
+            PermissionGate(module = "hrm", anyOf = HrmCrudForms.byKey(key)?.anyOf ?: emptyList()) {
                 HrmCrudFormScreen(
                     crudKey = key,
                     crudId = entry.arguments?.getString(Routes.HRM_CRUD_ID_ARG),
@@ -2202,7 +2202,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(com.example.cashbookbd.ui.hrm.SalaryStructureForm.ADD_ROUTE) {
-            PermissionGate(anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
+            PermissionGate(module = "hrm", anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
                 com.example.cashbookbd.ui.hrm.SalaryStructureFormScreen(
                     structureId = null,
                     navController = navController,
@@ -2212,7 +2212,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(com.example.cashbookbd.ui.hrm.SalaryStructureForm.EDIT_ROUTE) { entry ->
-            PermissionGate(anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
+            PermissionGate(module = "hrm", anyOf = com.example.cashbookbd.ui.hrm.SalaryStructureForm.ANY_OF) {
                 com.example.cashbookbd.ui.hrm.SalaryStructureFormScreen(
                     structureId = entry.arguments?.getString(com.example.cashbookbd.ui.hrm.SalaryStructureForm.ID_ARG),
                     navController = navController,
@@ -2328,11 +2328,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.LEGACY_HOME) {
-            com.example.cashbookbd.ui.legacy.LegacyHomeScreen(navController = navController, onLogout = backToLogin)
+            PermissionGate(module = "legacy", anyOf = com.example.cashbookbd.session.MenuPermissions.map["legacy"].orEmpty()) {
+                com.example.cashbookbd.ui.legacy.LegacyHomeScreen(navController = navController, onLogout = backToLogin)
+            }
         }
         composable("${Routes.LEGACY_SEARCH}/{${Routes.LEGACY_ARCHIVE_ARG}}") { entry ->
             val archive = Routes.legacyArchiveOf(entry.arguments?.getString(Routes.LEGACY_ARCHIVE_ARG))
-            PermissionGate(anyOf = listOf(archive.permission)) {
+            PermissionGate(module = "legacy", anyOf = listOf(archive.permission)) {
                 com.example.cashbookbd.ui.legacy.LegacyRecordSearchScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2345,7 +2347,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 "{${Routes.LEGACY_SOURCE_ARG}}/{${Routes.LEGACY_ID_ARG}}"
         ) { entry ->
             val archive = Routes.legacyArchiveOf(entry.arguments?.getString(Routes.LEGACY_ARCHIVE_ARG))
-            PermissionGate(anyOf = listOf(archive.permission)) {
+            PermissionGate(module = "legacy", anyOf = listOf(archive.permission)) {
                 com.example.cashbookbd.ui.legacy.LegacyPartyLedgerScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2359,7 +2361,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         composable("${Routes.LEGACY_INVOICE}/{${Routes.LEGACY_ARCHIVE_ARG}}/{${Routes.LEGACY_INVOICE_ID_ARG}}") { entry ->
             val archive = Routes.legacyArchiveOf(entry.arguments?.getString(Routes.LEGACY_ARCHIVE_ARG))
             val id = entry.arguments?.getString(Routes.LEGACY_INVOICE_ID_ARG)?.toLongOrNull()
-            PermissionGate(anyOf = listOf(archive.permission)) {
+            PermissionGate(module = "legacy", anyOf = listOf(archive.permission)) {
                 if (id != null) {
                     com.example.cashbookbd.ui.legacy.LegacyInvoiceScreen(
                         navController = navController,
@@ -2529,7 +2531,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.RESELLER_DASHBOARD) {
-            PermissionGate(anyOf = listOf("reseller.dashboard.view")) {
+            PermissionGate(module = "reseller", anyOf = listOf("reseller.dashboard.view")) {
                 ResellerDashboardScreen(
                     navController = navController,
                     onLogout = backToLogin,

@@ -197,6 +197,9 @@ class SettingsRepository(
                                 "requisition_module" to b?.requisitionModule,
                                 "asset_module" to b?.assetModule,
                                 "help_module" to b?.helpModule,
+                                // Absent (older server) = on, as the server's DEFAULT_ON_MODULES.
+                                "invoice_module" to (b?.invoiceModule ?: "1"),
+                                "reseller_dashboard_module" to (b?.resellerDashboardModule ?: "1"),
                                 "old_software_module" to b?.oldSoftwareModule,
                             ),
                         )

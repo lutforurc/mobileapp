@@ -22,6 +22,9 @@ import com.example.cashbookbd.session.Permissions
  * renders if the user satisfies [anyOf] AND [allOf], otherwise [fallback]
  * (a [NoAccessScreen] by default).
  *
+ * [module] / [modules] are Branch Settings → Modules menu ids
+ * (MenuPermissions.branchModules); every one must be on, or [fallback] shows.
+ *
  * Passing neither [anyOf] nor [allOf] renders [content] for any authenticated
  * user. Hiding a menu entry is not enough — protect the destination itself so
  * deep links and direct navigation are covered too.
@@ -31,6 +34,8 @@ fun PermissionGate(
     modifier: Modifier = Modifier,
     anyOf: List<String>? = null,
     allOf: List<String>? = null,
+    module: String? = null,
+    modules: List<String> = emptyList(),
     fallback: @Composable () -> Unit = { NoAccessScreen(modifier = modifier) },
     content: @Composable () -> Unit,
 ) {
@@ -40,6 +45,8 @@ fun PermissionGate(
 
     val allowedAny = anyOf?.let { Permissions.hasAny(state.permissions, it) } ?: true
     val allowedAll = allOf?.let { Permissions.hasAll(state.permissions, it) } ?: true
+    val modulesOn = (listOfNotNull(module) + modules)
+        .all { com.example.cashbookbd.session.MenuPermissions.isModuleOn(state.settings, it) }
 
     when {
         state.isLoading && state.settings == null -> {
@@ -47,7 +54,7 @@ fun PermissionGate(
                 AppLoader(color = MaterialTheme.colorScheme.onBackground)
             }
         }
-        allowedAny && allowedAll -> content()
+        allowedAny && allowedAll && modulesOn -> content()
         else -> fallback()
     }
 }

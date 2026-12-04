@@ -3,6 +3,7 @@ package com.example.cashbookbd.transaction
 import com.example.cashbookbd.session.MenuPermissions
 import com.example.cashbookbd.session.Permission
 import com.example.cashbookbd.session.Permissions
+import com.example.cashbookbd.session.Settings
 
 /**
  * One entry in the Transaction menu, mirroring the web sidebar's "Transaction"
@@ -13,6 +14,8 @@ data class TransactionItem(
     val key: String,
     val title: String,
     val anyOf: List<String>,
+    /** Branch Settings → Modules menu id that must also be on (MenuPermissions.branchModules). */
+    val module: String? = null,
 )
 
 /** The Transaction menu registry and its permission rules. */
@@ -33,7 +36,7 @@ object TransactionMenu {
         TransactionItem("bankReceived", "Bank Received", listOf("bank.received.create")),
         TransactionItem("bankPayment", "Bank Payment", listOf("bank.payment.create")),
         TransactionItem("installments", "Installments", listOf("installment.create")),
-        TransactionItem("employeeLoan", "Employee Loan", listOf("hrm.loan.create")),
+        TransactionItem("employeeLoan", "Employee Loan", listOf("hrm.loan.create"), module = "hrm"),
         // Money handed to staff to buy goods with — its own view/create keys
         // (web `purchase.advance.view` / `.create`).
         TransactionItem("purchaseAdvance", "Advance for Purchase", listOf("purchase.advance.view")),
@@ -56,10 +59,14 @@ object TransactionMenu {
 
     /** True when the user can see the Transaction parent section at all. */
     // The web rule: a menu opens exactly when one of its entries does.
-    fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        visible(permissions).isNotEmpty()
+    fun hasParentAccess(permissions: List<Permission>?, settings: Settings? = null): Boolean =
+        visible(permissions, settings).isNotEmpty()
 
     /** Transaction entries the user is allowed to open, in registry order. */
-    fun visible(permissions: List<Permission>?): List<TransactionItem> =
-        all.filter { Permissions.hasAny(permissions, it.anyOf) }
+    // No [settings] = the module switches are not checked (the destination gate still is).
+    fun visible(permissions: List<Permission>?, settings: Settings? = null): List<TransactionItem> =
+        all.filter {
+            Permissions.hasAny(permissions, it.anyOf) &&
+                (settings == null || it.module == null || MenuPermissions.isModuleOn(settings, it.module))
+        }
 }

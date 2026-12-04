@@ -73,6 +73,7 @@ fun InvoiceHomeScreen(
             // Branch Setup's explicit choice wins; Automatic falls back to the trade (web).
             combinedVariant = sessionState.settings?.invoiceVariantCombined?.ifBlank { null }
                 ?: if (isTiles) "tiles" else null,
+            settings = sessionState.settings,
         ),
         subPrefs,
     ) { it.key }

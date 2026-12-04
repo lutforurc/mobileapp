@@ -170,6 +170,7 @@ object MenuPermissions {
      * on top of the permission check, never instead of it.
      */
     val branchModules: Map<String, String> = linkedMapOf(
+        "invoice" to "invoice_module",
         "import" to "import_module",
         "production" to "manufactur_control",
         "branch-transfer" to "branch_transfer_module",
@@ -181,6 +182,7 @@ object MenuPermissions {
         "asset" to "asset_module",
         "help" to "help_module",
         "legacy" to "old_software_module",
+        "reseller" to "reseller_dashboard_module",
     )
 
     /** The menu ids whose switch reads "1" in [values] (branch key → raw value). */

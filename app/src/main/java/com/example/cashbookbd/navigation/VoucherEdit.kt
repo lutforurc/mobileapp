@@ -2,7 +2,9 @@ package com.example.cashbookbd.navigation
 
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.session.Permission
+import com.example.cashbookbd.session.MenuPermissions
 import com.example.cashbookbd.session.Permissions
+import com.example.cashbookbd.session.Settings
 
 /** The screen a report row's voucher is edited on. */
 enum class VoucherEditTarget {
@@ -53,12 +55,30 @@ object VoucherEdit {
         else -> null
     }
 
-    /** Each kind answers its own permission; an approved voucher shows no Edit. */
-    fun canEdit(permissions: List<Permission>?, row: VoucherEditRow): Boolean {
+    /**
+     * Each kind answers its own permission; an approved voucher shows no Edit.
+     * With [settings], a target screen whose Branch Settings module is off
+     * shows none either (a Real Estate purchase goes to Project Purchase).
+     */
+    fun canEdit(
+        permissions: List<Permission>?,
+        row: VoucherEditRow,
+        settings: Settings? = null,
+        isRealEstate: Boolean = false,
+    ): Boolean {
         if (row.isApproved) return false
         if (prefix(editableNo(row)) !in EDITABLE_PREFIXES) return false
         val permission = permission(row) ?: return false
-        return Permissions.has(permissions, permission)
+        if (!Permissions.has(permissions, permission)) return false
+        if (settings == null) return true
+        val module = when (target(row)) {
+            VoucherEditTarget.PURCHASE -> if (isRealEstate) null else "invoice"
+            VoucherEditTarget.SALES, VoucherEditTarget.SALES_RETURN,
+            VoucherEditTarget.PURCHASE_RETURN, VoucherEditTarget.COMBINED -> "invoice"
+            VoucherEditTarget.EMPLOYEE_LOAN -> "hrm"
+            else -> null
+        }
+        return module == null || MenuPermissions.isModuleOn(settings, module)
     }
 
     /** Where the row's voucher is edited: its own screen first, then the prefix. */

@@ -51,7 +51,7 @@ fun TransactionHomeScreen(
     androidx.compose.runtime.LaunchedEffect(Unit) { menuPrefs.refreshSub() }
 
     val items = com.example.cashbookbd.navigation.WebMenuIds.arrange(
-        "transaction", TransactionMenu.visible(sessionState.permissions), subPrefs,
+        "transaction", TransactionMenu.visible(sessionState.permissions, sessionState.settings), subPrefs,
     ) { it.key }
 
     AuthenticatedShell(

@@ -148,32 +148,32 @@ fun NavGraphBuilder.parityGraph(
     // The menu also needs the branch's manufacture switch; the drawer checks
     // it, and the server refuses both endpoints when it is off.
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME) {
-        PermissionGate(anyOf = com.example.cashbookbd.production.ProductionMenu.PARENT_PERMISSIONS) {
+        PermissionGate(module = "production", anyOf = com.example.cashbookbd.production.ProductionMenu.PARENT_PERMISSIONS) {
             com.example.cashbookbd.ui.production.ProductionHomeScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_REGISTER) {
-        PermissionGate(anyOf = listOf("production.report.view")) {
+        PermissionGate(module = "production", anyOf = listOf("production.report.view")) {
             com.example.cashbookbd.ui.production.ProductionRegisterScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_RECIPE) {
-        PermissionGate(anyOf = listOf("production.view")) {
+        PermissionGate(module = "production", anyOf = listOf("production.view")) {
             com.example.cashbookbd.ui.production.RecipeScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_SCHEME) {
-        PermissionGate(anyOf = listOf("production.create")) {
+        PermissionGate(module = "production", anyOf = listOf("production.create")) {
             com.example.cashbookbd.ui.production.ProductionSchemeScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_ENTRY) {
-        PermissionGate(anyOf = listOf("production.create")) {
+        PermissionGate(module = "production", anyOf = listOf("production.create")) {
             com.example.cashbookbd.ui.production.ProductionEntryScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_SALES) {
-        PermissionGate(anyOf = listOf("production.create")) {
+        PermissionGate(module = "production", anyOf = listOf("production.create")) {
             com.example.cashbookbd.ui.production.ProductionInvoiceScreen(
                 mode = com.example.cashbookbd.ui.production.model.ProductionInvoiceMode.SALE,
                 navController = navController,
@@ -182,7 +182,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_PURCHASE) {
-        PermissionGate(anyOf = listOf("production.create")) {
+        PermissionGate(module = "production", anyOf = listOf("production.create")) {
             com.example.cashbookbd.ui.production.ProductionInvoiceScreen(
                 mode = com.example.cashbookbd.ui.production.model.ProductionInvoiceMode.PURCHASE,
                 navController = navController,
@@ -191,7 +191,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_SALES_RETURN) {
-        PermissionGate(anyOf = listOf("production.sales.return.create")) {
+        PermissionGate(module = "production", anyOf = listOf("production.sales.return.create")) {
             com.example.cashbookbd.ui.production.ProductionInvoiceScreen(
                 mode = com.example.cashbookbd.ui.production.model.ProductionInvoiceMode.SALES_RETURN,
                 navController = navController,
@@ -200,12 +200,12 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_FREE_GOODS) {
-        PermissionGate(anyOf = listOf("production.report.view")) {
+        PermissionGate(module = "production", anyOf = listOf("production.report.view")) {
             com.example.cashbookbd.ui.production.FreeGoodsScreen(navController, backToLogin)
         }
     }
     composable(com.example.cashbookbd.production.ProductionMenu.ROUTE_EXPIRY) {
-        PermissionGate(anyOf = listOf("production.report.view")) {
+        PermissionGate(module = "production", anyOf = listOf("production.report.view")) {
             com.example.cashbookbd.ui.production.ProductionExpiryScreen(navController, backToLogin)
         }
     }
@@ -213,7 +213,7 @@ fun NavGraphBuilder.parityGraph(
         route = com.example.cashbookbd.production.ProductionMenu.ROUTE_COSTING,
         arguments = listOf(navArgument("batchId") { type = NavType.LongType }),
     ) { entry ->
-        PermissionGate(anyOf = listOf("production.report.view")) {
+        PermissionGate(module = "production", anyOf = listOf("production.report.view")) {
             com.example.cashbookbd.ui.production.ProductionCostingScreen(
                 navController = navController,
                 onLogout = backToLogin,
@@ -250,7 +250,7 @@ fun NavGraphBuilder.parityGraph(
         route = ParityRoutes.deliveryReportPattern,
         arguments = listOf(optionalString("from"), optionalString("to")),
     ) { entry ->
-        PermissionGate(anyOf = listOf("delivery.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryReportScreen(
                 navController = navController,
                 onLogout = backToLogin,
@@ -261,7 +261,7 @@ fun NavGraphBuilder.parityGraph(
     }
     // The Reports menu opens the report with no window: the web's blank boxes.
     composable(ParityRoutes.DELIVERY_REPORT) {
-        PermissionGate(anyOf = listOf("delivery.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryReportScreen(navController, backToLogin)
         }
     }
@@ -271,7 +271,7 @@ fun NavGraphBuilder.parityGraph(
         route = ParityRoutes.deliveryPattern,
         arguments = listOf(optionalString("invoice_no")),
     ) { entry ->
-        PermissionGate(anyOf = listOf("delivery.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryScreen(
                 navController = navController,
                 onLogout = backToLogin,
@@ -280,7 +280,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.DELIVERY_DASHBOARD) {
-        PermissionGate(anyOf = listOf("delivery.dashboard.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.dashboard.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryDashboardScreen(navController, backToLogin)
         }
     }
@@ -332,27 +332,27 @@ fun NavGraphBuilder.parityGraph(
     }
 
     composable(ParityRoutes.TILES_SALES) {
-        PermissionGate(anyOf = listOf("sales.create")) {
+        PermissionGate(module = "invoice", anyOf = listOf("sales.create")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.SALES)
         }
     }
     composable(ParityRoutes.TILES_PURCHASE) {
-        PermissionGate(anyOf = listOf("purchase.create")) {
+        PermissionGate(module = "invoice", anyOf = listOf("purchase.create")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.PURCHASE)
         }
     }
     composable(ParityRoutes.TILES_SALES_RETURN) {
-        PermissionGate(anyOf = listOf("sales.return")) {
+        PermissionGate(module = "invoice", anyOf = listOf("sales.return")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.SALES_RETURN)
         }
     }
     composable(ParityRoutes.TILES_PURCHASE_RETURN) {
-        PermissionGate(anyOf = listOf("purchase.return.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("purchase.return.view")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.PURCHASE_RETURN)
         }
     }
     composable(ParityRoutes.TILES_COMBINED) {
-        PermissionGate(anyOf = listOf("tiles.combined.create")) {
+        PermissionGate(module = "invoice", anyOf = listOf("tiles.combined.create")) {
             com.example.cashbookbd.ui.invoice.TilesCombinedInvoiceScreen(navController, backToLogin)
         }
     }
@@ -367,7 +367,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(com.example.cashbookbd.asset.AssetMenu.ROUTE_SETUP) {
-        PermissionGate(anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
+        PermissionGate(module = "asset", anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
             com.example.cashbookbd.ui.asset.AssetChartSetupScreen(navController, backToLogin)
         }
     }
@@ -377,7 +377,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(com.example.cashbookbd.asset.AssetMenu.ROUTE_ITEMS) {
-        PermissionGate(anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
+        PermissionGate(module = "asset", anyOf = listOf(com.example.cashbookbd.asset.AssetMenu.PERM_CATEGORY_VIEW)) {
             com.example.cashbookbd.ui.asset.AssetItemsScreen(navController, backToLogin)
         }
     }
@@ -387,7 +387,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.LEGACY_ACCOUNTS) {
-        PermissionGate(anyOf = listOf("legacy.accounts.view")) {
+        PermissionGate(module = "legacy", anyOf = listOf("legacy.accounts.view")) {
             com.example.cashbookbd.ui.legacy.LegacyAccountsScreen(navController, backToLogin)
         }
     }
@@ -404,12 +404,12 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.PURCHASE_IMPORT) {
-        PermissionGate(anyOf = listOf("purchase.create", "purchase.import")) {
+        PermissionGate(module = "invoice", anyOf = listOf("purchase.create", "purchase.import")) {
             com.example.cashbookbd.ui.imports.TradingImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.TradingImportKind.PURCHASE)
         }
     }
     composable(ParityRoutes.SALES_IMPORT) {
-        PermissionGate(anyOf = listOf("sales.create", "sales.import")) {
+        PermissionGate(module = "invoice", anyOf = listOf("sales.create", "sales.import")) {
             com.example.cashbookbd.ui.imports.TradingImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.TradingImportKind.SALES)
         }
     }
@@ -449,7 +449,7 @@ fun NavGraphBuilder.parityGraph(
             ParityRoutes.attendanceException(type)
         }
         composable(route) {
-            PermissionGate(anyOf = listOf("attendance.view", "employee.view")) {
+            PermissionGate(module = "hrm", anyOf = listOf("attendance.view", "employee.view")) {
                 com.example.cashbookbd.ui.hrm.AttendanceReportScreen(navController, backToLogin, type)
             }
         }
@@ -457,17 +457,17 @@ fun NavGraphBuilder.parityGraph(
 
     // ---- Company Scheme ----
     composable(ParityRoutes.COMPANY_SCHEME) {
-        PermissionGate(anyOf = listOf("company.scheme.view")) {
+        PermissionGate(module = "company_scheme", anyOf = listOf("company.scheme.view")) {
             com.example.cashbookbd.ui.companyscheme.CompanySchemeHomeScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.COMPANY_SCHEME_RECEIVABLE) {
-        PermissionGate(anyOf = listOf("company.scheme.view")) {
+        PermissionGate(module = "company_scheme", anyOf = listOf("company.scheme.view")) {
             com.example.cashbookbd.ui.companyscheme.CompanySchemeReceivableScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.COMPANY_SCHEME_RECEIPTS) {
-        PermissionGate(anyOf = listOf("company.scheme.view")) {
+        PermissionGate(module = "company_scheme", anyOf = listOf("company.scheme.view")) {
             com.example.cashbookbd.ui.companyscheme.CompanySchemeReceiptsScreen(navController, backToLogin)
         }
     }
@@ -475,14 +475,14 @@ fun NavGraphBuilder.parityGraph(
     // ---- Product Out / Product In ----
     stockSlipRoutes(navController, backToLogin)
     composable(ParityRoutes.TRANSFER_LIST) {
-        PermissionGate(
+        PermissionGate(module = "branch-transfer",
             anyOf = listOf("branch.issue.create", "branch.transfer.create", "inventory.transfer.create", "product.transfer.create", "product.stock.view"),
         ) {
             com.example.cashbookbd.ui.inventory.TransferListScreen(navController, backToLogin, fixedTab = 0)
         }
     }
     composable(ParityRoutes.RECEIVE_LIST) {
-        PermissionGate(
+        PermissionGate(module = "branch-transfer",
             anyOf = listOf("branch.received.create", "inventory.received.create", "product.received.create", "product.stock.view"),
         ) {
             com.example.cashbookbd.ui.inventory.TransferListScreen(navController, backToLogin, fixedTab = 1)
@@ -501,17 +501,17 @@ private fun NavGraphBuilder.stockSlipRoutes(navController: NavHostController, ba
     )
     kinds.forEach { (kind, routes) ->
         composable(routes.first) {
-            PermissionGate(anyOf = listOf(kind.createPermission)) {
+            PermissionGate(module = "branch-transfer", anyOf = listOf(kind.createPermission)) {
                 com.example.cashbookbd.ui.stockslip.StockSlipScreen(navController, backToLogin, kind)
             }
         }
         composable(routes.second) {
-            PermissionGate(anyOf = listOf(kind.reasonsPermission)) {
+            PermissionGate(module = "branch-transfer", anyOf = listOf(kind.reasonsPermission)) {
                 com.example.cashbookbd.ui.stockslip.StockSlipReasonsScreen(navController, backToLogin, kind)
             }
         }
         composable(routes.third) {
-            PermissionGate(anyOf = listOf(kind.reportPermission)) {
+            PermissionGate(module = "branch-transfer", anyOf = listOf(kind.reportPermission)) {
                 com.example.cashbookbd.ui.stockslip.StockSlipRegisterScreen(navController, backToLogin, kind)
             }
         }

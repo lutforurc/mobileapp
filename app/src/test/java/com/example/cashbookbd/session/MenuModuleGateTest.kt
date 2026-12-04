@@ -12,6 +12,7 @@ class MenuModuleGateTest {
     fun tableMatchesWeb() {
         assertEquals(
             mapOf(
+                "invoice" to "invoice_module",
                 "import" to "import_module",
                 "production" to "manufactur_control",
                 "branch-transfer" to "branch_transfer_module",
@@ -23,6 +24,7 @@ class MenuModuleGateTest {
                 "asset" to "asset_module",
                 "help" to "help_module",
                 "legacy" to "old_software_module",
+                "reseller" to "reseller_dashboard_module",
             ),
             MenuPermissions.branchModules,
         )
@@ -54,6 +56,23 @@ class MenuModuleGateTest {
         assertTrue(MenuPermissions.isModuleOn(settings, "reports"))
         // No settings yet: every module reads off, as on the web.
         assertFalse(MenuPermissions.isModuleOn(null, "hrm"))
+    }
+
+    @Test
+    fun moduleOffClosesEntriesAndEdit() {
+        val off = Settings(modulesOn = emptySet())
+        val loan = listOf(Permission(name = "hrm.loan.create"))
+        assertTrue(com.example.cashbookbd.transaction.TransactionMenu.visible(loan, off).isEmpty())
+        assertEquals(
+            listOf("employeeLoan"),
+            com.example.cashbookbd.transaction.TransactionMenu.visible(loan, Settings(modulesOn = setOf("hrm"))).map { it.key },
+        )
+        val sale = listOf(Permission(name = "sales.edit"))
+        val row = com.example.cashbookbd.navigation.VoucherEditRow("3-1")
+        assertFalse(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row, off))
+        assertTrue(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row, Settings(modulesOn = setOf("invoice"))))
+        // No settings: the permission alone decides (old behaviour).
+        assertTrue(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row))
     }
 
     @Test

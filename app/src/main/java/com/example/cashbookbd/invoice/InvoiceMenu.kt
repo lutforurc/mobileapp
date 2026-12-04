@@ -3,6 +3,7 @@ package com.example.cashbookbd.invoice
 import com.example.cashbookbd.session.MenuPermissions
 import com.example.cashbookbd.session.Permission
 import com.example.cashbookbd.session.Permissions
+import com.example.cashbookbd.session.Settings
 
 /**
  * One entry in the Invoice menu, mirroring the web sidebar's "Invoice" group.
@@ -23,6 +24,8 @@ data class InvoiceItem(
     val needsDeliveryStock: Boolean = false,
     /** Shown only where the branch's Combined Invoice resolves to this form ("tiles"). */
     val combinedVariant: String? = null,
+    /** Branch Settings → Modules menu id that must also be on, beside "invoice". */
+    val module: String? = null,
 )
 
 /** The Invoice menu registry and its permission rules. */
@@ -68,7 +71,7 @@ object InvoiceMenu {
         ),
         InvoiceItem("purchaseReturn", "Purchase Return", listOf("purchase.return.view"), supported = true),
         InvoiceItem("salesReturn", "Sales Return", listOf("sales.return"), supported = true),
-        InvoiceItem("labourInvoice", "Labour Invoice", listOf("labour.invoice.create"), supported = true),
+        InvoiceItem("labourInvoice", "Labour Invoice", listOf("labour.invoice.create"), supported = true, module = "labour_items"),
         // Tiles and Sanitary: the voucher that takes the stock out when the
         // goods are sent rather than billed — only on a branch that works so.
         InvoiceItem(DELIVERY_KEY, "Delivery", listOf("delivery.view"), supported = true, needsDeliveryStock = true),
@@ -83,8 +86,8 @@ object InvoiceMenu {
 
     /** True when the user can see the Invoice parent section at all. */
     // The web rule: a menu opens exactly when one of its entries does.
-    fun hasParentAccess(permissions: List<Permission>?): Boolean =
-        visible(permissions).isNotEmpty()
+    fun hasParentAccess(permissions: List<Permission>?, settings: Settings? = null): Boolean =
+        visible(permissions, settings = settings).isNotEmpty()
 
     /** Invoice entries the user is allowed to open, in registry order. */
     fun visible(
@@ -93,12 +96,15 @@ object InvoiceMenu {
         deductStockOnDelivery: Boolean = false,
         /** The branch's resolved Combined Invoice ("tiles", "trading", …); null = unknown. */
         combinedVariant: String? = null,
+        /** Null = the module switches are not checked (the destination gate still is). */
+        settings: Settings? = null,
     ): List<InvoiceItem> =
         all.filter { item ->
             Permissions.hasAny(permissions, item.anyOf) &&
                 item.allOf.all { Permissions.has(permissions, it) } &&
                 (item.businessTypeId == null || item.businessTypeId == businessTypeId) &&
                 (!item.needsDeliveryStock || deductStockOnDelivery) &&
-                (item.combinedVariant == null || item.combinedVariant == combinedVariant)
+                (item.combinedVariant == null || item.combinedVariant == combinedVariant) &&
+                (settings == null || item.module == null || MenuPermissions.isModuleOn(settings, item.module))
         }
 }
