@@ -37,10 +37,15 @@ object TransactionMenu {
         // Money handed to staff to buy goods with — its own view/create keys
         // (web `purchase.advance.view` / `.create`).
         TransactionItem("purchaseAdvance", "Advance for Purchase", listOf("purchase.advance.view")),
+        // Moved out of Hotel into "Journal & Others" (web); the keys keep their
+        // hotel names so a saved arrangement still finds them. Each on the web's
+        // own key, no Hotel permission asked.
+        TransactionItem("hotelReceivedEntry", "Received Entry", listOf("received.entry.create")),
+        TransactionItem("hotelPaymentEntry", "Payment Entry", listOf("payment.entry.create")),
         TransactionItem("journal", "Journal", listOf("journal.create")),
         // Moved from Hotel (web 2026-11-14); the key keeps its hotel name so a
         // saved arrangement still finds it.
-        TransactionItem("hotelAssetPurchase", "Accounts Transaction", listOf("hotel.accounts.transaction.create")),
+        TransactionItem("hotelAssetPurchase", "Asset & Inventory Purchase", listOf("hotel.accounts.transaction.create")),
     )
 
     private val byKey: Map<String, TransactionItem> = all.associateBy { it.key }

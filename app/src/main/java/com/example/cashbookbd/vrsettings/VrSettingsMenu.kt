@@ -28,6 +28,10 @@ object VrSettingsMenu {
         VrSettingsItem("logChanges", "Log Changes", listOf("log.changes"), supported = true),
         // The vouchers behind a Balance Sheet Difference (web a8178c41).
         VrSettingsItem("reportMismatch", "Report Mismatch", listOf("mitmatch.report"), supported = true),
+        // Web VR_AUDIT_TABS moved these two out of Reports; their screens are the
+        // report ones (ReportConfig keys of the same name).
+        VrSettingsItem("auditTrail", "Audit Trail", listOf("audit.trail.view"), supported = true),
+        VrSettingsItem("mitchMatch", "Mismatch", listOf("mitch.match"), supported = true),
     )
 
     private val byKey: Map<String, VrSettingsItem> = all.associateBy { it.key }

@@ -836,7 +836,7 @@ fun ManualAttendanceScreen(
     }
 
     AuthenticatedShell(
-        title = "Manual Attendance",
+        title = "Attendance Register",
         currentRoute = Routes.HRM,
         navController = navController,
         onLogout = onLogout,

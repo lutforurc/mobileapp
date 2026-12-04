@@ -22,7 +22,7 @@ object CustomerMenu {
     private val SECTION_PERMISSIONS: List<String> = MenuPermissions.map["customer"].orEmpty()
 
     val all: List<CustomerItem> = listOf(
-        CustomerItem("customers", "Customer & Supplier", SECTION_PERMISSIONS),
+        CustomerItem("customers", "Customers", SECTION_PERMISSIONS),
         // Customer opening balances from an Excel sheet (web 874b9447).
         CustomerItem("customerOpeningImport", "Opening Import", listOf("party.opening.edit", "cs.edit")),
         CustomerItem("coaL1", "CoA L1", listOf("coa.l1.view")),

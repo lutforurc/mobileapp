@@ -44,19 +44,20 @@ object AdminMenu {
     val all: List<AdminItem> = listOf(
         // Each item is gated on its OWN web-sidebar permission, not a broad
         // branch.view / all.user.view (which was leaking items into the menu).
-        AdminItem("companyList", "Company List", listOf("company.view"), supported = true),
-        AdminItem("branchList", "Branch List", listOf("branch.view"), supported = true),
+        // Within one web tab group the order here is the web's tab order: an
+        // arranged (flat) Admin menu keeps a group's tabs in registry order.
+        AdminItem("companyList", "Company Settings", listOf("company.view"), supported = true),
+        AdminItem("branchList", "Branch Settings", listOf("branch.view"), supported = true),
         // Product Tracking moved to its own drawer section (with its two
         // reports), mirroring the web's product_tracking sidebar group.
         AdminItem("softwareInfo", "Software Information", listOf("software.information"), supported = true),
-        AdminItem("arrangeMenu", "Arrange Menu", listOf("menu.arrangement"), supported = true),
         AdminItem("userList", "User List", USER_VIEW, supported = true),
+        AdminItem("companyUser", "Company User", listOf("company.user"), supported = true),
         AdminItem("onlineUsers", "Online Users", listOf("online.users"), supported = true),
         // Its own permission, not borrowed from online.users: seeing who is
         // working right now and reading back over someone's hours are different
         // questions to be allowed to ask.
         AdminItem("loginHistory", "Login History", listOf("user.login.log"), supported = true),
-        AdminItem("companyUser", "Company User", listOf("company.user"), supported = true),
         AdminItem(
             "resellers", "Resellers",
             listOf("reseller.view"), supported = true,
@@ -99,14 +100,14 @@ object AdminMenu {
         ),
         AdminItem("smsLogs", "SMS Logs", listOf("sms.logs"), supported = true),
         AdminItem("smsTemplates", "SMS Templates", listOf("sms.templates"), supported = true),
-        // Same slot as the web sidebar (just before Roles); gated on highlight.rules.
-        AdminItem(HIGHLIGHT_RULES_KEY, "Highlight Rules", listOf("highlight.rules"), supported = true),
         AdminItem("roles", "Roles", listOf("roles.view"), supported = true),
         AdminItem("addRoles", "Add Roles", listOf("roles.create"), supported = true),
         // Global Spatie permissions; the server restricts writes to company 1.
         AdminItem("addPermission", "Add Permission", listOf("permission.create"), supported = true),
         AdminItem("dayClose", "Day Close", listOf("dayclose.create"), supported = true),
         AdminItem("addGroupReport", "Add Group Report", listOf("group.report.setup"), supported = true),
+        AdminItem(HIGHLIGHT_RULES_KEY, "Highlight Rules", listOf("highlight.rules"), supported = true),
+        AdminItem("arrangeMenu", "Arrange Menu", listOf("menu.arrangement"), supported = true),
         AdminItem("orders", "Orders", listOf("order.view"), supported = true),
         AdminItem("orderWithTransaction", "Order With Transaction", listOf("order.transaction.view"), supported = true),
         AdminItem("averagePrice", "Average Price", listOf("order.avg.price"), supported = true),

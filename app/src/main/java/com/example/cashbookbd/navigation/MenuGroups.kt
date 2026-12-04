@@ -19,14 +19,18 @@ package com.example.cashbookbd.navigation
  */
 object MenuGroups {
 
-    data class Group(val title: String, val keys: List<String>)
+    /**
+     * [section] is the web's `divider:` heading above a tab-group entry (HRM's
+     * "Attendance" above "Attendance Reports"); null where the web has none.
+     */
+    data class Group(val title: String, val keys: List<String>, val section: String? = null)
 
     /**
      * A row a section-home screen draws: a heading, or one of the menu's items.
-     * Ordered exactly as it should appear.
+     * Ordered exactly as it should appear. [major] marks a [Group.section].
      */
     sealed interface Row<out T> {
-        data class Heading(val title: String) : Row<Nothing>
+        data class Heading(val title: String, val major: Boolean = false) : Row<Nothing>
         data class Entry<out T>(val item: T) : Row<T>
     }
 
@@ -43,7 +47,7 @@ object MenuGroups {
             "Ledger & Due",
             listOf(
                 "ledger", "customerSupplierStatement", "labourLedger", "dueList",
-                "ageing", "connectedMember", "groupReport",
+                "ageing", "groupReport",
             ),
         ),
         Group(
@@ -62,29 +66,31 @@ object MenuGroups {
         ),
         Group(
             "Installment & Somity",
-            listOf("dueInstallments", "employeeInstallments", "collectionSheet", "monthlyReport"),
+            listOf(
+                "dueInstallments", "employeeInstallments", "collectionSheet",
+                "connectedMember", "monthlyReport",
+            ),
         ),
-        Group("Audit", listOf("auditTrail", "mitchMatch")),
     )
 
-    /** The web's own top-level Financial Statement menu, in its drawn order. */
+    /** The web's own top-level Financial Statement menu: its four `FIN_*_TABS` groups. */
     private val FINANCIAL_STATEMENT = listOf(
+        Group("Profit Analysis", listOf("productProfitLoss", "productProfitSummary", "invoiceWiseProfit")),
+        Group("Periodic Statements", listOf("profitLossDateWise", "monthlyStatement", "expenseReport")),
+        Group("Trial Balance", listOf("trialBalanceLevel4", "trialBalanceLevel3", "trialBalance")),
         Group(
-            "Statements",
-            listOf(
-                "productProfitLoss", "productProfitSummary", "invoiceWiseProfit",
-                "profitLossDateWise", "monthlyStatement",
-                "trialBalanceLevel4", "trialBalanceLevel3", "trialBalance",
-                "expenseReport", "profitLoss", "balanceSheet", "businessSummary",
-                "cashFlowStatement", "generalLedger",
-            ),
+            "Final Accounts",
+            listOf("profitLoss", "balanceSheet", "businessSummary", "cashFlowStatement", "generalLedger"),
         ),
     )
 
     private val TRANSACTION = listOf(
         Group("Cash", listOf("cashReceived", "cashPayment")),
         Group("Bank", listOf("bankReceived", "bankPayment", "bankReconciliation", "chequeRegister")),
-        Group("Journal & Others", listOf("journal", "installments", "employeeLoan")),
+        Group(
+            "Journal & Others",
+            listOf("hotelReceivedEntry", "hotelPaymentEntry", "journal", "installments", "employeeLoan"),
+        ),
         Group("Period End", listOf("budget", "yearClosing")),
     )
 
@@ -95,27 +101,20 @@ object MenuGroups {
     )
 
     private val BRANCH_TRANSFER = listOf(
-        Group("Transfer", listOf("branchIssue", "branchReceive")),
-        Group(
-            "Transfer Reports",
-            listOf(
-                "transferList", "receiveList", "branchTransferReport",
-                "branchReceiveReport", "branchStockReport",
-            ),
-        ),
-        Group("Product Out", listOf("productOut", "productOutRegister", "productOutReasons")),
+        // The web's four tab groups (BT_*_TABS) as headings, tabs in its order.
+        Group("Transfer", listOf("branchIssue", "branchReceive", "transferList", "receiveList")),
+        Group("Transfer Reports", listOf("branchTransferReport", "branchReceiveReport", "branchStockReport")),
+        Group("Product Out", listOf("materialIssue", "productOut", "productOutRegister", "productOutReasons")),
         Group("Product In", listOf("productIn", "productInRegister", "productInReasons")),
-        Group("Material", listOf("materialIssue")),
     )
 
     private val PRODUCTS = listOf(
-        Group("Products", listOf("productList", "productOpeningImport")),
+        Group("Products", listOf("productList", "productStockStatement", "productOpeningImport")),
         Group(
             "Classification",
             listOf("categoryList", "brandList", "productGroupList", "packSizeList", "productUnit"),
         ),
         Group("Stock Alerts", listOf("lowStock", "negativeStock", "slowMoving", "warehouseDifference")),
-        Group("Reports", listOf("productStockStatement")),
     )
 
     private val ADMIN = listOf(
@@ -123,16 +122,14 @@ object MenuGroups {
             "Daily Control",
             listOf("dayClose", "approvalCenter", "voucherApproval", "approvalRemove", "changeVoucherType"),
         ),
-        Group("Orders", listOf("orders", "orderWithTransaction", "averagePrice")),
+        Group(
+            "Orders",
+            listOf("orders", "orderWithTransaction", "averagePrice", "orderUndelivery", "orderDeliveryHistory"),
+        ),
         Group("Uploads", listOf("voucherUpload", "bulkUpload")),
         Group("Company & Branch", listOf("companyList", "branchList", "softwareInfo")),
-        Group(
-            "Users & Access",
-            listOf(
-                "userList", "companyUser", "onlineUsers", "loginHistory",
-                "roles", "addRoles", "addPermission",
-            ),
-        ),
+        Group("Users", listOf("userList", "companyUser", "onlineUsers", "loginHistory")),
+        Group("Roles & Permissions", listOf("roles", "addRoles", "addPermission")),
         Group("Settings", listOf("addGroupReport", "highlightRules", "arrangeMenu")),
         Group(
             "Platform",
@@ -144,22 +141,31 @@ object MenuGroups {
         Group("SMS", listOf("smsLogs", "smsTemplates")),
     )
 
+    /**
+     * HRM: the web's four dividers as sections, its tab-group entries as the
+     * headings under them, each entry's tabs (tabGroups.ts) as the rows.
+     */
     private val HRM = listOf(
-        Group("Employees", listOf("hrmEmployees", "hrmDesignationLevels", "hrmDesignations")),
-        Group("Attendance", listOf("manualAttendance", "leaveApplications", "attendanceSetup")),
-        Group(
-            "Salary & Bonus",
-            listOf("salaryGenerate", "bonusGenerate", "hrmSalarySheet", "hrmBonusReports", "hrmSalaryMismatch"),
-        ),
-        Group("Loan", listOf("hrmLoanBalance", "hrmLoanLedger")),
+        Group("Employees", listOf("hrmEmployees"), section = "Employees"),
+        Group("Structure", listOf("hrmDesignations", "hrmDesignationLevels"), section = "Employees"),
+        Group("Attendance", listOf("manualAttendance", "leaveApplications"), section = "Attendance"),
         Group(
             "Attendance Reports",
             listOf(
-                "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmEmployeeAttendance",
-                "hrmBranchAttendance", "hrmOvertimeReport", "hrmAttendanceAlerts",
-                "hrmHolidayCalendar", "hrmAuditHistory",
+                "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmOvertimeReport",
+                "hrmEmployeeAttendance", "hrmBranchAttendance", "hrmAttendanceAlerts",
+                "hrmHolidayCalendar",
             ),
+            section = "Attendance",
         ),
+        Group("Attendance Settings", listOf("attendanceSetup", "hrmAuditHistory"), section = "Attendance"),
+        Group("Salary & Bonus Generate", listOf("salaryGenerate", "bonusGenerate"), section = "Salary & Bonus"),
+        Group(
+            "Salary Reports",
+            listOf("hrmSalarySheet", "hrmBonusReports", "hrmSalaryMismatch"),
+            section = "Salary & Bonus",
+        ),
+        Group("Loan", listOf("hrmLoanBalance", "hrmLoanLedger"), section = "Loan"),
     )
 
     private val REAL_ESTATE = listOf(
@@ -170,12 +176,20 @@ object MenuGroups {
                 "reChargeTypes", "flatLayout",
             ),
         ),
-        Group("Sales", listOf("unitSales", "reInstallmentCreate", "soldUnits", "reSalesSummary")),
-        Group(
-            "Project Accounts",
-            listOf("projectPurchase", "projectLabour", "projectExpense", "projectIncome", "reCheckRegister"),
-        ),
+        Group("Sales", listOf("unitSales", "soldUnits", "reInstallmentCreate", "reCheckRegister", "reSalesSummary")),
+        Group("Project Entry", listOf("projectExpense", "projectIncome", "projectPurchase", "projectLabour")),
         Group("Project Reports", listOf("reProjectSummary", "projectCostReport", "projectIncomeReport")),
+    )
+
+    /** Assets: the web's one entry, its page's tabs (AssetSetup.tsx) as the rows. */
+    private val ASSET = listOf(
+        Group(
+            "Categories & Register",
+            listOf(
+                "assetItems", "assetRegister", "assetHandovers", "assetVerification",
+                "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip",
+            ),
+        ),
     )
 
     private val HOTEL = listOf(
@@ -188,13 +202,13 @@ object MenuGroups {
     )
 
     private val CUSTOMER = listOf(
-        Group("Parties", listOf("customers", "customerOpeningImport")),
+        Group("Customers", listOf("customers", "customerOpeningImport")),
         Group("Chart of Accounts", listOf("coaL1", "coaL2", "coaL3", "coaL4", "bankOpening")),
     )
 
     private val VR_SETTINGS = listOf(
         Group("Corrections", listOf("voucherDateChange", "voucherDelete", "installmentDelete", "recycleBin")),
-        Group("Audit", listOf("history", "logChanges", "reportMismatch")),
+        Group("Audit", listOf("history", "logChanges", "reportMismatch", "auditTrail", "mitchMatch")),
     )
 
     /** Keyed by the drawer/menu id the section-home screens pass in. */
@@ -221,6 +235,7 @@ object MenuGroups {
         "admin" to ADMIN,
         "hrm" to HRM,
         "real-estate" to REAL_ESTATE,
+        "asset" to ASSET,
         "hotel" to HOTEL,
         "customer-supplier" to CUSTOMER,
         "vr_settings" to VR_SETTINGS,
@@ -242,10 +257,14 @@ object MenuGroups {
         val used = HashSet<String>()
         val out = mutableListOf<Row<T>>()
 
+        var section: String? = null
         groups.forEach { group ->
             val members = group.keys.mapNotNull { key -> byKey[key]?.also { used.add(key) } }
             if (members.isNotEmpty()) {
-                out += Row.Heading(group.title)
+                if (group.section != null && group.section != section) out += Row.Heading(group.section, major = true)
+                section = group.section
+                // "Loan" under "Loan": the entry adds nothing to its own section heading.
+                if (group.title != group.section) out += Row.Heading(group.title)
                 members.forEach { out += Row.Entry(it) }
             }
         }

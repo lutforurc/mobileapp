@@ -37,16 +37,17 @@ import com.example.cashbookbd.ui.theme.SheetShape
  * of a 32dp band, no rule under it (the rows carry their own hairlines).
  */
 @Composable
-fun SectionHeading(title: String, modifier: Modifier = Modifier) {
+fun SectionHeading(title: String, modifier: Modifier = Modifier, major: Boolean = false) {
     Box(
-        modifier = modifier.fillMaxWidth().heightIn(min = 32.dp).padding(bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = if (major) 40.dp else 32.dp).padding(bottom = 4.dp),
         contentAlignment = Alignment.BottomStart,
     ) {
+        // major: a web `divider:` above tab-group headings (HRM's "Attendance").
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
+            style = if (major) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
             fontWeight = AppFontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (major) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -98,6 +99,7 @@ fun <T> SectionMenuList(
                         SectionHeading(
                             NavigationLabels.of(row.title),
                             Modifier.padding(horizontal = ScreenGutter),
+                            major = row.major,
                         )
                     }
                 }
@@ -127,16 +129,21 @@ private fun <T> ModernMenuGrid(
 ) {
     val sections = remember(rows) {
         val out = mutableListOf<Pair<String?, MutableList<T>>>()
+        val major = HashSet<Int>()
         rows.forEach { row ->
             when (row) {
-                is MenuGroups.Row.Heading -> out += row.title to mutableListOf()
+                is MenuGroups.Row.Heading -> {
+                    if (row.major) major += out.size
+                    out += row.title to mutableListOf()
+                }
                 is MenuGroups.Row.Entry -> {
                     if (out.isEmpty()) out += null to mutableListOf()
                     out.last().second += row.item
                 }
             }
         }
-        out.filter { it.second.isNotEmpty() }
+        // A section heading with no rows of its own still shows, as a bare title.
+        out.filterIndexed { i, it -> it.second.isNotEmpty() || i in major }
     }
     val columns = if (LocalConfiguration.current.screenWidthDp < 360) 3 else 4
 
@@ -149,6 +156,10 @@ private fun <T> ModernMenuGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         sections.forEachIndexed { index, (title, items) ->
+            if (items.isEmpty()) {
+                item(key = "s$index") { SectionHeading(NavigationLabels.of(title.orEmpty()), major = true) }
+                return@forEachIndexed
+            }
             item(key = "s$index") {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {

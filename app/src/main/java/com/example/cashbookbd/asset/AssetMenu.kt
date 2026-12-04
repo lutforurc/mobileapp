@@ -19,9 +19,8 @@ data class AssetItem(
  * opens a screen of seven tabs; on a phone each tab is its own screen, so the
  * tabs are listed here in the web's order — the order of the job.
  *
- * ⚠️ CATEGORIES COME FIRST because an asset cannot be entered without one: the
- * rate it wears out at comes from there. Depreciation is last of the accounting
- * three because it cannot be done until the other two are.
+ * The order is the web page's tab order, so a web user finds each tab where
+ * they expect it.
  *
  * ⚠️ PERMISSION ALONE, never a business type. Owning a lorry is not a line of
  * business, and the web gates this group the same way. Handovers and the count
@@ -98,18 +97,15 @@ object AssetMenu {
     const val ROUTE_VERIFICATION = "asset/verification"
 
     val all: List<AssetItem> = listOf(
-        AssetItem(CATEGORIES_KEY, "Categories", "Rates and heads", listOf(PERM_CATEGORY_VIEW)),
-        // Between the two (web 36044207): an item belongs to a category and is
-        // what a purchase is picked from.
+        // The web page's tab order (AssetSetup.tsx TABS). Its Setup tab is not ported.
         AssetItem(ITEMS_KEY, "Items", "What a purchase is picked from", listOf(PERM_CATEGORY_VIEW)),
         AssetItem(REGISTER_KEY, "Register", "What the company owns", listOf(PERM_REGISTER_VIEW)),
-        // A thing being built is not in the register yet and is not depreciated
-        // yet — so it sits between the two, exactly where the web puts it.
-        AssetItem(CWIP_KEY, "Under construction", "Not an asset yet", listOf(PERM_REGISTER_VIEW)),
-        AssetItem(DEPRECIATION_KEY, "Depreciation", "The yearly charge", listOf(PERM_DEPRECIATION_RUN)),
-        AssetItem(SCHEDULE_KEY, "Schedule", "The year-end note", listOf(PERM_REGISTER_VIEW)),
         AssetItem(HANDOVERS_KEY, "Handovers", "Who has what", listOf(PERM_REGISTER_VIEW)),
         AssetItem(VERIFICATION_KEY, "Verification", "Is it still there", listOf(PERM_REGISTER_VIEW)),
+        AssetItem(CATEGORIES_KEY, "Categories", "Rates and heads", listOf(PERM_CATEGORY_VIEW)),
+        AssetItem(DEPRECIATION_KEY, "Depreciation", "The yearly charge", listOf(PERM_DEPRECIATION_RUN)),
+        AssetItem(SCHEDULE_KEY, "Schedule", "The year-end note", listOf(PERM_REGISTER_VIEW)),
+        AssetItem(CWIP_KEY, "Under construction", "Not an asset yet", listOf(PERM_REGISTER_VIEW)),
     )
 
     /** The web's `asset` menuPermissions key, verbatim. */

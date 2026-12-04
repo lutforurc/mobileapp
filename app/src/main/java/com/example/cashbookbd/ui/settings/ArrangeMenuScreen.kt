@@ -139,10 +139,15 @@ class ArrangeMenuViewModel(
         val keys = com.example.cashbookbd.navigation.WebMenuIds.arrange(
             menuId, titles.keys.toList(), subPrefs.value,
         ) { it }
+        // A web tab-group id is one entry, named by its MenuGroups heading.
+        val shared = table.values.groupingBy { it }.eachCount()
         return keys.mapNotNull { key ->
             val webId = table[key] ?: return@mapNotNull null
-            Triple(key, webId, titles[key] ?: key)
-        }
+            val group = if ((shared[webId] ?: 0) > 1) {
+                com.example.cashbookbd.navigation.MenuGroups.groupsFor(menuId).firstOrNull { key in it.keys }?.title
+            } else null
+            Triple(key, webId, group ?: titles[key] ?: key)
+        }.distinctBy { it.second }
     }
 
     private fun subTitles(menuId: String): Map<String, String> = when (menuId) {

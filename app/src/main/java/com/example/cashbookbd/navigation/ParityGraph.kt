@@ -342,7 +342,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.LEGACY_ACCOUNTS) {
-        PermissionGate(anyOf = listOf("legacy.record.view")) {
+        PermissionGate(anyOf = listOf("legacy.accounts.view")) {
             com.example.cashbookbd.ui.legacy.LegacyAccountsScreen(navController, backToLogin)
         }
     }
@@ -376,13 +376,15 @@ fun NavGraphBuilder.parityGraph(
             com.example.cashbookbd.ui.hotel.HotelAssetPurchaseScreen(navController, backToLogin)
         }
     }
+    // Payment / Received Entry are Transaction entries now, each on its own
+    // key (web App.tsx): no Hotel permission asked.
     composable(com.example.cashbookbd.hotel.HotelMenu.ROUTE_PAYMENT_ENTRY) {
-        PermissionGate(anyOf = hotelGate) {
+        PermissionGate(anyOf = listOf("payment.entry.create")) {
             com.example.cashbookbd.ui.hotel.HotelAccountsEntryScreen(navController, backToLogin, com.example.cashbookbd.ui.hotel.HotelEntryKind.PAYMENT)
         }
     }
     composable(com.example.cashbookbd.hotel.HotelMenu.ROUTE_RECEIVED_ENTRY) {
-        PermissionGate(anyOf = hotelGate) {
+        PermissionGate(anyOf = listOf("received.entry.create")) {
             com.example.cashbookbd.ui.hotel.HotelAccountsEntryScreen(navController, backToLogin, com.example.cashbookbd.ui.hotel.HotelEntryKind.RECEIVED)
         }
     }

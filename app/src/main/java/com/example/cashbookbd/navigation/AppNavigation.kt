@@ -2376,7 +2376,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.TRIAL_BALANCE_L4) {
-            PermissionGate(anyOf = ReportMenu.permissionsFor("trialBalanceLevel4")) {
+            // Also "Trial Balance" (trial.balance): the web opens this same screen for it.
+            PermissionGate(
+                anyOf = ReportMenu.permissionsFor("trialBalanceLevel4") + ReportMenu.permissionsFor("trialBalance"),
+            ) {
                 TrialBalanceScreen(
                     navController = navController,
                     onLogout = backToLogin,

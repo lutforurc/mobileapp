@@ -39,10 +39,10 @@ val FINANCIAL_STATEMENT_KEYS: List<String> = listOf(
     "invoiceWiseProfit",
     "profitLossDateWise",
     "monthlyStatement",
+    "expenseReport",
     "trialBalanceLevel4",
     "trialBalanceLevel3",
     "trialBalance",
-    "expenseReport",
     "profitLoss",
     "balanceSheet",
     "businessSummary",
@@ -125,7 +125,8 @@ fun FinancialStatementHomeScreen(
 private fun NavHostController.openStatement(report: ReportConfig) {
     val route = when (report.key) {
         "trialBalanceLevel3" -> Routes.TRIAL_BALANCE_L3
-        "trialBalanceLevel4" -> Routes.TRIAL_BALANCE_L4
+        // Web: `trial_balance` and `trial_balance_level4` are one screen under two permissions.
+        "trialBalanceLevel4", "trialBalance" -> Routes.TRIAL_BALANCE_L4
         "cashFlowStatement" -> ParityRoutes.CASH_FLOW_STATEMENT
         "generalLedger" -> ParityRoutes.GENERAL_LEDGER
         "invoiceWiseProfit" -> ParityRoutes.INVOICE_WISE_PROFIT

@@ -36,11 +36,8 @@ import com.example.cashbookbd.ui.theme.appColors
 /**
  * The Assets section: the web's one sidebar child ("Categories & Register")
  * opens a screen of tabs, and on a phone each tab is a screen of its own — so
- * they are listed here, in the web's order, filtered to what the user may see.
- *
- * The order is the order of the job: categories first (an asset cannot be
- * entered without one), then the register, then the yearly charge that reads
- * what both wrote.
+ * they are listed here under that entry's name as a heading, in the web's tab
+ * order, filtered to what the user may see.
  */
 @Composable
 fun AssetHomeScreen(
@@ -72,7 +69,7 @@ fun AssetHomeScreen(
             return@AuthenticatedShell
         }
 
-        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "asset", items = items, keyOf = { it.title }, arranged = true) { item ->
+        com.example.cashbookbd.ui.components.SectionMenuList(menuId = "asset", items = items, keyOf = { it.key }, arranged = false) { item ->
                 AssetRowItem(
                     item = item,
                     onClick = {

@@ -156,7 +156,7 @@ object MenuPermissions {
         "reseller" to listOf("reseller.dashboard.view"),
         "subscription_history" to listOf("subscription.view", "subscription.history"),
         // "Old Software" — the read-only RAAJRANI ERP archives (web menuPermissions.ts:175).
-        "legacy" to listOf("legacy.record.view", "legacy.old.record.view"),
+        "legacy" to listOf("legacy.record.view", "legacy.old.record.view", "legacy.accounts.view"),
         "customer_dashboard" to listOf("customer.dashboard"),
     )
 

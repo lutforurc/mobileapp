@@ -100,6 +100,10 @@ private fun NavHostController.openTransaction(item: TransactionItem) {
         item.key == "purchaseAdvance" -> Routes.PURCHASE_ADVANCE
         item.key == com.example.cashbookbd.hotel.HotelMenu.ASSET_PURCHASE_KEY ->
             com.example.cashbookbd.hotel.HotelMenu.ROUTE_ASSET_PURCHASE
+        item.key == com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY ->
+            com.example.cashbookbd.hotel.HotelMenu.ROUTE_RECEIVED_ENTRY
+        item.key == com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY ->
+            com.example.cashbookbd.hotel.HotelMenu.ROUTE_PAYMENT_ENTRY
         else -> Routes.txnView(item.key)
     }
     navigate(route)

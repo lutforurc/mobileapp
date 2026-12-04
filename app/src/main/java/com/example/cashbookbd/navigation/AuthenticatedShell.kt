@@ -179,9 +179,8 @@ fun AuthenticatedShell(
     val inAppState by inAppMessages.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { inAppMessages.ensureLoaded() }
 
-    // The single "Reports" section: any report that is not a financial statement.
-    val canReports = ReportMenu.visible(sessionState.permissions)
-        .any { it.key !in com.example.cashbookbd.ui.reports.FINANCIAL_STATEMENT_KEYS }
+    // The single "Reports" section: any report its own menu lists.
+    val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions).isNotEmpty()
     // The web's separate Financial Statement menu.
     val canFinancial = com.example.cashbookbd.session.Permissions.hasAny(
         sessionState.permissions,

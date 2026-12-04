@@ -265,7 +265,7 @@ fun HotelAccountsEntryScreen(
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
 
-    AuthenticatedShell(title = kind.heading, currentRoute = Routes.HOTEL, navController = navController, onLogout = onLogout) {
+    AuthenticatedShell(title = kind.heading, currentRoute = Routes.TRANSACTIONS, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item { Text(kind.subheading, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted) }

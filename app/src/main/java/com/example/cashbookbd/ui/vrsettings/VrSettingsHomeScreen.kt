@@ -87,6 +87,8 @@ fun VrSettingsHomeScreen(
                         // Voucher History has its own screen (card feed).
                         item.key == "history" -> Routes.VOUCHER_HISTORY
                         item.key == "reportMismatch" -> com.example.cashbookbd.navigation.ParityRoutes.REPORT_MISMATCH
+                        item.key == "auditTrail" -> com.example.cashbookbd.accounts.AccountsMenu.ROUTE_AUDIT_TRAIL
+                        item.key == "mitchMatch" -> Routes.reportView(item.key)
                         AppLists.byKey(item.key) != null -> Routes.appListView(item.key)
                         else -> Routes.vrSettingsView(item.key)
                     }

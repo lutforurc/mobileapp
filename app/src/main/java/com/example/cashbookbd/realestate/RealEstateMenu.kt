@@ -44,36 +44,35 @@ object RealEstateMenu {
         // grants each new permission to exactly the roles that already hold
         // real.estate.view, so nobody gains or loses access on the day it
         // runs; what changes is that a screen can now be taken away alone.
-        // Check Register carries its own permission on the web route.
-        RealEstateItem("reCheckRegister", "Check Register", listOf("check.register.view")),
-        // The web sidebar has no Location entry — this mobile-only list keeps
-        // the section's base permission.
+        // Order and labels: the web's four tab groups (RE_*_TABS in tabGroups.ts).
+        // Setup
         RealEstateItem("reAreas", "Location", listOf("real.estate.area.view")),
         RealEstateItem("reProjects", "Projects", listOf("real.estate.project.view")),
         RealEstateItem("reBuildings", "Buildings", listOf("real.estate.building.view")),
-        RealEstateItem("reFloors", "Floor List", listOf("real.estate.floor.view")),
-        RealEstateItem("reUnits", "Unit List", listOf("real.estate.unit.view")),
+        RealEstateItem("reFloors", "Floors", listOf("real.estate.floor.view")),
+        RealEstateItem("reUnits", "Units", listOf("real.estate.unit.view")),
         RealEstateItem("reChargeTypes", "Charges", listOf("real.estate.charge.view")),
         RealEstateItem(FLAT_LAYOUT_KEY, "Layout", listOf("real.estate.layout.view")),
+        // Sales
         RealEstateItem(UNIT_SALES_KEY, "Unit Sales", listOf("real.estate.unit.sale.view")),
         RealEstateItem(SOLD_UNITS_KEY, "Sold Units", listOf("real.estate.sold.unit.view")),
+        RealEstateItem(INSTALLMENT_CREATE_KEY, "Installment Create", listOf("real.estate.installment.create")),
+        // Check Register carries its own permission on the web route.
+        RealEstateItem("reCheckRegister", "Check Register", listOf("check.register.view")),
         // The sales book of a project read end to end — its own permission, so
         // reading what every buyer paid is not handed out with the right to
-        // enter a sale. Web sidebar order: right before Installment Create.
+        // enter a sale.
         RealEstateItem(SALES_SUMMARY_KEY, "Sales Summary", listOf("real.estate.sales.summary")),
-        RealEstateItem(INSTALLMENT_CREATE_KEY, "Installment Create", listOf("real.estate.installment.create")),
-        // The project-and-building cost batch (web sidebar order: last).
-        RealEstateItem(PROJECT_EXPENSE_KEY, "Project Expense", listOf("real.estate.project.expense.view")),
+        // Project Entry. Income has an entry of its own rather than taking over
+        // Cash Received the way Project Expense took over Cash Payment: most of
+        // what a real-estate branch takes in is a unit sale.
+        RealEstateItem(PROJECT_EXPENSE_KEY, "Cash Expense", listOf("real.estate.project.expense.view")),
+        RealEstateItem(PROJECT_INCOME_KEY, "Project Income", listOf("real.estate.project.income.view")),
         RealEstateItem(PROJECT_PURCHASE_KEY, "Project Purchase", listOf("real.estate.project.purchase.view")),
         RealEstateItem(PROJECT_LABOUR_KEY, "Project Labour", listOf("real.estate.project.labour.view")),
-        // Income has an entry of its own rather than taking over Cash Received
-        // the way Project Expense took over Cash Payment: most of what a
-        // real-estate branch takes in is a unit sale, which has its own screens.
-        RealEstateItem(PROJECT_INCOME_KEY, "Project Income", listOf("real.estate.project.income.view")),
-        // The all-projects overview (web 92b3798): sits right before the cost
-        // report, as in the web sidebar.
+        // Project Reports
         RealEstateItem(PROJECT_SUMMARY_KEY, "Project Summary", listOf("real.estate.project.summary.view")),
-        RealEstateItem(PROJECT_COST_REPORT_KEY, "Project Cost Report", listOf("real.estate.project.cost.view")),
+        RealEstateItem(PROJECT_COST_REPORT_KEY, "Project Cost", listOf("real.estate.project.cost.view")),
         RealEstateItem(PROJECT_INCOME_REPORT_KEY, "Project Income Report", listOf("real.estate.project.income.report.view")),
     )
 

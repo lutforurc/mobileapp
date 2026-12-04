@@ -31,7 +31,7 @@ class ReportMenuPermissionTest {
     fun `cashbook_view unlocks only the cashbook and its two layouts`() {
         val titles = ReportMenu.visible(perms("cashbook.view")).map { it.title }
 
-        assertEquals(listOf("Cashbook", "Cash & Bank Book", "Daily Account Book"), titles)
+        assertEquals(listOf("Cash Book", "Cash & Bank Book", "Daily Account Book"), titles)
     }
 
     /** Each sibling report opens on its own gate, exactly as the web sidebar does. */
@@ -55,7 +55,8 @@ class ReportMenuPermissionTest {
         val guarded = mapOf(
             "Profit Loss" to "profit.loss",
             "Balance Sheet" to "balancesheet.view",
-            "Trial Balance" to "trial.balance.l3",
+            "Trial Balance Group" to "trial.balance.l3",
+            "Trial Balance" to "trial.balance",
             "Trial Balance Details" to "trial.balance.l4",
             "Cash Flow Statement" to "cash.flow.statement",
             "General Ledger" to "general.ledger",

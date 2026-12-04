@@ -643,7 +643,7 @@ object ReportMenu {
 
         ReportConfig(
             key = "cashbook",
-            title = "Cashbook",
+            title = "Cash Book",
             routeName = "ReportCashbook",
             webPath = "/reports/cashbook",
             anyOf = listOf("cashbook.view"),
@@ -720,7 +720,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "dateWiseTotal",
-            title = "Date Wise Total",
+            title = "Datewise Cash Total",
             routeName = "ReportDateWiseTotal",
             webPath = "/reports/date-wise-total-data",
             anyOf = listOf("date.wise.total"),
@@ -764,7 +764,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "trialBalanceLevel3",
-            title = "Trial Balance",
+            title = "Trial Balance Group",
             routeName = "ReportTrialBalanceLevel3",
             webPath = "/reports/trialbalance-level3",
             anyOf = listOf("trial.balance.l3"),
@@ -785,6 +785,19 @@ object ReportMenu {
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
             // Rendered by the bespoke TrialBalanceScreen (real table), not the generic flow.
+            native = true,
+        ),
+        // Web FIN_TRIAL_BALANCE_TABS: "Trial Balance" is the Level-4 screen again
+        // under its own permission, so a role may hold either without the other.
+        ReportConfig(
+            key = "trialBalance",
+            title = "Trial Balance",
+            routeName = "ReportTrialBalance",
+            webPath = "/reports/trialbalance",
+            anyOf = listOf("trial.balance"),
+            endpointKey = "trialBalanceLevel4",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
             native = true,
         ),
         // The two statements the web lists below Trial Balance Details
@@ -874,7 +887,7 @@ object ReportMenu {
         // The web's "Referer": the bills somebody brought, per referrer.
         ReportConfig(
             key = "salesReferrer",
-            title = "Referrers",
+            title = "Referer",
             routeName = "ReportSalesReferrer",
             webPath = "/reports/sales-referrer",
             anyOf = listOf("sales.referrer"),
@@ -994,7 +1007,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "customerSupplierStatement",
-            title = "Customer Supplier Statement",
+            title = "Ledger Details",
             routeName = "ReportCustomerSupplierStatement",
             webPath = "/reports/ledger-with-product",
             // The web sidebar's "Ledger Details" item is gated on `ledger.details`.
@@ -1297,7 +1310,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "mitchMatch",
-            title = "Mitch Match",
+            title = "Mismatch",
             routeName = "ReportMitchMatch",
             webPath = "/reports/mitch-match",
             anyOf = listOf("mitch.match"),
@@ -1642,7 +1655,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "categoryWiseInOut",
-            title = "Category Wise In Out",
+            title = "Cat-wise In/Out",
             routeName = "ReportCategoryWiseInOut",
             webPath = "/reports/cat-wise/in-out",
             anyOf = listOf("product.in.out"),
@@ -1766,7 +1779,7 @@ object ReportMenu {
         ),
         ReportConfig(
             key = "dateWiseInOut",
-            title = "Date In Out",
+            title = "Date-wise In/Out",
             routeName = "ReportDateWiseInOut",
             webPath = "/reports/in-out/date-wise",
             anyOf = listOf("product.in.out"),

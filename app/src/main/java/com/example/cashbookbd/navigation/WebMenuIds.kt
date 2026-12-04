@@ -11,9 +11,7 @@ import com.example.cashbookbd.data.repository.MenuPreferences
 object WebMenuIds {
 
     private val REPORTS: Map<String, String> = mapOf(
-        // The two accounts reports the web lists first (acd3d4f5).
         "ageing" to "ageing_report",
-        "auditTrail" to "audit_trail",
         "cashbook" to "reports/cashbook",
         "bankbook" to "report_bankbook",
         "cashBankReceivedPayment" to "cash_bank_received_payment",
@@ -50,7 +48,6 @@ object WebMenuIds {
         "dailyAccountBook" to "reports/daily-account-book",
         "salesReferrer" to "reports/sales-referrer",
         "groupReport" to "reports/group-report",
-        "mitchMatch" to "reports/mitch-match",
     )
 
     private val TRANSACTION: Map<String, String> = mapOf(
@@ -66,45 +63,58 @@ object WebMenuIds {
         "installments" to "installment_list",
         "employeeLoan" to "employee_loan",
         "purchaseAdvance" to "purchase_advance",
+        "hotelReceivedEntry" to "hotel_received_entry",
+        "hotelPaymentEntry" to "hotel_payment_entry",
         "journal" to "accounts/journal",
         "hotelAssetPurchase" to "hotel_asset_purchase",
     )
 
-    private val ADMIN: Map<String, String> = mapOf(
-        "companyList" to "company_list",
-        "branchList" to "branch/branch-list",
-        "softwareInfo" to "software_info",
-        "arrangeMenu" to "menu_arrangement",
-        "userList" to "user_list",
-        "onlineUsers" to "online_users",
-        "loginHistory" to "user_login_log",
-        "companyUser" to "company_user_list",
-        "resellers" to "reseller_admin",
-        "adminNotifications" to "admin_notifications",
-        "inAppMessages" to "admin_in_app_messages",
-        "businessTypes" to "business_types",
-        "inventorySystems" to "inventory_systems",
-        "tutorialVideos" to "tutorial_videos",
-        "websiteTemplates" to "website_templates",
-        "appVersions" to "app_versions",
-        "highlightRules" to "highlight_rules",
-        "roles" to "roles",
-        "addRoles" to "add_role",
-        "addPermission" to "add_permission",
-        "dayClose" to "admin/dayclose",
-        "addGroupReport" to "group_report_setup",
-        "orders" to "order/order-list",
-        "orderWithTransaction" to "order_with_transaction",
-        "averagePrice" to "orders/avg-price",
-        "approvalCenter" to "approval_center",
-        "voucherApproval" to "admin/voucher-approval",
-        "removeApproval" to "admin/remove-approval",
-        "changeVoucherType" to "admin/voucher/type-change",
-        "voucherUpload" to "admin/image-upload",
-        "bulkUpload" to "admin/bulk-upload",
-        "smsLogs" to "sms_send",
-        "smsTemplates" to "sms_template_list",
+    /**
+     * Admin — nine tab-group entries since web 5a0133e5: the web's sidebar-sub
+     * id is the GROUP's, so every tab of one group shares it.
+     */
+    private val ADMIN: Map<String, String> = group(
+        "admin/dayclose" to listOf("dayClose", "approvalCenter", "voucherApproval", "approvalRemove", "changeVoucherType"),
+        "order/order-list" to listOf("orders", "orderWithTransaction", "averagePrice", "orderUndelivery", "orderDeliveryHistory"),
+        "admin/image-upload" to listOf("voucherUpload", "bulkUpload"),
+        "company_list" to listOf("companyList", "branchList", "softwareInfo"),
+        "user_list" to listOf("userList", "companyUser", "onlineUsers", "loginHistory"),
+        "roles" to listOf("roles", "addRoles", "addPermission"),
+        "menu_arrangement" to listOf("addGroupReport", "highlightRules", "arrangeMenu"),
+        "reseller_admin" to listOf(
+            "resellers", "adminNotifications", "inAppMessages", "businessTypes",
+            "inventorySystems", "tutorialVideos", "websiteTemplates", "appVersions",
+        ),
+        "sms_send" to listOf("smsLogs", "smsTemplates"),
     )
+
+    /** HRM — nine tab-group entries (web 8038c01b), group ids as above. */
+    private val HRM: Map<String, String> = group(
+        "hrms/employees" to listOf("hrmEmployees"),
+        "hrms_designation_list" to listOf("hrmDesignations", "hrmDesignationLevels"),
+        "hrms_attendance_entries" to listOf("manualAttendance", "leaveApplications"),
+        "hrms_attendance_report" to listOf(
+            "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmOvertimeReport",
+            "hrmEmployeeAttendance", "hrmBranchAttendance", "hrmAttendanceAlerts", "hrmHolidayCalendar",
+        ),
+        "hrms_attendance_setup" to listOf("attendanceSetup", "hrmAuditHistory"),
+        "hrms/salary/salary-generate" to listOf("salaryGenerate", "bonusGenerate"),
+        "hrms/salary-sheet" to listOf("hrmSalarySheet", "hrmBonusReports", "hrmSalaryMismatch"),
+        "employee_loan_balance" to listOf("hrmLoanBalance", "hrmLoanLedger"),
+    )
+
+    /** Real Estate — four tab-group entries (web e0932d50). */
+    private val REAL_ESTATE: Map<String, String> = group(
+        "real-estate/area-list" to listOf(
+            "reAreas", "reProjects", "reBuildings", "reFloors", "reUnits", "reChargeTypes", "flatLayout",
+        ),
+        "real-estate/unit-sales" to listOf("unitSales", "soldUnits", "reInstallmentCreate", "reCheckRegister", "reSalesSummary"),
+        "real_estate_project_expense" to listOf("projectExpense", "projectIncome", "projectPurchase", "projectLabour"),
+        "real_estate_project_summary_report" to listOf("reProjectSummary", "projectCostReport", "projectIncomeReport"),
+    )
+
+    private fun group(vararg groups: Pair<String, List<String>>): Map<String, String> =
+        groups.flatMap { (webId, keys) -> keys.map { it to webId } }.toMap()
 
     /** Hotel — the web's five-entry group. */
     private val HOTEL: Map<String, String> = mapOf(
@@ -113,8 +123,6 @@ object WebMenuIds {
         "hotelCalendar" to "hotel_calendar",
         "hotelHousekeeping" to "hotel_housekeeping",
         "hotelAmenityIssue" to "hotel_amenity_issue",
-        "hotelPaymentEntry" to "hotel_payment_entry",
-        "hotelReceivedEntry" to "hotel_received_entry",
         "hotelReports" to "hotel_reports",
         "hotelSetup" to "hotel_setup",
     )
@@ -151,8 +159,11 @@ object WebMenuIds {
     )
 
     /** Assets — the web's one-child group; the app lists its tabs as entries. */
-    private val ASSET: Map<String, String> = mapOf(
-        "assetCategories" to "asset_setup",
+    private val ASSET: Map<String, String> = group(
+        "asset_setup" to listOf(
+            "assetItems", "assetRegister", "assetHandovers", "assetVerification",
+            "assetCategories", "assetDepreciation", "assetSchedule", "assetCwip",
+        ),
     )
 
     /** Labour Items — arrangeable since web d933c6a. */
@@ -166,6 +177,8 @@ object WebMenuIds {
         "reports" to REPORTS,
         "transaction" to TRANSACTION,
         "admin" to ADMIN,
+        "hrm" to HRM,
+        "real-estate" to REAL_ESTATE,
         "labour_items" to LABOUR_ITEMS,
         "hotel" to HOTEL,
         "asset" to ASSET,
@@ -209,17 +222,18 @@ object WebMenuIds {
         val visible = items.filter { webIdByKey[keyOf(it)] !in hiddenWeb }
         if (sub.order.none { it.startsWith(prefix) }) return visible
 
-        val byWebId = LinkedHashMap<String, T>()
-        visible.forEach { item -> webIdByKey[keyOf(item)]?.let { byWebId.putIfAbsent(it, item) } }
+        // A tab-group id carries every tab of its group, kept together.
+        val byWebId = LinkedHashMap<String, MutableList<T>>()
+        visible.forEach { item -> webIdByKey[keyOf(item)]?.let { byWebId.getOrPut(it) { mutableListOf() } += item } }
         val placed = mutableListOf<T>()
         sub.order.asSequence()
             .filter { it.startsWith(prefix) }
             .map { it.removePrefix(prefix) }
-            .forEach { id -> byWebId.remove(id)?.let { placed.add(it) } }
+            .forEach { id -> byWebId.remove(id)?.let { placed.addAll(it) } }
         // Whatever the saved order never saw keeps its declared position.
         visible.forEach { item ->
             val webId = webIdByKey[keyOf(item)]
-            if (webId == null || byWebId.containsKey(webId)) placed.add(item)
+            if (webId == null) placed.add(item) else byWebId.remove(webId)?.let { placed.addAll(it) }
         }
         return placed
     }

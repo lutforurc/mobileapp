@@ -21,8 +21,8 @@ object ProductsMenu {
     const val STOCK_STATEMENT_KEY = "productStockStatement"
 
     val all: List<ProductItem> = listOf(
-        ProductItem("brandList", "Brand List", listOf("brand.list")),
-        ProductItem("categoryList", "Category List", listOf("category.view")),
+        ProductItem("brandList", "Brand", listOf("brand.list")),
+        ProductItem("categoryList", "Category", listOf("category.view")),
         ProductItem("productGroupList", "Product Group", listOf("product_group.view")),
         ProductItem("packSizeList", "Pack Size", listOf("package.size.view")),
         ProductItem("productList", "Product List", listOf("products.view")),

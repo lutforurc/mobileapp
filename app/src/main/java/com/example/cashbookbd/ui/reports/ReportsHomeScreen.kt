@@ -31,6 +31,14 @@ import com.example.cashbookbd.ui.components.SectionMenuList
 import com.example.cashbookbd.report.ReportConfig
 import com.example.cashbookbd.report.ReportMenu
 
+/** Report keys the web lists under VR Settings → Audit, not Reports. */
+private val VR_AUDIT_REPORT_KEYS = setOf("auditTrail", "mitchMatch")
+
+/** The reports the Reports menu lists: not a financial statement, not a VR Settings audit tab. */
+fun reportsMenuItems(permissions: List<com.example.cashbookbd.session.Permission>?): List<ReportConfig> =
+    ReportMenu.visible(permissions)
+        .filterNot { it.key in FINANCIAL_STATEMENT_KEYS || it.key in VR_AUDIT_REPORT_KEYS }
+
 /**
  * The single "Reports" parent section. Lists every report the current user is
  * permitted to open (from [ReportMenu.visible]); native reports route to their
@@ -53,8 +61,7 @@ fun ReportsHomeScreen(
 
     val reports = com.example.cashbookbd.navigation.WebMenuIds.arrange(
         "reports",
-        ReportMenu.visible(sessionState.permissions)
-            .filterNot { it.key in FINANCIAL_STATEMENT_KEYS },
+        reportsMenuItems(sessionState.permissions),
         subPrefs,
     ) { it.key }
 
@@ -101,7 +108,6 @@ private fun ReportRowItem(report: ReportConfig, onClick: () -> Unit) {
 private fun NavHostController.openReport(report: ReportConfig) {
     val route = when (report.key) {
         "ageing" -> com.example.cashbookbd.accounts.AccountsMenu.ROUTE_AGEING
-        "auditTrail" -> com.example.cashbookbd.accounts.AccountsMenu.ROUTE_AUDIT_TRAIL
         "cashbook" -> Routes.CASHBOOK
         "ledger" -> Routes.LEDGER
         "bankbook" -> Routes.BANKBOOK
