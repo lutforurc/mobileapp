@@ -20,25 +20,25 @@
                 android:translateX="26.000"
                 android:translateY="26.000">
                 <group android:name="c0" android:pivotX="12" android:pivotY="12">
-                    <path android:fillColor="#1D5379" android:pathData="M8,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M8,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c1" android:pivotX="32" android:pivotY="12">
-                    <path android:fillColor="#1D5379" android:pathData="M28,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M28,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c2" android:pivotX="52" android:pivotY="12">
-                    <path android:fillColor="#1D5379" android:pathData="M48,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M48,4h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c4" android:pivotX="52" android:pivotY="52">
-                    <path android:fillColor="#1D5379" android:pathData="M48,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M48,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c5" android:pivotX="32" android:pivotY="52">
-                    <path android:fillColor="#1D5379" android:pathData="M28,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M28,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c6" android:pivotX="12" android:pivotY="52">
-                    <path android:fillColor="#1D5379" android:pathData="M8,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M8,44h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="c7" android:pivotX="12" android:pivotY="32">
-                    <path android:fillColor="#1D5379" android:pathData="M8,24h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
+                    <path android:fillColor="#FFFFFF" android:pathData="M8,24h8a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-8a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z" />
                 </group>
                 <group android:name="coin">
                     <path android:fillColor="#E56A35" android:pathData="M43.5,32a8.5,8.5 0 1 0 17,0a8.5,8.5 0 1 0 -17,0z" />

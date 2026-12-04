@@ -84,6 +84,8 @@ class AuthRepository(
 
     fun logout() {
         val token = tokenManager.getToken()
+        // A session from before the flag existed counts as a sign-in too.
+        if (token != null) com.example.cashbookbd.core.ServerConfig.markSignedIn()
         tokenManager.clear()
         // Revoke the token on the server too, so a copied token stops working and
         // the plan's device slot is freed. Fire-and-forget: logging out on the
@@ -164,6 +166,7 @@ class AuthRepository(
     /** What every successful sign-in does with the server's answer (password or Google). */
     private fun signedIn(data: LoginData, rememberMe: Boolean): LoginResult {
         tokenManager.saveToken(data.token!!, rememberMe)
+        com.example.cashbookbd.core.ServerConfig.markSignedIn()
         // A sign-in without a logout before it (an expired token) must not
         // inherit the last account's hidden menus either.
         clearUserState()

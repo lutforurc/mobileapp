@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch screen's fill: the sign-in zone's blue, so opening the app runs
+         straight into the login page (owner, 2026-12-04). XML cannot read the
+         Kotlin palette: keep this equal to heroZone (BrandSheet.BlueDeep, Color.kt). -->
+    <color name="splash_background">#FF1D5379</color>
+</resources>

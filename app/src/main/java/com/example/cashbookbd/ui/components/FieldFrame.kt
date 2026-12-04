@@ -86,6 +86,14 @@ val FormFieldShape = RoundedCornerShape(FormFieldRadius)
 private val FieldRingWidth = 2.dp
 
 /**
+ * `true` draws every field under it the way a focused one looks -- the card's
+ * fill inside the action-coloured ring -- whether focused or not. For fields on
+ * a coloured surface, where the quiet fill would not stand out: the sign-in
+ * card (owner, 2026-12-04).
+ */
+val LocalFieldOutlined = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
  * The shared chrome for every form field — design C's field: a borderless soft
  * fill with the field's name INSIDE the box, small and muted above the value.
  * While the input inside has focus the box turns to the sheet's own colour and
@@ -122,9 +130,11 @@ fun FieldFrame(
     val colors = MaterialTheme.appColors
     val density = LocalFieldDensity.current
     var focused by remember { mutableStateOf(false) }
+    // Outlined: the focused look at rest too (see [LocalFieldOutlined]).
+    val lit = focused || LocalFieldOutlined.current
     val ring = when {
         isError -> colors.dangerText
-        focused -> colors.action
+        lit -> colors.action
         else -> null
     }
     Row(
@@ -133,7 +143,7 @@ fun FieldFrame(
             .heightIn(min = density.height)
             .onFocusChanged { focused = it.hasFocus }
             .clip(FormFieldShape)
-            .background(if (focused) colors.card else colors.fieldFill)
+            .background(if (lit) colors.card else colors.fieldFill)
             .then(ring?.let { Modifier.border(FieldRingWidth, it, FormFieldShape) } ?: Modifier)
             .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
             // Vertical padding is on the text column, not the row: a 48dp

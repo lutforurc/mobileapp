@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 object ServerConfig {
     private const val PREFS = "cashbookbd.server"
     private const val KEY_URL = "base_url"
+    private const val KEY_SIGNED_IN = "signed_in_once"
 
     private var prefs: SharedPreferences? = null
 
@@ -32,6 +33,17 @@ object ServerConfig {
     val webOrigin: String get() = currentBaseUrl.trimEnd('/').removeSuffix("/api")
 
     val host: String get() = currentBaseUrl.toHttpUrlOrNull()?.host.orEmpty()
+
+    /**
+     * True once anybody has signed in on this phone. It then belongs to a
+     * company, so the login screen stops offering "New Company" (owner,
+     * 2026-12-04). Survives logout; only clearing the app's data resets it.
+     */
+    val hasSignedIn: Boolean get() = prefs?.getBoolean(KEY_SIGNED_IN, false) == true
+
+    fun markSignedIn() {
+        prefs?.edit()?.putBoolean(KEY_SIGNED_IN, true)?.apply()
+    }
 
     private const val DOMAIN = "cashbookbd.com"
 
@@ -54,10 +66,11 @@ object ServerConfig {
 
     /**
      * What the Change server field shows: the company code of the current
-     * server. A non-cashbookbd address (only possible in debug, or saved by an
-     * older version of the app) is shown whole so it can still be read.
+     * server, never an address (owner, 2026-12-04). A non-cashbookbd server
+     * (only possible in debug, or saved by an older version of the app) has no
+     * code, so the field starts empty; the dialog names the server under it.
      */
-    val currentCode: String get() = codeOf(currentBaseUrl) ?: currentBaseUrl
+    val currentCode: String get() = codeOf(currentBaseUrl).orEmpty()
 
     /**
      * Keeps the field to a company code while it is typed: uppercase is

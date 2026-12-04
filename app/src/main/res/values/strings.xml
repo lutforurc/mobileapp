@@ -48,8 +48,8 @@
     <string name="login_password_label">Enter password</string>
     <string name="login_show">Show</string>
     <string name="login_hide">Hide</string>
+    <string name="login_tagline">Business accounting make simple</string>
     <string name="login_welcome_title">Welcome back</string>
-    <string name="login_welcome_subtitle">Sign in to continue to your business</string>
     <string name="login_remember_me">Remember me</string>
     <string name="login_button">Log in</string>
     <string name="login_forgot_password">Forgot password?</string>
@@ -136,6 +136,7 @@
     <string name="dashboard_receive_remittance">Receive this remittance</string>
     <string name="server_change">Change server</string>
     <string name="server_dialog_hint">Company code</string>
+    <string name="server_current">Server: %1$s</string>
     <string name="server_save">Save</string>
     <string name="server_reset">Reset to default</string>
     <string name="server_cancel">Cancel</string>

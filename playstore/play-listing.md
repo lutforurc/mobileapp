@@ -24,7 +24,7 @@ Asset files referenced here live in this same `playstore/` folder.
 |---|---|---|
 | Framework | Native Android — Kotlin + Jetpack Compose, single `MainActivity` | `app/build.gradle.kts`, `MainActivity.kt` |
 | Application ID | `com.cashbookbd.app` (permanent) | `app/build.gradle.kts:126` |
-| Version name / code | `1.0.13` / `13` | `app/build.gradle.kts:129-130` |
+| Version name / code | `1.0.14` / `14` | `app/build.gradle.kts:129-130` |
 | minSdk / targetSdk / compileSdk | 24 / 36 / 37 | `app/build.gradle.kts:127-128`, `:100` |
 | Release backend | `https://my.cashbookbd.com/api/` (HTTPS) | `app/build.gradle.kts:46,187` |
 | Signing | `cashbookbd-release.keystore` via untracked `keystore.properties` | verified present |
@@ -258,6 +258,21 @@ do not upload them.
 **Contact email:** `support@cashbookbd.com` — ✅ printed on the live privacy
 policy, so the address is in use (§2)
 **Website:** `https://cashbookbd.com` — ✅ returns HTTP 200 (checked 2026-10-26)
+
+**Release notes (v1.0.14, ≤500 chars):**
+```
+<en-US>
+A new sign-in screen: the form sits in the middle with your logo above it.
+Changing server now asks only for your company code. Clearer password box
+when linking a Google account. New Company sign-up is shown only where new
+companies can be created.
+</en-US>
+<bn-BD>
+নতুন লগইন স্ক্রিন: ফর্ম মাঝখানে, উপরে লোগো। সার্ভার বদলাতে এখন শুধু
+কোম্পানির কোড দিলেই হবে। Google অ্যাকাউন্ট যুক্ত করার সময় পাসওয়ার্ডের ঘর
+আরও স্পষ্ট। নতুন কোম্পানি খোলার বোতাম এখন শুধু যেখানে খোলা যায় সেখানেই দেখাবে।
+</bn-BD>
+```
 
 **Release notes (v1.0.13, ≤500 chars):**
 ```

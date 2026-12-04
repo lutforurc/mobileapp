@@ -1,5 +1,6 @@
 package com.example.cashbookbd.navigation
 
+import com.example.cashbookbd.ui.theme.appColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import com.example.cashbookbd.ui.components.AppLoader
@@ -695,10 +696,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     }
 
     if (booting) {
-        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // The sign-in page without its card, so a cold start opens in the
+        // login page's own blue rather than on white (owner, 2026-12-04).
+        com.example.cashbookbd.ui.login.LoginBackdrop(modifier) {
             val error = bootError
             if (error == null) {
-                AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                AppLoader(color = MaterialTheme.appColors.onHeroZone)
             } else {
                 ErrorState(text = error, onRetry = { bootError = null; bootAttempt++ })
             }

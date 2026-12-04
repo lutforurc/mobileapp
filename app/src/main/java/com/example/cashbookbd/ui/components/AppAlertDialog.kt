@@ -6,13 +6,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.LocalAppColors
 import com.example.cashbookbd.ui.theme.SheetCornerRadius
+import com.example.cashbookbd.ui.theme.SheetShape
+import com.example.cashbookbd.ui.theme.appColors
 
 /*
  * ⚠️ THE APP'S ONLY DIALOGS. Every dialog goes through one of the three below;
@@ -102,6 +106,7 @@ fun AppDialog(
     neutralText: String? = null,
     onNeutral: (() -> Unit)? = null,
     dismissOnOutside: Boolean = true,
+    sheetStyle: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     AppDialogFrame(
@@ -109,6 +114,7 @@ fun AppDialog(
         onDismiss = onDismiss,
         modifier = modifier,
         dismissOnOutside = dismissOnOutside && dismissEnabled,
+        sheetStyle = sheetStyle,
         confirmButton = {
             PrimaryButton(
                 text = confirmText,
@@ -140,6 +146,8 @@ fun AppDialog(
 }
 
 /**
+ * @param sheetStyle draw the dialog as the sign-in sheet (square, its tinted fill).
+ *
  * The shared frame for a dialog whose buttons fit no standard pair: the title
  * style, shape and colours come from here, the buttons from the caller. Prefer
  * [AppDialog]; reach for this only when it genuinely cannot say it.
@@ -152,8 +160,18 @@ fun AppDialogFrame(
     modifier: Modifier = Modifier,
     dismissButton: (@Composable () -> Unit)? = null,
     dismissOnOutside: Boolean = true,
+    sheetStyle: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
+    val colors = MaterialTheme.appColors
+    // sheetStyle: the sign-in sheet's own look -- square, its tinted fill, white
+    // fields, and links in the zone's navy -- for a dialog on a signed-out screen.
+    val inks = if (sheetStyle) {
+        colors.copy(fieldFill = colors.authFieldFill, action = colors.heroZone)
+    } else {
+        colors
+    }
+    CompositionLocalProvider(LocalAppColors provides inks) {
     AlertDialog(
         onDismissRequest = { if (dismissOnOutside) onDismiss() },
         modifier = modifier,
@@ -167,10 +185,11 @@ fun AppDialogFrame(
         dismissButton = dismissButton,
         // Design C: the sheet's 28dp corner on all four sides, flat surface --
         // no tonal tint; the scrim alone separates it from the page.
-        shape = RoundedCornerShape(SheetCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surface,
+        shape = if (sheetStyle) SheetShape else RoundedCornerShape(SheetCornerRadius),
+        containerColor = if (sheetStyle) colors.authSheet else MaterialTheme.colorScheme.surface,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
     )
+    }
 }

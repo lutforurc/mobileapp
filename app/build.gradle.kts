@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -140,8 +141,8 @@ android {
         applicationId = "com.cashbookbd.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.0.13"
+        versionCode = 14
+        versionName = "1.0.14"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -178,7 +179,10 @@ android {
             // (e.g. "192.168.1.50") and add that IP to network_security_config.xml.
             // To point debug at production, restore the nibirnirman URL + empty IP.
             buildConfigField("String", "BASE_URL", javaStringLiteral(baseUrl))
-            buildConfigField("String", "LOCAL_HOST_IP", "\"10.0.2.2\"")
+            // Only a local ".test" vhost is remapped; a real domain keeps real DNS,
+            // or a debug APK on a phone would send my.cashbookbd.com to 10.0.2.2.
+            val localIp = if (URI(baseUrl).host.endsWith(".test")) "10.0.2.2" else ""
+            buildConfigField("String", "LOCAL_HOST_IP", javaStringLiteral(localIp))
 
             // Prefill login ONLY in debug, and ONLY if the developer opted in via
             // local.properties. Empty when unset, so a debug build still shows

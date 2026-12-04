@@ -1,6 +1,13 @@
 package com.example.cashbookbd.ui.login
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import com.example.cashbookbd.ui.components.LightStatusBarIcons
 import androidx.compose.foundation.Image
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.runtime.key
+import com.example.cashbookbd.core.ServerConfig
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -116,68 +123,57 @@ fun LoginScreen(
         }
     }
 
+    // Rebuilt when the server changes, so Google and New Company follow it.
+    var server by remember { mutableStateOf(ServerConfig.currentBaseUrl) }
     if (showServerDialog) {
-        ServerSelectorDialog(onClose = { showServerDialog = false })
+        ServerSelectorDialog(
+            onClose = { showServerDialog = false },
+            onServerChanged = { server = ServerConfig.currentBaseUrl },
+        )
     }
 
-    // Design C: the top half is the brand, nothing to tap; the
-    // form is a sheet at the bottom, so every input and the button sit in the
-    // thumb half.
+    // The whole screen is the brand zone with its bars; the form is a band
+    // floating in the middle of it (see AuthScaffold).
+    key(server) {
     AuthScaffold(
         snackbarHostState = snackbarHostState,
         modifier = modifier,
         heroFills = true,
         backdrop = { LoginBars(Modifier.matchParentSize()) },
         hero = {
-            // The tenant's logo inside a white outline, bare on the blue zone
-            // (owner, 2026-12-03: no white tile behind it). That needs the mark
-            // in white ink, logo_dark -- and the default set's logo_dark is
-            // inherited by every tenant, so BuildConfig.LOGO_HAS_WHITE_INK
-            // (app/build.gradle.kts) says whether it is really this tenant's.
-            // If not, the tenant's full-colour logo.png keeps a white plate:
-            // it was drawn for a light background.
-            //
-            // ⚠️ ALSO THE HIDDEN DOOR TO "Change server". Five quick taps, or a
-            // long press, open the dialog -- the way Android's Developer
-            // options open. There is no visible link: ordinary users never
-            // need to change server, and the admins who do are told the
+            // ⚠️ THE LOGO IS ALSO THE HIDDEN DOOR TO "Change server". Five quick
+            // taps, or a long press, open the dialog -- the way Android's
+            // Developer options open. There is no visible link: ordinary users
+            // never need to change server, and the admins who do are told the
             // gesture. No ripple and no countdown toast, so nothing gives it away.
-            val whiteInk = BuildConfig.LOGO_HAS_WHITE_INK
-            val outline = MaterialTheme.appColors.onHeroZone
-            Box(
-                modifier = Modifier
-                    .clip(SmallShape)
-                    .then(
-                        if (whiteInk) Modifier.border(1.5.dp, outline, SmallShape)
-                        else Modifier.background(outline)
-                    )
-                    .padding(10.dp),
-            ) {
-                Image(
-                    painter = painterResource(if (whiteInk) R.drawable.logo_dark else R.drawable.logo),
-                    contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier
-                        .height(LogoHeight)
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onLongPress = { showServerDialog = true },
-                                onTap = {
-                                    val now = System.currentTimeMillis()
-                                    logoTaps = if (now - lastLogoTap <= LOGO_TAP_GAP_MS) logoTaps + 1 else 1
-                                    lastLogoTap = now
-                                    if (logoTaps >= LOGO_TAPS_TO_OPEN) {
-                                        logoTaps = 0
-                                        showServerDialog = true
-                                    }
-                                },
-                            )
+            LoginBrand(
+                logoModifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = { showServerDialog = true },
+                        onTap = {
+                            val now = System.currentTimeMillis()
+                            logoTaps = if (now - lastLogoTap <= LOGO_TAP_GAP_MS) logoTaps + 1 else 1
+                            lastLogoTap = now
+                            if (logoTaps >= LOGO_TAPS_TO_OPEN) {
+                                logoTaps = 0
+                                showServerDialog = true
+                            }
                         },
-                )
-            }
-            // No welcome title here (owner, 2026-12-03): it only made the zone taller,
-            // and with the keyboard up that pushed the fields out of sight.
+                    )
+                },
+            )
         },
     ) {
+        // The card's own heading (owner, 2026-12-04): a short title, so the form reads as a card rather than loose fields.
+        Text(
+            text = stringResource(R.string.login_welcome_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = AppFontWeight.Bold,
+        )
+        Spacer(Modifier.height(16.dp))
+
+        AuthCardFields {
+        Column {
         // Identifier: email / phone / username
         AppTextField(
             value = uiState.identifier,
@@ -218,6 +214,8 @@ fun LoginScreen(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        }
+        }
 
         Spacer(Modifier.height(8.dp))
 
@@ -286,7 +284,9 @@ fun LoginScreen(
                 keyboardController?.hide()
                 viewModel.login()
             },
-            enabled = uiState.isSubmitEnabled,
+            icon = Icons.AutoMirrored.Filled.Login,
+            // Always the solid action (the pale disabled fill looked broken);
+            // login() itself ignores a tap while a field is empty.
             isLoading = uiState.isLoading,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -316,13 +316,96 @@ fun LoginScreen(
             rememberMe = uiState.rememberMe,
             text = "Google",
         ) {
-            SecondaryButton(
-                text = stringResource(R.string.login_new_company),
-                onClick = onRegisterClick,
-                enabled = !uiState.isLoading,
-                icon = Icons.Filled.PersonAddAlt1,
-                modifier = Modifier.weight(1f),
+            // Companies are created only on the central server (the web shows
+            // this only on app.cashbookbd.com), so a company's own server hides it.
+            // A phone that has signed in once already has its company.
+            if (ServerConfig.isDefault && !ServerConfig.hasSignedIn) {
+                SecondaryButton(
+                    text = stringResource(R.string.login_new_company),
+                    onClick = onRegisterClick,
+                    enabled = !uiState.isLoading,
+                    icon = Icons.Filled.PersonAddAlt1,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+    }
+}
+
+/**
+ * The logo, the app's name and its line, in the zone's inks -- the top of the
+ * sign-in page, and the whole of [LoginBackdrop].
+ *
+ * The tenant's logo sits inside a white outline, bare on the blue zone (owner,
+ * 2026-12-03: no white tile behind it). That needs the mark in white ink,
+ * logo_dark -- and the default set's logo_dark is inherited by every tenant, so
+ * BuildConfig.LOGO_HAS_WHITE_INK (app/build.gradle.kts) says whether it is
+ * really this tenant's. If not, the tenant's full-colour logo.png keeps a white
+ * plate: it was drawn for a light background.
+ */
+@Composable
+private fun LoginBrand(modifier: Modifier = Modifier, logoModifier: Modifier = Modifier) {
+    val whiteInk = BuildConfig.LOGO_HAS_WHITE_INK
+    val outline = MaterialTheme.appColors.onHeroZone
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .clip(SmallShape)
+                .then(
+                    if (whiteInk) Modifier.border(1.5.dp, outline, SmallShape)
+                    else Modifier.background(outline)
+                )
+                .padding(10.dp),
+        ) {
+            Image(
+                painter = painterResource(if (whiteInk) R.drawable.logo_dark else R.drawable.logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = logoModifier.height(LogoHeight),
             )
+        }
+        // The app's name under the mark (owner, 2026-12-04). No welcome title
+        // here (owner, 2026-12-03): it made the zone taller, and with the
+        // keyboard up that pushed the fields out of sight.
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = AppFontWeight.Bold,
+            color = outline,
+        )
+        Text(
+            text = stringResource(R.string.login_tagline),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.appColors.onHeroZoneMuted,
+        )
+    }
+}
+
+/**
+ * The sign-in page without its card (owner, 2026-12-04): the blue, the brand
+ * and the bars. The app's opening screen while it checks the session, so a
+ * cold start runs straight into the login page instead of a white flash.
+ * [content] goes under the brand -- the loader, or a boot error.
+ */
+@Composable
+fun LoginBackdrop(modifier: Modifier = Modifier, content: @Composable () -> Unit = {}) {
+    LightStatusBarIcons()
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.appColors.heroZone),
+    ) {
+        LoginBars(Modifier.matchParentSize())
+        Column(
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            LoginBrand()
+            Spacer(Modifier.height(32.dp))
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.appColors.onHeroZone) {
+                content()
+            }
         }
     }
 }
@@ -330,38 +413,37 @@ fun LoginScreen(
 /** The logo's drawn height inside its outline -- with the 10dp padding, a 68dp tile. */
 private val LogoHeight = 48.dp
 
-/** A bar is square at the foot, where it stands on the sheet. */
+/** A bar is square at the foot, where it stands on the screen's bottom edge. */
 private val BarShape = RoundedCornerShape(topStart = SmallCornerRadius, topEnd = SmallCornerRadius)
 
 /**
- * The logo's three rising bars as large solid blocks, standing on the sheet's
- * edge at the right of the zone -- the screen's one decoration. Two in a step
- * up from the zone's blue, the tallest in the brand teal; heights follow the
- * zone, so they keep their proportion on a short phone.
+ * The screen's one decoration: the logo's three rising bars, standing on the
+ * bottom edge at the right and running the whole height of the page (owner,
+ * 2026-12-04): the first a little short, the next taller, the teal one from top
+ * to bottom. Behind the sign-in card they are simply covered by it.
  */
 @Composable
 private fun LoginBars(modifier: Modifier = Modifier) {
     val step = MaterialTheme.appColors.onHeroZone.asStripe()
-    val bars = listOf(
-        0.27f to step,
-        0.43f to step,
-        0.60f to MaterialTheme.colorScheme.tertiary,
-    )
+    val teal = MaterialTheme.colorScheme.tertiary
     Row(
         modifier = modifier.padding(end = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
         verticalAlignment = Alignment.Bottom,
     ) {
-        bars.forEach { (fraction, color) ->
+        BarHeights.forEachIndexed { index, fraction ->
             Box(
                 Modifier
                     .width(34.dp)
                     .fillMaxHeight(fraction)
-                    .background(color, BarShape),
+                    .background(if (index == BarHeights.lastIndex) teal else step, BarShape),
             )
         }
     }
 }
+
+/** Each bar's share of the page's height, left to right. */
+private val BarHeights = listOf(0.74f, 0.84f, 0.94f)
 
 /** Taps on the logo that open Change server, and the longest pause between two of them. */
 private const val LOGO_TAPS_TO_OPEN = 5

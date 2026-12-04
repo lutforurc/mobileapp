@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Android 12+: the splash shows the mark turning instead of the still launcher icon. -->
+    <!-- Android 12+: the splash shows the mark turning instead of the still launcher icon,
+         white on the login page's blue (owner, 2026-12-04). -->
     <style name="Theme.CashBookbd" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
         <item name="android:windowSplashScreenAnimationDuration">1000</item>
     </style>

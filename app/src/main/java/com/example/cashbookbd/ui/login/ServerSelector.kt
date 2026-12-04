@@ -1,6 +1,8 @@
 package com.example.cashbookbd.ui.login
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -8,17 +10,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.ServerConfig
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppTextField
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.theme.appColors
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * The "Change server" dialog. It asks only for the company code ("krf"),
@@ -58,7 +63,9 @@ fun ServerSelectorDialog(onClose: () -> Unit, onServerChanged: () -> Unit = {}) 
         confirmText = stringResource(R.string.server_save),
         onConfirm = {
             val url = ServerConfig.normalize(input)
-            if (url == null) {
+            if (input.isBlank()) {
+                onClose() // nothing typed: keep the current server
+            } else if (url == null) {
                 error = R.string.server_invalid
             } else if (url == ServerConfig.currentBaseUrl) {
                 onClose()
@@ -73,24 +80,31 @@ fun ServerSelectorDialog(onClose: () -> Unit, onServerChanged: () -> Unit = {}) 
         },
         onDismiss = onClose,
         isLoading = busy,
+        // Reset sits with the other buttons; hidden when already on the default.
+        neutralText = if (ServerConfig.isDefault) null else stringResource(R.string.server_reset),
+        onNeutral = { switchTo(ServerConfig.defaultBaseUrl) },
+        sheetStyle = true,
     ) {
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AppTextField(
                 value = input,
                 onValueChange = { input = ServerConfig.cleanCode(it); error = null },
                 label = stringResource(R.string.server_dialog_hint),
                 enabled = !busy,
                 keyboardType = KeyboardType.Ascii,
+                modifier = Modifier.fillMaxWidth(),
             )
-            error?.let {
-                Text(stringResource(it), color = MaterialTheme.colorScheme.error,
+            // The server the typed code leads to, or the one in use now.
+            val host = ServerConfig.normalize(input)?.toHttpUrlOrNull()?.host ?: ServerConfig.host
+            val problem = error
+            if (problem != null) {
+                Text(stringResource(problem), color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(stringResource(R.string.server_current, host),
+                    color = MaterialTheme.appColors.textMuted,
                     style = MaterialTheme.typography.bodySmall)
             }
-            LinkButton(
-                text = stringResource(R.string.server_reset),
-                onClick = { switchTo(ServerConfig.defaultBaseUrl) },
-                enabled = !busy && !ServerConfig.isDefault,
-            )
         }
     }
 }

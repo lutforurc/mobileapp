@@ -48,8 +48,8 @@
     <string name="login_password_label">পাসওয়ার্ড লিখুন</string>
     <string name="login_show">দেখান</string>
     <string name="login_hide">লুকান</string>
+    <string name="login_tagline">ব্যবসার হিসাব এখন সহজ</string>
     <string name="login_welcome_title">আবার স্বাগতম</string>
-    <string name="login_welcome_subtitle">আপনার ব্যবসায় প্রবেশ করতে সাইন ইন করুন</string>
     <string name="login_remember_me">আমাকে মনে রাখুন</string>
     <string name="login_button">লগ ইন</string>
     <string name="login_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
@@ -136,6 +136,7 @@
     <string name="dashboard_receive_remittance">এই রেমিট্যান্স গ্রহণ করুন</string>
     <string name="server_change">সার্ভার পরিবর্তন</string>
     <string name="server_dialog_hint">কোম্পানি কোড</string>
+    <string name="server_current">সার্ভার: %1$s</string>
     <string name="server_save">সংরক্ষণ</string>
     <string name="server_reset">ডিফল্টে ফিরুন</string>
     <string name="server_cancel">বাতিল</string>

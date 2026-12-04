@@ -193,6 +193,9 @@ fun GoogleSignInButton(
             isLoading = busy,
             confirmEnabled = password.isNotEmpty(),
             dismissOnOutside = false,
+            // Same look as the Change server dialog: the field stands out on the
+            // tinted sheet instead of melting into a white one.
+            sheetStyle = true,
         ) {
             Column {
                 Text(
