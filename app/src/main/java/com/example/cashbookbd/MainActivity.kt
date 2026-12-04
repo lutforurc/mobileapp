@@ -113,6 +113,14 @@ class MainActivity : ComponentActivity() {
                 syncServerLanguage(context, serverLanguage)
             }
 
+            // The account menu's Text size, on top of the phone's own Font size.
+            val textScale by com.example.cashbookbd.core.TextSizePref.scale(context)
+                .collectAsStateWithLifecycle()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides
+                    androidx.compose.ui.unit.Density(density.density, density.fontScale * textScale),
+            ) {
             CashBookbdTheme(darkTheme = darkTheme, userTheme = userTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -134,6 +142,7 @@ class MainActivity : ComponentActivity() {
                     }
                     }
                 }
+            }
             }
         }
     }

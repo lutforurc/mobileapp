@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.cashbookbd.ui.theme.asStripe
 import androidx.compose.material3.LocalContentColor
 import com.example.cashbookbd.ui.theme.asGridLine
@@ -220,6 +222,21 @@ fun <T> ReportTable(
      */
     reloading: Boolean = false,
 ) {
+    // A fixed column widens to its longest one-line value, so a big amount
+    // (1,78,76,95,691.00) shows in full instead of ending in "..." (owner,
+    // 2026-12-04). The table already scrolls sideways when it is too wide.
+    val measurer = rememberTextMeasurer()
+    val cellStyle = MaterialTheme.typography.bodySmall
+    val density = LocalDensity.current
+    @Suppress("NAME_SHADOWING")
+    val columns = remember(columns, data, footerRows, cellStyle, density) {
+        fitFixedColumns(columns, data, footerRows) { text ->
+            with(density) {
+                measurer.measure(text, cellStyle.copy(fontWeight = AppFontWeight.Bold), maxLines = 1)
+                    .size.width.toDp()
+            }
+        }
+    }
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
 
@@ -700,3 +717,43 @@ private fun gridLineColorFor(rowBackground: Color?): Color {
 private fun GridVGap() {
     Spacer(Modifier.width(GridLine))
 }
+
+/**
+ * [columns] with each [ReportColWidth.Fixed] column widened, when needed, to
+ * fit its longest text cell (body and single-span footer cells).
+ * Only the few longest strings are measured: a ledger can have thousands of rows.
+ */
+private fun <T> fitFixedColumns(
+    columns: List<ReportColumn<T>>,
+    data: List<T>,
+    footerRows: List<List<ReportFooterCell>>,
+    measure: (String) -> Dp,
+): List<ReportColumn<T>> = columns.mapIndexed { i, col ->
+    val width = col.width as? ReportColWidth.Fixed ?: return@mapIndexed col
+    val cells = data.mapIndexedNotNull { index, row -> col.render(row, index) as? ReportTableCell.Text }
+        .toMutableList()
+    footerRows.forEach { footer ->
+        var at = 0
+        footer.forEach { fc ->
+            if (at == i && fc.colSpan == 1) (fc.cell as? ReportTableCell.Text)?.let(cells::add)
+            at += fc.colSpan
+        }
+    }
+    // A cell allowed to wrap (a name, a narration) goes on one line too -- the
+    // table scrolls, so there is no need to stack it (owner, 2026-12-04) -- up
+    // to [MaxWrapFit]; text longer than that still wraps at that width.
+    val need = cells.filter { it.text.isNotEmpty() }
+        .sortedByDescending { it.text.length + it.startPadding.value / 6 }
+        .take(3)
+        .maxOfOrNull {
+            val w = measure(it.text) + CellPadH * 2 + it.startPadding + FitSlack
+            if (it.maxLines > 1) minOf(w, MaxWrapFit) else w
+        }
+    if (need != null && need > width.dp) col.copy(width = ReportColWidth.Fixed(need)) else col
+}
+
+/** The widest a wrapping column grows to put its text on one line. */
+private val MaxWrapFit = 360.dp
+
+/** Room for a highlight border and rounding, so a fitted value never just misses. */
+private val FitSlack = 6.dp

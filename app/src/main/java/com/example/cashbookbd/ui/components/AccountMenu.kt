@@ -29,6 +29,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.theme.appColors
+import androidx.compose.runtime.collectAsState
+import kotlin.math.roundToInt
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -103,6 +106,9 @@ fun AccountMenu(
     avatarTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var showTextSize by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    if (showTextSize) TextSizeDialog(onClose = { showTextSize = false })
 
     Box(modifier = modifier) {
         IconButton(onClick = { expanded = true }) {
@@ -128,6 +134,15 @@ fun AccountMenu(
             items.filterNot { it.afterToggles }.forEach { item ->
                 AccountMenuEntry(item, onDismiss = { expanded = false })
             }
+
+            // Text size: this phone's own, next to Menu and Language (owner, 2026-12-04).
+            val textScale by com.example.cashbookbd.core.TextSizePref.scale(context)
+                .collectAsState()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.account_text_size)) },
+                trailingIcon = { Text("${(textScale * 100).roundToInt()}%") },
+                onClick = { expanded = false; showTextSize = true },
+            )
 
             // Owner's place for it: just above Language.
             if (onMenuStyleChange != null) {
@@ -666,3 +681,58 @@ fun accountMenuItems(
 
 private val AvatarSize = 32.dp
 private val MenuWidth = 240.dp
+
+/**
+ * The text size slider, 80-150%. The app follows the slider as it moves;
+ * Cancel puts back the size it opened with, and Default returns to 100%, the
+ * size the app has always had.
+ */
+@Composable
+private fun TextSizeDialog(onClose: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val pref = com.example.cashbookbd.core.TextSizePref
+    val start = remember { pref.scale(context).value }
+    val scale by pref.scale(context).collectAsState()
+    AppDialog(
+        title = stringResource(R.string.account_text_size),
+        confirmText = stringResource(R.string.common_done),
+        onConfirm = onClose,
+        onDismiss = { pref.set(context, start); onClose() },
+        dismissText = stringResource(R.string.common_cancel),
+        neutralText = stringResource(R.string.text_size_default),
+        onNeutral = { pref.set(context, pref.DEFAULT) },
+        sheetStyle = true,
+    ) {
+        androidx.compose.foundation.layout.Column {
+            Text(
+                stringResource(R.string.text_size_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textMuted,
+            )
+            androidx.compose.foundation.layout.Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("80%", style = MaterialTheme.typography.bodySmall)
+                androidx.compose.material3.Slider(
+                    value = scale,
+                    onValueChange = { pref.set(context, (it * 20).roundToInt() / 20f) },
+                    valueRange = pref.MIN..pref.MAX,
+                    steps = 13, // 5% steps
+                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                )
+                Text("150%", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                "${(scale * 100).roundToInt()}%",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = com.example.cashbookbd.ui.theme.AppFontWeight.Bold,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            Text(
+                stringResource(R.string.text_size_sample),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}

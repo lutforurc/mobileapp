@@ -27,6 +27,10 @@
     <string name="account_language_bangla">BN</string>
     <string name="account_language">Language</string>
     <string name="account_menu_style">Menu</string>
+    <string name="account_text_size">Text size</string>
+    <string name="text_size_hint">Every screen of the app on this phone reads at this size.</string>
+    <string name="text_size_default">Default (100%%)</string>
+    <string name="text_size_sample">Sample: Cash Book 1,78,76,95,691.00</string>
     <string name="menu_style_normal">Normal</string>
     <string name="menu_style_modern">Modern</string>
     <string name="account_log_out">Log Out</string>

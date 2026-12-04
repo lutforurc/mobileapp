@@ -27,6 +27,10 @@
     <string name="account_language_bangla">BN</string>
     <string name="account_language">ভাষা</string>
     <string name="account_menu_style">মেনু</string>
+    <string name="account_text_size">লেখার আকার</string>
+    <string name="text_size_hint">এই ফোনে অ্যাপের সব স্ক্রিন এই আকারে দেখাবে।</string>
+    <string name="text_size_default">ডিফল্ট (100%%)</string>
+    <string name="text_size_sample">নমুনা: ক্যাশ বুক 1,78,76,95,691.00</string>
     <string name="menu_style_normal">নরমাল</string>
     <string name="menu_style_modern">মডার্ন</string>
     <string name="account_log_out">লগ আউট</string>

@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import com.example.cashbookbd.core.LocalDigits
 import com.example.cashbookbd.core.NavigationLabels
 
@@ -51,8 +53,38 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
+    val shown = LocalDigits.of(NavigationLabels.of(text))
+    if (isNumberText(shown)) {
+        // A number is never cut to "1,78,76,95,6...": it stays on one line and
+        // shrinks just enough to fit its space (owner, 2026-12-04).
+        val size = fontSize.takeIf { it != TextUnit.Unspecified } ?: style.fontSize
+        MaterialText(
+            text = shown,
+            modifier = modifier,
+            color = color,
+            fontStyle = fontStyle,
+            fontWeight = fontWeight,
+            fontFamily = fontFamily,
+            letterSpacing = letterSpacing,
+            textDecoration = textDecoration,
+            textAlign = textAlign,
+            lineHeight = lineHeight,
+            overflow = TextOverflow.Clip,
+            softWrap = false,
+            maxLines = 1,
+            minLines = minLines,
+            onTextLayout = onTextLayout,
+            style = if (size != TextUnit.Unspecified) style.copy(fontSize = size) else style,
+            autoSize = if (size.isSp) {
+                TextAutoSize.StepBased(minFontSize = (size.value * MIN_SHRINK).sp, maxFontSize = size, stepSize = 0.5.sp)
+            } else {
+                null
+            },
+        )
+        return
+    }
     MaterialText(
-        text = LocalDigits.of(NavigationLabels.of(text)),
+        text = shown,
         modifier = modifier,
         color = color,
         fontSize = fontSize,
@@ -112,3 +144,12 @@ fun Text(
         style = style,
     )
 }
+
+/** The smallest a number shrinks to, as a share of its own size. */
+private const val MIN_SHRINK = 0.6f
+
+private const val NUMBER_CHARS = "0123456789০১২৩৪৫৬৭৮৯,.-+()%৳/: "
+
+/** An amount, count, date or time: digits and their punctuation only. */
+internal fun isNumberText(text: String): Boolean =
+    text.any { it.isDigit() } && text.all { it in NUMBER_CHARS }
