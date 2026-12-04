@@ -266,8 +266,7 @@ class GenericReportViewModel(
             ?.selected?.let { it.sendValue ?: it.label }.orEmpty() else ""
         _uiState.update {
             it.copy(
-                isReportLoading = true, reportError = null, appliedSearch = it.searchQuery,
-                appliedProductId = productFieldId, appliedProductLabel = productFieldLabel,
+                isReportLoading = true, reportError = null,
             )
         }
 
@@ -304,7 +303,14 @@ class GenericReportViewModel(
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(isReportLoading = false, result = result.data, reportError = null)
+                    // The applied search/product are committed with the answer they
+                    // produced, so a reload or a failed request never re-filters
+                    // the rows on screen by a term they weren't drawn for.
+                    it.copy(
+                        isReportLoading = false, result = result.data, reportError = null,
+                        appliedSearch = state.searchQuery,
+                        appliedProductId = productFieldId, appliedProductLabel = productFieldLabel,
+                    )
                 }
 
                 is Resource.Error -> _uiState.update {

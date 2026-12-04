@@ -318,7 +318,7 @@ private fun GeneralLedgerTable(
                 when {
                     row != null -> cellText(if (row.debit != 0.0) AmountFormat.format(row.debit) else "-")
                     line.total == GL_TOTAL ->
-                        cellText(AmountFormat.format(abs(line.account.debit)), bold = true, color = totalInk)
+                        cellText(AmountFormat.formatOrDash(abs(line.account.debit)), bold = true, color = totalInk)
                     else -> ReportTableCell.Empty
                 }
             })
@@ -327,7 +327,7 @@ private fun GeneralLedgerTable(
                 when {
                     row != null -> cellText(if (row.credit != 0.0) AmountFormat.format(row.credit) else "-")
                     line.total == GL_TOTAL ->
-                        cellText(AmountFormat.format(abs(line.account.credit)), bold = true, color = totalInk)
+                        cellText(AmountFormat.formatOrDash(abs(line.account.credit)), bold = true, color = totalInk)
                     else -> ReportTableCell.Empty
                 }
             })

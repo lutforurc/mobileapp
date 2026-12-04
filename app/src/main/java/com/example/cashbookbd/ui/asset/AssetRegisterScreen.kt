@@ -110,6 +110,8 @@ data class AssetRegisterUiState(
     val lastPage: Int = 1,
     val total: Int = 0,
     val message: String? = null,
+    /** [message] is a refusal or failure, drawn in the danger tone, not success. */
+    val messageIsError: Boolean = false,
     val pendingDelete: AssetRow? = null,
     val isDeleting: Boolean = false,
     val years: AssetYearsShown? = null,
@@ -235,6 +237,7 @@ class AssetRegisterViewModel(
                     it.copy(
                         isYearsLoading = false,
                         message = result.message,
+                        messageIsError = true,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
                 }
@@ -256,7 +259,7 @@ class AssetRegisterViewModel(
             when (val result = repository.deleteAsset(row.id)) {
                 is Resource.Success -> {
                     _uiState.update {
-                        it.copy(isDeleting = false, pendingDelete = null, message = result.data)
+                        it.copy(isDeleting = false, pendingDelete = null, message = result.data, messageIsError = false)
                     }
                     load()
                 }
@@ -268,6 +271,7 @@ class AssetRegisterViewModel(
                         // asset is disposed of rather than deleted. The server's
                         // sentence says exactly that.
                         message = result.message,
+                        messageIsError = true,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
                 }
@@ -277,7 +281,7 @@ class AssetRegisterViewModel(
     }
 
     fun onSaved(message: String) {
-        _uiState.update { it.copy(message = message) }
+        _uiState.update { it.copy(message = message, messageIsError = false) }
         load()
     }
 
@@ -440,7 +444,7 @@ fun AssetRegisterScreen(
                         LinkButton(text = "Dismiss", onClick = viewModel::onMessageShown)
                     }
                 }
-                state.message?.let { AssetNotice(text = it, tone = AssetTone.Success) }
+                state.message?.let { AssetNotice(text = it, tone = if (state.messageIsError) AssetTone.Danger else AssetTone.Success) }
             }
 
             when {

@@ -221,10 +221,11 @@ fun cashFlowRows(report: CashFlowStatementReport): List<CashFlowRow> {
 
 /**
  * The web's `amountText`: a blank cell for a heading, a parenthesised figure for
- * a negative, thousands otherwise.
+ * a negative, "-" for zero, thousands otherwise.
  */
 fun cashFlowAmountText(value: Double?): String {
     if (value == null) return ""
+    if (value == 0.0) return "-"
     val text = com.example.cashbookbd.core.AmountFormat.format(abs(value))
     return if (value < 0) "($text)" else text
 }

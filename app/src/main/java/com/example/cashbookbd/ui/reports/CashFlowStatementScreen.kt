@@ -197,6 +197,15 @@ private fun CashFlowContent(state: CashFlowStatementUiState) {
 private fun CashFlowTable(rows: List<CashFlowRow>) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val sectionBg = MaterialTheme.colorScheme.surfaceVariant
+    // Subtotal / total rows wear the summary band, as in every other report.
+    val summaryBg = MaterialTheme.colorScheme.secondaryContainer
+    val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
+    fun CashFlowRow.isSummary() = kind == CashFlowRowKind.SUBTOTAL || kind == CashFlowRowKind.TOTAL
+    fun CashFlowRow.ink() = when {
+        kind == CashFlowRowKind.NOTE -> muted
+        isSummary() -> summaryInk
+        else -> androidx.compose.ui.graphics.Color.Unspecified
+    }
     val columns = listOf(
         ReportColumn<CashFlowRow>("Particulars", ReportColWidth.Weight(1f)) { row, _ ->
             val bold = row.kind == CashFlowRowKind.SECTION ||
@@ -205,7 +214,7 @@ private fun CashFlowTable(rows: List<CashFlowRow>) {
             cellText(
                 text = row.label,
                 bold = bold,
-                color = if (row.kind == CashFlowRowKind.NOTE) muted else androidx.compose.ui.graphics.Color.Unspecified,
+                color = row.ink(),
                 maxLines = 4,
                 startPadding = if (row.kind == CashFlowRowKind.LINE) 16.dp else 0.dp,
             )
@@ -215,7 +224,7 @@ private fun CashFlowTable(rows: List<CashFlowRow>) {
             cellText(
                 text = cashFlowAmountText(row.amount),
                 bold = bold,
-                color = if (row.kind == CashFlowRowKind.NOTE) muted else androidx.compose.ui.graphics.Color.Unspecified,
+                color = row.ink(),
             )
         },
     )
@@ -224,6 +233,12 @@ private fun CashFlowTable(rows: List<CashFlowRow>) {
         columns = columns,
         data = rows,
         scrollable = false,
-        rowBackground = { row, _ -> if (row.kind == CashFlowRowKind.SECTION) sectionBg else null },
+        rowBackground = { row, _ ->
+            when {
+                row.kind == CashFlowRowKind.SECTION -> sectionBg
+                row.isSummary() -> summaryBg
+                else -> null
+            }
+        },
     )
 }
