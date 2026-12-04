@@ -195,6 +195,11 @@ class EmployeeFormViewModel(
                         isLoading = false,
                         selectedBranch = it.selectedBranch
                             ?: bundle.branches.firstOrNull()?.let { b -> SelectorOption(b.id, b.name) },
+                        // Male to start with, as on the web (its sex '1').
+                        selectedSex = it.selectedSex
+                            ?: (bundle.sexes.firstOrNull { s -> s.name.trim().equals("Male", ignoreCase = true) }
+                                ?: bundle.sexes.firstOrNull { s -> s.id == "1" })
+                                ?.let { s -> SelectorOption(s.id, s.name) },
                     )
                 }
                 return@launch
