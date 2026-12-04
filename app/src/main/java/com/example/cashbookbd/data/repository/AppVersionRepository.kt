@@ -49,7 +49,8 @@ class AppVersionRepository(private val api: ApiService, context: Context) {
 
     suspend fun check(): AppVersionInfo? = withContext(Dispatchers.IO) {
         try {
-            withTimeoutOrNull(5_000) {
+            // 15s: a cold start (new DNS + TLS while the app loads) took over 5s and lost the check.
+            withTimeoutOrNull(15_000) {
                 val response = api.checkAppVersion(
                     ServerConfig.VERSION_CHECK_URL,
                     "1",

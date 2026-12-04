@@ -98,7 +98,10 @@ fun AppUpdateGate(content: @Composable () -> Unit) {
         // cancelled right away still runs the finally that resets `checking`.
         scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
             try {
-                val info = repository.check() ?: return@launch
+                // One more try a few seconds on: the first can fail while the app starts.
+                val info = repository.check()
+                    ?: run { kotlinx.coroutines.delay(5_000); repository.check() }
+                    ?: return@launch
                 AppUpdateState.lastCheckAt = now
                 AppUpdateState.prompt.value =
                     decideUpdatePrompt(info, BuildConfig.VERSION_CODE, repository.laterCode)
