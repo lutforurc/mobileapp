@@ -704,6 +704,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 AppLoader(color = MaterialTheme.appColors.onHeroZone)
             } else {
                 ErrorState(text = error, onRetry = { bootError = null; bootAttempt++ })
+                // A way out when the server keeps refusing (moved, shut down):
+                // back to the login page, where Change server lives.
+                com.example.cashbookbd.ui.components.LinkButton(
+                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.login_sign_out),
+                    onClick = {
+                        authRepository.logout()
+                        loggedIn = false
+                        booting = false
+                    },
+                    color = MaterialTheme.appColors.onHeroZone,
+                )
             }
         }
         return

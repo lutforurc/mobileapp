@@ -319,7 +319,7 @@ fun LoginScreen(
             // Companies are created only on the central server (the web shows
             // this only on app.cashbookbd.com), so a company's own server hides it.
             // A phone that has signed in once already has its company.
-            if (ServerConfig.isDefault && !ServerConfig.hasSignedIn) {
+            if (ServerConfig.isCentral && !ServerConfig.hasSignedIn) {
                 SecondaryButton(
                     text = stringResource(R.string.login_new_company),
                     onClick = onRegisterClick,

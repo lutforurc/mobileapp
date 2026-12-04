@@ -29,6 +29,9 @@ object ServerConfig {
 
     val isDefault: Boolean get() = currentBaseUrl == BuildConfig.BASE_URL
 
+    /** The central server, the only one where a company can be created. */
+    val isCentral: Boolean get() = host.equals("my.$DOMAIN", ignoreCase = true)
+
     /** "https://my.cashbookbd.com/api/" → "https://my.cashbookbd.com" (web/image origin). */
     val webOrigin: String get() = currentBaseUrl.trimEnd('/').removeSuffix("/api")
 

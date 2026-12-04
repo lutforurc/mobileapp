@@ -79,7 +79,9 @@ class AuthRepository(
     fun enforceRememberMePolicy() {
         if (policyApplied) return
         policyApplied = true
-        tokenManager.clearTokenIfNotRemembered()
+        // A full logout, not just dropping it here: the token is revoked on
+        // the server too, so a copy of it stops working.
+        if (tokenManager.isLoggedIn() && !tokenManager.isRememberMeEnabled()) logout()
     }
 
     fun logout() {

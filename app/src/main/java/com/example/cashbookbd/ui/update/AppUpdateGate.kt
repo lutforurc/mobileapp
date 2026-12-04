@@ -94,7 +94,9 @@ fun AppUpdateGate(content: @Composable () -> Unit) {
             return@LifecycleEventEffect
         }
         AppUpdateState.checking = true
-        scope.launch {
+        // UNDISPATCHED: the try is entered before launch returns, so a scope
+        // cancelled right away still runs the finally that resets `checking`.
+        scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
             try {
                 val info = repository.check() ?: return@launch
                 AppUpdateState.lastCheckAt = now

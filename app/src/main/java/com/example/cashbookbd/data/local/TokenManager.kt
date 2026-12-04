@@ -29,7 +29,7 @@ class TokenManager(context: Context) {
     /**
      * Persists the token and records whether the user asked to stay signed in.
      * When [rememberMe] is false the token is dropped at the next cold start
-     * (see [clearTokenIfNotRemembered]), so the session doesn't survive an app
+     * (see [AuthRepository.enforceRememberMePolicy]), so the session doesn't survive an app
      * restart.
      */
     @Synchronized
@@ -57,10 +57,6 @@ class TokenManager(context: Context) {
      * Call once at process start: if the last login opted out of "Remember me",
      * discard the stored token so the user must sign in again.
      */
-    fun clearTokenIfNotRemembered() {
-        if (!isRememberMeEnabled()) clear()
-    }
-
     /** Drops the token AND the settings cached for it (same file, one edit). */
     @Synchronized
     fun clear() {

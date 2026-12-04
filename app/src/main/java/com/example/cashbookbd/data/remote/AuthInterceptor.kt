@@ -18,6 +18,11 @@ class AuthInterceptor(
         // A call that names its own token (logout revoking the previous one)
         // keeps it — never swap in whoever has signed in since.
         if (chain.request().header("Authorization") != null) return chain.proceed(chain.request())
+        // The token is only for the server the user signed in to: the version
+        // check goes to my.cashbookbd.com, which must never see a krf token.
+        if (!chain.request().url.host.equals(com.example.cashbookbd.core.ServerConfig.host, ignoreCase = true)) {
+            return chain.proceed(chain.request())
+        }
         val token = tokenProvider()?.takeIf { it.isNotBlank() }
             ?: return chain.proceed(chain.request())
 
