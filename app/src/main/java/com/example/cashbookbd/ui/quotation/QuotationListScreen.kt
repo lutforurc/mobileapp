@@ -197,7 +197,7 @@ fun QuotationListScreen(navController: NavHostController, onLogout: () -> Unit) 
             ReportTableCell.Slot { QuotationStatusChip(r.jInt("status") ?: 1) }
         },
         ReportColumn<JsonObject>("INVOICE", ReportColWidth.Fixed(80.dp)) { r, _ -> cellText(if (r.jBool("invoiced")) "Invoiced" else "-") },
-        ReportColumn<JsonObject>("ACTIONS", ReportColWidth.Fixed(320.dp)) { r, _ ->
+        ReportColumn<JsonObject>("ACTIONS", ReportColWidth.Fixed(310.dp)) { r, _ ->
             ReportTableCell.Slot {
                 QuotationActions(
                     row = r,
@@ -205,6 +205,7 @@ fun QuotationListScreen(navController: NavHostController, onLogout: () -> Unit) 
                     onMessage = { message = it },
                     onExpired = { expired = true },
                     onChanged = { load() },
+                    compact = true,
                 )
             }
         },

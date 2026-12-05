@@ -85,6 +85,8 @@ data class EmployeeLoanEdit(
     val remarks: String,
     val amount: Double,
     val manualVoucherNo: String,
+    /** Monthly installment; 0 = deduct the whole balance (web 799169a8). */
+    val installment: Double = 0.0,
 )
 
 /** One pending line of a multi-row Cash Received/Payment batch. */
@@ -140,6 +142,7 @@ class TransactionRepository(
         remarks: String,
         trackedProductId: String = "",
         manualVoucherNo: String = "",
+        installment: Double = 0.0,
     ): Resource<String> = withContext(ioDispatcher) {
         val tempId = System.currentTimeMillis()
         try {
@@ -179,6 +182,7 @@ class TransactionRepository(
                     spec.endpoint,
                     lineRow(tempId, selections.getValue("account"), remarks, amount).apply {
                         addProperty("manual_voucher_no", manualVoucherNo)
+                        if (installment > 0) addProperty("installment", installment) else add("installment", com.google.gson.JsonNull.INSTANCE)
                     },
                 )
             }
@@ -735,6 +739,7 @@ class TransactionRepository(
                     remarks = d.text("remarks"),
                     amount = d.number("amount"),
                     manualVoucherNo = d.text("manual_voucher_no"),
+                    installment = d.number("installment"),
                 )
             )
         } catch (e: IOException) {
@@ -751,6 +756,7 @@ class TransactionRepository(
         remarks: String,
         amount: Double,
         manualVoucherNo: String,
+        installment: Double = 0.0,
     ): Resource<String> = postForMessage {
         api.postObject(
             "hrms/loan/update",
@@ -762,6 +768,8 @@ class TransactionRepository(
                 addProperty("remarks", remarks)
                 addProperty("amount", amount)
                 addProperty("manual_voucher_no", manualVoucherNo)
+                // Blank (null) = deduct the whole balance; also clears an old one.
+                if (installment > 0) addProperty("installment", installment) else add("installment", com.google.gson.JsonNull.INSTANCE)
             },
         )
     }

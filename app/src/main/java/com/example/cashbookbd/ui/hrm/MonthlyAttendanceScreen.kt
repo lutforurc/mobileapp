@@ -487,7 +487,7 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
-            text = "Attendance for the Month of ${state.monthYear.toDisplay()}",
+            text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_month_attendance_title, state.monthYear.toDisplay()),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = AppFontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -652,8 +652,10 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                     .distinct()
                 if (otherBranches.isNotEmpty()) {
                     Text(
-                        text = "Boxed marks were given at another branch: " +
+                        text = androidx.compose.ui.res.stringResource(
+                            com.example.cashbookbd.R.string.hrm_boxed_marks,
                             otherBranches.joinToString(", "),
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.appColors.textOnScreenMuted,
                         modifier = Modifier.padding(horizontal = 16.dp),

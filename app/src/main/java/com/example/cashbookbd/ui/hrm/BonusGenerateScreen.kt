@@ -309,9 +309,12 @@ fun BonusGenerateScreen(
     if (state.showConfirm) {
         AppAlertDialog(
             title = "Generate bonus?",
-            message = "This will create the \"${state.bonusTitle.label}\" sheet for " +
-                "${state.rows.size} employee(s), total " +
-                "${AmountFormat.format(state.totalBonus)}. This posts real vouchers.",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_bonus_confirm,
+                com.example.cashbookbd.core.NavigationLabels.of(state.bonusTitle.label),
+                state.rows.size,
+                AmountFormat.format(state.totalBonus),
+            ),
             confirmText = "Generate",
             onConfirm = viewModel::generate,
             onDismiss = viewModel::onConfirmDismiss,

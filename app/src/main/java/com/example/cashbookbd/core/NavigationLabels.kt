@@ -170,7 +170,7 @@ object NavigationLabels {
         "Cr Bank" to "ক্রেডিট ব্যাংক",
         "Nothing moved in this range." to "এই সময়কালে কোনো লেনদেন হয়নি।",
         "Choose a branch and ledger, pick a date range, then tap Apply." to
-            "শাখা ও খতিয়ান বাছুন, তারিখের পরিসীমা দিন, তারপর প্রয়োগ চাপুন।",
+            "শাখা ও খতিয়ান নির্বাচন করুন, তারিখের পরিসীমা দিন, তারপর প্রয়োগ চাপুন।",
 
         // Pickers: the empty rows under a search box.
         "No ledger found" to "কোনো খতিয়ান পাওয়া যায়নি",
@@ -196,6 +196,181 @@ object NavigationLabels {
         "Forgot Password" to "পাসওয়ার্ড ভুলে গেছেন",
         "Send OTP" to "ওটিপি পাঠান",
         "Full Screen" to "ফুল স্ক্রিন",
+        "The server took too long to answer, so it is not known whether this was saved. Check the list before trying again." to
+            "সার্ভার উত্তর দিতে অনেক সময় নিয়েছে, তাই এটি সেভ হয়েছে কিনা জানা যায়নি। আবার সেভ করার আগে লিস্টে দেখে নিন।",
+        "Copied as a new Draft version: check the code and name, then Save." to
+            "নতুন Draft ভার্সন হিসেবে কপি হয়েছে: কোড ও নাম মিলিয়ে নিয়ে Save চাপুন।",
+
+        // HRM: fixed labels the HRM screens declare outside a composable
+        // (option lists, column headers, tiles, form validation). Wording
+        // follows the web's hrm* namespaces. Text with values is in strings.xml (hrm_*).
+        "Monthly Employee" to "মাসিক কর্মচারী",
+        "Daily Labour" to "দৈনিক শ্রমিক",
+        "Shift Based Employee" to "শিফটভিত্তিক কর্মচারী",
+        "Not Payable" to "প্রদেয় নয়",
+        "Salary Payable" to "বেতন প্রদেয়?",
+        "Personal Information" to "ব্যক্তিগত তথ্য",
+        "Employment & Attendance" to "চাকরি ও হাজিরা",
+        "Salary & Payroll" to "বেতন ও পে-রোল",
+        "Project / Branch" to "প্রকল্প / শাখা",
+        "Employment Type" to "চাকরির ধরন",
+        "Std. Work Minutes" to "নির্ধারিত কাজের মিনিট",
+        "Salary Sl No" to "বেতন শিটে ক্রমিক নম্বর",
+        "Please enter name" to "নাম লিখুন",
+        "Please enter father name" to "পিতার নাম লিখুন",
+        "Please enter mobile number" to "মোবাইল নম্বর লিখুন",
+        "Please enter date of birth" to "জন্মতারিখ দিন",
+        "Please enter date of joining" to "যোগদানের তারিখ দিন",
+        "Please select gender" to "লিঙ্গ নির্বাচন করুন",
+        "Please select branch" to "শাখা নির্বাচন করুন",
+        "Please select designation" to "পদবি নির্বাচন করুন",
+        "Save Personal Information first." to "আগে ব্যক্তিগত তথ্য সেভ করুন।",
+        "Saved. Next step." to "সেভ হয়েছে। পরের ধাপ।",
+        "Save & Next" to "সেভ ও পরের ধাপ",
+        "Update & Next" to "আপডেট ও পরের ধাপ",
+        "Sunday" to "রবিবার",
+        "Monday" to "সোমবার",
+        "Tuesday" to "মঙ্গলবার",
+        "Wednesday" to "বুধবার",
+        "Thursday" to "বৃহস্পতিবার",
+        "Friday" to "শুক্রবার",
+        "Saturday" to "শনিবার",
+        "Government" to "সরকারি",
+        "Festival" to "উৎসব",
+        "Completed" to "সম্পন্ন",
+        "Post Sequence" to "পদের ক্রম",
+        "Shift Roster" to "শিফট রোস্টার",
+        "Department Name" to "ডিপার্টমেন্টের নাম",
+        "Department Name (Bangla)" to "ডিপার্টমেন্টের নাম (বাংলা)",
+        "Description (Bangla)" to "বিবরণ (বাংলা)",
+        "Grade Name" to "গ্রেডের নাম",
+        "Grade Name (Bangla)" to "গ্রেডের নাম (বাংলা)",
+        "Salary Structure" to "বেতন কাঠামো",
+        "Salary Component" to "পে-হেড",
+        "Earning" to "আয়",
+        "Allowance" to "ভাতা",
+        "Benefit" to "সুবিধা",
+        "Statutory" to "বিধিবদ্ধ",
+        "Fixed amount" to "নির্দিষ্ট পরিমাণ",
+        "Percent of Basic / Gross" to "মূল / মোট বেতনের শতাংশ",
+        "Per day (present days × rate)" to "দৈনিক (উপস্থিত দিন × হার)",
+        "Default Amount / Per-day Rate" to "ডিফল্ট পরিমাণ / দৈনিক হার",
+        "No rounding" to "রাউন্ড হবে না",
+        "Nearest 1" to "নিকটতম ১",
+        "Nearest 10" to "নিকটতম ১০",
+        "Up to 10" to "ঊর্ধ্বে ১০",
+        "Monthly + Overtime" to "মাসিক + ওভারটাইম",
+        "Device" to "মেশিন",
+        "Serial Number (on the device)" to "সিরিয়াল নম্বর (মেশিনে লেখা)",
+        "Biometric / Face" to "বায়োমেট্রিক / মুখ",
+        "Web" to "ওয়েব",
+        "GPS" to "জিপিএস",
+        "Daily Attendance Report" to "দৈনিক হাজিরা রিপোর্ট",
+        "Absent Report" to "অনুপস্থিতি রিপোর্ট",
+        "Late Report" to "দেরিতে আসার রিপোর্ট",
+        "Early Out Report" to "আগে বের হওয়ার রিপোর্ট",
+        "All Status" to "সব অবস্থা",
+        "All Approval" to "সব অনুমোদন",
+        "Present" to "উপস্থিত",
+        "Absent" to "অনুপস্থিত",
+        "Half Day" to "অর্ধদিবস",
+        "Leave" to "ছুটি",
+        "Late" to "দেরি",
+        "Early Out" to "আগে চলে যাওয়া",
+        "Failed to fetch attendance report" to "হাজিরা রিপোর্ট আনা যায়নি",
+        "Active Employee" to "সক্রিয় কর্মচারী",
+        "Absent/Missing" to "অনুপস্থিত/হাজিরা নেই",
+        "Late Deduction Days" to "দেরির জন্য কর্তন দিন",
+        "Early Out Deduction Days" to "আগে চলে যাওয়ার জন্য কর্তন দিন",
+        // Report column headers are drawn in capitals.
+        "IN" to "প্রবেশ",
+        "MINUTES" to "মিনিট",
+        "WORKING" to "কর্মদিবস",
+        "PRESENT" to "উপস্থিত",
+        "PAID LEAVE" to "সবেতন ছুটি",
+        "UNPAID LEAVE" to "বিনা বেতনে ছুটি",
+        "ABSENT" to "অনুপস্থিত",
+        "LATE" to "দেরি",
+        "EARLY OUT" to "আগে চলে যাওয়া",
+        "HALF DAY" to "অর্ধদিবস",
+        "DEVICE" to "ডিভাইস",
+        "PUNCHES" to "পাঞ্চ",
+        "FIRST PUNCH" to "প্রথম পাঞ্চ",
+        "LAST PUNCH" to "শেষ পাঞ্চ",
+        "Durga-puja Bonus" to "দুর্গাপূজা বোনাস",
+        "Eid-ul-Fitr Bonus" to "ঈদুল ফিতর বোনাস",
+        "Eid-ul-Adha Bonus" to "ঈদুল আজহা বোনাস",
+        "Pohela Boishakh Bonus" to "পহেলা বৈশাখ বোনাস",
+        "Special Festival Bonus" to "বিশেষ উৎসব বোনাস",
+        "Generate bonus?" to "বোনাস তৈরি করবেন?",
+        "No eligible employees for this bonus." to "এই বোনাসের জন্য কোনো যোগ্য কর্মচারী নেই।",
+        "Total Bonus" to "মোট বোনাস",
+        "Choose your filters, then tap Load." to "ফিল্টার নির্বাচন করুন, তারপর লোড চাপুন।",
+        "Default weekly holiday" to "সাধারণ সাপ্তাহিক ছুটি",
+        "Total Days" to "মোট দিন",
+        "Unknown form." to "অজানা ফর্ম।",
+        "This screen is not available yet." to "এই স্ক্রিনটি এখনও চালু হয়নি।",
+        "Working shifts and timings" to "কাজের শিফট ও সময়",
+        "Rules per employment type" to "চাকরির ধরন অনুযায়ী নিয়ম",
+        "Per-day shift assignments" to "দিনভিত্তিক শিফট বণ্টন",
+        "Weekly off-day policies" to "সাপ্তাহিক ছুটির নিয়ম",
+        "Holiday calendar entries" to "ছুটির ক্যালেন্ডারের তারিখ",
+        "Leave categories and quotas" to "ছুটির ধরন ও কোটা",
+        "You don't have access to any HRM screens." to "আপনার কোনো এইচআরএম স্ক্রিনে প্রবেশাধিকার নেই।",
+        "No leave applications in this period." to "এই সময়ে কোনো ছুটির আবেদন নেই।",
+        "The last day cannot be before the first." to "শেষ দিন প্রথম দিনের আগে হতে পারে না।",
+        "Select the first and the last day of the range." to "পরিসরের প্রথম ও শেষ দিন নির্বাচন করুন।",
+        "No pending attendance found in this range." to "এই পরিসরে কোনো অপেক্ষমাণ হাজিরা পাওয়া যায়নি।",
+        "Attendance already exists" to "হাজিরা আগেই আছে",
+        "Yes, replace" to "হ্যাঁ, বদলে দিন",
+        "Save Single" to "একক সেভ",
+        "Saving bulk attendance…" to "বাল্ক হাজিরা সেভ হচ্ছে…",
+        "No attendance entries in this range." to "এই পরিসরে কোনো হাজিরা নেই।",
+        "Filter & Approval" to "ফিল্টার ও অনুমোদন",
+        "Load entries and approve in bulk" to "হাজিরা লোড করুন এবং একসাথে অনুমোদন করুন",
+        "Monthly Attendance" to "মাসিক হাজিরা",
+        "Month Matrix" to "মাসিক ছক",
+        "No attendance summary for this month." to "এই মাসের কোনো হাজিরা সারসংক্ষেপ নেই।",
+        "No attendance entries for this month." to "এই মাসের কোনো হাজিরা নেই।",
+        "Paid Lv" to "সবেতন ছুটি",
+        "Unpaid Lv" to "বিনা বেতনে ছুটি",
+        "✓ Present   ! Late   ✕ Absent   L Leave   ○ Holiday   ½ Half Day" to
+            "✓ উপস্থিত   ! দেরি   ✕ অনুপস্থিত   L ছুটি   ○ ছুটির দিন   ½ অর্ধদিবস",
+        "Overtime Report" to "ওভারটাইম রিপোর্ট",
+        "This only takes the employee off this sheet. Nothing is deleted until the sheet is generated." to
+            "এটি শুধু কর্মচারীকে এই শিট থেকে সরায়। শিট তৈরি না করা পর্যন্ত কিছুই মোছা হয় না।",
+        "Generate salary?" to "বেতন তৈরি করবেন?",
+        "Sheet Type" to "শিটের ধরন",
+        "No eligible employees for this month." to "এই মাসে কোনো যোগ্য কর্মচারী নেই।",
+        "OT Amt" to "ওটি টাকা",
+        "Att. Ded." to "হাজিরা কর্তন",
+        "Pay salary?" to "বেতন পরিশোধ করবেন?",
+        "No salary sheets for this year." to "এই বছরের কোনো বেতন শিট নেই।",
+        "No salary lines in this sheet." to "এই শিটে কোনো বেতনের লাইন নেই।",
+        "← Back" to "← ফিরে যান",
+        "Select ▾" to "নির্বাচন ▾",
+        "Update (web only)" to "আপডেট (শুধু ওয়েবে)",
+        "Excel (web only)" to "এক্সেল (শুধু ওয়েবে)",
+        "Please enter the structure name." to "কাঠামোর নাম লিখুন।",
+        "Please enter a code." to "একটি কোড লিখুন।",
+        "The code may hold lowercase letters, digits and underscores only." to
+            "কোডে শুধু ছোট হাতের ইংরেজি অক্ষর, অঙ্ক ও আন্ডারস্কোর চলবে।",
+        "Add at least one pay head to the structure." to "কাঠামোতে অন্তত একটি পে-হেড যোগ করুন।",
+        "Salary structure saved successfully" to "বেতন কাঠামো সেভ হয়েছে",
+        "Default" to "ডিফল্ট",
+        "On this structure" to "এই কাঠামোতে",
+        "Pick pay heads from below. A structure needs at least one." to
+            "নিচ থেকে পে-হেড নির্বাচন করুন। একটি কাঠামোতে অন্তত একটি লাগবে।",
+        "Amount is what a new employee on this structure starts with. Changing a structure does not change anybody's existing salary." to
+            "এই কাঠামোর নতুন কর্মচারী এই টাকা দিয়ে শুরু করেন। কাঠামো বদলালে কারও বর্তমান বেতন বদলায় না।",
+        "Available pay heads" to "যোগ করা যায় এমন পে-হেড",
+        "Every active pay head is already on this structure." to "প্রতিটি সক্রিয় পে-হেড ইতিমধ্যে এই কাঠামোতে আছে।",
+        "These codes are on a terminal but not on any employee. The punches are kept until they are claimed — mapping a code rebuilds every day it ever sent." to
+            "এই কোডগুলো ডিভাইসে আছে কিন্তু কোনো কর্মচারীর সাথে যুক্ত নয়। কেউ দাবি না করা পর্যন্ত পাঞ্চগুলো রাখা থাকে — কোড মিলালে সেটির পাঠানো সব দিন আবার তৈরি হয়।",
+        "Unmatched Codes" to "অমিল কোড",
+        "Punches Waiting" to "অপেক্ষমাণ পাঞ্চ",
+        "Every code on every terminal belongs to an employee" to "সব ডিভাইসের সব কোড কোনো না কোনো কর্মচারীর সাথে যুক্ত",
+        "Match To Employee" to "কর্মচারীর সাথে মিলান",
     )
 
     private fun lookup(text: String): String? = BANGLA[text] ?: UiDictionary.of(text)
@@ -213,7 +388,9 @@ object NavigationLabels {
     private val ENTER = Regex("^Enter\\s+(.+)$")
     private val ADD = Regex("^Add\\s+(.+)$")
     private val EDIT = Regex("^Edit\\s+(.+)$")
-    private val OPTIONAL = Regex("^(.+)\\s*\\(optional\\)$", RegexOption.IGNORE_CASE)
+    // Lazy: a greedy (.+) kept the space before "(optional)" and never matched.
+    private val OPTIONAL = Regex("^(.+?)\\s*\\(optional\\)$", RegexOption.IGNORE_CASE)
+    private val REQUIRED = Regex("^(.+?)\\s*\\*$")
     private val TYPE_AT_LEAST = Regex("^Type at least (\\d+) characters$")
 
     /** "Closing bank: 1,200" — a known label, then whatever the screen appended. */
@@ -253,7 +430,7 @@ object NavigationLabels {
             lookup(m.groupValues[1])?.let { return "$it নির্বাচন করুন" }
         }
         PICK.find(text)?.let { m ->
-            lookup(m.groupValues[1])?.let { return "$it বাছুন" }
+            lookup(m.groupValues[1])?.let { return "$it নির্বাচন করুন" }
         }
         ENTER.find(text)?.let { m ->
             lookup(m.groupValues[1])?.let { return "$it লিখুন" }
@@ -268,6 +445,12 @@ object NavigationLabels {
         if (text.endsWith(")")) {
             OPTIONAL.find(text)?.let { m ->
                 lookup(m.groupValues[1])?.let { return "$it (ঐচ্ছিক)" }
+            }
+        }
+        // "Structure Name *": a required field's label.
+        if (text.endsWith("*")) {
+            REQUIRED.find(text)?.let { m ->
+                lookup(m.groupValues[1])?.let { return "$it *" }
             }
         }
         TYPE_AT_LEAST.find(text)?.let { m ->

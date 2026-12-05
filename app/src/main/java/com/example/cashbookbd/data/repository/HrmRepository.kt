@@ -351,16 +351,28 @@ class HrmRepository(
     ): Resource<List<AttendanceEntry>> = request {
         // date_from first, matching the web's `filters` object — the range Load's
         // URL reads `?date_from=…`, distinct from the roster Load's `?branch_id=…`.
-        val response = api.get(
-            "hrms/attendance/entries",
-            mapOf(
-                "date_from" to dateFrom,
-                "date_to" to dateTo,
-                "branch_id" to branchId.toString(),
-                "per_page" to "100",
-            ),
-        )
-        parseEnvelope(response) { payload -> mapAttendanceRows(payload) }
+        // Every page (100 a page at most) until a short one: a busy day past
+        // one page left people unseen, and Range Approve left them pending.
+        val all = mutableListOf<AttendanceEntry>()
+        for (page in 1..50) {
+            val response = api.get(
+                "hrms/attendance/entries",
+                mapOf(
+                    "date_from" to dateFrom,
+                    "date_to" to dateTo,
+                    "branch_id" to branchId.toString(),
+                    "per_page" to "100",
+                    "page" to page.toString(),
+                ),
+            )
+            val rows = when (val r = parseEnvelope(response) { payload -> mapAttendanceRows(payload) }) {
+                is Resource.Success -> r.data
+                else -> return@request r
+            }
+            all += rows
+            if (rows.size < 100) break
+        }
+        Resource.Success(all)
     }
 
     /**
@@ -434,6 +446,7 @@ class HrmRepository(
         employmentType: String?,
         overtimeMinutes: Int?,
         replaceExisting: Boolean = false,
+        confirmApproved: Boolean = false,
     ): Resource<AttendanceSaveResult> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
@@ -449,9 +462,17 @@ class HrmRepository(
             // The server never overwrites a day silently: without this it
             // answers code=entry_exists with the day as it stands.
             addProperty("update_existing", replaceExisting)
+            // An approved day changes only when the clerk has confirmed it
+            // goes back to pending (else 422 code=approved_entry).
+            if (confirmApproved) addProperty("confirm_approved", 1)
         }
         val response = api.post("hrms/attendance/entries/store", body)
-        val root = response.body()?.asObjectOrNull()
+        // The 422 refusals ride the error body, read once here and shared.
+        val raw = bodyOf(response)
+        val root = raw?.asObjectOrNull()
+        if (root?.text("code") == "approved_entry") {
+            return@request Resource.Success(AttendanceSaveResult.ApprovedEntry(root.text("message").orEmpty()))
+        }
         if (root?.text("code") == "entry_exists") {
             val e = root.getAsJsonObject("data")?.getAsJsonObject("data")?.getAsJsonObject("existing")
             return@request Resource.Success(
@@ -466,7 +487,7 @@ class HrmRepository(
                 )
             )
         }
-        when (val saved = parseMessage(response, fallback = "Attendance saved successfully")) {
+        when (val saved = parseMessage(response, fallback = "Attendance saved successfully", root = raw)) {
             is Resource.Success -> Resource.Success(AttendanceSaveResult.Saved(saved.data))
             is Resource.Error -> saved
             Resource.Loading -> Resource.Loading
@@ -1198,10 +1219,11 @@ class HrmRepository(
      * `{success|error, message}` bodies and meaningful non-2xx statuses, so read
      * the message from wherever it is and let the HTTP code decide the outcome.
      */
-    private fun parseMessage(response: Response<JsonElement>, fallback: String): Resource<String> {
-        val root = response.body() ?: response.errorBody()?.charStream()?.let { reader ->
-            runCatching { com.google.gson.JsonParser.parseReader(reader) }.getOrNull()
-        }
+    private fun parseMessage(
+        response: Response<JsonElement>,
+        fallback: String,
+        root: JsonElement? = bodyOf(response),
+    ): Resource<String> {
         val obj = root?.takeIf { it.isJsonObject }?.asJsonObject
         val message = obj?.text("message")
             ?: obj?.get("error")?.takeIf { it.isJsonPrimitive }?.asString
@@ -1219,6 +1241,12 @@ class HrmRepository(
             Resource.Success(message?.takeIf { it.isNotBlank() } ?: fallback)
         }
     }
+
+    /** The JSON body, or the error body on a non-2xx (readable once only). */
+    private fun bodyOf(response: Response<JsonElement>): JsonElement? =
+        response.body() ?: response.errorBody()?.charStream()?.let { reader ->
+            runCatching { com.google.gson.JsonParser.parseReader(reader) }.getOrNull()
+        }
 
     /** Maps 401/403/5xx to a [Resource.Error]; null when the status is fine. */
     private fun checkHttp(response: Response<JsonElement>): Resource.Error? = when {

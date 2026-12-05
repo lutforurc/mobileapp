@@ -56,6 +56,7 @@ class TransactionFormViewModel(
             remarksLabel = spec?.remarksLabel ?: "Remarks",
             amountLabel = spec?.amountLabel ?: "Amount (Tk.)",
             showManualVoucherNo = spec?.manualVoucherNo == true,
+            showInstallment = spec?.kind == com.example.cashbookbd.transaction.TxnKind.EMPLOYEE_LOAN,
             isBankBatch = trackedContext != null,
             batchTotalLabel = if (trackedContext == "received") "Received Total" else "Payment Total",
         )
@@ -108,6 +109,7 @@ class TransactionFormViewModel(
                             remarks = loan.remarks,
                             amount = loan.amount.plain(),
                             manualVoucherNo = loan.manualVoucherNo,
+                            installment = if (loan.installment > 0) loan.installment.plain() else "",
                         )
                     }
                 }
@@ -294,6 +296,12 @@ class TransactionFormViewModel(
         _uiState.update { it.copy(remarks = value) }
     }
 
+    fun onInstallmentChange(value: String) {
+        // Digits and one decimal point: never negative.
+        val cleaned = value.filterIndexed { i, c -> c.isDigit() || (c == '.' && !value.take(i).contains('.')) }
+        _uiState.update { it.copy(installment = cleaned) }
+    }
+
     fun onManualVoucherNoChange(value: String) {
         _uiState.update { it.copy(manualVoucherNo = value) }
     }
@@ -328,6 +336,7 @@ class TransactionFormViewModel(
                     remarks = state.remarks.trim(),
                     amount = state.amount.toDoubleOrNull() ?: 0.0,
                     manualVoucherNo = state.manualVoucherNo.trim(),
+                    installment = state.installment.toDoubleOrNull() ?: 0.0,
                 )
             } else {
                 transactionRepository.submit(
@@ -337,6 +346,7 @@ class TransactionFormViewModel(
                     remarks = state.remarks.trim(),
                     trackedProductId = state.trackedProduct?.id.orEmpty(),
                     manualVoucherNo = state.manualVoucherNo.trim(),
+                    installment = state.installment.toDoubleOrNull() ?: 0.0,
                 )
             }
             if (result is Resource.Success) {
@@ -361,6 +371,7 @@ class TransactionFormViewModel(
                         amount = "",
                         remarks = "",
                         manualVoucherNo = "",
+                        installment = "",
                         previousBalance = 0.0,
                         discount = "",
                         instrumentNo = "",

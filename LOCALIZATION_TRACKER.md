@@ -60,6 +60,41 @@ the app stored `server_language=bn`; the account menu and the whole Dashboard
 (KPI tiles, summary rows, ageing, top products, customize dialog) render in
 Bangla. Branch/Company edit labels are still English — next.
 
+## Done (2026-12-06): HRM screens + the "বাছুন" rule
+
+Two routes, matching how the HRM screens are written:
+
+- **Fixed English text** (option lists, report column headers, tiles,
+  ViewModel validation messages, CRUD spec labels in `hrm/HrmCrudForms.kt`)
+  stays an English literal and is drawn in Bangla by the shared `Text` through
+  `NavigationLabels`: a new **HRM block** in its map (~170 entries), worded from
+  the web's `hrmSetup`, `hrmAttReport`, `hrmEmployeeForm`, `hrmSalary*`,
+  `hrmBonus`, `hrmUnmatched`, `attendanceEntry` namespaces. These sit outside a
+  composable, so `stringResource` cannot reach them without restructuring.
+- **Text with values** (confirm dialogs, "Attendance for the Month of %s",
+  "+%d more", Save/Update %s, Map code %s, entry counts) moved to resources:
+  15 `hrm_*` strings + 2 `hrm_*` plurals in both `values/` and `values-bn/`,
+  read with `stringResource` / `pluralStringResource`.
+- Translator fixes in `NavigationLabels`: the `(optional)` rule never matched
+  (greedy group kept the space) — now lazy; new `"Label *"` rule for required
+  fields; the `Pick X` rule now says "X নির্বাচন করুন".
+- `node scripts/sync-i18n.mjs` re-run: the web table no longer says "বাছুন"
+  (26 gone from `i18n_bn.json`). The sync dropped 13 English-keyed entries the
+  web moved into camelCase namespaces; the app ones (employee form steps and
+  validation, server-timeout and copy-draft messages) are kept in the map.
+- **"বাছুন" (owner's rule):** none left in strings, Kotlin or the dictionary;
+  `help/settings.json` fixed too. Bare word → "নির্বাচন", in a phrase →
+  "নির্বাচন করুন". ("বাছাই" in help files is a different word, untouched.)
+- New Bangla uses precomposed য় ড় ঢ় (no U+09BC).
+
+**Still English, on purpose:** server messages and data (names, codes);
+templated messages built in ViewModels (`ManualAttendanceViewModel` range
+approval results "Approved N entries…", `OvertimeMatrix` report title,
+holiday "<Day> Weekly Holiday" event titles, `"<title> saved successfully"`
+fallback); date patterns and placeholders (`01XXXXXXXXX`); accessibility
+content descriptions with a name; the hotel / labour / HS-code specs that
+share `HrmCrudForms.kt` (not HRM).
+
 ## Next (in rough order)
 
 1. **Branch & Company edit** — the form labels, descriptions and buttons (the

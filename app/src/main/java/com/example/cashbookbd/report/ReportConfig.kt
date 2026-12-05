@@ -2088,10 +2088,11 @@ object ReportMenu {
             startParam = null,
             endParam = null,
             section = ReportConfig.SECTION_HRM,
-            // installment is not a web column either.
-            hiddenColumns = listOf("emp_id", "received_amt", "payment_amt", "installment"),
+            // installment: the open loans' monthly installment (web 799169a8).
+            hiddenColumns = listOf("emp_id", "received_amt", "payment_amt"),
             columnLabels = mapOf(
                 "employee_name" to "Employee Name",
+                "installment" to "Installment",
                 "total_senction" to "Total Sanction",
                 "total_payment" to "Total Payment",
             ),
@@ -2131,9 +2132,10 @@ object ReportMenu {
                 "balance",
             ),
             // The web's order: the voucher pair first, then Remarks.
-            columnOrder = listOf("vr_no", "vr_date", "remarks", "received_amt", "payment_amt"),
+            columnOrder = listOf("vr_no", "vr_date", "remarks", "received_amt", "payment_amt", "installment"),
             columnLabels = mapOf(
                 "employee_name" to "Employee",
+                "installment" to "Installment",
                 "received_amt" to "Received",
                 "payment_amt" to "Payment",
             ),

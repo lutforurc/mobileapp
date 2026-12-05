@@ -316,4 +316,6 @@ data class ExistingAttendance(
 sealed interface AttendanceSaveResult {
     data class Saved(val message: String) : AttendanceSaveResult
     data class Exists(val existing: ExistingAttendance) : AttendanceSaveResult
+    /** 422 `approved_entry`: the day is approved; re-send with confirm_approved. */
+    data class ApprovedEntry(val message: String) : AttendanceSaveResult
 }

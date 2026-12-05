@@ -1,6 +1,25 @@
 package com.example.cashbookbd.ui.quotation
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import com.example.cashbookbd.ui.components.IconBadge
+import com.example.cashbookbd.ui.theme.SmallShape
+import com.example.cashbookbd.ui.theme.asTint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,6 +125,25 @@ private fun qty(v: Double): String = when {
 
 private enum class Confirm { REVISE, REJECT, EXPIRED_INVOICE }
 
+private class QAction(@StringRes val label: Int, val icon: ImageVector, val tone: Color, val show: Boolean, val onClick: () -> Unit)
+
+/** A small tinted icon tile with its name for TalkBack; [filled] draws the main action solid. */
+@Composable
+private fun RowIconAction(icon: ImageVector, label: String, tone: Color, enabled: Boolean, filled: Boolean = false, onClick: () -> Unit) {
+    IconBadge(
+        icon = icon,
+        color = tone,
+        size = 32.dp,
+        background = if (filled) MaterialTheme.appColors.action else tone.asTint(),
+        tint = if (filled) MaterialTheme.appColors.onAction else tone,
+        contentDescription = label,
+        modifier = Modifier
+            .clip(SmallShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.5f),
+    )
+}
+
 /**
  * Every action a quotation offers, decided by status and permission exactly as
  * the web's QuotationActions. [onChanged] gets the server's fresh payload after
@@ -118,6 +158,8 @@ internal fun QuotationActions(
     onExpired: () -> Unit,
     onChanged: (JsonObject?) -> Unit,
     showView: Boolean = true,
+    /** Icons only, for the list's one-line rows; the view keeps the words. */
+    compact: Boolean = false,
 ) {
     val context = LocalContext.current
     val api = remember { ServiceLocator.provideWebApi(context) }
@@ -150,34 +192,42 @@ internal fun QuotationActions(
     }
     val toInvoice = { navController.navigate(QuotationMenu.createInvoice(id)) }
 
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (showView && can(QuotationMenu.PERM_VIEW)) {
-            SecondaryButton("View", { navController.navigate(QuotationMenu.view(id)) }, enabled = !busy, compact = true)
+    val colors = MaterialTheme.appColors
+    val canEdit = can(QuotationMenu.PERM_EDIT)
+    // Every action the row offers: label, icon, tone (web QuotationActions), whether shown, what it does.
+    val actions = listOf(
+        QAction(R.string.quotation_action_view, Icons.Filled.Visibility, colors.action, showView && can(QuotationMenu.PERM_VIEW)) { navController.navigate(QuotationMenu.view(id)) },
+        QAction(R.string.quotation_action_edit, Icons.Filled.Edit, colors.warning, QuotationMenu.isEditable(status) && canEdit) { navController.navigate(QuotationMenu.edit(id)) },
+        QAction(R.string.quotation_action_revise, Icons.Filled.Refresh, colors.action, status in 1..4 && canEdit) { confirm = Confirm.REVISE },
+        QAction(R.string.quotation_action_copy, Icons.Filled.ContentCopy, colors.textMuted, can(QuotationMenu.PERM_CREATE)) {
+            post("quotation/copy/$id", JsonObject(), "Copied as a new quotation.", openNew)
+        },
+        QAction(R.string.quotation_action_mark_sent, Icons.AutoMirrored.Filled.Send, colors.action, status == 1 && canEdit) { setStatus(2) },
+        QAction(R.string.quotation_action_mark_accepted, Icons.Filled.Check, colors.success, status in listOf(1, 2, 4) && canEdit) { setStatus(3) },
+        QAction(R.string.quotation_action_mark_rejected, Icons.Filled.Close, colors.danger, status in 1..3 && canEdit) { confirm = Confirm.REJECT },
+    ).filter { it.show }
+    val canInvoice = status in listOf(1, 2, 3, 7) && can(QuotationMenu.PERM_CONVERT)
+    val invoiceClick = { if (row.jBool("is_expired")) confirm = Confirm.EXPIRED_INVOICE else toInvoice() }
+
+    if (compact) {
+        // The list: tinted icons so a row stays one line; Create Invoice stays filled so it stands out.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            actions.forEach { a ->
+                RowIconAction(a.icon, stringResource(a.label), a.tone, enabled = !busy, onClick = a.onClick)
+            }
+            if (canInvoice) {
+                RowIconAction(
+                    Icons.Filled.Description, stringResource(R.string.quotation_action_create_invoice), colors.action,
+                    enabled = !busy, filled = true, onClick = invoiceClick,
+                )
+            }
         }
-        if (QuotationMenu.isEditable(status) && can(QuotationMenu.PERM_EDIT)) {
-            SecondaryButton("Edit", { navController.navigate(QuotationMenu.edit(id)) }, enabled = !busy, compact = true)
-        }
-        if (status in 1..4 && can(QuotationMenu.PERM_EDIT)) {
-            SecondaryButton("Revise", { confirm = Confirm.REVISE }, enabled = !busy, compact = true)
-        }
-        if (can(QuotationMenu.PERM_CREATE)) {
-            SecondaryButton("Copy", { post("quotation/copy/$id", JsonObject(), "Copied as a new quotation.", openNew) }, enabled = !busy, compact = true)
-        }
-        if (status == 1 && can(QuotationMenu.PERM_EDIT)) {
-            SecondaryButton("Mark Sent", { setStatus(2) }, enabled = !busy, compact = true)
-        }
-        if (status in listOf(1, 2, 4) && can(QuotationMenu.PERM_EDIT)) {
-            SecondaryButton("Mark Accepted", { setStatus(3) }, enabled = !busy, compact = true)
-        }
-        if (status in 1..3 && can(QuotationMenu.PERM_EDIT)) {
-            SecondaryButton("Mark Rejected", { confirm = Confirm.REJECT }, enabled = !busy, compact = true)
-        }
-        if (status in listOf(1, 2, 3, 7) && can(QuotationMenu.PERM_CONVERT)) {
-            PrimaryButton(
-                "Create Invoice",
-                { if (row.jBool("is_expired")) confirm = Confirm.EXPIRED_INVOICE else toInvoice() },
-                enabled = !busy, compact = true,
-            )
+    } else {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            actions.forEach { a -> SecondaryButton(stringResource(a.label), a.onClick, enabled = !busy, compact = true) }
+            if (canInvoice) {
+                PrimaryButton(stringResource(R.string.quotation_action_create_invoice), invoiceClick, enabled = !busy, compact = true)
+            }
         }
     }
 
@@ -332,8 +382,8 @@ private fun QuotationBody(
         noDataMessage = "No items.",
         footerRows = listOf(
             "Subtotal" to q.jNum("subtotal"),
-            "TDS / VAT" to q.jNum("vat"),
-            "Extra Discount" to q.jNum("discount"),
+            withPercent(stringResource(R.string.quotation_vat), q.jNumOrNull("vat_percent")) to q.jNum("vat"),
+            withPercent(stringResource(R.string.quotation_discount), q.jNumOrNull("discount_percent")) to q.jNum("discount"),
             "Total" to q.jNum("total"),
         ).map { (label, v) ->
             listOf(

@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,7 @@ import com.example.cashbookbd.core.jAsObj
 import com.example.cashbookbd.core.jInt
 import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jNum
+import com.example.cashbookbd.core.jNumOrNull
 import com.example.cashbookbd.core.jObj
 import com.example.cashbookbd.core.jObjects
 import com.example.cashbookbd.core.jObjs
@@ -50,6 +53,7 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.quotation.QuotationMenu
 import com.example.cashbookbd.ui.components.AddButton
 import com.example.cashbookbd.ui.components.AppDateField
+import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.FieldHint
@@ -132,12 +136,26 @@ internal fun quoteLineTotal(qty: String, rate: String): Double = (qty.toDoubleOr
 data class QuotationTotals(val subtotal: Double, val vat: Double, val discount: Double, val total: Double)
 
 /** Web quotationTotals: VAT and discount are one header amount each. The server recomputes. */
-internal fun quotationTotals(lines: List<Pair<String, String>>, discount: String, vat: String): QuotationTotals {
+internal fun quotationTotals(
+    lines: List<Pair<String, String>>,
+    discount: String,
+    vat: String,
+    discountIsPercent: Boolean = false,
+    vatIsPercent: Boolean = false,
+): QuotationTotals {
     val subtotal = lines.sumOf { (qty, rate) -> quoteLineTotal(qty, rate) }
-    val v = vat.toDoubleOrNull() ?: 0.0
-    val d = discount.toDoubleOrNull() ?: 0.0
+    val v = if (vatIsPercent) percentOf(subtotal, vat) else vat.toDoubleOrNull() ?: 0.0
+    val d = if (discountIsPercent) percentOf(subtotal, discount) else discount.toDoubleOrNull() ?: 0.0
     return QuotationTotals(subtotal, v, d, subtotal + v - d)
 }
+
+/** A percent of the subtotal, rounded to 2 decimals as the server rounds it (web percentOf). */
+internal fun percentOf(base: Double, percent: String): Double =
+    java.math.BigDecimal.valueOf(base).multiply(java.math.BigDecimal.valueOf(percent.toDoubleOrNull() ?: 0.0))
+        .divide(java.math.BigDecimal(100)).setScale(2, java.math.RoundingMode.HALF_UP).toDouble()
+
+/** "TDS / VAT (5%)" when the quotation's figure was typed as a percent; the label alone when Fixed (web withPercent). */
+internal fun withPercent(label: String, percent: Double?): String = if (percent == null) label else "$label (${plainNumber(percent)}%)"
 
 // ---------------------------------------------------------------------------
 //  Form state
@@ -171,8 +189,12 @@ data class QuotationFormUiState(
     val prospectAddress: String = "",
     val quotationDate: SimpleDate? = SimpleDate.today(),
     val validUntil: SimpleDate? = null,
+    /** The amount when Fixed, the percent when [discountIsPercent]. */
     val discount: String = "",
+    val discountIsPercent: Boolean = false,
+    /** The amount when Fixed, the percent when [vatIsPercent]. */
     val vat: String = "",
+    val vatIsPercent: Boolean = false,
     val terms: String = "",
     val notes: String = "",
     val lines: List<QuoteLine> = listOf(QuoteLine()),
@@ -182,7 +204,7 @@ data class QuotationFormUiState(
     val savedId: Long? = null,
     val sessionExpired: Boolean = false,
 ) {
-    val totals: QuotationTotals get() = quotationTotals(lines.map { it.qty to it.rate }, discount, vat)
+    val totals: QuotationTotals get() = quotationTotals(lines.map { it.qty to it.rate }, discount, vat, discountIsPercent, vatIsPercent)
 
     /** Web: the mobile's digits and the lower-cased name, the key "keep as new" remembers. */
     val probe: String get() = "${prospectMobile.filter(Char::isDigit)}|${prospectName.trim().lowercase()}"
@@ -243,6 +265,9 @@ class QuotationFormViewModel(
                 rate = i.jStr("rate"),
             )
         }
+        // NULL percent = a Fixed amount; a number = the percent typed (edit, revise and copy reopen it).
+        val discountPct = q.jNumOrNull("discount_percent")
+        val vatPct = q.jNumOrNull("vat_percent")
         _uiState.update {
             it.copy(
                 loading = false,
@@ -257,8 +282,10 @@ class QuotationFormViewModel(
                 prospectAddress = q.jStr("prospect_address"),
                 quotationDate = SimpleDate.fromApi(q.jStr("quotation_date").take(10)),
                 validUntil = SimpleDate.fromApi(q.jStr("valid_until").take(10)),
-                discount = q.jNum("discount").takeIf { d -> d != 0.0 }?.let { _ -> q.jStr("discount") }.orEmpty(),
-                vat = q.jNum("vat").takeIf { v -> v != 0.0 }?.let { _ -> q.jStr("vat") }.orEmpty(),
+                discount = discountPct?.let(::plainNumber) ?: q.jNum("discount").takeIf { d -> d != 0.0 }?.let { _ -> q.jStr("discount") }.orEmpty(),
+                discountIsPercent = discountPct != null,
+                vat = vatPct?.let(::plainNumber) ?: q.jNum("vat").takeIf { v -> v != 0.0 }?.let { _ -> q.jStr("vat") }.orEmpty(),
+                vatIsPercent = vatPct != null,
                 terms = q.jStr("terms"),
                 notes = q.jStr("notes"),
                 lines = items.ifEmpty { listOf(QuoteLine()) },
@@ -282,6 +309,8 @@ class QuotationFormViewModel(
     fun onValidUntil(d: SimpleDate?) = _uiState.update { it.copy(validUntil = d) }
     fun onDiscount(v: String) = _uiState.update { it.copy(discount = v.decimalOnly()) }
     fun onVat(v: String) = _uiState.update { it.copy(vat = v.decimalOnly()) }
+    fun onDiscountIsPercent(on: Boolean) = _uiState.update { it.copy(discountIsPercent = on) }
+    fun onVatIsPercent(on: Boolean) = _uiState.update { it.copy(vatIsPercent = on) }
     fun onTerms(v: String) = _uiState.update { it.copy(terms = v) }
     fun onNotes(v: String) = _uiState.update { it.copy(notes = v) }
 
@@ -381,7 +410,7 @@ class QuotationFormViewModel(
     // ---- Save ----
 
     /** "draft" keeps the status it has (Draft when new); "sent" saves it as Sent. */
-    fun save(mode: String) {
+    fun save(mode: String, percentOverMessage: String) {
         val s = _uiState.value
         if (s.saving.isNotEmpty() || s.loading) return
         val items = s.lines.filter { it.productId.isNotBlank() }
@@ -389,6 +418,8 @@ class QuotationFormViewModel(
             s.customer == null && s.prospectName.isBlank() -> "Select a customer, or type the prospect's name."
             s.quotationDate == null -> "Give the quotation date."
             items.isEmpty() || items.any { (it.qty.toDoubleOrNull() ?: 0.0) <= 0.0 } -> "Add at least one product with a quantity above zero."
+            (s.vatIsPercent && (s.vat.toDoubleOrNull() ?: 0.0) > 100) ||
+                (s.discountIsPercent && (s.discount.toDoubleOrNull() ?: 0.0) > 100) -> percentOverMessage
             else -> null
         }
         if (problem != null) {
@@ -405,8 +436,12 @@ class QuotationFormViewModel(
             textOrNull("prospect_address", s.prospectAddress)
             addProperty("quotation_date", s.quotationDate!!.toApi())
             s.validUntil?.let { addProperty("valid_until", it.toApi()) } ?: add("valid_until", JsonNull.INSTANCE)
-            addProperty("discount", s.discount.toDoubleOrNull() ?: 0.0)
-            addProperty("vat", s.vat.toDoubleOrNull() ?: 0.0)
+            // The server works the amount out again from the percent; NULL percent = Fixed.
+            val t = s.totals
+            addProperty("discount", t.discount)
+            if (s.discountIsPercent) addProperty("discount_percent", s.discount.toDoubleOrNull() ?: 0.0) else add("discount_percent", JsonNull.INSTANCE)
+            addProperty("vat", t.vat)
+            if (s.vatIsPercent) addProperty("vat_percent", s.vat.toDoubleOrNull() ?: 0.0) else add("vat_percent", JsonNull.INSTANCE)
             addProperty("terms", s.terms)
             addProperty("notes", s.notes)
             when {
@@ -621,10 +656,8 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                         Text("Subtotal", modifier = Modifier.weight(1f))
                         Text(kitMoney(t.subtotal))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppTextField(state.vat, viewModel::onVat, label = "TDS / VAT", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
-                        AppTextField(state.discount, viewModel::onDiscount, label = "Extra Discount", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
-                    }
+                    ValueRow(stringResource(R.string.quotation_vat), state.vatIsPercent, viewModel::onVatIsPercent, state.vat, viewModel::onVat, t.vat, ImeAction.Next)
+                    ValueRow(stringResource(R.string.quotation_discount), state.discountIsPercent, viewModel::onDiscountIsPercent, state.discount, viewModel::onDiscount, t.discount, ImeAction.Done)
                     Row {
                         Text("Total", fontWeight = AppFontWeight.Bold, modifier = Modifier.weight(1f))
                         Text(kitMoney(t.total), fontWeight = AppFontWeight.Bold)
@@ -634,10 +667,11 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
         }
         FormBottomBar {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val percentOver = stringResource(R.string.quotation_percent_over)
                 val busy = state.saving.isNotEmpty() || state.loading
                 PrimaryButton(
                     text = if (state.editing) "Save" else "Save as Draft",
-                    onClick = { viewModel.save("draft") },
+                    onClick = { viewModel.save("draft", percentOver) },
                     isLoading = state.saving == "draft",
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
@@ -646,7 +680,7 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                 if (!state.editing || state.status == 1) {
                     SecondaryButton(
                         text = "Save & Mark Sent",
-                        onClick = { viewModel.save("sent") },
+                        onClick = { viewModel.save("sent", percentOver) },
                         isLoading = state.saving == "sent",
                         enabled = !busy,
                         modifier = Modifier.weight(1f),
@@ -655,4 +689,34 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
             }
         }
     }
+}
+
+/** One totals row (web valueRow): Fixed / Percentage (%), the value, and the worked-out amount when %. */
+@Composable
+private fun ValueRow(
+    label: String,
+    isPercent: Boolean,
+    onIsPercent: (Boolean) -> Unit,
+    value: String,
+    onValue: (String) -> Unit,
+    amount: Double,
+    imeAction: ImeAction,
+) {
+    val fixed = SelectorOption("fixed", stringResource(R.string.quotation_fixed))
+    val percent = SelectorOption("percent", stringResource(R.string.quotation_percent))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AppSelectDropdown(
+            label = stringResource(R.string.quotation_type),
+            options = listOf(fixed, percent),
+            selected = if (isPercent) percent else fixed,
+            onSelected = { onIsPercent(it.id == "percent") },
+            modifier = Modifier.weight(1f),
+        )
+        AppTextField(
+            value, onValue,
+            label = if (isPercent) "$label (%)" else label,
+            keyboardType = KeyboardType.Decimal, imeAction = imeAction, modifier = Modifier.weight(1f),
+        )
+    }
+    if (isPercent) FieldHint(text = stringResource(R.string.quotation_percent_amount, kitMoney(amount)))
 }

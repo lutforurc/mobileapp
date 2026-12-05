@@ -305,7 +305,7 @@ fun UnmatchedPunchesScreen(
 
         state.mapping?.let { row ->
             AppDialog(
-                title = "Map code ${row.code}",
+                title = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_map_code, row.code),
                 confirmText = "Map",
                 onConfirm = viewModel::assign,
                 onDismiss = viewModel::closeMap,

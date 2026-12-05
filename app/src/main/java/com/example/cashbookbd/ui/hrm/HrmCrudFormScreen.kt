@@ -413,7 +413,10 @@ fun HrmCrudFormScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     PrimaryButton(
-                        text = if (state.isEdit) "Update $title" else "Save $title",
+                        text = androidx.compose.ui.res.stringResource(
+                            if (state.isEdit) com.example.cashbookbd.R.string.hrm_crud_update else com.example.cashbookbd.R.string.hrm_crud_save,
+                            com.example.cashbookbd.core.NavigationLabels.of(title),
+                        ),
                         onClick = viewModel::save,
                         enabled = state.canSave,
                         isLoading = state.isSaving,

@@ -222,4 +222,52 @@
     <string name="delivery_cr_by">By: %1$s</string>
     <string name="delivery_cr_print_note">Undelivered quantity cancelled. No goods were delivered against these lines.</string>
     <string name="delivery_cr_screen_only">The credit note paper prints from the web; its details are shown here.</string>
+    <!-- HRM screens: text with values (fixed HRM labels are in NavigationLabels) -->
+    <string name="hrm_bonus_confirm">This will create the \"%1$s\" sheet for %2$d employee(s), total %3$s. This posts real vouchers.</string>
+    <string name="hrm_salary_confirm">This will create the %1$s %2$s sheet for %3$d employee(s), total %4$s. This posts real vouchers.</string>
+    <string name="hrm_pay_salary_confirm">This will pay the full due of %1$s for %2$s (%3$s employees). This posts a real cash payment voucher.</string>
+    <string name="hrm_remove_employee">Remove %1$s?</string>
+    <string name="hrm_salary_month_title">Salary for the Month of %1$s</string>
+    <string name="hrm_vr_no">Vr. No. %1$s</string>
+    <string name="hrm_month_attendance_title">Attendance for the Month of %1$s</string>
+    <string name="hrm_boxed_marks">Boxed marks were given at another branch: %1$s</string>
+    <string name="hrm_more_events">+%1$d more</string>
+    <string name="hrm_crud_save">Save %1$s</string>
+    <string name="hrm_crud_update">Update %1$s</string>
+    <string name="hrm_map_code">Map code %1$s</string>
+    <string name="hrm_bulk_confirm">This will save a \"%1$s\" entry for EVERY active %2$s of this branch on %3$s. Existing pending entries update; approved ones are untouched.</string>
+    <string name="hrm_att_exists_message">Attendance for %1$s on %2$s already exists (In %3$s, Out %4$s, %5$s). Replace it?</string>
+    <string name="hrm_range_approve_confirm">Approve every pending attendance entry from %1$s to %2$s. Entries already approved are left as they are; rejected entries in the range will be approved too.</string>
+    <plurals name="hrm_clear_approved_confirm">
+        <item quantity="one">This removes the %1$d APPROVED entry in this list so it can be re-entered.</item>
+        <item quantity="other">This removes the %1$d APPROVED entries in this list so they can be re-entered.</item>
+    </plurals>
+    <plurals name="hrm_entries_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <!-- Quotation (web 799169a8): VAT/discount Fixed or %, list row icons -->
+    <string name="quotation_vat">TDS / VAT</string>
+    <string name="quotation_discount">Discount</string>
+    <string name="quotation_type">Type</string>
+    <string name="quotation_fixed">Fixed</string>
+    <string name="quotation_percent" formatted="false">Percentage (%)</string>
+    <string name="quotation_percent_amount">Amount: %1$s</string>
+    <string name="quotation_percent_over">A percentage cannot be more than 100.</string>
+    <string name="quotation_action_view">View</string>
+    <string name="quotation_action_edit">Edit</string>
+    <string name="quotation_action_revise">Revise</string>
+    <string name="quotation_action_copy">Copy</string>
+    <string name="quotation_action_mark_sent">Mark Sent</string>
+    <string name="quotation_action_mark_accepted">Mark Accepted</string>
+    <string name="quotation_action_mark_rejected">Mark Rejected</string>
+    <string name="quotation_action_create_invoice">Create Invoice</string>
+    <!-- HRM (web 799169a8): approved-day confirm, loan installment -->
+    <string name="hrm_att_approved_edit_title">Approved attendance</string>
+    <string name="hrm_att_approved_edit_message">Attendance for %1$s on %2$s is already approved. If you change it, it goes back to pending and must be approved again. Continue?</string>
+    <string name="hrm_att_approved_edit_yes">Yes, change it</string>
+    <string name="hrm_att_approved_replace_note">This day is approved: replacing it sends it back to pending, and it must be approved again.</string>
+    <string name="hrm_loan_installment">Monthly Installment (Tk.)</string>
+    <string name="hrm_loan_installment_hint">Blank = deduct the whole balance. The salary sheet deducts this much each month.</string>
+    <string name="hrm_loan_installment_too_big">The monthly installment cannot be more than the loan amount.</string>
 </resources>

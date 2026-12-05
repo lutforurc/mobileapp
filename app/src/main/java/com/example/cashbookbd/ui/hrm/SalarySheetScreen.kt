@@ -266,9 +266,12 @@ fun SalarySheetScreen(
         if (row != null) {
             AppAlertDialog(
                 title = "Pay salary?",
-                message = "This will pay the full due of ${AmountFormat.format(row.due)} for " +
-                    "${monthLabel(row.paymentMonth)} (${row.employees} employees). " +
-                    "This posts a real cash payment voucher.",
+                message = androidx.compose.ui.res.stringResource(
+                    com.example.cashbookbd.R.string.hrm_pay_salary_confirm,
+                    AmountFormat.format(row.due),
+                    monthLabel(row.paymentMonth),
+                    row.employees,
+                ),
                 confirmText = "Pay",
                 onConfirm = { viewModel.pay(row) },
                 onDismiss = viewModel::onConfirmDismiss,
@@ -492,12 +495,12 @@ private fun SalaryDetailView(
             LinkButton(text = "← Back", onClick = onBack)
             Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                 Text(
-                    text = "Salary for the Month of ${monthLabel(detail.monthId)}",
+                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_salary_month_title, monthLabel(detail.monthId)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = AppFontWeight.SemiBold,
                 )
                 val voucherLine = listOf(
-                    detail.vrNo.takeIf { it.isNotBlank() }?.let { "Vr. No. $it" },
+                    detail.vrNo.takeIf { it.isNotBlank() }?.let { androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_vr_no, it) },
                     detail.vrDate.takeIf { it.isNotBlank() },
                     detail.levelName.takeIf { it.isNotBlank() },
                 ).filterNotNull().joinToString("  •  ")

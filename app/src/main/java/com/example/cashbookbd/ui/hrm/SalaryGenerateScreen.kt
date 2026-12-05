@@ -444,7 +444,7 @@ fun SalaryGenerateScreen(
 
     state.rowToRemove?.let { row ->
         AppAlertDialog(
-            title = "Remove ${row.name}?",
+            title = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_remove_employee, row.name),
             message = "This only takes the employee off this sheet. Nothing is " +
                 "deleted until the sheet is generated.",
             confirmText = "Remove",
@@ -458,10 +458,13 @@ fun SalaryGenerateScreen(
     if (state.showConfirm) {
         AppAlertDialog(
             title = "Generate salary?",
-            message = "This will create the ${state.monthYear.toDisplay()} " +
-                "${state.sheetType.label.lowercase(Locale.US)} sheet for " +
-                "${state.rows.size} employee(s), total " +
-                "${AmountFormat.format(state.totalNet)}. This posts real vouchers.",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_salary_confirm,
+                state.monthYear.toDisplay(),
+                com.example.cashbookbd.core.NavigationLabels.of(state.sheetType.label).lowercase(Locale.US),
+                state.rows.size,
+                AmountFormat.format(state.totalNet),
+            ),
             confirmText = "Generate",
             onConfirm = viewModel::generate,
             onDismiss = viewModel::onConfirmDismiss,

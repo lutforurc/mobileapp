@@ -222,4 +222,52 @@
     <string name="delivery_cr_by">যিনি করেছেন: %1$s</string>
     <string name="delivery_cr_print_note">ডেলিভারি না হওয়া পরিমাণ বাতিল। এই লাইনগুলোর কোনো মাল ডেলিভারি হয়নি।</string>
     <string name="delivery_cr_screen_only">ক্রেডিট নোটের কাগজ ওয়েব থেকে প্রিন্ট হয়; এর তথ্য এখানে দেখানো হলো।</string>
+    <!-- HRM screens: text with values (fixed HRM labels are in NavigationLabels) -->
+    <string name="hrm_bonus_confirm">\"%1$s\" শিটটি %2$d জন কর্মচারীর জন্য তৈরি হবে, মোট %3$s। এতে আসল ভাউচার পোস্ট হবে।</string>
+    <string name="hrm_salary_confirm">%1$s মাসের %2$s শিট %3$d জন কর্মচারীর জন্য তৈরি হবে, মোট %4$s। এতে আসল ভাউচার পোস্ট হবে।</string>
+    <string name="hrm_pay_salary_confirm">%2$s মাসের (%3$s জন কর্মচারী) পুরো বকেয়া %1$s পরিশোধ হবে। এতে আসল নগদ পরিশোধ ভাউচার পোস্ট হবে।</string>
+    <string name="hrm_remove_employee">%1$s-কে সরাবেন?</string>
+    <string name="hrm_salary_month_title">%1$s মাসের বেতন</string>
+    <string name="hrm_vr_no">ভাউচার নং %1$s</string>
+    <string name="hrm_month_attendance_title">%1$s মাসের হাজিরা</string>
+    <string name="hrm_boxed_marks">বক্স করা চিহ্নগুলো অন্য শাখায় দেওয়া: %1$s</string>
+    <string name="hrm_more_events">+আরও %1$d</string>
+    <string name="hrm_crud_save">%1$s সেভ করুন</string>
+    <string name="hrm_crud_update">%1$s আপডেট করুন</string>
+    <string name="hrm_map_code">%1$s কোড মিলান</string>
+    <string name="hrm_bulk_confirm">এই শাখার প্রত্যেক সক্রিয় %2$s-এর জন্য %3$s তারিখে \"%1$s\" হাজিরা সেভ হবে। আগের অপেক্ষমাণ হাজিরা আপডেট হবে; অনুমোদিত হাজিরা যেমন আছে তেমনই থাকবে।</string>
+    <string name="hrm_att_exists_message">%1$s-এর %2$s তারিখের হাজিরা আগেই আছে (ইন %3$s, আউট %4$s, %5$s)। এটি বদলে দেবেন?</string>
+    <string name="hrm_range_approve_confirm">%1$s থেকে %2$s পর্যন্ত সব অপেক্ষমাণ হাজিরা অনুমোদন হবে। আগে অনুমোদিত হাজিরা যেমন আছে তেমনই থাকবে; এই পরিসরের বাতিল হাজিরাও অনুমোদিত হবে।</string>
+    <plurals name="hrm_clear_approved_confirm">
+        <item quantity="one">এই তালিকার %1$dটি অনুমোদিত হাজিরা মুছে যাবে, যাতে আবার এন্ট্রি দেওয়া যায়।</item>
+        <item quantity="other">এই তালিকার %1$dটি অনুমোদিত হাজিরা মুছে যাবে, যাতে আবার এন্ট্রি দেওয়া যায়।</item>
+    </plurals>
+    <plurals name="hrm_entries_count">
+        <item quantity="one">%1$dটি এন্ট্রি</item>
+        <item quantity="other">%1$dটি এন্ট্রি</item>
+    </plurals>
+    <!-- Quotation (web 799169a8): VAT/discount Fixed or %, list row icons -->
+    <string name="quotation_vat">টিডিএস / ভ্যাট</string>
+    <string name="quotation_discount">ছাড়</string>
+    <string name="quotation_type">ধরন</string>
+    <string name="quotation_fixed">নির্দিষ্ট</string>
+    <string name="quotation_percent" formatted="false">শতাংশ (%)</string>
+    <string name="quotation_percent_amount">পরিমাণ: %1$s</string>
+    <string name="quotation_percent_over">শতাংশ ১০০-এর বেশি হতে পারে না।</string>
+    <string name="quotation_action_view">দেখুন</string>
+    <string name="quotation_action_edit">সম্পাদনা</string>
+    <string name="quotation_action_revise">রিভাইস</string>
+    <string name="quotation_action_copy">কপি</string>
+    <string name="quotation_action_mark_sent">পাঠানো হয়েছে</string>
+    <string name="quotation_action_mark_accepted">গৃহীত</string>
+    <string name="quotation_action_mark_rejected">বাতিল</string>
+    <string name="quotation_action_create_invoice">ইনভয়েস তৈরি করুন</string>
+    <!-- HRM (web 799169a8): approved-day confirm, loan installment -->
+    <string name="hrm_att_approved_edit_title">অনুমোদিত হাজিরা</string>
+    <string name="hrm_att_approved_edit_message">%2$s তারিখে %1$s-এর হাজিরা আগেই অনুমোদিত। পরিবর্তন করলে এটি আবার অপেক্ষমাণ হবে এবং নতুন করে অনুমোদন লাগবে। চালিয়ে যাবেন?</string>
+    <string name="hrm_att_approved_edit_yes">হ্যাঁ, পরিবর্তন করুন</string>
+    <string name="hrm_att_approved_replace_note">এই দিনটি অনুমোদিত: প্রতিস্থাপন করলে এটি আবার অপেক্ষমাণ হবে এবং নতুন করে অনুমোদন লাগবে।</string>
+    <string name="hrm_loan_installment">মাসিক কিস্তি (টাকা)</string>
+    <string name="hrm_loan_installment_hint">খালি = পুরো বাকি একবারে কাটা। বেতন শিটে প্রতি মাসে এই পরিমাণ কাটা হবে।</string>
+    <string name="hrm_loan_installment_too_big">মাসিক কিস্তি ঋণের পরিমাণের বেশি হতে পারে না।</string>
 </resources>

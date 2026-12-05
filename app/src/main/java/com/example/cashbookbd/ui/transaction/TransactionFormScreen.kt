@@ -185,6 +185,27 @@ fun TransactionFormScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
+                if (state.showInstallment) {
+                    // Employee Loan (web 799169a8): blank = deduct the whole balance.
+                    AppTextField(
+                        value = state.installment,
+                        onValueChange = viewModel::onInstallmentChange,
+                        label = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_loan_installment),
+                        imeAction = ImeAction.Next,
+                        keyboardType = KeyboardType.Decimal,
+                        isError = state.installmentTooBig,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        androidx.compose.ui.res.stringResource(
+                            if (state.installmentTooBig) com.example.cashbookbd.R.string.hrm_loan_installment_too_big
+                            else com.example.cashbookbd.R.string.hrm_loan_installment_hint,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (state.installmentTooBig) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 if (state.isTiles) {
                     // `!= 0`: a party in advance stands negative and is still shown.
                     if (state.previousBalance != 0.0) {
@@ -281,6 +302,8 @@ private fun TransactionFormUiState.saveBlocker(): String? = when {
     canSubmit || !isSupported || isSubmitting || editLoading -> null
     isBankBatch && selections["bank"] == null -> fields.firstOrNull { it.key == "bank" }?.label
     isBankBatch -> "Add New"
+    // The red line under the installment field already says why.
+    installmentTooBig -> null
     else -> fields.firstOrNull { selections[it.key] == null }?.label ?: amountLabel
 }
 

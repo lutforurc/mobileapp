@@ -633,7 +633,7 @@ private fun DayCell(
             }
             if (events.size > 3) {
                 Text(
-                    text = "+${events.size - 3} more",
+                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_more_events, events.size - 3),
                     style = MaterialTheme.typography.labelSmall,
                     color = onCell,
                 )

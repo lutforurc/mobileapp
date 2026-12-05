@@ -148,6 +148,12 @@ data class ManualAttendanceUiState(
     val isSaving: Boolean = false,
     /** The day already on file: asked about before it is replaced. */
     val existingAttendance: ExistingAttendance? = null,
+    /** An approved row's pencil: asked first, as saving sends it back to pending. */
+    val approvedEditEntry: AttendanceEntry? = null,
+    /** The server's 422 approved_entry message, offered as the same confirm. */
+    val approvedRefusal: String? = null,
+    /** The clerk confirmed changing an approved day: Save sends confirm_approved. */
+    val confirmApproved: Boolean = false,
     val showBulkConfirm: Boolean = false,
     val isBulkSaving: Boolean = false,
     val saveMessage: String? = null,
@@ -298,7 +304,7 @@ class ManualAttendanceViewModel(
      * way to pull the list back to the entry branch).
      */
     fun onDateSelected(date: SimpleDate) {
-        _uiState.update { it.copy(date = date, listFrom = date, listTo = date) }
+        _uiState.update { it.copy(date = date, listFrom = date, listTo = date, confirmApproved = false) }
         loadEntries()
     }
 
@@ -311,7 +317,7 @@ class ManualAttendanceViewModel(
 
     fun onListTo(date: SimpleDate) = _uiState.update { it.copy(listTo = date) }
 
-    fun onEmployeeSelected(option: SelectorOption) = _uiState.update { it.copy(employee = option) }
+    fun onEmployeeSelected(option: SelectorOption) = _uiState.update { it.copy(employee = option, confirmApproved = false) }
     fun onShiftSelected(option: HrmOption) = _uiState.update { it.copy(selectedShift = option) }
     fun onTypeSelected(option: SelectorOption) = _uiState.update { it.copy(employmentType = option) }
     fun onStatusSelected(option: SelectorOption) = _uiState.update { it.copy(status = option) }
@@ -326,8 +332,23 @@ class ManualAttendanceViewModel(
      * Shift isn't restored — a row carries only the shift name, not its id, and
      * the field is optional anyway.
      */
-    fun startEdit(entry: AttendanceEntry) = _uiState.update {
+    fun startEdit(entry: AttendanceEntry) {
+        // An approved day is asked about first: saving sends it back to pending.
+        if (entry.isApproved) _uiState.update { it.copy(approvedEditEntry = entry) }
+        else applyEdit(entry, confirmApproved = false)
+    }
+
+    fun onApprovedEditDismiss() = _uiState.update { it.copy(approvedEditEntry = null) }
+
+    fun onApprovedEditConfirm() {
+        val entry = _uiState.value.approvedEditEntry ?: return
+        _uiState.update { it.copy(approvedEditEntry = null) }
+        applyEdit(entry, confirmApproved = true)
+    }
+
+    private fun applyEdit(entry: AttendanceEntry, confirmApproved: Boolean) = _uiState.update {
         it.copy(
+            confirmApproved = confirmApproved,
             employee = SelectorOption(entry.employeeId, entry.employeeName),
             employmentType = ATTENDANCE_TYPES.firstOrNull { t -> t.id == entry.employmentType }
                 ?: it.employmentType,
@@ -362,6 +383,7 @@ class ManualAttendanceViewModel(
             otHours = "",
             status = ATTENDANCE_STATUSES.first(),
             remarks = "",
+            confirmApproved = false,
             saveMessage = null,
             saveError = null,
         )
@@ -414,13 +436,22 @@ class ManualAttendanceViewModel(
     fun onReplaceDismiss() = _uiState.update { it.copy(existingAttendance = null) }
 
     fun onReplaceConfirm() {
+        // Replacing an approved day is the clerk's confirm too (web: confirm_approved).
+        val approved = _uiState.value.existingAttendance?.approvalStatus == "approved"
         _uiState.update { it.copy(existingAttendance = null) }
-        save(replaceExisting = true)
+        save(replaceExisting = true, confirmApproved = approved)
+    }
+
+    fun onApprovedRefusalDismiss() = _uiState.update { it.copy(approvedRefusal = null) }
+
+    fun onApprovedRefusalConfirm() {
+        _uiState.update { it.copy(approvedRefusal = null) }
+        save(replaceExisting = true, confirmApproved = true)
     }
 
     fun save() = save(replaceExisting = false)
 
-    private fun save(replaceExisting: Boolean) {
+    private fun save(replaceExisting: Boolean, confirmApproved: Boolean = false) {
         val state = _uiState.value
         val branch = state.selectedBranch ?: return
         val employeeId = state.employee?.id?.toLongOrNull() ?: return
@@ -439,10 +470,15 @@ class ManualAttendanceViewModel(
                 remarks = state.remarks,
                 employmentType = state.employmentType.id,
                 overtimeMinutes = state.overtimeMinutes,
-                replaceExisting = replaceExisting,
+                // A confirmed approved row is that very row: no second ask (web).
+                replaceExisting = replaceExisting || state.confirmApproved,
+                confirmApproved = confirmApproved || state.confirmApproved,
             )
             when (result) {
                 is Resource.Success -> when (val outcome = result.data) {
+                    is AttendanceSaveResult.ApprovedEntry -> _uiState.update {
+                        it.copy(isSaving = false, approvedRefusal = outcome.message)
+                    }
                     // The day already has an entry: ask before replacing it.
                     is AttendanceSaveResult.Exists -> _uiState.update {
                         it.copy(isSaving = false, existingAttendance = outcome.existing)
@@ -452,6 +488,7 @@ class ManualAttendanceViewModel(
                             it.copy(
                                 isSaving = false,
                                 saveMessage = outcome.message,
+                                confirmApproved = false,
                                 employee = null,
                                 inTime = "",
                                 outTime = "",
@@ -778,10 +815,12 @@ fun ManualAttendanceScreen(
     if (state.showBulkConfirm) {
         AppAlertDialog(
             title = "Bulk attendance?",
-            message = "This will save a \"${state.status.label}\" entry for EVERY active " +
-                "${state.employmentType.label.lowercase()} of this branch on " +
-                "${state.date.toDisplay()}. Existing pending entries update; " +
-                "approved ones are untouched.",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_bulk_confirm,
+                com.example.cashbookbd.core.NavigationLabels.of(state.status.label),
+                com.example.cashbookbd.core.NavigationLabels.of(state.employmentType.label).lowercase(),
+                state.date.toDisplay(),
+            ),
             confirmText = "Save All",
             onConfirm = viewModel::bulkSave,
             onDismiss = viewModel::onBulkDismiss,
@@ -797,9 +836,19 @@ fun ManualAttendanceScreen(
         }
         AppAlertDialog(
             title = "Attendance already exists",
-            message = "Attendance for ${existing.employeeName} on " +
-                "${SimpleDate.fromApi(existing.date)?.toDisplay() ?: existing.date} already exists " +
-                "(In ${existing.inTime ?: "—"}, Out ${existing.outTime ?: "—"}, $approval). Replace it?",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_att_exists_message,
+                existing.employeeName,
+                SimpleDate.fromApi(existing.date)?.toDisplay() ?: existing.date,
+                existing.inTime ?: "—",
+                existing.outTime ?: "—",
+                com.example.cashbookbd.core.NavigationLabels.of(approval),
+            ) +
+                if (existing.approvalStatus == "approved") {
+                    "\n\n" + androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_att_approved_replace_note)
+                } else {
+                    ""
+                },
             confirmText = "Yes, replace",
             onConfirm = viewModel::onReplaceConfirm,
             onDismiss = viewModel::onReplaceDismiss,
@@ -807,13 +856,42 @@ fun ManualAttendanceScreen(
         )
     }
 
+    // An approved day: changing it sends it back to pending (web 799169a8).
+    state.approvedEditEntry?.let { entry ->
+        AppAlertDialog(
+            title = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_att_approved_edit_title),
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_att_approved_edit_message,
+                entry.employeeName,
+                SimpleDate.fromApi(entry.date)?.toDisplay() ?: entry.date,
+            ),
+            confirmText = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_att_approved_edit_yes),
+            onConfirm = viewModel::onApprovedEditConfirm,
+            onDismiss = viewModel::onApprovedEditDismiss,
+            dismissText = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.common_cancel),
+        )
+    }
+
+    // The server's own approved_entry refusal, shown as-is, same confirm.
+    state.approvedRefusal?.let { message ->
+        AppAlertDialog(
+            title = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_att_approved_edit_title),
+            message = message,
+            confirmText = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_att_approved_edit_yes),
+            onConfirm = viewModel::onApprovedRefusalConfirm,
+            onDismiss = viewModel::onApprovedRefusalDismiss,
+            dismissText = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.common_cancel),
+        )
+    }
+
     if (state.showRangeApproveConfirm) {
         AppAlertDialog(
             title = "Confirm Range Approval",
-            message = "Approve every pending attendance entry from " +
-                "${state.listFrom.toDisplay()} to ${state.listTo.toDisplay()}. " +
-                "Entries already approved are left as they are; rejected entries " +
-                "in the range will be approved too.",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_range_approve_confirm,
+                state.listFrom.toDisplay(),
+                state.listTo.toDisplay(),
+            ),
             confirmText = "Approve Range",
             onConfirm = viewModel::approveRange,
             onDismiss = viewModel::onRangeApproveDismiss,
@@ -824,9 +902,11 @@ fun ManualAttendanceScreen(
     if (state.showClearConfirm) {
         AppAlertDialog(
             title = "Clear approved entries?",
-            message = "This removes the ${state.approvedIds.size} APPROVED entr" +
-                "${if (state.approvedIds.size == 1) "y" else "ies"} in this list " +
-                "so they can be re-entered.",
+            message = androidx.compose.ui.res.pluralStringResource(
+                com.example.cashbookbd.R.plurals.hrm_clear_approved_confirm,
+                state.approvedIds.size,
+                state.approvedIds.size,
+            ),
             confirmText = "Clear",
             onConfirm = viewModel::bulkClear,
             onDismiss = viewModel::onClearDismiss,
@@ -982,7 +1062,7 @@ fun ManualAttendanceScreen(
                             AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
                             Spacer(Modifier.height(0.dp))
                             Text(
-                                "  Saving bulk attendance…",
+                                "  " + com.example.cashbookbd.core.NavigationLabels.of("Saving bulk attendance…"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.appColors.textOnScreenMuted,
                             )
@@ -1213,7 +1293,7 @@ private fun AttendanceListHeader(count: Int) {
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         ) {
             Text(
-                text = "$count entries",
+                text = androidx.compose.ui.res.pluralStringResource(com.example.cashbookbd.R.plurals.hrm_entries_count, count, count),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = AppFontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,

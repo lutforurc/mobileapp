@@ -23,6 +23,9 @@ data class TransactionFormUiState(
     val instrumentNo: String = "",
     val showManualVoucherNo: Boolean = false,
     val manualVoucherNo: String = "",
+    /** Employee Loan: optional monthly installment; blank = the whole balance. */
+    val showInstallment: Boolean = false,
+    val installment: String = "",
 
     /** Bank-account dropdown options (only when a BANK field is present). */
     val bankAccounts: List<SelectorOption> = emptyList(),
@@ -68,8 +71,12 @@ data class TransactionFormUiState(
             // must be added first, or Save would silently drop it.
             isBankBatch -> selections["bank"] != null && lines.isNotEmpty() && !canAddLine
             else -> fields.all { selections[it.key] != null } &&
-                (amount.toDoubleOrNull() ?: 0.0) > 0.0
+                (amount.toDoubleOrNull() ?: 0.0) > 0.0 && !installmentTooBig
         }
+
+    /** The installment may not exceed the loan (the API refuses it too). */
+    val installmentTooBig: Boolean
+        get() = showInstallment && (installment.toDoubleOrNull() ?: 0.0) > (amount.toDoubleOrNull() ?: 0.0)
 
     /** Add New's own rule: an account and a positive amount for the row. */
     val canAddLine: Boolean
