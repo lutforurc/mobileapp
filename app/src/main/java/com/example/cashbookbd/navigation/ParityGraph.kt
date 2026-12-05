@@ -394,12 +394,12 @@ fun NavGraphBuilder.parityGraph(
 
     // ---- Excel imports ----
     composable(ParityRoutes.PRODUCT_OPENING_IMPORT) {
-        PermissionGate(anyOf = listOf("product.opening.edit", "products.edit")) {
+        PermissionGate(anyOf = listOf("product.opening.edit")) {
             com.example.cashbookbd.ui.imports.OpeningImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.OpeningImportKind.PRODUCT)
         }
     }
     composable(ParityRoutes.CUSTOMER_OPENING_IMPORT) {
-        PermissionGate(anyOf = listOf("party.opening.edit", "cs.edit")) {
+        PermissionGate(anyOf = listOf("party.opening.edit")) {
             com.example.cashbookbd.ui.imports.OpeningImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.OpeningImportKind.CUSTOMER)
         }
     }
@@ -415,9 +415,8 @@ fun NavGraphBuilder.parityGraph(
     }
 
     // ---- Hotel: the money side ----
-    val hotelGate = listOf("hotel.building.view", "hotel.floor.view", "hotel.room.type.view", "hotel.resource.view", "hotel.booking.view")
     composable(com.example.cashbookbd.hotel.HotelMenu.ROUTE_ASSET_PURCHASE) {
-        PermissionGate(anyOf = hotelGate) {
+        PermissionGate(anyOf = listOf("hotel.accounts.transaction.create")) {
             com.example.cashbookbd.ui.hotel.HotelAssetPurchaseScreen(navController, backToLogin)
         }
     }
@@ -476,14 +475,14 @@ fun NavGraphBuilder.parityGraph(
     stockSlipRoutes(navController, backToLogin)
     composable(ParityRoutes.TRANSFER_LIST) {
         PermissionGate(module = "branch-transfer",
-            anyOf = listOf("branch.issue.create", "branch.transfer.create", "inventory.transfer.create", "product.transfer.create", "product.stock.view"),
+            anyOf = listOf("branch.issue.list.view"),
         ) {
             com.example.cashbookbd.ui.inventory.TransferListScreen(navController, backToLogin, fixedTab = 0)
         }
     }
     composable(ParityRoutes.RECEIVE_LIST) {
         PermissionGate(module = "branch-transfer",
-            anyOf = listOf("branch.received.create", "inventory.received.create", "product.received.create", "product.stock.view"),
+            anyOf = listOf("branch.received.list.view"),
         ) {
             com.example.cashbookbd.ui.inventory.TransferListScreen(navController, backToLogin, fixedTab = 1)
         }

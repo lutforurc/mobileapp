@@ -30,3 +30,10 @@
 # Readable crash stack traces (Play de-obfuscates with the bundled mapping).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Gson builds response classes by reflection, so R8 never sees them created. In
+# 1.0.14/1.0.15 it decided the version-check response (no @SerializedName field,
+# reached only through a suspend Retrofit call) could never exist, and compiled
+# the check down to "always nothing": no update prompt ever showed. Keeping the
+# constructors marks every such class as one that can exist.
+-keepclassmembers,allowobfuscation class com.example.cashbookbd.** { <init>(...); }

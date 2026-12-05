@@ -944,6 +944,10 @@ object BranchForm {
                     description = "Shows the Company Scheme menu, and Invoice -> Sales opens the Company Scheme sale form on an electronics branch: the brand pays the balance later, tracked IMEI by IMEI.",
                 ),
                 BranchField.Toggle(
+                    "quotation_module", "Quotation Module?",
+                    description = "Shows the Quotation menu: price quotes for customers and prospects, their revisions, and turning an accepted quote into a sales invoice.",
+                ),
+                BranchField.Toggle(
                     "requisition_module", "Requisition Module?",
                     description = "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
                 ),

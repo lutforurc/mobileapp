@@ -135,7 +135,8 @@ object AdminMenu {
     /** Admin entries the user is allowed to open, in registry order. */
     fun visible(permissions: List<Permission>?, isPlatformAdmin: Boolean = false): List<AdminItem> =
         all.filter {
-            (it.anyOf.isEmpty() || Permissions.hasAny(permissions, it.anyOf)) &&
+            // No permission listed = hidden: every web Admin tab names its own key.
+            Permissions.hasAny(permissions, it.anyOf) &&
                 (!it.platformOnly || isPlatformAdmin)
         }
 }

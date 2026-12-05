@@ -1,0 +1,469 @@
+package com.example.cashbookbd.ui.quotation
+
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import com.example.cashbookbd.core.DateFormat
+import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jBool
+import com.example.cashbookbd.core.jInt
+import com.example.cashbookbd.core.jNum
+import com.example.cashbookbd.core.jNumOrNull
+import com.example.cashbookbd.core.jObj
+import com.example.cashbookbd.core.jObjs
+import com.example.cashbookbd.core.jPayload
+import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.data.remote.WebApi
+import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.navigation.AuthenticatedShell
+import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppSelectDropdown
+import com.example.cashbookbd.ui.components.FilterActions
+import com.example.cashbookbd.ui.components.LedgerDropdownItem
+import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
+import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.reports.DateRangeFields
+import com.example.cashbookbd.ui.reports.LogoutOnExpiry
+import com.example.cashbookbd.ui.reports.ReportColWidth
+import com.example.cashbookbd.ui.reports.ReportColumn
+import com.example.cashbookbd.ui.reports.ReportError
+import com.example.cashbookbd.ui.reports.ReportFooterCell
+import com.example.cashbookbd.ui.reports.ReportLoading
+import com.example.cashbookbd.ui.reports.ReportNote
+import com.example.cashbookbd.ui.reports.ReportTable
+import com.example.cashbookbd.ui.reports.ReportTableCell
+import com.example.cashbookbd.ui.reports.cellText
+import com.example.cashbookbd.ui.reports.kitMoneyDash
+import com.example.cashbookbd.ui.reports.model.SelectorOption
+import com.example.cashbookbd.ui.reports.model.SimpleDate
+import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.appColors
+import com.google.gson.JsonObject
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+/*
+ * Quotation → Reports (web quotation/reports/..., permission quotation.report):
+ * Quotation Register, Conversion Summary, Expiring Soon. All three are GETs of
+ * quotation/reports/{register|conversion|expiring}; the server works on the
+ * current branch (the web sends no branch_id). The Register's paper print
+ * stays on the web.
+ */
+
+private const val REGISTER = "quotation/reports/register"
+private const val CONVERSION = "quotation/reports/conversion"
+private const val EXPIRING = "quotation/reports/expiring"
+
+/** web STATUSES (Superseded = 6 never appears in a report). */
+private val STATUS_LABELS = mapOf(
+    1 to "Draft", 2 to "Sent", 3 to "Accepted", 4 to "Rejected",
+    5 to "Converted", 6 to "Superseded", 7 to "Partly Invoiced",
+)
+private val REGISTER_STATUSES = listOf(1, 2, 3, 4, 5, 7)
+private val DAY_CHOICES = listOf(3, 7, 15, 30)
+private val ALL_STATUS = SelectorOption("", "All")
+
+/** Filters and the last answer, kept across a trip to a quotation and back. */
+class QuotationReportViewModel(private val api: WebApi) : ViewModel() {
+    var from by mutableStateOf<SimpleDate?>(SimpleDate.today().copy(day = 1))
+    var to by mutableStateOf<SimpleDate?>(SimpleDate.today())
+    var status by mutableStateOf("")
+    var customer by mutableStateOf<LedgerDropdownItem?>(null)
+    var days by mutableStateOf(7)
+    var loading by mutableStateOf(false)
+    var error by mutableStateOf<String?>(null)
+    var data by mutableStateOf<JsonObject?>(null)
+    var sessionExpired by mutableStateOf(false)
+
+    fun load(path: String, params: Map<String, String>) {
+        loading = true
+        error = null
+        viewModelScope.launch {
+            when (val r = api.get(path, params)) {
+                is Resource.Success -> data = r.data.jPayload()
+                is Resource.Error -> {
+                    error = r.message
+                    data = null
+                    sessionExpired = r.isUnauthorized
+                }
+                Resource.Loading -> Unit
+            }
+            loading = false
+        }
+    }
+
+    fun reset() {
+        from = SimpleDate.today().copy(day = 1)
+        to = SimpleDate.today()
+        status = ""
+        customer = null
+        data = null
+        error = null
+    }
+
+    companion object {
+        fun factory(context: Context) = viewModelFactory {
+            initializer { QuotationReportViewModel(ServiceLocator.provideWebApi(context.applicationContext)) }
+        }
+    }
+}
+
+@Composable
+private fun rememberVm(key: String): QuotationReportViewModel {
+    val context = LocalContext.current
+    return viewModel(key = key, factory = QuotationReportViewModel.factory(context))
+}
+
+/** The shell every screen wears; a lapsed session goes back to login the way AppNavigation's backToLogin does. */
+@Composable
+private fun QuotationReportShell(
+    title: String,
+    navController: NavController,
+    vm: QuotationReportViewModel,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val logout: () -> Unit = remember(navController) {
+        {
+            ServiceLocator.provideAuthRepository(context).logout()
+            navController.navigate(Routes.LOGIN) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+    LogoutOnExpiry(vm.sessionExpired, { vm.sessionExpired = false }, logout)
+    AuthenticatedShell(
+        title = title,
+        currentRoute = navController.currentBackStackEntry?.destination?.route.orEmpty(),
+        // ponytail: the app's NavController is always the NavHost's; widen AuthenticatedShell if that changes.
+        navController = navController as NavHostController,
+        onLogout = logout,
+        content = content,
+    )
+}
+
+/** Loading / error / prompt under the filters; true while there is nothing to draw. */
+@Composable
+private fun Pending(vm: QuotationReportViewModel, prompt: String, onRetry: () -> Unit): Boolean {
+    when {
+        vm.error != null -> ReportError(vm.error.orEmpty(), onRetry)
+        vm.loading -> ReportLoading()
+        vm.data == null -> ReportNote(prompt)
+        else -> return false
+    }
+    return true
+}
+
+// ---------------------------------------------------------------- shared cells
+
+private fun count(n: Double): String = if (n == 0.0) "-" else String.format(Locale.US, "%,d", n.toLong())
+private fun percent(n: Double): String = if (n == 0.0) "-" else String.format(Locale.US, "%.1f%%", n)
+
+/** The customer on file, else the prospect typed on the quote. */
+private fun partyText(r: JsonObject): String =
+    r.jStr("customer_name").ifBlank { listOf(r.jStr("prospect_name"), r.jStr("prospect_mobile")).filter { it.isNotBlank() }.joinToString(" — ") }
+
+private fun quotationNo(r: JsonObject): String {
+    val rev = r.jInt("revision") ?: 0
+    return r.jStr("quotation_no") + if (rev != 0) " (Rev $rev)" else ""
+}
+
+/** "Accepted" or "Sent, Expired": expired is never stored, the API flags it. */
+private fun statusText(r: JsonObject): String {
+    val s = r.jInt("status") ?: 0
+    val label = STATUS_LABELS[s] ?: r.jStr("status_label").ifBlank { "$s" }
+    return if (r.jBool("is_expired")) "$label, Expired" else label
+}
+
+/** Quotation No. opening the quotation, as the web's link does. */
+private fun noColumn(navController: NavController, link: Color) =
+    ReportColumn<JsonObject>("Quotation No.", ReportColWidth.Fixed(150.dp)) { r, _ ->
+        ReportTableCell.Slot {
+            Text(
+                quotationNo(r),
+                color = link,
+                maxLines = 2,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { navController.navigate("quotation/view/${r.jInt("id") ?: 0}") }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            )
+        }
+    }
+
+private fun dateColumn(header: String, key: String) =
+    ReportColumn<JsonObject>(header, ReportColWidth.Fixed(100.dp), TextAlign.Center) { r, _ -> cellText(DateFormat.dayMonthYear(r.jStr(key), "")) }
+
+private fun partyColumn() =
+    ReportColumn<JsonObject>("Customer / Prospect", ReportColWidth.Fixed(180.dp)) { r, _ -> cellText(partyText(r), maxLines = 2) }
+
+private fun statusColumn(danger: Color) =
+    ReportColumn<JsonObject>("Status", ReportColWidth.Fixed(130.dp)) { r, _ ->
+        cellText(statusText(r), color = if (r.jBool("is_expired") || r.jInt("status") == 4) danger else Color.Unspecified, maxLines = 2)
+    }
+
+private fun totalColumn() =
+    ReportColumn<JsonObject>("Total", ReportColWidth.Fixed(120.dp), TextAlign.End) { r, _ -> cellText(kitMoneyDash(r.jNum("total"))) }
+
+// ---------------------------------------------------------------- Quotation Register
+
+/** Every quotation in a range, latest revision only, with the sales invoices made from it (web QuotationRegister). */
+@Composable
+fun QuotationRegisterReportScreen(navController: NavController) {
+    val vm = rememberVm(REGISTER)
+    val context = LocalContext.current
+    val ledgers = remember { ServiceLocator.provideLedgerRepository(context) }
+    val run = {
+        val s = vm.from
+        val e = vm.to
+        when {
+            s == null || e == null -> { vm.error = "Pick both dates." }
+            e.toApi() < s.toApi() -> { vm.error = "End Date cannot be earlier than Start Date." }
+            else -> vm.load(
+                REGISTER,
+                buildMap {
+                    put("from", s.toApi())
+                    put("to", e.toApi())
+                    if (vm.status.isNotEmpty()) put("status", vm.status)
+                    vm.customer?.let { put("customer_id", it.id.toString()) }
+                },
+            )
+        }
+    }
+    val data = vm.data
+    val rows = data?.jObjs("rows").orEmpty()
+    val grand = data?.jObj("totals")?.jNumOrNull("total") ?: rows.sumOf { it.jNum("total") }
+    val link = MaterialTheme.appColors.textLink
+    val danger = MaterialTheme.appColors.danger
+    val ink = MaterialTheme.colorScheme.onSecondaryContainer
+    val statusOptions = listOf(ALL_STATUS) + REGISTER_STATUSES.map { SelectorOption("$it", STATUS_LABELS.getValue(it)) }
+
+    QuotationReportShell("Quotation Register", navController, vm) {
+        ReportTable(
+            columns = listOf(
+                ReportColumn<JsonObject>("Sl No.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { _, i -> cellText("${i + 1}") },
+                noColumn(navController, link),
+                dateColumn("Date", "quotation_date"),
+                partyColumn(),
+                dateColumn("Valid Until", "valid_until"),
+                statusColumn(danger),
+                totalColumn(),
+                ReportColumn<JsonObject>("Invoice No.", ReportColWidth.Fixed(150.dp)) { r, _ -> cellText(r.jStr("invoice_numbers"), maxLines = 3) },
+            ),
+            data = rows,
+            rowKey = { r, i -> r.jInt("id") ?: i },
+            noDataMessage = "No quotations found.",
+            footerRows = if (rows.isEmpty()) emptyList() else listOf(
+                listOf(
+                    ReportFooterCell(cellText("Total", TextAlign.End, bold = true, color = ink), colSpan = 6),
+                    ReportFooterCell(cellText(kitMoneyDash(grand), TextAlign.End, bold = true, color = ink)),
+                    ReportFooterCell(cellText("")),
+                ),
+            ),
+            above = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DateRangeFields(vm.from, vm.to, { vm.from = it }, { vm.to = it })
+                    AppSelectDropdown(
+                        label = "Status",
+                        options = statusOptions,
+                        selected = statusOptions.firstOrNull { it.id == vm.status },
+                        onSelected = { vm.status = it.id },
+                    )
+                    SearchableLedgerDropdown(
+                        selectedLedger = vm.customer,
+                        onLedgerSelected = { vm.customer = it },
+                        searchLedgers = { q -> ledgers.searchLedgers(q, "") },
+                        label = "Customer / Prospect",
+                        placeholder = "Type to search customer…",
+                        onCleared = { vm.customer = null },
+                    )
+                    FilterActions(onApply = run, onReset = vm::reset, isLoading = vm.loading, canApply = !vm.loading, modifier = Modifier.fillMaxWidth())
+                }
+                Pending(vm, "Choose the filters, then press Apply.", run)
+            },
+            showTable = data != null && !vm.loading && vm.error == null,
+        )
+    }
+}
+
+// ---------------------------------------------------------------- Conversion Summary
+
+/** How many quotations became sales in a range, and by whom (web ConversionSummary). */
+@Composable
+fun QuotationConversionReportScreen(navController: NavController) {
+    val vm = rememberVm(CONVERSION)
+    val run = {
+        val s = vm.from
+        val e = vm.to
+        when {
+            s == null || e == null -> { vm.error = "Pick both dates." }
+            e.toApi() < s.toApi() -> { vm.error = "End Date cannot be earlier than Start Date." }
+            else -> vm.load(CONVERSION, mapOf("from" to s.toApi(), "to" to e.toApi()))
+        }
+    }
+    val d = vm.data
+    val byUser = d?.jObjs("by_user").orEmpty()
+
+    QuotationReportShell("Quotation Conversion Summary", navController, vm) {
+        ReportTable(
+            columns = listOf(
+                ReportColumn<JsonObject>("User", ReportColWidth.Fixed(160.dp)) { r, _ ->
+                    cellText(r.jStr("name").ifBlank { "#${r.jStr("user_id")}" }, maxLines = 2)
+                },
+                ReportColumn<JsonObject>("Quotations", ReportColWidth.Fixed(96.dp), TextAlign.End) { r, _ -> cellText(count(r.jNum("count"))) },
+                ReportColumn<JsonObject>("Converted", ReportColWidth.Fixed(96.dp), TextAlign.End) { r, _ -> cellText(count(r.jNum("converted"))) },
+                ReportColumn<JsonObject>("Conversion Rate", ReportColWidth.Fixed(110.dp), TextAlign.End) { r, _ -> cellText(percent(r.jNum("rate"))) },
+                ReportColumn<JsonObject>("Total", ReportColWidth.Fixed(120.dp), TextAlign.End) { r, _ -> cellText(kitMoneyDash(r.jNum("amount"))) },
+            ),
+            data = byUser,
+            noDataMessage = "No quotations found.",
+            above = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DateRangeFields(vm.from, vm.to, { vm.from = it }, { vm.to = it }, onApply = run, canApply = !vm.loading, isApplying = vm.loading)
+                }
+                if (!Pending(vm, "Choose the filters, then press Apply.", run) && d != null) ConversionTiles(d)
+            },
+            showTable = d != null && !vm.loading && vm.error == null,
+        )
+    }
+}
+
+/** web's nine tiles, as compact label · value lines. */
+@Composable
+private fun ConversionTiles(d: JsonObject) {
+    val avg = d.jNumOrNull("avg_days_to_convert")
+    val tiles = listOf(
+        "Quoted" to "${count(d.jNum("total_count"))}  ·  ${kitMoneyDash(d.jNum("quoted_amount"))}",
+        "Converted" to count(d.jNum("converted_count")),
+        "Partly Invoiced" to count(d.jNum("partly_count")),
+        "Rejected" to count(d.jNum("rejected_count")),
+        "Open" to count(d.jNum("open_count")),
+        "Expired" to count(d.jNum("expired_count")),
+        "Conversion Rate" to percent(d.jNum("conversion_rate")),
+        "Invoiced Amount" to kitMoneyDash(d.jNum("invoiced_amount")),
+        "Avg. Days to Convert" to if (avg == null || avg == 0.0) "-" else String.format(Locale.US, "%.1f", avg),
+    )
+    ReportTable(
+        columns = listOf(
+            ReportColumn<Pair<String, String>>("", ReportColWidth.Weight(1f)) { t, _ -> cellText(t.first, bold = true) },
+            ReportColumn<Pair<String, String>>("", ReportColWidth.Weight(1f), TextAlign.End) { t, _ -> cellText(t.second, maxLines = 2) },
+        ),
+        data = tiles,
+        scrollable = false,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+    Text(
+        "By user",
+        fontWeight = AppFontWeight.SemiBold,
+        color = MaterialTheme.appColors.textOnScreen,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+}
+
+// ---------------------------------------------------------------- Expiring Soon
+
+/** One line of the Expiring list: a section heading, its empty note, or a quotation. */
+private sealed interface ExpLine {
+    data class Band(val title: String, val alert: Boolean) : ExpLine
+    data object Empty : ExpLine
+    data class Item(val row: JsonObject) : ExpLine
+}
+
+/**
+ * Open quotations (Draft, Sent, Accepted) running out within the chosen days,
+ * then the open ones already past their date (web ExpiringSoon). Loads on
+ * every change of days, as the web does.
+ */
+@Composable
+fun QuotationExpiringReportScreen(navController: NavController) {
+    val vm = rememberVm(EXPIRING)
+    val run = { vm.load(EXPIRING, mapOf("days" to vm.days.toString())) }
+    LaunchedEffect(vm.days) { run() }
+    val all = vm.data?.jObjs("rows").orEmpty()
+    val lines = remember(all) {
+        fun section(title: String, alert: Boolean, rows: List<JsonObject>): List<ExpLine> =
+            listOf(ExpLine.Band(title, alert)) + (if (rows.isEmpty()) listOf(ExpLine.Empty) else rows.map { ExpLine.Item(it) })
+        section("Expiring soon", false, all.filterNot { it.jBool("is_expired") }) +
+            section("Already expired, still open", true, all.filter { it.jBool("is_expired") })
+    }
+    val link = MaterialTheme.appColors.textLink
+    val danger = MaterialTheme.appColors.danger
+    val ink = MaterialTheme.appColors.textOnScreen
+    val dayOptions = DAY_CHOICES.map { SelectorOption("$it", "$it days") }
+
+    // Only Item lines reach a cell: the others are drawn as bands.
+    fun col(c: ReportColumn<JsonObject>) = ReportColumn<ExpLine>(c.header, c.width, c.align) { l, i ->
+        c.render((l as? ExpLine.Item)?.row ?: JsonObject(), i)
+    }
+
+    QuotationReportShell("Quotations Expiring Soon", navController, vm) {
+        ReportTable(
+            columns = listOf(
+                col(noColumn(navController, link)),
+                col(dateColumn("Date", "quotation_date")),
+                col(partyColumn()),
+                col(dateColumn("Valid Until", "valid_until")),
+                col(ReportColumn<JsonObject>("Days Left", ReportColWidth.Fixed(80.dp), TextAlign.End) { r, _ ->
+                    val left = r.jInt("days_left") ?: 0
+                    cellText(if (left == 0) "-" else "$left")
+                }),
+                col(statusColumn(danger)),
+                col(totalColumn()),
+            ),
+            data = lines,
+            bandRow = { l, _ ->
+                val band: (@Composable () -> Unit)? = when (l) {
+                    is ExpLine.Band -> {
+                        { Text(l.title, fontWeight = AppFontWeight.Bold, color = if (l.alert) danger else ink, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+                    }
+                    ExpLine.Empty -> {
+                        { ReportNote("No quotations found.") }
+                    }
+                    is ExpLine.Item -> null
+                }
+                band
+            },
+            above = {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    AppSelectDropdown(
+                        label = "Expiring within",
+                        options = dayOptions,
+                        selected = dayOptions.firstOrNull { it.id == "${vm.days}" },
+                        onSelected = { vm.days = it.id.toInt() },
+                    )
+                }
+                Pending(vm, "", run)
+            },
+            showTable = vm.data != null && !vm.loading && vm.error == null,
+        )
+    }
+}

@@ -21,6 +21,7 @@ class SettingsCacheRoundTripTest {
             fyStartMonth = 1,
             ledgerShowProductDetails = false,
             dashboardCards = mapOf("hotel" to listOf("nights"), "normal" to emptyList()),
+            canManageDashboardCards = true,
         )
         val gson = Gson()
         assertEquals(settings, gson.fromJson(gson.toJson(settings), Settings::class.java))

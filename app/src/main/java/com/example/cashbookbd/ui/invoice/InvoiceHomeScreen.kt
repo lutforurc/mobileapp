@@ -71,8 +71,8 @@ fun InvoiceHomeScreen(
             businessTypeId = sessionState.settings?.businessTypeId,
             deductStockOnDelivery = sessionState.settings?.deductStockOnDelivery == true,
             // Branch Setup's explicit choice wins; Automatic falls back to the trade (web).
-            combinedVariant = sessionState.settings?.invoiceVariantCombined?.ifBlank { null }
-                ?: if (isTiles) "tiles" else null,
+            combinedVariant = sessionState.settings?.invoiceVariantCombined,
+            isTiles = isTiles,
             settings = sessionState.settings,
         ),
         subPrefs,

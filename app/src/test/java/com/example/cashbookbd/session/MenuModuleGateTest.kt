@@ -20,6 +20,7 @@ class MenuModuleGateTest {
                 "hrm" to "hrm_module",
                 "product_tracking" to "product_tracking",
                 "company_scheme" to "company_scheme",
+                "quotation" to "quotation_module",
                 "requisition" to "requisition_module",
                 "asset" to "asset_module",
                 "help" to "help_module",
@@ -67,12 +68,46 @@ class MenuModuleGateTest {
             listOf("employeeLoan"),
             com.example.cashbookbd.transaction.TransactionMenu.visible(loan, Settings(modulesOn = setOf("hrm"))).map { it.key },
         )
+        // No settings yet: the module reads off for the menu entries too.
+        assertTrue(com.example.cashbookbd.transaction.TransactionMenu.visible(loan, null).isEmpty())
         val sale = listOf(Permission(name = "sales.edit"))
         val row = com.example.cashbookbd.navigation.VoucherEditRow("3-1")
         assertFalse(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row, off))
         assertTrue(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row, Settings(modulesOn = setOf("invoice"))))
         // No settings: the permission alone decides (old behaviour).
         assertTrue(com.example.cashbookbd.navigation.VoucherEdit.canEdit(sale, row))
+    }
+
+    /** Web Sidebar: Forms Setup modes and the company's Year Closing switch. */
+    @Test
+    fun transactionFollowsFormsSetupAndYearClosing() {
+        val perms = listOf(
+            "cash.received.create", "bank.payment.create", "received.entry.create",
+            "payment.entry.create", "year.closing.run",
+        ).map { Permission(name = it) }
+        fun keys(s: Settings) = com.example.cashbookbd.transaction.TransactionMenu.visible(perms, s).map { it.key }
+        assertEquals(
+            listOf("cashReceived", "bankPayment", "hotelReceivedEntry", "hotelPaymentEntry"),
+            keys(Settings()),
+        )
+        assertEquals(
+            listOf("yearClosing", "bankPayment", "hotelReceivedEntry"),
+            keys(Settings(receivedEntryMode = "unified", paymentEntryMode = "separate", yearClosingEnabled = true)),
+        )
+    }
+
+    /** Web Sidebar: the branch's Invoice Setup choice wins over the business type. */
+    @Test
+    fun combinedInvoiceFollowsInvoiceSetup() {
+        val perms = listOf(Permission(name = "trading.combined.create"), Permission(name = "tiles.combined.create"))
+        fun keys(variant: String?, bt: Int?, tiles: Boolean) = com.example.cashbookbd.invoice.InvoiceMenu.visible(
+            perms, businessTypeId = bt, combinedVariant = variant, isTiles = tiles,
+            settings = Settings(modulesOn = setOf("invoice")),
+        ).map { it.key }
+        assertEquals(listOf("tradingCombined"), keys("", 8, false))
+        assertEquals(listOf("tilesCombined"), keys(null, 3, true))
+        assertEquals(listOf("tilesCombined"), keys("tiles", 8, false))
+        assertEquals(emptyList<String>(), keys("not_applicable", 8, true))
     }
 
     @Test

@@ -42,6 +42,8 @@
     <string name="account_switch_branch">Switch Branch</string>
     <string name="account_my_devices">My Devices</string>
     <string name="account_subscription">Subscription</string>
+    <string name="account_subscription_history">Subscription History</string>
+    <string name="account_subscription_plans">Subscription Plans</string>
     <string name="account_change_password">Change Password</string>
     <string name="account_request_deletion">Request Account Deletion</string>
 
@@ -156,4 +158,18 @@
     <string name="app_update_button">Update</string>
     <string name="app_update_whats_new">What\'s new</string>
     <string name="app_update_later">Later</string>
+    <string name="role_dashboard_cards_button">Dashboard Cards</string>
+    <string name="role_dashboard_cards_title">Dashboard Cards</string>
+    <string name="role_dashboard_cards_for_role">Dashboard Cards: %1$s</string>
+    <string name="role_dashboard_cards_hint">Tick the cards this role sees. The same on every branch; the pages themselves stay.</string>
+    <string name="role_dashboard_cards_not_set">Not set yet: all cards are shown until you save.</string>
+    <string name="role_dashboard_cards_select_all">Select all</string>
+    <string name="role_dashboard_cards_clear_all">Clear all</string>
+    <string name="role_dashboard_cards_save">Save</string>
+    <string name="role_dashboard_cards_back">Back to Roles</string>
+    <string name="role_dashboard_cards_none">No dashboard found</string>
+    <string name="role_dashboard_cards_saved">Dashboard cards saved</string>
+    <string name="role_dashboard_cards_load_failed">Could not load the dashboard cards</string>
+    <string name="role_dashboard_cards_save_failed">Could not save the dashboard cards</string>
+    <string name="role_dashboard_cards_not_allowed">Only the company owner or an administrator can set dashboard cards.</string>
 </resources>

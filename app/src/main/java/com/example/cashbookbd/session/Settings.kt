@@ -68,6 +68,11 @@ data class Settings(
     val combinedInvoiceNote: Boolean = false,
     /** Which Combined Invoice the branch chose ("" = Automatic, by trade). */
     val invoiceVariantCombined: String = "",
+    /** Branch Setup -> Forms Setup: "" Automatic, "unified" or "separate" (web branchFormVariant). */
+    val receivedEntryMode: String = "",
+    val paymentEntryMode: String = "",
+    /** Company switch: Year Closing is offered only when 1 (web Sidebar). */
+    val yearClosingEnabled: Boolean = false,
     /**
      * Branch flag `is_opening` ("Opening ongoing"): the business is still keying
      * in its opening balances. The Product List then offers the per-row opening
@@ -188,6 +193,8 @@ data class Settings(
      * card ids this role sees. Null, or a key missing, = every card.
      */
     val dashboardCards: Map<String, List<String>>? = null,
+    /** Owner or administrator (server verdict): may set a role's dashboard cards. */
+    val canManageDashboardCards: Boolean = false,
     /** The company's financial year opens in this month (1–12, July by default). */
     val fyStartMonth: Int = 7,
     /** Ledgers draw each voucher's product lines; off shows the row totals only. */

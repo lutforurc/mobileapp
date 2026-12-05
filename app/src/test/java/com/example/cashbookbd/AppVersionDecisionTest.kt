@@ -46,10 +46,10 @@ class AppVersionDecisionTest {
 
     @Test
     fun check_frequency() {
-        val day = 24 * 60 * 60 * 1000L
+        val gap = 15 * 60 * 1000L
         assertTrue(isCheckDue(1_000, 0, false))
-        assertFalse(isCheckDue(day, 1, false))
-        assertTrue(isCheckDue(day + 1, 1, false))
+        assertFalse(isCheckDue(gap, 1, false))
+        assertTrue(isCheckDue(gap + 1, 1, false))
         assertTrue(isCheckDue(2, 1, true))
     }
 }

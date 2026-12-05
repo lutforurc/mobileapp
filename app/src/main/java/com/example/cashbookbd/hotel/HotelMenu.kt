@@ -47,12 +47,11 @@ object HotelMenu {
     const val ROUTE_PAYMENT_ENTRY = "hotel/payment-entry"
     const val ROUTE_RECEIVED_ENTRY = "hotel/received-entry"
 
-    /** The setup screen's tabs, each on its own permission. */
+    /** The setup screen's tabs, each on its own permission (web sidebar's four). */
     private val SETUP_ANY = listOf(
         "hotel.building.view",
         "hotel.floor.view",
         "hotel.room.type.view",
-        "hotel.charge.type.view",
         "hotel.resource.view",
     )
 
@@ -68,12 +67,10 @@ object HotelMenu {
         // sidebar entry out. The screen stays wired at ROUTE_HALL_BOOKING.
         // What next week looks like — the question the bookings list cannot
         // answer.
-        HotelItem(CALENDAR_KEY, "Calendar", listOf("hotel.booking.view")),
+        HotelItem(CALENDAR_KEY, "Calendar", listOf("hotel.calendar.view")),
         // Opened every morning by somebody who does nothing else in here.
         HotelItem(HOUSEKEEPING_KEY, "Housekeeping", listOf("hotel.housekeeping.view")),
-        // Either permission opens it — the storekeeper's, or the one that
-        // sets the kits themselves. See AmenityKitController::due().
-        HotelItem(AMENITY_ISSUE_KEY, "Amenity Issue", listOf("material.issue.create", "hotel.resource.view", "hotel.housekeeping.view")),
+        HotelItem(AMENITY_ISSUE_KEY, "Amenity Issue", listOf("hotel.amenity.issue.view")),
         // Payment / Received Entry moved to Transaction → Journal & Others (web).
         HotelItem(REPORTS_KEY, "Reports", listOf("hotel.report.view")),
         // Ended stays that still owe — the list to work down.
@@ -81,18 +78,18 @@ object HotelMenu {
         HotelItem(SETUP_KEY, "Rooms & Seats Setup", SETUP_ANY),
     )
 
-    /**
-     * Any one of the five opens the menu — the setup screen's tabs are one
-     * screen, and a role given only the room types still has to reach it.
-     * The web's `hotel` menuPermissions key, verbatim, widened by the entries'
-     * own permissions so a housekeeper reaches their board.
-     */
+    /** The web's `hotel` menuPermissions key, verbatim. */
     val PARENT_PERMISSIONS: List<String> = listOf(
+        "hotel.booking.view",
+        "hotel.calendar.view",
+        "hotel.housekeeping.view",
+        "hotel.amenity.issue.view",
+        "hotel.report.view",
+        "hotel.booking.due.view",
         "hotel.building.view",
         "hotel.floor.view",
         "hotel.room.type.view",
         "hotel.resource.view",
-        "hotel.booking.view",
     )
 
     // The web rule: a menu opens exactly when one of its entries does.

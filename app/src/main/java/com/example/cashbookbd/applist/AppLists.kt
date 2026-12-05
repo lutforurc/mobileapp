@@ -1,7 +1,6 @@
 package com.example.cashbookbd.applist
 
 import com.example.cashbookbd.navigation.Routes
-import com.example.cashbookbd.session.MenuPermissions
 
 /** HTTP method used to fetch a list. */
 enum class ListMethod { GET, POST }
@@ -581,7 +580,7 @@ object AppLists {
                 AppListColumn("ledger_page", "Ledger Page"),
                 AppListColumn("mobile", "Mobile"),
             ),
-            anyOf = MenuPermissions.map["customer"].orEmpty(),
+            anyOf = listOf("cs.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Customer", route = Routes.CUSTOMER_ADD),
             // Row pencil → set the customer's opening balance / ledger page.

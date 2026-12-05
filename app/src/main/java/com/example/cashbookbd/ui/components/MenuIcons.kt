@@ -311,6 +311,13 @@ object MenuIcons {
         "estimate vs actual" to Icons.Rounded.Difference,
         "product import history" to Icons.Rounded.History,
         "supplier lead time" to Icons.Rounded.Timer,
+        // Quotation menu (web f8c08eab)
+        "quotation list" to Icons.Rounded.RequestQuote,
+        "new quotation" to Icons.Rounded.PostAdd,
+        "quotation register" to Icons.Rounded.AppRegistration,
+        "conversion summary" to Icons.Rounded.PublishedWithChanges,
+        "expiring soon" to Icons.Rounded.HourglassBottom,
+        "quotation settings" to Icons.Rounded.Tune,
         // Product tracking menu
         "tracking" to Icons.Rounded.TrackChanges,
         "statement" to Icons.Rounded.Description,

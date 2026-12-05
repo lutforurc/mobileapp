@@ -69,6 +69,8 @@ data class SettingsPayload(
     @SerializedName("is_administrator") val isAdministrator: com.google.gson.JsonElement? = null,
     /** Roles → Dashboard Cards: null, or `{ dashboardKey: [cardId, ...] }`. */
     @SerializedName("dashboard_cards") val dashboardCards: com.google.gson.JsonElement? = null,
+    /** Owner or administrator: Roles shows the Dashboard Cards button. true/1, either. */
+    @SerializedName("can_manage_dashboard_cards") val canManageDashboardCards: com.google.gson.JsonElement? = null,
 )
 
 /** `settings.data.company`: the financial year's first month (spec §41). */
@@ -77,6 +79,8 @@ data class SettingsCompanyDto(
     @SerializedName("fy_start_month") val fyStartMonth: String? = null,
     /** The company's local language code ("bn", "ar", …); "en" when none. */
     @SerializedName("local_language") val localLanguage: String? = null,
+    /** 1 = the company closes years (web Sidebar: Year Closing shows only then). */
+    @SerializedName("year_closing_enabled") val yearClosingEnabled: String? = null,
 )
 
 /** The signed-in user, from `settings/get-settings`. Only the fields the app reads. */
@@ -178,6 +182,9 @@ data class SettingsBranchDto(
     @SerializedName("combined_invoice_note") val combinedInvoiceNote: String? = null,
     /** Branch Setup -> Invoice Setup: "" Automatic, "trading", "tiles" or "not_applicable". */
     @SerializedName("invoice_variant_combined") val invoiceVariantCombined: String? = null,
+    /** Branch Setup -> Forms Setup: "" Automatic, "unified" or "separate". */
+    @SerializedName("received_entry_mode") val receivedEntryMode: String? = null,
+    @SerializedName("payment_entry_mode") val paymentEntryMode: String? = null,
     /**
      * Read as a string, not an Int: it comes from `meta()`, which returns "" for
      * a branch that never set it, and an empty string coerced to Int would fail
@@ -276,6 +283,7 @@ data class SettingsBranchDto(
     @SerializedName("labour_module") val labourModule: String? = null,
     @SerializedName("hrm_module") val hrmModule: String? = null,
     @SerializedName("company_scheme") val companyScheme: String? = null,
+    @SerializedName("quotation_module") val quotationModule: String? = null,
     @SerializedName("requisition_module") val requisitionModule: String? = null,
     @SerializedName("asset_module") val assetModule: String? = null,
     @SerializedName("old_software_module") val oldSoftwareModule: String? = null,

@@ -41,6 +41,10 @@ import com.example.cashbookbd.ui.components.AddButton
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.R
+import com.example.cashbookbd.di.ServiceLocator
+import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import java.util.Locale
 
@@ -84,6 +88,10 @@ fun RolePermissionScreen(
         snackbarHostState.showSnackbar(message)
     }
 
+    val context = LocalContext.current
+    val session by remember { ServiceLocator.provideSessionManager(context).state }.collectAsStateWithLifecycle()
+    val canManageDashboardCards = session.settings?.canManageDashboardCards == true
+
     AuthenticatedShell(
         title = "Roles",
         currentRoute = Routes.ADMIN,
@@ -116,6 +124,10 @@ fun RolePermissionScreen(
                     state = state,
                     viewModel = viewModel,
                     onAddRole = { navController.navigate(Routes.ADD_ROLE) },
+                    // Web: settings.can_manage_dashboard_cards && a role selected.
+                    onDashboardCards = state.selectedRole
+                        ?.takeIf { canManageDashboardCards }
+                        ?.let { role -> { navController.navigate(Routes.roleDashboardCards(role.id.toLong())) } },
                 )
             }
             LoadingOverlay(state.isLoadingPermissions && state.visiblePermissions.isNotEmpty())
@@ -129,6 +141,7 @@ private fun RolePermissionBody(
     state: RolePermissionUiState,
     viewModel: RolePermissionViewModel,
     onAddRole: () -> Unit,
+    onDashboardCards: (() -> Unit)?,
 ) {
     val onScreen = MaterialTheme.colorScheme.onBackground
     val roleOptions = remember(state.roles) {
@@ -162,6 +175,9 @@ private fun RolePermissionBody(
                     isLoading = state.isSaving,
                     compact = true,
                 )
+            }
+            onDashboardCards?.let {
+                SecondaryButton(text = stringResource(R.string.role_dashboard_cards_button), onClick = it, compact = true)
             }
         }
         Spacer(Modifier.height(12.dp))

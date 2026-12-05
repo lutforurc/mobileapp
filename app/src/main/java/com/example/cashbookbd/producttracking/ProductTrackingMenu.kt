@@ -33,16 +33,13 @@ object ProductTrackingMenu {
         ),
         ProductTrackingItem(
             SUMMARY_KEY, "Receivable & Payable",
-            listOf("product.tracking.report.view"),
+            listOf("product.tracking.summary.view"),
         ),
     )
 
-    /**
-     * Opens on any of the two: settings and reports each stand on their own
-     * permission, and holding just one has to be enough to reach the menu.
-     */
+    /** The web's `product_tracking` menuPermissions: any one screen's key opens the menu. */
     val PARENT_PERMISSIONS: List<String> =
-        listOf("product.tracking.settings.view", "product.tracking.report.view")
+        listOf("product.tracking.settings.view", "product.tracking.report.view", "product.tracking.summary.view")
 
     // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =

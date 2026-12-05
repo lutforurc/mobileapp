@@ -590,61 +590,11 @@ private val IMPORT_STATUS_CHOICE = ReportChoiceParam(
 object ReportMenu {
 
     /**
-     * Any of these grants access to the Reports parent section. Kept as the union
-     * of every report's own gate (below) so the section shows iff the user can
-     * open at least one report — matching the web sidebar's per-item permissions.
+     * Any of these grants access to the Reports parent section (the route gate):
+     * the web's reports parent list, kept once in MenuPermissions.map["reports"].
      */
-    val PARENT_PERMISSIONS = listOf(
-        // The two accounts reports the web lists first (acd3d4f5).
-        "ageing.report.view",
-        "audit.trail.view",
-        "cashbook.view",
-        "bank.book",
-        "cash.bank.summery",
-        "profit.loss",
-        "productwise.profit",
-        "bank.information",
-        "connected.member.view",
-        "balancesheet.view",
-        "trial.balance.l3",
-        "trial.balance.l4",
-        // The two statements below Trial Balance Details (react 08ca7cf4).
-        "cash.flow.statement",
-        "general.ledger",
-        // Invoice Wise Profit (react f0028a3b / c59b2cfb).
-        "invoice.wise.profit",
-        "installment.create",
-        "ledger.view",
-        "ledger.customer",
-        "ledger.details",
-        "product.in.out",
-        "ledger.labour",
-        "due.list",
-        // The web sidebar's Reports parent is gated on ledger.due.view too — keep
-        // it here so a holder of it sees the section like the web does.
-        "ledger.due.view",
-        "collection.sheet",
-        "monthly.report",
-        "date.wise.total",
-        "product.stock.view",
-        "product.stock.details",
-        "imei.stock",
-        "purchase.ledger",
-        "sales.ledger",
-        // Godown Stock answers to its own permission — deliberately NOT
-        // product.stock.view, which almost everybody holds (web 55ffca9).
-        "godown.stock",
-        "group.report",
-        "mitch.match",
-        // The three branch stock-movement reports (web sidebar item gates).
-        "branch.transfer.create",
-        "branch.received.create",
-        // Voucher Monthly Register (web e1e87336).
-        "voucher.register",
-        // Referer and the Delivery Report (web 92c860ac / 63ea8f1c).
-        "sales.referrer",
-        "delivery.view",
-    )
+    val PARENT_PERMISSIONS: List<String> =
+        com.example.cashbookbd.session.MenuPermissions.map["reports"].orEmpty()
 
     val all: List<ReportConfig> = listOf(
 
@@ -693,7 +643,7 @@ object ReportMenu {
             webPath = "/reports/cash-book-two-column",
             // Web 8724f001: the same money as Cashbook, arranged with a bank
             // column beside the cash one — deliberately the same permission.
-            anyOf = listOf("cashbook.view"),
+            anyOf = listOf("bankbook.view"),
             endpointKey = "cashBankBook",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -728,7 +678,7 @@ object ReportMenu {
             title = "Ledger",
             routeName = "ReportLedger",
             webPath = "/reports/ledger",
-            anyOf = listOf("ledger.view", "ledger.customer"),
+            anyOf = listOf("ledger.customer"),
             endpointKey = "ledger",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_LEDGER_DATE_RANGE,
@@ -912,7 +862,7 @@ object ReportMenu {
             title = "Daily Account Book",
             routeName = "ReportDailyAccountBook",
             webPath = "/reports/daily-account-book",
-            anyOf = listOf("cashbook.view"),
+            anyOf = listOf("daily.accounts.book"),
             endpointKey = "dailyAccountBook",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -1259,7 +1209,7 @@ object ReportMenu {
             title = "Due Installments",
             routeName = "ReportDueInstallments",
             webPath = "/reports/due-installments",
-            anyOf = listOf("installment.create"),
+            anyOf = listOf("installment.due.view"),
             endpointKey = "dueInstallments",
             method = ReportMethod.POST,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -1275,7 +1225,7 @@ object ReportMenu {
             title = "Employee Installments",
             routeName = "ReportEmployeeInstallments",
             webPath = "/reports/employee-installment",
-            anyOf = listOf("installment.create"),
+            anyOf = listOf("installment.employee.view"),
             endpointKey = "employeeInstallments",
             method = ReportMethod.POST,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -1452,7 +1402,7 @@ object ReportMenu {
             title = "Purchase Return",
             routeName = "ReportPurchaseReturnLedger",
             webPath = "/reports/purchase-return-ledger",
-            anyOf = listOf("purchase.ledger"),
+            anyOf = listOf("purchase.return.ledger"),
             endpointKey = "purchaseReturnLedger",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_LEDGER_DATE_RANGE,
@@ -1463,7 +1413,7 @@ object ReportMenu {
             title = "Sales Return",
             routeName = "ReportSalesReturnLedger",
             webPath = "/reports/sales-return-ledger",
-            anyOf = listOf("sales.ledger"),
+            anyOf = listOf("sales.return.ledger"),
             endpointKey = "salesReturnLedger",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_LEDGER_DATE_RANGE,
@@ -1474,7 +1424,7 @@ object ReportMenu {
             title = "Delivery Report",
             routeName = "ReportDelivery",
             webPath = "/reports/delivery",
-            anyOf = listOf("delivery.view"),
+            anyOf = listOf("delivery.report.view"),
             endpointKey = "deliveryReport",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -1487,7 +1437,7 @@ object ReportMenu {
             title = "Customer Sales",
             routeName = "ReportCustomerSales",
             webPath = "/reports/customer-sales",
-            anyOf = listOf("sales.ledger"),
+            anyOf = listOf("customer.sales.report"),
             endpointKey = "customerSales",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -1843,7 +1793,7 @@ object ReportMenu {
             title = "Cat-wise In/Out",
             routeName = "ReportCategoryWiseInOut",
             webPath = "/reports/cat-wise/in-out",
-            anyOf = listOf("product.in.out"),
+            anyOf = listOf("product.in.out.catwise"),
             endpointKey = "categoryWiseInOut",
             method = ReportMethod.POST,
             filterType = ReportFilterType.BRANCH_CATEGORY_DATE_RANGE,
@@ -1967,7 +1917,7 @@ object ReportMenu {
             title = "Date-wise In/Out",
             routeName = "ReportDateWiseInOut",
             webPath = "/reports/in-out/date-wise",
-            anyOf = listOf("product.in.out"),
+            anyOf = listOf("product.in.out.datewise"),
             endpointKey = "dateWiseInOut",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE_WITH_OPTIONAL_PRODUCT,

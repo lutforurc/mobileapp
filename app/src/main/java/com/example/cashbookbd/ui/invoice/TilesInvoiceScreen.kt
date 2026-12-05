@@ -182,6 +182,10 @@ data class TilesInvoiceUiState(
     /** Opened from a report's Edit: the voucher being rewritten (Save → Update). */
     val editingVrNo: String? = null,
     val editLoading: Boolean = false,
+    /** A quotation being turned into this sale (web ?quotation=<id>); its id rides the save. */
+    val quotation: com.example.cashbookbd.ui.quotation.QuotationPrefill? = null,
+    /** Set once an invoice from a quotation is saved: offers the way back to it. */
+    val savedQuotationId: Long? = null,
     val isSaving: Boolean = false,
     val shortage: StockShortageWarning? = null,
     val message: String? = null,
@@ -236,9 +240,9 @@ class TilesInvoiceViewModel(
         viewModelScope.launch {
             val branch = CurrentBranchCache.load(api)
             val warehouses = loadTilesWarehouses(api)
+            val mine = warehouses.filter { it.branchId == branch?.id }
+            val default = mine.firstOrNull { it.isDefault } ?: mine.firstOrNull()
             _uiState.update { s ->
-                val mine = warehouses.filter { it.branchId == branch?.id }
-                val default = mine.firstOrNull { it.isDefault } ?: mine.firstOrNull()
                 s.copy(branch = branch, warehouses = warehouses, warehouse = if (s.copy(branch = branch).singleWarehouse) default else s.warehouse)
             }
             // Opened from a report's Edit (after the warehouses, which name the lines).
@@ -249,6 +253,9 @@ class TilesInvoiceViewModel(
                 TilesInvoiceKind.PURCHASE_RETURN -> VoucherEditTarget.PURCHASE_RETURN
             }
             VoucherEdit.take(target)?.let { loadForEdit(it) }
+            if (kind == TilesInvoiceKind.SALES) {
+                com.example.cashbookbd.ui.quotation.QuotationInvoice.take()?.let { applyQuotation(it, default?.id) }
+            }
         }
         if (kind == TilesInvoiceKind.SALES || kind == TilesInvoiceKind.PURCHASE) {
             viewModelScope.launch {
@@ -260,6 +267,31 @@ class TilesInvoiceViewModel(
                 _uiState.update { it.copy(serviceLabels = labels) }
             }
         }
+    }
+
+    /**
+     * Web TilesBusinessSales' quotation effect: the remaining lines land as if
+     * typed, the branch's own godown on each; the quote's one discount and one
+     * VAT land on Discount and TDS / VAT (the server sends both only before the
+     * first invoice). The customer is the one the confirm step picked, if any.
+     */
+    private fun applyQuotation(q: com.example.cashbookbd.ui.quotation.QuotationPrefill, godownId: String?) {
+        // The web waits for the branch godown; a branch with none never fills.
+        if (godownId.isNullOrBlank()) {
+            _uiState.update { it.copy(message = "This branch has no godown, so the quotation's lines could not be filled.") }
+            return
+        }
+        val lines = q.items.map { i -> lineOf(i.productId, i.productName, i.productCode, "", i.qty, i.rate, godownId) }
+        _uiState.update { s ->
+            s.copy(
+                quotation = q,
+                lines = lines,
+                discount = if (q.discount != 0.0) plain(q.discount) else "",
+                tdsAmount = if (q.vat > 0) plain(q.vat) else s.tdsAmount,
+                notes = q.notes.ifBlank { s.notes },
+            )
+        }
+        q.customer?.let { onParty(it) } ?: syncCashAmount()
     }
 
     /** The voucher being rewritten: its hashed id, and what the form does not show. */
@@ -573,9 +605,10 @@ class TilesInvoiceViewModel(
                             _uiState.update { it.copy(isSaving = false, message = WebApi.messageOf(body).ifBlank { "The invoice could not be saved." }) }
                         else -> {
                             val vr = body.jPayload().jStr("vr_no")
+                            val quotationId = s.quotation?.quotationId
                             reset()
                             _uiState.update {
-                                it.copy(isSaving = false, message = if (vr.isNotBlank()) "Voucher No.: $vr" else body.jStr("message").ifBlank { "Invoice saved." })
+                                it.copy(isSaving = false, savedQuotationId = quotationId, message = if (vr.isNotBlank()) "Voucher No.: $vr" else body.jStr("message").ifBlank { "Invoice saved." })
                             }
                         }
                     }
@@ -634,6 +667,8 @@ class TilesInvoiceViewModel(
             addProperty("transportationAmt", s.transportationAmt.toDoubleOrNull() ?: 0.0)
             addProperty("invoice_deducts_stock", s.deductsStock)
             addProperty("referrer_id", s.referrerId)
+            // Sent only when converting a quotation; absent leaves an edit's link as it was.
+            s.quotation?.let { addProperty("quotation_id", it.quotationId) }
         } else {
             addProperty("paymentAmt", amount)
             addProperty("discountAmt", s.discount.toDoubleOrNull() ?: 0.0)
@@ -745,6 +780,22 @@ fun TilesInvoiceScreen(
                 }
                 state.editingVrNo?.let { vrNo ->
                     com.example.cashbookbd.ui.components.FieldHint(text = VoucherEdit.note(vrNo))
+                }
+                state.quotation?.let { q ->
+                    Text("From quotation ${q.quotationNo} Rev ${q.revision}", fontWeight = AppFontWeight.SemiBold)
+                    if (q.isExpired) {
+                        val until = SimpleDate.fromApi(q.validUntil.take(10))?.toDisplay().orEmpty()
+                        Text("Expired (valid until $until)", color = MaterialTheme.appColors.dangerText, fontWeight = AppFontWeight.SemiBold)
+                    }
+                    if (state.party == null) {
+                        com.example.cashbookbd.ui.components.FieldHint(text = "Confirm the customer of this quotation before saving.")
+                    }
+                }
+                state.savedQuotationId?.let { qid ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Invoice saved from the quotation.", modifier = Modifier.weight(1f))
+                        LinkButton(text = "Back to quotation", onClick = { navController.navigate(com.example.cashbookbd.quotation.QuotationMenu.view(qid)) })
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {

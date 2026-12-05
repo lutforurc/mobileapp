@@ -29,6 +29,21 @@ class WebMenuIdsTest {
     }
 
     @Test
+    fun `a web quotation arrangement orders and hides the phone's rows`() {
+        val keys = com.example.cashbookbd.quotation.QuotationMenu.all.map { it.key }
+        val sub = MenuPreferences(
+            order = listOf("divider:qset:Settings", "quotation_settings", "divider:qmain:Quotation", "quotation_new")
+                .map { "quotation/$it" },
+            hidden = listOf("quotation/quotation_report_expiring"),
+        )
+        val items = WebMenuIds.arrange("quotation", keys, sub) { it }
+        assertEquals(
+            listOf("quotation_settings", "quotation_new", "quotation_list", "quotation_report_register", "quotation_report_conversion"),
+            items,
+        )
+    }
+
+    @Test
     fun `a tab-group entry keeps its name above its tabs`() {
         val rows = render(
             "reports",

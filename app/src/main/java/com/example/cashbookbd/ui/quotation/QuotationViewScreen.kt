@@ -1,0 +1,389 @@
+package com.example.cashbookbd.ui.quotation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jBool
+import com.example.cashbookbd.core.jInt
+import com.example.cashbookbd.core.jLong
+import com.example.cashbookbd.core.jNum
+import com.example.cashbookbd.core.jNumOrNull
+import com.example.cashbookbd.core.jObj
+import com.example.cashbookbd.core.jObjs
+import com.example.cashbookbd.core.jPayload
+import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.navigation.AuthenticatedShell
+import com.example.cashbookbd.quotation.QuotationMenu
+import com.example.cashbookbd.session.Permissions
+import com.example.cashbookbd.ui.components.AppAlertDialog
+import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
+import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.reports.LogoutOnExpiry
+import com.example.cashbookbd.ui.reports.ReportColWidth
+import com.example.cashbookbd.ui.reports.ReportColumn
+import com.example.cashbookbd.ui.reports.ReportError
+import com.example.cashbookbd.ui.reports.ReportFooterCell
+import com.example.cashbookbd.ui.reports.ReportLoading
+import com.example.cashbookbd.ui.reports.ReportTable
+import com.example.cashbookbd.ui.reports.SnackOnMessage
+import com.example.cashbookbd.ui.reports.cellText
+import com.example.cashbookbd.ui.reports.kitMoneyDash
+import com.example.cashbookbd.ui.reports.model.SimpleDate
+import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.appColors
+import com.google.gson.JsonObject
+import kotlinx.coroutines.launch
+
+/*
+ * Quotation (web f8c08eab): the read-only view, plus the row actions the web's
+ * quotationShared draws on both the list and the view. Printing is web-only
+ * (the app has no print designer).
+ */
+
+internal fun qDmy(value: String): String = SimpleDate.fromApi(value.take(10))?.toDisplay() ?: value.ifBlank { "-" }
+
+/** quotation_no, with " Rev n" once revised (web quotationNo). */
+internal fun quotationRef(row: JsonObject): String {
+    val rev = row.jInt("revision") ?: 0
+    return row.jStr("quotation_no") + if (rev > 0) " Rev $rev" else ""
+}
+
+private fun toneOf(status: Int): StatusTone = when (status) {
+    2 -> StatusTone.Info
+    3 -> StatusTone.Success
+    4 -> StatusTone.Danger
+    5 -> StatusTone.Primary
+    7 -> StatusTone.Warning
+    else -> StatusTone.Neutral // draft, superseded
+}
+
+@Composable
+internal fun QuotationStatusChip(status: Int) =
+    StatusChip(QuotationMenu.statusLabel(status), tone = toneOf(status), compact = true)
+
+@Composable
+internal fun ExpiredChip() = StatusChip("Expired", tone = StatusTone.Warning, compact = true)
+
+/** A number the web prints with Number(x): 0 → "-". */
+private fun qty(v: Double): String = when {
+    v == 0.0 -> "-"
+    v == v.toLong().toDouble() -> v.toLong().toString()
+    else -> v.toString()
+}
+
+private enum class Confirm { REVISE, REJECT, EXPIRED_INVOICE }
+
+/**
+ * Every action a quotation offers, decided by status and permission exactly as
+ * the web's QuotationActions. [onChanged] gets the server's fresh payload after
+ * a status change (null when the caller should just reload).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun QuotationActions(
+    row: JsonObject,
+    navController: NavHostController,
+    onMessage: (String) -> Unit,
+    onExpired: () -> Unit,
+    onChanged: (JsonObject?) -> Unit,
+    showView: Boolean = true,
+) {
+    val context = LocalContext.current
+    val api = remember { ServiceLocator.provideWebApi(context) }
+    val session by remember { ServiceLocator.provideSessionManager(context) }.state.collectAsStateWithLifecycle()
+    val can: (String) -> Boolean = { Permissions.has(session.permissions, it) }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf<Confirm?>(null) }
+    val status = row.jInt("status") ?: 1
+    val id = row.jLong("id") ?: 0L
+
+    fun post(path: String, body: JsonObject, ok: String, then: (JsonObject) -> Unit) {
+        busy = true
+        scope.launch {
+            when (val r = api.post(path, body)) {
+                is Resource.Success -> { onMessage(ok); then(r.data.jPayload()) }
+                is Resource.Error -> { onMessage(r.message); if (r.isUnauthorized) onExpired() }
+                Resource.Loading -> Unit
+            }
+            busy = false
+            confirm = null
+        }
+    }
+    val setStatus: (Int) -> Unit = { next ->
+        post("quotation/status/$id", JsonObject().apply { addProperty("status", next) }, "Status updated.") { onChanged(it) }
+    }
+    // Revise and Copy both land on the new quotation's edit form, as on the web.
+    val openNew: (JsonObject) -> Unit = { data ->
+        data.jLong("id")?.let { navController.navigate(QuotationMenu.edit(it)) } ?: onChanged(null)
+    }
+    val toInvoice = { navController.navigate(QuotationMenu.createInvoice(id)) }
+
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (showView && can(QuotationMenu.PERM_VIEW)) {
+            SecondaryButton("View", { navController.navigate(QuotationMenu.view(id)) }, enabled = !busy, compact = true)
+        }
+        if (QuotationMenu.isEditable(status) && can(QuotationMenu.PERM_EDIT)) {
+            SecondaryButton("Edit", { navController.navigate(QuotationMenu.edit(id)) }, enabled = !busy, compact = true)
+        }
+        if (status in 1..4 && can(QuotationMenu.PERM_EDIT)) {
+            SecondaryButton("Revise", { confirm = Confirm.REVISE }, enabled = !busy, compact = true)
+        }
+        if (can(QuotationMenu.PERM_CREATE)) {
+            SecondaryButton("Copy", { post("quotation/copy/$id", JsonObject(), "Copied as a new quotation.", openNew) }, enabled = !busy, compact = true)
+        }
+        if (status == 1 && can(QuotationMenu.PERM_EDIT)) {
+            SecondaryButton("Mark Sent", { setStatus(2) }, enabled = !busy, compact = true)
+        }
+        if (status in listOf(1, 2, 4) && can(QuotationMenu.PERM_EDIT)) {
+            SecondaryButton("Mark Accepted", { setStatus(3) }, enabled = !busy, compact = true)
+        }
+        if (status in 1..3 && can(QuotationMenu.PERM_EDIT)) {
+            SecondaryButton("Mark Rejected", { confirm = Confirm.REJECT }, enabled = !busy, compact = true)
+        }
+        if (status in listOf(1, 2, 3, 7) && can(QuotationMenu.PERM_CONVERT)) {
+            PrimaryButton(
+                "Create Invoice",
+                { if (row.jBool("is_expired")) confirm = Confirm.EXPIRED_INVOICE else toInvoice() },
+                enabled = !busy, compact = true,
+            )
+        }
+    }
+
+    val no = quotationRef(row)
+    when (confirm) {
+        Confirm.REVISE -> AppAlertDialog(
+            title = "Revise quotation?",
+            message = "A new revision of $no will be made as a Draft, and this one will be kept as Superseded. Continue?",
+            confirmText = "Revise",
+            onConfirm = { post("quotation/revise/$id", JsonObject(), "New revision created. Edit it and send it again.", openNew) },
+            onDismiss = { confirm = null },
+            isLoading = busy,
+        )
+        Confirm.REJECT -> AppAlertDialog(
+            title = "Mark as rejected?",
+            message = "Quotation $no will be marked Rejected. It can be reopened later by marking it Accepted.",
+            confirmText = "Mark Rejected",
+            onConfirm = { setStatus(4) },
+            onDismiss = { confirm = null },
+            destructive = true,
+            isLoading = busy,
+        )
+        Confirm.EXPIRED_INVOICE -> AppAlertDialog(
+            title = "Quotation expired",
+            message = "Quotation $no was valid until ${qDmy(row.jStr("valid_until"))}. Prices may have changed. Create the invoice anyway?",
+            confirmText = "Create Invoice",
+            onConfirm = { confirm = null; toInvoice() },
+            onDismiss = { confirm = null },
+        )
+        null -> Unit
+    }
+}
+
+/** One quotation, read-only: items, totals, revisions and the invoices made from it (web QuotationView). */
+@Composable
+fun QuotationViewScreen(navController: NavHostController, onLogout: () -> Unit, quotationId: Long) {
+    val context = LocalContext.current
+    val api = remember { ServiceLocator.provideWebApi(context) }
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var q by remember { mutableStateOf<JsonObject?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var expired by remember { mutableStateOf(false) }
+    LogoutOnExpiry(expired, { expired = false }, onLogout)
+    SnackOnMessage(message, snackbar) { message = null }
+
+    val load: () -> Unit = {
+        scope.launch {
+            error = null
+            when (val r = api.get("quotation/show/$quotationId")) {
+                is Resource.Success -> q = r.data.jPayload()
+                is Resource.Error -> { error = r.message; expired = r.isUnauthorized }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+    LaunchedEffect(quotationId) { load() }
+
+    val title = q?.let { "Quotation " + quotationRef(it) } ?: "Quotation"
+    AuthenticatedShell(title = title, currentRoute = QuotationMenu.ROUTE_HOME, navController = navController, onLogout = onLogout) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val data = q
+                when {
+                    error != null && data == null -> ReportError(error!!, load)
+                    data == null -> ReportLoading()
+                    else -> QuotationBody(
+                        q = data,
+                        navController = navController,
+                        onMessage = { message = it },
+                        onExpired = { expired = true },
+                        onChanged = { fresh -> if (fresh != null && fresh.has("id")) q = fresh else load() },
+                    )
+                }
+            }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+@Composable
+private fun QuotationBody(
+    q: JsonObject,
+    navController: NavHostController,
+    onMessage: (String) -> Unit,
+    onExpired: () -> Unit,
+    onChanged: (JsonObject?) -> Unit,
+) {
+    val muted = MaterialTheme.appColors.textOnScreenMuted
+    val ink = MaterialTheme.appColors.textOnScreen
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(quotationRef(q), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.SemiBold, color = ink)
+        QuotationStatusChip(q.jInt("status") ?: 1)
+        if (q.jBool("is_expired")) ExpiredChip()
+    }
+    QuotationActions(q, navController, onMessage, onExpired, onChanged, showView = false)
+
+    // Customer, or the prospect who is not a customer yet.
+    val customer = q.jObj("customer")
+    val who = if (customer != null) {
+        listOf(customer.jStr("name"), customer.jStr("mobile"), customer.jStr("address"))
+    } else {
+        listOf(q.jStr("prospect_name"), q.jStr("prospect_mobile"), q.jStr("prospect_address"))
+    }.filter { it.isNotBlank() }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(if (customer != null) "Customer" else "Prospect (not a customer yet)", style = MaterialTheme.typography.labelSmall, color = muted)
+        who.forEachIndexed { i, line ->
+            Text(
+                line,
+                style = if (i == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                fontWeight = if (i == 0) AppFontWeight.SemiBold else null,
+                color = ink,
+            )
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        listOf(
+            "Quotation Date" to qDmy(q.jStr("quotation_date")),
+            "Valid Until" to qDmy(q.jStr("valid_until")),
+            "Created by" to q.jStr("created_by_name"),
+        ).filter { it.second.isNotBlank() }.forEach { (k, v) ->
+            Text("$k: $v", style = MaterialTheme.typography.bodySmall, color = ink)
+        }
+    }
+
+    val items = q.jObjs("items")
+    val end = TextAlign.End
+    ReportTable(
+        columns = listOf(
+            ReportColumn<JsonObject>("#", ReportColWidth.Fixed(32.dp)) { _, i -> cellText((i + 1).toString()) },
+            ReportColumn<JsonObject>("PRODUCT", ReportColWidth.Fixed(180.dp)) { r, _ ->
+                val name = listOf(r.jStr("product_code"), r.jStr("product_name")).filter { it.isNotBlank() }.joinToString(" - ")
+                val desc = r.jStr("description")
+                cellText(if (desc.isBlank()) name else "$name\n$desc", maxLines = 3)
+            },
+            ReportColumn<JsonObject>("QTY", ReportColWidth.Fixed(80.dp), end) { r, _ ->
+                cellText(listOf(qty(r.jNum("qty")), r.jStr("unit_name")).filter { it.isNotBlank() }.joinToString(" "))
+            },
+            ReportColumn<JsonObject>("RATE", ReportColWidth.Fixed(90.dp), end) { r, _ -> cellText(kitMoneyDash(r.jNum("rate"))) },
+            ReportColumn<JsonObject>("LINE TOTAL", ReportColWidth.Fixed(100.dp), end) { r, _ ->
+                cellText(kitMoneyDash(r.jNumOrNull("line_total") ?: (r.jNum("qty") * r.jNum("rate"))), bold = true)
+            },
+            ReportColumn<JsonObject>("INVOICED QTY", ReportColWidth.Fixed(90.dp), end) { r, _ -> cellText(qty(r.jNum("invoiced_qty"))) },
+        ),
+        data = items,
+        scrollable = false,
+        noDataMessage = "No items.",
+        footerRows = listOf(
+            "Subtotal" to q.jNum("subtotal"),
+            "TDS / VAT" to q.jNum("vat"),
+            "Extra Discount" to q.jNum("discount"),
+            "Total" to q.jNum("total"),
+        ).map { (label, v) ->
+            listOf(
+                ReportFooterCell(cellText(label, bold = true), colSpan = 4),
+                ReportFooterCell(cellText(kitMoneyDash(v), bold = true)),
+                ReportFooterCell(cellText("")),
+            )
+        },
+    )
+
+    Section("Terms & Conditions") { Text(q.jStr("terms").ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, color = ink) }
+    if (q.jStr("notes").isNotBlank()) {
+        Section("Notes") { Text(q.jStr("notes"), style = MaterialTheme.typography.bodySmall, color = ink) }
+    }
+
+    val thisId = q.jLong("id")
+    Section("Revisions") {
+        val revisions = q.jObjs("revisions")
+        if (revisions.isEmpty()) Text("-", style = MaterialTheme.typography.bodySmall, color = ink)
+        revisions.forEach { rev ->
+            val label = "Rev ${rev.jInt("revision") ?: 0}"
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val revId = rev.jLong("id")
+                if (revId == thisId || revId == null) {
+                    Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold, color = ink, modifier = Modifier.weight(1f))
+                } else {
+                    Box(Modifier.weight(1f)) { LinkButton(text = label, onClick = { navController.navigate(QuotationMenu.view(revId)) }) }
+                }
+                Text(qDmy(rev.jStr("quotation_date")), style = MaterialTheme.typography.bodySmall, color = ink)
+                QuotationStatusChip(rev.jInt("status") ?: 1)
+            }
+        }
+    }
+
+    Section("Invoices from this quotation") {
+        val invoices = q.jObjs("invoices")
+        if (invoices.isEmpty()) Text("No invoice yet.", style = MaterialTheme.typography.bodySmall, color = ink)
+        invoices.forEach { inv ->
+            Row(Modifier.fillMaxWidth()) {
+                Text("${inv.jStr("vr_no")} · ${qDmy(inv.jStr("vr_date"))}", style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.weight(1f))
+                Text(kitMoneyDash(inv.jNum("total")), style = MaterialTheme.typography.bodySmall, color = ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = MaterialTheme.appColors.textOnScreen)
+        content()
+    }
+}

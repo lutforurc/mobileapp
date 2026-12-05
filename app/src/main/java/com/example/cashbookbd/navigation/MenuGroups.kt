@@ -251,6 +251,13 @@ object MenuGroups {
         ),
     )
 
+    /** Quotation (web f8c08eab): its three dividers, Quotation / Reports / Settings. */
+    private val QUOTATION = listOf(
+        Group("Quotation", listOf("quotation_list", "quotation_new")),
+        Group("Reports", listOf("quotation_report_register", "quotation_report_conversion", "quotation_report_expiring")),
+        Group("Settings", listOf("quotation_settings")),
+    )
+
     private val PRODUCTION = listOf(
         Group(
             "Production",
@@ -267,6 +274,7 @@ object MenuGroups {
         "financial_statement" to FINANCIAL_STATEMENT,
         "production" to PRODUCTION,
         "import" to IMPORT,
+        "quotation" to QUOTATION,
         "transaction" to TRANSACTION,
         "invoice" to INVOICE,
         "branch-transfer" to BRANCH_TRANSFER,

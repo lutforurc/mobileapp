@@ -29,9 +29,13 @@ fun decideUpdatePrompt(info: AppVersionInfo?, installedCode: Int, laterCode: Int
     return if (laterCode >= latest) UpdatePrompt.None else UpdatePrompt.Optional(info)
 }
 
-/** First check of the process always runs; then once a day, or every time while a mandatory update is pending. */
+/**
+ * First check of the process always runs; then on a resume at least 15 minutes
+ * after the last answer (a day was too long: a version made mandatory on the
+ * web went unseen by an app left open), or every time while one is pending.
+ */
 fun isCheckDue(now: Long, lastCheckAt: Long, mandatoryPending: Boolean): Boolean =
-    mandatoryPending || lastCheckAt == 0L || now - lastCheckAt >= 24 * 60 * 60 * 1000L
+    mandatoryPending || lastCheckAt == 0L || now - lastCheckAt >= 15 * 60 * 1000L
 
 /**
  * Public `POST app-version/check`, on my.cashbookbd.com whatever server the user is on. Any failure — no network, slow server, non-200,

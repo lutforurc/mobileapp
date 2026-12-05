@@ -3,8 +3,8 @@ package com.example.cashbookbd.navigation
 /**
  * The arrangeable drawer sections, under the SAME ids the web sidebar stores in
  * its preferences record (`SIDEBAR_MENUS`) — that identity is what lets one
- * saved arrangement drive both clients. "subscription" is the one mobile-only
- * tail entry; the one id the web knows and this app does not (customer_dashboard
+ * saved arrangement drive both clients. Subscription is not here: like the web,
+ * it lives in the account menu. The one id the web knows and this app does not (customer_dashboard
  * — a portal for the customer themselves, not for the office) simply never
  * renders here, exactly as unknown ids are dropped on the web.
  *
@@ -27,6 +27,7 @@ object DrawerMenus {
         DrawerMenuDef("financial_statement", "Financial Report"),
         DrawerMenuDef("product_tracking", "Product Tracking"),
         DrawerMenuDef("company_scheme", "Company Scheme"),
+        DrawerMenuDef("quotation", "Quotation"),
         DrawerMenuDef("requisition", "Requisition"),
         DrawerMenuDef("production", "Production"),
         DrawerMenuDef("import", "Import"),
@@ -42,7 +43,6 @@ object DrawerMenus {
         DrawerMenuDef("al-charts", "Analytics"),
         DrawerMenuDef("legacy", "Old Software"),
         DrawerMenuDef("help", "Help"),
-        DrawerMenuDef("subscription", "Subscription"),
     )
 
     fun titleOf(id: String): String? = all.firstOrNull { it.id == id }?.title

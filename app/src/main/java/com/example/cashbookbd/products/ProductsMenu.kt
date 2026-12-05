@@ -28,7 +28,7 @@ object ProductsMenu {
         // The stock statement per product (web 87782eb7), on the web tab's permission.
         ProductItem(STOCK_STATEMENT_KEY, "Product Statement", STOCK_STATEMENT_PERMISSIONS),
         // Opening stock from an Excel sheet (web 98cc067c).
-        ProductItem(OPENING_IMPORT_KEY, "Opening Import", listOf("product.opening.edit", "products.edit")),
+        ProductItem(OPENING_IMPORT_KEY, "Opening Import", listOf("product.opening.edit")),
         ProductItem("categoryList", "Category", listOf("category.view")),
         ProductItem("brandList", "Brand", listOf("brand.list")),
         ProductItem("productGroupList", "Product Group", listOf("product_group.view")),

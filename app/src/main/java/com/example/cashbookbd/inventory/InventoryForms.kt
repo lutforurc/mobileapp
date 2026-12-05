@@ -30,11 +30,7 @@ object InventoryForms {
     val branchIssue = InventoryFormSpec(
         key = "branchIssue",
         title = "Branch Issue",
-        anyOf = listOf(
-            "branch.transfer.create",
-            "inventory.transfer.create",
-            "product.transfer.create",
-        ),
+        anyOf = listOf("branch.issue.create"),
         kind = InventoryFormKind.BRANCH_ISSUE,
         endpoint = "warehouse/transfer/issue",
         dateLabel = "Challan Date",
@@ -45,11 +41,7 @@ object InventoryForms {
     val branchReceive = InventoryFormSpec(
         key = "branchReceive",
         title = "Branch Receive",
-        anyOf = listOf(
-            "branch.received.create",
-            "inventory.received.create",
-            "product.received.create",
-        ),
+        anyOf = listOf("branch.received.create"),
         kind = InventoryFormKind.BRANCH_RECEIVE,
         endpoint = "warehouse/transfer/receive",
         dateLabel = "Receive Date",
@@ -60,11 +52,7 @@ object InventoryForms {
     val materialIssue = InventoryFormSpec(
         key = "materialIssue",
         title = "Material Issue",
-        anyOf = listOf(
-            "material.issue.create",
-            "inventory.issue.create",
-            "purchase.create",
-        ),
+        anyOf = listOf("material.issue.create"),
         kind = InventoryFormKind.MATERIAL_ISSUE,
         endpoint = "material-issue/store",
         dateLabel = "Issue Date",

@@ -446,6 +446,9 @@ object Routes {
 
     /** Add Role form, opened from the Roles screen or the Admin menu. */
     const val ADD_ROLE = "admin/roles/add"
+    /** Roles → Dashboard Cards for one role (web /user-management/roles/:id/dashboard-cards). */
+    const val ROLE_DASHBOARD_CARDS = "admin/roles/{roleId}/dashboard-cards"
+    fun roleDashboardCards(roleId: Long) = "admin/roles/$roleId/dashboard-cards"
 
     /** Jump Date, opened from the Day Close screen — jumps the transaction date to a chosen day. */
     const val JUMP_DATE = "admin/jumpdate"
@@ -778,6 +781,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         // The forms and reports of the 2026-10 web parity pass.
         parityGraph(navController = navController, backToLogin = backToLogin)
         importGraph(navController = navController, backToLogin = backToLogin)
+        quotationGraph(navController = navController, backToLogin = backToLogin)
 
         composable(Routes.HOME) {
             DashboardScreen(
@@ -896,8 +900,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.COMBINED_INVOICE) {
-            // Trading branches with both purchase and sales create permissions.
-            PermissionGate(module = "invoice", anyOf = listOf("purchase.create", "sales.create")) {
+            // The web route guard: trading.combined.create.
+            PermissionGate(module = "invoice", anyOf = listOf("trading.combined.create")) {
                 CombinedInvoiceScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1116,7 +1120,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.PRODUCT_TRACKING_SUMMARY) {
-            PermissionGate(module = "product_tracking", anyOf = listOf("product.tracking.report.view")) {
+            PermissionGate(module = "product_tracking", anyOf = listOf("product.tracking.summary.view")) {
                 ProductTrackingSummaryScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1546,7 +1550,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     "hotel.building.view",
                     "hotel.floor.view",
                     "hotel.room.type.view",
-                    "hotel.charge.type.view",
                     "hotel.resource.view",
                 ),
             ) {
@@ -1590,7 +1593,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
         composable(Routes.HOTEL_CALENDAR) {
-            PermissionGate(anyOf = listOf("hotel.booking.view")) {
+            PermissionGate(anyOf = listOf("hotel.calendar.view")) {
                 com.example.cashbookbd.ui.hotel.HotelCalendarScreen(navController = navController, onLogout = backToLogin)
             }
         }
@@ -1620,7 +1623,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             }
             composable(hotel.ROUTE_AMENITY_ISSUE) {
-                PermissionGate(anyOf = listOf("material.issue.create", "hotel.resource.view")) {
+                PermissionGate(anyOf = listOf("hotel.amenity.issue.view")) {
                     com.example.cashbookbd.ui.hotel.HotelAmenityIssueScreen(navController = navController, onLogout = backToLogin)
                 }
             }
@@ -2034,6 +2037,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
 
+        // The page checks can_manage_dashboard_cards itself, as on the web.
+        composable(Routes.ROLE_DASHBOARD_CARDS) { entry ->
+            com.example.cashbookbd.ui.admin.RoleDashboardCardsScreen(
+                navController = navController,
+                onLogout = backToLogin,
+                roleId = entry.arguments?.getString("roleId").orEmpty(),
+            )
+        }
+
         composable(Routes.ADD_ROLE) {
             PermissionGate(anyOf = listOf("roles.create")) {
                 AddRoleScreen(
@@ -2055,7 +2067,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable(Routes.CUSTOMER_ADD) {
             // Same gate as the Customers list this form is reached from.
-            PermissionGate(anyOf = com.example.cashbookbd.session.MenuPermissions.map["customer"].orEmpty()) {
+            PermissionGate(anyOf = listOf("cs.view")) {
                 AddCustomerScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2064,7 +2076,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable("${Routes.CUSTOMER_EDIT}/{${Routes.CUSTOMER_ID_ARG}}") { entry ->
-            PermissionGate(anyOf = com.example.cashbookbd.session.MenuPermissions.map["customer"].orEmpty()) {
+            PermissionGate(anyOf = listOf("cs.view")) {
                 EditCustomerScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -2074,7 +2086,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.CUSTOMERS_LIST) {
-            PermissionGate(anyOf = com.example.cashbookbd.session.MenuPermissions.map["customer"].orEmpty()) {
+            PermissionGate(anyOf = listOf("cs.view")) {
                 CustomerListScreen(
                     navController = navController,
                     onLogout = backToLogin,

@@ -34,21 +34,12 @@ object BranchTransferMenu {
 
     val all: List<BranchTransferItem> = listOf(
         // The web's four tab groups (BT_*_TABS), tabs in its order.
-        BranchTransferItem(
-            BRANCH_ISSUE_KEY, "Branch Issue",
-            listOf("branch.transfer.create", "inventory.transfer.create", "product.transfer.create"),
-        ),
-        BranchTransferItem(
-            BRANCH_RECEIVE_KEY, "Branch Receive",
-            listOf("branch.received.create", "inventory.received.create", "product.received.create"),
-        ),
+        BranchTransferItem(BRANCH_ISSUE_KEY, "Branch Issue", listOf("branch.issue.create")),
+        BranchTransferItem(BRANCH_RECEIVE_KEY, "Branch Receive", listOf("branch.received.create")),
         // The register split in two on the web: "which challans went" and
         // "which came in" are each a page of their own.
-        BranchTransferItem(TRANSFER_LIST_KEY, "Transfer List", listOf("branch.issue.create")),
-        BranchTransferItem(
-            RECEIVE_LIST_KEY, "Receive List",
-            listOf("branch.received.create", "inventory.received.create", "product.received.create"),
-        ),
+        BranchTransferItem(TRANSFER_LIST_KEY, "Transfer List", listOf("branch.issue.list.view")),
+        BranchTransferItem(RECEIVE_LIST_KEY, "Receive List", listOf("branch.received.list.view")),
         // The three reports ride the generic report engine by their config keys.
         // "Issue Report" / "Receive Report", as the web renamed them (08-18):
         // these are the product-wise stock reports, kept apart from the voucher
@@ -66,10 +57,7 @@ object BranchTransferMenu {
             "branchStockReport", "Branch Stock",
             listOf("branch.stock.view"),
         ),
-        BranchTransferItem(
-            MATERIAL_ISSUE_KEY, "Material Issue",
-            listOf("material.issue.create", "inventory.issue.create", "purchase.create"),
-        ),
+        BranchTransferItem(MATERIAL_ISSUE_KEY, "Material Issue", listOf("material.issue.create")),
         // The web's tabs beside Material Issue (fee766da / dec6cb64): the
         // issued challans (an AppList) and the two reports (generic engine).
         BranchTransferItem(MATERIAL_ISSUE_LIST_KEY, "Issue List", listOf("asset.issue.view")),
@@ -88,21 +76,6 @@ object BranchTransferMenu {
     private val byKey: Map<String, BranchTransferItem> = all.associateBy { it.key }
 
     fun byKey(key: String?): BranchTransferItem? = key?.let { byKey[it] }
-
-    /**
-     * The web gates the group on the transfer/receive permissions alone —
-     * someone with only product.stock.view keeps Branch Stock reachable
-     * through nothing (as on the web, where the section hides).
-     */
-    private val PARENT_PERMISSIONS = listOf(
-        "branch.transfer.create", "inventory.transfer.create", "product.transfer.create",
-        "branch.issue.create",
-        "branch.received.create", "inventory.received.create", "product.received.create",
-        // Product Out / Product In hang off this group: any one of their
-        // screens is enough to open the group they live in.
-        "product.out.create", "product.out.report.view", "product.out.approve", "product.out.reason.manage",
-        "product.in.create", "product.in.report.view", "product.in.approve", "product.in.reason.manage",
-    )
 
     // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =

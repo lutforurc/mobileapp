@@ -16,9 +16,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -627,6 +629,10 @@ fun accountMenuItems(
     onDashboard: () -> Unit,
     onMyDevices: () -> Unit,
     onSubscription: (() -> Unit)?,
+    /** Web dropdown "Subscription History" (subscription.history). */
+    onSubscriptionHistory: (() -> Unit)? = null,
+    /** Web dropdown "Subscription Plans" (subscription.plans). */
+    onSubscriptionPlans: (() -> Unit)? = null,
     onProfile: (() -> Unit)? = null,
     onMyTasks: (() -> Unit)? = null,
     /** Tasks newly handed to this user — the web sidebar's badge count. */
@@ -659,6 +665,18 @@ fun accountMenuItems(
     items += AccountMenuItem(stringResource(R.string.account_my_devices), MyDevicesIcon, onMyDevices)
     onSubscription?.let {
         items += AccountMenuItem(stringResource(R.string.account_subscription), SubscriptionIcon, it)
+    }
+    onSubscriptionHistory?.let {
+        items += AccountMenuItem(
+            stringResource(R.string.account_subscription_history),
+            Icons.Filled.History, it,
+        )
+    }
+    onSubscriptionPlans?.let {
+        items += AccountMenuItem(
+            stringResource(R.string.account_subscription_plans),
+            Icons.Filled.WorkspacePremium, it,
+        )
     }
     onChangePassword?.let {
         items += AccountMenuItem(

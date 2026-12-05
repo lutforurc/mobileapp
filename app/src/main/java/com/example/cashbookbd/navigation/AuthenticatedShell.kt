@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -84,7 +85,6 @@ import com.example.cashbookbd.customer.CustomerMenu
 import com.example.cashbookbd.hotel.HotelMenu
 import com.example.cashbookbd.hrm.HrmMenu
 import com.example.cashbookbd.products.ProductsMenu
-import com.example.cashbookbd.subscription.SubscriptionMenu
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.AppLanguage
 import com.example.cashbookbd.core.NavigationLabels
@@ -127,7 +127,6 @@ import androidx.compose.ui.platform.LocalDensity
 import com.example.cashbookbd.ui.components.AccountMenu
 import com.example.cashbookbd.ui.components.InAppMessageOverlay
 import com.example.cashbookbd.ui.components.NotificationBell
-import com.example.cashbookbd.ui.components.SubscriptionIcon
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.accountMenuItems
 import com.example.cashbookbd.ui.theme.ThemeMode
@@ -218,8 +217,6 @@ fun AuthenticatedShell(
     val canCustomers = CustomerMenu.hasParentAccess(sessionState.permissions)
     // The "Products" section is shown when the user has any products-list permission.
     val canProducts = ProductsMenu.hasParentAccess(sessionState.permissions)
-    // "Subscription" shows for any authenticated user (My Plan is universal).
-    val canSubscription = SubscriptionMenu.hasParentAccess(sessionState.permissions)
     // "Old Software" — the read-only archived-ERP screens (legacy.record.view / legacy.old.record.view).
     val canLegacy = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "legacy") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "legacy")
@@ -230,6 +227,9 @@ fun AuthenticatedShell(
     // "Company Scheme" — the IMEI-wise receivable lists (web 3b830761).
     val canCompanyScheme = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "company_scheme") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "company_scheme")
+    // "Quotation" — any quotation.* key AND the branch's Quotation module switch (web f8c08eab).
+    val canQuotation = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "quotation") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "quotation")
     // "Reseller Dashboard" shows only for reseller accounts (reseller.dashboard.view),
     // mirroring the web's top-level Reseller Dashboard sidebar link.
     val canReseller = com.example.cashbookbd.session.MenuPermissions
@@ -337,10 +337,10 @@ fun AuthenticatedShell(
                 canHrm = canHrm,
                 canCustomers = canCustomers,
                 canProducts = canProducts,
-                canSubscription = canSubscription,
                 canLegacy = canLegacy,
             canDeliveryDashboard = canDeliveryDashboard,
             canCompanyScheme = canCompanyScheme,
+            canQuotation = canQuotation,
                 canReseller = canReseller,
                 canAnalytics = canAnalytics,
                 canBranchTransfer = canBranchTransfer,
@@ -405,7 +405,12 @@ fun AuthenticatedShell(
         ) { it.key }.filter { it.key in QuickInvoiceKeys }
         val quickTransactions = if (!canTransactions || "transaction" in hiddenMenus) emptyList() else WebMenuIds.arrange(
             "transaction", TransactionMenu.visible(sessionState.permissions, sessionState.settings), subPrefs,
-        ) { it.key }.filter { it.key in QuickTransactionKeys }
+        ) { it.key }.filter { it.key in QuickTransactionKeys }.let { list ->
+            // Forms Setup (TransactionMenu.visible) decides which way is on offer;
+            // the unified entry stands in only where its cash entry is hidden.
+            val keys = list.map { it.key }
+            list.filterNot { QuickUnifiedFallback[it.key] in keys }
+        }
         var showNewEntry by remember { androidx.compose.runtime.mutableStateOf(false) }
 
         // The top bar pads itself for the status bar and the bottom of the
@@ -494,8 +499,20 @@ fun AuthenticatedShell(
                             onAccountDeletion = { navigateTo(Routes.ACCOUNT_DELETION) },
 
                             onMyDevices = { navigateTo(Routes.MY_DEVICES) },
-                            onSubscription = if (canSubscription) {
-                                { navigateTo(Routes.SUBSCRIPTION) }
+                            // The web user dropdown: Subscription for every user,
+                            // History and Plans on their own permissions.
+                            onSubscription = { navigateTo(Routes.SUBSCRIPTION) },
+                            onSubscriptionHistory = if (
+                                com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "subscription.history")
+                            ) {
+                                { navigateTo(Routes.SUBSCRIPTION_ADMIN) }
+                            } else {
+                                null
+                            },
+                            onSubscriptionPlans = if (
+                                com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "subscription.plans")
+                            ) {
+                                { navigateTo(Routes.appListView("subscriptionAdminPlans")) }
                             } else {
                                 null
                             },
@@ -618,6 +635,7 @@ private val BottomBarRoutes = setOf(
     ParityRoutes.FINANCIAL_STATEMENT,
     Routes.PRODUCT_TRACKING,
     ParityRoutes.COMPANY_SCHEME,
+    com.example.cashbookbd.quotation.QuotationMenu.ROUTE_HOME,
     Routes.REQUISITIONS,
     com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
     com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_HOME,
@@ -636,7 +654,16 @@ private val BottomBarRoutes = setOf(
 
 /** The "New entry" sheet's vouchers, by their section-menu keys. */
 private val QuickInvoiceKeys = setOf("sales", "purchase")
-private val QuickTransactionKeys = setOf("cashReceived", "cashPayment")
+private val QuickTransactionKeys = setOf(
+    "cashReceived", "cashPayment",
+    com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY, com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY,
+)
+
+/** Unified entry → the cash entry it gives way to when both are offered (Automatic). */
+private val QuickUnifiedFallback = mapOf(
+    com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY to "cashReceived",
+    com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY to "cashPayment",
+)
 
 /**
  * The bottom navigation: Home, Invoice, New entry, Reports and More (the
@@ -868,7 +895,17 @@ private fun NewEntrySheet(
             transactions.forEach { item ->
                 com.example.cashbookbd.ui.components.MenuListRow(
                     title = item.title,
-                    onClick = { onOpen(Routes.txnView(item.key)) },
+                    onClick = {
+                        onOpen(
+                            when (item.key) {
+                                com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY ->
+                                    com.example.cashbookbd.hotel.HotelMenu.ROUTE_RECEIVED_ENTRY
+                                com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY ->
+                                    com.example.cashbookbd.hotel.HotelMenu.ROUTE_PAYMENT_ENTRY
+                                else -> Routes.txnView(item.key)
+                            },
+                        )
+                    },
                 )
             }
         }
@@ -910,10 +947,10 @@ private fun AppDrawerContent(
     canHrm: Boolean,
     canCustomers: Boolean,
     canProducts: Boolean,
-    canSubscription: Boolean,
     canLegacy: Boolean,
     canDeliveryDashboard: Boolean = false,
     canCompanyScheme: Boolean = false,
+    canQuotation: Boolean = false,
     canReseller: Boolean,
     canAnalytics: Boolean,
     canBranchTransfer: Boolean,
@@ -1003,6 +1040,11 @@ private fun AppDrawerContent(
                 if (canProductTracking) add(DrawerEntry("product_tracking", "Product Tracking", ProductTrackingIcon, currentRoute == Routes.PRODUCT_TRACKING, Routes.PRODUCT_TRACKING))
                 // Then the Company Scheme receivable lists, as on the web.
                 if (canCompanyScheme) add(DrawerEntry("company_scheme", "Company Scheme", CompanySchemeIcon, currentRoute == ParityRoutes.COMPANY_SCHEME, ParityRoutes.COMPANY_SCHEME))
+                // The web's own Quotation menu, between Company Scheme and Requisition.
+                if (canQuotation) {
+                    val quotationHome = com.example.cashbookbd.quotation.QuotationMenu.ROUTE_HOME
+                    add(DrawerEntry("quotation", "Quotation", Icons.Filled.RequestQuote, currentRoute == quotationHome, quotationHome))
+                }
                 if (canRequisition) add(DrawerEntry("requisition", "Requisition", Icons.Filled.MailOutline, currentRoute == Routes.REQUISITIONS, Routes.REQUISITIONS))
                 // The web puts Production between Requisition and Real Estate.
                 if (canProduction) add(
@@ -1057,8 +1099,6 @@ private fun AppDrawerContent(
                         currentRoute == com.example.cashbookbd.ui.help.HELP_ROUTE, com.example.cashbookbd.ui.help.HELP_ROUTE,
                     )
                 )
-                // Mobile-only tail: the web keeps Subscription in the header menu.
-                if (canSubscription) add(DrawerEntry("subscription", "Subscription", SubscriptionIcon, currentRoute == Routes.SUBSCRIPTION, Routes.SUBSCRIPTION))
             }
 
             val context = LocalContext.current

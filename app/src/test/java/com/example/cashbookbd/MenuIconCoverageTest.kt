@@ -21,6 +21,7 @@ class MenuIconCoverageTest {
         "invoice" to com.example.cashbookbd.invoice.InvoiceMenu.all.map { it.title },
         "labour" to com.example.cashbookbd.labour.LabourMenu.all.map { it.title },
         "production" to com.example.cashbookbd.production.ProductionMenu.all.map { it.title },
+        "quotation" to com.example.cashbookbd.quotation.QuotationMenu.all.map { it.title },
         "products" to com.example.cashbookbd.products.ProductsMenu.all.map { it.title },
         "productTracking" to com.example.cashbookbd.producttracking.ProductTrackingMenu.all.map { it.title },
         "realEstate" to com.example.cashbookbd.realestate.RealEstateMenu.all.map { it.title },

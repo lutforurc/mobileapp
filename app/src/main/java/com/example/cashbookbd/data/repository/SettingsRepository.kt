@@ -84,6 +84,10 @@ class SettingsRepository(
                     // A meta() string; Gson reads a never-written boolean false as "false".
                     invoiceVariantCombined = payload?.branch?.invoiceVariantCombined?.trim()
                         ?.takeUnless { it == "false" }.orEmpty(),
+                    receivedEntryMode = payload?.branch?.receivedEntryMode?.trim().orEmpty(),
+                    paymentEntryMode = payload?.branch?.paymentEntryMode?.trim().orEmpty(),
+                    // Web: Number(company.year_closing_enabled) === 1.
+                    yearClosingEnabled = payload?.company?.yearClosingEnabled?.trim()?.toDoubleOrNull() == 1.0,
                     userName = payload?.user?.name?.takeIf { it.isNotBlank() },
                     userEmail = payload?.user?.email?.takeIf { it.isNotBlank() },
                     userPhotoUrl = payload?.user?.profilePhoto?.takeIf { it.isNotBlank() },
@@ -169,6 +173,8 @@ class SettingsRepository(
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
                     isAdministrator = payload?.isAdministrator?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
+                    canManageDashboardCards = payload?.canManageDashboardCards?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+                        ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,
                     // A key whose value is not a list is no rule, as on the web.
                     dashboardCards = payload?.dashboardCards?.takeIf { it.isJsonObject }?.asJsonObject
                         ?.entrySet()
@@ -194,6 +200,7 @@ class SettingsRepository(
                                 "hrm_module" to b?.hrmModule,
                                 "product_tracking" to b?.productTracking,
                                 "company_scheme" to b?.companyScheme,
+                                "quotation_module" to b?.quotationModule,
                                 "requisition_module" to b?.requisitionModule,
                                 "asset_module" to b?.assetModule,
                                 "help_module" to b?.helpModule,

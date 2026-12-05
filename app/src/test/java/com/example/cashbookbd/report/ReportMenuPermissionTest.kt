@@ -23,15 +23,13 @@ class ReportMenuPermissionTest {
      * Cashbook alone — Bank Book answers to `bank.book`, the summary to
      * `cash.bank.summery`, the collection reports to `collection.sheet` /
      * `monthly.report`. No financial statement accepts any of them. Cash & Bank
-     * Book and the Daily Account Book (web 1d7af0f7) are the two siblings the
-     * web sidebar puts behind `cashbook.view` itself — both are the cashbook,
-     * laid out another way.
+     * Book and the Daily Account Book have their own keys too (web tabGroups).
      */
     @Test
-    fun `cashbook_view unlocks only the cashbook and its two layouts`() {
+    fun `cashbook_view unlocks only the cashbook`() {
         val titles = ReportMenu.visible(perms("cashbook.view")).map { it.title }
 
-        assertEquals(listOf("Cash Book", "Cash & Bank Book", "Daily Account Book"), titles)
+        assertEquals(listOf("Cash Book"), titles)
     }
 
     /** Each sibling report opens on its own gate, exactly as the web sidebar does. */
@@ -42,6 +40,16 @@ class ReportMenuPermissionTest {
             "Cash & Bank Summary" to "cash.bank.summery",
             "Collection Sheet" to "collection.sheet",
             "Monthly Report" to "monthly.report",
+            "Cash & Bank Book" to "bankbook.view",
+            "Daily Account Book" to "daily.accounts.book",
+            "Purchase Return" to "purchase.return.ledger",
+            "Sales Return" to "sales.return.ledger",
+            "Customer Sales" to "customer.sales.report",
+            "Delivery Report" to "delivery.report.view",
+            "Cat-wise In/Out" to "product.in.out.catwise",
+            "Date-wise In/Out" to "product.in.out.datewise",
+            "Due Installments" to "installment.due.view",
+            "Employee Installments" to "installment.employee.view",
         )
 
         gates.forEach { (title, permission) ->

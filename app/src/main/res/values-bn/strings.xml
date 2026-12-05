@@ -42,6 +42,8 @@
     <string name="account_switch_branch">শাখা পরিবর্তন</string>
     <string name="account_my_devices">আমার ডিভাইস</string>
     <string name="account_subscription">সাবস্ক্রিপশন</string>
+    <string name="account_subscription_history">সাবস্ক্রিপশন হিস্ট্রি</string>
+    <string name="account_subscription_plans">সাবস্ক্রিপশন প্ল্যান</string>
     <string name="account_change_password">পাসওয়ার্ড পরিবর্তন</string>
     <string name="account_request_deletion">অ্যাকাউন্ট ডিলিটের অনুরোধ</string>
 
@@ -156,4 +158,18 @@
     <string name="app_update_button">আপডেট করুন</string>
     <string name="app_update_whats_new">কী নতুন</string>
     <string name="app_update_later">পরে</string>
+    <string name="role_dashboard_cards_button">ড্যাশবোর্ড কার্ড</string>
+    <string name="role_dashboard_cards_title">ড্যাশবোর্ড কার্ড</string>
+    <string name="role_dashboard_cards_for_role">ড্যাশবোর্ড কার্ড: %1$s</string>
+    <string name="role_dashboard_cards_hint">এই পদ কোন কার্ডগুলো দেখবে টিক দিন। সব শাখায় একই থাকবে; পেজগুলো যেমন আছে থাকবে।</string>
+    <string name="role_dashboard_cards_not_set">এখনো ঠিক করা হয়নি: সংরক্ষণ না করা পর্যন্ত সব কার্ড দেখা যাবে।</string>
+    <string name="role_dashboard_cards_select_all">সব নির্বাচন করুন</string>
+    <string name="role_dashboard_cards_clear_all">সব মুছুন</string>
+    <string name="role_dashboard_cards_save">সংরক্ষণ</string>
+    <string name="role_dashboard_cards_back">পদের তালিকায় ফিরুন</string>
+    <string name="role_dashboard_cards_none">কোনো ড্যাশবোর্ড পাওয়া যায়নি</string>
+    <string name="role_dashboard_cards_saved">ড্যাশবোর্ড কার্ড সংরক্ষণ হয়েছে</string>
+    <string name="role_dashboard_cards_load_failed">ড্যাশবোর্ড কার্ড লোড করা যায়নি</string>
+    <string name="role_dashboard_cards_save_failed">ড্যাশবোর্ড কার্ড সংরক্ষণ করা যায়নি</string>
+    <string name="role_dashboard_cards_not_allowed">শুধু কোম্পানির মালিক বা অ্যাডমিনিস্ট্রেটর ড্যাশবোর্ড কার্ড ঠিক করতে পারেন।</string>
 </resources>

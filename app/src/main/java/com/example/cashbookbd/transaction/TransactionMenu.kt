@@ -16,7 +16,17 @@ data class TransactionItem(
     val anyOf: List<String>,
     /** Branch Settings → Modules menu id that must also be on (MenuPermissions.branchModules). */
     val module: String? = null,
+    /** Extra web Sidebar condition on the company/branch settings (Forms Setup, Year Closing switch). */
+    val shownFor: (Settings) -> Boolean = { true },
 )
+
+// Branch Setup → Forms Setup (web separateEntriesShown / unifiedEntryShown):
+// "" Automatic offers both ways; "unified" hides the separate cash/bank pair,
+// "separate" hides the unified entry. Received and payment sides are independent.
+private val separateReceived: (Settings) -> Boolean = { it.receivedEntryMode != "unified" }
+private val separatePayment: (Settings) -> Boolean = { it.paymentEntryMode != "unified" }
+private val unifiedReceived: (Settings) -> Boolean = { it.receivedEntryMode != "separate" }
+private val unifiedPayment: (Settings) -> Boolean = { it.paymentEntryMode != "separate" }
 
 /** The Transaction menu registry and its permission rules. */
 object TransactionMenu {
@@ -29,12 +39,13 @@ object TransactionMenu {
         // controllers themselves check. Screens live under ui/accounts.
         TransactionItem("bankReconciliation", "Bank Reconciliation", listOf("bank.reconciliation.view")),
         TransactionItem("chequeRegister", "Cheque Register", listOf("cheque.register.view")),
-        TransactionItem("yearClosing", "Year Closing", listOf("year.closing.run")),
+        // Only for a company that closes years (web: company.year_closing_enabled === 1).
+        TransactionItem("yearClosing", "Year Closing", listOf("year.closing.run"), shownFor = { it.yearClosingEnabled }),
         TransactionItem("budget", "Budget", listOf("budget.view")),
-        TransactionItem("cashReceived", "Cash Received", listOf("cash.received.create")),
-        TransactionItem("cashPayment", "Cash Payment", listOf("cash.payment.create")),
-        TransactionItem("bankReceived", "Bank Received", listOf("bank.received.create")),
-        TransactionItem("bankPayment", "Bank Payment", listOf("bank.payment.create")),
+        TransactionItem("cashReceived", "Cash Received", listOf("cash.received.create"), shownFor = separateReceived),
+        TransactionItem("cashPayment", "Cash Payment", listOf("cash.payment.create"), shownFor = separatePayment),
+        TransactionItem("bankReceived", "Bank Received", listOf("bank.received.create"), shownFor = separateReceived),
+        TransactionItem("bankPayment", "Bank Payment", listOf("bank.payment.create"), shownFor = separatePayment),
         TransactionItem("installments", "Installments", listOf("installment.create")),
         TransactionItem("employeeLoan", "Employee Loan", listOf("hrm.loan.create"), module = "hrm"),
         // Money handed to staff to buy goods with — its own view/create keys
@@ -43,8 +54,8 @@ object TransactionMenu {
         // Moved out of Hotel into "Journal & Others" (web); the keys keep their
         // hotel names so a saved arrangement still finds them. Each on the web's
         // own key, no Hotel permission asked.
-        TransactionItem("hotelReceivedEntry", "Received Entry", listOf("received.entry.create")),
-        TransactionItem("hotelPaymentEntry", "Payment Entry", listOf("payment.entry.create")),
+        TransactionItem("hotelReceivedEntry", "Received Entry", listOf("received.entry.create"), shownFor = unifiedReceived),
+        TransactionItem("hotelPaymentEntry", "Payment Entry", listOf("payment.entry.create"), shownFor = unifiedPayment),
         TransactionItem("journal", "Journal", listOf("journal.create")),
         // Watch / receive / reverse money sent between branches (web InterBranchTransfers).
         TransactionItem("interBranchTransfers", "Inter-Branch Transfers", listOf("interbranch.transfer.view")),
@@ -63,10 +74,12 @@ object TransactionMenu {
         visible(permissions, settings).isNotEmpty()
 
     /** Transaction entries the user is allowed to open, in registry order. */
-    // No [settings] = the module switches are not checked (the destination gate still is).
+    // No [settings] (not loaded) = module off, as MenuPermissions.isModuleOn; the
+    // Forms Setup reads as Automatic and Year Closing as off, as the web before load.
     fun visible(permissions: List<Permission>?, settings: Settings? = null): List<TransactionItem> =
         all.filter {
             Permissions.hasAny(permissions, it.anyOf) &&
-                (settings == null || it.module == null || MenuPermissions.isModuleOn(settings, it.module))
+                (it.module == null || MenuPermissions.isModuleOn(settings, it.module)) &&
+                it.shownFor(settings ?: Settings())
         }
 }

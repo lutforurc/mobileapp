@@ -22,7 +22,7 @@ data class InvoiceItem(
     val businessTypeId: Int? = null,
     /** Shown only where the branch deducts stock on delivery (web 760144c6). */
     val needsDeliveryStock: Boolean = false,
-    /** Shown only where the branch's Combined Invoice resolves to this form ("tiles"). */
+    /** A Combined Invoice form ("trading"/"tiles"): shown per Branch Setup's Invoice Setup (see [visible]). */
     val combinedVariant: String? = null,
     /** Branch Settings → Modules menu id that must also be on, beside "invoice". */
     val module: String? = null,
@@ -50,15 +50,14 @@ object InvoiceMenu {
         InvoiceItem("purchaseImport", "Purchase Import", listOf("purchase.import"), supported = true),
         InvoiceItem("sales", "Sales", listOf("sales.create"), supported = true),
         InvoiceItem("salesImport", "Sales Import", listOf("sales.import"), supported = true),
-        // The web sidebar shows this to Trading (business type 8) branches whose
-        // user holds BOTH purchase.create and sales.create.
+        // The web sidebar: trading.combined.create, on a branch whose Invoice
+        // Setup chose "trading" — or, on Automatic, a Trading (type 8) branch.
         InvoiceItem(
             COMBINED_KEY,
             "Combined Invoice",
-            listOf("purchase.create", "sales.create"),
+            listOf("trading.combined.create"),
             supported = true,
-            allOf = listOf("purchase.create", "sales.create"),
-            businessTypeId = 8,
+            combinedVariant = "trading",
         ),
         // The Tiles and Sanitary shop's own combined form (web inv_tiles_combined):
         // Branch Setup's Invoice Setup choice, else the tiles trade, picks it.
@@ -70,7 +69,10 @@ object InvoiceMenu {
             combinedVariant = "tiles",
         ),
         InvoiceItem("purchaseReturn", "Purchase Return", listOf("purchase.return.view"), supported = true),
-        InvoiceItem("salesReturn", "Sales Return", listOf("sales.return"), supported = true),
+        InvoiceItem(
+            "salesReturn", "Sales Return",
+            listOf("sales.return", "sales.return.create", "sales.return.view", "sales.return.edit"), supported = true,
+        ),
         InvoiceItem("labourInvoice", "Labour Invoice", listOf("labour.invoice.create"), supported = true, module = "labour_items"),
         // Tiles and Sanitary: the voucher that takes the stock out when the
         // goods are sent rather than billed — only on a branch that works so.
@@ -84,19 +86,29 @@ object InvoiceMenu {
 
     fun byKey(key: String?): InvoiceItem? = key?.let { byKey[it] }
 
-    /** True when the user can see the Invoice parent section at all. */
-    // The web rule: a menu opens exactly when one of its entries does.
+    /** True when the user can see the Invoice parent section at all (the module switch is the caller's). */
+    // The web Sidebar's showInvoiceMenu: any item key, or delivery.view where the
+    // branch deducts stock on delivery.
     fun hasParentAccess(permissions: List<Permission>?, settings: Settings? = null): Boolean =
-        visible(permissions, settings = settings).isNotEmpty()
+        Permissions.hasAny(permissions, PARENT_KEYS) ||
+            (settings?.deductStockOnDelivery == true && Permissions.has(permissions, "delivery.view"))
+
+    private val PARENT_KEYS = listOf(
+        "purchase.create", "purchase.import", "sales.create", "sales.import", "purchase.return.view",
+        "sales.return", "sales.return.create", "sales.return.view", "sales.return.edit",
+        "labour.invoice.create", "trading.combined.create", "tiles.combined.create",
+    )
 
     /** Invoice entries the user is allowed to open, in registry order. */
     fun visible(
         permissions: List<Permission>?,
         businessTypeId: Int? = null,
         deductStockOnDelivery: Boolean = false,
-        /** The branch's resolved Combined Invoice ("tiles", "trading", …); null = unknown. */
+        /** Branch Setup's Invoice Setup choice ("trading", "tiles", "not_applicable"); null/blank = Automatic. */
         combinedVariant: String? = null,
-        /** Null = the module switches are not checked (the destination gate still is). */
+        /** The branch is a Tiles and Sanitary shop (Automatic picks the tiles form). */
+        isTiles: Boolean = false,
+        /** Null (not loaded) = module off, as MenuPermissions.isModuleOn. */
         settings: Settings? = null,
     ): List<InvoiceItem> =
         all.filter { item ->
@@ -104,7 +116,14 @@ object InvoiceMenu {
                 item.allOf.all { Permissions.has(permissions, it) } &&
                 (item.businessTypeId == null || item.businessTypeId == businessTypeId) &&
                 (!item.needsDeliveryStock || deductStockOnDelivery) &&
-                (item.combinedVariant == null || item.combinedVariant == combinedVariant) &&
-                (settings == null || item.module == null || MenuPermissions.isModuleOn(settings, item.module))
+                // Web Sidebar: an explicit choice shows only its own form; Automatic
+                // goes by the trade (tiles flag, or business type 8 for trading).
+                when {
+                    item.combinedVariant == null -> true
+                    !combinedVariant.isNullOrBlank() -> item.combinedVariant == combinedVariant
+                    item.combinedVariant == "tiles" -> isTiles
+                    else -> businessTypeId == 8
+                } &&
+                (item.module == null || MenuPermissions.isModuleOn(settings, item.module))
         }
 }
