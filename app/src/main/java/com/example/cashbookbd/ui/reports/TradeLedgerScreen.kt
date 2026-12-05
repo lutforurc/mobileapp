@@ -1,6 +1,8 @@
 package com.example.cashbookbd.ui.reports
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -694,6 +696,12 @@ private fun TradeLedgerTable(
     val green = MaterialTheme.appColors.success
     val red = MaterialTheme.appColors.dangerText
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // A Credit Note's note names the invoice it credits and why (web SalesLedger).
+    val creditNoteLabel = stringResource(R.string.creditnote_label)
+    fun noteOf(r: TradeLedgerRow): String = if (r.isCreditNote) {
+        listOf("$creditNoteLabel: ${r.creditNoteInvoiceNo}", r.creditNoteReason)
+            .filter { it.isNotBlank() }.joinToString(" - ")
+    } else r.note
 
     val columns = buildList {
         add(ReportColumn<TradeLedgerRow>("SL. NO", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
@@ -712,6 +720,7 @@ private fun TradeLedgerTable(
             }
         })
         add(ReportColumn<TradeLedgerRow>("PRODUCT & DETAILS", ReportColWidth.Fixed(COL_PRODUCT)) { r, _ ->
+            val note = noteOf(r)
             ReportTableCell.Slot {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
                     if (r.partyName.isNotBlank()) {
@@ -735,7 +744,7 @@ private fun TradeLedgerTable(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (index < r.lines.lastIndex || r.note.isNotBlank()) {
+                            if (index < r.lines.lastIndex || note.isNotBlank()) {
                                 HorizontalDivider(
                                     thickness = 0.5.dp,
                                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -743,12 +752,12 @@ private fun TradeLedgerTable(
                             }
                         }
                     }
-                    if (r.note.isNotBlank()) {
+                    if (note.isNotBlank()) {
                         // The voucher's note, boxed in a highlight rule's colour
                         // when one matches — as on the web.
                         HighlightedText(
-                            text = r.note,
-                            borderColor = highlightBorderColor(matchHighlightRule(r.note, rules)),
+                            text = note,
+                            borderColor = highlightBorderColor(matchHighlightRule(note, rules)),
                             style = MaterialTheme.typography.labelSmall,
                             color = green,
                             maxLines = 2,
@@ -839,7 +848,8 @@ private fun TradeLedgerTable(
                             row = r,
                             canApprove = state.canApprove,
                             canRemoveApproval = state.canRemoveApproval,
-                            canChallan = state.canChallan,
+                            // A Credit Note delivers nothing: no challan for it.
+                            canChallan = state.canChallan && !r.isCreditNote,
                             isBusy = state.busyVoucherId == r.voucherId,
                             onApprove = onApprove,
                             onRemoveApproval = onRemoveApproval,

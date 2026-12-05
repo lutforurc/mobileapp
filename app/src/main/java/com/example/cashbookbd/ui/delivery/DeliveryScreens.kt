@@ -2,6 +2,11 @@ package com.example.cashbookbd.ui.delivery
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
+import com.example.cashbookbd.ui.components.AppDialog
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.alpha
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -114,13 +121,18 @@ data class DeliveryInvoiceRow(
     val delivered: Double,
     val pending: Double,
     val status: String,
+    /** Closed by Cancel Undelivered Quantity; already out of [pending]. */
+    val cancelled: Double = 0.0,
 )
 
 /** The words the web's print and screen share. */
+@Composable
 fun deliveryStatusLabel(status: String): String = when (status) {
     "complete" -> "Complete"
     "partial" -> "Partial"
     "none" -> "Not delivered"
+    // Nothing left to send and some of it cancelled (Cancel Undelivered Quantity).
+    "closed" -> stringResource(R.string.delivery_status_closed)
     else -> "Invoice (stock taken)"
 }
 
@@ -129,6 +141,7 @@ private fun statusColor(status: String): Color = when (status) {
     "complete" -> MaterialTheme.appColors.success
     "partial" -> MaterialTheme.appColors.warning
     "none" -> MaterialTheme.appColors.danger
+    "closed" -> MaterialTheme.appColors.text
     else -> MaterialTheme.appColors.textMuted
 }
 
@@ -158,6 +171,7 @@ private suspend fun WebApi.deliveryReport(from: String?, to: String?, status: St
                     delivered = o.jNum("delivered"),
                     pending = o.jNum("pending"),
                     status = o.jStr("status"),
+                    cancelled = o.jNum("cancelled"),
                 )
             },
         )
@@ -174,8 +188,10 @@ private fun DeliveryInvoiceTable(
     onOpenInvoice: ((DeliveryInvoiceRow) -> Unit)? = null,
     pendingOnly: Boolean = false,
     pendingColor: Color? = null,
+    showCancelled: Boolean = false,
 ) {
-    val columns = listOf(
+    val cancelledHeader = stringResource(R.string.delivery_col_cancelled).uppercase()
+    val columns = listOfNotNull(
         ReportColumn<DeliveryInvoiceRow>("SL. NO", ReportColWidth.Fixed(52.dp), TextAlign.Center) { _, i -> cellText((i + 1).toString()) },
         ReportColumn<DeliveryInvoiceRow>("INVOICE NO", ReportColWidth.Fixed(120.dp), TextAlign.Center) { r, _ ->
             if (onOpenInvoice != null && r.vrNo.isNotBlank()) {
@@ -194,6 +210,7 @@ private fun DeliveryInvoiceTable(
         ReportColumn<DeliveryInvoiceRow>("CUSTOMER", ReportColWidth.Fixed(170.dp)) { r, _ -> cellText(r.customer.ifBlank { "-" }, maxLines = 2) },
         ReportColumn<DeliveryInvoiceRow>("ORDERED", ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ -> cellText(qty(r.ordered)) },
         ReportColumn<DeliveryInvoiceRow>("DELIVERED", ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ -> cellText(qty(r.delivered)) },
+        if (showCancelled) ReportColumn<DeliveryInvoiceRow>(cancelledHeader, ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ -> cellText(qty(r.cancelled)) } else null,
         ReportColumn<DeliveryInvoiceRow>("PENDING", ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ ->
             cellText(qty(r.pending), bold = pendingColor != null, color = pendingColor ?: Color.Unspecified)
         },
@@ -214,16 +231,17 @@ private fun DeliveryInvoiceTable(
         rows.isEmpty() || footerLabel == null -> emptyList()
         pendingOnly -> listOf(
             listOf(
-                ReportFooterCell(cellText(footerLabel, align = TextAlign.End), colSpan = 6),
+                ReportFooterCell(cellText(footerLabel, align = TextAlign.End), colSpan = if (showCancelled) 7 else 6),
                 ReportFooterCell(cellText(qty(rows.sumOf { it.pending }), bold = true, color = pendingColor ?: Color.Unspecified)),
                 ReportFooterCell(ReportTableCell.Empty),
             ),
         )
         else -> listOf(
-            listOf(
+            listOfNotNull(
                 ReportFooterCell(cellText(footerLabel, align = TextAlign.End, bold = true), colSpan = 4),
                 ReportFooterCell(cellText(qty(rows.sumOf { it.ordered }), bold = true)),
                 ReportFooterCell(cellText(qty(rows.sumOf { it.delivered }), bold = true)),
+                if (showCancelled) ReportFooterCell(cellText(qty(rows.sumOf { it.cancelled }), bold = true)) else null,
                 ReportFooterCell(cellText(qty(rows.sumOf { it.pending }), bold = true)),
                 ReportFooterCell(ReportTableCell.Empty),
             ),
@@ -239,6 +257,7 @@ private val STATUS_OPTIONS = listOf(
     SelectorOption("complete", "Complete"),
     SelectorOption("partial", "Partial"),
     SelectorOption("none", "Not delivered"),
+    SelectorOption("closed", "Closed (rest cancelled)"),
 )
 private val MODE_OPTIONS = listOf(
     SelectorOption("delivery", "Delivery invoices"),
@@ -322,7 +341,9 @@ fun DeliveryReportScreen(
                 item { DateRangeFields(state.from, state.to, viewModel::onFrom, viewModel::onTo, "From", "To") }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppSelectDropdown("Status", STATUS_OPTIONS, state.status, viewModel::onStatus, Modifier.weight(1f))
+                        val closedLabel = stringResource(R.string.delivery_status_closed)
+                        val localize = { o: SelectorOption -> if (o.id == "closed") o.copy(label = closedLabel) else o }
+                        AppSelectDropdown("Status", STATUS_OPTIONS.map(localize), localize(state.status), viewModel::onStatus, Modifier.weight(1f))
                         AppSelectDropdown("Invoices", MODE_OPTIONS, state.mode, viewModel::onMode, Modifier.weight(1f))
                     }
                 }
@@ -338,6 +359,7 @@ fun DeliveryReportScreen(
                         rows = state.rows,
                         emptyText = if (state.isLoading) "Loading..." else "No invoices found.",
                         footerLabel = "Total",
+                        showCancelled = true,
                     )
                 }
             }
@@ -352,6 +374,10 @@ private fun StatusCounts(rows: List<DeliveryInvoiceRow>) {
         Text("Complete: ${rows.count { it.status == "complete" }}", color = MaterialTheme.appColors.success, style = MaterialTheme.typography.bodySmall)
         Text("Partial: ${rows.count { it.status == "partial" }}", color = MaterialTheme.appColors.warning, style = MaterialTheme.typography.bodySmall)
         Text("Not delivered: ${rows.count { it.status == "none" }}", color = MaterialTheme.appColors.dangerText, style = MaterialTheme.typography.bodySmall)
+        val closed = rows.count { it.status == "closed" }
+        if (closed > 0) {
+            Text("${stringResource(R.string.delivery_status_closed)}: $closed", color = MaterialTheme.appColors.text, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -360,6 +386,8 @@ private fun StatusCounts(rows: List<DeliveryInvoiceRow>) {
 enum class DashRange(val label: String) { THIS_MONTH("This Month"), LAST_MONTH("Last Month"), CUSTOM("Custom") }
 
 data class DeliveryDashboardUiState(
+    /** The branch's transaction date (the phone's day if none): "this month" is its month. */
+    val today: SimpleDate = SimpleDate.today(),
     val range: DashRange = DashRange.THIS_MONTH,
     val customFrom: SimpleDate? = null,
     val customTo: SimpleDate? = null,
@@ -372,7 +400,6 @@ data class DeliveryDashboardUiState(
     /** The window the page reads: this month so far, last month, or the boxes. */
     val window: Pair<SimpleDate, SimpleDate>
         get() {
-            val today = SimpleDate.today()
             val monthStart = SimpleDate(today.year, today.month, 1)
             return when {
                 range == DashRange.LAST_MONTH -> {
@@ -392,11 +419,23 @@ data class DeliveryDashboardUiState(
  * Partial (the next trip is planned against them) and Due for Delivery
  * (nothing has gone out yet). Re-reads every five minutes and on demand.
  */
-class DeliveryDashboardViewModel(private val api: WebApi) : ViewModel() {
-    private val _uiState = MutableStateFlow(DeliveryDashboardUiState())
+class DeliveryDashboardViewModel(private val api: WebApi, session: SessionRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(
+        DeliveryDashboardUiState(today = SimpleDate.fromDisplay(session.transactionDate) ?: SimpleDate.today()),
+    )
     val uiState: StateFlow<DeliveryDashboardUiState> = _uiState.asStateFlow()
 
     init {
+        // A cold start seeds from cached settings; follow the fresh date.
+        viewModelScope.launch {
+            session.transactionDates.collect { date ->
+                val fresh = SimpleDate.fromDisplay(date) ?: return@collect
+                if (fresh != _uiState.value.today) {
+                    _uiState.update { it.copy(today = fresh) }
+                    refresh()
+                }
+            }
+        }
         viewModelScope.launch {
             while (true) {
                 refresh()
@@ -434,7 +473,10 @@ class DeliveryDashboardViewModel(private val api: WebApi) : ViewModel() {
 
     companion object {
         fun provideFactory(context: Context) = viewModelFactory {
-            initializer { DeliveryDashboardViewModel(ServiceLocator.provideWebApi(context.applicationContext)) }
+            initializer {
+                val app = context.applicationContext
+                DeliveryDashboardViewModel(ServiceLocator.provideWebApi(app), ServiceLocator.provideSessionRepository(app))
+            }
         }
     }
 }
@@ -499,6 +541,12 @@ fun DeliveryDashboardScreen(
                     StatTile("Not delivered", rows.count { it.status == "none" }.toString(), "nothing has gone out yet", MaterialTheme.appColors.danger, dim)
                     StatTile("Ordered", qty(rows.sumOf { it.ordered }), "quantity billed across these invoices", dim = dim)
                     StatTile("Delivered", qty(rows.sumOf { it.delivered }), "quantity already dispatched", MaterialTheme.colorScheme.primary, dim)
+                    // Closed, never to be sent -- only once something was cancelled.
+                    val cancelled = rows.sumOf { it.cancelled }
+                    if (cancelled > 0) {
+                        StatTile(stringResource(R.string.delivery_col_cancelled), qty(cancelled), stringResource(R.string.delivery_tile_cancelled_hint), MaterialTheme.appColors.textMuted, dim)
+                    }
+                    // The server's pending: ordered - delivered - cancelled.
                     val pending = rows.sumOf { it.pending }
                     StatTile("Pending", qty(pending), "quantity still to load", if (pending > 0) MaterialTheme.appColors.warning else null, dim)
                 }
@@ -570,6 +618,11 @@ fun StatTile(label: String, value: String, working: String, tone: Color? = null,
 
 // ---- Delivery (the voucher) -------------------------------------------------
 
+/**
+ * One invoice line. While a delivery is being edited, [delivered] holds what
+ * the OTHER deliveries (and cancellations) took and [pending] the most this
+ * delivery may carry -- the server's `others` / `max`.
+ */
 data class DeliveryLine(
     val uid: String,
     val label: String,
@@ -577,7 +630,39 @@ data class DeliveryLine(
     val delivered: Double,
     val pending: Double,
     val qty: String,
+    /** Closed by Cancel Undelivered Quantity; already out of [pending]. */
+    val cancelled: Double = 0.0,
+    /** What one cancelled unit is worth, before the invoice discount's share. */
+    val netRate: Double = 0.0,
 )
+
+/** The delivery open in the form for editing: its handle, number and date. */
+data class DeliveryEditing(val id: String, val vrNo: String, val date: String)
+
+/** One line of the Cancel Undelivered Quantity dialog. */
+data class CancelLine(val uid: String, val label: String, val pending: Double, val netRate: Double, val qty: String)
+
+data class CreditNoteLine(val name: String, val quantity: Double, val rate: Double, val amount: Double)
+
+/** One Cancel Undelivered Quantity on the loaded invoice (its credit note). */
+data class CreditNoteRow(
+    val idHashed: String,
+    val vrNo: String,
+    val date: String,
+    val reason: String,
+    val total: Double,
+    val discount: Double,
+    val net: Double,
+    val live: Boolean,
+    val createdBy: String,
+    val lines: List<CreditNoteLine>,
+)
+
+/** A message the screen words from strings.xml (the view model has no locale). */
+data class ResMsg(val id: Int, val args: List<Any> = emptyList())
+
+/** Money to two places, the way the server rounds the credit note. */
+private fun round2(v: Double): Double = Math.round(v * 100) / 100.0
 
 data class DeliveryListRow(
     val idHashed: String,
@@ -602,6 +687,26 @@ data class DeliveryHeader(
 data class DeliveryUiState(
     val canCreate: Boolean = false,
     val canCancel: Boolean = false,
+    val canEdit: Boolean = false,
+    val canCancelRemaining: Boolean = false,
+    /** Non-null while a saved delivery is open in the form. */
+    val editing: DeliveryEditing? = null,
+    val discountRatio: Double = 0.0,
+    /** The walk-in Cash customer: no Cancel Undelivered Quantity. */
+    val cashCustomer: Boolean = false,
+    val cancellations: List<CreditNoteRow> = emptyList(),
+    /** The Cancel Undelivered dialog's lines; null = closed. */
+    val cancelLines: List<CancelLine>? = null,
+    val cancelReason: String = "",
+    val cancelKey: String = "",
+    val cancelSaving: Boolean = false,
+    // Shown inside the cancel dialog: a snackbar would sit behind it, unseen.
+    val cancelProblem: ResMsg? = null,
+    val cancelProblemText: String? = null,
+    val confirmReverse: CreditNoteRow? = null,
+    /** The credit note shown on screen (its paper prints from the web). */
+    val showCreditNote: CreditNoteRow? = null,
+    val resMessage: ResMsg? = null,
     val trxDate: String = "",
     val searchInvoice: String = "",
     val isLoadingInvoice: Boolean = false,
@@ -622,6 +727,12 @@ data class DeliveryUiState(
     val sessionExpired: Boolean = false,
 ) {
     val totalGoingOut: Double get() = lines.sumOf { it.qty.toDoubleOrNull() ?: 0.0 }
+
+    val showCancelRemaining: Boolean
+        get() = editing == null && deductsOnInvoice != 1 && canCancelRemaining && lines.any { it.pending > 0 }
+
+    val cancelGoods: Double get() = round2(cancelLines.orEmpty().sumOf { (it.qty.toDoubleOrNull() ?: 0.0) * it.netRate })
+    val cancelShare: Double get() = round2(cancelGoods * discountRatio)
 }
 
 /**
@@ -634,10 +745,15 @@ class DeliveryViewModel(
     private val api: WebApi,
     canCreate: Boolean,
     canCancel: Boolean,
+    canEdit: Boolean,
+    canCancelRemaining: Boolean,
     private val session: SessionRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
-        DeliveryUiState(canCreate = canCreate, canCancel = canCancel, trxDate = session.transactionDate.orEmpty()),
+        DeliveryUiState(
+            canCreate = canCreate, canCancel = canCancel, canEdit = canEdit, canCancelRemaining = canCancelRemaining,
+            trxDate = session.transactionDate.orEmpty(),
+        ),
     )
     val uiState: StateFlow<DeliveryUiState> = _uiState.asStateFlow()
 
@@ -676,7 +792,8 @@ class DeliveryViewModel(
         loadInvoice(no)
     }
 
-    private fun loadInvoice(no: String) {
+    /** [quiet]: a refresh after a cancel/reverse keeps that answer on screen. */
+    private fun loadInvoice(no: String, quiet: Boolean = false) {
         _uiState.update { it.copy(isLoadingInvoice = true) }
         viewModelScope.launch {
             when (val r = api.post("delivery/pending", JsonObject().apply { addProperty("invoice_no", no) })) {
@@ -697,10 +814,15 @@ class DeliveryViewModel(
                                     delivered = l.jNum("delivered"),
                                     pending = pending,
                                     qty = if (pending > 0) trimZero(pending) else "0",
+                                    cancelled = l.jNum("cancelled"),
+                                    netRate = l.jNum("net_rate"),
                                 )
                             },
+                            discountRatio = d.jNum("discount_ratio"),
+                            cashCustomer = d.jStr("cash_customer").let { c -> c == "1" || c == "true" },
+                            cancellations = d.jObjs("cancellations").map(::creditNoteRow),
                             idempotencyKey = UUID.randomUUID().toString(),
-                            message = "Invoice loaded",
+                            message = if (quiet) it.message else "Invoice loaded",
                         )
                     }
                 }
@@ -719,13 +841,98 @@ class DeliveryViewModel(
         return listOf(code, name).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { l.jStr("product_id").ifBlank { "-" } }
     }
 
+    private fun creditNoteRow(o: JsonObject) = CreditNoteRow(
+        idHashed = o.jStr("id_hashed"),
+        vrNo = o.jStr("vr_no"),
+        date = o.jStr("cancel_date"),
+        reason = o.jStr("reason"),
+        total = o.jNum("total"),
+        discount = o.jNum("discount"),
+        net = o.jNum("net"),
+        live = o.jStr("status") == "1",
+        createdBy = o.jStr("created_by"),
+        lines = o.jObjs("lines").map { l ->
+            CreditNoteLine(l.jStr("product_name").ifBlank { "-" }, l.jNum("quantity"), l.jNum("rate"), l.jNum("amount"))
+        },
+    )
+
     private fun trimZero(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
+
+    private fun say(id: Int, vararg args: Any) = _uiState.update { it.copy(resMessage = ResMsg(id, args.toList())) }
+
+    /**
+     * Open a saved delivery in the form. Each line's box holds what this
+     * delivery carries; "pending" becomes the most it may carry.
+     */
+    fun startEdit(row: DeliveryListRow) {
+        viewModelScope.launch {
+            when (val r = api.post("delivery/edit", JsonObject().apply { addProperty("id", row.idHashed) })) {
+                is Resource.Success -> {
+                    val d = r.data.jPayload()
+                    val id = d.jStr("id_hashed").ifBlank { row.idHashed }
+                    _uiState.update {
+                        it.copy(
+                            editing = DeliveryEditing(id, d.jStr("vr_no").ifBlank { row.vrNo }, d.jStr("delivery_date").ifBlank { row.date }),
+                            invoiceId = id,
+                            searchInvoice = d.jStr("invoice_no"),
+                            deductsOnInvoice = 0,
+                            returned = 0.0,
+                            lines = d.jObjs("edit_lines").map { l ->
+                                val mine = l.jNum("quantity")
+                                DeliveryLine(
+                                    uid = l.jStr("sales_line_uid"),
+                                    label = productLabel(l),
+                                    ordered = l.jNum("ordered"),
+                                    delivered = l.jNum("others"),
+                                    pending = l.jNum("max"),
+                                    qty = if (mine > 0) trimZero(mine) else "",
+                                )
+                            },
+                            header = DeliveryHeader(
+                                challanNo = d.jStr("challan_no"), vehicleNo = d.jStr("vehicle_no"),
+                                driverName = d.jStr("driver_name"), driverMobile = d.jStr("driver_mobile"),
+                                receiverName = d.jStr("receiver_name"), receiverMobile = d.jStr("receiver_mobile"),
+                                notes = d.jStr("notes"),
+                            ),
+                            idempotencyKey = "", pendingPayload = null,
+                            discountRatio = 0.0, cashCustomer = false, cancellations = emptyList(), cancelLines = null,
+                        )
+                    }
+                }
+                is Resource.Error -> _uiState.update {
+                    if (r.message.isBlank()) it.copy(resMessage = ResMsg(R.string.delivery_edit_load_failed))
+                    else it.copy(message = r.message, sessionExpired = r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /** Leave the edit without saving: the form goes back to a new delivery. */
+    fun stopEdit() = _uiState.update { clearedForm(it) }
+
+    private fun clearedForm(s: DeliveryUiState) = s.copy(
+        editing = null, searchInvoice = "", invoiceId = "", lines = emptyList(), returned = 0.0,
+        deductsOnInvoice = null, header = DeliveryHeader(), idempotencyKey = "", pendingPayload = null,
+        discountRatio = 0.0, cashCustomer = false, cancellations = emptyList(), cancelLines = null,
+    )
 
     fun save() {
         val s = _uiState.value
         if (s.invoiceId.isBlank()) {
             _uiState.update { it.copy(message = "Load an invoice first") }
             return
+        }
+        // Every line checked before anything is sent: a blank box is 0, but a
+        // bad figure or more than may go is named back, not dropped.
+        for (l in s.lines) {
+            val raw = l.qty.trim()
+            if (raw.isEmpty()) continue
+            val q = raw.toDoubleOrNull()
+            if (q == null || q < 0) return say(R.string.delivery_qty_invalid, l.label)
+            if (q > l.pending + 0.0001) {
+                return say(if (s.editing != null) R.string.delivery_qty_over_max else R.string.delivery_qty_over_pending, l.label, trimZero(l.pending), raw)
+            }
         }
         val lines = JsonArray()
         s.lines.filter { (it.qty.toDoubleOrNull() ?: 0.0) > 0 }.forEach { l ->
@@ -735,13 +942,18 @@ class DeliveryViewModel(
             })
         }
         if (lines.size() == 0) {
+            if (s.editing != null) return say(R.string.delivery_edit_all_zero)
             _uiState.update { it.copy(message = "Enter a quantity to deliver") }
             return
         }
         val h = s.header
         val payload = JsonObject().apply {
-            addProperty("mtmId", s.invoiceId)
-            addProperty("idempotency_key", s.idempotencyKey)
+            if (s.editing != null) {
+                addProperty("id", s.editing.id)
+            } else {
+                addProperty("mtmId", s.invoiceId)
+                addProperty("idempotency_key", s.idempotencyKey)
+            }
             addProperty("challan_no", h.challanNo)
             addProperty("vehicle_no", h.vehicleNo)
             addProperty("driver_name", h.driverName)
@@ -767,11 +979,14 @@ class DeliveryViewModel(
         if (_uiState.value.isSaving) return
         _uiState.update { it.copy(isSaving = true) }
         val body = payload.deepCopy().apply { if (allowNegative) addProperty("allow_negative", true) }
+        val editing = _uiState.value.editing != null
         viewModelScope.launch {
             // The server dates the delivery itself, but the user must not send
             // one while the date on screen is still the unconfirmed cached one.
+            // An edit keeps its own date, so it has none to check.
             val shown = _uiState.value.trxDate
             val problem = when {
+                editing -> null
                 !session.confirmFresh() -> SessionRepository.UNCONFIRMED_DATE_MESSAGE
                 session.transactionDate.orEmpty() != shown -> {
                     _uiState.update { it.copy(trxDate = session.transactionDate.orEmpty()) }
@@ -783,7 +998,7 @@ class DeliveryViewModel(
                 _uiState.update { it.copy(isSaving = false, message = problem) }
                 return@launch
             }
-            when (val r = api.postEnvelope("delivery/store", body)) {
+            when (val r = api.postEnvelope(if (editing) "delivery/update" else "delivery/store", body)) {
                 is Resource.Success -> {
                     val obj = r.data
                     val shortage = parseStockShortage(obj)
@@ -799,13 +1014,7 @@ class DeliveryViewModel(
                         }
                         else -> {
                             _uiState.update {
-                                it.copy(
-                                    isSaving = false,
-                                    message = obj.jStr("message").ifBlank { "Delivery saved" },
-                                    searchInvoice = "", invoiceId = "", lines = emptyList(), returned = 0.0,
-                                    deductsOnInvoice = null, header = DeliveryHeader(), idempotencyKey = "",
-                                    pendingPayload = null,
-                                )
+                                clearedForm(it).copy(isSaving = false, message = obj.jStr("message").ifBlank { "Delivery saved" })
                             }
                             loadList()
                         }
@@ -865,7 +1074,108 @@ class DeliveryViewModel(
         }
     }
 
-    fun onMessageShown() = _uiState.update { it.copy(message = null) }
+    // ---- Cancel Undelivered Quantity ----
+
+    /** Open the dialog with every pending line, each defaulting to all of it. */
+    fun openCancelRemaining() = _uiState.update { s ->
+        s.copy(
+            cancelLines = s.lines.filter { it.pending > 0 }.map { CancelLine(it.uid, it.label, it.pending, it.netRate, trimZero(it.pending)) },
+            cancelReason = "",
+            cancelKey = UUID.randomUUID().toString(),
+            cancelProblem = null,
+            cancelProblemText = null,
+        )
+    }
+
+    fun dismissCancelRemaining() = _uiState.update { if (it.cancelSaving) it else it.copy(cancelLines = null) }
+    fun onCancelReason(v: String) = _uiState.update { it.copy(cancelReason = v, cancelProblem = null, cancelProblemText = null) }
+    fun onCancelQty(uid: String, v: String) = _uiState.update { s ->
+        s.copy(
+            cancelLines = s.cancelLines?.map { if (it.uid == uid) it.copy(qty = v.filter { c -> c.isDigit() || c == '.' }) else it },
+            cancelProblem = null,
+            cancelProblemText = null,
+        )
+    }
+
+    private fun sayCancel(id: Int, vararg args: Any) = _uiState.update { it.copy(cancelProblem = ResMsg(id, args.toList())) }
+
+    fun confirmCancelRemaining() {
+        val s = _uiState.value
+        val cancelLines = s.cancelLines ?: return
+        if (s.cancelSaving) return
+        for (l in cancelLines) {
+            val raw = l.qty.trim()
+            if (raw.isEmpty()) continue
+            val q = raw.toDoubleOrNull()
+            if (q == null || q < 0) return sayCancel(R.string.delivery_qty_invalid, l.label)
+            if (q > l.pending + 0.0001) return sayCancel(R.string.delivery_cr_qty_over, l.label, trimZero(l.pending), raw)
+        }
+        val lines = JsonArray()
+        cancelLines.filter { (it.qty.toDoubleOrNull() ?: 0.0) > 0 }.forEach { l ->
+            lines.add(JsonObject().apply {
+                addProperty("sales_line_uid", l.uid)
+                addProperty("quantity", l.qty.toDouble())
+            })
+        }
+        if (lines.size() == 0) return sayCancel(R.string.delivery_cr_enter_qty)
+        if (s.cancelReason.isBlank()) return sayCancel(R.string.delivery_cr_reason_required)
+        val body = JsonObject().apply {
+            addProperty("mtmId", s.invoiceId)
+            addProperty("reason", s.cancelReason.trim())
+            // Same key on a retry, so a timed-out first try is not posted twice.
+            addProperty("idempotency_key", s.cancelKey)
+            add("lines", lines)
+        }
+        _uiState.update { it.copy(cancelSaving = true) }
+        viewModelScope.launch {
+            when (val r = api.post("delivery/cancel-remaining", body)) {
+                is Resource.Success -> {
+                    val msg = r.data.jStr("message")
+                    _uiState.update {
+                        it.copy(cancelSaving = false, cancelLines = null, message = msg.ifBlank { null },
+                            resMessage = if (msg.isBlank()) ResMsg(R.string.delivery_cr_done) else null)
+                    }
+                    reloadInvoice()
+                }
+                // The server's refusal, as it words it.
+                is Resource.Error -> _uiState.update {
+                    it.copy(cancelSaving = false, cancelProblemText = r.message, sessionExpired = r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun askReverse(row: CreditNoteRow) = _uiState.update { it.copy(confirmReverse = row) }
+    fun dismissReverse() = _uiState.update { it.copy(confirmReverse = null) }
+
+    /** Administrators only -- the server refuses anyone else, and says so. */
+    fun confirmReverse() {
+        val row = _uiState.value.confirmReverse ?: return
+        _uiState.update { it.copy(confirmReverse = null) }
+        viewModelScope.launch {
+            when (val r = api.post("delivery/cancel-remaining/reverse", JsonObject().apply { addProperty("id", row.idHashed) })) {
+                is Resource.Success -> {
+                    val msg = r.data.jStr("message")
+                    _uiState.update {
+                        it.copy(message = msg.ifBlank { null }, resMessage = if (msg.isBlank()) ResMsg(R.string.delivery_cr_reversed) else null)
+                    }
+                    reloadInvoice()
+                }
+                is Resource.Error -> _uiState.update { it.copy(message = r.message, sessionExpired = r.isUnauthorized) }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun showCreditNote(row: CreditNoteRow?) = _uiState.update { it.copy(showCreditNote = row) }
+
+    private fun reloadInvoice() {
+        val no = _uiState.value.searchInvoice.trim()
+        if (no.isNotEmpty()) loadInvoice(no, quiet = true)
+    }
+
+    fun onMessageShown() = _uiState.update { it.copy(message = null, resMessage = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -877,6 +1187,8 @@ class DeliveryViewModel(
                     api = ServiceLocator.provideWebApi(app),
                     canCreate = Permissions.has(settings?.permissions, "delivery.create"),
                     canCancel = Permissions.has(settings?.permissions, "delivery.cancel"),
+                    canEdit = Permissions.has(settings?.permissions, "delivery.edit"),
+                    canCancelRemaining = Permissions.has(settings?.permissions, "delivery.cancel_remaining"),
                     session = ServiceLocator.provideSessionRepository(app),
                 )
             }
@@ -894,14 +1206,34 @@ fun DeliveryScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
-    SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
+    val resMessage = state.resMessage?.let { stringResource(it.id, *it.args.toTypedArray()) }
+    SnackOnMessage(state.message ?: resMessage, snackbar, viewModel::onMessageShown)
     LaunchedEffect(invoiceNo) { viewModel.autoLoad(invoiceNo) }
+    val listState = rememberLazyListState()
+    val editing = state.editing
+    // Opening a delivery for edit brings the form into view, as the web scrolls up.
+    LaunchedEffect(editing) { if (editing != null) listState.animateScrollToItem(0) }
 
     AuthenticatedShell(title = "Delivery", currentRoute = Routes.INVOICES, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (state.canCreate) {
-                    item {
+            LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state.canCreate || editing != null) {
+                    if (editing != null) item {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.delivery_editing_note, editing.vrNo, state.searchInvoice.ifBlank { "-" }),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            SecondaryButton(text = stringResource(R.string.delivery_cancel_edit), onClick = viewModel::stopEdit, enabled = !state.isSaving)
+                        }
+                    } else item {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                             AppTextField(
                                 value = state.searchInvoice,
@@ -930,7 +1262,7 @@ fun DeliveryScreen(
                         }
                     }
                     if (state.lines.isNotEmpty() && state.deductsOnInvoice != 1) {
-                        items(state.lines, key = { it.uid }) { line -> PendingLineCard(line, state.lines.indexOf(line) + 1, viewModel::onQty) }
+                        items(state.lines, key = { it.uid }) { line -> PendingLineCard(line, state.lines.indexOf(line) + 1, editing != null, viewModel::onQty) }
                         if (state.returned > 0) {
                             item {
                                 Text(
@@ -940,12 +1272,43 @@ fun DeliveryScreen(
                                 )
                             }
                         }
-                        item { DeliveryHeaderFields(state.trxDate, state.header, viewModel::onHeader) }
+                        if (editing == null && state.cancellations.isNotEmpty()) {
+                            item {
+                                Text(
+                                    stringResource(R.string.delivery_cr_history).uppercase(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = AppFontWeight.SemiBold,
+                                    color = MaterialTheme.appColors.textOnScreenMuted,
+                                )
+                            }
+                            items(state.cancellations, key = { "cn-" + it.idHashed.ifBlank { it.vrNo } }) { row ->
+                                CreditNoteCard(row, state.canCancelRemaining, viewModel::showCreditNote, viewModel::askReverse)
+                            }
+                        }
+                        item { DeliveryHeaderFields(editing?.date ?: state.trxDate, state.header, viewModel::onHeader) }
+                        if (state.showCancelRemaining) {
+                            item {
+                                if (state.cashCustomer) {
+                                    Text(
+                                        stringResource(R.string.delivery_cr_cash_customer),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.appColors.textOnScreenMuted,
+                                    )
+                                } else {
+                                    SecondaryButton(
+                                        text = stringResource(R.string.delivery_cr_button),
+                                        onClick = viewModel::openCancelRemaining,
+                                        enabled = !state.isSaving,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+                        }
                         item {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text("Total going out: ${kitMoney(state.totalGoingOut)}", fontWeight = AppFontWeight.SemiBold)
                                 PrimaryButton(
-                                    text = if (state.isSaving) "Saving..." else "Save Delivery",
+                                    text = if (state.isSaving) "Saving..." else if (editing != null) stringResource(R.string.delivery_update) else "Save Delivery",
                                     onClick = viewModel::save,
                                     isLoading = state.isSaving,
                                     enabled = !state.isSaving,
@@ -966,7 +1329,7 @@ fun DeliveryScreen(
                     state.isLoadingList && state.list.isEmpty() -> item { ReportLoading() }
                     state.list.isEmpty() -> item { ReportNote("No deliveries yet.") }
                     else -> items(state.list, key = { it.idHashed.ifBlank { it.vrNo } }) { row ->
-                        DeliveryListCard(row, state.canCancel, viewModel::askCancel)
+                        DeliveryListCard(row, state.canCancel, state.canEdit, viewModel::askCancel, viewModel::startEdit)
                     }
                 }
             }
@@ -994,23 +1357,175 @@ fun DeliveryScreen(
             destructive = true,
         )
     }
+    state.cancelLines?.let { lines -> CancelRemainingDialog(state, lines, viewModel) }
+    state.confirmReverse?.let {
+        AppAlertDialog(
+            title = stringResource(R.string.delivery_cr_reverse_title),
+            message = stringResource(R.string.delivery_cr_reverse_confirm),
+            confirmText = stringResource(R.string.delivery_cr_reverse),
+            onConfirm = viewModel::confirmReverse,
+            onDismiss = viewModel::dismissReverse,
+            destructive = true,
+        )
+    }
+    state.showCreditNote?.let { CreditNoteDialog(it, state.searchInvoice) { viewModel.showCreditNote(null) } }
 }
 
 @Composable
-private fun PendingLineCard(line: DeliveryLine, sl: Int, onQty: (String, String) -> Unit) {
+private fun CancelRemainingDialog(state: DeliveryUiState, lines: List<CancelLine>, viewModel: DeliveryViewModel) {
+    AppDialog(
+        title = stringResource(R.string.delivery_cr_title),
+        confirmText = stringResource(R.string.delivery_cr_confirm),
+        onConfirm = viewModel::confirmCancelRemaining,
+        onDismiss = viewModel::dismissCancelRemaining,
+        dismissText = stringResource(R.string.delivery_cr_close),
+        destructive = true,
+        isLoading = state.cancelSaving,
+        dismissOnOutside = false,
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.delivery_cr_intro), style = MaterialTheme.typography.bodySmall)
+            val problem = state.cancelProblemText ?: state.cancelProblem?.let { stringResource(it.id, *it.args.toTypedArray()) }
+            if (!problem.isNullOrBlank()) {
+                Text(problem, color = MaterialTheme.appColors.danger, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
+            }
+            lines.forEach { l ->
+                val amount = round2((l.qty.toDoubleOrNull() ?: 0.0) * l.netRate)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(l.label, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(R.string.delivery_cr_line_info, qty(l.pending), kitMoney(l.netRate), kitMoney(amount)),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    AppTextField(
+                        value = l.qty,
+                        onValueChange = { viewModel.onCancelQty(l.uid, it) },
+                        label = "0",
+                        caption = stringResource(R.string.delivery_cr_cancel_qty),
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            AppTextField(
+                value = state.cancelReason,
+                onValueChange = viewModel::onCancelReason,
+                label = stringResource(R.string.delivery_cr_reason_placeholder),
+                caption = stringResource(R.string.delivery_cr_reason),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AmountRow(stringResource(R.string.delivery_cr_total), state.cancelGoods)
+            AmountRow(stringResource(R.string.delivery_cr_discount_share), state.cancelShare)
+            AmountRow(stringResource(R.string.delivery_cr_net), round2(state.cancelGoods - state.cancelShare), bold = true)
+        }
+    }
+}
+
+@Composable
+private fun AmountRow(label: String, value: Double, bold: Boolean = false) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        val weight = if (bold) AppFontWeight.SemiBold else null
+        Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = weight)
+        Text(kitMoney(value), style = MaterialTheme.typography.bodySmall, fontWeight = weight)
+    }
+}
+
+@Composable
+private fun CreditNoteCard(row: CreditNoteRow, canReverse: Boolean, onShow: (CreditNoteRow) -> Unit, onReverse: (CreditNoteRow) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).alpha(if (row.live) 1f else 0.6f)) {
+                Text(
+                    listOf(row.vrNo.ifBlank { "-" }, row.date).filter { it.isNotBlank() }.joinToString(" · "),
+                    fontWeight = AppFontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                row.lines.forEach { l ->
+                    Text("${l.name} × ${qty(l.quantity)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                }
+                Text(
+                    "${stringResource(R.string.delivery_cr_net)}: ${kitMoney(row.net)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
+                if (row.reason.isNotBlank()) {
+                    Text(stringResource(R.string.delivery_cr_reason_value, row.reason), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                }
+                if (row.createdBy.isNotBlank()) {
+                    Text(stringResource(R.string.delivery_cr_by, row.createdBy), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                }
+                Text(
+                    stringResource(if (row.live) R.string.delivery_status_active else R.string.delivery_cr_reversed_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (row.live) MaterialTheme.appColors.success else MaterialTheme.appColors.textMuted,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                LinkButton(text = stringResource(R.string.delivery_cr_print), onClick = { onShow(row) })
+                if (row.live && canReverse) {
+                    LinkButton(text = stringResource(R.string.delivery_cr_reverse), onClick = { onReverse(row) }, color = MaterialTheme.appColors.dangerText)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The credit note, on screen: the app has no paper for it (the delivery
+ * challan prints from the web too), so the figures are shown instead.
+ */
+@Composable
+private fun CreditNoteDialog(row: CreditNoteRow, invoiceNo: String, onClose: () -> Unit) {
+    AppDialog(
+        title = stringResource(R.string.delivery_cr_credit_note),
+        confirmText = stringResource(R.string.delivery_cr_close),
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.delivery_cr_vr_no, row.vrNo.ifBlank { "-" }), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.delivery_cr_date, deliveryDate(row.date)), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.delivery_cr_invoice, invoiceNo.ifBlank { "-" }), style = MaterialTheme.typography.bodySmall)
+            if (row.reason.isNotBlank()) Text(stringResource(R.string.delivery_cr_reason_value, row.reason), style = MaterialTheme.typography.bodySmall)
+            row.lines.forEach { l ->
+                Text(
+                    "${l.name}: ${qty(l.quantity)} × ${kitMoney(l.rate)} = ${kitMoney(l.amount)}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            AmountRow(stringResource(R.string.delivery_cr_total), row.total)
+            AmountRow(stringResource(R.string.delivery_cr_discount_share), row.discount)
+            AmountRow(stringResource(R.string.delivery_cr_net), row.net, bold = true)
+            Text(stringResource(R.string.delivery_cr_print_note), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+            Text(stringResource(R.string.delivery_cr_screen_only), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PendingLineCard(line: DeliveryLine, sl: Int, editing: Boolean, onQty: (String, String) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("$sl. ${line.label}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 Text("Ordered: ${kitMoney(line.ordered)}", style = MaterialTheme.typography.labelSmall)
-                Text("Delivered: ${kitMoney(line.delivered)}", style = MaterialTheme.typography.labelSmall)
-                Text("Pending: ${kitMoney(line.pending)}", style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                if (editing) {
+                    // While editing: what the other deliveries took, and the most this one may carry.
+                    Text(stringResource(R.string.delivery_line_other_deliveries, kitMoney(line.delivered)), style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.delivery_line_max_on_this, kitMoney(line.pending)), style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                } else {
+                    Text("Delivered: ${kitMoney(line.delivered)}", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.delivery_line_cancelled, kitMoney(line.cancelled)), style = MaterialTheme.typography.labelSmall)
+                    Text("Pending: ${kitMoney(line.pending)}", style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                }
             }
             AppTextField(
                 value = line.qty,
                 onValueChange = { onQty(line.uid, it) },
                 label = "0",
-                caption = "Deliver Now",
+                caption = if (editing) stringResource(R.string.delivery_line_this_delivery) else "Deliver Now",
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1040,7 +1555,13 @@ private fun DeliveryHeaderFields(trxDate: String, h: DeliveryHeader, onChange: (
 }
 
 @Composable
-private fun DeliveryListCard(row: DeliveryListRow, canCancel: Boolean, onCancel: (DeliveryListRow) -> Unit) {
+private fun DeliveryListCard(
+    row: DeliveryListRow,
+    canCancel: Boolean,
+    canEdit: Boolean,
+    onCancel: (DeliveryListRow) -> Unit,
+    onEdit: (DeliveryListRow) -> Unit,
+) {
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -1061,8 +1582,13 @@ private fun DeliveryListCard(row: DeliveryListRow, canCancel: Boolean, onCancel:
                     color = if (row.active) MaterialTheme.appColors.success else MaterialTheme.appColors.danger,
                 )
             }
-            if (canCancel && row.active) {
-                LinkButton(text = "Cancel", onClick = { onCancel(row) }, color = MaterialTheme.appColors.dangerText)
+            Column(horizontalAlignment = Alignment.End) {
+                if (canEdit && row.active) {
+                    LinkButton(text = stringResource(R.string.delivery_edit), onClick = { onEdit(row) })
+                }
+                if (canCancel && row.active) {
+                    LinkButton(text = "Cancel", onClick = { onCancel(row) }, color = MaterialTheme.appColors.dangerText)
+                }
             }
         }
     }

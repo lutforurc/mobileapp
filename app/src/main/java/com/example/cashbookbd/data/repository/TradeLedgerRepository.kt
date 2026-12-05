@@ -81,6 +81,15 @@ data class TradeLedgerRow(
     val truckFare: String = "",
     /** Returns only: the bill the return is against, when it says. */
     val refInvoiceNo: String = "",
+    /**
+     * Sales only: a Credit Note (Cancel Undelivered Quantity) the server sends
+     * as a sale with its signs flipped, so every money column is already the
+     * reduction. It names the invoice it credits and why; no challan is raised
+     * against it.
+     */
+    val isCreditNote: Boolean = false,
+    val creditNoteInvoiceNo: String = "",
+    val creditNoteReason: String = "",
 )
 
 /** The bold summary strip under the table (the web calculators' figures). */
@@ -443,6 +452,9 @@ class TradeLedgerRepository(
             driverMobile = master?.text("driver_mobile")?.takeIf { it.isNotBlank() } ?: text("driver_mobile"),
             accName = master?.text("acc_name").orEmpty(),
             truckFare = master?.text("truck_fare").orEmpty(),
+            isCreditNote = long("is_credit_note") == 1L,
+            creditNoteInvoiceNo = text("credit_note_invoice_no"),
+            creditNoteReason = text("credit_note_reason"),
         )
     }
 
