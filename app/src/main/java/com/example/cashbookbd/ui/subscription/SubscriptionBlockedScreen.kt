@@ -23,6 +23,9 @@ import com.example.cashbookbd.data.remote.SubscriptionBlock
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.theme.muted
+import com.example.cashbookbd.ui.theme.appColors
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 
 /**
  * What a lapsed company sees instead of the app.
@@ -42,7 +45,10 @@ fun SubscriptionBlockedScreen(
     block: SubscriptionBlock,
     onRetry: () -> Unit,
     onLogout: () -> Unit,
+    onPay: () -> Unit,
     isRetrying: Boolean = false,
+    /** The server's answer to a payment just submitted from this screen. */
+    submittedMessage: String? = null,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -58,7 +64,8 @@ fun SubscriptionBlockedScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = block.planName?.let { "$it — subscription expired" } ?: "Subscription expired",
+                text = block.planName?.let { stringResource(R.string.subscription_blocked_title_plan, it) }
+                    ?: stringResource(R.string.subscription_blocked_title),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
@@ -81,14 +88,14 @@ fun SubscriptionBlockedScreen(
                     Column(Modifier.padding(16.dp)) {
                         block.endDate?.let {
                             Text(
-                                text = "Plan ended: ${DateFormat.dayMonthYear(it)}",
+                                text = stringResource(R.string.subscription_blocked_plan_ended, DateFormat.dayMonthYear(it)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.muted(),
                             )
                         }
                         block.gracePeriodEndAt?.let {
                             Text(
-                                text = "Grace period ended: ${DateFormat.dayMonthYear(it)}",
+                                text = stringResource(R.string.subscription_blocked_grace_ended, DateFormat.dayMonthYear(it)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.muted(),
                             )
@@ -100,16 +107,35 @@ fun SubscriptionBlockedScreen(
             Spacer(Modifier.height(20.dp))
 
             Text(
-                text = "Your data is untouched. Everything comes back the moment the plan is renewed.",
+                text = stringResource(R.string.subscription_blocked_data_safe),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.muted(),
                 textAlign = TextAlign.Center,
             )
 
+            submittedMessage?.let {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.appColors.success,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
             Spacer(Modifier.height(28.dp))
 
+            // The way out: plans and the manual payment form, and nothing else.
             PrimaryButton(
-                text = "I have renewed — check again",
+                text = stringResource(R.string.subscription_blocked_pay),
+                onClick = onPay,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            SecondaryButton(
+                text = stringResource(R.string.subscription_blocked_check_again),
                 onClick = onRetry,
                 isLoading = isRetrying,
                 modifier = Modifier.fillMaxWidth(),
@@ -118,7 +144,7 @@ fun SubscriptionBlockedScreen(
             Spacer(Modifier.height(12.dp))
 
             SecondaryButton(
-                text = "Log out",
+                text = stringResource(R.string.subscription_blocked_logout),
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
             )

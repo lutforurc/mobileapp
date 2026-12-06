@@ -264,7 +264,6 @@ fun PaymentSubmitScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -293,122 +292,134 @@ fun PaymentSubmitScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenGutter, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(Spacing.field),
-            ) {
+        PaymentSubmitContent(viewModel, snackbarHostState)
+    }
+}
+
+/**
+ * The form itself, without the app shell -- shared by the Payment Submit screen
+ * and the Subscription Expired gate, where a blocked company pays its way back
+ * in with no menu around it.
+ */
+@Composable
+internal fun PaymentSubmitContent(viewModel: PaymentSubmitViewModel, snackbarHostState: SnackbarHostState) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ScreenGutter, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            Text(
+                text = "Submit a manual payment for your subscription. The request is " +
+                    "reviewed by the platform team; access is granted once it is approved.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+
+            if (state.plansError != null) {
                 Text(
-                    text = "Submit a manual payment for your subscription. The request is " +
-                        "reviewed by the platform team; access is granted once it is approved.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                )
-
-                if (state.plansError != null) {
-                    Text(
-                        text = state.plansError!!,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    LinkButton(
-                        text = "Retry",
-                        onClick = viewModel::loadPlans,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    )
-                }
-
-                val planOptions = state.plans.map { plan ->
-                    SelectorOption(
-                        id = plan.id,
-                        label = "${plan.name} - ${plan.currency} ${AmountFormat.format(plan.price)}".trim(),
-                    )
-                }
-                AppSelectDropdown(
-                    label = "Plan *",
-                    options = planOptions,
-                    selected = planOptions.firstOrNull { it.id == state.selectedPlanId },
-                    onSelected = { viewModel.onPlan(it.id) },
-                    placeholder = if (state.isLoadingPlans) "Loading plans…" else "Select plan",
-                )
-
-                AppTextField(
-                    value = state.billingMonths,
-                    onValueChange = viewModel::onBillingMonths,
-                    label = "1-24",
-                    caption = "Billing Months *",
-                    keyboardType = KeyboardType.Number,
+                    text = state.plansError!!,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.fillMaxWidth(),
                 )
-
-                // Read-only: always plan price × months, like the web form.
-                AppTextField(
-                    value = state.amountText,
-                    onValueChange = {},
-                    label = "Select a plan first",
-                    caption = state.zeroAmountHint ?: "Amount (plan × months)",
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                AppSelectDropdown(
-                    label = "Payment Method *",
-                    options = PaymentMethods,
-                    selected = PaymentMethods.firstOrNull { it.id == state.paymentMethod },
-                    onSelected = { viewModel.onPaymentMethod(it.id) },
-                )
-
-                DateField(
-                    label = "Payment Date *",
-                    value = state.paidAt,
-                    context = context,
-                    onPicked = viewModel::onPaidAt,
-                )
-
-                AppTextField(
-                    value = state.transactionId,
-                    onValueChange = viewModel::onTransactionId,
-                    label = "Enter transaction id",
-                    caption = "Transaction ID *",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = state.senderNumber,
-                    onValueChange = viewModel::onSenderNumber,
-                    label = "Number the payment was sent from",
-                    caption = "Sender Number *",
-                    keyboardType = KeyboardType.Phone,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = state.receiverAccount,
-                    onValueChange = viewModel::onReceiverAccount,
-                    label = "Account the payment was sent to (optional)",
-                    caption = "Receiver Account",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = state.customerNote,
-                    onValueChange = viewModel::onCustomerNote,
-                    label = "Anything the reviewer should know (optional)",
-                    caption = "Note",
-                    multiline = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                PrimaryButton(
-                    text = "Submit Payment",
-                    onClick = viewModel::submit,
-                    enabled = state.canSubmit,
-                    isLoading = state.isSubmitting,
-                    modifier = Modifier.fillMaxWidth(),
+                LinkButton(
+                    text = "Retry",
+                    onClick = viewModel::loadPlans,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
-            SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+
+            val planOptions = state.plans.map { plan ->
+                SelectorOption(
+                    id = plan.id,
+                    label = "${plan.name} - ${plan.currency} ${AmountFormat.format(plan.price)}".trim(),
+                )
+            }
+            AppSelectDropdown(
+                label = "Plan *",
+                options = planOptions,
+                selected = planOptions.firstOrNull { it.id == state.selectedPlanId },
+                onSelected = { viewModel.onPlan(it.id) },
+                placeholder = if (state.isLoadingPlans) "Loading plans…" else "Select plan",
+            )
+
+            AppTextField(
+                value = state.billingMonths,
+                onValueChange = viewModel::onBillingMonths,
+                label = "1-24",
+                caption = "Billing Months *",
+                keyboardType = KeyboardType.Number,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // Read-only: always plan price × months, like the web form.
+            AppTextField(
+                value = state.amountText,
+                onValueChange = {},
+                label = "Select a plan first",
+                caption = state.zeroAmountHint ?: "Amount (plan × months)",
+                enabled = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            AppSelectDropdown(
+                label = "Payment Method *",
+                options = PaymentMethods,
+                selected = PaymentMethods.firstOrNull { it.id == state.paymentMethod },
+                onSelected = { viewModel.onPaymentMethod(it.id) },
+            )
+
+            DateField(
+                label = "Payment Date *",
+                value = state.paidAt,
+                context = context,
+                onPicked = viewModel::onPaidAt,
+            )
+
+            AppTextField(
+                value = state.transactionId,
+                onValueChange = viewModel::onTransactionId,
+                label = "Enter transaction id",
+                caption = "Transaction ID *",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = state.senderNumber,
+                onValueChange = viewModel::onSenderNumber,
+                label = "Number the payment was sent from",
+                caption = "Sender Number *",
+                keyboardType = KeyboardType.Phone,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = state.receiverAccount,
+                onValueChange = viewModel::onReceiverAccount,
+                label = "Account the payment was sent to (optional)",
+                caption = "Receiver Account",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = state.customerNote,
+                onValueChange = viewModel::onCustomerNote,
+                label = "Anything the reviewer should know (optional)",
+                caption = "Note",
+                multiline = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            PrimaryButton(
+                text = "Submit Payment",
+                onClick = viewModel::submit,
+                enabled = state.canSubmit,
+                isLoading = state.isSubmitting,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
+        SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
