@@ -509,4 +509,23 @@
     <string name="lpg_delete_title">ভাউচার মুছুন</string>
     <string name="lpg_delete_message">%1$s ভাউচার মুছবেন? এর স্টক, বাকি সংখ্যা ও হিসাব উল্টে যাবে।</string>
     <string name="lpg_deleted">ভাউচার মোছা হয়েছে।</string>
+    <string name="lpg_live">লাইভ</string>
+    <string name="lpg_updated_at">হালনাগাদ %1$s</string>
+    <string name="lpg_chart_daily">বিক্রি — গত ৩০ দিন</string>
+    <string name="lpg_chart_today_brand">আজ ব্র্যান্ড অনুযায়ী সিলিন্ডার বিক্রি</string>
+    <string name="lpg_chart_mix">এই মাস: আয় কোথা থেকে</string>
+    <string name="lpg_chart_stock">ব্র্যান্ড অনুযায়ী স্টক</string>
+    <string name="lpg_chart_by_size">এই মাস: সাইজ অনুযায়ী সিলিন্ডার বিক্রি</string>
+    <string name="lpg_chart_refill">রিফিল</string>
+    <string name="lpg_chart_package">নতুন (প্যাকেজ)</string>
+    <string name="lpg_description">বিবরণ</string>
+    <string name="lpg_new_cylinder">নতুন সিলিন্ডার</string>
+    <string name="lpg_empty_received_line">খালি ফেরত এল</string>
+    <string name="lpg_add_new_customer">+ নতুন কাস্টমার যোগ করুন</string>
+    <string name="lpg_new_customer_title">নতুন কাস্টমার</string>
+    <string name="lpg_customer_name">কাস্টমারের নাম</string>
+    <string name="lpg_mobile">মোবাইল</string>
+    <string name="lpg_address">ঠিকানা</string>
+    <string name="lpg_new_customer_need">নাম, মোবাইল ও ঠিকানা লিখুন।</string>
+    <string name="lpg_new_customer_not_found">কাস্টমার সেভ হয়েছে। নির্বাচন করতে খুঁজে নিন।</string>
 </resources>

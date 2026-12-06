@@ -509,4 +509,23 @@
     <string name="lpg_delete_title">Delete voucher</string>
     <string name="lpg_delete_message">Delete voucher %1$s? Its stock, owed count and accounts are reversed.</string>
     <string name="lpg_deleted">Voucher deleted.</string>
+    <string name="lpg_live">Live</string>
+    <string name="lpg_updated_at">updated %1$s</string>
+    <string name="lpg_chart_daily">Sales — last 30 days</string>
+    <string name="lpg_chart_today_brand">Cylinders sold today by brand</string>
+    <string name="lpg_chart_mix">This month: where the money came from</string>
+    <string name="lpg_chart_stock">Stock by brand</string>
+    <string name="lpg_chart_by_size">This month: cylinders sold by size</string>
+    <string name="lpg_chart_refill">Refill</string>
+    <string name="lpg_chart_package">New (package)</string>
+    <string name="lpg_description">Description</string>
+    <string name="lpg_new_cylinder">New cylinder</string>
+    <string name="lpg_empty_received_line">Empty received</string>
+    <string name="lpg_add_new_customer">+ Add New Customer</string>
+    <string name="lpg_new_customer_title">New customer</string>
+    <string name="lpg_customer_name">Customer name</string>
+    <string name="lpg_mobile">Mobile</string>
+    <string name="lpg_address">Address</string>
+    <string name="lpg_new_customer_need">Enter the name, mobile and address.</string>
+    <string name="lpg_new_customer_not_found">Customer saved. Search for it to select it.</string>
 </resources>

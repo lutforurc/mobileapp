@@ -43,6 +43,7 @@ fun AppTextField(
     leadingIcon: ImageVector? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
 ) {
     // A field with no caption of its own wears its name as the small label
     // inside the box, exactly like the dropdowns and date fields beside it —
@@ -101,6 +102,7 @@ fun AppTextField(
                 keyboardActions
             },
             visualTransformation = visualTransformation,
+            textAlign = textAlign,
         )
     }
 }

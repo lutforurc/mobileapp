@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -72,8 +73,10 @@ internal data class LpgCyl(
     val bangla: String = "",
 ) {
     val name: String get() = "$brand $size".trim()
-    /** Picker text: "Bashundhara 12 Kg · বসুন্ধরা ১২ কেজি". */
-    val label: String get() = if (bangla.isBlank()) name else "$name · $bangla"
+    /** One name in the screen's language: the Bangla name on a Bangla screen (when set), else English. */
+    val label: String get() = if (com.example.cashbookbd.core.LocalDigits.isBangla && bangla.isNotBlank()) bangla else name
+    /** Both names, so typing either language finds it whichever one is shown. */
+    val searchText: String get() = "$name $bangla"
 }
 
 /** "12 Kg" -> "১২ কেজি", as the server makes it. */
@@ -139,6 +142,19 @@ internal fun lpgMoney(v: Double): String = AmountFormat.format(v)
 /** A count or rate as typed text: 12, not 12.0. */
 internal fun numText(v: Double): String = if (v == Math.floor(v)) v.toLong().toString() else v.toString()
 
+/** A count for display: grouped (1,250), whole counts without decimals, "-" for zero unless [dash] is off. */
+internal fun lpgQty(v: Double, dash: Boolean = true): String = when {
+    v == 0.0 -> if (dash) "-" else "0"
+    v == Math.floor(v) -> AmountFormat.format(v, 0)
+    else -> AmountFormat.format(v)
+}
+
+/** True when every typed word (any order) is inside [text], ignoring case. */
+internal fun lpgWordsMatch(text: String, query: String): Boolean {
+    val t = text.lowercase()
+    return query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.all { it in t }
+}
+
 internal fun String.num(): Double = trim().replace(",", "").toDoubleOrNull() ?: 0.0
 
 /** Screen-level message / session-expiry state, shared by every LPG screen. */
@@ -172,9 +188,9 @@ internal fun LpgShell(
     }
 }
 
-/** A number box (qty, rate, money). */
+/** A number box (qty, rate, money); [end] right-aligns the figure. */
 @Composable
-internal fun LpgNumField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun LpgNumField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, end: Boolean = false) {
     AppTextField(
         value = value,
         onValueChange = { v -> onChange(v.filter { it.isDigit() || it == '.' }) },
@@ -182,6 +198,7 @@ internal fun LpgNumField(value: String, onChange: (String) -> Unit, label: Strin
         modifier = modifier,
         keyboardType = KeyboardType.Decimal,
         enabled = enabled,
+        textAlign = if (end) androidx.compose.ui.text.style.TextAlign.End else null,
     )
 }
 
@@ -207,7 +224,11 @@ internal fun LpgPartyPicker(
     )
 }
 
-/** Brand × size picker over [cylinders]; [withStock] adds "(full n, empty n)". */
+/**
+ * Brand × size picker over [cylinders]; [withStock] adds "(full n, empty n)".
+ * Tapping opens the list with a search box: words in any order, English or
+ * Bangla (web 33482d46).
+ */
 @Composable
 internal fun LpgCylPicker(
     cylinders: List<LpgCyl>,
@@ -219,24 +240,47 @@ internal fun LpgCylPicker(
     gasOnly: Boolean = false,
 ) {
     val stockFmt = stringResource(R.string.lpg_cyl_stock)
-    // About 110 once the default set is in: brand then size, and the open menu scrolls.
-    val options = cylinders
+    var open by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf("") }
+    // About 110 once the default set is in: brand then size, and the list scrolls.
+    val shown = cylinders
         .filter { (it.active && (!gasOnly || it.sellsGas)) || it.id == selectedId }
         .sortedWith(lpgBrandThenSize)
-        .map { c ->
-            SelectorOption(
-                c.id.toString(),
-                if (withStock) String.format(stockFmt, c.label, numText(c.full), numText(c.empty)) else c.label,
-            )
-        }
-    AppSelectDropdown(
+    fun text(c: LpgCyl) = if (withStock) String.format(stockFmt, c.label, lpgQty(c.full, dash = false), lpgQty(c.empty, dash = false)) else c.label
+    val selected = shown.firstOrNull { it.id == selectedId }
+    com.example.cashbookbd.ui.components.DropdownAnchorField(
         label = label,
-        options = options,
-        selected = options.firstOrNull { it.id == selectedId?.toString() },
-        onSelected = { onSelected(it.id.toLong()) },
-        modifier = modifier,
+        valueText = selected?.let(::text),
         placeholder = stringResource(R.string.lpg_pick_cylinder),
+        onClick = { if (shown.isNotEmpty()) { search = ""; open = true } },
+        modifier = modifier.fillMaxWidth(),
     )
+    if (open) {
+        val matches = shown.filter { lpgWordsMatch(it.searchText, search) }
+        com.example.cashbookbd.ui.components.AppDialog(
+            title = label,
+            confirmText = stringResource(R.string.lpg_cancel),
+            onConfirm = { open = false },
+            onDismiss = { open = false },
+            showDismiss = false,
+        ) {
+            Column {
+                AppTextField(search, { search = it }, stringResource(R.string.lpg_search_cylinder), Modifier.fillMaxWidth())
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.padding(top = 8.dp).heightIn(max = 420.dp)) {
+                    if (matches.isEmpty()) item { com.example.cashbookbd.ui.components.Text(stringResource(R.string.lpg_no_match)) }
+                    items(matches.size) { i ->
+                        val c = matches[i]
+                        com.example.cashbookbd.ui.components.AppMenuOption(
+                            label = text(c),
+                            selected = c.id == selectedId,
+                            showDivider = i < matches.lastIndex,
+                            onClick = { onSelected(c.id); open = false },
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** The `data.data` object of a save / show answer. */

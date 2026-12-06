@@ -211,6 +211,8 @@ fun RowScope.FieldTextInput(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    /** Null keeps the field's own start alignment; End right-aligns a number box. */
+    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
 ) {
     BasicTextField(
         value = value,
@@ -220,7 +222,7 @@ fun RowScope.FieldTextInput(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
-        textStyle = fieldValueTextStyle(),
+        textStyle = fieldValueTextStyle().let { if (textAlign != null) it.copy(textAlign = textAlign) else it },
         cursorBrush = SolidColor(MaterialTheme.appColors.action),
         modifier = modifier.weight(1f),
         decorationBox = { inner ->

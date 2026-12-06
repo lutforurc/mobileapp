@@ -159,6 +159,7 @@ fun LpgSaleFormScreen(navController: NavHostController, onLogout: () -> Unit, id
     var ownEffect by remember { mutableStateOf<Map<Long, Double>>(emptyMap()) }
     var shortage by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    var newCustomer by remember { mutableStateOf(false) }
     fun byId(id: Long?) = cylinders.firstOrNull { it.id == id }
 
     LoadForm(api, id, ui, { cylinders = it }) { v ->
@@ -295,10 +296,12 @@ fun LpgSaleFormScreen(navController: NavHostController, onLogout: () -> Unit, id
     LpgShell(stringResource(if (id == null) R.string.lpg_sale_title else R.string.lpg_sale_edit_title), navController, onLogout, ui) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LpgPartyPicker(party, { party = it }, stringResource(R.string.lpg_customer), stringResource(R.string.lpg_pick_customer))
+            // As on the sales invoice (web 2e6db54a): the saved customer is picked at once.
+            LinkButton(text = stringResource(R.string.lpg_add_new_customer), onClick = { newCustomer = true })
             if (party != null && !isCash) {
                 Text(
                     stringResource(R.string.lpg_owed_now) + ": " +
-                        (owed.joinToString("   ") { "${it.jStr("size_name")}: ${numText(it.jNum("owed"))}" }.ifEmpty { stringResource(R.string.lpg_owed_none) }),
+                        (owed.joinToString("   ") { "${it.jStr("size_name")}: ${lpgQty(it.jNum("owed"))}" }.ifEmpty { stringResource(R.string.lpg_owed_none) }),
                     color = MaterialTheme.appColors.textOnScreen,
                 )
             }
@@ -346,7 +349,7 @@ fun LpgSaleFormScreen(navController: NavHostController, onLogout: () -> Unit, id
             if (party != null && !isCash) {
                 Text(
                     stringResource(R.string.lpg_owed_after) + ": " +
-                        (owedAfter.joinToString("   ") { "${it.first}: ${numText(it.second)}" }.ifEmpty { stringResource(R.string.lpg_owed_none) }),
+                        (owedAfter.joinToString("   ") { "${it.first}: ${lpgQty(it.second)}" }.ifEmpty { stringResource(R.string.lpg_owed_none) }),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.appColors.textOnScreen,
                 )
@@ -367,6 +370,7 @@ fun LpgSaleFormScreen(navController: NavHostController, onLogout: () -> Unit, id
             PrimaryButton(text = stringResource(R.string.lpg_save), onClick = { save() }, isLoading = saving, enabled = !saving, modifier = Modifier.fillMaxWidth())
         }
     }
+    if (newCustomer) LpgQuickCustomerDialog(onDismiss = { newCustomer = false }, onSaved = { party = it; newCustomer = false }, ui = ui)
     shortage?.let { msg ->
         AppAlertDialog(
             title = stringResource(R.string.lpg_shortage_title),
@@ -705,6 +709,8 @@ fun LpgVoucherListScreen(navController: NavHostController, onLogout: () -> Unit)
             reloading = loading && rows != null,
             above = {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Search first in the filter row (web 3d59980d).
+                    AppTextField(q, { q = it }, stringResource(R.string.lpg_search), caption = stringResource(R.string.lpg_search_hint))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChip(selected = type == 0, onClick = { type = 0 }, label = { Text(stringResource(R.string.lpg_all)) })
                         (1..7).forEach { t -> FilterChip(selected = type == t, onClick = { type = t }, label = { Text(typeWords.getValue(t)) }) }
@@ -714,7 +720,6 @@ fun LpgVoucherListScreen(navController: NavHostController, onLogout: () -> Unit)
                         AppDateField(stringResource(R.string.lpg_to), to, { to = it }, Modifier.weight(1f))
                     }
                     LpgPartyPicker(party, { party = it }, stringResource(R.string.lpg_party), stringResource(R.string.lpg_any_party))
-                    AppTextField(q, { q = it }, stringResource(R.string.lpg_search), caption = stringResource(R.string.lpg_search_hint))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PrimaryButton(text = stringResource(R.string.lpg_search), onClick = { load(1) }, isLoading = loading, modifier = Modifier.weight(1f))
                         SecondaryButton(text = stringResource(R.string.lpg_reset), onClick = { from = null; to = null; party = null; q = ""; load(1) }, modifier = Modifier.weight(1f))
@@ -785,13 +790,15 @@ fun LpgVoucherViewScreen(navController: NavHostController, onLogout: () -> Unit,
                         }
                     }
                     SectionHeading(stringResource(R.string.lpg_lines_heading))
-                    voucher.jObjs("lines").forEach { l ->
+                    if (type == 1 || type == 2) {
+                        LpgVoucherTable(voucher.jObjs("lines"), sale = type == 2)
+                    } else voucher.jObjs("lines").forEach { l ->
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 val item = l.jStr("item").ifBlank { if (l.jStr("kind") == "damaged") l.jStr("note") else "" }
                                 val itemWord = when (item) { "full" -> " · " + stringResource(R.string.lpg_full); "empty" -> " · " + stringResource(R.string.lpg_empty); else -> "" }
                                 val what = if (l.jStr("kind") == "item") lpgItemName(l) else "${l.jStr("brand_name")} ${l.jStr("size_name")}"
-                                Text("${kindLabel(l.jStr("kind"))}$itemWord: $what × ${numText(l.jNum("qty"))}", fontWeight = FontWeight.SemiBold)
+                                Text("${kindLabel(l.jStr("kind"))}$itemWord: $what × ${lpgQty(l.jNum("qty"), dash = false)}", fontWeight = FontWeight.SemiBold)
                                 val parts = buildList {
                                     if (l.jStr("kind") == "item" && l.jNum("rate") != 0.0) add(stringResource(R.string.lpg_rate) + " " + lpgMoney(l.jNum("rate")))
                                     if (l.jNum("gas_rate") != 0.0) add(stringResource(R.string.lpg_gas_rate) + " " + lpgMoney(l.jNum("gas_rate")))
@@ -825,7 +832,7 @@ fun LpgVoucherViewScreen(navController: NavHostController, onLogout: () -> Unit,
                     val owedNow = voucher.jObjs("owed_now")
                     if (owedNow.isNotEmpty()) {
                         Text(
-                            stringResource(R.string.lpg_owed_now) + ": " + owedNow.joinToString("   ") { "${it.jStr("size_name")}: ${numText(it.jNum("owed"))}" },
+                            stringResource(R.string.lpg_owed_now) + ": " + owedNow.joinToString("   ") { "${it.jStr("size_name")}: ${lpgQty(it.jNum("owed"))}" },
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -873,5 +880,148 @@ fun LpgVoucherViewScreen(navController: NavHostController, onLogout: () -> Unit,
                 }
             },
         )
+    }
+}
+
+/** One row of the sale / refill purchase table: a voucher line, or an other-brand empty's exchange-charge line. */
+private class VoucherRow(val line: JsonObject, val empties: MutableList<JsonObject> = mutableListOf(), val chargeLine: Boolean = false)
+
+/**
+ * Sale and Refill Purchase lines as one table (web LpgVoucherView, 6 Dec 2026):
+ * # / Description / Kind / Qty / Rate / Amount. A sale's returned empties ride
+ * under the refill of their size; an other-brand empty's exchange charge is a
+ * line of its own right under it, so the refill's amount is the gas only.
+ */
+@Composable
+private fun LpgVoucherTable(all: List<JsonObject>, sale: Boolean) {
+    val lines = all.filter { it.jStr("kind") != "item" }
+    val itemLines = all.filter { it.jStr("kind") == "item" }
+    fun size(l: JsonObject) = l.jStr("pack_size_id").ifBlank { l.jStr("size_name") }
+    fun cylLabel(l: JsonObject) = l.jStr("cylinder_name").ifBlank { "${l.jStr("brand_name")} ${l.jStr("size_name")}".trim() }.ifBlank { "#" + l.jStr("lpg_cylinder_id") }
+    val rows = lines.filter { it.jStr("kind") != "empty_in" }.map { VoucherRow(it) }.toMutableList()
+    lines.filter { it.jStr("kind") == "empty_in" }.forEach { e ->
+        val sameSize = rows.filter { it.line.jStr("kind") == "refill" && size(it.line) == size(e) }
+        val host = sameSize.firstOrNull { it.empties.isEmpty() } ?: sameSize.firstOrNull()
+        if (host != null) host.empties += e else rows += VoucherRow(e)
+    }
+    val table = (rows + itemLines.map { VoucherRow(it) }).flatMap { r ->
+        listOf(r) + r.empties.filter { it.jNum("amount") != 0.0 }.map { VoucherRow(it, chargeLine = true) }
+    }
+
+    val gasWord = stringResource(R.string.lpg_gas)
+    val cylWord = stringResource(R.string.lpg_cylinder)
+    val chargeWord = stringResource(R.string.lpg_exchange_charge)
+    val emptyWord = stringResource(R.string.lpg_empty_received_line)
+    val newCylWord = stringResource(R.string.lpg_new_cylinder)
+    val kindWords = mapOf(
+        "refill" to stringResource(R.string.lpg_kind_refill),
+        "cylinder_only" to stringResource(R.string.lpg_kind_cylinder_only),
+        "empty_in" to stringResource(if (sale) R.string.lpg_kind_empty_back else R.string.lpg_kind_empty_in),
+        "empty_out" to stringResource(R.string.lpg_kind_empty_out),
+        "full_in" to stringResource(R.string.lpg_kind_full_in),
+        "full_out" to stringResource(R.string.lpg_kind_full_out),
+        "item" to stringResource(R.string.lpg_kind_item),
+    )
+    val end = TextAlign.End
+    val columns = listOf(
+        ReportColumn<VoucherRow>("#", ReportColWidth.Fixed(32.dp)) { _, i -> cellText("${i + 1}") },
+        ReportColumn<VoucherRow>(stringResource(R.string.lpg_description).uppercase(), ReportColWidth.Fixed(190.dp)) { r, _ ->
+            val l = r.line
+            val title = when {
+                r.chargeLine -> chargeWord
+                l.jStr("kind") == "item" -> lpgItemName(l)
+                else -> cylLabel(l)
+            }
+            val subs = buildList {
+                if (r.chargeLine) add("$emptyWord: ${cylLabel(l)}")
+                else if (l.jStr("kind") != "item") {
+                    val parts = listOf(gasWord to l.jNum("gas_rate"), cylWord to l.jNum("cylinder_rate"), chargeWord to l.jNum("charge")).filter { it.second != 0.0 }
+                    if (parts.size > 1) add(parts.joinToString(" + ") { "${it.first} ${lpgMoney(it.second)}" })
+                    r.empties.forEach { e -> add("$emptyWord: ${cylLabel(e)} × ${lpgQty(e.jNum("qty"), dash = false)}") }
+                }
+            }
+            ReportTableCell.Slot {
+                Column {
+                    Text(title, style = MaterialTheme.typography.bodySmall)
+                    subs.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted) }
+                }
+            }
+        },
+        ReportColumn<VoucherRow>(stringResource(R.string.lpg_kind).uppercase(), ReportColWidth.Fixed(110.dp)) { r, _ ->
+            val k = r.line.jStr("kind")
+            cellText(if (r.chargeLine) chargeWord else if (k == "package") newCylWord else kindWords[k] ?: k, maxLines = 2)
+        },
+        ReportColumn<VoucherRow>(stringResource(R.string.lpg_qty).uppercase(), ReportColWidth.Fixed(56.dp), end) { r, _ ->
+            val unit = r.line.jStr("unit_name").takeIf { r.line.jStr("kind") == "item" && it.isNotBlank() }?.let { " $it" }.orEmpty()
+            cellText(lpgQty(r.line.jNum("qty"), dash = false) + unit)
+        },
+        ReportColumn<VoucherRow>(stringResource(R.string.lpg_rate).uppercase(), ReportColWidth.Fixed(90.dp), end) { r, _ ->
+            val l = r.line
+            val amount = l.jNum("amount")
+            val rate = when {
+                r.chargeLine -> amount / (l.jNum("qty").takeIf { it != 0.0 } ?: 1.0)
+                l.jStr("kind") == "item" -> l.jNum("rate").takeIf { it != 0.0 } ?: l.jNum("gas_rate")
+                else -> l.jNum("gas_rate") + l.jNum("cylinder_rate") + l.jNum("charge")
+            }
+            cellText(if (amount != 0.0 && rate != 0.0) lpgMoney(rate) else "—")
+        },
+        ReportColumn<VoucherRow>(stringResource(R.string.lpg_amount).uppercase(), ReportColWidth.Fixed(100.dp), end) { r, _ ->
+            val amount = r.line.jNum("amount")
+            cellText(if (amount != 0.0) lpgMoney(amount) else "—", bold = true)
+        },
+    )
+    ReportTable(columns = columns, data = table, scrollable = false, noDataMessage = stringResource(R.string.lpg_none))
+}
+
+/**
+ * The sales invoice's quick customer (web QuickCustomerModal): name, mobile and
+ * address, saved as a Customer (type 1); the new ledger is found by mobile or
+ * name and handed back so the sale picks it.
+ */
+@Composable
+private fun LpgQuickCustomerDialog(onDismiss: () -> Unit, onSaved: (LedgerDropdownItem) -> Unit, ui: LpgUiState) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val customers = remember { ServiceLocator.provideCustomerRepository(context) }
+    val ledgers = remember { ServiceLocator.provideLedgerRepository(context) }
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var mobile by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
+    val need = stringResource(R.string.lpg_new_customer_need)
+    val notFound = stringResource(R.string.lpg_new_customer_not_found)
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = stringResource(R.string.lpg_new_customer_title),
+        confirmText = stringResource(R.string.lpg_save),
+        dismissText = stringResource(R.string.lpg_cancel),
+        isLoading = saving,
+        dismissOnOutside = false,
+        onDismiss = onDismiss,
+        onConfirm = confirm@{
+            if (name.isBlank() || mobile.isBlank() || address.isBlank()) { ui.message = need; return@confirm }
+            saving = true
+            scope.launch {
+                val n = com.example.cashbookbd.data.repository.NewCustomer(
+                    typeId = "1", name = name.trim(), address = address.trim(), mobile = mobile.trim(), ledgerPage = "", nationalId = "",
+                )
+                when (val r = customers.storeCustomer(n)) {
+                    is Resource.Success -> {
+                        val found = (ledgers.searchLedgers(mobile.trim(), "3") as? Resource.Success)?.data
+                            ?.firstOrNull { it.mobile?.trim() == mobile.trim() || it.name.trim().equals(name.trim(), ignoreCase = true) }
+                        ui.message = r.data
+                        if (found != null) onSaved(found) else { ui.message = notFound; onDismiss() }
+                    }
+                    is Resource.Error -> ui.fail(r)
+                    Resource.Loading -> Unit
+                }
+                saving = false
+            }
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField(name, { name = it }, stringResource(R.string.lpg_customer_name))
+            AppTextField(mobile, { mobile = it }, stringResource(R.string.lpg_mobile), keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
+            AppTextField(address, { address = it }, stringResource(R.string.lpg_address))
+        }
     }
 }

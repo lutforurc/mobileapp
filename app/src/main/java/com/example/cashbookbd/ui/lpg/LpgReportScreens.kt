@@ -184,7 +184,7 @@ fun LpgReportScreen(navController: NavHostController, onLogout: () -> Unit, kind
     val yes = stringResource(R.string.lpg_yes)
     fun JsonObject.value(c: Col): String = when (c.fmt) {
         Fmt.TEXT -> if (c.key == "name") "${jStr("brand_name")} ${jStr("size_name")}".trim() else jStr(c.key)
-        Fmt.QTY -> if (has(c.key)) numText(jNum(c.key)) else ""
+        Fmt.QTY -> if (has(c.key)) lpgQty(jNum(c.key)) else ""
         Fmt.MONEY -> if (has(c.key)) lpgMoney(jNum(c.key)) else ""
         Fmt.YESNO -> if (jBool(c.key)) yes else "-"
         Fmt.TYPE -> jInt("type")?.let { typeWords[it] } ?: jStr("type_label")
@@ -243,12 +243,12 @@ fun LpgReportScreen(navController: NavHostController, onLogout: () -> Unit, kind
                     // Owed reports: the count still out, by size.
                     p?.jObjs("totals_by_size")?.takeIf { it.isNotEmpty() }?.let { sizes ->
                         Text(
-                            stringResource(R.string.lpg_col_owed) + ": " + sizes.joinToString("   ") { "${it.jStr("size_name")}: ${numText(it.jNum("owed"))}" },
+                            stringResource(R.string.lpg_col_owed) + ": " + sizes.joinToString("   ") { "${it.jStr("size_name")}: ${lpgQty(it.jNum("owed"))}" },
                             color = MaterialTheme.appColors.textOnScreen,
                         )
                     }
                     if (p != null && p.has("opening")) {
-                        Text(stringResource(R.string.lpg_opening_balance, numText(p.jNum("opening"))), color = MaterialTheme.appColors.textOnScreen)
+                        Text(stringResource(R.string.lpg_opening_balance, lpgQty(p.jNum("opening"), dash = false)), color = MaterialTheme.appColors.textOnScreen)
                     }
                     when {
                         error != null && p == null -> ReportError(error!!, { load() })
@@ -260,7 +260,7 @@ fun LpgReportScreen(navController: NavHostController, onLogout: () -> Unit, kind
             below = {
                 if (p != null && p.has("closing")) {
                     Text(
-                        stringResource(R.string.lpg_closing_balance, numText(p.jNum("closing"))),
+                        stringResource(R.string.lpg_closing_balance, lpgQty(p.jNum("closing"), dash = false)),
                         modifier = Modifier.padding(16.dp),
                         color = MaterialTheme.appColors.textOnScreen,
                     )

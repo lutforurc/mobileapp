@@ -69,6 +69,7 @@ import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import androidx.lifecycle.repeatOnLifecycle
 
 // ---- Home ---------------------------------------------------------------------
 
@@ -98,33 +99,63 @@ fun LpgHomeScreen(navController: NavHostController, onLogout: () -> Unit) {
 
 // ---- Dashboard ----------------------------------------------------------------
 
-/** LPG Dashboard (GET lpg/dashboard): today / this month, stock and owed tiles, low stock. */
+/** The last figures per branch, so coming back shows them at once (web cbbf14a1). */
+private var lastDashboard: Pair<Long?, JsonObject>? = null
+
+/**
+ * LPG Dashboard (GET lpg/dashboard): today / this month, stock and owed tiles,
+ * low stock and five charts. Live: re-fetched every 30 seconds while the screen
+ * is in view, quietly -- a failed refresh keeps the last figures (web 7c40a13e).
+ */
 @Composable
 fun LpgDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
     val api = rememberWebApi()
     val ui = remember { LpgUiState() }
-    var data by remember { mutableStateOf<JsonObject?>(null) }
+    val context = LocalContext.current
+    val branchId = remember { ServiceLocator.provideSessionManager(context) }.state.collectAsStateWithLifecycle().value.settings?.branchId
+    var data by remember { mutableStateOf(lastDashboard?.takeIf { it.first == branchId }?.second) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        when (val r = api.get("lpg/dashboard")) {
-            is Resource.Success -> data = r.data.jPayload()
-            is Resource.Error -> { error = r.message; ui.expired = r.isUnauthorized }
-            Resource.Loading -> Unit
+    var updatedAt by remember { mutableStateOf<String?>(null) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(branchId) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            while (true) {
+                when (val r = api.get("lpg/dashboard")) {
+                    is Resource.Success -> {
+                        val fresh = r.data.jPayload()
+                        lastDashboard = branchId to fresh
+                        data = fresh
+                        error = null
+                        updatedAt = java.text.SimpleDateFormat("hh:mm:ss a", java.util.Locale.US).format(java.util.Date())
+                    }
+                    // Only the first load reports a failure; a quiet refresh keeps what is shown.
+                    is Resource.Error -> { if (data == null) error = r.message; ui.expired = r.isUnauthorized }
+                    Resource.Loading -> Unit
+                }
+                kotlinx.coroutines.delay(30_000)
+            }
         }
     }
     LpgShell(stringResource(R.string.lpg_dash_title), navController, onLogout, ui) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val d = data
             when {
-                error != null -> ReportError(error!!)
+                d == null && error != null -> ReportError(error!!)
                 d == null -> ReportLoading()
                 else -> {
-                    Text(d.jStr("date"), color = MaterialTheme.appColors.textOnScreenMuted)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(d.jStr("date"), color = MaterialTheme.appColors.textOnScreenMuted, modifier = Modifier.weight(1f))
+                        updatedAt?.let { t ->
+                            Box(Modifier.size(8.dp).background(MaterialTheme.appColors.success, CircleShape))
+                            Text(" " + stringResource(R.string.lpg_live), color = MaterialTheme.appColors.success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                            Text(" · " + stringResource(R.string.lpg_updated_at, com.example.cashbookbd.core.LocalDigits.of(t)), color = MaterialTheme.appColors.textOnScreenMuted, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                     listOf(R.string.lpg_today to d.jObj("today"), R.string.lpg_this_month to d.jObj("month")).forEach { (title, p) ->
                         SectionHeading(stringResource(title))
                         TileRow(
-                            stringResource(R.string.lpg_vouchers) to numText(p?.jNum("vouchers") ?: 0.0),
-                            stringResource(R.string.lpg_cylinders_sold) to numText(p?.jNum("cylinders") ?: 0.0),
+                            stringResource(R.string.lpg_vouchers) to lpgQty(p?.jNum("vouchers") ?: 0.0),
+                            stringResource(R.string.lpg_cylinders_sold) to lpgQty(p?.jNum("cylinders") ?: 0.0),
                         )
                         TileRow(
                             stringResource(R.string.lpg_gas) to lpgMoney(p?.jNum("gas") ?: 0.0),
@@ -137,16 +168,17 @@ fun LpgDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                     }
                     SectionHeading(stringResource(R.string.lpg_cylinders_heading))
                     TileRow(
-                        stringResource(R.string.lpg_full_stock) to numText(d.jNum("full_stock")),
-                        stringResource(R.string.lpg_empty_stock) to numText(d.jNum("empty_stock")),
+                        stringResource(R.string.lpg_full_stock) to lpgQty(d.jNum("full_stock")),
+                        stringResource(R.string.lpg_empty_stock) to lpgQty(d.jNum("empty_stock")),
                     )
                     TileRow(
-                        stringResource(R.string.lpg_other_brand_empties) to numText(d.jNum("other_brand_empties")),
-                        stringResource(R.string.lpg_at_customers) to numText(d.jNum("at_customers")),
+                        stringResource(R.string.lpg_other_brand_empties) to lpgQty(d.jNum("other_brand_empties")),
+                        stringResource(R.string.lpg_at_customers) to lpgQty(d.jNum("at_customers")),
                     )
-                    TileRow(stringResource(R.string.lpg_at_company) to numText(d.jNum("at_company")))
+                    TileRow(stringResource(R.string.lpg_at_company) to lpgQty(d.jNum("at_company")))
                     val low = d.jObjs("low_stock")
                     if (low.isNotEmpty()) LowStockCard(low)
+                    d.jObj("charts")?.let { LpgDashboardCharts(it) }
                 }
             }
         }
@@ -220,9 +252,9 @@ private fun LowStockDialog(low: List<JsonObject>, onClose: () -> Unit) {
                             ) {
                                 Text(r.jStr("size_name"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.border(1.dp, c.cardBorder, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp))
-                                Text(stringResource(R.string.lpg_alert_at, numText(r.jNum("low_stock_at").takeIf { it > 0 } ?: 5.0)),
+                                Text(stringResource(R.string.lpg_alert_at, lpgQty(r.jNum("low_stock_at").takeIf { it > 0 } ?: 5.0)),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                                LowPill(numText(r.jNum("full")) + " " + stringResource(R.string.lpg_full), if (isOut) c.danger else c.warning, if (isOut) c.dangerTint else c.warningTint)
+                                LowPill(lpgQty(r.jNum("full"), dash = false) + " " + stringResource(R.string.lpg_full), if (isOut) c.danger else c.warning, if (isOut) c.dangerTint else c.warningTint)
                             }
                         }
                     }
@@ -328,7 +360,7 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
                                 stringResource(R.string.lpg_prices_line, lpgMoney(c.gasPurchase), lpgMoney(c.gasSale), lpgMoney(c.cylCost), lpgMoney(c.cylSale)),
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            Text(stringResource(R.string.lpg_stock_line, numText(c.full), numText(c.empty)), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.lpg_stock_line, lpgQty(c.full, dash = false), lpgQty(c.empty, dash = false)), style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 LinkButton(text = stringResource(R.string.lpg_edit), onClick = { editing = c })
                                 LinkButton(
@@ -564,7 +596,7 @@ fun LpgExchangeSettingsScreen(navController: NavHostController, onLogout: () -> 
                             Text(stringResource(R.string.lpg_accept), style = MaterialTheme.typography.labelMedium)
                             Switch(checked = row.accept, onCheckedChange = { row.accept = it }, modifier = Modifier.padding(start = 8.dp))
                         }
-                        if (row.accept) LpgNumField(row.charge, { row.charge = it }, stringResource(R.string.lpg_charge))
+                        if (row.accept) LpgNumField(row.charge, { row.charge = it }, stringResource(R.string.lpg_charge), end = true)
                     }
                 }
             }
@@ -627,7 +659,7 @@ fun LpgOpeningStockScreen(navController: NavHostController, onLogout: () -> Unit
             OpeningRow(
                 it.jLong("lpg_cylinder_id") ?: 0L, "${it.jStr("brand_name")} ${it.jStr("size_name")}",
                 it.jNum("full_rate"), it.jNum("empty_rate"),
-                String.format(stockFmt, numText(it.jNum("full_stock")), numText(it.jNum("empty_stock"))),
+                String.format(stockFmt, lpgQty(it.jNum("full_stock"), dash = false), lpgQty(it.jNum("empty_stock"), dash = false)),
                 blank(it.jNum("full_opening")), blank(it.jNum("empty_opening")), blank(it.jNum("damaged_opening")),
             )
         }
@@ -652,9 +684,9 @@ fun LpgOpeningStockScreen(navController: NavHostController, onLogout: () -> Unit
                         Text(stringResource(R.string.lpg_opening_rates, lpgMoney(row.fullRate), lpgMoney(row.emptyRate)), style = MaterialTheme.typography.bodySmall)
                         Text(row.stock, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LpgNumField(row.full, { row.full = it }, stringResource(R.string.lpg_full), Modifier.weight(1f))
-                            LpgNumField(row.empty, { row.empty = it }, stringResource(R.string.lpg_empty), Modifier.weight(1f))
-                            LpgNumField(row.damaged, { row.damaged = it }, stringResource(R.string.lpg_damaged), Modifier.weight(1f))
+                            LpgNumField(row.full, { row.full = it }, stringResource(R.string.lpg_full), Modifier.weight(1f), end = true)
+                            LpgNumField(row.empty, { row.empty = it }, stringResource(R.string.lpg_empty), Modifier.weight(1f), end = true)
+                            LpgNumField(row.damaged, { row.damaged = it }, stringResource(R.string.lpg_damaged), Modifier.weight(1f), end = true)
                         }
                     }
                 }
@@ -779,7 +811,7 @@ fun LpgOwedOpeningScreen(navController: NavHostController, onLogout: () -> Unit)
                             Column(Modifier.weight(1f)) {
                                 Text(r.jStr("party_name"), fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "${r.jStr("brand_name")} ${r.jStr("size_name")} · ${numText(r.jNum("qty"))} · " +
+                                    "${r.jStr("brand_name")} ${r.jStr("size_name")} · ${lpgQty(r.jNum("qty"))} · " +
                                         stringResource(if (r.jStr("direction") == "we_owe") R.string.lpg_we_owe else R.string.lpg_party_owes),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
