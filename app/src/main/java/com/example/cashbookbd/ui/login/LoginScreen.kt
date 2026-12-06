@@ -291,6 +291,9 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        // Staging shows no Google / New Company, nor the "or continue with"
+        // line (web 66ed1d6f).
+        if (!ServerConfig.isStaging) {
         Spacer(Modifier.height(12.dp))
 
         // The web sign-in's "or continue with" rule, then its two buttons.
@@ -328,6 +331,7 @@ fun LoginScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
         }
     }
     }

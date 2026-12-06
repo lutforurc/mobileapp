@@ -37,6 +37,9 @@ object ServerConfig {
 
     val host: String get() = currentBaseUrl.toHttpUrlOrNull()?.host.orEmpty()
 
+    /** A staging server -- the API's own rule (DemoService: host contains "staging"). */
+    val isStaging: Boolean get() = host.contains("staging", ignoreCase = true)
+
     /**
      * True once anybody has signed in on this phone. It then belongs to a
      * company, so the login screen stops offering "New Company" (owner,
