@@ -42,6 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.DirectionsBoat
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.HelpCenter
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
@@ -230,6 +231,9 @@ fun AuthenticatedShell(
     // "Quotation" — any quotation.* key AND the branch's Quotation module switch (web f8c08eab).
     val canQuotation = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "quotation") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "quotation")
+    // "LPG Business" — any lpg.* key AND the branch's LPG Business module switch (web 2026-12-06).
+    val canLpg = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "lpg") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "lpg")
     // "Reseller Dashboard" shows only for reseller accounts (reseller.dashboard.view),
     // mirroring the web's top-level Reseller Dashboard sidebar link.
     val canReseller = com.example.cashbookbd.session.MenuPermissions
@@ -341,6 +345,7 @@ fun AuthenticatedShell(
             canDeliveryDashboard = canDeliveryDashboard,
             canCompanyScheme = canCompanyScheme,
             canQuotation = canQuotation,
+            canLpg = canLpg,
                 canReseller = canReseller,
                 canAnalytics = canAnalytics,
                 canBranchTransfer = canBranchTransfer,
@@ -636,6 +641,7 @@ private val BottomBarRoutes = setOf(
     Routes.PRODUCT_TRACKING,
     ParityRoutes.COMPANY_SCHEME,
     com.example.cashbookbd.quotation.QuotationMenu.ROUTE_HOME,
+    com.example.cashbookbd.lpg.LpgMenu.ROUTE_HOME,
     Routes.REQUISITIONS,
     com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
     com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_HOME,
@@ -951,6 +957,7 @@ private fun AppDrawerContent(
     canDeliveryDashboard: Boolean = false,
     canCompanyScheme: Boolean = false,
     canQuotation: Boolean = false,
+    canLpg: Boolean = false,
     canReseller: Boolean,
     canAnalytics: Boolean,
     canBranchTransfer: Boolean,
@@ -1044,6 +1051,11 @@ private fun AppDrawerContent(
                 if (canQuotation) {
                     val quotationHome = com.example.cashbookbd.quotation.QuotationMenu.ROUTE_HOME
                     add(DrawerEntry("quotation", "Quotation", Icons.Filled.RequestQuote, currentRoute == quotationHome, quotationHome))
+                }
+                // LPG Business, right after Quotation as on the web (FaFire).
+                if (canLpg) {
+                    val lpgHome = com.example.cashbookbd.lpg.LpgMenu.ROUTE_HOME
+                    add(DrawerEntry("lpg", "LPG Business", Icons.Filled.LocalFireDepartment, currentRoute == lpgHome, lpgHome))
                 }
                 if (canRequisition) add(DrawerEntry("requisition", "Requisition", Icons.Filled.MailOutline, currentRoute == Routes.REQUISITIONS, Routes.REQUISITIONS))
                 // The web puts Production between Requisition and Real Estate.

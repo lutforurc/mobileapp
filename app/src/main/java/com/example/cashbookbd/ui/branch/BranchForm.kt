@@ -948,6 +948,10 @@ object BranchForm {
                     description = "Shows the Quotation menu: price quotes for customers and prospects, their revisions, and turning an accepted quote into a sales invoice.",
                 ),
                 BranchField.Toggle(
+                    "lpg_business_module", "LPG Business Module?",
+                    description = "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports.",
+                ),
+                BranchField.Toggle(
                     "requisition_module", "Requisition Module?",
                     description = "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
                 ),

@@ -201,6 +201,7 @@ class SettingsRepository(
                                 "product_tracking" to b?.productTracking,
                                 "company_scheme" to b?.companyScheme,
                                 "quotation_module" to b?.quotationModule,
+                                "lpg_business_module" to b?.lpgBusinessModule,
                                 "requisition_module" to b?.requisitionModule,
                                 "asset_module" to b?.assetModule,
                                 "help_module" to b?.helpModule,

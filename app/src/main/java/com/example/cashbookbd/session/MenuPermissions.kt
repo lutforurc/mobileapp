@@ -79,6 +79,8 @@ object MenuPermissions {
         // Quotation (web f8c08eab). The group also needs the branch's Quotation
         // module switch on (quotation_module).
         "quotation" to listOf("quotation.view", "quotation.create", "quotation.edit", "quotation.convert", "quotation.report"),
+        // LPG Business (web 2026-12-06), behind the branch's lpg_business_module switch.
+        "lpg" to listOf("lpg.view", "lpg.setup", "lpg.purchase", "lpg.sale", "lpg.adjust", "lpg.report"),
         // Product Tracking opens on any of its screens' own permissions.
         "product_tracking" to listOf("product.tracking.settings.view", "product.tracking.report.view", "product.tracking.summary.view"),
         "requisition" to listOf(
@@ -196,6 +198,7 @@ object MenuPermissions {
         "product_tracking" to "product_tracking",
         "company_scheme" to "company_scheme",
         "quotation" to "quotation_module",
+        "lpg" to "lpg_business_module",
         "requisition" to "requisition_module",
         "asset" to "asset_module",
         "help" to "help_module",

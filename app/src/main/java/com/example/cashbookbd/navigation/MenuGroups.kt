@@ -258,6 +258,23 @@ object MenuGroups {
         Group("Settings", listOf("quotation_settings")),
     )
 
+    /** LPG Business (web 2026-12-06): Dashboard, then Setup / Transactions / Reports. */
+    private val LPG = listOf(
+        Group("", listOf("lpg_dashboard")),
+        Group("Setup", listOf("lpg_cylinders", "lpg_exchange_settings", "lpg_opening_stock", "lpg_owed_opening")),
+        Group(
+            "Transactions",
+            listOf("lpg_sale", "lpg_purchase", "lpg_empty_received", "lpg_empty_returned", "lpg_damaged", "lpg_swap", "lpg_vouchers"),
+        ),
+        Group(
+            "Reports",
+            listOf(
+                "lpg_report_stock", "lpg_report_other_brand_empties", "lpg_report_customer_owed",
+                "lpg_report_company_owed", "lpg_report_daily_sales", "lpg_report_cylinder_ledger",
+            ),
+        ),
+    )
+
     private val PRODUCTION = listOf(
         Group(
             "Production",
@@ -275,6 +292,7 @@ object MenuGroups {
         "production" to PRODUCTION,
         "import" to IMPORT,
         "quotation" to QUOTATION,
+        "lpg" to LPG,
         "transaction" to TRANSACTION,
         "invoice" to INVOICE,
         "branch-transfer" to BRANCH_TRANSFER,

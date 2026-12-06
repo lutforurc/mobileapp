@@ -194,6 +194,10 @@ object WebMenuIds {
     private val QUOTATION: Map<String, String> =
         com.example.cashbookbd.quotation.QuotationMenu.all.associate { it.key to it.key }
 
+    /** LPG Business (web 2026-12-06) — the mobile keys ARE the web sidebar ids. */
+    private val LPG: Map<String, String> =
+        com.example.cashbookbd.lpg.LpgMenu.all.associate { it.key to it.key }
+
     /** The drawer's two groups (AuthenticatedShell): their entries carry the web ids as keys. */
     private val DASHBOARD: Map<String, String> = mapOf(
         "dashboard" to "dashboard",
@@ -221,6 +225,7 @@ object WebMenuIds {
         "production" to PRODUCTION,
         "financial_statement" to FINANCIAL_STATEMENT,
         "quotation" to QUOTATION,
+        "lpg" to LPG,
     )
 
     fun forMenu(menuId: String): Map<String, String> = menus[menuId].orEmpty()
@@ -236,6 +241,7 @@ object WebMenuIds {
         "hotel" to listOf("hbook:Bookings", "hops:Operations", "hset:Reports & Setup"),
         "hrm" to listOf("hemp:Employees", "hatt:Attendance", "hsal:Salary & Bonus", "hloan:Loan"),
         "quotation" to listOf("qmain:Quotation", "qrep:Reports", "qset:Settings"),
+        "lpg" to listOf("lset:Setup", "ltrx:Transactions", "lrep:Reports"),
     ).mapValues { (_, ids) -> ids.associate { it.substringAfter(':') to "divider:$it" } }
 
     /**

@@ -782,6 +782,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         parityGraph(navController = navController, backToLogin = backToLogin)
         importGraph(navController = navController, backToLogin = backToLogin)
         quotationGraph(navController = navController, backToLogin = backToLogin)
+        lpgGraph(navController = navController, backToLogin = backToLogin)
 
         composable(Routes.HOME) {
             DashboardScreen(
