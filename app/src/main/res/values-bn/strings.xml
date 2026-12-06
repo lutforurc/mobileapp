@@ -306,6 +306,8 @@
     <string name="lpg_cyl_show_on">শুধু চালু</string>
     <string name="lpg_cyl_size_filter">সাইজ</string>
     <string name="lpg_cyl_all_sizes">সব সাইজ</string>
+    <string name="lpg_cyl_brand_filter">ব্র্যান্ড</string>
+    <string name="lpg_cyl_all_brands">সব ব্র্যান্ড</string>
     <string name="lpg_cyl_show_off">শুধু বন্ধ</string>
     <string name="lpg_cyl_count">%2$dটির মধ্যে %1$dটি সিলিন্ডার</string>
     <string name="lpg_cyl_delete">মুছুন</string>
