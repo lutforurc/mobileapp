@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import androidx.compose.foundation.clickable
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jBool
 import com.example.cashbookbd.core.jInt
 import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jObj
@@ -100,6 +102,8 @@ data class ApprovalItem(
     val status: String = "",
     // Voucher
     val vrNo: String = "",
+    /** A 1-/2- voucher whose money moved through the bank; picks the bank screen. */
+    val isBankVoucher: Boolean = false,
     val type: String = "",
     val createdBy: String = "",
     val approvedBy: String = "",
@@ -244,6 +248,7 @@ class ApprovalCenterViewModel(
                             vouchers = d.jObjs("vouchers").map { o ->
                                 ApprovalItem(
                                     id = o.jLong("id") ?: 0L, vrNo = o.jStr("vr_no"), date = o.jStr("vr_date"),
+                                    isBankVoucher = o.jBool("is_bank_voucher"),
                                     branch = o.jStr("branch_name"), type = o.jStr("transaction_type"),
                                     createdBy = o.jStr("created_by_name"), approvedBy = o.jStr("approved_by_name"),
                                     approvedOn = o.jStr("approved_date"),
@@ -333,6 +338,7 @@ fun ApprovalCenterScreen(
     val lastPage = if (state.tab == ApprovalTab.ATTENDANCE) state.attendanceLastPage else state.voucherLastPage
     val total = if (state.tab == ApprovalTab.ATTENDANCE) state.countAttendance else state.countVoucher
 
+    val voucherEditor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
     AuthenticatedShell(title = "Approval Center", currentRoute = Routes.ADMIN, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -421,7 +427,21 @@ fun ApprovalCenterScreen(
                                         Text("${row.serial} · ${chartDate(row.date)} · ${row.branch.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall, color = muted)
                                         Text("In ${timeOnly(row.inTime)} · Out ${timeOnly(row.outTime)} · ${statusText(row.status)}", style = MaterialTheme.typography.labelSmall)
                                     } else {
-                                        Text(row.vrNo, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                        // The number opens the voucher on its own form, as the
+                                        // General Ledger does (web ae715c70).
+                                        val editRow = com.example.cashbookbd.navigation.VoucherEditRow(vrNo = row.vrNo, isBankVoucher = row.isBankVoucher)
+                                        if (com.example.cashbookbd.navigation.VoucherEdit.target(editRow) != null) {
+                                            Text(
+                                                row.vrNo,
+                                                fontWeight = AppFontWeight.SemiBold,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                                modifier = Modifier.clickable { voucherEditor.onEdit(editRow) },
+                                            )
+                                        } else {
+                                            Text(row.vrNo, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                        }
                                         Text("${chartDate(row.date)} · ${row.branch.ifBlank { "-" }} · ${row.type.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall, color = muted)
                                         Text("Created By: ${row.createdBy.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall)
                                         if (state.voucherStatus == "approved") {

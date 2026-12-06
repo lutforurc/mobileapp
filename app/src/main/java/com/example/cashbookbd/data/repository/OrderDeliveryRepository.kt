@@ -35,8 +35,19 @@ data class UndeliveryLine(
     val deliveredQty: Double,
     val remainingQty: Double,
     val orderRate: Double,
+    /** "1" Purchase, "2" Sales, "3" Stock -- splits the closing totals (web e0e2b6a6). */
+    val orderType: String = "",
 ) {
     val remainingAmount: Double get() = remainingQty * orderRate
+
+    /** The web's orderKindOf: the type first, else the number's PO-/DO- prefix. */
+    val orderKind: String
+        get() = when (orderType.trim()) {
+            "1" -> "po"
+            "2" -> "do"
+            "3" -> "stock"
+            else -> if (orderNumber.trim().uppercase().startsWith("PO")) "po" else "do"
+        }
 }
 
 /**
@@ -254,6 +265,7 @@ class OrderDeliveryRepository(
                 deliveredQty = delivered,
                 remainingQty = remaining,
                 orderRate = rate,
+                orderType = order.str("order_type").orEmpty(),
             )
         }
 

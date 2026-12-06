@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -177,7 +179,14 @@ private fun UndeliveryResults(state: OrderDeliveryUiState, onRetry: () -> Unit) 
                 ReportTable(
                     columns = undeliveryColumns,
                     data = state.lines,
-                    footerRows = undeliveryFooter(state),
+                    footerRows = undeliveryFooter(
+                        state,
+                        mapOf(
+                            "do" to stringResource(R.string.undelivery_do_total),
+                            "po" to stringResource(R.string.undelivery_po_total),
+                            "stock" to stringResource(R.string.undelivery_stock_total),
+                        ),
+                    ),
                     noDataMessage = if (state.onlyUndelivered) {
                         "Every ordered product has been delivered."
                     } else {
@@ -249,22 +258,34 @@ private val undeliveryColumns = listOf(
     },
 )
 
-private fun undeliveryFooter(state: OrderDeliveryUiState): List<List<ReportFooterCell>> {
+/**
+ * The Total row, then the same figures split by order kind -- DO and PO always,
+ * Stock only when a stock order is listed (web undeliveryTotals, e0e2b6a6).
+ * The split rows always add up to Total.
+ */
+private fun undeliveryFooter(state: OrderDeliveryUiState, kindLabels: Map<String, String>): List<List<ReportFooterCell>> {
     if (state.lines.isEmpty()) return emptyList()
-    return listOf(
-        listOf(
-            ReportFooterCell(
-                cellText("Total", align = TextAlign.End, bold = true),
-                colSpan = 5,
-            ),
-            ReportFooterCell(cellText(AmountFormat.formatOrDash(state.totalOrderQty), align = TextAlign.End, bold = true)),
-            ReportFooterCell(cellText(AmountFormat.formatOrDash(state.totalContractQty), align = TextAlign.End, bold = true)),
-            ReportFooterCell(cellText(AmountFormat.formatOrDash(state.totalDeliveredQty), align = TextAlign.End, bold = true)),
-            ReportFooterCell(cellText(AmountFormat.formatOrDash(state.totalRemainingQty), align = TextAlign.End, bold = true)),
-            ReportFooterCell(ReportTableCell.Empty),
-            ReportFooterCell(cellText(AmountFormat.formatOrDash(state.totalRemainingAmount), align = TextAlign.End, bold = true)),
+    fun row(label: String, lines: List<UndeliveryLine>) = listOf(
+        ReportFooterCell(
+            cellText(label, align = TextAlign.End, bold = true),
+            colSpan = 5,
         ),
+        ReportFooterCell(cellText(AmountFormat.formatOrDash(lines.sumOf { it.orderQty }), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(AmountFormat.formatOrDash(lines.sumOf { it.contractQty ?: 0.0 }), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(AmountFormat.formatOrDash(lines.sumOf { it.deliveredQty }), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(AmountFormat.formatOrDash(lines.sumOf { it.remainingQty }), align = TextAlign.End, bold = true)),
+        ReportFooterCell(ReportTableCell.Empty),
+        ReportFooterCell(cellText(AmountFormat.formatOrDash(lines.sumOf { it.remainingAmount }), align = TextAlign.End, bold = true)),
     )
+    val byKind = state.lines.groupBy { it.orderKind }
+    return buildList {
+        add(row("Total", state.lines))
+        listOf("do", "po", "stock").forEach { kind ->
+            if (kind != "stock" || byKind.containsKey("stock")) {
+                add(row(kindLabels[kind].orEmpty(), byKind[kind].orEmpty()))
+            }
+        }
+    }
 }
 
 /** Qty → Contract → Delivered → Remaining → Value, the report's own headline. */
