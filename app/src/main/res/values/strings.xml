@@ -304,6 +304,8 @@
     <string name="lpg_cyl_search_hint">Brand or size</string>
     <string name="lpg_cyl_show">Show</string>
     <string name="lpg_cyl_show_on">Active only</string>
+    <string name="lpg_cyl_size_filter">Size</string>
+    <string name="lpg_cyl_all_sizes">All sizes</string>
     <string name="lpg_cyl_show_off">Inactive only</string>
     <string name="lpg_cyl_count">%1$d of %2$d cylinders</string>
     <string name="lpg_cyl_delete">Delete</string>

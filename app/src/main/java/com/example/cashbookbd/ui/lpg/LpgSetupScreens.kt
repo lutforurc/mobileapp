@@ -257,6 +257,7 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
     // About 110 rows once the default set is in: search and an on/off filter.
     var search by remember { mutableStateOf("") }
     var show by remember { mutableStateOf("all") }
+    var sizeFilter by remember { mutableStateOf("") }
     var askSeed by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<LpgCyl?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -285,9 +286,16 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
             AppTextField(search, { search = it }, stringResource(R.string.lpg_search), caption = stringResource(R.string.lpg_cyl_search_hint))
             AppSelectDropdown(stringResource(R.string.lpg_cyl_show), showOptions, showOptions.first { it.id == show }, { show = it.id })
             val all = rows
+            // Sizes present in the list, smallest first ("5.5 Kg" before "12 Kg").
+            val sizeOptions = listOf(SelectorOption("", stringResource(R.string.lpg_cyl_all_sizes))) +
+                (all ?: emptyList()).map { it.size }.filter { it.isNotBlank() }.distinct()
+                    .sortedWith(compareBy<String> { it.trim().split(" ").first().toDoubleOrNull() ?: 0.0 }.thenBy { it })
+                    .map { SelectorOption(it, it) }
+            AppSelectDropdown(stringResource(R.string.lpg_cyl_size_filter), sizeOptions, sizeOptions.firstOrNull { it.id == sizeFilter } ?: sizeOptions.first(), { sizeFilter = it.id })
             val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
             val list = all?.filter { c ->
                 (show == "all" || (show == "on") == c.active) &&
+                    (sizeFilter.isEmpty() || c.size == sizeFilter) &&
                     c.name.lowercase().let { t -> words.all { w -> t.contains(w) || t.replace(" ", "").contains(w) } }
             }
             if (all != null && all.isNotEmpty()) {
