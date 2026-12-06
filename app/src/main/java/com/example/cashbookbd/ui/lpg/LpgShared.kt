@@ -72,6 +72,11 @@ internal data class LpgCyl(
     val name: String get() = "$brand $size".trim()
 }
 
+/** Brand A-Z, then size by its number (5.5 Kg before 12 Kg). */
+internal val lpgBrandThenSize: Comparator<LpgCyl> =
+    compareBy<LpgCyl, String>(String.CASE_INSENSITIVE_ORDER) { it.brand }
+        .thenBy { it.size.replace(Regex("[^\\d.]"), "").toDoubleOrNull() ?: 0.0 }
+
 internal fun JsonObject.toLpgCyl(): LpgCyl {
     // lpg/stock nests the rule under `exchange`; lpg/cylinders flattens it.
     val ex = jObj("exchange")
@@ -204,8 +209,10 @@ internal fun LpgCylPicker(
     gasOnly: Boolean = false,
 ) {
     val stockFmt = stringResource(R.string.lpg_cyl_stock)
+    // About 110 once the default set is in: brand then size, and the open menu scrolls.
     val options = cylinders
         .filter { (it.active && (!gasOnly || it.sellsGas)) || it.id == selectedId }
+        .sortedWith(lpgBrandThenSize)
         .map { c ->
             SelectorOption(
                 c.id.toString(),

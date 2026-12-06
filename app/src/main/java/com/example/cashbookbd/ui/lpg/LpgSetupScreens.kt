@@ -1,5 +1,12 @@
 package com.example.cashbookbd.ui.lpg
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +49,7 @@ import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.lpg.LpgMenu
 import com.example.cashbookbd.navigation.WebMenuIds
 import com.example.cashbookbd.ui.components.AddButton
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
@@ -138,10 +146,84 @@ fun LpgDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                     )
                     TileRow(stringResource(R.string.lpg_at_company) to numText(d.jNum("at_company")))
                     val low = d.jObjs("low_stock")
-                    if (low.isNotEmpty()) {
-                        SectionHeading(stringResource(R.string.lpg_low_stock))
-                        low.forEach { r ->
-                            Text("${r.jStr("brand_name")} ${r.jStr("size_name")}: ${numText(r.jNum("full"))} (" + stringResource(R.string.lpg_alert_at, numText(r.jNum("low_stock_at").takeIf { it > 0 } ?: 5.0)) + ")", color = MaterialTheme.appColors.textOnScreen)
+                    if (low.isNotEmpty()) LowStockCard(low)
+                }
+            }
+        }
+    }
+}
+
+/** The Running low summary: how many, how many are out; a tap opens the full list. */
+@Composable
+private fun LowStockCard(low: List<JsonObject>) {
+    val c = MaterialTheme.appColors
+    var open by remember { mutableStateOf(false) }
+    val out = low.count { it.jNum("full") <= 0 }
+    Card(Modifier.fillMaxWidth().clickable { open = true }) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(40.dp).background(c.dangerTint, CircleShape), contentAlignment = Alignment.Center) {
+                Text("!", color = c.danger, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.lpg_low_stock), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.lpg_low_count, low.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (out > 0) LowPill(stringResource(R.string.lpg_out_of_stock) + ": $out", c.danger, c.dangerTint)
+                    if (low.size > out) LowPill(stringResource(R.string.lpg_low) + ": ${low.size - out}", c.warning, c.warningTint)
+                }
+            }
+            Text(stringResource(R.string.lpg_view_list) + " ›", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (open) LowStockDialog(low) { open = false }
+}
+
+@Composable
+private fun LowPill(text: String, ink: androidx.compose.ui.graphics.Color, fill: androidx.compose.ui.graphics.Color) {
+    Text(text, color = ink, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.background(fill, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
+}
+
+/** The full low list: by brand, low-but-not-zero first, then out of stock; a search box on top. */
+@Composable
+private fun LowStockDialog(low: List<JsonObject>, onClose: () -> Unit) {
+    val c = MaterialTheme.appColors
+    var search by remember { mutableStateOf("") }
+    val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    val groups = low
+        .filter { r -> "${r.jStr("brand_name")} ${r.jStr("size_name")}".lowercase().let { n -> words.all { it in n } } }
+        .sortedWith(compareBy<JsonObject>({ it.jNum("full") <= 0 }, { it.jStr("brand_name") }, { it.jStr("size_name").filter { ch -> ch.isDigit() || ch == '.' }.toDoubleOrNull() ?: 0.0 }))
+        .groupBy { it.jStr("brand_name").ifBlank { "-" } }
+    AppDialog(
+        title = stringResource(R.string.lpg_low_stock),
+        confirmText = stringResource(R.string.common_close),
+        onConfirm = onClose,
+        onDismiss = onClose,
+        showDismiss = false,
+    ) {
+        Column(Modifier.heightIn(max = 480.dp)) {
+            AppTextField(search, { search = it }, stringResource(R.string.lpg_search_cylinder), Modifier.fillMaxWidth())
+            Column(Modifier.padding(top = 8.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (groups.isEmpty()) Text(stringResource(R.string.lpg_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                groups.forEach { (brand, rows) ->
+                    Column(Modifier.fillMaxWidth().border(1.dp, c.cardBorder, RoundedCornerShape(10.dp))) {
+                        Row(Modifier.fillMaxWidth().background(c.cardMuted, RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(brand, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("${rows.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                        rows.forEachIndexed { i, r ->
+                            val isOut = r.jNum("full") <= 0
+                            Row(
+                                Modifier.fillMaxWidth().background(if (i % 2 == 1) c.cardMuted.copy(alpha = 0.4f) else androidx.compose.ui.graphics.Color.Transparent).padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(r.jStr("size_name"), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.border(1.dp, c.cardBorder, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp))
+                                Text(stringResource(R.string.lpg_alert_at, numText(r.jNum("low_stock_at").takeIf { it > 0 } ?: 5.0)),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                                LowPill(numText(r.jNum("full")) + " " + stringResource(R.string.lpg_full), if (isOut) c.danger else c.warning, if (isOut) c.dangerTint else c.warningTint)
+                            }
                         }
                     }
                 }
@@ -172,6 +254,12 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
     var rows by remember { mutableStateOf<List<LpgCyl>?>(null) }
     var editing by remember { mutableStateOf<LpgCyl?>(null) }
     var adding by remember { mutableStateOf(false) }
+    // About 110 rows once the default set is in: search and an on/off filter.
+    var search by remember { mutableStateOf("") }
+    var show by remember { mutableStateOf("all") }
+    var askSeed by remember { mutableStateOf(false) }
+    var toDelete by remember { mutableStateOf<LpgCyl?>(null) }
+    var busy by remember { mutableStateOf(false) }
 
     fun load() = scope.launch {
         when (val r = api.get("lpg/cylinders")) {
@@ -182,14 +270,32 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
     }
     LaunchedEffect(Unit) { load() }
     val savedText = stringResource(R.string.lpg_saved)
+    val seedDoneFmt = stringResource(R.string.lpg_cyl_add_defaults_done)
+    val deletedText = stringResource(R.string.lpg_cyl_deleted)
+    val showOptions = listOf(
+        SelectorOption("all", stringResource(R.string.lpg_all)),
+        SelectorOption("on", stringResource(R.string.lpg_cyl_show_on)),
+        SelectorOption("off", stringResource(R.string.lpg_cyl_show_off)),
+    )
 
     LpgShell(stringResource(R.string.lpg_cyl_title), navController, onLogout, ui) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AddButton(stringResource(R.string.lpg_cyl_add), onClick = { adding = true }, modifier = Modifier.fillMaxWidth())
-            val list = rows
+            LinkButton(text = stringResource(R.string.lpg_cyl_add_defaults), onClick = { askSeed = true })
+            AppTextField(search, { search = it }, stringResource(R.string.lpg_search), caption = stringResource(R.string.lpg_cyl_search_hint))
+            AppSelectDropdown(stringResource(R.string.lpg_cyl_show), showOptions, showOptions.first { it.id == show }, { show = it.id })
+            val all = rows
+            val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            val list = all?.filter { c ->
+                (show == "all" || (show == "on") == c.active) &&
+                    c.name.lowercase().let { t -> words.all { w -> t.contains(w) || t.replace(" ", "").contains(w) } }
+            }
+            if (all != null && all.isNotEmpty()) {
+                Text(stringResource(R.string.lpg_cyl_count, list?.size ?: 0, all.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
+            }
             when {
                 list == null -> ReportLoading()
-                list.isEmpty() -> Text(stringResource(R.string.lpg_cyl_none), color = MaterialTheme.appColors.textOnScreenMuted)
+                all.isNullOrEmpty() -> Text(stringResource(R.string.lpg_cyl_none), color = MaterialTheme.appColors.textOnScreenMuted)
                 else -> list.forEach { c ->
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -222,12 +328,60 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
                                         }
                                     },
                                 )
+                                LinkButton(text = stringResource(R.string.lpg_cyl_delete), onClick = { toDelete = c })
                             }
                         }
                     }
                 }
             }
         }
+    }
+    if (askSeed) {
+        AppAlertDialog(
+            title = stringResource(R.string.lpg_cyl_add_defaults_title),
+            message = stringResource(R.string.lpg_cyl_add_defaults_msg),
+            confirmText = stringResource(R.string.lpg_cyl_add_defaults),
+            isLoading = busy,
+            onDismiss = { askSeed = false },
+            onConfirm = {
+                busy = true
+                scope.launch {
+                    when (val r = api.post("lpg/cylinders/seed-defaults")) {
+                        is Resource.Success -> {
+                            val p = r.data.jPayload()
+                            ui.message = String.format(seedDoneFmt, p.jNum("added").toInt(), p.jNum("skipped").toInt())
+                            load()
+                        }
+                        is Resource.Error -> ui.fail(r)
+                        Resource.Loading -> Unit
+                    }
+                    busy = false
+                    askSeed = false
+                }
+            },
+        )
+    }
+    toDelete?.let { c ->
+        AppAlertDialog(
+            title = stringResource(R.string.lpg_cyl_delete_title),
+            message = stringResource(R.string.lpg_cyl_delete_msg, c.name),
+            confirmText = stringResource(R.string.lpg_cyl_delete),
+            destructive = true,
+            isLoading = busy,
+            onDismiss = { toDelete = null },
+            onConfirm = {
+                busy = true
+                scope.launch {
+                    when (val r = api.post("lpg/cylinders/${c.id}/delete")) {
+                        is Resource.Success -> { ui.message = deletedText; load() }
+                        is Resource.Error -> ui.fail(r)
+                        Resource.Loading -> Unit
+                    }
+                    busy = false
+                    toDelete = null
+                }
+            },
+        )
     }
     if (adding || editing != null) {
         CylinderDialog(
