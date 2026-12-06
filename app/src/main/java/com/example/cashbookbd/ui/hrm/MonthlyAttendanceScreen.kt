@@ -85,7 +85,7 @@ data class MonthlyAttendanceUiState(
     val isBranchesLoading: Boolean = false,
 
     val monthYear: MonthYear = MonthYear.current(),
-    /** 0 = Summary, 1 = Matrix. */
+    /** 0 = Matrix (opens first, as on the web since 66ed1d6f), 1 = Summary. */
     val tab: Int = 0,
 
     val isLoading: Boolean = false,
@@ -331,12 +331,12 @@ fun MonthlyAttendanceScreen(
                 Tab(
                     selected = state.tab == 0,
                     onClick = { viewModel.onTabSelected(0) },
-                    text = { Text("Summary") },
+                    text = { Text("Month Matrix") },
                 )
                 Tab(
                     selected = state.tab == 1,
                     onClick = { viewModel.onTabSelected(1) },
-                    text = { Text("Month Matrix") },
+                    text = { Text("Summary") },
                 )
             }
 
@@ -358,9 +358,9 @@ fun MonthlyAttendanceScreen(
                         )
                     }
 
-                    state.tab == 0 -> SummaryTab(state)
+                    state.tab == 0 -> MatrixTab(state)
 
-                    else -> MatrixTab(state)
+                    else -> SummaryTab(state)
                 }
                 // Over the result, not in it: the rows stay put while it reloads.
                 LoadingOverlay(state.isLoading && state.loaded)
