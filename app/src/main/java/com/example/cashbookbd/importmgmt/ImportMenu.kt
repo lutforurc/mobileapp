@@ -51,7 +51,6 @@ object ImportMenu {
     const val ROUTE_LANDED_COST_FILE = "import/landed-cost/{fileId}/{fileNo}"
 
     val all: List<ImportItem> = listOf(
-        ImportItem(DASHBOARD_KEY, "Dashboard", listOf(PERM_VIEW)),
         ImportItem(FILES_KEY, "Import Files", listOf(PERM_VIEW)),
         ImportItem(HS_CODES_KEY, "HS Codes", listOf(PERM_VIEW)),
         ImportItem(SETTINGS_KEY, "Import Settings", listOf(PERM_SETUP)),

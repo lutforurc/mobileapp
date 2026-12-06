@@ -286,6 +286,11 @@ fun AuthenticatedShell(
         sessionState.permissions,
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "import"),
     )
+    // Module dashboards live in the Dashboard group (owner, 6 Dec 2026; web a2360149).
+    val canLpgDashboard = canLpg &&
+        com.example.cashbookbd.session.Permissions.has(sessionState.permissions, com.example.cashbookbd.lpg.LpgMenu.PERM_VIEW)
+    val canImportDashboard = canImport &&
+        com.example.cashbookbd.session.Permissions.has(sessionState.permissions, com.example.cashbookbd.importmgmt.ImportMenu.PERM_VIEW)
     // "Help" — help.view AND the branch's Help Module switch, last on the web.
     val canHelp = com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "help.view") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "help")
@@ -343,6 +348,8 @@ fun AuthenticatedShell(
                 canProducts = canProducts,
                 canLegacy = canLegacy,
             canDeliveryDashboard = canDeliveryDashboard,
+            canLpgDashboard = canLpgDashboard,
+            canImportDashboard = canImportDashboard,
             canCompanyScheme = canCompanyScheme,
             canQuotation = canQuotation,
             canLpg = canLpg,
@@ -955,6 +962,8 @@ private fun AppDrawerContent(
     canProducts: Boolean,
     canLegacy: Boolean,
     canDeliveryDashboard: Boolean = false,
+    canLpgDashboard: Boolean = false,
+    canImportDashboard: Boolean = false,
     canCompanyScheme: Boolean = false,
     canQuotation: Boolean = false,
     canLpg: Boolean = false,
@@ -1004,12 +1013,14 @@ private fun AppDrawerContent(
             // one-icon-per-menu set (web af330122). Material-icons-core ships a
             // small curated set, so the nearest sensible glyph stands in.
             val permitted = buildList {
-                // The web's Dashboard group: the main page, and the Delivery
-                // System beside it on a branch that deducts stock on delivery.
+                // The web's Dashboard group: the main page, then every module's
+                // own dashboard (owner, 6 Dec 2026) -- never inside the module's menu.
+                val lpgDash = com.example.cashbookbd.lpg.LpgMenu.ROUTE_DASHBOARD
+                val importDash = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_DASHBOARD
                 add(
                     DrawerEntry(
                         "dashboard", "Dashboard", Icons.Filled.Home,
-                        currentRoute == Routes.HOME || currentRoute == ParityRoutes.DELIVERY_DASHBOARD, Routes.HOME,
+                        currentRoute in setOf(Routes.HOME, ParityRoutes.DELIVERY_DASHBOARD, lpgDash, importDash, Routes.RESELLER_DASHBOARD), Routes.HOME,
                         children = buildList {
                             add(DrawerChild("dashboard", "Dashboard", currentRoute == Routes.HOME, Routes.HOME))
                             if (canDeliveryDashboard) add(
@@ -1018,10 +1029,12 @@ private fun AppDrawerContent(
                                     currentRoute == ParityRoutes.DELIVERY_DASHBOARD, ParityRoutes.DELIVERY_DASHBOARD,
                                 )
                             )
+                            if (canLpgDashboard) add(DrawerChild("lpg_dashboard", "LPG Dashboard", currentRoute == lpgDash, lpgDash))
+                            if (canImportDashboard) add(DrawerChild("import_dashboard", "Import Dashboard", currentRoute == importDash, importDash))
+                            if (canReseller) add(DrawerChild("reseller", "Reseller Dashboard", currentRoute == Routes.RESELLER_DASHBOARD, Routes.RESELLER_DASHBOARD))
                         },
                     )
                 )
-                if (canReseller) add(DrawerEntry("reseller", "Reseller Dashboard", ResellerIcon, currentRoute == Routes.RESELLER_DASHBOARD, Routes.RESELLER_DASHBOARD))
                 if (canTransactions) add(DrawerEntry("transaction", "Transaction", TransactionIcon, currentRoute == Routes.TRANSACTIONS, Routes.TRANSACTIONS))
                 if (canInvoices) add(DrawerEntry("invoice", "Invoice", InvoiceIcon, currentRoute == Routes.INVOICES, Routes.INVOICES))
                 if (canBranchTransfer) add(DrawerEntry("branch-transfer", "Branch Transfer", BranchTransferIcon, currentRoute == Routes.BRANCH_TRANSFER, Routes.BRANCH_TRANSFER))
@@ -1482,49 +1495,6 @@ private val BranchTransferIcon: ImageVector by lazy {
             moveTo(12.7f, 10.3f)
             lineTo(14.4f, 12f)
             lineTo(12.7f, 13.7f)
-        }
-    }.build()
-}
-
-/** The drawer's "Reseller Dashboard" glyph: a shopfront with an awning. */
-private val ResellerIcon: ImageVector by lazy {
-    ImageVector.Builder(
-        name = "Reseller",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply {
-        path(
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 1.7f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ) {
-            // The awning.
-            moveTo(4.3f, 5.5f)
-            horizontalLineTo(19.7f)
-            quadTo(21.5f, 5.5f, 21.5f, 7.3f)
-            verticalLineTo(8.4f)
-            quadTo(21.5f, 9.8f, 20.1f, 9.8f)
-            horizontalLineTo(3.9f)
-            quadTo(2.5f, 9.8f, 2.5f, 8.4f)
-            verticalLineTo(7.3f)
-            quadTo(2.5f, 5.5f, 4.3f, 5.5f)
-            close()
-            // The shop, with its door.
-            moveTo(4.2f, 9.8f)
-            verticalLineTo(19.4f)
-            quadTo(4.2f, 20.5f, 5.3f, 20.5f)
-            horizontalLineTo(18.7f)
-            quadTo(19.8f, 20.5f, 19.8f, 19.4f)
-            verticalLineTo(9.8f)
-            moveTo(10f, 20.5f)
-            verticalLineTo(14.6f)
-            quadTo(10f, 13.6f, 11f, 13.6f)
-            horizontalLineTo(13f)
-            quadTo(14f, 13.6f, 14f, 14.6f)
-            verticalLineTo(20.5f)
         }
     }.build()
 }

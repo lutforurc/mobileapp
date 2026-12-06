@@ -241,7 +241,7 @@ object MenuGroups {
      * label row over the seven reports. A blank title draws no heading.
      */
     private val IMPORT = listOf(
-        Group("", listOf("importDashboard", "importFiles", "importHsCodes", "importSettings")),
+        Group("", listOf("importFiles", "importHsCodes", "importSettings")),
         Group(
             "Reports",
             listOf(
@@ -260,8 +260,6 @@ object MenuGroups {
 
     /** LPG Business (web 2026-12-06): Dashboard, then Setup / Transactions / Reports. */
     private val LPG = listOf(
-        Group("", listOf("lpg_dashboard")),
-        Group("Setup", listOf("lpg_cylinders", "lpg_exchange_settings", "lpg_opening_stock", "lpg_owed_opening")),
         Group(
             "Transactions",
             listOf("lpg_sale", "lpg_purchase", "lpg_empty_received", "lpg_empty_returned", "lpg_damaged", "lpg_swap", "lpg_vouchers"),
@@ -273,6 +271,7 @@ object MenuGroups {
                 "lpg_report_company_owed", "lpg_report_daily_sales", "lpg_report_cylinder_ledger",
             ),
         ),
+        Group("Setup", listOf("lpg_cylinders", "lpg_exchange_settings", "lpg_opening_stock", "lpg_owed_opening")),
     )
 
     private val PRODUCTION = listOf(

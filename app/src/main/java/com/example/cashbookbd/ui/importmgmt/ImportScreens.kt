@@ -202,7 +202,7 @@ fun ImportDashboardScreen(navController: NavHostController, onLogout: () -> Unit
     val refresh: () -> Unit = { scope.launch { loader.load { api.get("import/dashboard") } } }
     LaunchedEffect(Unit) { refresh() }
 
-    AuthenticatedShell(title = "Import Dashboard", currentRoute = ImportMenu.ROUTE_HOME, navController = navController, onLogout = onLogout) {
+    AuthenticatedShell(title = "Import Dashboard", currentRoute = ImportMenu.ROUTE_DASHBOARD, navController = navController, onLogout = onLogout) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PrimaryButton(text = "Refresh", onClick = refresh, isLoading = loader.result is Resource.Loading, modifier = Modifier.fillMaxWidth())
             LoadedBody(loader, refresh, onLogout) { body ->

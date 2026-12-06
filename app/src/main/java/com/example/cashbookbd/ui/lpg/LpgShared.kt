@@ -175,12 +175,13 @@ internal fun LpgShell(
     navController: NavHostController,
     onLogout: () -> Unit,
     ui: LpgUiState,
+    currentRoute: String = LpgMenu.ROUTE_HOME,
     content: @Composable () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     LogoutOnExpiry(ui.expired, { ui.expired = false }, onLogout)
     SnackOnMessage(ui.message, snackbar) { ui.message = null }
-    AuthenticatedShell(title = title, currentRoute = LpgMenu.ROUTE_HOME, navController = navController, onLogout = onLogout) {
+    AuthenticatedShell(title = title, currentRoute = currentRoute, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             content()
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

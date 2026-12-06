@@ -67,7 +67,6 @@ object LpgMenu {
     }
 
     val all: List<LpgItem> = listOf(
-        LpgItem("lpg_dashboard", "Dashboard", listOf(PERM_VIEW), ROUTE_DASHBOARD),
         LpgItem("lpg_cylinders", "Cylinders", listOf(PERM_SETUP), ROUTE_CYLINDERS),
         LpgItem("lpg_exchange_settings", "Exchange Settings", listOf(PERM_SETUP), ROUTE_EXCHANGE),
         LpgItem("lpg_opening_stock", "Opening Stock", listOf(PERM_SETUP), ROUTE_OPENING),

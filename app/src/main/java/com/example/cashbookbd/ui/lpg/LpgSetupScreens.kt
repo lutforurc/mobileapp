@@ -136,7 +136,7 @@ fun LpgDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
             }
         }
     }
-    LpgShell(stringResource(R.string.lpg_dash_title), navController, onLogout, ui) {
+    LpgShell(stringResource(R.string.lpg_dash_title), navController, onLogout, ui, LpgMenu.ROUTE_DASHBOARD) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val d = data
             when {

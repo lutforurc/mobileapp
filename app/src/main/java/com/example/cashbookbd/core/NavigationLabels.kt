@@ -17,6 +17,8 @@ object NavigationLabels {
         // Drawer destinations.
         "Dashboard" to "ড্যাশবোর্ড",
         "Delivery System" to "ডেলিভারি সিস্টেম",
+        "LPG Dashboard" to "এলপিজি ড্যাশবোর্ড",
+        "Import Dashboard" to "ইমপোর্ট ড্যাশবোর্ড",
         "Reseller Dashboard" to "রিসেলার ড্যাশবোর্ড",
         "Transaction" to "লেনদেন",
         "Invoice" to "ইনভয়েস",

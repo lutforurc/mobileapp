@@ -19,7 +19,6 @@ object DrawerMenus {
     val all: List<DrawerMenuDef> = listOf(
         // A group, as on the web: Dashboard and Delivery System open from it.
         DrawerMenuDef("dashboard", "Dashboard"),
-        DrawerMenuDef("reseller", "Reseller Dashboard"),
         DrawerMenuDef("transaction", "Transaction"),
         DrawerMenuDef("invoice", "Invoice"),
         DrawerMenuDef("branch-transfer", "Branch Transfer"),

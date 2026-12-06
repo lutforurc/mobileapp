@@ -202,6 +202,9 @@ object WebMenuIds {
     private val DASHBOARD: Map<String, String> = mapOf(
         "dashboard" to "dashboard",
         "delivery_dashboard" to "delivery_dashboard",
+        "lpg_dashboard" to "lpg_dashboard",
+        "import_dashboard" to "import_dashboard",
+        "reseller" to "reseller",
     )
     private val ANALYTICS: Map<String, String> = mapOf("item/item-chart" to "item/item-chart")
 
@@ -241,7 +244,7 @@ object WebMenuIds {
         "hotel" to listOf("hbook:Bookings", "hops:Operations", "hset:Reports & Setup"),
         "hrm" to listOf("hemp:Employees", "hatt:Attendance", "hsal:Salary & Bonus", "hloan:Loan"),
         "quotation" to listOf("qmain:Quotation", "qrep:Reports", "qset:Settings"),
-        "lpg" to listOf("lset:Setup", "ltrx:Transactions", "lrep:Reports"),
+        "lpg" to listOf("ltrx:Transactions", "lrep:Reports", "lset:Setup"),
     ).mapValues { (_, ids) -> ids.associate { it.substringAfter(':') to "divider:$it" } }
 
     /**
