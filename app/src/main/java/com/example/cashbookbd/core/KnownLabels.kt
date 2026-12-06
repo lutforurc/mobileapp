@@ -28,6 +28,14 @@ object KnownLabels {
         "Branch Office" to "শাখা অফিস",
     )
 
+    /**
+     * A row's Bangla name when the app is drawing in Bangla and one is filled,
+     * else its English name -- the web's BranchDropdown `optionLabel` rule,
+     * used wherever a branch name is listed.
+     */
+    fun localOr(name: String, local: String?): String =
+        local?.trim()?.takeIf { LocalDigits.isBangla && it.isNotEmpty() } ?: name
+
     fun of(text: String?): String {
         val value = text.orEmpty()
         if (!LocalDigits.isBangla || value.isBlank()) return value

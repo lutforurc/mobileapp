@@ -171,7 +171,7 @@ class InventoryMovementRepository(
                 array.mapNotNull { el ->
                     val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
                     val id = o.str("id")?.toLongOrNull() ?: return@mapNotNull null
-                    BranchOption(id = id, name = o.str("name") ?: "Branch $id")
+                    BranchOption(id = id, name = com.example.cashbookbd.core.KnownLabels.localOr(o.str("name") ?: "Branch $id", o.str("name_local")))
                 }
             )
         }

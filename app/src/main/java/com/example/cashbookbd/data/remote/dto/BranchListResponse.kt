@@ -40,6 +40,8 @@ data class BranchListPayload(
 data class BranchOptionDto(
     @SerializedName("id") val id: Long? = null,
     @SerializedName("name") val name: String? = null,
+    /** The branch's Bangla name; shown in place of [name] when the app is in Bangla. */
+    @SerializedName("name_local") val nameLocal: String? = null,
     /**
      * The branch's "handle each customer by an employee" switch. The Due List
      * offers its Employee filter only where this is on (web 015380a1).

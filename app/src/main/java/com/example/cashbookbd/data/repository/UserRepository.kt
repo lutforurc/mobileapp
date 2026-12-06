@@ -413,7 +413,7 @@ class UserRepository(
                 val obj = element.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
                 val id = obj.get("id")?.takeUnless { it.isJsonNull }?.asString?.toLongOrNull()
                     ?: return@mapNotNull null
-                BranchOption(id = id, name = obj.str("name").orEmpty())
+                BranchOption(id = id, name = com.example.cashbookbd.core.KnownLabels.localOr(obj.str("name").orEmpty(), obj.str("name_local")))
             }.orEmpty()
             Resource.Success(branches)
         } catch (e: IOException) {

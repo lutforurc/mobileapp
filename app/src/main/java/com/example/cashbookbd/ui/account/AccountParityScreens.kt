@@ -109,7 +109,7 @@ class SwitchBranchViewModel(
         viewModelScope.launch {
             when (val r = api.get("branch/ddl/all-branch", mapOf("own_company" to "1"))) {
                 is Resource.Success -> {
-                    val list = r.data.jRows().map { SelectorOption(it.jStr("id"), it.jStr("name")) }
+                    val list = r.data.jRows().map { SelectorOption(it.jStr("id"), com.example.cashbookbd.core.KnownLabels.localOr(it.jStr("name"), it.jStr("name_local"))) }
                     _uiState.update {
                         it.copy(
                             loading = false,

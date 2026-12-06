@@ -140,7 +140,7 @@ fun BranchOptionDto.toBranchOption(): BranchOption? {
     val id = id ?: return null
     return BranchOption(
         id = id,
-        name = name?.trim().orEmpty().ifBlank { "Branch $id" },
+        name = com.example.cashbookbd.core.KnownLabels.localOr(name?.trim().orEmpty().ifBlank { "Branch $id" }, nameLocal),
         needCustomerHandleByEmployee = needCustomerHandleByEmployee == true,
     )
 }

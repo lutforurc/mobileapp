@@ -437,7 +437,7 @@ class AssetRepository(
         request = { api.get("asset/asset-branches", emptyMap()) },
     ) { payload ->
         payload.asArray().mapObjects {
-            AssetBranchOption(id = it.long("id") ?: 0L, name = it.text("name"))
+            AssetBranchOption(id = it.long("id") ?: 0L, name = com.example.cashbookbd.core.KnownLabels.localOr(it.text("name"), it.text("name_local")))
         }
     }
 
