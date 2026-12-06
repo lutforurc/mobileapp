@@ -41,6 +41,8 @@ data class AppListRow(
      */
     val linkId: String? = null,
     val linkLabel: String? = null,
+    /** The whole payload row, kept only for a spec with [com.example.cashbookbd.applist.AppListSpec.paymentView]. */
+    val raw: com.google.gson.JsonObject? = null,
 )
 
 /**
@@ -322,6 +324,7 @@ class AppListRepository(
                 opening = if (spec.openingStock) obj.toOpeningStockRow() else null,
                 linkId = spec.cellLink?.let { dotGet(obj, it.idKey)?.asString },
                 linkLabel = spec.cellLink?.let { dotGet(obj, it.labelKey)?.asString },
+                raw = if (spec.paymentView) obj else null,
             )
         }
         return if (paginator != null) {

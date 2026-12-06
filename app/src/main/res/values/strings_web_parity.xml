@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words added while mirroring the web's 2026-12-05/06 changes outside LPG.
+     Kept in its own file so it never shares hunks with strings.xml. -->
+<resources>
+    <!-- Opening switched off (web 7c40a13e) -->
+    <string name="opening_off_accounts">Opening balances are switched off for this branch. Turn them on in the branch settings to record what cash and the bank accounts started with.</string>
+    <string name="opening_off_customers">Opening balances are switched off for this branch. Turn them on in the branch settings to import.</string>
+    <string name="opening_off_stock">Opening stock is switched off for this branch. Turn it on in the branch settings to import.</string>
+    <!-- Receive Register: payment details (web a6bdc3f1, 559bd9ae) -->
+    <string name="unit_payment_view">View</string>
+    <string name="unit_payment_close">Close</string>
+    <string name="unit_payment_details">Payment Details</string>
+    <string name="unit_payment_date">Payment Date</string>
+    <string name="unit_payment_for">Payment For</string>
+    <string name="unit_payment_mode">Payment Mode</string>
+    <string name="unit_payment_ref_no">Check/Ref No</string>
+    <string name="unit_payment_bank_name">Bank Name</string>
+    <string name="unit_payment_branch_name">Branch Name</string>
+    <string name="unit_payment_collect_date">Collect Date</string>
+    <string name="unit_payment_collected">Collected</string>
+    <string name="unit_payment_note">Note</string>
+    <!-- Subscription Expired gate: the only screen a blocked company sees -->
+    <string name="subscription_blocked_title">Subscription expired</string>
+    <string name="subscription_blocked_title_plan">%1$s — subscription expired</string>
+    <string name="subscription_blocked_plan_ended">Plan ended: %1$s</string>
+    <string name="subscription_blocked_grace_ended">Grace period ended: %1$s</string>
+    <string name="subscription_blocked_data_safe">Your data is untouched. Everything comes back the moment the plan is renewed.</string>
+    <string name="subscription_blocked_pay">Choose a plan and submit payment</string>
+    <string name="subscription_blocked_pay_title">Submit Payment</string>
+    <string name="subscription_blocked_back">Back</string>
+    <string name="subscription_blocked_check_again">I have renewed — check again</string>
+    <string name="subscription_blocked_logout">Log out</string>
+    <!-- Pending Deliveries: totals split by order kind (web e0e2b6a6) -->
+    <string name="undelivery_do_total">DO Total</string>
+    <string name="undelivery_po_total">PO Total</string>
+    <string name="undelivery_stock_total">Stock Order Total</string>
+</resources>

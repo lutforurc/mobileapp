@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="opening_off_accounts">এই ব্রাঞ্চে প্রারম্ভিক ব্যালেন্স বন্ধ আছে। নগদ আর ব্যাংক হিসাব কত টাকা নিয়ে শুরু হয়েছিল তা লিখতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
+    <string name="opening_off_customers">এই ব্রাঞ্চে প্রারম্ভিক ব্যালেন্স বন্ধ আছে। ইম্পোর্ট করতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
+    <string name="opening_off_stock">এই ব্রাঞ্চে প্রারম্ভিক স্টক বন্ধ আছে। ইম্পোর্ট করতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
+    <string name="unit_payment_view">দেখুন</string>
+    <string name="unit_payment_close">বন্ধ করুন</string>
+    <string name="unit_payment_details">পরিশোধের বিস্তারিত</string>
+    <string name="unit_payment_date">পরিশোধের তারিখ</string>
+    <string name="unit_payment_for">পরিশোধ কোনটির জন্য</string>
+    <string name="unit_payment_mode">পরিশোধের মাধ্যম</string>
+    <string name="unit_payment_ref_no">চেক/রেফারেন্স নং</string>
+    <string name="unit_payment_bank_name">ব্যাংকের নাম</string>
+    <string name="unit_payment_branch_name">শাখার নাম</string>
+    <string name="unit_payment_collect_date">সংগ্রহ তারিখ</string>
+    <string name="unit_payment_collected">আদায় হয়েছে</string>
+    <string name="unit_payment_note">নোট</string>
+    <string name="subscription_blocked_title">সাবস্ক্রিপশনের মেয়াদ শেষ</string>
+    <string name="subscription_blocked_title_plan">%1$s — সাবস্ক্রিপশনের মেয়াদ শেষ</string>
+    <string name="subscription_blocked_plan_ended">প্ল্যান শেষ হয়েছে: %1$s</string>
+    <string name="subscription_blocked_grace_ended">অতিরিক্ত সময় শেষ হয়েছে: %1$s</string>
+    <string name="subscription_blocked_data_safe">আপনার সব তথ্য অক্ষত আছে। প্ল্যান নবায়ন হলেই সবকিছু আবার চালু হবে।</string>
+    <string name="subscription_blocked_pay">প্ল্যান নির্বাচন করুন ও পেমেন্ট জমা দিন</string>
+    <string name="subscription_blocked_pay_title">পেমেন্ট জমা দিন</string>
+    <string name="subscription_blocked_back">পেছনে</string>
+    <string name="subscription_blocked_check_again">নবায়ন করেছি — আবার যাচাই করুন</string>
+    <string name="subscription_blocked_logout">লগ আউট</string>
+    <string name="undelivery_do_total">DO মোট</string>
+    <string name="undelivery_po_total">PO মোট</string>
+    <string name="undelivery_stock_total">স্টক অর্ডারের মোট</string>
+</resources>

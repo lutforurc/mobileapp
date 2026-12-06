@@ -5,6 +5,7 @@ import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.clickable
+import com.example.cashbookbd.ui.components.rowIconChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Visibility
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -93,6 +95,9 @@ fun AppListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    // The payment opened with the eye button; null when the sheet is closed.
+    var viewRow by remember { mutableStateOf<com.google.gson.JsonObject?>(null) }
+    viewRow?.let { com.example.cashbookbd.ui.realestate.UnitPaymentDetailsDialog(it) { viewRow = null } }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -212,6 +217,7 @@ fun AppListScreen(
                     onHistory = viewModel::showHistory,
                     onDeepDelete = viewModel::requestDeepDelete,
                     onMeasureEdit = viewModel::startMeasureEdit,
+                    onView = { viewRow = it.raw },
                     onSort = viewModel::onSort,
                     onCellLink = { row ->
                         val link = state.cellLink ?: return@ListBody
@@ -570,6 +576,7 @@ private fun ListBody(
     onHistory: (AppListRow) -> Unit,
     onDeepDelete: (AppListRow) -> Unit = {},
     onMeasureEdit: (AppListRow) -> Unit = {},
+    onView: (AppListRow) -> Unit = {},
     onSort: (com.example.cashbookbd.ui.reports.TableSortChoice?) -> Unit = {},
     onCellLink: (AppListRow) -> Unit = {},
 ) {
@@ -599,9 +606,9 @@ private fun ListBody(
                 state.historyAction, state.togglingIds, state.openingEnabled, state.deepDeleteAction, state.measureEnabled,
                 // The serial column bakes in the page offset, so a page turn
                 // (or page-size change) must rebuild the columns.
-                state.currentPage, state.perPage, state.cellLink,
+                state.currentPage, state.perPage, state.cellLink, state.paymentView,
             ) {
-                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink)
+                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView)
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 if (state.summary.isNotEmpty()) {
@@ -684,6 +691,7 @@ private fun buildColumns(
     onDeepDelete: (AppListRow) -> Unit = {},
     onMeasureEdit: (AppListRow) -> Unit = {},
     onCellLink: (AppListRow) -> Unit = {},
+    onView: (AppListRow) -> Unit = {},
 ): List<ReportColumn<AppListRow>> = buildList {
     // Serials continue across pages, as on the web: page 2 of 10 starts at 11.
     // Unpaginated lists sit on page 1, so their offset is zero.
@@ -730,10 +738,11 @@ private fun buildColumns(
     val hasDelete = state.deleteAction != null
     val hasHistory = state.historyAction != null
     val hasDeepDelete = state.deepDeleteAction != null
-    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled) {
+    val hasView = state.paymentView
+    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView) {
         // Two icon buttons (or a button plus the toggle) need the wide column;
         // three or more (Edit + History + Delete) need it wider still.
-        val actionCount = listOf(hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled)
+        val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled)
             .count { it }
         val width = when {
             actionCount > 2 -> COL_ACTION_WIDE
@@ -743,17 +752,32 @@ private fun buildColumns(
         add(
             ReportColumn("Action", ReportColWidth.Fixed(width), TextAlign.Center) { row, _ ->
                 ReportTableCell.Slot {
+                    // Icon chips with a gap between them, not glued together
+                    // (web ba7dd515 / 2db448b3).
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (hasView) {
+                            IconButton(
+                                onClick = { onView(row) },
+                                enabled = row.raw != null,
+                                modifier = Modifier.rowIconChip(),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Visibility,
+                                    contentDescription = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.unit_payment_view),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
                         if (hasEdit) {
                             IconButton(
                                 onClick = { onEdit(row) },
                                 // Without an id there is nothing to open.
                                 enabled = row.editId != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Edit,
@@ -768,7 +792,7 @@ private fun buildColumns(
                             IconButton(
                                 onClick = { onMeasureEdit(row) },
                                 enabled = row.opening != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Edit,
@@ -783,7 +807,7 @@ private fun buildColumns(
                             IconButton(
                                 onClick = { onOpeningEdit(row) },
                                 enabled = row.opening != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Edit,
@@ -796,7 +820,7 @@ private fun buildColumns(
                             IconButton(
                                 onClick = { onHistory(row) },
                                 enabled = row.historyId != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Info,
@@ -809,7 +833,7 @@ private fun buildColumns(
                             IconButton(
                                 onClick = { onDelete(row) },
                                 enabled = row.deleteId != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Delete,
@@ -825,7 +849,7 @@ private fun buildColumns(
                             IconButton(
                                 onClick = { onDeepDelete(row) },
                                 enabled = row.deleteId != null,
-                                modifier = Modifier.size(EditButtonSize),
+                                modifier = Modifier.rowIconChip(),
                             ) {
                                 // The web's second bin, a darker red than the first.
                                 Icon(
@@ -851,7 +875,6 @@ private fun buildColumns(
     }
 }
 
-private val EditButtonSize = 36.dp
 
 @Composable
 private fun Center(content: @Composable () -> Unit) {

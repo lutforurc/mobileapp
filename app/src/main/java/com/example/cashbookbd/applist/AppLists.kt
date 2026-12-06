@@ -261,6 +261,8 @@ data class AppListSpec(
     val dirParam: String? = null,
     /** When set, that column's cell is a link opening another screen for the row. */
     val cellLink: ListCellLink? = null,
+    /** Each row gets an eye button opening the unit-payment details (Receive Register, web a6bdc3f1). */
+    val paymentView: Boolean = false,
 )
 
 /** One server-side dropdown filter: `{paramKey: picked id}`, blank = all. */
@@ -1013,6 +1015,7 @@ object AppLists {
             paginated = true,
             // This endpoint reads camelCase `perPage` (and ignores per_page).
             perPageParam = "perPage",
+            paymentView = true,
             addAction = ListAddAction(label = "Add Payment", route = Routes.UNIT_PAYMENT_ADD),
             editAction = ListEditAction(route = Routes.UNIT_PAYMENT_EDIT, idKey = "id"),
         ),

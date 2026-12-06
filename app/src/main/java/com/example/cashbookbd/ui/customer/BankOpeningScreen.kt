@@ -1,6 +1,9 @@
 package com.example.cashbookbd.ui.customer
 
+import com.example.cashbookbd.ui.components.rowIconChip
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -124,9 +127,7 @@ fun BankOpeningScreen(
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 Card {
                     Text(
-                        text = "Opening balances are switched off for this branch. " +
-                            "Turn them on in the branch settings to record what cash " +
-                            "and the bank accounts started with.",
+                        text = stringResource(R.string.opening_off_accounts),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
@@ -362,13 +363,13 @@ private fun bankOpeningColumns(
             ReportTableCell.Slot {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // An inactive account's figure can be removed, not changed —
                     // the web disables its input the same way.
                     if (canEdit && row.isActive) {
-                        IconButton(onClick = { onEdit(row) }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { onEdit(row) }, modifier = Modifier.rowIconChip()) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
                                 contentDescription = "Edit opening of ${row.name}",
@@ -382,7 +383,7 @@ private fun bankOpeningColumns(
                     // shown on the voucher permission alone (as the web still
                     // does) would only ever come back 403.
                     if (row.openingVrNo.isNotBlank() && canDeleteVoucher && canEdit) {
-                        IconButton(onClick = { onDelete(row) }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { onDelete(row) }, modifier = Modifier.rowIconChip()) {
                             Icon(
                                 imageVector = Icons.Filled.Delete,
                                 contentDescription = "Delete opening balance of ${row.name}",

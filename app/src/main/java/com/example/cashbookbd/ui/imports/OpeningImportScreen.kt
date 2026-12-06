@@ -1,6 +1,8 @@
 package com.example.cashbookbd.ui.imports
 
 import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.R
+import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import android.net.Uri
@@ -385,9 +387,9 @@ fun OpeningImportScreen(
                     item {
                         Text(
                             if (kind == OpeningImportKind.PRODUCT) {
-                                "Opening stock is switched off for this branch. Turn it on in the branch settings to import."
+                                stringResource(R.string.opening_off_stock)
                             } else {
-                                "Opening balances are switched off for this branch. Turn them on in the branch settings to import."
+                                stringResource(R.string.opening_off_customers)
                             },
                             modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.appColors.warning, MaterialTheme.shapes.small).padding(10.dp),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.warning,

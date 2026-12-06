@@ -49,6 +49,8 @@ data class AppListUiState(
     val deleteAction: ListDeleteAction? = null,
     /** The per-row change-log icon, when this list declares one. */
     val historyAction: ListHistoryAction? = null,
+    /** The per-row eye opening the unit-payment details. */
+    val paymentView: Boolean = false,
     /** The row whose change log dialog is open; null when closed. */
     val historyRow: AppListRow? = null,
     val isHistoryLoading: Boolean = false,
