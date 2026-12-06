@@ -301,7 +301,7 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
                 (show == "all" || (show == "on") == c.active) &&
                     (sizeFilter.isEmpty() || c.size == sizeFilter) &&
                     (brandFilter.isEmpty() || c.brand == brandFilter) &&
-                    c.name.lowercase().let { t -> words.all { w -> t.contains(w) || t.replace(" ", "").contains(w) } }
+                    "${c.name} ${c.bangla}".lowercase().let { t -> words.all { w -> t.contains(w) || t.replace(" ", "").contains(w) } }
             }
             if (all != null && all.isNotEmpty()) {
                 Text(stringResource(R.string.lpg_cyl_count, list?.size ?: 0, all.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
@@ -313,7 +313,10 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(c.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Column(Modifier.weight(1f)) {
+                                    Text(c.name, fontWeight = FontWeight.SemiBold)
+                                    if (c.bangla.isNotBlank()) Text(c.bangla, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
+                                }
                                 Text(
                                     stringResource(if (c.active) R.string.lpg_active else R.string.lpg_inactive) +
                                         if (!c.sellsGas) " · " + stringResource(R.string.lpg_empties_only) else "",
@@ -422,15 +425,26 @@ private fun CylinderDialog(existing: LpgCyl?, onDismiss: () -> Unit, onSaved: ()
     var cylSell by remember { mutableStateOf(existing?.cylSale?.let(::numText).orEmpty()) }
     var sellsGas by remember { mutableStateOf(existing?.sellsGas ?: true) }
     var lowAt by remember { mutableStateOf(existing?.lowStockAt?.takeIf { it > 0 }?.let(::numText).orEmpty()) }
+    // null = not typed yet: the brand's Bangla name + the size in Bangla.
+    var bangla by remember { mutableStateOf(existing?.bangla) }
+    var brandLocal by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var saving by remember { mutableStateOf(false) }
     val newBrand = SelectorOption("new", stringResource(R.string.lpg_new_brand))
     val newSize = SelectorOption("new", stringResource(R.string.lpg_new_size))
     val needBrand = stringResource(R.string.lpg_need_brand)
     val needSize = stringResource(R.string.lpg_need_size)
+    // Brand without a Bangla name: left blank, the server fills its default.
+    val sizeText = if (size?.id == "new") sizeName else size?.label.orEmpty()
+    val autoBangla = brand?.id?.let { brandLocal[it] }.orEmpty().let { b -> if (b.isNotBlank() && sizeText.isNotBlank()) "$b ${lpgSizeBangla(sizeText)}" else "" }
+    val banglaValue = bangla ?: autoBangla
 
     LaunchedEffect(Unit) {
         if (existing != null) return@LaunchedEffect
-        (api.get("lpg/brands") as? Resource.Success)?.let { r -> brands = r.data.jRows().map { SelectorOption(it.jStr("id"), it.jStr("name")) } }
+        (api.get("lpg/brands") as? Resource.Success)?.let { r ->
+            val rows = r.data.jRows()
+            brands = rows.map { SelectorOption(it.jStr("id"), it.jStr("name")) }
+            brandLocal = rows.associate { it.jStr("id") to it.jStr("name_local") }
+        }
         (api.get("lpg/sizes") as? Resource.Success)?.let { r -> sizes = r.data.jRows().map { SelectorOption(it.jStr("id"), it.jStr("name")) } }
     }
 
@@ -453,6 +467,7 @@ private fun CylinderDialog(existing: LpgCyl?, onDismiss: () -> Unit, onSaved: ()
         body.addProperty("cylinder_cost", cylCost.num())
         body.addProperty("cylinder_sale_price", cylSell.num())
         body.addProperty("sells_gas", if (sellsGas) 1 else 0)
+        body.addProperty("bangla_name", banglaValue.trim())
         // Saved into the Full item's reorder level; blank = the default of 5.
         body.addProperty("low_stock_at", lowAt.num().toLong().coerceAtLeast(0))
         saving = true
@@ -482,6 +497,7 @@ private fun CylinderDialog(existing: LpgCyl?, onDismiss: () -> Unit, onSaved: ()
                 AppSelectDropdown(stringResource(R.string.lpg_size), sizes + newSize, size, { size = it }, placeholder = stringResource(R.string.lpg_pick_size))
                 if (size?.id == "new") AppTextField(sizeName, { sizeName = it }, stringResource(R.string.lpg_size_name))
             }
+            AppTextField(banglaValue, { bangla = it }, stringResource(R.string.lpg_bangla_name), caption = stringResource(R.string.lpg_bangla_name_hint))
             LpgNumField(gasBuy, { gasBuy = it }, stringResource(R.string.lpg_gas_purchase_price))
             LpgNumField(gasSell, { gasSell = it }, stringResource(R.string.lpg_gas_sale_price))
             LpgNumField(cylCost, { cylCost = it }, stringResource(R.string.lpg_cylinder_cost))

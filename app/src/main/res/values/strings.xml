@@ -299,9 +299,11 @@
     <string name="lpg_cyl_stock">%1$s (full %2$s, empty %3$s)</string>
     <string name="lpg_cyl_add_defaults">Add default cylinders</string>
     <string name="lpg_cyl_add_defaults_title">Add default cylinders?</string>
-    <string name="lpg_cyl_add_defaults_msg">Every common brand × size (Bashundhara, Omera, Jamuna and others; 5.5 Kg to 45 Kg) is added with prices 0. Cylinders you already have are skipped; nothing you have is changed. No stock or voucher is made.</string>
+    <string name="lpg_cyl_add_defaults_msg">Every common brand × size (Bashundhara, Omera, Jamuna and others; 5.5 Kg to 45 Kg) is added with prices 0 and Bangla names. Cylinders you already have are skipped; only their empty Bangla names are filled. No stock or voucher is made.</string>
     <string name="lpg_cyl_add_defaults_done">%1$d cylinders added, %2$d already set up.</string>
-    <string name="lpg_cyl_search_hint">Brand or size</string>
+    <string name="lpg_cyl_search_hint">Brand or size, English or Bangla</string>
+    <string name="lpg_bangla_name">Bangla name</string>
+    <string name="lpg_bangla_name_hint">e.g. বসুন্ধরা ১২ কেজি</string>
     <string name="lpg_cyl_show">Show</string>
     <string name="lpg_cyl_show_on">Active only</string>
     <string name="lpg_cyl_size_filter">Size</string>

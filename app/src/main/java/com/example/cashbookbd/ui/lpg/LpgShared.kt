@@ -68,9 +68,18 @@ internal data class LpgCyl(
     val charge: Double,
     /** The Full item's reorder level; 0 = the dashboard default of 5. */
     val lowStockAt: Double = 0.0,
+    /** Bangla name (the Full product's name_local without "ভরা"); "" when none. */
+    val bangla: String = "",
 ) {
     val name: String get() = "$brand $size".trim()
+    /** Picker text: "Bashundhara 12 Kg · বসুন্ধরা ১২ কেজি". */
+    val label: String get() = if (bangla.isBlank()) name else "$name · $bangla"
 }
+
+/** "12 Kg" -> "১২ কেজি", as the server makes it. */
+internal fun lpgSizeBangla(size: String): String =
+    size.trim().replace(Regex("\\s*kgs?\\b",RegexOption.IGNORE_CASE), " কেজি")
+        .map { if (it in '0'..'9') "০১২৩৪৫৬৭৮৯"[it - '0'] else it }.joinToString("")
 
 /** Brand A-Z, then size by its number (5.5 Kg before 12 Kg). */
 internal val lpgBrandThenSize: Comparator<LpgCyl> =
@@ -97,6 +106,7 @@ internal fun JsonObject.toLpgCyl(): LpgCyl {
         accept = ex?.jBool("accept") ?: jBool("exchange_accept"),
         charge = ex?.jNum("charge") ?: jNum("exchange_charge"),
         lowStockAt = jNum("low_stock_at"),
+        bangla = jStr("bangla_name"),
     )
 }
 
@@ -216,7 +226,7 @@ internal fun LpgCylPicker(
         .map { c ->
             SelectorOption(
                 c.id.toString(),
-                if (withStock) String.format(stockFmt, c.name, numText(c.full), numText(c.empty)) else c.name,
+                if (withStock) String.format(stockFmt, c.label, numText(c.full), numText(c.empty)) else c.label,
             )
         }
     AppSelectDropdown(

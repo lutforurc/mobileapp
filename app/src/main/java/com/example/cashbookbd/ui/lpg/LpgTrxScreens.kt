@@ -323,7 +323,7 @@ fun LpgSaleFormScreen(navController: NavHostController, onLogout: () -> Unit, id
                         }
                         if (l.kind == "refill") {
                             val opts = acceptedEmpties(byId(l.cyl), cylinders).map { (c, ch) ->
-                                SelectorOption(c.id.toString(), if (ch != 0.0) String.format(withCharge, c.name, lpgMoney(ch)) else c.name)
+                                SelectorOption(c.id.toString(), if (ch != 0.0) String.format(withCharge, c.label, lpgMoney(ch)) else c.label)
                             }
                             AppSelectDropdown(
                                 stringResource(R.string.lpg_empty_brand), opts, opts.firstOrNull { it.id == l.emptyCyl?.toString() },

@@ -16,7 +16,7 @@
     <string name="common_yes">হ্যাঁ</string>
     <string name="common_no">না</string>
     <string name="common_done">সম্পন্ন</string>
-    <string name="common_apply">প্রয়োগ করুন</string>
+    <string name="common_apply">প্রয়োগ করুন</string>
     <string name="common_reset">রিসেট</string>
 
     <!-- Account menu -->
@@ -44,34 +44,34 @@
     <string name="account_subscription">সাবস্ক্রিপশন</string>
     <string name="account_subscription_history">সাবস্ক্রিপশন হিস্ট্রি</string>
     <string name="account_subscription_plans">সাবস্ক্রিপশন প্ল্যান</string>
-    <string name="account_change_password">পাসওয়ার্ড পরিবর্তন</string>
+    <string name="account_change_password">পাসওয়ার্ড পরিবর্তন</string>
     <string name="account_request_deletion">অ্যাকাউন্ট ডিলিটের অনুরোধ</string>
 
     <!-- Login -->
     <string name="login_identifier_caption">ইমেইল, ফোন বা ইউজারনেম</string>
     <string name="login_identifier_label">ইমেইল, ফোন বা ইউজারনেম লিখুন</string>
-    <string name="login_password_caption">পাসওয়ার্ড</string>
-    <string name="login_password_label">পাসওয়ার্ড লিখুন</string>
+    <string name="login_password_caption">পাসওয়ার্ড</string>
+    <string name="login_password_label">পাসওয়ার্ড লিখুন</string>
     <string name="login_show">দেখান</string>
     <string name="login_hide">লুকান</string>
     <string name="login_tagline">ব্যবসার হিসাব এখন সহজ</string>
     <string name="login_welcome_title">আবার স্বাগতম</string>
     <string name="login_remember_me">আমাকে মনে রাখুন</string>
     <string name="login_button">লগ ইন</string>
-    <string name="login_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
-    <string name="login_or_continue_with">অথবা এর মাধ্যমে চালিয়ে যান</string>
+    <string name="login_forgot_password">পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="login_or_continue_with">অথবা এর মাধ্যমে চালিয়ে যান</string>
     <string name="login_new_company">নতুন কোম্পানি</string>
     <string name="login_dismiss">বন্ধ করুন</string>
 
     <!-- Login: device limit panel -->
-    <string name="login_device_limit_title">ডিভাইসের সীমা পূর্ণ হয়েছে</string>
+    <string name="login_device_limit_title">ডিভাইসের সীমা পূর্ণ হয়েছে</string>
     <plurals name="login_device_limit_suffix">
         <item quantity="one">আপনার প্ল্যানে প্রতি ব্যবহারকারীর জন্য %1$dটি ডিভাইস অনুমোদিত।</item>
         <item quantity="other">আপনার প্ল্যানে প্রতি ব্যবহারকারীর জন্য %1$dটি ডিভাইস অনুমোদিত।</item>
     </plurals>
     <string name="login_sign_out">সাইন আউট</string>
-    <string name="login_device_limit_hint">চালিয়ে যেতে একটি ডিভাইস থেকে সাইন আউট করুন, অথবা আরও ডিভাইসের জন্য প্ল্যান আপগ্রেড করুন।</string>
-    <string name="login_never_used">এখনও ব্যবহার হয়নি</string>
+    <string name="login_device_limit_hint">চালিয়ে যেতে একটি ডিভাইস থেকে সাইন আউট করুন, অথবা আরও ডিভাইসের জন্য প্ল্যান আপগ্রেড করুন।</string>
+    <string name="login_never_used">এখনও ব্যবহার হয়নি</string>
     <string name="login_last_used">শেষ ব্যবহার %1$s</string>
 
     <!-- Dashboard -->
@@ -95,10 +95,10 @@
 
     <string name="dashboard_widget_kpi">আজ এক নজরে</string>
     <string name="dashboard_widget_summary">ব্যালেন্স সারাংশ</string>
-    <string name="dashboard_widget_due_aging">প্রাপ্য বয়স</string>
+    <string name="dashboard_widget_due_aging">প্রাপ্য বয়স</string>
     <string name="dashboard_widget_low_stock">কম স্টক</string>
     <string name="dashboard_widget_top_sales">সর্বাধিক বিক্রীত পণ্য</string>
-    <string name="dashboard_widget_top_purchase">সর্বাধিক ক্রয়কৃত পণ্য</string>
+    <string name="dashboard_widget_top_purchase">সর্বাধিক ক্রয়কৃত পণ্য</string>
     <string name="dashboard_widget_receive_details">প্রাপ্তির বিবরণ</string>
 
     <string name="dashboard_trx_date">লেনদেনের তারিখ</string>
@@ -107,23 +107,23 @@
     <string name="dashboard_balance">ব্যালেন্স</string>
     <string name="dashboard_last_updated">সর্বশেষ আপডেট: %1$s</string>
 
-    <string name="dashboard_today_sales">আজকের বিক্রয়</string>
-    <string name="dashboard_today_purchase">আজকের ক্রয়</string>
+    <string name="dashboard_today_sales">আজকের বিক্রয়</string>
+    <string name="dashboard_today_purchase">আজকের ক্রয়</string>
     <string name="dashboard_new_customers">নতুন গ্রাহক</string>
     <string name="dashboard_today_vouchers">আজকের ভাউচার</string>
 
-    <string name="dashboard_top_sales">সর্বাধিক বিক্রয়</string>
-    <string name="dashboard_top_purchase">সর্বাধিক ক্রয়</string>
+    <string name="dashboard_top_sales">সর্বাধিক বিক্রয়</string>
+    <string name="dashboard_top_purchase">সর্বাধিক ক্রয়</string>
     <string name="dashboard_today">আজ</string>
     <string name="dashboard_days">%1$d দিন</string>
     <string name="dashboard_last_days">শেষ %1$d দিন</string>
     <string name="dashboard_total">মোট</string>
 
-    <string name="dashboard_receivable_ageing">প্রাপ্য বয়স</string>
-    <string name="dashboard_outstanding">বকেয়া</string>
+    <string name="dashboard_receivable_ageing">প্রাপ্য বয়স</string>
+    <string name="dashboard_outstanding">বকেয়া</string>
     <plurals name="dashboard_across_parties">
-        <item quantity="one">%1$dটি পক্ষ জুড়ে</item>
-        <item quantity="other">%1$dটি পক্ষ জুড়ে</item>
+        <item quantity="one">%1$dটি পক্ষ জুড়ে</item>
+        <item quantity="other">%1$dটি পক্ষ জুড়ে</item>
     </plurals>
     <string name="dashboard_days_label">%1$s দিন</string>
     <plurals name="dashboard_party_count">
@@ -147,30 +147,30 @@
     <string name="server_reset">ডিফল্টে ফিরুন</string>
     <string name="server_cancel">বাতিল</string>
     <string name="server_invalid">আপনার কোম্পানি কোড দিন, যেমন krf।</string>
-    <string name="server_unreachable">এই কোডে কোনো Cashbook সার্ভার পাওয়া যায়নি।</string>
+    <string name="server_unreachable">এই কোডে কোনো Cashbook সার্ভার পাওয়া যায়নি।</string>
     <string name="unsaved_title">পরিবর্তন বাতিল করবেন?</string>
-    <string name="unsaved_message">এই ফর্মে যা লিখেছেন তা এখনো সেভ হয়নি।</string>
+    <string name="unsaved_message">এই ফর্মে যা লিখেছেন তা এখনো সেভ হয়নি।</string>
     <string name="unsaved_discard">বাতিল করুন</string>
     <string name="app_update_title">নতুন আপডেট এসেছে</string>
     <string name="app_update_message">অ্যাপের নতুন ভার্সন %1$s এসেছে।</string>
     <string name="app_update_required_title">আপডেট করা জরুরি</string>
-    <string name="app_update_required_message">অ্যাপের এই ভার্সন আর ব্যবহার করা যাবে না। চালিয়ে যেতে ভার্সন %1$s-এ আপডেট করুন।</string>
+    <string name="app_update_required_message">অ্যাপের এই ভার্সন আর ব্যবহার করা যাবে না। চালিয়ে যেতে ভার্সন %1$s-এ আপডেট করুন।</string>
     <string name="app_update_button">আপডেট করুন</string>
     <string name="app_update_whats_new">কী নতুন</string>
     <string name="app_update_later">পরে</string>
     <string name="role_dashboard_cards_button">ড্যাশবোর্ড কার্ড</string>
     <string name="role_dashboard_cards_title">ড্যাশবোর্ড কার্ড</string>
     <string name="role_dashboard_cards_for_role">ড্যাশবোর্ড কার্ড: %1$s</string>
-    <string name="role_dashboard_cards_hint">এই পদ কোন কার্ডগুলো দেখবে টিক দিন। সব শাখায় একই থাকবে; পেজগুলো যেমন আছে থাকবে।</string>
-    <string name="role_dashboard_cards_not_set">এখনো ঠিক করা হয়নি: সংরক্ষণ না করা পর্যন্ত সব কার্ড দেখা যাবে।</string>
+    <string name="role_dashboard_cards_hint">এই পদ কোন কার্ডগুলো দেখবে টিক দিন। সব শাখায় একই থাকবে; পেজগুলো যেমন আছে থাকবে।</string>
+    <string name="role_dashboard_cards_not_set">এখনো ঠিক করা হয়নি: সংরক্ষণ না করা পর্যন্ত সব কার্ড দেখা যাবে।</string>
     <string name="role_dashboard_cards_select_all">সব নির্বাচন করুন</string>
     <string name="role_dashboard_cards_clear_all">সব মুছুন</string>
     <string name="role_dashboard_cards_save">সংরক্ষণ</string>
-    <string name="role_dashboard_cards_back">পদের তালিকায় ফিরুন</string>
-    <string name="role_dashboard_cards_none">কোনো ড্যাশবোর্ড পাওয়া যায়নি</string>
-    <string name="role_dashboard_cards_saved">ড্যাশবোর্ড কার্ড সংরক্ষণ হয়েছে</string>
-    <string name="role_dashboard_cards_load_failed">ড্যাশবোর্ড কার্ড লোড করা যায়নি</string>
-    <string name="role_dashboard_cards_save_failed">ড্যাশবোর্ড কার্ড সংরক্ষণ করা যায়নি</string>
+    <string name="role_dashboard_cards_back">পদের তালিকায় ফিরুন</string>
+    <string name="role_dashboard_cards_none">কোনো ড্যাশবোর্ড পাওয়া যায়নি</string>
+    <string name="role_dashboard_cards_saved">ড্যাশবোর্ড কার্ড সংরক্ষণ হয়েছে</string>
+    <string name="role_dashboard_cards_load_failed">ড্যাশবোর্ড কার্ড লোড করা যায়নি</string>
+    <string name="role_dashboard_cards_save_failed">ড্যাশবোর্ড কার্ড সংরক্ষণ করা যায়নি</string>
     <string name="role_dashboard_cards_not_allowed">শুধু কোম্পানির মালিক বা অ্যাডমিনিস্ট্রেটর ড্যাশবোর্ড কার্ড ঠিক করতে পারেন।</string>
     <string name="creditnote_label">ক্রেডিট নোট</string>
     <string name="delivery_status_closed">বন্ধ (বাকি বাতিল)</string>
@@ -299,9 +299,11 @@
     <string name="lpg_cyl_stock">%1$s (ভরা %2$s, খালি %3$s)</string>
     <string name="lpg_cyl_add_defaults">ডিফল্ট সিলিন্ডার যোগ করুন</string>
     <string name="lpg_cyl_add_defaults_title">ডিফল্ট সিলিন্ডার যোগ করবেন?</string>
-    <string name="lpg_cyl_add_defaults_msg">প্রচলিত সব ব্র্যান্ড × সাইজ (বসুন্ধরা, ওমেরা, যমুনা ইত্যাদি; 5.5 Kg থেকে 45 Kg) দাম 0 দিয়ে যোগ হবে। যে সিলিন্ডার আগে থেকে আছে তা বাদ যাবে; আপনার কোনো কিছু বদলাবে না। কোনো স্টক বা ভাউচার হবে না।</string>
+    <string name="lpg_cyl_add_defaults_msg">প্রচলিত সব ব্র্যান্ড × সাইজ (বসুন্ধরা, ওমেরা, যমুনা ইত্যাদি; 5.5 Kg থেকে 45 Kg) দাম 0 ও বাংলা নামসহ যোগ হবে। যে সিলিন্ডার আগে থেকে আছে তা বাদ যাবে; শুধু তার খালি বাংলা নাম পূরণ হবে, লেখা নাম বদলাবে না। কোনো স্টক বা ভাউচার হবে না।</string>
     <string name="lpg_cyl_add_defaults_done">%1$dটি সিলিন্ডার যোগ হয়েছে, %2$dটি আগে থেকেই ছিল।</string>
-    <string name="lpg_cyl_search_hint">ব্র্যান্ড বা সাইজ</string>
+    <string name="lpg_cyl_search_hint">ব্র্যান্ড বা সাইজ, ইংরেজি বা বাংলায়</string>
+    <string name="lpg_bangla_name">বাংলা নাম</string>
+    <string name="lpg_bangla_name_hint">যেমন বসুন্ধরা ১২ কেজি</string>
     <string name="lpg_cyl_show">দেখান</string>
     <string name="lpg_cyl_show_on">শুধু চালু</string>
     <string name="lpg_cyl_size_filter">সাইজ</string>
