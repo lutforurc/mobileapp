@@ -182,6 +182,8 @@ data class CustomerPaymentRow(
     val paymentType: String,
     val status: String,
     val amount: Double,
+    /** Set on an installment collection: which installment it paid. */
+    val installmentNo: Int? = null,
 )
 
 // ---------------------------------------------------------------------------
@@ -433,31 +435,30 @@ class RealEstateSalesRepository(
     }
 
     /**
-     * The buyer's money, receipt by receipt — the web's clipboard action, which
-     * hands the payments register the buyer's account id rather than a name to
-     * search: it gathers every payment against them even where two flats put
-     * them on two bookings, and it cannot drag in a second customer whose name
-     * reads the same. `GET real-estate/unit-sale/payments-list?customer_id=` —
-     * SINGLE-wrapped (`data` is the paginator itself), unlike the rest of the
-     * module; the camelCase `perPage` is what this endpoint reads.
+     * The buyer's money, receipt by receipt — booking-side receipts and the
+     * installment collections in one date-sorted list, read by the buyer's
+     * account id so a buyer with two flats shows every receipt and a namesake
+     * never leaks in. `GET real-estate/unit-sale/buyer-ledger?customer_id=` —
+     * `data.rows`; installment rows come CONFIRMED with type INSTALLMENT, so
+     * the module's money rule (CONFIRMED, REFUND off) sums to the report's Rcv.
      */
     suspend fun fetchCustomerPayments(customerId: String): Resource<List<CustomerPaymentRow>> =
         withContext(ioDispatcher) {
-            val params = mapOf("customer_id" to customerId, "perPage" to "200")
             guarded {
-                val response = reportApi.get("real-estate/unit-sale/payments-list", params)
+                val response = reportApi.get("real-estate/unit-sale/buyer-ledger", mapOf("customer_id" to customerId))
                 envelope(response, onNotFound = { Resource.Success(emptyList()) }) { json ->
-                    val rows = json.obj("data")?.arr("data")
+                    val rows = json.obj("data")?.arr("rows")
                         ?.mapNotNull { el ->
                             el.objOrNull()?.let { o ->
                                 CustomerPaymentRow(
-                                    paymentDate = o.str("payment_date").orEmpty(),
+                                    paymentDate = o.str("date").orEmpty(),
                                     receiptNo = o.str("receipt_no").orEmpty(),
-                                    paymentMode = o.str("payment_mode").orEmpty(),
-                                    referenceNo = o.str("reference_no").orEmpty(),
-                                    paymentType = o.str("payment_type").orEmpty(),
+                                    paymentMode = o.str("mode").orEmpty(),
+                                    referenceNo = "",
+                                    paymentType = o.str("type").orEmpty(),
                                     status = o.str("status").orEmpty(),
                                     amount = o.dbl("amount"),
+                                    installmentNo = o.int("installment_no").takeIf { it > 0 },
                                 )
                             }
                         }

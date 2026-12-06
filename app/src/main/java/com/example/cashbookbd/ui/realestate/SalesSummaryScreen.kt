@@ -208,7 +208,7 @@ class SalesSummaryViewModel(
     /**
      * The buyer's money, receipt by receipt — asked by the account id, not the
      * name, so a buyer with two flats shows every receipt and a namesake never
-     * leaks in. The web navigates to the payments register; on the phone the
+     * leaks in. The web opens the same ledger in a popup; on the phone the
      * same rows open in place.
      */
     fun openPaymentLedger(customer: SalesSummaryCustomer) {
@@ -543,7 +543,7 @@ private fun PaymentLedgerDialog(
                 )
 
                 ledger.rows.isEmpty() -> Text(
-                    "No payments recorded against this buyer yet.",
+                    "No payments or installment collections recorded against this buyer yet.",
                     color = muted,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -554,9 +554,9 @@ private fun PaymentLedgerDialog(
                         HorizontalDivider(color = MaterialTheme.colorScheme.onBackground.asDivider())
                     }
                     item {
-                        // CONFIRMED only, a CONFIRMED REFUND taken off — the
-                        // module's one money rule, so this line agrees with the
-                        // report's Rcv figure behind it.
+                        // CONFIRMED only, a CONFIRMED REFUND taken off, the
+                        // installment collections (always CONFIRMED) added —
+                        // the grand total, agreeing with the report's Rcv.
                         val received = ledger.rows
                             .filter { it.status.equals("CONFIRMED", ignoreCase = true) }
                             .sumOf { if (it.paymentType.equals("REFUND", ignoreCase = true)) -it.amount else it.amount }
@@ -565,7 +565,7 @@ private fun PaymentLedgerDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                "Confirmed received",
+                                "Total received",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = AppFontWeight.SemiBold,
                                 color = onScreen,
@@ -602,7 +602,12 @@ private fun PaymentLedgerRow(row: CustomerPaymentRow) {
                 maxLines = 1,
             )
             Text(
-                text = listOf(row.paymentMode, row.paymentType.takeIf { !it.equals("PAYMENT", true) }.orEmpty(), row.status)
+                text = listOf(
+                    row.paymentMode,
+                    row.paymentType.takeIf { !it.equals("PAYMENT", true) }.orEmpty() +
+                        row.installmentNo?.let { " #$it" }.orEmpty(),
+                    row.status,
+                )
                     .filter { it.isNotBlank() }
                     .joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall,
