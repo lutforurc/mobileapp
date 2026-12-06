@@ -149,10 +149,14 @@ internal fun lpgQty(v: Double, dash: Boolean = true): String = when {
     else -> AmountFormat.format(v)
 }
 
-/** True when every typed word (any order) is inside [text], ignoring case. */
+/** Lowercase with Bangla digits ০-৯ read as 0-9, so "12" finds "১২ কেজি" and back (web searchText.ts). */
+internal fun foldSearch(s: String): String = s.map { if (it in '০'..'৯') '0' + (it - '০') else it }.joinToString("").lowercase()
+
+/** True when every typed word (any order) is inside [text], ignoring case and Bangla/Latin digits; "12kg" finds "12 Kg". */
 internal fun lpgWordsMatch(text: String, query: String): Boolean {
-    val t = text.lowercase()
-    return query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.all { it in t }
+    val t = foldSearch(text)
+    val joined = t.replace(Regex("\\s+"), "")
+    return foldSearch(query).split(Regex("\\s+")).filter { it.isNotEmpty() }.all { it in t || it in joined }
 }
 
 internal fun String.num(): Double = trim().replace(",", "").toDoubleOrNull() ?: 0.0

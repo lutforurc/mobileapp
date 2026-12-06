@@ -221,9 +221,8 @@ private fun LowPill(text: String, ink: androidx.compose.ui.graphics.Color, fill:
 private fun LowStockDialog(low: List<JsonObject>, onClose: () -> Unit) {
     val c = MaterialTheme.appColors
     var search by remember { mutableStateOf("") }
-    val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     val groups = low
-        .filter { r -> "${r.jStr("brand_name")} ${r.jStr("size_name")}".lowercase().let { n -> words.all { it in n } } }
+        .filter { r -> lpgWordsMatch("${r.jStr("brand_name")} ${r.jStr("size_name")}", search) }
         .sortedWith(compareBy<JsonObject>({ it.jNum("full") <= 0 }, { it.jStr("brand_name") }, { it.jStr("size_name").filter { ch -> ch.isDigit() || ch == '.' }.toDoubleOrNull() ?: 0.0 }))
         .groupBy { it.jStr("brand_name").ifBlank { "-" } }
     AppDialog(
@@ -328,12 +327,11 @@ fun LpgCylindersScreen(navController: NavHostController, onLogout: () -> Unit) {
                 (all ?: emptyList()).map { it.brand }.filter { it.isNotBlank() }.distinct().sorted().map { SelectorOption(it, it) }
             AppSelectDropdown(stringResource(R.string.lpg_cyl_brand_filter), brandOptions, brandOptions.firstOrNull { it.id == brandFilter } ?: brandOptions.first(), { brandFilter = it.id })
             AppSelectDropdown(stringResource(R.string.lpg_cyl_size_filter), sizeOptions, sizeOptions.firstOrNull { it.id == sizeFilter } ?: sizeOptions.first(), { sizeFilter = it.id })
-            val words = search.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
             val list = all?.filter { c ->
                 (show == "all" || (show == "on") == c.active) &&
                     (sizeFilter.isEmpty() || c.size == sizeFilter) &&
                     (brandFilter.isEmpty() || c.brand == brandFilter) &&
-                    "${c.name} ${c.bangla}".lowercase().let { t -> words.all { w -> t.contains(w) || t.replace(" ", "").contains(w) } }
+                    lpgWordsMatch(c.searchText, search)
             }
             if (all != null && all.isNotEmpty()) {
                 Text(stringResource(R.string.lpg_cyl_count, list?.size ?: 0, all.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)

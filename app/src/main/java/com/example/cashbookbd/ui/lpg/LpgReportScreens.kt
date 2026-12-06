@@ -216,11 +216,18 @@ fun LpgReportScreen(navController: NavHostController, onLogout: () -> Unit, kind
         })
     } else emptyList()
 
+    val negativeTint = MaterialTheme.appColors.dangerTint
     LpgShell(stringResource(spec.title), navController, onLogout, ui) {
         ReportTable(
             columns = columns,
             data = rows,
             footerRows = footer,
+            // A row with any figure below zero gets a light red tint (web 65f8b537).
+            rowBackground = { r, _ ->
+                negativeTint.takeIf {
+                    spec.cols.any { c -> (c.fmt == Fmt.QTY || c.fmt == Fmt.MONEY) && r.has(c.key) && r.jNum(c.key) < 0 }
+                }
+            },
             noDataMessage = stringResource(R.string.lpg_none),
             showTable = p != null,
             reloading = loading && p != null,
