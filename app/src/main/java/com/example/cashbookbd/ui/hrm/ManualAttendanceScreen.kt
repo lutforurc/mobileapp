@@ -47,6 +47,7 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,7 +92,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The attendance statuses the store endpoint accepts, in the web's order. */
-private val ATTENDANCE_STATUSES = listOf(
+internal val ATTENDANCE_STATUSES = listOf(
     SelectorOption("present", "Present"),
     SelectorOption("absent", "Absent"),
     SelectorOption("half_day", "Half Day"),
@@ -922,6 +923,28 @@ fun ManualAttendanceScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
+        // Register = many employees per day; Single = one employee, a month or a day (web 7bfb276f).
+        var singleTab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        Column(modifier = Modifier.fillMaxSize()) {
+        androidx.compose.material3.TabRow(selectedTabIndex = if (singleTab) 1 else 0) {
+            androidx.compose.material3.Tab(
+                selected = !singleTab,
+                onClick = { singleTab = false },
+                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_register)) },
+            )
+            androidx.compose.material3.Tab(
+                selected = singleTab,
+                onClick = { singleTab = true },
+                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_single)) },
+            )
+        }
+        if (singleTab) {
+            SingleEmployeeAttendanceTab(
+                searchEmployees = viewModel::searchEmployees,
+                statuses = ATTENDANCE_STATUSES,
+                onLogout = onLogout,
+            )
+        } else
         Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -1190,6 +1213,7 @@ fun ManualAttendanceScreen(
             }
             // Over the list, not in it: the entries stay put while it reloads.
             LoadingOverlay(state.isEntriesLoading && state.entries.isNotEmpty())
+        }
         }
     }
 }

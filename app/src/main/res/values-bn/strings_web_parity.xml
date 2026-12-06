@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="opening_off_accounts">এই ব্রাঞ্চে প্রারম্ভিক ব্যালেন্স বন্ধ আছে। নগদ আর ব্যাংক হিসাব কত টাকা নিয়ে শুরু হয়েছিল তা লিখতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
+    <string name="opening_off_accounts">এই ব্রাঞ্চে প্রারম্ভিক ব্যালেন্স বন্ধ আছে। নগদ আর ব্যাংক হিসাব কত টাকা নিয়ে শুরু হয়েছিল তা লিখতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
     <string name="opening_off_customers">এই ব্রাঞ্চে প্রারম্ভিক ব্যালেন্স বন্ধ আছে। ইম্পোর্ট করতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
     <string name="opening_off_stock">এই ব্রাঞ্চে প্রারম্ভিক স্টক বন্ধ আছে। ইম্পোর্ট করতে ব্রাঞ্চ সেটিংসে Opening চালু করুন।</string>
     <string name="unit_payment_view">দেখুন</string>
@@ -13,19 +13,63 @@
     <string name="unit_payment_bank_name">ব্যাংকের নাম</string>
     <string name="unit_payment_branch_name">শাখার নাম</string>
     <string name="unit_payment_collect_date">সংগ্রহ তারিখ</string>
-    <string name="unit_payment_collected">আদায় হয়েছে</string>
+    <string name="unit_payment_collected">আদায় হয়েছে</string>
     <string name="unit_payment_note">নোট</string>
-    <string name="subscription_blocked_title">সাবস্ক্রিপশনের মেয়াদ শেষ</string>
-    <string name="subscription_blocked_title_plan">%1$s — সাবস্ক্রিপশনের মেয়াদ শেষ</string>
-    <string name="subscription_blocked_plan_ended">প্ল্যান শেষ হয়েছে: %1$s</string>
-    <string name="subscription_blocked_grace_ended">অতিরিক্ত সময় শেষ হয়েছে: %1$s</string>
-    <string name="subscription_blocked_data_safe">আপনার সব তথ্য অক্ষত আছে। প্ল্যান নবায়ন হলেই সবকিছু আবার চালু হবে।</string>
+    <string name="subscription_blocked_title">সাবস্ক্রিপশনের মেয়াদ শেষ</string>
+    <string name="subscription_blocked_title_plan">%1$s — সাবস্ক্রিপশনের মেয়াদ শেষ</string>
+    <string name="subscription_blocked_plan_ended">প্ল্যান শেষ হয়েছে: %1$s</string>
+    <string name="subscription_blocked_grace_ended">অতিরিক্ত সময় শেষ হয়েছে: %1$s</string>
+    <string name="subscription_blocked_data_safe">আপনার সব তথ্য অক্ষত আছে। প্ল্যান নবায়ন হলেই সবকিছু আবার চালু হবে।</string>
     <string name="subscription_blocked_pay">প্ল্যান নির্বাচন করুন ও পেমেন্ট জমা দিন</string>
     <string name="subscription_blocked_pay_title">পেমেন্ট জমা দিন</string>
     <string name="subscription_blocked_back">পেছনে</string>
-    <string name="subscription_blocked_check_again">নবায়ন করেছি — আবার যাচাই করুন</string>
+    <string name="subscription_blocked_check_again">নবায়ন করেছি — আবার যাচাই করুন</string>
     <string name="subscription_blocked_logout">লগ আউট</string>
     <string name="undelivery_do_total">DO মোট</string>
     <string name="undelivery_po_total">PO মোট</string>
     <string name="undelivery_stock_total">স্টক অর্ডারের মোট</string>
+    <string name="hrm_single_tab_register">সব কর্মচারী</string>
+    <string name="hrm_single_tab_single">একজন কর্মচারী</string>
+    <string name="hrm_single_employee">কর্মচারী</string>
+    <string name="hrm_single_entry_for">এন্ট্রি</string>
+    <string name="hrm_single_whole_month">পুরো মাস</string>
+    <string name="hrm_single_one_day">একদিন</string>
+    <string name="hrm_single_month">মাস</string>
+    <string name="hrm_single_date">তারিখ</string>
+    <string name="hrm_single_load">লোড</string>
+    <string name="hrm_single_pick_employee">আগে একজন কর্মচারী নির্বাচন করুন</string>
+    <string name="hrm_single_joined">যোগদান: %1$s</string>
+    <string name="hrm_single_mark_present">খালি কর্মদিবসগুলো উপস্থিত করুন</string>
+    <string name="hrm_single_mark_absent">খালি কর্মদিবসগুলো অনুপস্থিত করুন</string>
+    <string name="hrm_single_reset">রিসেট</string>
+    <string name="hrm_single_save">সেভ (%1$d)</string>
+    <string name="hrm_single_nothing_to_save">সেভ করার মতো কিছু বদলায়নি</string>
+    <string name="hrm_single_save_failed">সেভ হয়নি</string>
+    <string name="hrm_single_locked_banner">বন্ধ (লক) দিনগুলো বদলানো যাবে না।</string>
+    <string name="hrm_single_working_day">কর্মদিবস</string>
+    <string name="hrm_single_status">অবস্থা</string>
+    <string name="hrm_single_not_entered">লেখা হয়নি</string>
+    <string name="hrm_single_in_time">প্রবেশ</string>
+    <string name="hrm_single_out_time">প্রস্থান</string>
+    <string name="hrm_single_remarks">মন্তব্য</string>
+    <string name="hrm_single_unsaved">(সেভ হয়নি)</string>
+    <string name="hrm_single_before_joining">যোগদানের আগে</string>
+    <string name="hrm_single_future">ভবিষ্যতের দিন</string>
+    <string name="hrm_single_locked">বন্ধ: বেতন শিট তৈরি হয়েছে</string>
+    <string name="hrm_single_on_leave">অনুমোদিত ছুটি: %1$s</string>
+    <string name="hrm_single_approved">অনুমোদিত (শুধু দেখা যাবে)</string>
+    <string name="hrm_single_approved_editing">অনুমোদিত: সেভ করলে আবার অপেক্ষমাণ হবে</string>
+    <string name="hrm_single_hint">শুধু বদলানো দিনগুলোই সেভ হয়, একটি একটি করে, হাজিরা খাতার একই নিয়মে। ছুটির দিন ও সাপ্তাহিক ছুটি আগে থেকেই চিহ্নিত থাকে; দ্রুত বাটনগুলো শুধু এন্ট্রি-ছাড়া কর্মদিবস ভরে, শিফটের সময় দিয়ে।</string>
+    <plurals name="hrm_single_marked">
+        <item quantity="one">দিন চিহ্নিত হলো: %1$d</item>
+        <item quantity="other">দিন চিহ্নিত হলো: %1$d</item>
+    </plurals>
+    <plurals name="hrm_single_saved">
+        <item quantity="one">দিন সেভ হলো: %1$d</item>
+        <item quantity="other">দিন সেভ হলো: %1$d</item>
+    </plurals>
+    <plurals name="hrm_single_some_failed">
+        <item quantity="one">সেভ হয়নি: %1$d দিন। প্রতিটি দিনের পাশে কারণ দেখানো আছে।</item>
+        <item quantity="other">সেভ হয়নি: %1$d দিন। প্রতিটি দিনের পাশে কারণ দেখানো আছে।</item>
+    </plurals>
 </resources>

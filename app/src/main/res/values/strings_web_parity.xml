@@ -34,4 +34,49 @@
     <string name="undelivery_do_total">DO Total</string>
     <string name="undelivery_po_total">PO Total</string>
     <string name="undelivery_stock_total">Stock Order Total</string>
+    <!-- Attendance Register: Single Employee tab (web 7bfb276f) -->
+    <string name="hrm_single_tab_register">All Employees</string>
+    <string name="hrm_single_tab_single">Single Employee</string>
+    <string name="hrm_single_employee">Employee</string>
+    <string name="hrm_single_entry_for">Entry For</string>
+    <string name="hrm_single_whole_month">Whole month</string>
+    <string name="hrm_single_one_day">One day</string>
+    <string name="hrm_single_month">Month</string>
+    <string name="hrm_single_date">Date</string>
+    <string name="hrm_single_load">Load</string>
+    <string name="hrm_single_pick_employee">Select an employee first</string>
+    <string name="hrm_single_joined">Joined on %1$s</string>
+    <string name="hrm_single_mark_present">Mark blank working days Present</string>
+    <string name="hrm_single_mark_absent">Mark blank working days Absent</string>
+    <string name="hrm_single_reset">Reset</string>
+    <string name="hrm_single_save">Save (%1$d)</string>
+    <string name="hrm_single_nothing_to_save">Nothing changed to save</string>
+    <string name="hrm_single_save_failed">Save failed</string>
+    <string name="hrm_single_locked_banner">Locked days cannot be changed.</string>
+    <string name="hrm_single_working_day">Working day</string>
+    <string name="hrm_single_status">Status</string>
+    <string name="hrm_single_not_entered">Not entered</string>
+    <string name="hrm_single_in_time">In Time</string>
+    <string name="hrm_single_out_time">Out Time</string>
+    <string name="hrm_single_remarks">Remarks</string>
+    <string name="hrm_single_unsaved">(not saved)</string>
+    <string name="hrm_single_before_joining">Before joining</string>
+    <string name="hrm_single_future">Future day</string>
+    <string name="hrm_single_locked">Locked: salary sheet made</string>
+    <string name="hrm_single_on_leave">Approved leave: %1$s</string>
+    <string name="hrm_single_approved">Approved (read-only)</string>
+    <string name="hrm_single_approved_editing">Approved: goes back to pending when saved</string>
+    <string name="hrm_single_hint">Only changed days are saved, one by one, with the same rules as the register. Holidays and weekly holidays come marked; quick buttons fill only working days with no entry, using the shift\'s times.</string>
+    <plurals name="hrm_single_marked">
+        <item quantity="one">Days marked: %1$d</item>
+        <item quantity="other">Days marked: %1$d</item>
+    </plurals>
+    <plurals name="hrm_single_saved">
+        <item quantity="one">Days saved: %1$d</item>
+        <item quantity="other">Days saved: %1$d</item>
+    </plurals>
+    <plurals name="hrm_single_some_failed">
+        <item quantity="one">Days not saved: %1$d. The reason is shown on each day.</item>
+        <item quantity="other">Days not saved: %1$d. The reason is shown on each day.</item>
+    </plurals>
 </resources>

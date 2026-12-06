@@ -431,6 +431,27 @@ class HrmRepository(
         }
 
     /**
+     * One employee's days for a month or one day (`entries/employee-days`,
+     * web 7bfb276f): the raw payload -- `employee`, `lock_message` and `days`,
+     * each day with its type, blocks (before joining, future, locked, leave),
+     * shift times and saved entry. Read by the Single Employee tab.
+     */
+    suspend fun employeeAttendanceDays(employeeId: Long, dateFrom: String, dateTo: String): Resource<JsonObject> = request {
+        val response = api.get(
+            "hrms/attendance/entries/employee-days",
+            mapOf("employee_id" to employeeId.toString(), "date_from" to dateFrom, "date_to" to dateTo),
+        )
+        val root = bodyOf(response)?.asObjectOrNull()
+        val message = root?.text("message")
+        checkHttp(response)?.let { return@request if (!message.isNullOrBlank() && response.code() != HTTP_UNAUTHORIZED) Resource.Error(message) else it }
+        if (root?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+            return@request Resource.Error(message ?: "Couldn't load the days.")
+        }
+        unwrap(root ?: JsonObject()).asObjectOrNull()?.let { Resource.Success(it) }
+            ?: Resource.Error("Invalid response from server.")
+    }
+
+    /**
      * Saves one manual attendance entry (the web's single-entry form). Blank
      * optionals are sent as null, matching the web's `'' → null` conversion.
      */
