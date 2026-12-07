@@ -92,3 +92,14 @@ data class GoogleRefusalBody(
 data class GoogleRefusalData(
     @SerializedName("email") val email: String? = null,
 )
+
+/** One built staging demo business (`GET demo/cards`); production answers an empty list. */
+data class DemoCard(
+    @SerializedName("key") val key: String = "",
+    @SerializedName("name") val name: String = "",
+)
+
+data class DemoCardsResponse(
+    @SerializedName("success") val success: Boolean = false,
+    @SerializedName("data") val data: List<DemoCard>? = null,
+)

@@ -540,6 +540,22 @@
     <string name="lpg_address">Address</string>
     <string name="lpg_new_customer_need">Enter the name, mobile and address.</string>
     <string name="lpg_new_customer_not_found">Customer saved. Search for it to select it.</string>
+    <!-- Staging demo businesses on the sign-in page (web demoLogin). -->
+    <string name="login_demo_title">Try a demo business</string>
+    <string name="login_demo_hint">Pick a business to sign in to its demo. The demo is reset with fresh figures every day.</string>
+    <string name="login_demo_tiles">Tiles &amp; Sanitary</string>
+    <string name="login_demo_electronics">Electronics</string>
+    <string name="login_demo_lpg">LPG</string>
+    <string name="login_demo_realestate">Real Estate</string>
+    <string name="login_demo_hotel">Hotel</string>
+    <string name="login_demo_manufacturing">Manufacturing</string>
+    <string name="login_demo_hrm">Attendance &amp; Salary</string>
+    <string name="login_demo_trading">Trading</string>
+    <string name="login_demo_general">General Business</string>
+    <string name="login_demo_construction">Construction</string>
+    <string name="login_demo_resort">Resort</string>
+    <string name="login_demo_import">Import Management</string>
+    <string name="login_demo_rodcement">Rod &amp; Cement</string>
     <!-- Customers list: balance ranges beside the search box (web BalanceRangeMenu). -->
     <string name="balance_ranges_button">Balance ranges</string>
     <string name="balance_ranges_arrange">Arrange list…</string>

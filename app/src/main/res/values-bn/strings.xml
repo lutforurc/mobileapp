@@ -540,6 +540,22 @@
     <string name="lpg_address">ঠিকানা</string>
     <string name="lpg_new_customer_need">নাম, মোবাইল ও ঠিকানা লিখুন।</string>
     <string name="lpg_new_customer_not_found">কাস্টমার সেভ হয়েছে। নির্বাচন করতে খুঁজে নিন।</string>
+    <!-- Staging demo businesses on the sign-in page (web demoLogin). -->
+    <string name="login_demo_title">ডেমো ব্যবসা দেখুন</string>
+    <string name="login_demo_hint">একটি ব্যবসা নির্বাচন করুন, তার ডেমোতে সরাসরি ঢুকে যাবেন। ডেমো প্রতিদিন নতুন হিসাব দিয়ে আবার সাজানো হয়।</string>
+    <string name="login_demo_tiles">টাইলস ও স্যানিটারি</string>
+    <string name="login_demo_electronics">ইলেকট্রনিক্স</string>
+    <string name="login_demo_lpg">এলপিজি</string>
+    <string name="login_demo_realestate">রিয়েল এস্টেট</string>
+    <string name="login_demo_hotel">হোটেল</string>
+    <string name="login_demo_manufacturing">ম্যানুফ্যাকচারিং</string>
+    <string name="login_demo_hrm">হাজিরা ও বেতন</string>
+    <string name="login_demo_trading">ট্রেডিং</string>
+    <string name="login_demo_general">জেনারেল বিজনেস</string>
+    <string name="login_demo_construction">নির্মাণ</string>
+    <string name="login_demo_resort">রিসোর্ট</string>
+    <string name="login_demo_import">আমদানি ব্যবস্থাপনা</string>
+    <string name="login_demo_rodcement">রড ও সিমেন্ট</string>
     <!-- Customers list: balance ranges beside the search box (web BalanceRangeMenu). -->
     <string name="balance_ranges_button">ব্যালেন্স সীমা</string>
     <string name="balance_ranges_arrange">তালিকা সাজান…</string>

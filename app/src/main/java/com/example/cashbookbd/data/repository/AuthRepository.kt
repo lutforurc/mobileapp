@@ -122,10 +122,24 @@ class AuthRepository(
         identifier: String,
         password: String,
         rememberMe: Boolean,
+    ): LoginResult = answer(rememberMe) { api.login(LoginRequest(login = identifier.trim(), password = password)) }
+
+    /** The staging demo businesses for the sign-in page; empty anywhere else or on failure. */
+    suspend fun demoCards(): List<com.example.cashbookbd.data.remote.dto.DemoCard> = withContext(ioDispatcher) {
+        runCatching { api.demoCards().body()?.data.orEmpty().filter { it.key.isNotBlank() } }.getOrDefault(emptyList())
+    }
+
+    /** Signs in as a staging demo business; answers like [login]. */
+    suspend fun demoLogin(key: String, rememberMe: Boolean): LoginResult =
+        answer(rememberMe) { api.demoLogin(mapOf("demo" to key)) }
+
+    private suspend fun answer(
+        rememberMe: Boolean,
+        call: suspend () -> retrofit2.Response<com.example.cashbookbd.data.remote.dto.LoginResponse>,
     ): LoginResult =
         withContext(ioDispatcher) {
             try {
-                val response = api.login(LoginRequest(login = identifier.trim(), password = password))
+                val response = call()
 
                 if (!response.isSuccessful) {
                     // 403 with error.code 10010 means the plan's device limit is

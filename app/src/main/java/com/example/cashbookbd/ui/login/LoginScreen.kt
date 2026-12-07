@@ -333,8 +333,59 @@ fun LoginScreen(
             }
         }
         }
+
+        // Staging demo businesses (web DemoLoginAccounts): the server lists them only on staging.
+        val demoCards by viewModel.demoCards.collectAsStateWithLifecycle()
+        if (demoCards.isNotEmpty()) {
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = stringResource(R.string.login_demo_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = AppFontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.login_demo_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            demoCards.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { card ->
+                        SecondaryButton(
+                            text = demoCardName(card.key, card.name),
+                            onClick = { keyboardController?.hide(); viewModel.demoLogin(card.key) },
+                            enabled = !uiState.isLoading,
+                            trailingIcon = Icons.AutoMirrored.Filled.Login,
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
     }
     }
+}
+
+/** The web's demoLogin.cards names, in the app's language; an unknown key keeps the server's name. */
+@Composable
+private fun demoCardName(key: String, fallback: String): String = when (key) {
+    "tiles" -> stringResource(R.string.login_demo_tiles)
+    "electronics" -> stringResource(R.string.login_demo_electronics)
+    "lpg" -> stringResource(R.string.login_demo_lpg)
+    "realestate" -> stringResource(R.string.login_demo_realestate)
+    "hotel" -> stringResource(R.string.login_demo_hotel)
+    "manufacturing" -> stringResource(R.string.login_demo_manufacturing)
+    "hrm" -> stringResource(R.string.login_demo_hrm)
+    "trading" -> stringResource(R.string.login_demo_trading)
+    "general" -> stringResource(R.string.login_demo_general)
+    "construction" -> stringResource(R.string.login_demo_construction)
+    "resort" -> stringResource(R.string.login_demo_resort)
+    "import" -> stringResource(R.string.login_demo_import)
+    "rodcement" -> stringResource(R.string.login_demo_rodcement)
+    else -> fallback
 }
 
 /**

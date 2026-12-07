@@ -51,6 +51,14 @@ interface ApiService {
     @POST("login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
 
+    /** GET {BASE_URL}/demo/cards -- public; the staging demo businesses, empty off staging. */
+    @GET("demo/cards")
+    suspend fun demoCards(): Response<com.example.cashbookbd.data.remote.dto.DemoCardsResponse>
+
+    /** POST {BASE_URL}/demo/login -- public; `{demo: key}` in, a login's answer out (the server holds the password). */
+    @POST("demo/login")
+    suspend fun demoLogin(@Body body: Map<String, String>): Response<LoginResponse>
+
     /**
      * POST {BASE_URL}/login/release-device — signs a device out from the login
      * screen (pre-auth) when the plan's device limit is full. Credentials are

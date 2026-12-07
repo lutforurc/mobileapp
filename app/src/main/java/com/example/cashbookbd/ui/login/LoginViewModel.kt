@@ -50,10 +50,28 @@ class LoginViewModel(
         val state = _uiState.value
         if (!state.isSubmitEnabled) return
 
+        signIn { authRepository.login(state.identifier, state.password, state.rememberMe) }
+    }
+
+    /** The staging demo cards under the form (web DemoLoginAccounts); empty off staging. */
+    private val _demoCards = MutableStateFlow<List<com.example.cashbookbd.data.remote.dto.DemoCard>>(emptyList())
+    val demoCards: StateFlow<List<com.example.cashbookbd.data.remote.dto.DemoCard>> = _demoCards.asStateFlow()
+
+    init {
+        viewModelScope.launch { _demoCards.value = authRepository.demoCards() }
+    }
+
+    /** Signs in as a demo business; the server holds its login, so no fields are needed. */
+    fun demoLogin(key: String) {
+        if (_uiState.value.isLoading) return
+        signIn { authRepository.demoLogin(key, _uiState.value.rememberMe) }
+    }
+
+    private fun signIn(call: suspend () -> LoginResult) {
         _uiState.update { it.copy(isLoading = true, errorMessage = null, deviceLimit = null, deviceLimitError = null) }
 
         viewModelScope.launch {
-            when (val result = authRepository.login(state.identifier, state.password, state.rememberMe)) {
+            when (val result = call()) {
                 is LoginResult.Success -> {
                     // Load the user's permissions before entering the app so menus
                     // and screens gate correctly. A settings failure here isn't fatal:
