@@ -5,45 +5,45 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "হিসাবের তালিকার সবচেয়ে উপরের স্তর; নিচের স্তরগুলো এই স্তরের নিচে সাজানো হয়।",
+    "intro": "হিসাবের তালিকার সবচেয়ে উপরের স্তর; নিচের স্তরগুলো এই স্তরের নিচে সাজানো হয়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L1", "steps": ["Search বক্সে নাম লিখে Search করুন।", "Sl. No. ও Chart of Account L1 দেখা যায়; Action ঘরে অনুমতি না থাকলে Don't have permission লেখা থাকে।", "কোম্পানিতে বাংলা চালু থাকলে বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিলে শুধু যেগুলোর বাংলা নাম এখনো লেখা হয়নি সেগুলো আসে।"] },
-      { "heading": "সতর্কতা", "warning": "এই স্তর শুধু দেখার — নতুন হিসাব নিচের স্তরে যোগ করতে হয়।" }
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L1", "steps": ["Search বক্সে নাম লিখে Search করুন।", "Sl. No. ও Chart of Account L1 দেখা যায়; Action ঘরে অনুমতি না থাকলে Don't have permission লেখা থাকে।", "কোম্পানিতে বাংলা চালু থাকলে বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিলে শুধু যেগুলোর বাংলা নাম এখনো লেখা হয়নি সেগুলো আসে।"] },
+      { "heading": "সতর্কতা", "warning": "এই স্তর শুধু দেখার — নতুন হিসাব নিচের স্তরে যোগ করতে হয়।" }
     ]
   },
   "coa-l2": {
-    "title": "হিসাবের তালিকা — দ্বিতীয় স্তর",
+    "title": "হিসাবের তালিকা — দ্বিতীয় স্তর",
     "module": "Chart of Accounts",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রথম স্তরের নিচের হিসাবের দল; কোন দল কোন প্রথম স্তরের অধীনে তা এখানে দেখা যায়।",
+    "intro": "প্রথম স্তরের নিচের হিসাবের দল; কোন দল কোন প্রথম স্তরের অধীনে তা এখানে দেখা যায়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L2", "steps": ["All Chart of Accounts L1 নির্বাচন করুন (অথবা সব রাখুন) এবং Search করুন।", "Sl. No., Chart of Account L2, Chart of Account L1 ও Action দেখা যায়।", "Action-এর আইকন দিয়ে Edit বা Delete; বইয়ের আইকনে সেই হিসাবের লেজার খোলে।", "বাংলা চালু থাকলে L2 ও তার L1-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকি নামগুলো খুঁজে পূরণ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "কোনো L1 বাছলে শুধু তার অধীনের L2 দেখায়; খালি তালিকায় বলে ওই L1-এর কোনো L2 নেই।" }
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L2", "steps": ["All Chart of Accounts L1 নির্বাচন করুন (অথবা সব রাখুন) এবং Search করুন।", "Sl. No., Chart of Account L2, Chart of Account L1 ও Action দেখা যায়।", "Action-এর আইকন দিয়ে Edit বা Delete; বইয়ের আইকনে সেই হিসাবের লেজার খোলে।", "বাংলা চালু থাকলে L2 ও তার L1-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকি নামগুলো খুঁজে পূরণ করুন।"] },
+      { "heading": "সতর্কতা", "warning": "কোনো L1 বাছলে শুধু তার অধীনের L2 দেখায়; খালি তালিকায় বলে ওই L1-এর কোনো L2 নেই।" }
     ]
   },
   "coa-l3": {
-    "title": "হিসাবের তালিকা — তৃতীয় স্তর",
+    "title": "হিসাবের তালিকা — তৃতীয় স্তর",
     "module": "Chart of Accounts",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "দ্বিতীয় স্তরের নিচের হিসাবের দল, যেখান থেকে Accounts Head তৈরি হয়।",
+    "intro": "দ্বিতীয় স্তরের নিচের হিসাবের দল, যেখান থেকে Accounts Head তৈরি হয়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L3", "steps": ["All Chart of Accounts L1 নির্বাচন করুন, তারপর দ্বিতীয় বাছাইয়ে All Chart of Accounts L2।", "Search করে Sl. No., Chart of Account L3, Chart of Account L2, Source Name ও Action দেখুন।", "New COA L3 দিয়ে নতুন দল; Action-এর Ledger / Edit / Delete দিয়ে কাজ করুন।", "বাংলা চালু থাকলে L3 ও তার L2-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকিগুলো খুঁজুন।"] },
-      { "heading": "সতর্কতা", "warning": "শেয়ার করা (shared) দলে Edit বা Delete থাকে না — সেটি কোম্পানির সাধারণ হিসাব।" }
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → CoA L3", "steps": ["All Chart of Accounts L1 নির্বাচন করুন, তারপর দ্বিতীয় বাছাইয়ে All Chart of Accounts L2।", "Search করে Sl. No., Chart of Account L3, Chart of Account L2, Source Name ও Action দেখুন।", "New COA L3 দিয়ে নতুন দল; Action-এর Ledger / Edit / Delete দিয়ে কাজ করুন।", "বাংলা চালু থাকলে L3 ও তার L2-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকিগুলো খুঁজুন।"] },
+      { "heading": "সতর্কতা", "warning": "শেয়ার করা (shared) দলে Edit বা Delete থাকে না — সেটি কোম্পানির সাধারণ হিসাব।" }
     ]
   },
   "coa-l3-form": {
-    "title": "তৃতীয় স্তরের হিসাব তৈরি",
+    "title": "তৃতীয় স্তরের হিসাব তৈরি",
     "module": "Chart of Accounts",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নতুন তৃতীয় স্তরের হিসাব তৈরি বা বদলানোর ফর্ম।",
+    "intro": "নতুন তৃতীয় স্তরের হিসাব তৈরি বা বদলানোর ফর্ম।",
     "sections": [
-      { "heading": "ফর্ম", "menu": "Customer & Supplier → Chart of Accounts → CoA L3 → New COA L3", "steps": ["Chart of Accounts (Level-2) নির্বাচন করুন; তালিকায় Select COA L2 লেখা থাকে।", "Source থাকলে নির্বাচন করুন।", "Accounts Group Head লিখে SAVE / UPDATE করুন; Back দিয়ে ফিরুন।", "কোম্পানিতে বাংলা চালু থাকলে Accounts Group Head ঘরের ভেতরে ডানের ENG | বাংলা সুইচে বাংলা নাম — বাংলা চালু থাকায় এটাও আবশ্যক।"] },
+      { "heading": "ফর্ম", "menu": "Customer & Supplier → Chart of Accounts → CoA L3 → New COA L3", "steps": ["Chart of Accounts (Level-2) নির্বাচন করুন; তালিকায় Select COA L2 লেখা থাকে।", "Source থাকলে নির্বাচন করুন।", "Accounts Group Head লিখে SAVE / UPDATE করুন; Back দিয়ে ফিরুন।", "কোম্পানিতে বাংলা চালু থাকলে Accounts Group Head ঘরের ভেতরে ডানের ENG | বাংলা সুইচে বাংলা নাম — বাংলা চালু থাকায় এটাও আবশ্যক।"] },
       { "heading": "সতর্কতা", "warning": "Level-2 ও Accounts Group Head দুটোই লাগবে। Shared হিসাব হলে এই ফর্মে বদলানো যাবে না।" }
     ]
   },
@@ -55,8 +55,8 @@
     "video": "",
     "intro": "যে হিসাবগুলোতে সত্যিকার লেনদেন বসে — Accounts Head-এর তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → Accounts Head List", "steps": ["All Chart of Accounts L1 ও L2 নির্বাচন করুন, Search করুন।", "Sl. No., Accounts Head, Group Head ও Action দেখা যায়।", "New Head Entry দিয়ে নতুন হিসাব; Ledger / Edit / Delete দিয়ে কাজ করুন।", "বাংলা চালু থাকলে Accounts Head ও Group Head-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকিগুলো খুঁজুন।"] },
-      { "heading": "সতর্কতা", "warning": "যে হিসাবে লেনদেন হয়েছে সেটি মোছা যায় না; বদলালে পুরনো রিপোর্টের অর্থ বদলে যেতে পারে।" }
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Chart of Accounts → Accounts Head List", "steps": ["All Chart of Accounts L1 ও L2 নির্বাচন করুন, Search করুন।", "Sl. No., Accounts Head, Group Head ও Action দেখা যায়।", "New Head Entry দিয়ে নতুন হিসাব; Ledger / Edit / Delete দিয়ে কাজ করুন।", "বাংলা চালু থাকলে Accounts Head ও Group Head-এর বাংলা নাম দেখায়; “বাংলা নাম নেই” টিক দিয়ে বাকিগুলো খুঁজুন।"] },
+      { "heading": "সতর্কতা", "warning": "যে হিসাবে লেনদেন হয়েছে সেটি মোছা যায় না; বদলালে পুরনো রিপোর্টের অর্থ বদলে যেতে পারে।" }
     ]
   },
   "coa-l4-form": {
@@ -67,8 +67,8 @@
     "video": "",
     "intro": "নতুন Accounts Head তৈরি বা বদলানোর ফর্ম।",
     "sections": [
-      { "heading": "ফর্ম", "menu": "Customer & Supplier → Chart of Accounts → Accounts Head List → New Head Entry", "steps": ["Accounts Group Head ঘরে Search for a Reference দিয়ে দল খুঁজে নির্বাচন করুন।", "Reporting To নির্বাচন করুন।", "Accounts Head Name লিখে SAVE / UPDATE করুন।", "কোম্পানিতে বাংলা চালু থাকলে Accounts Head Name ঘরের ভেতরে ডানের ENG | বাংলা সুইচে বাংলা নাম — বাংলা চালু থাকায় এটাও আবশ্যক।"] },
-      { "heading": "সতর্কতা", "warning": "Group Head, Reporting To ও Accounts Head — তিনটিই লাগবে। শেয়ার করা হিসাব এখানে বদলানো যায় না।" }
+      { "heading": "ফর্ম", "menu": "Customer & Supplier → Chart of Accounts → Accounts Head List → New Head Entry", "steps": ["Accounts Group Head ঘরে Search for a Reference দিয়ে দল খুঁজে নির্বাচন করুন।", "Reporting To নির্বাচন করুন।", "Accounts Head Name লিখে SAVE / UPDATE করুন।", "কোম্পানিতে বাংলা চালু থাকলে Accounts Head Name ঘরের ভেতরে ডানের ENG | বাংলা সুইচে বাংলা নাম — বাংলা চালু থাকায় এটাও আবশ্যক।"] },
+      { "heading": "সতর্কতা", "warning": "Group Head, Reporting To ও Accounts Head — তিনটিই লাগবে। শেয়ার করা হিসাব এখানে বদলানো যায় না।" }
     ]
   },
   "account-opening-balance": {
@@ -77,11 +77,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বই শুরুর দিনে ক্যাশ, ব্যাংক ও মোবাইল ব্যাংকিং অ্যাকাউন্টে কত ছিল তা লেখা হয়; প্রতিটি অঙ্ক একটি জার্নাল ভাউচার হয়ে বসে।",
+    "intro": "বই শুরুর দিনে ক্যাশ, ব্যাংক ও মোবাইল ব্যাংকিং অ্যাকাউন্টে কত ছিল তা লেখা হয়; প্রতিটি অঙ্ক একটি জার্নাল ভাউচার হয়ে বসে।",
     "sections": [
-      { "heading": "ব্যালেন্স লেখা", "menu": "Customer & Supplier → Chart of Accounts → Bank Opening", "steps": ["Search দিয়ে অ্যাকাউন্ট খুঁজুন; প্রতিটি দলের নিচে Sl. No., Account ও Opening দেখা যায়।", "Opening ঘরে অঙ্ক লিখে সারির Save চাপুন; ভুল হলে Cancel।", "নিচে Total opening মোট দেখায়; ভাউচার নম্বরে চাপলে লেজার খোলে।"] },
-      { "heading": "মুছে ফেলা", "steps": ["Delete দিলে প্রশ্ন আসে — ভাউচার Recycle Bin-এ যায়, অ্যাকাউন্ট মোছে না।", "Inactive ব্যাজ থাকা অ্যাকাউন্টের শুরুর ব্যালেন্স মোছা যায়, বদলানো যায় না।"] },
-      { "heading": "সতর্কতা", "warning": "শাখায় opening বন্ধ থাকলে কিছুই দেখাবে না; শাখার সেটিং থেকে চালু করুন। এখানে ছাপা বা এক্সপোর্ট নেই।" }
+      { "heading": "ব্যালেন্স লেখা", "menu": "Customer & Supplier → Chart of Accounts → Bank Opening", "steps": ["Search দিয়ে অ্যাকাউন্ট খুঁজুন; প্রতিটি দলের নিচে Sl. No., Account ও Opening দেখা যায়।", "Opening ঘরে অঙ্ক লিখে সারির Save চাপুন; ভুল হলে Cancel।", "নিচে Total opening মোট দেখায়; ভাউচার নম্বরে চাপলে লেজার খোলে।"] },
+      { "heading": "মুছে ফেলা", "steps": ["Delete দিলে প্রশ্ন আসে — ভাউচার Recycle Bin-এ যায়, অ্যাকাউন্ট মোছে না।", "Inactive ব্যাজ থাকা অ্যাকাউন্টের শুরুর ব্যালেন্স মোছা যায়, বদলানো যায় না।"] },
+      { "heading": "সতর্কতা", "warning": "শাখায় opening বন্ধ থাকলে কিছুই দেখাবে না; শাখার সেটিং থেকে চালু করুন। এখানে ছাপা বা এক্সপোর্ট নেই।" }
     ]
   }
 }

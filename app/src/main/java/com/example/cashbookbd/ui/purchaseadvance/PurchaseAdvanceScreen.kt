@@ -187,9 +187,9 @@ fun PurchaseAdvanceScreen(
                 }
 
                 Text(
-                    text = "অগ্রিমের টাকায় কেনা পণ্য এখানে নয়, ক্রয়ের স্ক্রিনে এন্ট্রি হয় " +
-                        "(Accounts Transaction, Payment-এ \"Advance\")। এটা বেতনের লোন নয়; " +
-                        "বেতন থেকে কাটা হয় না।",
+                    text = "অগ্রিমের টাকায় কেনা পণ্য এখানে নয়, ক্রয়ের স্ক্রিনে এন্ট্রি হয় " +
+                        "(Accounts Transaction, Payment-এ \"Advance\")। এটা বেতনের লোন নয়; " +
+                        "বেতন থেকে কাটা হয় না।",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.appColors.textOnScreenMuted,
                 )
@@ -480,8 +480,8 @@ private fun LedgerDialog(state: PurchaseAdvanceUiState, viewModel: PurchaseAdvan
                             danger = ledger.balance < 0,
                         )
                         Text(
-                            text = "Debit: কর্মচারীর হাতে দেওয়া টাকা। Credit: তাঁর কেনা পণ্য বা " +
-                                "ফেরত দেওয়া টাকা। Balance-এর পাশে Dr মানে তাঁর হাতে টাকা আছে, " +
+                            text = "Debit: কর্মচারীর হাতে দেওয়া টাকা। Credit: তাঁর কেনা পণ্য বা " +
+                                "ফেরত দেওয়া টাকা। Balance-এর পাশে Dr মানে তাঁর হাতে টাকা আছে, " +
                                 "Cr মানে প্রতিষ্ঠান তাঁর কাছে দেনা।",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.appColors.textOnScreenMuted,

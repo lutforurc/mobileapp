@@ -5,10 +5,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বইয়ের প্রতিটি এন্ট্রি ব্যাংকের স্টেটমেন্টের সাথে মিলিয়ে পার্থক্য দেখা হয় এবং মাস বন্ধ করা হয়।",
+    "intro": "বইয়ের প্রতিটি এন্ট্রি ব্যাংকের স্টেটমেন্টের সাথে মিলিয়ে পার্থক্য দেখা হয় এবং মাস বন্ধ করা হয়।",
     "sections": [
       { "heading": "মিলানো", "menu": "Accounts → Bank Reconciliation", "steps": ["Account ও Statement up to নির্বাচন করুন; Only what has not cleared টিক দিন।", "The bank says ঘরে ব্যাংকের ব্যালেন্স দিন।", "What the books say, cheques written not presented ও paid in not credited দেখে পার্থক্য মেলান।", "মিললে Close this month; ভুল হলে Open it again।"] },
-      { "heading": "তালিকা", "steps": ["Date, Voucher, What it was, Paid in, Paid out ও On the statement দেখা যায়।", "Print দিয়ে মিলানোর শিট ছাপে; Months already done-এ আগের মাসের লিংক থাকে।"] },
+      { "heading": "তালিকা", "steps": ["Date, Voucher, What it was, Paid in, Paid out ও On the statement দেখা যায়।", "Print দিয়ে মিলানোর শিট ছাপে; Months already done-এ আগের মাসের লিংক থাকে।"] },
       { "heading": "সতর্কতা", "warning": "পার্থক্য সাধারণত ব্যাংক চার্জ বা সুদ — তার ভাউচার লিখুন বা বাদ পড়া এন্ট্রি টিক দিন। ব্যাংকের তারিখের ব্যালেন্স না দিলে মিলানো হবে না।" }
     ]
   },
@@ -20,7 +20,7 @@
     "video": "",
     "intro": "বছরের জন্য প্রতিটি খাতের বাজেট ও এখন পর্যন্ত প্রকৃত খরচ তুলনা করে।",
     "sections": [
-      { "heading": "তুলনা", "menu": "Accounts → Budget Against Actual", "steps": ["Branch, Year ending ও Project নির্বাচন করুন (The branch as a whole রাখলে পুরো শাখা)।", "Head, Budget for the year, Should have spent, Actually spent ও Left for the year দেখা যায়।", "Left for the year ঘরে বাজেট লিখে রাখা যায়; নিচে Total।"] },
+      { "heading": "তুলনা", "menu": "Accounts → Budget Against Actual", "steps": ["Branch, Year ending ও Project নির্বাচন করুন (The branch as a whole রাখলে পুরো শাখা)।", "Head, Budget for the year, Should have spent, Actually spent ও Left for the year দেখা যায়।", "Left for the year ঘরে বাজেট লিখে রাখা যায়; নিচে Total।"] },
       { "heading": "সতর্কতা", "warning": "শাখা বা বছর না বাছলে সংখ্যা অর্থহীন; প্রকল্পভিত্তিক খরচ আলাদা দেখতে Project নির্বাচন করুন।" }
     ]
   },
@@ -30,11 +30,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নেওয়া ও দেওয়া প্রতিটি চেকের কাগজপত্রের অবস্থা — হাতে, ব্যাংকে, পরিশোধিত, ফেরত বা বাতিল।",
+    "intro": "নেওয়া ও দেওয়া প্রতিটি চেকের কাগজপত্রের অবস্থা — হাতে, ব্যাংকে, পরিশোধিত, ফেরত বা বাতিল।",
     "sections": [
-      { "heading": "চেক লেখা", "menu": "Accounts → Cheque Register", "steps": ["Write one in চাপুন; Which way (Taken in / Given out) নির্বাচন করুন।", "Cheque no, Drawn on, Amount, Dated, Whose, Our account, Voucher no ও Note দিন।", "Save চাপুন; সারিতে banked, cleared, returned, cancelled দিয়ে অবস্থা বদলান।"] },
-      { "heading": "ফেরত চেক", "steps": ["সারির returned চেপে Returned on, What the memo said ও The bank's charge দিন।", "Charge goes to নির্বাচন করুন; Put it back চাপুন — রিসিভের ভাউচার উল্টে যায়।"] },
-      { "heading": "সতর্কতা", "warning": "ব্যাংকে দেওয়া ও পরিশোধ হওয়া শুধু কাগজের তথ্য — এতে কিছু পোস্ট হয় না। ফেরত চেকই একমাত্র ব্যতিক্রম। ভাউচার নম্বর না দিলে ফেরত স্বয়ংক্রিয়ভাবে মেলানো যাবে না।" }
+      { "heading": "চেক লেখা", "menu": "Accounts → Cheque Register", "steps": ["Write one in চাপুন; Which way (Taken in / Given out) নির্বাচন করুন।", "Cheque no, Drawn on, Amount, Dated, Whose, Our account, Voucher no ও Note দিন।", "Save চাপুন; সারিতে banked, cleared, returned, cancelled দিয়ে অবস্থা বদলান।"] },
+      { "heading": "ফেরত চেক", "steps": ["সারির returned চেপে Returned on, What the memo said ও The bank's charge দিন।", "Charge goes to নির্বাচন করুন; Put it back চাপুন — রিসিভের ভাউচার উল্টে যায়।"] },
+      { "heading": "সতর্কতা", "warning": "ব্যাংকে দেওয়া ও পরিশোধ হওয়া শুধু কাগজের তথ্য — এতে কিছু পোস্ট হয় না। ফেরত চেকই একমাত্র ব্যতিক্রম। ভাউচার নম্বর না দিলে ফেরত স্বয়ংক্রিয়ভাবে মেলানো যাবে না।" }
     ]
   },
   "employee-loan": {
@@ -43,28 +43,28 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কর্মচারীকে দেওয়া ঋণ লেখা বা বদলানোর এন্ট্রি।",
+    "intro": "কর্মচারীকে দেওয়া ঋণ লেখা বা বদলানোর এন্ট্রি।",
     "sections": [
-      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "অনুমোদিত ঋণ বদলানো যায় না। কর্মচারী বা অঙ্ক না দিলে সেভ হবে না।" }
+      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "অনুমোদিত ঋণ বদলানো যায় না। কর্মচারী বা অঙ্ক না দিলে সেভ হবে না।" }
     ]
   },
   "purchase-advance": {
-    "title": "কর্মচারীর ক্রয় অগ্রিম",
+    "title": "কর্মচারীর ক্রয় অগ্রিম",
     "module": "Accounts",
     "updated": "14/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "পণ্য কেনার জন্য কর্মচারীকে আগাম টাকা দেওয়া, আর পরে মেমো অনুযায়ী তা সমন্বয় করা। কার হাতে কত টাকা আছে তা এক জায়গায় দেখা যায়।",
+    "intro": "পণ্য কেনার জন্য কর্মচারীকে আগাম টাকা দেওয়া, আর পরে মেমো অনুযায়ী তা সমন্বয় করা। কার হাতে কত টাকা আছে তা এক জায়গায় দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.advance.view permission থাকলে। অগ্রিম দেওয়া ও সমন্বয়ের জন্য purchase.advance.create লাগে।"] },
-      { "heading": "অগ্রিম দেওয়া", "menu": "Transaction → Purchase Advance", "steps": ["Give advance নির্বাচন করুন, Employee নির্বাচন করুন, Amount লিখুন।", "টাকা Cash থেকে গেলে Cash, ব্যাংক থেকে গেলে Bank বেছে Bank Account দিন।", "Note ঐচ্ছিক। Give advance চাপলে ভাউচার তৈরি হয় আর কর্মচারীর Balance বাড়ে।", "কর্মচারীর হাতে আগের অগ্রিম খোলা থাকলে স্ক্রিন তা জানিয়ে দেয়; তবু নতুন অগ্রিম দেওয়া যায়।"] },
-      { "heading": "অগ্রিমের টাকায় কেনা পণ্য", "steps": ["পণ্য এই স্ক্রিনে এন্ট্রি হয় না। Transaction → Asset & Inventory Purchase-এ ক্রয় লিখে Payment Details-এ Advance বেছে কর্মচারীকে নির্বাচন করুন।", "বিলের টাকা কর্মচারীর Balance থেকে নিজে থেকে কমে যায়।"] },
-      { "heading": "সমন্বয় (Settle)", "steps": ["Settle বেছে Employee নির্বাচন করুন। স্ক্রিন বলে দেয় কোন দিকে টাকা যাবে।", "কর্মচারীর হাতে টাকা থাকলে Receive back: তিনি যা ফেরত দিলেন তা লিখুন (পুরোটা বা আংশিক)।", "বিল অগ্রিমের চেয়ে বেশি হয়ে থাকলে Pay the difference: তাঁকে যা দেওয়া হলো তা লিখুন।", "Balance-এর চেয়ে বেশি অঙ্ক নেওয়া বা দেওয়া যায় না।"] },
-      { "heading": "তালিকা", "steps": ["তালিকায় শুধু যাঁদের Balance আছে তাঁরা দেখান; Show every employee সুইচ চালু করলে সবাই।", "Balance-এর পাশে owed to him লেখা থাকলে প্রতিষ্ঠান তাঁর কাছে দেনা। Days open হলো শেষ অগ্রিমের পর কত দিন গেছে।"] },
-      { "heading": "Ledger", "steps": ["কর্মচারীর সারিতে Ledger চাপলে তাঁর Ledger আলাদা জানালায় খোলে; Esc চাপলে বা জানালার বাইরে চাপলে বন্ধ হয়। From ও To তারিখ দিয়ে Show চাপুন; শুরুতে চলতি মাস দেখায়।", "প্রথম সারি Opening Balance (From-এর আগের সব হিসাব)। তারপর প্রতিটা এন্ট্রি: Debit-এ তাঁর হাতে দেওয়া টাকা, Credit-এ তাঁর কেনা পণ্য বা ফেরত দেওয়া টাকা, আর প্রতি সারির পরে Balance।", "Balance-এর পাশে Dr মানে তাঁর হাতে প্রতিষ্ঠানের টাকা আছে; Cr মানে প্রতিষ্ঠান তাঁর কাছে দেনা। শেষ সারিতে মোট Debit, মোট Credit আর Closing Balance।", "Goods bought সারিতে চাপলে সেই বিলে কোন কোন পণ্য কত পরিমাণে, কত দরে কেনা হয়েছে তার তালিকা খোলে; আবার চাপলে বন্ধ হয়।", "Goods bought সারির Vr. No.-এ (যেমন 9-…) চাপলে পুরো ক্রয়ের ভাউচার খোলে: কে কিনেছেন, কোন দোকান থেকে, প্রতিটা পণ্যের খাত, পরিমাণ, দর ও মোট। সেখান থেকে Print-ও করা যায়।", "Print চাপলে Ledger কাগজে আসে। Print the goods under each bill সুইচ চালু থাকলে প্রতিটা বিলের নিচে পণ্যের তালিকাও ছাপে।"] },
-      { "heading": "হিসাব", "steps": ["এটা বেতনের লোন নয়। Employee Loan-এর সঙ্গে এর কোনো সমন্বয় হয় না, আর বেতন থেকে কাটা হয় না।", "অগ্রিম দেওয়ার দিন খরচ ধরা হয় না; খরচ ধরা হয় পণ্যের বিল এন্ট্রির দিন। খোলা অগ্রিম Balance Sheet-এ সম্পদ হিসেবে থাকে।", "সব এন্ট্রি ব্রাঞ্চের লেনদেনের তারিখে (উপরে Trx. Dt.) হয়; আলাদা তারিখ দেওয়া যায় না।"] },
-      { "heading": "সতর্কতা", "warning": "ভুল এন্ট্রি এখানে সংশোধন করা যায় না। Voucher Settings → Voucher Delete থেকে ভাউচারটি মুছে আবার এন্ট্রি দিন; মুছলে Balance নিজে থেকে ঠিক হয়ে যায়। উপরে লাল সতর্কতা এলে বুঝবেন অন্য কোনো স্ক্রিন থেকে অগ্রিমের খাতে সরাসরি এন্ট্রি হয়েছে; সেটি খুঁজে মুছতে হবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.advance.view permission থাকলে। অগ্রিম দেওয়া ও সমন্বয়ের জন্য purchase.advance.create লাগে।"] },
+      { "heading": "অগ্রিম দেওয়া", "menu": "Transaction → Purchase Advance", "steps": ["Give advance নির্বাচন করুন, Employee নির্বাচন করুন, Amount লিখুন।", "টাকা Cash থেকে গেলে Cash, ব্যাংক থেকে গেলে Bank বেছে Bank Account দিন।", "Note ঐচ্ছিক। Give advance চাপলে ভাউচার তৈরি হয় আর কর্মচারীর Balance বাড়ে।", "কর্মচারীর হাতে আগের অগ্রিম খোলা থাকলে স্ক্রিন তা জানিয়ে দেয়; তবু নতুন অগ্রিম দেওয়া যায়।"] },
+      { "heading": "অগ্রিমের টাকায় কেনা পণ্য", "steps": ["পণ্য এই স্ক্রিনে এন্ট্রি হয় না। Transaction → Asset & Inventory Purchase-এ ক্রয় লিখে Payment Details-এ Advance বেছে কর্মচারীকে নির্বাচন করুন।", "বিলের টাকা কর্মচারীর Balance থেকে নিজে থেকে কমে যায়।"] },
+      { "heading": "সমন্বয় (Settle)", "steps": ["Settle বেছে Employee নির্বাচন করুন। স্ক্রিন বলে দেয় কোন দিকে টাকা যাবে।", "কর্মচারীর হাতে টাকা থাকলে Receive back: তিনি যা ফেরত দিলেন তা লিখুন (পুরোটা বা আংশিক)।", "বিল অগ্রিমের চেয়ে বেশি হয়ে থাকলে Pay the difference: তাঁকে যা দেওয়া হলো তা লিখুন।", "Balance-এর চেয়ে বেশি অঙ্ক নেওয়া বা দেওয়া যায় না।"] },
+      { "heading": "তালিকা", "steps": ["তালিকায় শুধু যাঁদের Balance আছে তাঁরা দেখান; Show every employee সুইচ চালু করলে সবাই।", "Balance-এর পাশে owed to him লেখা থাকলে প্রতিষ্ঠান তাঁর কাছে দেনা। Days open হলো শেষ অগ্রিমের পর কত দিন গেছে।"] },
+      { "heading": "Ledger", "steps": ["কর্মচারীর সারিতে Ledger চাপলে তাঁর Ledger আলাদা জানালায় খোলে; Esc চাপলে বা জানালার বাইরে চাপলে বন্ধ হয়। From ও To তারিখ দিয়ে Show চাপুন; শুরুতে চলতি মাস দেখায়।", "প্রথম সারি Opening Balance (From-এর আগের সব হিসাব)। তারপর প্রতিটা এন্ট্রি: Debit-এ তাঁর হাতে দেওয়া টাকা, Credit-এ তাঁর কেনা পণ্য বা ফেরত দেওয়া টাকা, আর প্রতি সারির পরে Balance।", "Balance-এর পাশে Dr মানে তাঁর হাতে প্রতিষ্ঠানের টাকা আছে; Cr মানে প্রতিষ্ঠান তাঁর কাছে দেনা। শেষ সারিতে মোট Debit, মোট Credit আর Closing Balance।", "Goods bought সারিতে চাপলে সেই বিলে কোন কোন পণ্য কত পরিমাণে, কত দরে কেনা হয়েছে তার তালিকা খোলে; আবার চাপলে বন্ধ হয়।", "Goods bought সারির Vr. No.-এ (যেমন 9-…) চাপলে পুরো ক্রয়ের ভাউচার খোলে: কে কিনেছেন, কোন দোকান থেকে, প্রতিটা পণ্যের খাত, পরিমাণ, দর ও মোট। সেখান থেকে Print-ও করা যায়।", "Print চাপলে Ledger কাগজে আসে। Print the goods under each bill সুইচ চালু থাকলে প্রতিটা বিলের নিচে পণ্যের তালিকাও ছাপে।"] },
+      { "heading": "হিসাব", "steps": ["এটা বেতনের লোন নয়। Employee Loan-এর সঙ্গে এর কোনো সমন্বয় হয় না, আর বেতন থেকে কাটা হয় না।", "অগ্রিম দেওয়ার দিন খরচ ধরা হয় না; খরচ ধরা হয় পণ্যের বিল এন্ট্রির দিন। খোলা অগ্রিম Balance Sheet-এ সম্পদ হিসেবে থাকে।", "সব এন্ট্রি ব্রাঞ্চের লেনদেনের তারিখে (উপরে Trx. Dt.) হয়; আলাদা তারিখ দেওয়া যায় না।"] },
+      { "heading": "সতর্কতা", "warning": "ভুল এন্ট্রি এখানে সংশোধন করা যায় না। Voucher Settings → Voucher Delete থেকে ভাউচারটি মুছে আবার এন্ট্রি দিন; মুছলে Balance নিজে থেকে ঠিক হয়ে যায়। উপরে লাল সতর্কতা এলে বুঝবেন অন্য কোনো স্ক্রিন থেকে অগ্রিমের খাতে সরাসরি এন্ট্রি হয়েছে; সেটি খুঁজে মুছতে হবে।" }
     ]
   },
   "loan-balance": {
@@ -73,11 +73,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি কর্মচারীর মোট ঋণ, পরিশোধ ও বাকি — শাখা ধরে দেখা যায়।",
+    "intro": "প্রতিটি কর্মচারীর মোট ঋণ, পরিশোধ ও বাকি — শাখা ধরে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ employee.loan.balance.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "HRM → Loan → Loan Balance", "steps": ["Select All Branch নির্বাচন করুন, Search করুন।", "#, Employee Name, Designation, Total Senction, Total Payment ও Balance দেখা যায়।", "নিচে Total Balance মোট বাকি দেখায়।"] },
-      { "heading": "সতর্কতা", "warning": "এখানে ঋণ বদলানো যায় না; নতুন ঋণ বা পরিশোধ Employee Loan পাতায় লিখুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ employee.loan.balance.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "HRM → Loan → Loan Balance", "steps": ["Select All Branch নির্বাচন করুন, Search করুন।", "#, Employee Name, Designation, Total Senction, Total Payment ও Balance দেখা যায়।", "নিচে Total Balance মোট বাকি দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "এখানে ঋণ বদলানো যায় না; নতুন ঋণ বা পরিশোধ Employee Loan পাতায় লিখুন।" }
     ]
   },
   "loan-ledger": {
@@ -86,9 +86,9 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একজন কর্মচারীর ঋণের লেনদেন নির্দিষ্ট সময়ে দেখা ও ছাপা হয়।",
+    "intro": "একজন কর্মচারীর ঋণের লেনদেন নির্দিষ্ট সময়ে দেখা ও ছাপা হয়।",
     "sections": [
-      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "Sl. No, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে।"] },
+      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "Sl. No, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে।"] },
       { "heading": "সতর্কতা", "warning": "কর্মচারী না বাছলে রিপোর্ট আসে না; তারিখের বাইরের লেনদেন বাদ পড়বে।" }
     ]
   },
@@ -98,12 +98,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক শাখা থেকে অন্য শাখায় পাঠানো টাকা গ্রহণ বা উল্টে দেওয়ার জায়গা।",
+    "intro": "এক শাখা থেকে অন্য শাখায় পাঠানো টাকা গ্রহণ বা উল্টে দেওয়ার জায়গা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ interbranch.transfer.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ interbranch.transfer.view permission থাকলে।"] },
       { "heading": "গ্রহণ", "menu": "Accounts → Inter-Branch Transfer", "steps": ["Incoming ট্যাবে Status ও Reference দিন; Apply চাপুন।", "Sending Branch, Transfer Ref., Payment Date, Amount ও Note দেখে Receive করুন।"] },
-      { "heading": "পাঠানো ও উল্টানো", "steps": ["Outgoing ট্যাবে Destination Branch, Amount, Received By ও Vouchers দেখা যায়।", "Reverse Receipt বা Reverse Transfer দিয়ে ফেরানো যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Approved ভাউচার উল্টানো যায় না। অনুমোদিত লেনদেন ফেরাতে আগে অনুমোদন তুলুন।" }
+      { "heading": "পাঠানো ও উল্টানো", "steps": ["Outgoing ট্যাবে Destination Branch, Amount, Received By ও Vouchers দেখা যায়।", "Reverse Receipt বা Reverse Transfer দিয়ে ফেরানো যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Approved ভাউচার উল্টানো যায় না। অনুমোদিত লেনদেন ফেরাতে আগে অনুমোদন তুলুন।" }
     ]
   },
   "year-closing": {
@@ -112,23 +112,23 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বছরের আয়-ব্যয়ের খাতগুলো মূলধনে ঢেলে খালি করা হয়, যাতে নতুন বছর শূন্য থেকে শুরু হয়।",
+    "intro": "বছরের আয়-ব্যয়ের খাতগুলো মূলধনে ঢেলে খালি করা হয়, যাতে নতুন বছর শূন্য থেকে শুরু হয়।",
     "sections": [
       { "heading": "বন্ধ করা", "menu": "Accounts → Year Closing", "steps": ["Branch ও Year ending নির্বাচন করুন।", "The profit goes to-তে মূলধনের খাত নির্বাচন করুন; Note দিন।", "কার্ডে earned, spent, profit/loss ও যত খাত খালি হবে দেখে Close the year চাপুন।"] },
-      { "heading": "ফেরানো", "steps": ["Years closed-এ আগের বছর দেখা যায়; Undo this closing দিয়ে বন্ধ ফেরানো যায়।", "ফেরানোর পর ভাউচার বদলে আবার বছর বন্ধ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "বন্ধ করার পর ওই তারিখ পর্যন্ত বই লক থাকে — ভাউচার যোগ, বদল, মোছা বা অনুমোদন তোলা যায় না। মূলধনের খাত না বাছলে কোথায় লাভ যাবে দেখা যায় না।" }
+      { "heading": "ফেরানো", "steps": ["Years closed-এ আগের বছর দেখা যায়; Undo this closing দিয়ে বন্ধ ফেরানো যায়।", "ফেরানোর পর ভাউচার বদলে আবার বছর বন্ধ করুন।"] },
+      { "heading": "সতর্কতা", "warning": "বন্ধ করার পর ওই তারিখ পর্যন্ত বই লক থাকে — ভাউচার যোগ, বদল, মোছা বা অনুমোদন তোলা যায় না। মূলধনের খাত না বাছলে কোথায় লাভ যাবে দেখা যায় না।" }
     ]
   },
   "highlight-rules": {
-    "title": "হাইলাইটের নিয়ম",
+    "title": "হাইলাইটের নিয়ম",
     "module": "Admin",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "রিপোর্টে নির্দিষ্ট শব্দ থাকা লাইন কোন রঙে বাক্সবন্দী হবে তা ঠিক করা হয়।",
+    "intro": "রিপোর্টে নির্দিষ্ট শব্দ থাকা লাইন কোন রঙে বাক্সবন্দী হবে তা ঠিক করা হয়।",
     "sections": [
-      { "heading": "নিয়ম", "menu": "Admin → Settings → Highlight Rules", "steps": ["Phrase লিখুন (যেমন Not Yet Reports), Color, Priority ও Status নির্বাচন করুন।", "Preview-তে Sample line দেখে Add / Update চাপুন।", "তালিকায় #, Phrase, Color, Priority, Status ও Description দেখা যায়; Edit বা Delete করুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই লাইনে কয়েকটি শব্দ মিললে সবচেয়ে বেশি Priority জেতে। শব্দের ছোট অংশও মিলে যায়, তাই খুব সাধারণ শব্দ দেবেন না।" }
+      { "heading": "নিয়ম", "menu": "Admin → Settings → Highlight Rules", "steps": ["Phrase লিখুন (যেমন Not Yet Reports), Color, Priority ও Status নির্বাচন করুন।", "Preview-তে Sample line দেখে Add / Update চাপুন।", "তালিকায় #, Phrase, Color, Priority, Status ও Description দেখা যায়; Edit বা Delete করুন।"] },
+      { "heading": "সতর্কতা", "warning": "একই লাইনে কয়েকটি শব্দ মিললে সবচেয়ে বেশি Priority জেতে। শব্দের ছোট অংশও মিলে যায়, তাই খুব সাধারণ শব্দ দেবেন না।" }
     ]
   },
   "delivery": {
@@ -137,10 +137,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বিক্রয় চালান থেকে কোন পণ্য ট্রাকে কত বের হলো তা লেখা হয়; স্টক তখনই কমে।",
+    "intro": "বিক্রয় চালান থেকে কোন পণ্য ট্রাকে কত বের হলো তা লেখা হয়; স্টক তখনই কমে।",
     "sections": [
-      { "heading": "ডেলিভারি", "menu": "Invoices → Delivery", "steps": ["Invoice No. লিখে Load চাপুন।", "Ordered, Delivered, Pending দেখে Deliver Now ঘরে পরিমাণ দিন।", "Delivery Date, Challan No, Vehicle No, Driver ও Receiver-এর তথ্য ও Notes দিন।", "Total going out মিলিয়ে Save Delivery চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "চালানটি আগেই স্টক কেটে থাকলে Deliver Now কাজ করবে না — চালানটি Deduct stock on delivery চালু করে লিখতে হবে। স্টক কম থাকলে সেভের আগে সতর্কতা আসবে। Recent Deliveries থেকে Print বা Cancel করা যায়।" }
+      { "heading": "ডেলিভারি", "menu": "Invoices → Delivery", "steps": ["Invoice No. লিখে Load চাপুন।", "Ordered, Delivered, Pending দেখে Deliver Now ঘরে পরিমাণ দিন।", "Delivery Date, Challan No, Vehicle No, Driver ও Receiver-এর তথ্য ও Notes দিন।", "Total going out মিলিয়ে Save Delivery চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "চালানটি আগেই স্টক কেটে থাকলে Deliver Now কাজ করবে না — চালানটি Deduct stock on delivery চালু করে লিখতে হবে। স্টক কম থাকলে সেভের আগে সতর্কতা আসবে। Recent Deliveries থেকে Print বা Cancel করা যায়।" }
     ]
   },
   "labour-invoice": {
@@ -151,34 +151,34 @@
     "video": "",
     "intro": "সরবরাহকারীর শ্রমিকের কাজের বিল — আইটেম, পরিমাণ, দর, পেমেন্ট ও ডিসকাউন্ট।",
     "sections": [
-      { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
+      { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
     ]
   },
   "purchase-import": {
-    "title": "ক্রয় চালান আপলোড",
+    "title": "ক্রয় চালান আপলোড",
     "module": "Invoices",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "Excel বা পেস্ট করা সারি থেকে অনেক ক্রয় চালান একসাথে যাচাই করে সেভ করা হয়।",
+    "intro": "Excel বা পেস্ট করা সারি থেকে অনেক ক্রয় চালান একসাথে যাচাই করে সেভ করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.import permission থাকলে।"] },
-      { "heading": "আপলোড", "menu": "Invoices → Purchase Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিয়ে সারি দিন।", "Preview-তে Supplier, Product, Qty, Rate, Weight Variance, Payment ও Truck Number দেখুন।", "Check with Software চাপুন; Invoices, Invoice Total ও Payment Total মিলিয়ে Save Invoices দিন।"] },
-      { "heading": "সতর্কতা", "warning": "একবার সেভ হলে ফেরানোর সহজ উপায় নেই — Check-এর ফল ও মোট অঙ্ক ভালো করে দেখুন। ভুল সারি থাকলে Reset করে নতুন করে দিন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.import permission থাকলে।"] },
+      { "heading": "আপলোড", "menu": "Invoices → Purchase Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিয়ে সারি দিন।", "Preview-তে Supplier, Product, Qty, Rate, Weight Variance, Payment ও Truck Number দেখুন।", "Check with Software চাপুন; Invoices, Invoice Total ও Payment Total মিলিয়ে Save Invoices দিন।"] },
+      { "heading": "সতর্কতা", "warning": "একবার সেভ হলে ফেরানোর সহজ উপায় নেই — Check-এর ফল ও মোট অঙ্ক ভালো করে দেখুন। ভুল সারি থাকলে Reset করে নতুন করে দিন।" }
     ]
   },
   "sales-import": {
-    "title": "বিক্রয় চালান আপলোড",
+    "title": "বিক্রয় চালান আপলোড",
     "module": "Invoices",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "Excel বা পেস্ট করা সারি থেকে অনেক বিক্রয় চালান একসাথে যাচাই করে সেভ করা হয়।",
+    "intro": "Excel বা পেস্ট করা সারি থেকে অনেক বিক্রয় চালান একসাথে যাচাই করে সেভ করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ sales.import permission থাকলে।"] },
-      { "heading": "আপলোড", "menu": "Invoices → Sales Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিন।", "Preview-তে Customer, Product, Qty, Rate, Weight Variance, Received ও Truck Number দেখুন।", "Check with Software চাপুন; Invoices, Invoice Total ও Received Total মিলিয়ে Save Invoices দিন।"] },
-      { "heading": "সতর্কতা", "warning": "গ্রাহকের নাম ভুল হলে বিক্রি অন্য খাতায় যাবে; Check-এর Status দেখে তবেই সেভ করুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ sales.import permission থাকলে।"] },
+      { "heading": "আপলোড", "menu": "Invoices → Sales Import", "steps": ["Download Format দিয়ে নমুনা নামান, Upload করুন বা Paste Rows দিন।", "Preview-তে Customer, Product, Qty, Rate, Weight Variance, Received ও Truck Number দেখুন।", "Check with Software চাপুন; Invoices, Invoice Total ও Received Total মিলিয়ে Save Invoices দিন।"] },
+      { "heading": "সতর্কতা", "warning": "গ্রাহকের নাম ভুল হলে বিক্রি অন্য খাতায় যাবে; Check-এর Status দেখে তবেই সেভ করুন।" }
     ]
   },
   "tiles-combined": {
@@ -187,10 +187,10 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একই স্ক্রিনে টাইলস/স্যানিটারির ক্রয় ও বিক্রি — আলাদা পেমেন্ট ও রিসিভের ঘরসহ।",
+    "intro": "একই স্ক্রিনে টাইলস/স্যানিটারির ক্রয় ও বিক্রি — আলাদা পেমেন্ট ও রিসিভের ঘরসহ।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.combined.create permission থাকলে।"] },
-      { "heading": "চালান", "menu": "Invoices → Tiles Combined", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk. ও Received Tk. দিন।", "Date, Purchase Discount, Sales Discount ও Notes দিন।", "Purchase ও Sales অংশে Memo/Challan নম্বর-তারিখ দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Update Item করুন।", "SL. NO. · PRODUCT NAME · QUANTITY · PURCHASE RATE · PURCHASE · SALES RATE · TOTAL মিলিয়ে Save করুন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.combined.create permission থাকলে।"] },
+      { "heading": "চালান", "menu": "Invoices → Tiles Combined", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk. ও Received Tk. দিন।", "Date, Purchase Discount, Sales Discount ও Notes দিন।", "Purchase ও Sales অংশে Memo/Challan নম্বর-তারিখ দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Update Item করুন।", "SL. NO. · PRODUCT NAME · QUANTITY · PURCHASE RATE · PURCHASE · SALES RATE · TOTAL মিলিয়ে Save করুন।"] },
       { "heading": "সতর্কতা", "warning": "Purchase Rate বা Sales Rate বাদ দিলে মোট ভুল হবে; স্টক কম থাকলে সেভের আগে সতর্কতা আসবে।" }
     ]
   },
@@ -200,10 +200,10 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একই ফর্মে ট্রেডিং ব্যবসার ক্রয় ও বিক্রি; প্রতি পণ্যে ক্রয়-বিক্রয়ের দর।",
+    "intro": "একই ফর্মে ট্রেডিং ব্যবসার ক্রয় ও বিক্রি; প্রতি পণ্যে ক্রয়-বিক্রয়ের দর।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ trading.combined.create permission থাকলে।"] },
-      { "heading": "চালান", "menu": "Invoices → Trading Combined", "steps": ["Select Supplier, Select Customer ও Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Both বা Sales) ও Discount Amount দিন।", "Select Product, Bag Number, Weight Variance, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update Item করুন।", "Purchase Tk., Sales Tk., Profit / Loss মিলিয়ে Save করুন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ trading.combined.create permission থাকলে।"] },
+      { "heading": "চালান", "menu": "Invoices → Trading Combined", "steps": ["Select Supplier, Select Customer ও Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Both বা Sales) ও Discount Amount দিন।", "Select Product, Bag Number, Weight Variance, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update Item করুন।", "Purchase Tk., Sales Tk., Profit / Loss মিলিয়ে Save করুন।"] },
       { "heading": "সতর্কতা", "warning": "দুই দিকের দর না দিলে লাভ-ক্ষতি ভুল দেখাবে। একই পণ্য দুইবার যোগ করলে পরিমাণ দ্বিগুণ হবে।" }
     ]
   },
@@ -213,10 +213,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
+    "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
+      { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
     ]
   },
   "order-form": {
@@ -225,10 +225,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি পক্ষের জন্য এক বা একাধিক পণ্যের অর্ডার তৈরি বা বদলানো হয়।",
+    "intro": "একটি পক্ষের জন্য এক বা একাধিক পণ্যের অর্ডার তৈরি বা বদলানো হয়।",
     "sections": [
-      { "heading": "অর্ডার", "menu": "Admin → Orders → Orders → New Order", "steps": ["Select Branch, Order For, Order Number, Delivery Location ও Order Date দিন।", "Select Product, Order Qty, Order Rate, Contract Order Qty ও Order Type দিন।", "একাধিক পণ্যে Add Product দিয়ে Products গ্রিডে যোগ করুন।", "Note, Transaction Account, Reference Order ও Order Status ঠিক করে Save / Update করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Contract Order Qty অর্ডারের সীমা; Delivery Location ও Last Delivery Date পরে লেনদেনের সময় কাজে লাগে।" }
+      { "heading": "অর্ডার", "menu": "Admin → Orders → Orders → New Order", "steps": ["Select Branch, Order For, Order Number, Delivery Location ও Order Date দিন।", "Select Product, Order Qty, Order Rate, Contract Order Qty ও Order Type দিন।", "একাধিক পণ্যে Add Product দিয়ে Products গ্রিডে যোগ করুন।", "Note, Transaction Account, Reference Order ও Order Status ঠিক করে Save / Update করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Contract Order Qty অর্ডারের সীমা; Delivery Location ও Last Delivery Date পরে লেনদেনের সময় কাজে লাগে।" }
     ]
   },
   "avg-price": {
@@ -237,9 +237,9 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ক্রয় ও অন্যান্য খরচ মিলিয়ে একটি অর্ডারের পণ্যের প্রকৃত গড় দাম বের করা হয়।",
+    "intro": "ক্রয় ও অন্যান্য খরচ মিলিয়ে একটি অর্ডারের পণ্যের প্রকৃত গড় দাম বের করা হয়।",
     "sections": [
-      { "heading": "হিসাব", "menu": "Admin → Orders → Average Price", "steps": ["Select Branch, Select Order ও Report Type নির্বাচন করুন; Run চাপুন।", "{product} Purchase Cost-এ Total Quantity, Total Cost ও Average Per Unit দেখুন।", "Increase / Decrease ও Others Cost মিলিয়ে Net per unit দেখুন।"] },
+      { "heading": "হিসাব", "menu": "Admin → Orders → Average Price", "steps": ["Select Branch, Select Order ও Report Type নির্বাচন করুন; Run চাপুন।", "{product} Purchase Cost-এ Total Quantity, Total Cost ও Average Per Unit দেখুন।", "Increase / Decrease ও Others Cost মিলিয়ে Net per unit দেখুন।"] },
       { "heading": "সতর্কতা", "warning": "অর্ডার না বাছলে কোনো ফল আসে না; খরচের খাত বাদ পড়লে গড় দাম কম দেখাবে।" }
     ]
   },
@@ -249,11 +249,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি অর্ডারের চালান, পণ্য, গাড়ি, টাকা ও বাকি একসাথে দেখা ও ছাপা হয়।",
+    "intro": "একটি অর্ডারের চালান, পণ্য, গাড়ি, টাকা ও বাকি একসাথে দেখা ও ছাপা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ order.transaction.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "SL. NO., CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "লেনদেন না থাকলে No order transaction data found দেখায়; ভুল অর্ডার বাছলে Reset করে আবার নির্বাচন করুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ order.transaction.view permission থাকলে।"] },
+      { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "SL. NO., CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "লেনদেন না থাকলে No order transaction data found দেখায়; ভুল অর্ডার বাছলে Reset করে আবার নির্বাচন করুন।" }
     ]
   },
   "profile": {
@@ -262,10 +262,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের কভার ছবি ও প্রোফাইল ছবি দেখা ও বদলানো হয়।",
+    "intro": "নিজের কভার ছবি ও প্রোফাইল ছবি দেখা ও বদলানো হয়।",
     "sections": [
-      { "heading": "ছবি", "menu": "Profile", "steps": ["কভার ছবির Edit চেপে নতুন ছবি নির্বাচন করুন।", "ক্যামেরা বোতামে (Change photo) প্রোফাইল ছবি বদলান।", "আপলোড শেষ হলে ছবি সাথে সাথে দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু ছবি ফাইল নেওয়া হয়; কভার সর্বোচ্চ ৪MB, প্রোফাইল ছবি ২MB। বড় ফাইল হলে আপলোড হবে না।" }
+      { "heading": "ছবি", "menu": "Profile", "steps": ["কভার ছবির Edit চেপে নতুন ছবি নির্বাচন করুন।", "ক্যামেরা বোতামে (Change photo) প্রোফাইল ছবি বদলান।", "আপলোড শেষ হলে ছবি সাথে সাথে দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "শুধু ছবি ফাইল নেওয়া হয়; কভার সর্বোচ্চ ৪MB, প্রোফাইল ছবি ২MB। বড় ফাইল হলে আপলোড হবে না।" }
     ]
   },
   "my-devices": {
@@ -276,7 +276,7 @@
     "video": "",
     "intro": "অ্যাকাউন্টে যেসব ডিভাইস সাইন ইন করা আছে, তার তালিকা ও দূর থেকে সাইন আউট।",
     "sections": [
-      { "heading": "ডিভাইস", "menu": "Users → My Devices", "steps": ["Signed-in devices-এ নাম, This device ব্যাজ, IP ও শেষ ব্যবহার দেখা যায়।", "Refresh দিয়ে তালিকা নতুন করুন।", "অন্য ডিভাইসে Sign out remotely চাপুন।"] },
+      { "heading": "ডিভাইস", "menu": "Users → My Devices", "steps": ["Signed-in devices-এ নাম, This device ব্যাজ, IP ও শেষ ব্যবহার দেখা যায়।", "Refresh দিয়ে তালিকা নতুন করুন।", "অন্য ডিভাইসে Sign out remotely চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "নিজের চলতি ডিভাইসে Sign out চাপলে সেশন বন্ধ হবে; প্ল্যানের ডিভাইস-সীমা উপরে লেখা থাকে।" }
     ]
   },
@@ -286,11 +286,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের বা অন্যকে দেওয়া কাজের নোট — তারিখ, রিমাইন্ডার, রং ও অবস্থা সহ।",
+    "intro": "নিজের বা অন্যকে দেওয়া কাজের নোট — তারিখ, রিমাইন্ডার, রং ও অবস্থা সহ।",
     "sections": [
-      { "heading": "কাজ দেখা", "menu": "Users → My Tasks", "steps": ["All, My own, Assigned to me বা I assigned নির্বাচন করুন; From ও To দিয়ে খুঁজুন।", "Today, Upcoming ও Found {range} ভাগে কাজ দেখা যায়।", "কার্ডে Start working, Mark done, Reopen, Pin, Edit বা Delete করুন।"] },
+      { "heading": "কাজ দেখা", "menu": "Users → My Tasks", "steps": ["All, My own, Assigned to me বা I assigned নির্বাচন করুন; From ও To দিয়ে খুঁজুন।", "Today, Upcoming ও Found {range} ভাগে কাজ দেখা যায়।", "কার্ডে Start working, Mark done, Reopen, Pin, Edit বা Delete করুন।"] },
       { "heading": "নতুন কাজ", "steps": ["New Task চাপুন; Task, Description, Due Date & Reminder, Assign to ও Colour দিন।", "Add Task / Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "Assign to-তে অন্যকে দিলে কাজটি তার বোর্ডেও যাবে। Delete করলে কাজটি ফেরানো যায় না।" }
+      { "heading": "সতর্কতা", "warning": "Assign to-তে অন্যকে দিলে কাজটি তার বোর্ডেও যাবে। Delete করলে কাজটি ফেরানো যায় না।" }
     ]
   },
   "switch-branch": {
@@ -299,10 +299,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের কাজের শাখা বদলে অন্য অনুমোদিত শাখায় যাওয়া হয়।",
+    "intro": "নিজের কাজের শাখা বদলে অন্য অনুমোদিত শাখায় যাওয়া হয়।",
     "sections": [
       { "heading": "বদল", "menu": "Switch Branch", "steps": ["Working in দেখে Branch নির্বাচন করুন।", "Switch Branch চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু অনুমোদিত শাখায় যাওয়া যায়; একটির বেশি না থাকলে বদলানোর কিছু নেই। বদলালে নতুন শাখার তথ্য দেখাবে।" }
+      { "heading": "সতর্কতা", "warning": "শুধু অনুমোদিত শাখায় যাওয়া যায়; একটির বেশি না থাকলে বদলানোর কিছু নেই। বদলালে নতুন শাখার তথ্য দেখাবে।" }
     ]
   },
   "delivery-dashboard": {
@@ -311,11 +311,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ে কী বের হয়েছে ও কী এখনো বাকি — ডেলিভারির সারসংক্ষেপ।",
+    "intro": "নির্বাচিত সময়ে কী বের হয়েছে ও কী এখনো বাকি — ডেলিভারির সারসংক্ষেপ।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.dashboard.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.dashboard.view permission থাকলে।"] },
       { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Delivery System", "steps": ["Invoices, Complete, Partial, Not delivered, Ordered, Delivered ও Pending টাইল দেখুন।", "Partial Deliveries ও Due for Delivery কার্ডে বাকি চালান দেখুন।", "Sl., Invoice No., Date, Customer, Ordered, Delivered, Pending ও Status তালিকা দেখুন।"] },
-      { "heading": "সতর্কতা", "warning": "Ordered, Delivered ও Pending পরিমাণের মোট মিলিয়ে দেখুন; Open Delivery দিয়ে বিস্তারিত পাতায় যান।" }
+      { "heading": "সতর্কতা", "warning": "Ordered, Delivered ও Pending পরিমাণের মোট মিলিয়ে দেখুন; Open Delivery দিয়ে বিস্তারিত পাতায় যান।" }
     ]
   },
   "account-deletion-request": {
@@ -324,23 +324,23 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের ব্যক্তিগত অ্যাকাউন্ট বা কোম্পানিসহ সব তথ্য মোছার অনুরোধ জমা দেওয়ার পাবলিক পাতা।",
+    "intro": "নিজের ব্যক্তিগত অ্যাকাউন্ট বা কোম্পানিসহ সব তথ্য মোছার অনুরোধ জমা দেওয়ার পাবলিক পাতা।",
     "sections": [
       { "heading": "আবেদন", "menu": "Account Deletion", "steps": ["Full name, Registered email address, Registered mobile number ও Company name দিন।", "Request type নির্বাচন করুন — ব্যক্তিগত অ্যাকাউন্ট বা কোম্পানি ও সব তথ্য।", "Reason লিখে নিশ্চিতকরণের ঘর টিক দিন; Submit request চাপুন।", "সফল হলে Reference number সংরক্ষণ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "আবেদন করলেই কিছু মোছে না — ১৪ দিন অপেক্ষা ও পরিচয়-মালিকানা যাচাইয়ের পর মোছা হয়। কোম্পানিসহ মোছা অ্যাপ থেকে ফেরানো যায় না; দরকারি রেকর্ড আগে এক্সপোর্ট করুন।" }
+      { "heading": "সতর্কতা", "warning": "আবেদন করলেই কিছু মোছে না — ১৪ দিন অপেক্ষা ও পরিচয়-মালিকানা যাচাইয়ের পর মোছা হয়। কোম্পানিসহ মোছা অ্যাপ থেকে ফেরানো যায় না; দরকারি রেকর্ড আগে এক্সপোর্ট করুন।" }
     ]
   },
   "change-password": {
-    "title": "পাসওয়ার্ড বদল",
+    "title": "পাসওয়ার্ড বদল",
     "module": "Users",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের অ্যাকাউন্টের পাসওয়ার্ড বদলানোর পাতা।",
+    "intro": "নিজের অ্যাকাউন্টের পাসওয়ার্ড বদলানোর পাতা।",
     "sections": [
-      { "heading": "পাসওয়ার্ড", "menu": "Profile → Change Password", "steps": ["বর্তমান পাসওয়ার্ড, নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিন।", "সংরক্ষণ করুন; পরেরবার নতুন পাসওয়ার্ডেই ঢুকবেন।"] },
-      { "heading": "প্রথমবার পাসওয়ার্ড দেওয়া", "menu": "Profile → Change Password", "steps": ["যিনি মোবাইল কোড দিয়ে অ্যাকাউন্ট খুলেছেন, তাঁর কোনো পাসওয়ার্ড থাকে না। তখন এই পাতায় বর্তমান পাসওয়ার্ডের ঘর আসে না, শিরোনাম হয় Set a Password।", "নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিয়ে সংরক্ষণ করুন।", "এরপর মোবাইল কোড আর পাসওয়ার্ড — দুইভাবেই লগইন করা যাবে।"] },
-      { "heading": "সতর্কতা", "warning": "নতুন পাসওয়ার্ড দুই ঘরে একই লিখতে হবে এবং যথেষ্ট শক্ত হতে হবে; বর্তমান পাসওয়ার্ড ভুল হলে বদলাবে না।" }
+      { "heading": "পাসওয়ার্ড", "menu": "Profile → Change Password", "steps": ["বর্তমান পাসওয়ার্ড, নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিন।", "সংরক্ষণ করুন; পরেরবার নতুন পাসওয়ার্ডেই ঢুকবেন।"] },
+      { "heading": "প্রথমবার পাসওয়ার্ড দেওয়া", "menu": "Profile → Change Password", "steps": ["যিনি মোবাইল কোড দিয়ে অ্যাকাউন্ট খুলেছেন, তাঁর কোনো পাসওয়ার্ড থাকে না। তখন এই পাতায় বর্তমান পাসওয়ার্ডের ঘর আসে না, শিরোনাম হয় Set a Password।", "নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিয়ে সংরক্ষণ করুন।", "এরপর মোবাইল কোড আর পাসওয়ার্ড — দুইভাবেই লগইন করা যাবে।"] },
+      { "heading": "সতর্কতা", "warning": "নতুন পাসওয়ার্ড দুই ঘরে একই লিখতে হবে এবং যথেষ্ট শক্ত হতে হবে; বর্তমান পাসওয়ার্ড ভুল হলে বদলাবে না।" }
     ]
   }
 }

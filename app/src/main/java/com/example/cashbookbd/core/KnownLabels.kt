@@ -20,10 +20,10 @@ object KnownLabels {
         "Commission Agent" to "কমিশন এজেন্ট",
         "Construction" to "নির্মাণ",
         "Trading Business" to "ট্রেডিং ব্যবসা",
-        "Real Estate" to "রিয়েল এস্টেট",
-        "Head Offices" to "প্রধান কার্যালয়",
+        "Real Estate" to "রিয়েল এস্টেট",
+        "Head Offices" to "প্রধান কার্যালয়",
         "Project Office" to "প্রকল্প অফিস",
-        "Sales Outlet" to "বিক্রয় কেন্দ্র",
+        "Sales Outlet" to "বিক্রয় কেন্দ্র",
         "Factory" to "কারখানা",
         "Branch Office" to "শাখা অফিস",
     )

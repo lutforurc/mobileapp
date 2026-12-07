@@ -236,7 +236,7 @@ fun FreeGoodsScreen(
             }
 
             Text(
-                text = "ফ্রি মালের খরচ আলাদা করে দেখানো হয়েছে — হিসাবের খাতায় এটি বিক্রিত মালের খরচেই ধরা আছে, তাই এখানে আলাদা করে ধরলে দুইবার হবে।",
+                text = "ফ্রি মালের খরচ আলাদা করে দেখানো হয়েছে — হিসাবের খাতায় এটি বিক্রিত মালের খরচেই ধরা আছে, তাই এখানে আলাদা করে ধরলে দুইবার হবে।",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.appColors.textOnScreenMuted,
             )
@@ -420,7 +420,7 @@ fun ProductionExpiryScreen(
             }
 
             Text(
-                text = "\"Product on hand\" পুরো পণ্যের মজুদ, শুধু এই ব্যাচের নয় — বিক্রি কোন ব্যাচ থেকে গেছে তা আলাদা করে রাখা হয় না। সারিতে ক্লিক করলে ব্যাচের Costing খোলে।",
+                text = "\"Product on hand\" পুরো পণ্যের মজুদ, শুধু এই ব্যাচের নয় — বিক্রি কোন ব্যাচ থেকে গেছে তা আলাদা করে রাখা হয় না। সারিতে ক্লিক করলে ব্যাচের Costing খোলে।",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.appColors.textOnScreenMuted,
             )

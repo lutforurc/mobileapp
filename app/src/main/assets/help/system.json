@@ -7,8 +7,8 @@
     "video": "",
     "intro": "পাঠানো এসএমএসগুলোর তালিকা — কাকে, কী লেখা, কোন মাধ্যমে গেল এবং গেল কি না।",
     "sections": [
-      { "heading": "লগ", "menu": "Admin → SMS → SMS Logs", "steps": ["Branch নির্বাচন করুন, Search বক্সে নাম বা মোবাইল লিখে Search করুন।", "Sl., Name, Mobile, Message, Provider, Status, Attempts, Sent At ও Created At দেখা যায়।","Name আসে যে পার্টিকে মেসেজ পাঠানো হয়েছে তার নাম থেকে। পার্টি না থাকলে, যেমন হোটেল বুকিং বা walk-in বিক্রিতে, পাঠানোর সময় যে নাম লেখা ছিল (Who is booking বা ইনভয়েসের নাম) সেটাই দেখায়।"] },
-      { "heading": "সতর্কতা", "warning": "Status ব্যর্থ হলে Attempts দেখুন; বারবার পাঠানোর আগে নম্বর ঠিক আছে কি না মিলিয়ে নিন।" }
+      { "heading": "লগ", "menu": "Admin → SMS → SMS Logs", "steps": ["Branch নির্বাচন করুন, Search বক্সে নাম বা মোবাইল লিখে Search করুন।", "Sl., Name, Mobile, Message, Provider, Status, Attempts, Sent At ও Created At দেখা যায়।","Name আসে যে পার্টিকে মেসেজ পাঠানো হয়েছে তার নাম থেকে। পার্টি না থাকলে, যেমন হোটেল বুকিং বা walk-in বিক্রিতে, পাঠানোর সময় যে নাম লেখা ছিল (Who is booking বা ইনভয়েসের নাম) সেটাই দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "Status ব্যর্থ হলে Attempts দেখুন; বারবার পাঠানোর আগে নম্বর ঠিক আছে কি না মিলিয়ে নিন।" }
     ]
   },
   "sms-template-list": {
@@ -19,8 +19,8 @@
     "video": "",
     "intro": "বারবার ব্যবহৃত এসএমএসের নমুনা তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → SMS → SMS Templates", "steps": ["Search দিয়ে Template বা Placeholders খুঁজুন।", "Sl., Template, Placeholders, Message, Status ও Updated দেখা যায়।", "New Template দিয়ে নতুন; view / edit / delete আইকনে পুরনো নমুনা সামলান।","যে শাখায় হোটেলের রুম সেটআপ করা আছে, সেখানে Hotel Booking Confirmed (hotel_booking_confirmed) নমুনা নিজে থেকেই তৈরি হয়। হোটেল বুকিং সেভ হওয়ার সময় এটি নিজে থেকেই যায়। চলক: {{party_name}}, {{mobile}}, {{booking_date}}, {{booking_no}}, {{check_in}}, {{check_out}}, {{rooms}}, {{nights}}, {{adults}}, {{children}}, {{total_bill}}, {{advance}}, {{due}}, {{room_tariff}}, {{branch_name}}, {{branch_mobile}}। {{total_bill}} হলো Booking summary-র Total; {{advance}} বুকিংয়ের সাথে নেওয়া অগ্রিম আর {{due}} = Total − Advance। অগ্রিম না নিলে {{advance}} ও {{due}} খালি থাকে, তাই নমুনায় এগুলো [[ ]]-এর ভিতরে রাখা, যাতে ওই লাইন বাদ পড়ে। {{room_tariff}}-ও {{total_bill}}-এর সমান, পুরনো নমুনার জন্য রাখা। {{branch_mobile}}-এ শাখার Phone যেমন লেখা আছে তেমনই যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Status Inactive হলে নমুনাটি পাঠানোর সময় বাছাইয়ে আসে না।" }
+      { "heading": "তালিকা", "menu": "Admin → SMS → SMS Templates", "steps": ["Search দিয়ে Template বা Placeholders খুঁজুন।", "Sl., Template, Placeholders, Message, Status ও Updated দেখা যায়।", "New Template দিয়ে নতুন; view / edit / delete আইকনে পুরনো নমুনা সামলান।","যে শাখায় হোটেলের রুম সেটআপ করা আছে, সেখানে Hotel Booking Confirmed (hotel_booking_confirmed) নমুনা নিজে থেকেই তৈরি হয়। হোটেল বুকিং সেভ হওয়ার সময় এটি নিজে থেকেই যায়। চলক: {{party_name}}, {{mobile}}, {{booking_date}}, {{booking_no}}, {{check_in}}, {{check_out}}, {{rooms}}, {{nights}}, {{adults}}, {{children}}, {{total_bill}}, {{advance}}, {{due}}, {{room_tariff}}, {{branch_name}}, {{branch_mobile}}। {{total_bill}} হলো Booking summary-র Total; {{advance}} বুকিংয়ের সাথে নেওয়া অগ্রিম আর {{due}} = Total − Advance। অগ্রিম না নিলে {{advance}} ও {{due}} খালি থাকে, তাই নমুনায় এগুলো [[ ]]-এর ভিতরে রাখা, যাতে ওই লাইন বাদ পড়ে। {{room_tariff}}-ও {{total_bill}}-এর সমান, পুরনো নমুনার জন্য রাখা। {{branch_mobile}}-এ শাখার Phone যেমন লেখা আছে তেমনই যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Status Inactive হলে নমুনাটি পাঠানোর সময় বাছাইয়ে আসে না।" }
     ]
   },
   "sms-template-form": {
@@ -31,9 +31,9 @@
     "video": "",
     "intro": "একটি এসএমএস নমুনার লেখা, চলক ও অবস্থা ঠিক করার ফর্ম।",
     "sections": [
-      { "heading": "নমুনা", "menu": "Admin → SMS → SMS Templates → New Template", "steps": ["Template Name, Template Key ও Message Body লিখুন।", "Description, Status ও Preview Variables JSON দিন।", "Preview দিয়ে দেখে Save / Update করুন।"] },
-      { "heading": "চলকের নিয়ম", "steps": ["চলক {{name}} আকারে লিখুন, যেমন {{customer_name}} বা {{amount}}।", "কোনো অংশ চলক খালি থাকলে পুরোটা বাদ দিতে [[ ]] দিয়ে ঘেরাও করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Template Key পরে বদলালে পুরনো পাঠানোর নিয়ম ভাঙতে পারে; নতুন নমুনা বানানো ভালো।" }
+      { "heading": "নমুনা", "menu": "Admin → SMS → SMS Templates → New Template", "steps": ["Template Name, Template Key ও Message Body লিখুন।", "Description, Status ও Preview Variables JSON দিন।", "Preview দিয়ে দেখে Save / Update করুন।"] },
+      { "heading": "চলকের নিয়ম", "steps": ["চলক {{name}} আকারে লিখুন, যেমন {{customer_name}} বা {{amount}}।", "কোনো অংশ চলক খালি থাকলে পুরোটা বাদ দিতে [[ ]] দিয়ে ঘেরাও করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Template Key পরে বদলালে পুরনো পাঠানোর নিয়ম ভাঙতে পারে; নতুন নমুনা বানানো ভালো।" }
     ]
   },
   "legacy-records": {
@@ -42,11 +42,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "পুরনো সিস্টেমের গ্রাহক-সরবরাহকারীর ব্যালেন্স ও লেনদেন দেখা যায়; এখানে কোনো হিসাব বা পোস্ট হয় না।",
+    "intro": "পুরনো সিস্টেমের গ্রাহক-সরবরাহকারীর ব্যালেন্স ও লেনদেন দেখা যায়; এখানে কোনো হিসাব বা পোস্ট হয় না।",
     "sections": [
-      { "heading": "খোঁজা", "menu": "Legacy → Old Records", "steps": ["কোন সিস্টেম ও ধরন (কাস্টমার / সাপ্লায়ার) নির্বাচন করুন।", "নাম বা মোবাইল লিখুন — 01712-437131 ও 01712437131 দুটোই কাজ করে।", "ক্রমিক, নাম, ধরন, সিস্টেম, ঠিকানা, মোবাইল, লেনদেন ও ব্যালেন্স দেখা যায়।"] },
-      { "heading": "বিস্তারিত", "steps": ["(-) ব্যালেন্স — মোট, (+) ব্যালেন্স — মোট ও নিট উপরে দেখা যায়।", "সারিতে ক্লিক করলে সর্বশেষ ব্যালেন্স ও লেনদেনের তালিকা (ক্রমিক নং, তারিখ, বিবরণ, ডেবিট, ক্রেডিট, ব্যালেন্স) খোলে।", "বিল দেখলে Print করা যায়। পুরনো ভার্সনের রেকর্ডে একই নিয়ম, শিরোনাম পুরনো ভার্সনের ERP-র রেকর্ড।"] },
-      { "heading": "সতর্কতা", "warning": "এটি শুধু পড়ার আর্কাইভ — এখান থেকে কিছু বদলালে নতুন খাতায় কিছুই বদলাবে না।" }
+      { "heading": "খোঁজা", "menu": "Legacy → Old Records", "steps": ["কোন সিস্টেম ও ধরন (কাস্টমার / সাপ্লায়ার) নির্বাচন করুন।", "নাম বা মোবাইল লিখুন — 01712-437131 ও 01712437131 দুটোই কাজ করে।", "ক্রমিক, নাম, ধরন, সিস্টেম, ঠিকানা, মোবাইল, লেনদেন ও ব্যালেন্স দেখা যায়।"] },
+      { "heading": "বিস্তারিত", "steps": ["(-) ব্যালেন্স — মোট, (+) ব্যালেন্স — মোট ও নিট উপরে দেখা যায়।", "সারিতে ক্লিক করলে সর্বশেষ ব্যালেন্স ও লেনদেনের তালিকা (ক্রমিক নং, তারিখ, বিবরণ, ডেবিট, ক্রেডিট, ব্যালেন্স) খোলে।", "বিল দেখলে Print করা যায়। পুরনো ভার্সনের রেকর্ডে একই নিয়ম, শিরোনাম পুরনো ভার্সনের ERP-র রেকর্ড।"] },
+      { "heading": "সতর্কতা", "warning": "এটি শুধু পড়ার আর্কাইভ — এখান থেকে কিছু বদলালে নতুন খাতায় কিছুই বদলাবে না।" }
     ]
   },
   "legacy-accounts": {
@@ -57,9 +57,9 @@
     "video": "",
     "intro": "পুরনো সিস্টেমের নিজের ক্যাশ ও ব্যাংক অ্যাকাউন্টের ব্যালেন্স — শুধু ব্যাকআপ দেখার জন্য।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ legacy.accounts.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Legacy → Old Accounts", "steps": ["(-) ব্যালেন্স — মোট, (+) ব্যালেন্স — মোট ও নিট দেখা যায়।", "ক্রমিক, নাম, নম্বর, ধরন, মোবাইল, বিবরণ, লেনদেন ও ব্যালেন্স দেখা যায়।", "সারিতে ক্লিক করলে পুরনো সিস্টেমের ব্যালেন্স ও লেনদেনের তালিকা খোলে।"] },
-      { "heading": "সতর্কতা", "warning": "এগুলো নতুন খাতার opening নয়; এখানে কোনো হিসাব হয় না বা পোস্ট হয় না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ legacy.accounts.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Legacy → Old Accounts", "steps": ["(-) ব্যালেন্স — মোট, (+) ব্যালেন্স — মোট ও নিট দেখা যায়।", "ক্রমিক, নাম, নম্বর, ধরন, মোবাইল, বিবরণ, লেনদেন ও ব্যালেন্স দেখা যায়।", "সারিতে ক্লিক করলে পুরনো সিস্টেমের ব্যালেন্স ও লেনদেনের তালিকা খোলে।"] },
+      { "heading": "সতর্কতা", "warning": "এগুলো নতুন খাতার opening নয়; এখানে কোনো হিসাব হয় না বা পোস্ট হয় না।" }
     ]
   },
   "somity-collection-sheet": {
@@ -68,12 +68,12 @@
     "updated": "04/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি সমিতির সদস্যদের মোট বিক্রি, ডাউন পেমেন্ট, আগের আদায়, কিস্তি ও বাকি — এক মাসের শিট, মাঠে আদায়ের জন্য প্রিন্ট করা যায়।",
+    "intro": "একটি সমিতির সদস্যদের মোট বিক্রি, ডাউন পেমেন্ট, আগের আদায়, কিস্তি ও বাকি — এক মাসের শিট, মাঠে আদায়ের জন্য প্রিন্ট করা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ collection.sheet permission থাকলে।"] },
-      { "heading": "শিট দেখা", "menu": "Reports → Installment & Somity → Collection Sheet", "steps": ["Select Branch নির্বাচন করুন; Select Somity তালিকায় শুধু সেই শাখার সদস্য আছে এমন সমিতি আসে — নাম লিখে খুঁজতে পারেন।", "Month ও Status (Opening বা Closing) নির্বাচন করে Apply চাপুন।", "Opening: মাসের শুরুর হিসাব; This Month-এ শুধু ১ তারিখের আদায় আসে, বাকিটা হাতে লেখার জন্য ফাঁকা থাকে। Closing: পুরো মাসের আদায় This Month-এ বসে।"] },
-      { "heading": "কলাম", "steps": ["#, Member Details (বাংলা নাম ও কোড, ইংরেজি নাম ও কোড, পিতা/স্বামীর নাম, মোবাইল), Total Sales, Down Payment, Prv. Coll., Installment, This Month ও Balance।", "Balance = Total Sales − Down Payment − Prv. Coll. − This Month।", "যাঁর বাকি শূন্য, তাঁর সারি মোটা অক্ষরে দেখায়; নিচে Grand Total।"] },
-      { "heading": "প্রিন্ট", "steps": ["Rows-এ প্রতি পাতায় কত সারি (ফাঁকা রাখলে সব এক পাতায়) ও Font-এ অক্ষরের মাপ দিয়ে Print চাপুন।", "কাগজের উপরে কোম্পানির নাম ও ঠিকানা, বাঁয়ে সমিতির নাম ও কোড, ডানে মাস (Opening/Closing), Report Date (সমিতির আদায়ের দিন) ও Print time থাকে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ collection.sheet permission থাকলে।"] },
+      { "heading": "শিট দেখা", "menu": "Reports → Installment & Somity → Collection Sheet", "steps": ["Select Branch নির্বাচন করুন; Select Somity তালিকায় শুধু সেই শাখার সদস্য আছে এমন সমিতি আসে — নাম লিখে খুঁজতে পারেন।", "Month ও Status (Opening বা Closing) নির্বাচন করে Apply চাপুন।", "Opening: মাসের শুরুর হিসাব; This Month-এ শুধু ১ তারিখের আদায় আসে, বাকিটা হাতে লেখার জন্য ফাঁকা থাকে। Closing: পুরো মাসের আদায় This Month-এ বসে।"] },
+      { "heading": "কলাম", "steps": ["#, Member Details (বাংলা নাম ও কোড, ইংরেজি নাম ও কোড, পিতা/স্বামীর নাম, মোবাইল), Total Sales, Down Payment, Prv. Coll., Installment, This Month ও Balance।", "Balance = Total Sales − Down Payment − Prv. Coll. − This Month।", "যাঁর বাকি শূন্য, তাঁর সারি মোটা অক্ষরে দেখায়; নিচে Grand Total।"] },
+      { "heading": "প্রিন্ট", "steps": ["Rows-এ প্রতি পাতায় কত সারি (ফাঁকা রাখলে সব এক পাতায়) ও Font-এ অক্ষরের মাপ দিয়ে Print চাপুন।", "কাগজের উপরে কোম্পানির নাম ও ঠিকানা, বাঁয়ে সমিতির নাম ও কোড, ডানে মাস (Opening/Closing), Report Date (সমিতির আদায়ের দিন) ও Print time থাকে।"] },
       { "heading": "সতর্কতা", "warning": "যাঁর মাসের শুরুতেই কিছু বাকি নেই, তিনি শিটে আসেন না। সারি না এলে Print বন্ধ থাকে; শাখা, সমিতি ও মাস ঠিক আছে কি না দেখুন।" }
     ]
   },
@@ -85,7 +85,7 @@
       "all"
     ],
     "video": "",
-    "intro": "দিন ধরে বিতরণ, ডাউন পেমেন্ট, কিস্তি আদায়, নগদ বিক্রয় ও খরচের হিসাব — যেদিন কোনো লেনদেন হয়েছে শুধু সেদিনের লাইন আসে।",
+    "intro": "দিন ধরে বিতরণ, ডাউন পেমেন্ট, কিস্তি আদায়, নগদ বিক্রয় ও খরচের হিসাব — যেদিন কোনো লেনদেন হয়েছে শুধু সেদিনের লাইন আসে।",
     "sections": [
       {
         "heading": "রিপোর্ট",
@@ -93,25 +93,25 @@
         "steps": [
           "Select Project থেকে প্রকল্প নির্বাচন করুন, তারপর Start Date ও End Date দিন।",
           "Apply চাপুন। তারিখ পুরনো থেকে নতুন ক্রমে সাজানো থাকে; নিচে Grand Total লাইনে প্রতিটি কলামের যোগফল।",
-          "Reset চাপলে প্রকল্প ও তারিখ আগের অবস্থায় ফিরে যায়।"
+          "Reset চাপলে প্রকল্প ও তারিখ আগের অবস্থায় ফিরে যায়।"
         ]
       },
       {
-        "heading": "কলামগুলো কী দেখায়",
+        "heading": "কলামগুলো কী দেখায়",
         "steps": [
           "বিতরণ: সেদিন কিস্তির গ্রাহকের কাছে বিক্রির মোট টাকা।",
-          "ডাউন পেমেন্ট: সেই বিক্রির সময় নগদে নেওয়া টাকা।",
-          "কিস্তি আদায়: সেদিন গ্রাহকের কাছ থেকে নগদে আদায় হওয়া কিস্তি।",
-          "নগদ বিক্রয়: Cash Customer-এর কাছে নগদ বিক্রি।",
-          "খরচ: সেদিন নগদ থেকে দেওয়া খরচ।",
-          "মন্তব্য: খালি রাখা হয়, প্রিন্ট করে হাতে লেখার জন্য।"
+          "ডাউন পেমেন্ট: সেই বিক্রির সময় নগদে নেওয়া টাকা।",
+          "কিস্তি আদায়: সেদিন গ্রাহকের কাছ থেকে নগদে আদায় হওয়া কিস্তি।",
+          "নগদ বিক্রয়: Cash Customer-এর কাছে নগদ বিক্রি।",
+          "খরচ: সেদিন নগদ থেকে দেওয়া খরচ।",
+          "মন্তব্য: খালি রাখা হয়, প্রিন্ট করে হাতে লেখার জন্য।"
         ]
       },
       {
         "heading": "প্রিন্ট",
         "steps": [
-          "Rows-এ প্রতি পাতায় কত লাইন যাবে আর Font-এ লেখার মাপ দিন (0 দিলে সব এক পাতায়)।",
-          "Print চাপুন। পাতার মাথায় কোম্পানির প্যাড, Monthly Statement শিরোনাম, তারিখের সীমা ও প্রিন্টের সময় থাকে; সর্বমোট শেষ পাতায়।"
+          "Rows-এ প্রতি পাতায় কত লাইন যাবে আর Font-এ লেখার মাপ দিন (0 দিলে সব এক পাতায়)।",
+          "Print চাপুন। পাতার মাথায় কোম্পানির প্যাড, Monthly Statement শিরোনাম, তারিখের সীমা ও প্রিন্টের সময় থাকে; সর্বমোট শেষ পাতায়।"
         ]
       },
       {
@@ -126,11 +126,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখার ধরন অনুযায়ী নিজের ব্যবসার সারসংক্ষেপ — বিক্রি, ক্রয়, নগদ, স্টক ও বকেয়া।",
+    "intro": "শাখার ধরন অনুযায়ী নিজের ব্যবসার সারসংক্ষেপ — বিক্রি, ক্রয়, নগদ, স্টক ও বকেয়া।",
     "sections": [
-      { "heading": "সারসংক্ষেপ", "menu": "Dashboard", "steps": ["This month, Last month বা Custom বেছে From ও To দিন।", "শীর্ষ কার্ডে All Branches, Today Sales, Today Purchase, New Customers, Today Vouchers ও Balance Summary দেখা যায়।", "Cash Book (Range), Inter-Branch Transfers, Receivable/Payable Ageing, Low Stock, Stock on Hand, Installments Due, Top Sales/Purchase Products ও চার্টগুলো দেখুন।"] },
-      { "heading": "অন্য ধরনের ব্যবসা", "steps": ["Trading শাখায় Stock value, Quantity on hand, Lines in stock, Money Asleep, Sales, Cost of goods, Purchase variance, Gross profit, Margin ও Net position দেখা যায়।", "Hotel শাখায় In the building, Arriving, Leaving, Free tonight, Occupancy, ADR ও RevPAR।", "Real Estate শাখায় Booked value, Received, Outstanding, Units left/sold, Parking ও Installments দেখা যায়। হস্তান্তর পদ্ধতির খাত থাকলে আরও তিনটি: নির্মাণাধীন খরচ (WIP), অগ্রিম এখনো আয় নয়, আর হস্তান্তরিত ফ্ল্যাটের সংখ্যা (আয়, লাভ ও জমির মালিকের হস্তান্তরসহ)।"] },
-      { "heading": "সতর্কতা", "warning": "কার্ডের সংখ্যা চলতি তথ্য অনুযায়ী বদলায়; তারিখ-সীমা বদলালে আগের সংখ্যার সাথে মিলবে না।" }
+      { "heading": "সারসংক্ষেপ", "menu": "Dashboard", "steps": ["This month, Last month বা Custom বেছে From ও To দিন।", "শীর্ষ কার্ডে All Branches, Today Sales, Today Purchase, New Customers, Today Vouchers ও Balance Summary দেখা যায়।", "Cash Book (Range), Inter-Branch Transfers, Receivable/Payable Ageing, Low Stock, Stock on Hand, Installments Due, Top Sales/Purchase Products ও চার্টগুলো দেখুন।"] },
+      { "heading": "অন্য ধরনের ব্যবসা", "steps": ["Trading শাখায় Stock value, Quantity on hand, Lines in stock, Money Asleep, Sales, Cost of goods, Purchase variance, Gross profit, Margin ও Net position দেখা যায়।", "Hotel শাখায় In the building, Arriving, Leaving, Free tonight, Occupancy, ADR ও RevPAR।", "Real Estate শাখায় Booked value, Received, Outstanding, Units left/sold, Parking ও Installments দেখা যায়। হস্তান্তর পদ্ধতির খাত থাকলে আরও তিনটি: নির্মাণাধীন খরচ (WIP), অগ্রিম এখনো আয় নয়, আর হস্তান্তরিত ফ্ল্যাটের সংখ্যা (আয়, লাভ ও জমির মালিকের হস্তান্তরসহ)।"] },
+      { "heading": "সতর্কতা", "warning": "কার্ডের সংখ্যা চলতি তথ্য অনুযায়ী বদলায়; তারিখ-সীমা বদলালে আগের সংখ্যার সাথে মিলবে না।" }
     ]
   },
   "customer-dashboard": {
@@ -139,12 +139,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "গ্রাহক নিজের পাওনা, জমা, কিস্তি ও ডিউ এক জায়গায় দেখেন।",
+    "intro": "গ্রাহক নিজের পাওনা, জমা, কিস্তি ও ডিউ এক জায়গায় দেখেন।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.dashboard permission থাকলে।"] },
-      { "heading": "সারসংক্ষেপ", "menu": "Customer → Dashboard", "steps": ["Total Received, Total Payment ও Balance কার্ড দেখুন।", "Overview, Statement, Due, Installments ও Payments ট্যাব নির্বাচন করুন।", "Installment Summary-তে Total, Paid, Due ও Overdue দেখা যায়।"] },
-      { "heading": "বিস্তারিত", "steps": ["Installment Information-এ Sl. No., Invoice. No, Install. No, Due Date, Amount ও Status থাকে।", "Payment History-এ Vr. No, Vr. date, Inst. No ও Amount থাকে।", "Logout দিয়ে বেরোন; উপরে থিম বদলানোর সুইচ আছে।"] },
-      { "heading": "সতর্কতা", "warning": "Balance মানে Received বিয়োগ Payment; কোন কিস্তি কখন দিতে হবে তা Due ট্যাবে দেখুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.dashboard permission থাকলে।"] },
+      { "heading": "সারসংক্ষেপ", "menu": "Customer → Dashboard", "steps": ["Total Received, Total Payment ও Balance কার্ড দেখুন।", "Overview, Statement, Due, Installments ও Payments ট্যাব নির্বাচন করুন।", "Installment Summary-তে Total, Paid, Due ও Overdue দেখা যায়।"] },
+      { "heading": "বিস্তারিত", "steps": ["Installment Information-এ Sl. No., Invoice. No, Install. No, Due Date, Amount ও Status থাকে।", "Payment History-এ Vr. No, Vr. date, Inst. No ও Amount থাকে।", "Logout দিয়ে বেরোন; উপরে থিম বদলানোর সুইচ আছে।"] },
+      { "heading": "সতর্কতা", "warning": "Balance মানে Received বিয়োগ Payment; কোন কিস্তি কখন দিতে হবে তা Due ট্যাবে দেখুন।" }
     ]
   },
   "reseller-dashboard": {
@@ -153,10 +153,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "রিসেলার নিজের ক্লায়েন্ট, সাবস্ক্রিপশন ও কমিশনের অবস্থা দেখেন।",
+    "intro": "রিসেলার নিজের ক্লায়েন্ট, সাবস্ক্রিপশন ও কমিশনের অবস্থা দেখেন।",
     "sections": [
-      { "heading": "সারসংক্ষেপ", "menu": "Reseller → Dashboard", "steps": ["Clients, Approved Payments, Approved Amount, Commission, Paid ও Payable দেখুন।", "Refresh দিয়ে নতুন তথ্য আনুন।", "My Clients-এ Company, Plan, Subscription ও Access; Commission History ও Payment Details-এ বিস্তারিত দেখুন।"] },
-      { "heading": "সতর্কতা", "warning": "Payable হলো অনুমোদিত কমিশন থেকে পরিশোধ বাদ দেওয়ার পরের সংখ্যা; ক্লায়েন্ট না থাকলে কোনো সারি আসবে না।" }
+      { "heading": "সারসংক্ষেপ", "menu": "Reseller → Dashboard", "steps": ["Clients, Approved Payments, Approved Amount, Commission, Paid ও Payable দেখুন।", "Refresh দিয়ে নতুন তথ্য আনুন।", "My Clients-এ Company, Plan, Subscription ও Access; Commission History ও Payment Details-এ বিস্তারিত দেখুন।"] },
+      { "heading": "সতর্কতা", "warning": "Payable হলো অনুমোদিত কমিশন থেকে পরিশোধ বাদ দেওয়ার পরের সংখ্যা; ক্লায়েন্ট না থাকলে কোনো সারি আসবে না।" }
     ]
   },
   "approval-center": {
@@ -165,11 +165,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "উপস্থিতি ও ভাউচার এক জায়গায় দেখে দল বেঁধে অনুমোদন বা বাতিল করা হয়।",
+    "intro": "উপস্থিতি ও ভাউচার এক জায়গায় দেখে দল বেঁধে অনুমোদন বা বাতিল করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
       { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।"] },
-      { "heading": "সতর্কতা", "warning": "Reject ও Clear শুধু Attendance-এ কাজ করে, ভাউচারে নয়। অনুমোদনের আগে তারিখ ও শাখা মিলিয়ে নিন।" }
+      { "heading": "সতর্কতা", "warning": "Reject ও Clear শুধু Attendance-এ কাজ করে, ভাউচারে নয়। অনুমোদনের আগে তারিখ ও শাখা মিলিয়ে নিন।" }
     ]
   },
   "approval-audit": {
@@ -178,11 +178,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কে, কখন, কোন উপস্থিতি বা ভাউচারে কী সিদ্ধান্ত দিয়েছে তার ইতিহাস।",
+    "intro": "কে, কখন, কোন উপস্থিতি বা ভাউচারে কী সিদ্ধান্ত দিয়েছে তার ইতিহাস।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
-      { "heading": "অডিট", "menu": "Admin → Daily Control → Approval Center → Audit History", "steps": ["From, To, Branch/Project ও Action নির্বাচন করুন; Search করুন।", "Action At, Attendance Date, Employee, Branch/Project, Action, Action By ও Remarks দেখা যায়।", "Print বা Excel দিয়ে তালিকা নিন।"] },
-      { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — এখান থেকে অনুমোদন বদলানো যায় না; বদলাতে Approval Center-এ যান।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
+      { "heading": "অডিট", "menu": "Admin → Daily Control → Approval Center → Audit History", "steps": ["From, To, Branch/Project ও Action নির্বাচন করুন; Search করুন।", "Action At, Attendance Date, Employee, Branch/Project, Action, Action By ও Remarks দেখা যায়।", "Print বা Excel দিয়ে তালিকা নিন।"] },
+      { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — এখান থেকে অনুমোদন বদলানো যায় না; বদলাতে Approval Center-এ যান।" }
     ]
   },
   "scheme-receivable": {
@@ -191,11 +191,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ব্র্যান্ডভিত্তিক স্কিমে কোন আইএমইআই-এর কত পাওনা, কত এসেছে ও কত বাকি — তা দেখা ও গ্রহণ করা হয়।",
+    "intro": "ব্র্যান্ডভিত্তিক স্কিমে কোন আইএমইআই-এর কত পাওনা, কত এসেছে ও কত বাকি — তা দেখা ও গ্রহণ করা হয়।",
     "sections": [
-      { "heading": "পাওনা", "menu": "Reports → Company Scheme Receivable", "steps": ["Company (scheme account), Select Branch, Status ও IMEI / Mobile / Invoice দিন; Apply চাপুন।", "Invoice, Product / IMEI, Buyer, Company, Sale Price, Receivable, Received, Balance ও Due Date দেখা যায়।", "Fill oldest first দিয়ে অঙ্ক ভরুন, তারিখ দিন, তারপর Receive চাপুন।"] },
-      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।"] },
-      { "heading": "সতর্কতা", "warning": "কোম্পানি না বেছে Apply চাপলে তালিকা আসবে না। Receive করলে ভাউচার তৈরি হয় — Print {voucher} দিয়ে তা ছাপা যায়।" }
+      { "heading": "পাওনা", "menu": "Reports → Company Scheme Receivable", "steps": ["Company (scheme account), Select Branch, Status ও IMEI / Mobile / Invoice দিন; Apply চাপুন।", "Invoice, Product / IMEI, Buyer, Company, Sale Price, Receivable, Received, Balance ও Due Date দেখা যায়।", "Fill oldest first দিয়ে অঙ্ক ভরুন, তারিখ দিন, তারপর Receive চাপুন।"] },
+      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।"] },
+      { "heading": "সতর্কতা", "warning": "কোম্পানি না বেছে Apply চাপলে তালিকা আসবে না। Receive করলে ভাউচার তৈরি হয় — Print {voucher} দিয়ে তা ছাপা যায়।" }
     ]
   },
   "scheme-receipts": {
@@ -206,9 +206,9 @@
     "video": "",
     "intro": "ব্র্যান্ড থেকে স্কিমে যে টাকা এসেছে তার রিসিভ তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.scheme.receipts.view permission থাকলে।"] },
-      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "তারিখ-সীমা না দিলে তালিকা আসে না; কোনো রিসিভ না থাকলে No receipt in this range দেখায়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.scheme.receipts.view permission থাকলে।"] },
+      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "তারিখ-সীমা না দিলে তালিকা আসে না; কোনো রিসিভ না থাকলে No receipt in this range দেখায়।" }
     ]
   },
   "user-list": {
@@ -219,9 +219,9 @@
     "video": "",
     "intro": "কোম্পানির সব ব্যবহারকারী, তাদের শাখা, পদ ও চালু/বন্ধ অবস্থা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ all.user.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → User List", "steps": ["Search দিয়ে নাম, ইমেইল বা মোবাইল খুঁজুন; All companies দিয়ে সব কোম্পানি দেখুন।", "Sl. No., User Name, Company, Working Branch, Email, Mobile ও Role দেখা যায়। একাধিক রোল থাকলে Role ঘরে সবগুলোই দেখায়।", "সুইচ দিয়ে চালু/বন্ধ, Edit user দিয়ে বদল, Generate temporary password দিয়ে সাময়িক পাসওয়ার্ড দিন।"] },
-      { "heading": "সতর্কতা", "warning": "নিজের অ্যাকাউন্ট বন্ধ করা যায় না। বন্ধ করলে ব্যবহারকারী ঢুকতে পারবে না, কিন্তু তার তথ্য মোছে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ all.user.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → User List", "steps": ["Search দিয়ে নাম, ইমেইল বা মোবাইল খুঁজুন; All companies দিয়ে সব কোম্পানি দেখুন।", "Sl. No., User Name, Company, Working Branch, Email, Mobile ও Role দেখা যায়। একাধিক রোল থাকলে Role ঘরে সবগুলোই দেখায়।", "সুইচ দিয়ে চালু/বন্ধ, Edit user দিয়ে বদল, Generate temporary password দিয়ে সাময়িক পাসওয়ার্ড দিন।"] },
+      { "heading": "সতর্কতা", "warning": "নিজের অ্যাকাউন্ট বন্ধ করা যায় না। বন্ধ করলে ব্যবহারকারী ঢুকতে পারবে না, কিন্তু তার তথ্য মোছে না।" }
     ]
   },
   "user-form": {
@@ -230,11 +230,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নতুন ব্যবহারকারী যোগ বা পুরনো ব্যবহারকারীর পদ, শাখা ও পাসওয়ার্ড বদলানোর ফর্ম।",
+    "intro": "নতুন ব্যবহারকারী যোগ বা পুরনো ব্যবহারকারীর পদ, শাখা ও পাসওয়ার্ড বদলানোর ফর্ম।",
     "sections": [
       { "heading": "নতুন ব্যবহারকারী", "menu": "Users → Add User", "steps": ["User Name, Email Address ও Mobile Number দিন।", "Select Role, Language ও Select Branch নির্বাচন করুন।", "Password ও Confirm Password দিন; Sidebar Menu ও Use Filter Parameter ঠিক করুন।", "Save চাপুন।"] },
       { "heading": "সম্পাদনা", "steps": ["Edit User-এ Email Address, Select Role ও Select Branch বদলান।", "Sidebar Menu ও Use Filter Parameter সুইচ ঠিক রেখে Update চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই ইমেইল বা মোবাইল আগে থাকলে সেভ হবে না। ভুল পদ দিলে ব্যবহারকারী অপ্রয়োজনীয় স্ক্রিন দেখতে পাবেন।" }
+      { "heading": "সতর্কতা", "warning": "একই ইমেইল বা মোবাইল আগে থাকলে সেভ হবে না। ভুল পদ দিলে ব্যবহারকারী অপ্রয়োজনীয় স্ক্রিন দেখতে পাবেন।" }
     ]
   },
   "company-users": {
@@ -243,11 +243,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোম্পানির মালিক ও সাধারণ ব্যবহারকারীদের আলাদা করে দেখা যায়।",
+    "intro": "কোম্পানির মালিক ও সাধারণ ব্যবহারকারীদের আলাদা করে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.user permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → Company User", "steps": ["Show all users দিয়ে সব দেখুন; Search দিয়ে খুঁজুন।", "Sl. No., User Name, Company, Working Branch, Email/Phone, Role ও Action দেখা যায়।", "Add User দিয়ে নতুন ব্যবহারকারী; সীমা পূর্ণ হলে User Limit Full দেখায়।"] },
-      { "heading": "সতর্কতা", "warning": "কোম্পানির ব্যবহারকারীর সীমা প্ল্যান অনুযায়ী; সীমা পূর্ণ হলে আগে প্ল্যান বদলাতে হবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.user permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → Company User", "steps": ["Show all users দিয়ে সব দেখুন; Search দিয়ে খুঁজুন।", "Sl. No., User Name, Company, Working Branch, Email/Phone, Role ও Action দেখা যায়।", "Add User দিয়ে নতুন ব্যবহারকারী; সীমা পূর্ণ হলে User Limit Full দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "কোম্পানির ব্যবহারকারীর সীমা প্ল্যান অনুযায়ী; সীমা পূর্ণ হলে আগে প্ল্যান বদলাতে হবে।" }
     ]
   },
   "online-users": {
@@ -258,9 +258,9 @@
     "video": "",
     "intro": "এখন কে সাইন ইন করে আছে এবং শেষ কখন দেখা গেছে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ online.users permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Users → Online Users", "steps": ["Refresh চাপুন।", "Sl. No., Status (Online), User Name, Working Branch, Email, Role ও Last Seen দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Last Seen পুরনো হলে ব্যবহারকারী ব্রাউজার বন্ধ করে থাকতে পারেন; এটি লগআউটের প্রমাণ নয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ online.users permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Users → Online Users", "steps": ["Refresh চাপুন।", "Sl. No., Status (Online), User Name, Working Branch, Email, Role ও Last Seen দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Last Seen পুরনো হলে ব্যবহারকারী ব্রাউজার বন্ধ করে থাকতে পারেন; এটি লগআউটের প্রমাণ নয়।" }
     ]
   },
   "login-log": {
@@ -269,11 +269,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কে কখন ঢুকেছে, কোথা থেকে এবং বেরিয়েছে কি না।",
+    "intro": "কে কখন ঢুকেছে, কোথা থেকে এবং বেরিয়েছে কি না।",
     "sections": [
-      { "heading": "ইতিহাস", "menu": "Admin → Users → Login History", "steps": ["From ও Result (All/Signed in/Refused) দিন; Search করুন।", "Sl. No., User, Result, Company / Branch, Logged In, Logged Out, Duration, IP Address ও Device দেখা যায়।", "Reset দিয়ে ফিল্টার মুছুন।"] },
-      { "heading": "Logged Out কলাম", "steps": ["শুধু সময় থাকলে ব্যবহারকারী নিজে Logout করেছেন।", "Last active · logged in again: Logout না করে একই ডিভাইসে আবার Login করেছেন; সময়টি আগের সেশনের শেষ ব্যবহারের।", "Last active · device removed: ডিভাইসটি তালিকা থেকে সরানো হয়েছে; সময়টি শেষ ব্যবহারের।", "নতুন রেজিস্ট্রেশন করে সরাসরি ঢুকলেও একটি Signed in সারি থাকে।"] },
-      { "heading": "সতর্কতা", "warning": "Refused মানে ঢুকতে পারেনি; Not signed out মানে সেশন বন্ধ হয়নি — নিরাপত্তার জন্য দেখে নিন।" }
+      { "heading": "ইতিহাস", "menu": "Admin → Users → Login History", "steps": ["From ও Result (All/Signed in/Refused) দিন; Search করুন।", "Sl. No., User, Result, Company / Branch, Logged In, Logged Out, Duration, IP Address ও Device দেখা যায়।", "Reset দিয়ে ফিল্টার মুছুন।"] },
+      { "heading": "Logged Out কলাম", "steps": ["শুধু সময় থাকলে ব্যবহারকারী নিজে Logout করেছেন।", "Last active · logged in again: Logout না করে একই ডিভাইসে আবার Login করেছেন; সময়টি আগের সেশনের শেষ ব্যবহারের।", "Last active · device removed: ডিভাইসটি তালিকা থেকে সরানো হয়েছে; সময়টি শেষ ব্যবহারের।", "নতুন রেজিস্ট্রেশন করে সরাসরি ঢুকলেও একটি Signed in সারি থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "Refused মানে ঢুকতে পারেনি; Not signed out মানে সেশন বন্ধ হয়নি — নিরাপত্তার জন্য দেখে নিন।" }
     ]
   },
   "roles": {
@@ -282,11 +282,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি পদের জন্য কোন কাজের অনুমতি থাকবে তা টিক দিয়ে ঠিক করা হয়।",
+    "intro": "প্রতিটি পদের জন্য কোন কাজের অনুমতি থাকবে তা টিক দিয়ে ঠিক করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ roles.view permission থাকলে।"] },
-      { "heading": "অনুমতি", "menu": "Admin → Roles & Permissions → Roles", "steps": ["Roles ড্রপডাউনে পদ নির্বাচন করুন।", "প্রতিটি গ্রুপে All দিয়ে সব, বা আলাদা আলাদা অনুমতি টিক দিন।", "Update চাপুন; Add Role দিয়ে নতুন পদ।"] },
-      { "heading": "সতর্কতা", "warning": "প্ল্যানের নিজের পদ বদলানো যায় না — শুধু কোম্পানির নিজের পদ সম্পাদনযোগ্য। অনুমতি কমালে ব্যবহারকারী সাথে সাথে সেই স্ক্রিন হারাবেন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ roles.view permission থাকলে।"] },
+      { "heading": "অনুমতি", "menu": "Admin → Roles & Permissions → Roles", "steps": ["Roles ড্রপডাউনে পদ নির্বাচন করুন।", "প্রতিটি গ্রুপে All দিয়ে সব, বা আলাদা আলাদা অনুমতি টিক দিন।", "Update চাপুন; Add Role দিয়ে নতুন পদ।"] },
+      { "heading": "সতর্কতা", "warning": "প্ল্যানের নিজের পদ বদলানো যায় না — শুধু কোম্পানির নিজের পদ সম্পাদনযোগ্য। অনুমতি কমালে ব্যবহারকারী সাথে সাথে সেই স্ক্রিন হারাবেন।" }
     ]
   },
   "add-role": {
@@ -295,11 +295,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি নতুন পদের নাম তৈরি করা হয়; অনুমতি পরে Roles পাতায় দেওয়া হয়।",
+    "intro": "একটি নতুন পদের নাম তৈরি করা হয়; অনুমতি পরে Roles পাতায় দেওয়া হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ roles.create permission থাকলে।"] },
-      { "heading": "পদ", "menu": "Admin → Roles & Permissions → Add Roles", "steps": ["Role Name লিখুন।", "Save চাপুন; তারপর Roles-এ গিয়ে অনুমতি টিক দিন।"] },
-      { "heading": "সতর্কতা", "warning": "একই নামে দুটি পদ বানাবেন না — পরে কোনটি কাকে দেওয়া হয়েছে বোঝা কঠিন হবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ roles.create permission থাকলে।"] },
+      { "heading": "পদ", "menu": "Admin → Roles & Permissions → Add Roles", "steps": ["Role Name লিখুন।", "Save চাপুন; তারপর Roles-এ গিয়ে অনুমতি টিক দিন।"] },
+      { "heading": "সতর্কতা", "warning": "একই নামে দুটি পদ বানাবেন না — পরে কোনটি কাকে দেওয়া হয়েছে বোঝা কঠিন হবে।" }
     ]
   },
   "add-permission": {
@@ -308,11 +308,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি নতুন অনুমতির চাবি ও তার গ্রুপ তৈরি করা হয়।",
+    "intro": "একটি নতুন অনুমতির চাবি ও তার গ্রুপ তৈরি করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ permission.create permission থাকলে।"] },
-      { "heading": "অনুমতি", "menu": "Admin → Roles & Permissions → Add Permission", "steps": ["Permission Name লিখুন, যেমন voucher.approval।", "Group Name-এ Search বা Choose from list দিয়ে গ্রুপ নির্বাচন করুন, অথবা Add new group করুন।", "Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই চাবি দুবার বানালে অনুমতি মিশে যাবে — আগে Search করে দেখুন। নতুন অনুমতি নিজে থেকে কোনো ভূমিকায় যায় না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ permission.create permission থাকলে।"] },
+      { "heading": "অনুমতি", "menu": "Admin → Roles & Permissions → Add Permission", "steps": ["Permission Name লিখুন, যেমন voucher.approval।", "Group Name-এ Search বা Choose from list দিয়ে গ্রুপ নির্বাচন করুন, অথবা Add new group করুন।", "Save চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "একই চাবি দুবার বানালে অনুমতি মিশে যাবে — আগে Search করে দেখুন। নতুন অনুমতি নিজে থেকে কোনো ভূমিকায় যায় না।" }
     ]
   },
   "company-list": {
@@ -323,9 +323,9 @@
     "video": "",
     "intro": "এই ইনস্টলে থাকা কোম্পানিগুলোর তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Company & Branch → Company Settings", "steps": ["Search দিয়ে নাম বা মোবাইল খুঁজুন।", "Sl. No., Name of Company, Logo, Logo Dark, Contact Person, Phone/Mobile ও Action দেখা যায়।", "Edit company দিয়ে তথ্য বদলান।"] },
-      { "heading": "সতর্কতা", "warning": "কোম্পানি মোছার কাজ এখানে নেই; মোছার অনুরোধ Admin → Account Deletions দিয়ে যায়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Company & Branch → Company Settings", "steps": ["Search দিয়ে নাম বা মোবাইল খুঁজুন।", "Sl. No., Name of Company, Logo, Logo Dark, Contact Person, Phone/Mobile ও Action দেখা যায়।", "Edit company দিয়ে তথ্য বদলান।"] },
+      { "heading": "সতর্কতা", "warning": "কোম্পানি মোছার কাজ এখানে নেই; মোছার অনুরোধ Admin → Account Deletions দিয়ে যায়।" }
     ]
   },
   "company-edit": {
@@ -334,10 +334,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোম্পানির নাম, যোগাযোগ, ঠিকানা ও অর্থবছরের শুরু ঠিক করা হয়।",
+    "intro": "কোম্পানির নাম, যোগাযোগ, ঠিকানা ও অর্থবছরের শুরু ঠিক করা হয়।",
     "sections": [
-      { "heading": "তথ্য", "menu": "Admin → Company & Branch → Company Settings → Edit", "steps": ["Name of Company, Contact Person, Phone/Mobile, Email ও ঠিকানা লিখুন।", "Financial year starts in ও Year closing নির্বাচন করুন।", "Update চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে Name of Company, Contact Person, Address ও Notes-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক।"] },
-      { "heading": "সতর্কতা", "warning": "অর্থবছরের শুরু বদলালে রিপোর্টের সময়কাল বদলে যেতে পারে; বছর বন্ধ করার আগে হিসাব মিলিয়ে নিন।" }
+      { "heading": "তথ্য", "menu": "Admin → Company & Branch → Company Settings → Edit", "steps": ["Name of Company, Contact Person, Phone/Mobile, Email ও ঠিকানা লিখুন।", "Financial year starts in ও Year closing নির্বাচন করুন।", "Update চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে Name of Company, Contact Person, Address ও Notes-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক।"] },
+      { "heading": "সতর্কতা", "warning": "অর্থবছরের শুরু বদলালে রিপোর্টের সময়কাল বদলে যেতে পারে; বছর বন্ধ করার আগে হিসাব মিলিয়ে নিন।" }
     ]
   },
   "branch-form": {
@@ -346,17 +346,17 @@
     "updated": "02/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি শাখার ধরন, ছাপা, ফর্ম, গ্রাহক, পণ্য ও ফেস টার্মিনালের নিয়ম ধাপে ধাপে ঠিক করা হয়।",
+    "intro": "একটি শাখার ধরন, ছাপা, ফর্ম, গ্রাহক, পণ্য ও ফেস টার্মিনালের নিয়ম ধাপে ধাপে ঠিক করা হয়।",
     "sections": [
-      { "heading": "ধাপগুলো", "menu": "Admin → Company & Branch → Branch Settings → Add Branch", "steps": ["Basic Info-তে Select Branch Type, Select Business Type, Select Inventory System, Select Status ও যোগাযোগ দিন।", "Print Setup, Invoice Setup ও Forms Setup-এ ছাপা ও ভাউচার ফর্মের ধরন ঠিক করুন। প্যাডের লোগো Print Setup-এর Pad Logo অংশে।", "Customer Setup, Product Setup ও Dropdown-এ গ্রাহক-পণ্যের ঘর নির্বাচন করুন।", "Real Estate Setup, Hotel Setup, Feature Controls, Modules ও SaaS Setup দিয়ে বাকি সুবিধা চালু করুন।", "Feature Controls-এর Day Close reminder চালু করলে রাত ১২টার পর Day Close না হলে স্ক্রিনের উপরে সরু পট্টিতে মনে করিয়ে দেয় (বিস্তারিত: দিন বন্ধ)।", "Feature Controls-এর Date & Number Format (তারিখ ও সংখ্যার ধরন) অংশে Decimal Places-এ লিখুন প্রতিটি টাকার অঙ্ক দশমিকের পরে কত ঘর দেখাবে (০ দিলে পুরো টাকা)। একই অংশে তারিখ দেখানোর ধরন নির্বাচন করুন — যেমন ০২/১২/২০২৬, ০২/১২/২৬, ০২-১২-২০২৬, ১২/০২/২০২৬ (মাস আগে), ২০২৬-১২-০২ বা 02 Dec 2026। প্রতিটি ধরনের পাশে আজকের তারিখ উদাহরণ হিসেবে দেখায়। Update চাপলে এই শাখার স্ক্রিন, রিপোর্ট, প্রিন্ট আর তারিখের ঘর সেই ধরনে তারিখ দেখায়। কিছু না বদলালে আগের মতো দিন/মাস/বছর (০২/১২/২০২৬) থাকে।", "Real Estate Setup-এর হিসাব অংশে ইউনিট বিক্রয় অগ্রিমে যাবে? সুইচ: চালু করলে নতুন ইউনিট বিক্রয় Sales-এর বদলে Advance against Unit Sale (দায়) খাতে যায়, আয় ধরা হবে হস্তান্তরের দিন। আগে সেভ করা বিক্রয় যেমন ছিল তেমনই থাকে।", "একই অংশে নির্মাণ খরচ WIP-এ যাবে? সুইচ: চালু করলে এরপর সেভ করা Project Purchase, Project Expense ও Project Labour ভাউচারের প্রজেক্ট খরচ Construction WIP (সম্পদ) খাতে যায়, লাভ কমায় না। আগের ভাউচার এডিট করে আবার সেভ করলে তবেই সরে।", "Face Attendance ধাপে ঠিক করুন টার্মিনালের পাঞ্চ নিজে থেকে অনুমোদিত হবে কি না, আর কাঁচা পাঞ্চ কত দিন রাখা হবে (Roles-এ hrm.attendance.device.manage থাকলে এই ধাপ দেখা যায়)।", "প্রতিটি ধাপে Next, শেষে Save / Update চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে Branch Name, Contact Person, Branch Address ও Notes-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক। ফোন ও ইমেইল একই থাকে।", "Feature Controls ধাপে Salary from Pay Heads? সুইচ (শুধু salary.engine.manage permission থাকলে দেখা যায়): চালু করলে এই শাখার Salary Generate প্রতিটি কর্মচারীর Salary revision থেকে খাতভিত্তিক (প্রতি খাতে আলাদা কলাম) হিসাব করে; বন্ধ করলে আগের নির্দিষ্ট কলামের শিট। চাপামাত্র সেভ হয়। একই অংশে Split Gross Salary? চালু করে খাদ্য, চিকিৎসা ও যাতায়াত ভাতা, মূল বেতনের ভাজক (যেমন ১.৫) ও বাড়ি ভাড়ার % দিন — এগুলো শাখার Update চাপলে সেভ হয়। একই অংশে ওভারটাইম মাসিক বেতনের সঙ্গে? চালু করলে (শুধু Salary from Pay Heads চালু শাখায়) ওভারটাইম মাসিক বেতন শিটেই আলাদা কলামে আসে আর Overtime Salary শিটে শুধু দৈনিক শ্রমিক থাকেন; বন্ধ থাকলে আগের মতো আলাদা শিট। Update চাপলে সেভ হয়।"] }, { "heading": "Modules (মডিউল চালু/বন্ধ)", "menu": "Admin → Company & Branch → Branch Settings → Edit → Modules", "steps": ["এই ধাপে শাখার সব মডিউল এক জায়গায়: Import, Production, Branch Transfer, Labour Items, HRM, Product Tracking, Company Scheme, Requisition, Assets, Help ও Old Software।", "কোনো মডিউল বন্ধ করে Update চাপলে তার মেনু সরে যায়, role-এ permission থাকলেও। ওই মডিউলের কোনো পেজ সরাসরি লিংকে খুললে বার্তা দেখায় যে এই শাখায় মডিউলটি বন্ধ।", "Branch Transfer, Labour Items, HRM, Requisition, Assets ও Help আগে থেকে চালু থাকে, তাই পুরনো শাখার মেনু বদলায় না। Import, Production, Product Tracking, Company Scheme ও Old Software চালু না করা পর্যন্ত বন্ধ থাকে।", "Branch Transfer বন্ধ করলে একই মেনুর Product Out ও Product In-ও সরে যায়।", "Old Software চালু থাকলে পুরনো সফটওয়্যারের রেকর্ড দেখার মেনু (Old ERP Record, Old ERP Account) দেখায়; বন্ধ থাকলে মেনুটি সরে যায়।", "Company Scheme চালু করলে নিচে Scheme Due Days ও Scheme Due Weekday ঘর আসে।", "মডিউল বন্ধ করলে কোনো ডাটা মোছে না; আবার চালু করলে সব আগের মতো ফিরে আসে।"] },
-      { "heading": "প্যাডে লোগো", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Print Setup", "steps": ["Pad Logo-তে Show Company Logo on Pad চালু করুন; ডিফল্টে এটি বন্ধ থাকে, তাই চালু না করলে প্যাড আগের মতোই ছাপে।", "Logo Position থেকে ডান পাশ, বাম পাশ বা উপরে নির্বাচন করুন। প্যাডের নাম-ঠিকানা সব সময় পাতার মাঝখানে থাকে; লোগো নিজের আলাদা ঘরে মার্জিন অনুযায়ী বসে, তাই লোগো ছোট-বড় করলে বা সরালে প্যাড নড়ে না। লোগো নামের ওপর পড়লে লোগো ছোট করুন বা মার্জিন বদলান।", "Logo Size-এর স্লাইডার টেনে বা − / + চেপে পুরো লোগো ছোট-বড় করুন; আকৃতি একই থাকে। নির্দিষ্ট মাপ লাগলে Logo Width ও Logo Height (px) সরাসরি লিখুন; ছবিটি নিজের আকৃতি ধরে রাখবে।", "Top Margin, Right Margin ও Left Margin (px) দিয়ে প্যাডের কিনারা থেকে দূরত্ব ঠিক করুন। যে পাশে লোগো বসবে সেই পাশের মার্জিনটিই কাজ করে; Top Margin সব সময়েই। মাইনাস মান (যেমন -10) দেওয়া যায়: Top Margin মাইনাস দিলে লোগো ওপরে ওঠে, Right বা Left Margin মাইনাস দিলে লোগো কাগজের কিনারার দিকে আরও সরে যায়।", "Pad Logo Preview-তে অবস্থান মিলিয়ে নিন, তারপর Save / Update চাপুন।"] },
-      { "heading": "লোগো কোথা থেকে আসে", "steps": ["লোগোর ছবি একবার আপলোড হয় Setup → Company List → Edit → Company Logo-তে; ব্রাঞ্চ স্ক্রিনে শুধু তার স্থান, মাপ ও মার্জিন ঠিক হয়।", "Pre-printed Pad বা Custom Image Pad বাছা থাকলে লোগো ছাপা হয় না, কারণ ওই কাগজেই হেডার থাকে।", "লোগো ব্রাঞ্চ প্যাড ও কোম্পানি প্যাড — দুই হেডারেই ছাপে, প্রতিটি পৃষ্ঠায়।"] },
-      { "heading": "Invoice Setup: খরচের নিচে বিক্রয়", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Invoice Setup → Pricing", "steps": ["“Block Sales Below Purchase Price?” চালু থাকলে (ডিফল্ট) টাইলস বিক্রয় ইনভয়েসে পণ্যের ক্রয়মূল্যের চেয়ে কম দরে লাইন যোগ করা যায় না; “Sales price cannot be below the purchase price” মেসেজ আসে।", "বন্ধ করলে লোকসানে বিক্রয়ও অন্য লাইনের মতোই লেখা যায় — ক্লিয়ারেন্স বা বাজারদর কমে যাওয়া স্টকের জন্য। তুলনার ক্রয়মূল্য হলো প্রোডাক্ট সার্চে দেখানো Purchase Price, যা আসে Product → Edit Product-এর Purchase Price থেকে।", "সুইচটি শুধু টাইলস বিক্রয় ইনভয়েস পড়ে; ট্রেডিং ও ইলেকট্রনিক্স বিক্রয় স্ক্রিনে এই চেক নেই। বদলানোর পর Update চাপুন — পরের ইনভয়েস থেকে নতুন নিয়ম, পুরনো ইনভয়েস অপরিবর্তিত থাকে।"] },
-      { "heading": "SaaS Setup: নতুন রেজিস্ট্রেশন", "menu": "Admin → Company & Branch → Branch Settings → Edit → SaaS Setup", "steps": ["এই ধাপ শুধু প্ল্যাটফর্ম পরিচালকের শাখায় দেখা যায়।", "Open new registration? চালু করলে Register পাতায় মোবাইল নম্বর ও পাসওয়ার্ড চায়, নম্বরে একটি কোড যায়, তারপর কোম্পানির ফর্ম আসে। বন্ধ রাখলে আগের লম্বা ফর্মই থাকে।", "Google Client ID ঘরে Google Cloud Console থেকে পাওয়া Client ID বসালে লগইন ও Register পাতায় Google বোতাম আসে। ঘর খালি রাখলে বোতাম দেখায় না।", "Update চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "Stock With Zero, Multiple Warehouse, Opening ongoing ও Block Negative Stock Sale-এর মতো সুইচ পরে বদলালে পুরনো লেনদেনে প্রভাব পড়তে পারে। Block Sales Below Purchase Price বন্ধ করলে ইনভয়েস ক্রয়মূল্যের নিচে লেখা যাবে, ফলে ওই বিক্রয়ে প্রফিট রিপোর্টে ক্ষতি দেখাবে। SMS Service বন্ধ থাকলে এসএমএস যাবে না। Feature Controls → SMS Services-এর Hotel Booking SMS চালু থাকলে হোটেল বুকিং সেভ হওয়ার সাথে সাথে বুকারকে এসএমএস যায়; এটি বদলাতে Sales SMS-এর permission লাগে।" },
-      { "heading": "Language Settings (বাংলা চালু)", "menu": "Admin → Company & Branch → Branch Settings → Edit → Language Settings", "steps": ["ধাপটি দেখা যায় শুধু Roles-এ language.settings permission থাকলে, আর শাখা সেভ হওয়ার পরে (Edit-এ)।", "“Enable Bangla” চালু করলে পুরো কোম্পানির জন্য বাংলা চালু হয়; হেডারে English | বাংলা বোতাম আসে, প্রতিটি ইউজার নিজের ভাষা বদলাতে পারে। বন্ধ থাকলে সব ইংরেজিতে।", "চালু থাকলে এই শাখার সফটওয়্যারের ডিফল্ট ভাষা, প্রিন্টের ডিফল্ট ভাষা ও অঙ্ক নির্বাচন করুন। নিজে কিছু না বাছা ইউজার এই ডিফল্ট পায়।", "এই ধাপের আলাদা Save বাটন নেই — অন্য সব ধাপের মতো শাখার Update চাপলেই ভাষার সেটিংও সেভ হয়। শুধু “Enable Bangla” বন্ধ করলে নিশ্চিতকরণ চেয়ে সাথে সাথে সেভ হয়।"] },
+      { "heading": "ধাপগুলো", "menu": "Admin → Company & Branch → Branch Settings → Add Branch", "steps": ["Basic Info-তে Select Branch Type, Select Business Type, Select Inventory System, Select Status ও যোগাযোগ দিন।", "Print Setup, Invoice Setup ও Forms Setup-এ ছাপা ও ভাউচার ফর্মের ধরন ঠিক করুন। প্যাডের লোগো Print Setup-এর Pad Logo অংশে।", "Customer Setup, Product Setup ও Dropdown-এ গ্রাহক-পণ্যের ঘর নির্বাচন করুন।", "Real Estate Setup, Hotel Setup, Feature Controls, Modules ও SaaS Setup দিয়ে বাকি সুবিধা চালু করুন।", "Feature Controls-এর Day Close reminder চালু করলে রাত ১২টার পর Day Close না হলে স্ক্রিনের উপরে সরু পট্টিতে মনে করিয়ে দেয় (বিস্তারিত: দিন বন্ধ)।", "Feature Controls-এর Date & Number Format (তারিখ ও সংখ্যার ধরন) অংশে Decimal Places-এ লিখুন প্রতিটি টাকার অঙ্ক দশমিকের পরে কত ঘর দেখাবে (০ দিলে পুরো টাকা)। একই অংশে তারিখ দেখানোর ধরন নির্বাচন করুন — যেমন ০২/১২/২০২৬, ০২/১২/২৬, ০২-১২-২০২৬, ১২/০২/২০২৬ (মাস আগে), ২০২৬-১২-০২ বা 02 Dec 2026। প্রতিটি ধরনের পাশে আজকের তারিখ উদাহরণ হিসেবে দেখায়। Update চাপলে এই শাখার স্ক্রিন, রিপোর্ট, প্রিন্ট আর তারিখের ঘর সেই ধরনে তারিখ দেখায়। কিছু না বদলালে আগের মতো দিন/মাস/বছর (০২/১২/২০২৬) থাকে।", "Real Estate Setup-এর হিসাব অংশে ইউনিট বিক্রয় অগ্রিমে যাবে? সুইচ: চালু করলে নতুন ইউনিট বিক্রয় Sales-এর বদলে Advance against Unit Sale (দায়) খাতে যায়, আয় ধরা হবে হস্তান্তরের দিন। আগে সেভ করা বিক্রয় যেমন ছিল তেমনই থাকে।", "একই অংশে নির্মাণ খরচ WIP-এ যাবে? সুইচ: চালু করলে এরপর সেভ করা Project Purchase, Project Expense ও Project Labour ভাউচারের প্রজেক্ট খরচ Construction WIP (সম্পদ) খাতে যায়, লাভ কমায় না। আগের ভাউচার এডিট করে আবার সেভ করলে তবেই সরে।", "Face Attendance ধাপে ঠিক করুন টার্মিনালের পাঞ্চ নিজে থেকে অনুমোদিত হবে কি না, আর কাঁচা পাঞ্চ কত দিন রাখা হবে (Roles-এ hrm.attendance.device.manage থাকলে এই ধাপ দেখা যায়)।", "প্রতিটি ধাপে Next, শেষে Save / Update চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে Branch Name, Contact Person, Branch Address ও Notes-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক। ফোন ও ইমেইল একই থাকে।", "Feature Controls ধাপে Salary from Pay Heads? সুইচ (শুধু salary.engine.manage permission থাকলে দেখা যায়): চালু করলে এই শাখার Salary Generate প্রতিটি কর্মচারীর Salary revision থেকে খাতভিত্তিক (প্রতি খাতে আলাদা কলাম) হিসাব করে; বন্ধ করলে আগের নির্দিষ্ট কলামের শিট। চাপামাত্র সেভ হয়। একই অংশে Split Gross Salary? চালু করে খাদ্য, চিকিৎসা ও যাতায়াত ভাতা, মূল বেতনের ভাজক (যেমন ১.৫) ও বাড়ি ভাড়ার % দিন — এগুলো শাখার Update চাপলে সেভ হয়। একই অংশে ওভারটাইম মাসিক বেতনের সঙ্গে? চালু করলে (শুধু Salary from Pay Heads চালু শাখায়) ওভারটাইম মাসিক বেতন শিটেই আলাদা কলামে আসে আর Overtime Salary শিটে শুধু দৈনিক শ্রমিক থাকেন; বন্ধ থাকলে আগের মতো আলাদা শিট। Update চাপলে সেভ হয়।"] }, { "heading": "Modules (মডিউল চালু/বন্ধ)", "menu": "Admin → Company & Branch → Branch Settings → Edit → Modules", "steps": ["এই ধাপে শাখার সব মডিউল এক জায়গায়: Import, Production, Branch Transfer, Labour Items, HRM, Product Tracking, Company Scheme, Requisition, Assets, Help ও Old Software।", "কোনো মডিউল বন্ধ করে Update চাপলে তার মেনু সরে যায়, role-এ permission থাকলেও। ওই মডিউলের কোনো পেজ সরাসরি লিংকে খুললে বার্তা দেখায় যে এই শাখায় মডিউলটি বন্ধ।", "Branch Transfer, Labour Items, HRM, Requisition, Assets ও Help আগে থেকে চালু থাকে, তাই পুরনো শাখার মেনু বদলায় না। Import, Production, Product Tracking, Company Scheme ও Old Software চালু না করা পর্যন্ত বন্ধ থাকে।", "Branch Transfer বন্ধ করলে একই মেনুর Product Out ও Product In-ও সরে যায়।", "Old Software চালু থাকলে পুরনো সফটওয়্যারের রেকর্ড দেখার মেনু (Old ERP Record, Old ERP Account) দেখায়; বন্ধ থাকলে মেনুটি সরে যায়।", "Company Scheme চালু করলে নিচে Scheme Due Days ও Scheme Due Weekday ঘর আসে।", "মডিউল বন্ধ করলে কোনো ডাটা মোছে না; আবার চালু করলে সব আগের মতো ফিরে আসে।"] },
+      { "heading": "প্যাডে লোগো", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Print Setup", "steps": ["Pad Logo-তে Show Company Logo on Pad চালু করুন; ডিফল্টে এটি বন্ধ থাকে, তাই চালু না করলে প্যাড আগের মতোই ছাপে।", "Logo Position থেকে ডান পাশ, বাম পাশ বা উপরে নির্বাচন করুন। প্যাডের নাম-ঠিকানা সব সময় পাতার মাঝখানে থাকে; লোগো নিজের আলাদা ঘরে মার্জিন অনুযায়ী বসে, তাই লোগো ছোট-বড় করলে বা সরালে প্যাড নড়ে না। লোগো নামের ওপর পড়লে লোগো ছোট করুন বা মার্জিন বদলান।", "Logo Size-এর স্লাইডার টেনে বা − / + চেপে পুরো লোগো ছোট-বড় করুন; আকৃতি একই থাকে। নির্দিষ্ট মাপ লাগলে Logo Width ও Logo Height (px) সরাসরি লিখুন; ছবিটি নিজের আকৃতি ধরে রাখবে।", "Top Margin, Right Margin ও Left Margin (px) দিয়ে প্যাডের কিনারা থেকে দূরত্ব ঠিক করুন। যে পাশে লোগো বসবে সেই পাশের মার্জিনটিই কাজ করে; Top Margin সব সময়েই। মাইনাস মান (যেমন -10) দেওয়া যায়: Top Margin মাইনাস দিলে লোগো ওপরে ওঠে, Right বা Left Margin মাইনাস দিলে লোগো কাগজের কিনারার দিকে আরও সরে যায়।", "Pad Logo Preview-তে অবস্থান মিলিয়ে নিন, তারপর Save / Update চাপুন।"] },
+      { "heading": "লোগো কোথা থেকে আসে", "steps": ["লোগোর ছবি একবার আপলোড হয় Setup → Company List → Edit → Company Logo-তে; ব্রাঞ্চ স্ক্রিনে শুধু তার স্থান, মাপ ও মার্জিন ঠিক হয়।", "Pre-printed Pad বা Custom Image Pad বাছা থাকলে লোগো ছাপা হয় না, কারণ ওই কাগজেই হেডার থাকে।", "লোগো ব্রাঞ্চ প্যাড ও কোম্পানি প্যাড — দুই হেডারেই ছাপে, প্রতিটি পৃষ্ঠায়।"] },
+      { "heading": "Invoice Setup: খরচের নিচে বিক্রয়", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Invoice Setup → Pricing", "steps": ["“Block Sales Below Purchase Price?” চালু থাকলে (ডিফল্ট) টাইলস বিক্রয় ইনভয়েসে পণ্যের ক্রয়মূল্যের চেয়ে কম দরে লাইন যোগ করা যায় না; “Sales price cannot be below the purchase price” মেসেজ আসে।", "বন্ধ করলে লোকসানে বিক্রয়ও অন্য লাইনের মতোই লেখা যায় — ক্লিয়ারেন্স বা বাজারদর কমে যাওয়া স্টকের জন্য। তুলনার ক্রয়মূল্য হলো প্রোডাক্ট সার্চে দেখানো Purchase Price, যা আসে Product → Edit Product-এর Purchase Price থেকে।", "সুইচটি শুধু টাইলস বিক্রয় ইনভয়েস পড়ে; ট্রেডিং ও ইলেকট্রনিক্স বিক্রয় স্ক্রিনে এই চেক নেই। বদলানোর পর Update চাপুন — পরের ইনভয়েস থেকে নতুন নিয়ম, পুরনো ইনভয়েস অপরিবর্তিত থাকে।"] },
+      { "heading": "SaaS Setup: নতুন রেজিস্ট্রেশন", "menu": "Admin → Company & Branch → Branch Settings → Edit → SaaS Setup", "steps": ["এই ধাপ শুধু প্ল্যাটফর্ম পরিচালকের শাখায় দেখা যায়।", "Open new registration? চালু করলে Register পাতায় মোবাইল নম্বর ও পাসওয়ার্ড চায়, নম্বরে একটি কোড যায়, তারপর কোম্পানির ফর্ম আসে। বন্ধ রাখলে আগের লম্বা ফর্মই থাকে।", "Google Client ID ঘরে Google Cloud Console থেকে পাওয়া Client ID বসালে লগইন ও Register পাতায় Google বোতাম আসে। ঘর খালি রাখলে বোতাম দেখায় না।", "Update চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "Stock With Zero, Multiple Warehouse, Opening ongoing ও Block Negative Stock Sale-এর মতো সুইচ পরে বদলালে পুরনো লেনদেনে প্রভাব পড়তে পারে। Block Sales Below Purchase Price বন্ধ করলে ইনভয়েস ক্রয়মূল্যের নিচে লেখা যাবে, ফলে ওই বিক্রয়ে প্রফিট রিপোর্টে ক্ষতি দেখাবে। SMS Service বন্ধ থাকলে এসএমএস যাবে না। Feature Controls → SMS Services-এর Hotel Booking SMS চালু থাকলে হোটেল বুকিং সেভ হওয়ার সাথে সাথে বুকারকে এসএমএস যায়; এটি বদলাতে Sales SMS-এর permission লাগে।" },
+      { "heading": "Language Settings (বাংলা চালু)", "menu": "Admin → Company & Branch → Branch Settings → Edit → Language Settings", "steps": ["ধাপটি দেখা যায় শুধু Roles-এ language.settings permission থাকলে, আর শাখা সেভ হওয়ার পরে (Edit-এ)।", "“Enable Bangla” চালু করলে পুরো কোম্পানির জন্য বাংলা চালু হয়; হেডারে English | বাংলা বোতাম আসে, প্রতিটি ইউজার নিজের ভাষা বদলাতে পারে। বন্ধ থাকলে সব ইংরেজিতে।", "চালু থাকলে এই শাখার সফটওয়্যারের ডিফল্ট ভাষা, প্রিন্টের ডিফল্ট ভাষা ও অঙ্ক নির্বাচন করুন। নিজে কিছু না বাছা ইউজার এই ডিফল্ট পায়।", "এই ধাপের আলাদা Save বাটন নেই — অন্য সব ধাপের মতো শাখার Update চাপলেই ভাষার সেটিংও সেভ হয়। শুধু “Enable Bangla” বন্ধ করলে নিশ্চিতকরণ চেয়ে সাথে সাথে সেভ হয়।"] },
       { "heading": "বাংলা বন্ধ করা", "warning": "বাংলা বন্ধ করলেও কোনো ডাটা বা শাখার ভাষার সেটিং মোছে না। আবার চালু করলে আগের বাছাই ফিরে আসে।" },
-      { "heading": "হোটেলের Income Setup", "steps": ["Hotel Setup ধাপে Income Setup থেকে ঠিক করুন আয় কখন হিসাবে উঠবে।", "Income at Bill: বিল হলেই Income ও VAT ওঠে। এটি ডিফল্ট।", "Income at Settlement: সেটেলের টাকা রিসিট ভাউচারে আগে পুরো VAT-এ, বাকিটা Income-এ ওঠে। অ্যাডভান্সের অংশ আলাদা জার্নালে সমন্বয় হয়। বাকি থাকলে টাকা Guest Receivable হেডে যায়।", "Income at Settlement বাছতে Guest Receivable হেড থাকতে হবে।", "সেটিং বদলালে শুধু নতুন বিলে প্রভাব পড়ে। Guest Receivable-এ আগের বাকি ওই হেড থেকেই আদায় হয়।"] }
+      { "heading": "হোটেলের Income Setup", "steps": ["Hotel Setup ধাপে Income Setup থেকে ঠিক করুন আয় কখন হিসাবে উঠবে।", "Income at Bill: বিল হলেই Income ও VAT ওঠে। এটি ডিফল্ট।", "Income at Settlement: সেটেলের টাকা রিসিট ভাউচারে আগে পুরো VAT-এ, বাকিটা Income-এ ওঠে। অ্যাডভান্সের অংশ আলাদা জার্নালে সমন্বয় হয়। বাকি থাকলে টাকা Guest Receivable হেডে যায়।", "Income at Settlement বাছতে Guest Receivable হেড থাকতে হবে।", "সেটিং বদলালে শুধু নতুন বিলে প্রভাব পড়ে। Guest Receivable-এ আগের বাকি ওই হেড থেকেই আদায় হয়।"] }
     ]
   }
 }

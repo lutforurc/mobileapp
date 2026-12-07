@@ -356,7 +356,7 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             AppTextField(
                 value = state.nameLocal,
                 onValueChange = viewModel::onNameLocal,
-                label = "বাংলায় কোম্পানির নাম লিখুন",
+                label = "বাংলায় কোম্পানির নাম লিখুন",
                 caption = "Company Name (Bangla) *",
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -379,7 +379,7 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             AppTextField(
                 value = state.contactPersonLocal,
                 onValueChange = viewModel::onContactPersonLocal,
-                label = "বাংলায় যোগাযোগ ব্যক্তির নাম",
+                label = "বাংলায় যোগাযোগ ব্যক্তির নাম",
                 caption = "Contact Person (Bangla)",
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -412,7 +412,7 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             AppTextField(
                 value = state.addressLocal,
                 onValueChange = viewModel::onAddressLocal,
-                label = "বাংলায় ঠিকানা লিখুন",
+                label = "বাংলায় ঠিকানা লিখুন",
                 caption = "Address (Bangla)",
                 multiline = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -437,7 +437,7 @@ private fun CompanyForm(state: EditCompanyUiState, viewModel: EditCompanyViewMod
             AppTextField(
                 value = state.notesLocal,
                 onValueChange = viewModel::onNotesLocal,
-                label = "বাংলায় নোট লিখুন",
+                label = "বাংলায় নোট লিখুন",
                 caption = "Notes (Bangla)",
                 multiline = true,
                 modifier = Modifier.fillMaxWidth(),

@@ -7,8 +7,8 @@
     "video": "",
     "intro": "কোম্পানি বা ব্যক্তিগত অ্যাকাউন্ট মোছার অনুরোধগুলো দেখা ও পর্যালোচনা করার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ account.deletion.manage permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Account Deletions", "steps": ["All statuses, All types, Personal বা Company নির্বাচন করুন।", "Reference, name, email… বক্সে লিখে খুঁজুন।", "Reference, Type, Requester, Company, Status ও Submitted দেখা যায়; Review দিয়ে অনুরোধ খুলুন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ account.deletion.manage permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Account Deletions", "steps": ["All statuses, All types, Personal বা Company নির্বাচন করুন।", "Reference, name, email… বক্সে লিখে খুঁজুন।", "Reference, Type, Requester, Company, Status ও Submitted দেখা যায়; Review দিয়ে অনুরোধ খুলুন।"] },
       { "heading": "সতর্কতা", "warning": "অনুরোধ মঞ্জুর করলেও ১৪ দিন অপেক্ষা ও যাচাই ছাড়া মোছা চলে না।" }
     ]
   },
@@ -18,10 +18,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি মোছার অনুরোধ যাচাই থেকে বাস্তবায়ন পর্যন্ত ধাপে ধাপে সামলানো হয়।",
+    "intro": "একটি মোছার অনুরোধ যাচাই থেকে বাস্তবায়ন পর্যন্ত ধাপে ধাপে সামলানো হয়।",
     "sections": [
-      { "heading": "ধাপগুলো", "menu": "Admin → Account Deletions → Review", "steps": ["Scope of this deletion দেখে কোম্পানি ও শাখা-ব্যবহারকারীর সংখ্যা মিলিয়ে নিন।", "Verify identity & authority-তে পদ্ধতি বাছাই করে Verified company id দিয়ে Mark verified করুন।", "Review-তে Decline reason লিখে Decline, অথবা এগিয়ে নিন।", "Final confirmation-এ ঘোষণাটি টিক দিয়ে Record final confirmation করুন।", "১৪ দিন পার হলে Execute deletion থেকে Delete company permanently চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু নাম বা ইমেইল থাকা যাচাই নয়। মোছা শুরু হলে অ্যাপ থেকে ফেরানো যায় না; History-তে প্রতিটি ধাপ থাকে।" }
+      { "heading": "ধাপগুলো", "menu": "Admin → Account Deletions → Review", "steps": ["Scope of this deletion দেখে কোম্পানি ও শাখা-ব্যবহারকারীর সংখ্যা মিলিয়ে নিন।", "Verify identity & authority-তে পদ্ধতি বাছাই করে Verified company id দিয়ে Mark verified করুন।", "Review-তে Decline reason লিখে Decline, অথবা এগিয়ে নিন।", "Final confirmation-এ ঘোষণাটি টিক দিয়ে Record final confirmation করুন।", "১৪ দিন পার হলে Execute deletion থেকে Delete company permanently চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "শুধু নাম বা ইমেইল থাকা যাচাই নয়। মোছা শুরু হলে অ্যাপ থেকে ফেরানো যায় না; History-তে প্রতিটি ধাপ থাকে।" }
     ]
   },
   "voucher-images": {
@@ -30,11 +30,11 @@
     "updated": "15/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ভাউচারের সাথে কাগজের ছবি জোড়া হয় — একসাথে অনেক ভাউচারে (Bulk) বা একটি একটি করে।",
+    "intro": "ভাউচারের সাথে কাগজের ছবি জোড়া হয় — একসাথে অনেক ভাউচারে (Bulk) বা একটি একটি করে।",
     "sections": [
-      { "heading": "একসাথে আপলোড", "menu": "Admin → Uploads → Bulk Upload", "steps": ["Select Branch, Voucher Type, Attachment Type, Start Date ও End Date দিন।", "Update চেপে ভাউচার আনুন; Choose Voucher দিয়ে ফাইল নির্বাচন করুন।", "ফাইল বাছা হলে আপলোড শুরু হয়; N file(s) selected দেখায়।"] },
-      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — SL No., Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
-      { "heading": "সতর্কতা", "warning": "খুব বড় ফাইল বাদ পড়ে যাবে — ছোট ছবি দিন। ছবি ভাউচারের তারিখের মধ্যে থাকা ভাউচারেই যুক্ত হয়।" }
+      { "heading": "একসাথে আপলোড", "menu": "Admin → Uploads → Bulk Upload", "steps": ["Select Branch, Voucher Type, Attachment Type, Start Date ও End Date দিন।", "Update চেপে ভাউচার আনুন; Choose Voucher দিয়ে ফাইল নির্বাচন করুন।", "ফাইল বাছা হলে আপলোড শুরু হয়; N file(s) selected দেখায়।"] },
+      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — SL No., Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
+      { "heading": "সতর্কতা", "warning": "খুব বড় ফাইল বাদ পড়ে যাবে — ছোট ছবি দিন। ছবি ভাউচারের তারিখের মধ্যে থাকা ভাউচারেই যুক্ত হয়।" }
     ]
   },
   "admin-business-types": {
@@ -43,11 +43,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা।",
+    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে।"] },
-      { "heading": "ধরন যোগ ও বদল", "menu": "Admin → Platform → Business Types", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
-      { "heading": "সতর্কতা", "warning": "Disabled করলে নতুন শাখার তালিকা থেকে সরে যায়, কিন্তু পুরনো শাখা আগের মতোই চলে; কিছু মোছে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে।"] },
+      { "heading": "ধরন যোগ ও বদল", "menu": "Admin → Platform → Business Types", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "সতর্কতা", "warning": "Disabled করলে নতুন শাখার তালিকা থেকে সরে যায়, কিন্তু পুরনো শাখা আগের মতোই চলে; কিছু মোছে না।" }
     ]
   },
   "admin-inventory-systems": {
@@ -58,22 +58,22 @@
     "video": "",
     "intro": "শাখা যে ইনভেন্টরি মডেলে চলে (যেমন সাধারণ, ট্রেডিং) তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে।"] },
-      { "heading": "সিস্টেম", "menu": "Admin → Platform → Inventory Systems", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
-      { "heading": "সতর্কতা", "warning": "Core system-এর Slug লক করা — रাউটিং এর ওপর নির্ভর করে, তাই বদলানো বা মোছা যায় না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে।"] },
+      { "heading": "সিস্টেম", "menu": "Admin → Platform → Inventory Systems", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "সতর্কতা", "warning": "Core system-এর Slug লক করা — रাউটিং এর ওপর নির্ভর করে, তাই বদলানো বা মোছা যায় না।" }
     ]
   },
   "admin-tutorial-videos": {
-    "title": "টিউটোরিয়াল ভিডিও",
+    "title": "টিউটোরিয়াল ভিডিও",
     "module": "Admin",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
+    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
-      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় Sl., Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
-      { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
+      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় Sl., Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
+      { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
     ]
   },
   "admin-inapp-list": {
@@ -84,8 +84,8 @@
     "video": "",
     "intro": "অ্যাপের ভেতরে ব্যবহারকারীকে দেখানো প্রচার বার্তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Platform → In-App Messages", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Platform → In-App Messages", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
       { "heading": "সতর্কতা", "warning": "Status বন্ধ থাকলে বার্তা দেখাবে না; Schedule-এর বাইরে গেলেও দেখাবে না।" }
     ]
   },
@@ -98,7 +98,7 @@
     "intro": "একটি ইন-অ্যাপ বার্তার লেখা, ছবি, বোতাম ও কাকে কখন দেখাবে তা ঠিক করার ফর্ম।",
     "sections": [
       { "heading": "বার্তা", "menu": "Admin → Platform → In-App Messages → New Campaign", "steps": ["Title ও Body লিখুন; Layout, Trigger ও Image দিন।", "Primary এবং Secondary বোতামের লেখা ও কাজ দিন।", "Background, Text ও Button colour নির্বাচন করুন।", "Audience, Platform, Status, Starts at, Ends at, কতবার দেখাবে, Gap ও Priority দিন।"] },
-      { "heading": "সতর্কতা", "warning": "Priority বেশি হলে আগে দেখায়। Starts at ও Ends at-এর বাইরে বার্তা আসবে না; Preview দিয়ে দেখে নিন।" }
+      { "heading": "সতর্কতা", "warning": "Priority বেশি হলে আগে দেখায়। Starts at ও Ends at-এর বাইরে বার্তা আসবে না; Preview দিয়ে দেখে নিন।" }
     ]
   },
   "admin-installments": {
@@ -107,10 +107,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বিক্রয়ের কিস্তিগুলো এক জায়গায় দেখা ও গ্রহণ করার তালিকা।",
+    "intro": "বিক্রয়ের কিস্তিগুলো এক জায়গায় দেখা ও গ্রহণ করার তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "Sl. No., Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Receive করলে ওই কিস্তির টাকা গ্রহণের ভাউচার তৈরি হয় — একই কিস্তি দুবার নেবেন না।" }
+      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "Sl. No., Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Receive করলে ওই কিস্তির টাকা গ্রহণের ভাউচার তৈরি হয় — একই কিস্তি দুবার নেবেন না।" }
     ]
   },
   "admin-dayclose": {
@@ -119,11 +119,11 @@
     "updated": "29/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কাজের তারিখ পরের দিনে নিয়ে যাওয়া হয়, যাতে নতুন লেনদেন নতুন তারিখে বসে।",
+    "intro": "কাজের তারিখ পরের দিনে নিয়ে যাওয়া হয়, যাতে নতুন লেনদেন নতুন তারিখে বসে।",
     "sections": [
-      { "heading": "তারিখ বদল", "menu": "Admin → Daily Control → Day Close", "steps": ["Current Date (Transaction Date) দেখুন।", "Next Date (Upcoming Transaction Date) দেখুন। দুটো ঘরই শুধু দেখার জন্য, লেখা যায় না।", "Update চাপুন: লেনদেনের তারিখ এক দিন এগোয়। অন্য কোনো তারিখে যেতে Jump Date ব্যবহার করুন।"] },
-      { "heading": "Day Close না হলে মনে করানো", "menu": "Admin → Company & Branch → Branch Settings → Feature Controls", "steps": ["Feature Controls-এ Day Close reminder চালু করুন। শুরুতে এটা বন্ধ থাকে।", "চালু থাকলে রাত ১২টা পার হওয়ার পরও Day Close না হলে প্রতিটা স্ক্রিনের উপরে একটা সরু পট্টি আসে: লেনদেনের তারিখ, আজকের তারিখ আর আপনি কত দিন পিছনে আছেন, যেমন 'আপনি ১ দিন পিছনে আছেন'। পাশে জ্বলা-নেভা বিন্দু থাকে।", "এক দিন পিছনে থাকলে পট্টি কমলা রঙের। এক দিনের বেশি পিছনে থাকলে লাল, আর লেখা থাকে 'আপনি ৩ দিন পিছনে আছেন' — যত দিন পিছনে, তত।", "Day Close → চাপলে সরাসরি এই পাতায় আসে। যাদের Day Close-এর permission নেই, তারা এই লিংক দেখে না; তাদের জন্য লেখা থাকে 'Manager-কে Day Close করতে বলুন'।", "✕ চাপলে শুধু আপনার জন্য, শুধু আজকের দিনের জন্য পট্টি লুকায়।", "Day Close করলে পট্টি নিজে থেকেই চলে যায় — অন্য কম্পিউটার বা অন্য ট্যাব থেকে Day Close করলেও (নিচে \"সব ট্যাবে নতুন তারিখ\" দেখুন)।", "আজকের তারিখ নেওয়া হয় সার্ভারের ঘড়ি থেকে, তাই কারও কম্পিউটারের তারিখ ভুল থাকলেও পট্টি ঠিক সময়ে আসে।"] },
-      { "heading": "সব ট্যাবে নতুন তারিখ", "menu": "Admin → Daily Control → Day Close", "steps": ["Day Close বা Jump Date করলে এই ব্রাউজারের অন্য সব ট্যাবে নতুন লেনদেনের তারিখ সঙ্গে সঙ্গে আসে।", "অন্য ব্রাউজার বা অন্য কম্পিউটারে খোলা ট্যাবে আসে ২ মিনিটের মধ্যে, আর সেই ট্যাবে ফিরে এলেই সঙ্গে সঙ্গে। রিলোড করতে হয় না।", "উপরের Trx. Dt., ড্যাশবোর্ড আর নতুন এন্ট্রি ফর্মের তারিখ নতুন দিনে চলে যায়। আপনি নিজে যে তারিখ বেছেছেন, বা যে পুরনো এন্ট্রি edit করছেন, তার তারিখ বদলায় না।", "অন্য ট্যাব বা কম্পিউটারের Day Close-এ তারিখ বদলালে নিচে ছোট একটা বার্তা আসে: 'লেনদেনের তারিখ বদলে ৩০/১১/২০২৬ হয়েছে।' যে ট্যাব থেকে Day Close করলেন, সেখানে শুধু তার নিজের বার্তা আসে।"] },
+      { "heading": "তারিখ বদল", "menu": "Admin → Daily Control → Day Close", "steps": ["Current Date (Transaction Date) দেখুন।", "Next Date (Upcoming Transaction Date) দেখুন। দুটো ঘরই শুধু দেখার জন্য, লেখা যায় না।", "Update চাপুন: লেনদেনের তারিখ এক দিন এগোয়। অন্য কোনো তারিখে যেতে Jump Date ব্যবহার করুন।"] },
+      { "heading": "Day Close না হলে মনে করানো", "menu": "Admin → Company & Branch → Branch Settings → Feature Controls", "steps": ["Feature Controls-এ Day Close reminder চালু করুন। শুরুতে এটা বন্ধ থাকে।", "চালু থাকলে রাত ১২টা পার হওয়ার পরও Day Close না হলে প্রতিটা স্ক্রিনের উপরে একটা সরু পট্টি আসে: লেনদেনের তারিখ, আজকের তারিখ আর আপনি কত দিন পিছনে আছেন, যেমন 'আপনি ১ দিন পিছনে আছেন'। পাশে জ্বলা-নেভা বিন্দু থাকে।", "এক দিন পিছনে থাকলে পট্টি কমলা রঙের। এক দিনের বেশি পিছনে থাকলে লাল, আর লেখা থাকে 'আপনি ৩ দিন পিছনে আছেন' — যত দিন পিছনে, তত।", "Day Close → চাপলে সরাসরি এই পাতায় আসে। যাদের Day Close-এর permission নেই, তারা এই লিংক দেখে না; তাদের জন্য লেখা থাকে 'Manager-কে Day Close করতে বলুন'।", "✕ চাপলে শুধু আপনার জন্য, শুধু আজকের দিনের জন্য পট্টি লুকায়।", "Day Close করলে পট্টি নিজে থেকেই চলে যায় — অন্য কম্পিউটার বা অন্য ট্যাব থেকে Day Close করলেও (নিচে \"সব ট্যাবে নতুন তারিখ\" দেখুন)।", "আজকের তারিখ নেওয়া হয় সার্ভারের ঘড়ি থেকে, তাই কারও কম্পিউটারের তারিখ ভুল থাকলেও পট্টি ঠিক সময়ে আসে।"] },
+      { "heading": "সব ট্যাবে নতুন তারিখ", "menu": "Admin → Daily Control → Day Close", "steps": ["Day Close বা Jump Date করলে এই ব্রাউজারের অন্য সব ট্যাবে নতুন লেনদেনের তারিখ সঙ্গে সঙ্গে আসে।", "অন্য ব্রাউজার বা অন্য কম্পিউটারে খোলা ট্যাবে আসে ২ মিনিটের মধ্যে, আর সেই ট্যাবে ফিরে এলেই সঙ্গে সঙ্গে। রিলোড করতে হয় না।", "উপরের Trx. Dt., ড্যাশবোর্ড আর নতুন এন্ট্রি ফর্মের তারিখ নতুন দিনে চলে যায়। আপনি নিজে যে তারিখ বেছেছেন, বা যে পুরনো এন্ট্রি edit করছেন, তার তারিখ বদলায় না।", "অন্য ট্যাব বা কম্পিউটারের Day Close-এ তারিখ বদলালে নিচে ছোট একটা বার্তা আসে: 'লেনদেনের তারিখ বদলে ৩০/১১/২০২৬ হয়েছে।' যে ট্যাব থেকে Day Close করলেন, সেখানে শুধু তার নিজের বার্তা আসে।"] },
       { "heading": "সতর্কতা", "warning": "দিন বন্ধ করার আগে দিনের সব ভাউচার শেষ করুন — পরে পুরনো তারিখে ফেরানো ঝামেলার।" }
     ]
   },
@@ -133,10 +133,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কাজের তারিখ একধাপ এগিয়ে নেওয়ার সরল পাতা।",
+    "intro": "কাজের তারিখ একধাপ এগিয়ে নেওয়ার সরল পাতা।",
     "sections": [
-      { "heading": "তারিখ এগানো", "menu": "Admin → Jump Date", "steps": ["Current Date (Transaction Date) দেখুন।", "Update চাপলে পরের তারিখে চলে যায়।", "Back বা Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "এটি Day Close-এর মতোই কাজের তারিখ বদলায় — চলতি দিনের অসম্পূর্ণ ভাউচার থাকলে আগে শেষ করুন।" }
+      { "heading": "তারিখ এগানো", "menu": "Admin → Jump Date", "steps": ["Current Date (Transaction Date) দেখুন।", "Update চাপলে পরের তারিখে চলে যায়।", "Back বা Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "এটি Day Close-এর মতোই কাজের তারিখ বদলায় — চলতি দিনের অসম্পূর্ণ ভাউচার থাকলে আগে শেষ করুন।" }
     ]
   },
   "admin-notifications": {
@@ -145,12 +145,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "সবাইকে, একটি শাখাকে বা একটি পদকে অ্যাপের ভেতরে নোটিশ পাঠানো হয়।",
+    "intro": "সবাইকে, একটি শাখাকে বা একটি পদকে অ্যাপের ভেতরে নোটিশ পাঠানো হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.notifications.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.notifications.view permission থাকলে।"] },
       { "heading": "নোটিশ পাঠানো", "menu": "Admin → Platform → Admin Notifications", "steps": ["Title ও Message লিখুন।", "Tone (Info/Warning/Danger/Success) ও Audience (Global/Branch/Role) নির্বাচন করুন।", "Branch বা Role, Expires at দিন; Send চাপুন।"] },
-      { "heading": "পাঠানো তালিকা", "steps": ["Sent Notifications-এ Title, Tone, Audience, Read, Created, Expires ও Action দেখা যায়।", "কেউ পড়েছে কি না Read ঘরে বোঝা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Expires at খালি রাখলে নোটিশের মেয়াদ শেষ হয় না; বন্ধ করতে চাইলে তারিখ দিন।" }
+      { "heading": "পাঠানো তালিকা", "steps": ["Sent Notifications-এ Title, Tone, Audience, Read, Created, Expires ও Action দেখা যায়।", "কেউ পড়েছে কি না Read ঘরে বোঝা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Expires at খালি রাখলে নোটিশের মেয়াদ শেষ হয় না; বন্ধ করতে চাইলে তারিখ দিন।" }
     ]
   },
   "admin-remove-approval": {
@@ -159,10 +159,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি অনুমোদিত ভাউচারের অনুমোদন তুলে ফেলা হয়, যাতে সেটি আবার বদলানো যায়।",
+    "intro": "একটি অনুমোদিত ভাউচারের অনুমোদন তুলে ফেলা হয়, যাতে সেটি আবার বদলানো যায়।",
     "sections": [
-      { "heading": "অনুমোদন তোলা", "menu": "Admin → Daily Control → Approval Remove", "steps": ["Enter Voucher Number ঘরে ভাউচার নম্বর লিখুন।", "Remove Approval চাপুন।", "লেনদেন মুছে যায় না — শুধু অনুমোদনের সিল তুলে যায়।"] },
-      { "heading": "সতর্কতা", "warning": "ভুল ভাউচার হলে টাকা নড়বে না, কিন্তু রিপোর্টে অনুমোদিত হিসেবে থাকবে না — নম্বর মিলিয়ে নিন।" }
+      { "heading": "অনুমোদন তোলা", "menu": "Admin → Daily Control → Approval Remove", "steps": ["Enter Voucher Number ঘরে ভাউচার নম্বর লিখুন।", "Remove Approval চাপুন।", "লেনদেন মুছে যায় না — শুধু অনুমোদনের সিল তুলে যায়।"] },
+      { "heading": "সতর্কতা", "warning": "ভুল ভাউচার হলে টাকা নড়বে না, কিন্তু রিপোর্টে অনুমোদিত হিসেবে থাকবে না — নম্বর মিলিয়ে নিন।" }
     ]
   },
   "admin-voucher-approval": {
@@ -171,10 +171,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি তারিখ-সীমার সব ভাউচার একসাথে অনুমোদন করা হয়।",
+    "intro": "একটি তারিখ-সীমার সব ভাউচার একসাথে অনুমোদন করা হয়।",
     "sections": [
-      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Voucher Approval", "steps": ["Enter Start Date for Approval ও Enter End Date for Approval দিন।", "Approved চাপুন।", "Back বা Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "সীমার ভেতরের সব ভাউচার অনুমোদিত হবে — তারিখ দুবার মিলিয়ে নিন, কারণ পরে একটি একটি করে বদলানো কষ্ট।" }
+      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Voucher Approval", "steps": ["Enter Start Date for Approval ও Enter End Date for Approval দিন।", "Approved চাপুন।", "Back বা Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "সীমার ভেতরের সব ভাউচার অনুমোদিত হবে — তারিখ দুবার মিলিয়ে নিন, কারণ পরে একটি একটি করে বদলানো কষ্ট।" }
     ]
   },
   "admin-resellers": {
@@ -183,12 +183,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "রিসেলার অ্যাকাউন্ট, কোম্পানি বরাদ্দ ও কমিশন পরিশোধের জায়গা।",
+    "intro": "রিসেলার অ্যাকাউন্ট, কোম্পানি বরাদ্দ ও কমিশন পরিশোধের জায়গা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ reseller.view permission থাকলে।"] },
-      { "heading": "রিসেলার ও বরাদ্দ", "menu": "Admin → Platform → Resellers", "steps": ["Name, Business Name, Phone, Email, Login Password, Commission ও Value দিয়ে Save করুন।", "Reseller List-এ Name, Contact, Companies, Commission ও Status দেখা যায়।", "Assign Company-তে Unassigned Company বেছে Assign করুন।"] },
-      { "heading": "কমিশন", "steps": ["Pay Reseller Commission-এ Reseller, Amount, Payment Method, Payment Date, Paid To Account ও Reference দিয়ে Pay করুন।", "Payment Commissions ও Commission Payments-এ হিসাব মিলিয়ে নিন।"] },
-      { "heading": "সতর্কতা", "warning": "রিসেলার বন্ধ করলে তার কোম্পানিগুলো মুছে যায় না; কমিশন পরিশোধ কেবল Approved Payment থেকেই হয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ reseller.view permission থাকলে।"] },
+      { "heading": "রিসেলার ও বরাদ্দ", "menu": "Admin → Platform → Resellers", "steps": ["Name, Business Name, Phone, Email, Login Password, Commission ও Value দিয়ে Save করুন।", "Reseller List-এ Name, Contact, Companies, Commission ও Status দেখা যায়।", "Assign Company-তে Unassigned Company বেছে Assign করুন।"] },
+      { "heading": "কমিশন", "steps": ["Pay Reseller Commission-এ Reseller, Amount, Payment Method, Payment Date, Paid To Account ও Reference দিয়ে Pay করুন।", "Payment Commissions ও Commission Payments-এ হিসাব মিলিয়ে নিন।"] },
+      { "heading": "সতর্কতা", "warning": "রিসেলার বন্ধ করলে তার কোম্পানিগুলো মুছে যায় না; কমিশন পরিশোধ কেবল Approved Payment থেকেই হয়।" }
     ]
   },
   "admin-unit-payments": {
@@ -197,22 +197,22 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ইউনিট বিক্রয়ের বিপরীতে নেওয়া চেক ও রিসিভের তালিকা।",
+    "intro": "ইউনিট বিক্রয়ের বিপরীতে নেওয়া চেক ও রিসিভের তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Add New দিয়ে নতুন রিসিভ; তালিকার Action থেকেই সংশোধন করুন।" }
+      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Add New দিয়ে নতুন রিসিভ; তালিকার Action থেকেই সংশোধন করুন।" }
     ]
   },
   "admin-unit-payment-form": {
-    "title": "ইউনিট বিক্রয়ের রিসিভ",
+    "title": "ইউনিট বিক্রয়ের রিসিভ",
     "module": "Admin",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ইউনিট বিক্রয়ের বিপরীতে রিসিভ লেখা বা পুরনো রিসিভ সংশোধন করা হয়।",
+    "intro": "একটি ইউনিট বিক্রয়ের বিপরীতে রিসিভ লেখা বা পুরনো রিসিভ সংশোধন করা হয়।",
     "sections": [
       { "heading": "রিসিভ লেখা", "menu": "Admin → Cheque / Receive Register → Add New", "steps": ["Unit Sale ID দিন বা Customer / Mobile লিখে Load Sale Info চাপুন।", "Receipt No, Booking, Customer ও Issued Amount দেখে নিন।", "Payment Mode, Payment For, Amount, Receipt No, ব্যাংক ও চেক তথ্য দিন।", "Save করুন; ভুল হলে Reset।"] },
-      { "heading": "সংশোধন", "steps": ["Edit Unit Sale Payment-এ Receipt No, Booking, Customer ও Issued Amount দেখায়।", "একই ঘরগুলো বদলে Update চাপুন।"] },
+      { "heading": "সংশোধন", "steps": ["Edit Unit Sale Payment-এ Receipt No, Booking, Customer ও Issued Amount দেখায়।", "একই ঘরগুলো বদলে Update চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "চেক ফেরত এলে Cheque Status ও Cheque Return Reason ঠিকভাবে দিন — নাহলে ব্যাংকের হিসাব মিলবে না।" }
     ]
   },
@@ -222,7 +222,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচার নম্বর-সীমার ভাউচার অন্য তারিখে সরানো হয়।",
+    "intro": "একটি ভাউচার নম্বর-সীমার ভাউচার অন্য তারিখে সরানো হয়।",
     "sections": [
       { "heading": "তারিখ বদল", "menu": "VR Settings → Corrections → Voucher Date Change", "steps": ["Select Branch, Enter From Date ও Enter To Date দিন।", "Start Voucher Number ও End Voucher Number দিন।", "Change চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "নম্বর-সীমা উল্টো হলে Invalid voucher number range দেখাবে। বদলালে পুরনো তারিখের রিপোর্টও বদলে যাবে।" }
@@ -234,23 +234,23 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচারকে অন্য ধরনের ভাউচারে বদলানো হয়।",
+    "intro": "একটি ভাউচারকে অন্য ধরনের ভাউচারে বদলানো হয়।",
     "sections": [
       { "heading": "ধরন বদল", "menu": "Admin → Daily Control → Change Voucher Type", "steps": ["Select Branch ও Enter Voucher Number দিন।", "Select Voucher Type নির্বাচন করুন।", "Change চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "ধরন বদলালে ভাউচারটি অন্য রেজিস্টারে যাবে — কোন রিপোর্টে দেখা উচিত তা আগে ভেবে নিন।" }
     ]
   },
   "admin-website-templates": {
-    "title": "ওয়েবসাইট টেমপ্লেট",
+    "title": "ওয়েবসাইট টেমপ্লেট",
     "module": "Admin",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোম্পানিগুলোকে দেওয়া ওয়েবসাইটের নমুনা (টেমপ্লেট) তৈরি ও প্রকাশের তালিকা।",
+    "intro": "কোম্পানিগুলোকে দেওয়া ওয়েবসাইটের নমুনা (টেমপ্লেট) তৈরি ও প্রকাশের তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু platform admin-এর কাছে, এবং Roles-এ website.templates.manage permission থাকলে।"] },
-      { "heading": "টেমপ্লেট", "menu": "Admin → Platform → Website Templates", "steps": ["Create a template-এ Name লিখে নতুন নমুনা বানান।", "Master templates-এ Name, Pages, Status ও Published দেখা যায়।", "Edit, Duplicate, Publish / Unpublish ও Delete দিয়ে সামলান।"] },
-      { "heading": "সতর্কতা", "warning": "Draft নমুনা কোম্পানির গ্যালারিতে দেখা যায় না; Publish করলে নকল তৈরি হয়, Unpublish করলে মোছে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু platform admin-এর কাছে, এবং Roles-এ website.templates.manage permission থাকলে।"] },
+      { "heading": "টেমপ্লেট", "menu": "Admin → Platform → Website Templates", "steps": ["Create a template-এ Name লিখে নতুন নমুনা বানান।", "Master templates-এ Name, Pages, Status ও Published দেখা যায়।", "Edit, Duplicate, Publish / Unpublish ও Delete দিয়ে সামলান।"] },
+      { "heading": "সতর্কতা", "warning": "Draft নমুনা কোম্পানির গ্যালারিতে দেখা যায় না; Publish করলে নকল তৈরি হয়, Unpublish করলে মোছে না।" }
     ]
   },
   "admin-app-versions": {
@@ -259,27 +259,27 @@
     "updated": "02/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মোবাইল অ্যাপের নতুন ভার্সনের তালিকা। অ্যাপ খোলার সময় এই তালিকা দেখে জানতে পারে নতুন আপডেট আছে কি না।",
+    "intro": "মোবাইল অ্যাপের নতুন ভার্সনের তালিকা। অ্যাপ খোলার সময় এই তালিকা দেখে জানতে পারে নতুন আপডেট আছে কি না।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু প্ল্যাটফর্ম অ্যাডমিনের কাছে, এবং তাঁর ভূমিকায় (Roles) অ্যাপ ভার্সন সামলানোর অনুমতি থাকলে।"] },
-      { "heading": "নতুন ভার্সন যোগ করা", "menu": "Admin → Platform → App Versions", "steps": ["New version চাপুন।", "Platform নির্বাচন করুন, Version code ও Version name লিখুন। Version code অ্যাপের ভেতরের নম্বর; প্রতিটি নতুন ভার্সনে এটি আগেরটির চেয়ে বড় হতে হবে।", "Update type নির্বাচন করুন: Optional না Mandatory।", "Status নির্বাচন করুন: Draft, Released বা Deprecated।", "Release date নির্বাচন করুন, What's new (বাংলা ও ইংরেজি) এবং Store link লিখুন।", "Save চাপুন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু প্ল্যাটফর্ম অ্যাডমিনের কাছে, এবং তাঁর ভূমিকায় (Roles) অ্যাপ ভার্সন সামলানোর অনুমতি থাকলে।"] },
+      { "heading": "নতুন ভার্সন যোগ করা", "menu": "Admin → Platform → App Versions", "steps": ["New version চাপুন।", "Platform নির্বাচন করুন, Version code ও Version name লিখুন। Version code অ্যাপের ভেতরের নম্বর; প্রতিটি নতুন ভার্সনে এটি আগেরটির চেয়ে বড় হতে হবে।", "Update type নির্বাচন করুন: Optional না Mandatory।", "Status নির্বাচন করুন: Draft, Released বা Deprecated।", "Release date নির্বাচন করুন, What's new (বাংলা ও ইংরেজি) এবং Store link লিখুন।", "Save চাপুন।"] },
       { "heading": "তালিকা দেখা ও খোঁজা", "menu": "Admin → Platform → App Versions", "steps": ["তালিকার উপরে All, Android, iOS বোতাম আছে। কোনো একটিতে চাপলে শুধু সেই প্ল্যাটফর্মের ভার্সন দেখায়, শিরোনামও বদলে যায় (যেমন Android ভার্সন)। All চাপলে সব আবার দেখায়।", "ডান পাশের Search versions ঘরে ভার্সনের নাম বা Version code লিখলে তালিকা সাথে সাথে ছোট হয়ে যায়।", "প্রতিটি সারির ডান পাশে সবুজ পেনসিল চাপলে ভার্সনটি উপরের ফর্মে সম্পাদনার জন্য খোলে। ভার্সন মোছা যায় না; বাদ দিতে হলে Status-এ Deprecated নির্বাচন করুন।"] },
-      { "heading": "Optional আর Mandatory-র পার্থক্য", "steps": ["Optional: অ্যাপ খুললে ব্যবহারকারী একটি বার্তা দেখেন, Update বা Later চাপতে পারেন। Later চাপলে সেই ভার্সনের জন্য আর জিজ্ঞেস করা হয় না।", "Mandatory: আপডেট না করা পর্যন্ত অ্যাপ পুরোপুরি আটকে থাকে, শুধু Update বোতাম থাকে।", "পুরনো অ্যাপ থেকে সর্বশেষ ভার্সনের মাঝে কোনো একটি ভার্সন Mandatory হলে, সেই ব্যবহারকারীর জন্য আপডেটটি Mandatory গণ্য হয়।"] },
-      { "heading": "অবস্থা", "steps": ["Draft: অ্যাপে পৌঁছায় না; আগে থেকে তৈরি করে রাখার জন্য।", "Released: অ্যাপ এই ভার্সনটি দেখতে পায়।", "Deprecated: ভার্সনটি অবসরে যায়; কোনো ভার্সন মোছা যায় না।"] },
-      { "heading": "ব্যবহারকারী কী দেখবেন", "steps": ["What will a user see? অংশে কোনো ফোনের অ্যাপের Version code লিখে Check চাপুন।", "ফলাফলে দেখা যায় Optional, Mandatory অথবা No update।"] },
-      { "heading": "সতর্কতা", "warning": "কোনো ভার্সন Released করার আগে নিশ্চিত হোন সেটি Play Store-এ আগেই চালু হয়েছে। Mandatory ভার্সন Released করলে, Play Store-এ না থাকলে, পুরনো সব অ্যাপ আটকে যাবে কিন্তু আপডেট করার কিছু পাবে না।" }
+      { "heading": "Optional আর Mandatory-র পার্থক্য", "steps": ["Optional: অ্যাপ খুললে ব্যবহারকারী একটি বার্তা দেখেন, Update বা Later চাপতে পারেন। Later চাপলে সেই ভার্সনের জন্য আর জিজ্ঞেস করা হয় না।", "Mandatory: আপডেট না করা পর্যন্ত অ্যাপ পুরোপুরি আটকে থাকে, শুধু Update বোতাম থাকে।", "পুরনো অ্যাপ থেকে সর্বশেষ ভার্সনের মাঝে কোনো একটি ভার্সন Mandatory হলে, সেই ব্যবহারকারীর জন্য আপডেটটি Mandatory গণ্য হয়।"] },
+      { "heading": "অবস্থা", "steps": ["Draft: অ্যাপে পৌঁছায় না; আগে থেকে তৈরি করে রাখার জন্য।", "Released: অ্যাপ এই ভার্সনটি দেখতে পায়।", "Deprecated: ভার্সনটি অবসরে যায়; কোনো ভার্সন মোছা যায় না।"] },
+      { "heading": "ব্যবহারকারী কী দেখবেন", "steps": ["What will a user see? অংশে কোনো ফোনের অ্যাপের Version code লিখে Check চাপুন।", "ফলাফলে দেখা যায় Optional, Mandatory অথবা No update।"] },
+      { "heading": "সতর্কতা", "warning": "কোনো ভার্সন Released করার আগে নিশ্চিত হোন সেটি Play Store-এ আগেই চালু হয়েছে। Mandatory ভার্সন Released করলে, Play Store-এ না থাকলে, পুরনো সব অ্যাপ আটকে যাবে কিন্তু আপডেট করার কিছু পাবে না।" }
     ]
   },
   "admin-website-template-editor": {
-    "title": "ওয়েবসাইট টেমপ্লেট সম্পাদনা",
+    "title": "ওয়েবসাইট টেমপ্লেট সম্পাদনা",
     "module": "Admin",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি টেমপ্লেটের পৃষ্ঠা, রং ও লেখা সাজানোর পাতা।",
     "sections": [
-      { "heading": "সাজানো", "menu": "Admin → Platform → Website Templates → Edit", "steps": ["Template-এ Name ও Description লিখুন।", "Theme-এ Heading font, Body font ও Corner radius নির্বাচন করুন।", "Pages-এ Title ও Slug দিয়ে পৃষ্ঠা যোগ করুন, Add a section দিয়ে অংশ বসান।", "Preview (draft)-এ দেখে নিন।"] },
-      { "heading": "সতর্কতা", "warning": "Preview শুধু খসড়া দেখায়; প্রকাশ করতে তালিকায় Publish করতে হবে। কোনো পৃষ্ঠা না বাছলে No page selected দেখায়।" }
+      { "heading": "সাজানো", "menu": "Admin → Platform → Website Templates → Edit", "steps": ["Template-এ Name ও Description লিখুন।", "Theme-এ Heading font, Body font ও Corner radius নির্বাচন করুন।", "Pages-এ Title ও Slug দিয়ে পৃষ্ঠা যোগ করুন, Add a section দিয়ে অংশ বসান।", "Preview (draft)-এ দেখে নিন।"] },
+      { "heading": "সতর্কতা", "warning": "Preview শুধু খসড়া দেখায়; প্রকাশ করতে তালিকায় Publish করতে হবে। কোনো পৃষ্ঠা না বাছলে No page selected দেখায়।" }
     ]
   }
 }

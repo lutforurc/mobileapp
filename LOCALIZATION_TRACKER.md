@@ -85,7 +85,7 @@ Two routes, matching how the HRM screens are written:
 - **"বাছুন" (owner's rule):** none left in strings, Kotlin or the dictionary;
   `help/settings.json` fixed too. Bare word → "নির্বাচন", in a phrase →
   "নির্বাচন করুন". ("বাছাই" in help files is a different word, untouched.)
-- New Bangla uses precomposed য় ড় ঢ় (no U+09BC).
+- New Bangla uses precomposed য় ড় ঢ় (no U+09BC).
 
 **Still English, on purpose:** server messages and data (names, codes);
 templated messages built in ViewModels (`ManualAttendanceViewModel` range

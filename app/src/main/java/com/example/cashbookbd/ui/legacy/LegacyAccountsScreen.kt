@@ -226,7 +226,7 @@ fun LegacyAccountsScreen(
                                 }
                                 Text("${account.entries} টা লেনদেন", style = MaterialTheme.typography.labelSmall, color = muted)
                                 Text(
-                                    "পুরনো সিস্টেমের নিজের অ্যাকাউন্ট — এখানে কোনো হিসাব হয় না, নতুন খাতায় কিছু পোস্ট হয় না।",
+                                    "পুরনো সিস্টেমের নিজের অ্যাকাউন্ট — এখানে কোনো হিসাব হয় না, নতুন খাতায় কিছু পোস্ট হয় না।",
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
@@ -244,7 +244,7 @@ fun LegacyAccountsScreen(
                             ),
                             data = account.rows,
                             scrollable = false,
-                            noDataMessage = "এই অ্যাকাউন্টের কোনো লেনদেন পাওয়া যায়নি",
+                            noDataMessage = "এই অ্যাকাউন্টের কোনো লেনদেন পাওয়া যায়নি",
                         )
                     }
                 }
@@ -254,7 +254,7 @@ fun LegacyAccountsScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("পুরনো ERP-র নিজস্ব অ্যাকাউন্ট", fontWeight = AppFontWeight.SemiBold, color = MaterialTheme.appColors.textOnScreen)
                             Text(
-                                "পুরনো সিস্টেমের নিজের ক্যাশ ও ব্যাংক অ্যাকাউন্ট — শুধু ব্যাকআপ, কোনো ওপেনিং নয়। সারিতে ট্যাপ করলে লেজার খুলবে।",
+                                "পুরনো সিস্টেমের নিজের ক্যাশ ও ব্যাংক অ্যাকাউন্ট — শুধু ব্যাকআপ, কোনো ওপেনিং নয়। সারিতে ট্যাপ করলে লেজার খুলবে।",
                                 style = MaterialTheme.typography.bodySmall, color = onScreenMuted,
                             )
                         }
@@ -279,7 +279,7 @@ fun LegacyAccountsScreen(
                     }
                     when {
                         state.isLoading -> item { ReportLoading() }
-                        state.rows.isEmpty() -> item { ReportNote("পুরনো সিস্টেমের কোনো অ্যাকাউন্ট আনা হয়নি") }
+                        state.rows.isEmpty() -> item { ReportNote("পুরনো সিস্টেমের কোনো অ্যাকাউন্ট আনা হয়নি") }
                         else -> itemsIndexed(state.rows, key = { _, r -> r.legacyId }) { i, row ->
                             Card(Modifier.fillMaxWidth().clickable(enabled = !state.opening) { viewModel.open(row) }) {
                                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -99,7 +99,7 @@ fun HelpScreen(navController: NavHostController, onLogout: () -> Unit) {
         val shown = if (q.isEmpty()) topics else topics.filter { q in it.text }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item { AppTextField(value = query, onValueChange = { query = it }, label = "Search help", modifier = Modifier.fillMaxWidth()) }
-            if (topics.isEmpty()) item { ReportNote("সহায়তা এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।") }
+            if (topics.isEmpty()) item { ReportNote("সহায়তা এখন খোলা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।") }
             else if (shown.isEmpty()) item { ReportNote("No topic matches.") }
             shown.groupBy { it.module }.forEach { (module, list) ->
                 item(key = "m:$module") { SectionHeading(module) }

@@ -877,7 +877,7 @@ private fun TradeLedgerTable(
         data = report.rows,
         footerRows = if (report.rows.isEmpty()) emptyList() else listOf(footer),
         // A return with nothing in the range is a fact, not a failure.
-        noDataMessage = if (state.kind.isReturn) "এই সময়ের মধ্যে কোনো রিটার্ন পাওয়া যায়নি।" else "No data found",
+        noDataMessage = if (state.kind.isReturn) "এই সময়ের মধ্যে কোনো রিটার্ন পাওয়া যায়নি।" else "No data found",
         scrollable = false,
     )
 }

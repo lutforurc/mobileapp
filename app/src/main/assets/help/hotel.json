@@ -5,9 +5,9 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি প্রপার্টির ঘর, হল, সুবিধা ও টাকার নিয়ম একবার এখানে ঠিক করা হয়। উপরে Property বাছতে হয়।",
+    "intro": "একটি প্রপার্টির ঘর, হল, সুবিধা ও টাকার নিয়ম একবার এখানে ঠিক করা হয়। উপরে Property বাছতে হয়।",
     "sections": [
-      { "heading": "ট্যাবগুলো", "menu": "Hotel → Hotel Setup", "steps": ["Buildings — New Building দিয়ে Building name, Short label, Address ও Status দিন।", "Floors — Building, Floor name ও Level দিন।", "Room Types — Room type, Short code, Holds (guests), How it is sold, Beds, Whole room/Per seat দর, VAT % ও Description দিন।", "Facilities — Add the standard list চেপে Facility, Offered on ও Order ঠিক করুন।", "Rooms & Seats — Building, Floor, Room number, Holds, Status, Rent ও নতুন বেডের ভাড়া দিন।", "Shift, Amenity Kits, Layout, Charges ও Service Charge ট্যাবে হলের শিফট, কিট, ছবি ও চার্জের হার ঠিক করুন।", "Shift — New Shift দিয়ে Shift, Code, Starts, Ends, Order ও Status দিন; রাত ১২টা পেরোলে Ends-এ After midnight নির্বাচন করুন।", "Amenity Kits — পুরনো product-এর লাইন থাকা কিট খুললে ফর্মে হলুদ সতর্কবার্তা আসে: Save করলে ওই লাইনগুলো মুছে যাবে, তাই আগে item আবার বেছে নিন, না হলে ফর্ম বন্ধ করুন।"] },
+      { "heading": "ট্যাবগুলো", "menu": "Hotel → Hotel Setup", "steps": ["Buildings — New Building দিয়ে Building name, Short label, Address ও Status দিন।", "Floors — Building, Floor name ও Level দিন।", "Room Types — Room type, Short code, Holds (guests), How it is sold, Beds, Whole room/Per seat দর, VAT % ও Description দিন।", "Facilities — Add the standard list চেপে Facility, Offered on ও Order ঠিক করুন।", "Rooms & Seats — Building, Floor, Room number, Holds, Status, Rent ও নতুন বেডের ভাড়া দিন।", "Shift, Amenity Kits, Layout, Charges ও Service Charge ট্যাবে হলের শিফট, কিট, ছবি ও চার্জের হার ঠিক করুন।", "Shift — New Shift দিয়ে Shift, Code, Starts, Ends, Order ও Status দিন; রাত ১২টা পেরোলে Ends-এ After midnight নির্বাচন করুন।", "Amenity Kits — পুরনো product-এর লাইন থাকা কিট খুললে ফর্মে হলুদ সতর্কবার্তা আসে: Save করলে ওই লাইনগুলো মুছে যাবে, তাই আগে item আবার বেছে নিন, না হলে ফর্ম বন্ধ করুন।"] },
       { "heading": "যা মনে রাখবেন", "steps": ["প্রতিটি ফর্মে Save/Update ও Reset/Cancel আছে।", "Property না বাছলে উপরে Choose a property লেখা থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Room Type ও VAT আগে ঠিক না করলে বিলে দাম ও কর ভুল আসবে; Service Charge-এ VAT আলাদা করে বসে।" }
     ]
@@ -18,15 +18,15 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রপার্টির সব বুকিং দেখা যায় — কে কখন আসবে, কী অবস্থায় আছে এবং কোন কাজ করা যায়।",
+    "intro": "প্রপার্টির সব বুকিং দেখা যায় — কে কখন আসবে, কী অবস্থায় আছে এবং কোন কাজ করা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.booking.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Hotel → Bookings", "steps": ["Property, Search, Start Date ও End Date দিন।", "Sold (Rooms & halls/Walk-in only/Everything) ও Show (All bookings/Confirmed/Held/Checked in/Checked out/Cancelled/Hold expired/Expired) নির্বাচন করুন। Hold expired = সময়মতো কনফার্ম না হওয়া hold; Expired = কনফার্ম হয়েছিল কিন্তু অতিথি আসেননি।", "যে বুকিং Check out হয়েছে আর যার কোনো টাকা বাকি নেই, সেটা Bookings ট্যাব থেকে সরে পাশের Settled Booking List ট্যাবে চলে যায়। সেখানে Search, তারিখ ও Sold দিয়ে খোঁজা যায়, আর Bill খুললে শুধু প্রিন্ট করা যায়। Bookings-এর Checked out-এ থাকে শুধু সেই বুকিং, যেগুলো check out হয়েছে কিন্তু টাকা এখনও বাকি।", "New Booking চাপলে নতুন বুকিং খোলে।"] },
-      { "heading": "সারির কাজ", "steps": ["Booking কলামে বুকিং নম্বরে (যেমন BK-2026-11-00099) চাপলে Booking details পপআপ খোলে: Guest (নাম, মোবাইল, কে বিল দেবে, কার নামে বিল), Stay (Arrival, Departure, Nights, অতিথির সংখ্যা), Rooms ও Halls (কোন ঘর/হল, কয় রাত বা কোন শিফট, ভাড়া), Bill (Billed, Discount, Paid, Due বা In hand) ও টাকা নেওয়ার রিসিটগুলো, আর Notes। এখান থেকে কিছু বদলায় না; Open bill চাপলে বিল খোলে, Close বা Esc চাপলে বন্ধ হয়। Bill অংশ দেখা যায় শুধু hotel.folio.view permission থাকলে।", "Booking Information-এ Guest, তারিখ ও ঘর/হল দেখা যায়। Holds-এ রুম হলে 'N Room' ও অতিথির সংখ্যা, হল/কনভেনশন সেন্টার হলে প্রতি শিফট 'N Hall Room' আর তার নিচে হলের আসন সংখ্যা (যেমন '50 Seats') দেখায়। একই বুকিংয়ে রুম ও হল দুটো থাকলে রুমের নিচে অতিথি, হলের নিচে আসন দেখায়। আসন সংখ্যা আসে Rooms ট্যাবে হলের capacity থেকে।", "Status-এStatus-এ Held/Confirmed/Checked in/Checked out/Cancelled/Hold expired/Expired।", "Action থেকে Guests, Check in, Bill, Check out, Edit, Transfer, Cancel করা যায়।", "Check out হয়ে যাওয়া বুকিংয়ে আর Check in করা যায় না। সেখানে Guests চাপলে শুধু কারা ছিলেন তা দেখা যায়, প্রতিটি ঘরের পাশে Checked out লেখা থাকে। অতিথি আবার এলে নতুন বুকিং করুন।"] },
-      { "heading": "টাকা নেওয়া ও হিসাব", "steps": ["নিচের নিয়ম খাটে যখন Branch → Hotel Setup → Income Setup-এ Income at Settlement বাছাই করা থাকে। Income at Bill থাকলে Bill চাপলেই Income ও VAT ওঠে, আর সেটেলের টাকা অ্যাডভান্স হেডে জমা হয়।", "অ্যাডভান্স নিলে টাকা Advance from Room Rent হেডে জমা হয়।", "Generate Bill চাপলে বিল Folio-তে ওঠে, তবে হিসাবে ওঠে সেটেলের সময়।", "Settlement নিলে নগদ টাকা রিসিট ভাউচারে আগে পুরো VAT-এ, বাকিটা Room Rent আয়ে ওঠে। অ্যাডভান্সের অংশ আলাদা জার্নালে আয়ে সমন্বয় হয়, তাই Cash Book-এ তা Payment হিসেবে দেখায় না।", "অতিথি বাকি রেখে checkout করলে বাকি টাকা Guest Receivable হেডে যায়। পরে টাকা পেলে ওই হেডেই জমা হয়।", "বিলে পয়সা থাকলে পয়সাসহই টাকা নেওয়া হয়, বিল টাকায় রাউন্ড হয় না।", "ডিসকাউন্ট বিলের মোট টাকা (ভ্যাটসহ) থেকে বাদ যায়, আর VAT বসে যা অতিথি দেন তার ওপর। ভ্যাটসহ 1,150 টাকার রুমে 150 ডিসকাউন্টে বিল পড়া যায় ওপর থেকে নিচে: Room Charges (VAT incl.) 1,150 → Discount 150 → Net Amount 1,000 → Rent (excl. VAT) 869.57 + VAT 15% 130.43। বিলে একাধিক হারের VAT থাকলেও VAT এক লাইনেই থাকে — যে হারগুলো বিলে আছে শুধু সেগুলোর নাম (যেমন VAT 5% / 7.5% / 15%) আর মোট VAT। ডিসকাউন্ট না থাকলে বিল আগের মতো (Room & Charges, VAT, Gross)। হিসাবে VAT Payable 130.43, আর Discount Allowed-এ যায় ভাড়ার অংশ 130.43 (বাকি 19.57 ভ্যাটের অংশ, যা আর সরকারকে দিতে হয় না)।", "Bill স্ক্রিনে Give a discount চাপলে ডিসকাউন্টের ঘরের নিচে লেখার সাথে সাথেই টাকার হিসাব দেখায়, Allow চাপার আগেই: ডিসকাউন্টের আগে বিল (VAT সহ), ডিসকাউন্ট কত % আর কত টাকা, ডিসকাউন্টের পর বিল, এ পর্যন্ত জমা, আর কত বাকি থাকবে। জমা বিলের চেয়ে বেশি হলে লাল রঙে 'অতিথির পাওনা (ফেরত দিতে হবে)' দেখায়। আগে ডিসকাউন্ট দেওয়া থাকলে আগেরটা আর নতুনটা পাশাপাশি দেখায়। টাকার অঙ্ক বিলের চেয়ে বেশি দিলে সতর্ক করে, কারণ ডিসকাউন্ট বিলের অঙ্কেই থেমে যায়। কিছু রাতের বিল এখনও না উঠলে মনে রাখুন: % দিলে পরে ওঠা রাতগুলোতেও ডিসকাউন্ট খাটবে, টাকায় দিলে খাটবে না।", "ডিসকাউন্ট দেওয়া থাকলে বিলের উপরে Charged-এর পাশে Discount টাইলে টাকা আর % দেখায়।", "ডিসকাউন্ট রিসিট ভাউচারে থাকে না, আলাদা জার্নালে যায় (Dr Hotel Discount Allowed / Cr Room Rent)। তাই Cash Book ও Cash & Bank Book-এ শুধু হাতে আসা টাকা দেখায়: Room Rent 869.57 + VAT 130.43 = 1,000।"] },
-      { "heading": "বিল ও মানি রিসিট প্রিন্ট", "menu": "Hotel → Bookings → Bill", "steps": ["Print Bill চাপলে বিলে যা উঠেছে তা প্রিন্ট হয়; Payments টেবিলের সারির Print আইকনে সেই টাকার Money Receipt প্রিন্ট হয়।", "Print Bill-এর পাশের Font বাক্স থেকে লেখার সাইজ নির্বাচন করুন (9px থেকে 20px)। বিল ও Money Receipt দুটোই সেই সাইজে প্রিন্ট হয়।", "Font: as designed রাখলে প্রিন্ট ডিজাইনারে যে সাইজ দেওয়া আছে সেটাই থাকে।", "বাছা সাইজ এই কম্পিউটারে মনে থাকে, তাই প্রতিবার বাছতে হয় না। অন্য কম্পিউটার বা ডিজাইনারের লেআউট বদলায় না।"] },
-      { "heading": "বিল বন্ধ হওয়া ও আবার খোলা", "menu": "Hotel → Bookings → Bill", "steps": ["বুকিং Check out হয়েছে আর টাকা বাকি নেই, এই দুটো একসাথে হলে বিল নিজে থেকে বন্ধ হয়ে যায়। টাকা পুরো পরিশোধ, Discount বা Write off, যেভাবেই বাকি শূন্য হোক।", "অতিথি এখনও Check in অবস্থায় থাকলে পুরো টাকা দিলেও বিল খোলা থাকে, যাতে পরে রুম সার্ভিস বা খাবারের চার্জ যোগ করা যায়।", "বন্ধ বিলে উপরে 'এই বিল পরিশোধ হয়ে বন্ধ হয়েছে। শুধু প্রিন্ট করা যাবে।' লেখা থাকে। Print Bill আর Money Receipt প্রিন্ট ছাড়া Generate Bill, Add Charge, Receive Money, Discount, Write off, Name on the bill কিছুই থাকে না।", "ভুল ধরা পড়লে 'বিল আবার খুলুন' চাপুন। এই বাটন দেখা যায় শুধু hotel.booking.writeoff permission থাকলে। খোলার পর ঠিক করুন; পরের যে টাকা নেওয়া বা Write off-এ বাকি আবার শূন্য হবে, তখন বিল নিজে থেকে আবার বন্ধ হবে।"] },
-      { "heading": "সতর্কতা", "warning": "Cancel করলে বুকিংয়ের টাকা ফেরত বা cancellation charge হিসেবে আয় হতে পারে — কোন হিসাব থেকে ফেরত যাবে তা বাছতে হবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.booking.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Hotel → Bookings", "steps": ["Property, Search, Start Date ও End Date দিন।", "Sold (Rooms & halls/Walk-in only/Everything) ও Show (All bookings/Confirmed/Held/Checked in/Checked out/Cancelled/Hold expired/Expired) নির্বাচন করুন। Hold expired = সময়মতো কনফার্ম না হওয়া hold; Expired = কনফার্ম হয়েছিল কিন্তু অতিথি আসেননি।", "যে বুকিং Check out হয়েছে আর যার কোনো টাকা বাকি নেই, সেটা Bookings ট্যাব থেকে সরে পাশের Settled Booking List ট্যাবে চলে যায়। সেখানে Search, তারিখ ও Sold দিয়ে খোঁজা যায়, আর Bill খুললে শুধু প্রিন্ট করা যায়। Bookings-এর Checked out-এ থাকে শুধু সেই বুকিং, যেগুলো check out হয়েছে কিন্তু টাকা এখনও বাকি।", "New Booking চাপলে নতুন বুকিং খোলে।"] },
+      { "heading": "সারির কাজ", "steps": ["Booking কলামে বুকিং নম্বরে (যেমন BK-2026-11-00099) চাপলে Booking details পপআপ খোলে: Guest (নাম, মোবাইল, কে বিল দেবে, কার নামে বিল), Stay (Arrival, Departure, Nights, অতিথির সংখ্যা), Rooms ও Halls (কোন ঘর/হল, কয় রাত বা কোন শিফট, ভাড়া), Bill (Billed, Discount, Paid, Due বা In hand) ও টাকা নেওয়ার রিসিটগুলো, আর Notes। এখান থেকে কিছু বদলায় না; Open bill চাপলে বিল খোলে, Close বা Esc চাপলে বন্ধ হয়। Bill অংশ দেখা যায় শুধু hotel.folio.view permission থাকলে।", "Booking Information-এ Guest, তারিখ ও ঘর/হল দেখা যায়। Holds-এ রুম হলে 'N Room' ও অতিথির সংখ্যা, হল/কনভেনশন সেন্টার হলে প্রতি শিফট 'N Hall Room' আর তার নিচে হলের আসন সংখ্যা (যেমন '50 Seats') দেখায়। একই বুকিংয়ে রুম ও হল দুটো থাকলে রুমের নিচে অতিথি, হলের নিচে আসন দেখায়। আসন সংখ্যা আসে Rooms ট্যাবে হলের capacity থেকে।", "Status-এStatus-এ Held/Confirmed/Checked in/Checked out/Cancelled/Hold expired/Expired।", "Action থেকে Guests, Check in, Bill, Check out, Edit, Transfer, Cancel করা যায়।", "Check out হয়ে যাওয়া বুকিংয়ে আর Check in করা যায় না। সেখানে Guests চাপলে শুধু কারা ছিলেন তা দেখা যায়, প্রতিটি ঘরের পাশে Checked out লেখা থাকে। অতিথি আবার এলে নতুন বুকিং করুন।"] },
+      { "heading": "টাকা নেওয়া ও হিসাব", "steps": ["নিচের নিয়ম খাটে যখন Branch → Hotel Setup → Income Setup-এ Income at Settlement বাছাই করা থাকে। Income at Bill থাকলে Bill চাপলেই Income ও VAT ওঠে, আর সেটেলের টাকা অ্যাডভান্স হেডে জমা হয়।", "অ্যাডভান্স নিলে টাকা Advance from Room Rent হেডে জমা হয়।", "Generate Bill চাপলে বিল Folio-তে ওঠে, তবে হিসাবে ওঠে সেটেলের সময়।", "Settlement নিলে নগদ টাকা রিসিট ভাউচারে আগে পুরো VAT-এ, বাকিটা Room Rent আয়ে ওঠে। অ্যাডভান্সের অংশ আলাদা জার্নালে আয়ে সমন্বয় হয়, তাই Cash Book-এ তা Payment হিসেবে দেখায় না।", "অতিথি বাকি রেখে checkout করলে বাকি টাকা Guest Receivable হেডে যায়। পরে টাকা পেলে ওই হেডেই জমা হয়।", "বিলে পয়সা থাকলে পয়সাসহই টাকা নেওয়া হয়, বিল টাকায় রাউন্ড হয় না।", "ডিসকাউন্ট বিলের মোট টাকা (ভ্যাটসহ) থেকে বাদ যায়, আর VAT বসে যা অতিথি দেন তার ওপর। ভ্যাটসহ 1,150 টাকার রুমে 150 ডিসকাউন্টে বিল পড়া যায় ওপর থেকে নিচে: Room Charges (VAT incl.) 1,150 → Discount 150 → Net Amount 1,000 → Rent (excl. VAT) 869.57 + VAT 15% 130.43। বিলে একাধিক হারের VAT থাকলেও VAT এক লাইনেই থাকে — যে হারগুলো বিলে আছে শুধু সেগুলোর নাম (যেমন VAT 5% / 7.5% / 15%) আর মোট VAT। ডিসকাউন্ট না থাকলে বিল আগের মতো (Room & Charges, VAT, Gross)। হিসাবে VAT Payable 130.43, আর Discount Allowed-এ যায় ভাড়ার অংশ 130.43 (বাকি 19.57 ভ্যাটের অংশ, যা আর সরকারকে দিতে হয় না)।", "Bill স্ক্রিনে Give a discount চাপলে ডিসকাউন্টের ঘরের নিচে লেখার সাথে সাথেই টাকার হিসাব দেখায়, Allow চাপার আগেই: ডিসকাউন্টের আগে বিল (VAT সহ), ডিসকাউন্ট কত % আর কত টাকা, ডিসকাউন্টের পর বিল, এ পর্যন্ত জমা, আর কত বাকি থাকবে। জমা বিলের চেয়ে বেশি হলে লাল রঙে 'অতিথির পাওনা (ফেরত দিতে হবে)' দেখায়। আগে ডিসকাউন্ট দেওয়া থাকলে আগেরটা আর নতুনটা পাশাপাশি দেখায়। টাকার অঙ্ক বিলের চেয়ে বেশি দিলে সতর্ক করে, কারণ ডিসকাউন্ট বিলের অঙ্কেই থেমে যায়। কিছু রাতের বিল এখনও না উঠলে মনে রাখুন: % দিলে পরে ওঠা রাতগুলোতেও ডিসকাউন্ট খাটবে, টাকায় দিলে খাটবে না।", "ডিসকাউন্ট দেওয়া থাকলে বিলের উপরে Charged-এর পাশে Discount টাইলে টাকা আর % দেখায়।", "ডিসকাউন্ট রিসিট ভাউচারে থাকে না, আলাদা জার্নালে যায় (Dr Hotel Discount Allowed / Cr Room Rent)। তাই Cash Book ও Cash & Bank Book-এ শুধু হাতে আসা টাকা দেখায়: Room Rent 869.57 + VAT 130.43 = 1,000।"] },
+      { "heading": "বিল ও মানি রিসিট প্রিন্ট", "menu": "Hotel → Bookings → Bill", "steps": ["Print Bill চাপলে বিলে যা উঠেছে তা প্রিন্ট হয়; Payments টেবিলের সারির Print আইকনে সেই টাকার Money Receipt প্রিন্ট হয়।", "Print Bill-এর পাশের Font বাক্স থেকে লেখার সাইজ নির্বাচন করুন (9px থেকে 20px)। বিল ও Money Receipt দুটোই সেই সাইজে প্রিন্ট হয়।", "Font: as designed রাখলে প্রিন্ট ডিজাইনারে যে সাইজ দেওয়া আছে সেটাই থাকে।", "বাছা সাইজ এই কম্পিউটারে মনে থাকে, তাই প্রতিবার বাছতে হয় না। অন্য কম্পিউটার বা ডিজাইনারের লেআউট বদলায় না।"] },
+      { "heading": "বিল বন্ধ হওয়া ও আবার খোলা", "menu": "Hotel → Bookings → Bill", "steps": ["বুকিং Check out হয়েছে আর টাকা বাকি নেই, এই দুটো একসাথে হলে বিল নিজে থেকে বন্ধ হয়ে যায়। টাকা পুরো পরিশোধ, Discount বা Write off, যেভাবেই বাকি শূন্য হোক।", "অতিথি এখনও Check in অবস্থায় থাকলে পুরো টাকা দিলেও বিল খোলা থাকে, যাতে পরে রুম সার্ভিস বা খাবারের চার্জ যোগ করা যায়।", "বন্ধ বিলে উপরে 'এই বিল পরিশোধ হয়ে বন্ধ হয়েছে। শুধু প্রিন্ট করা যাবে।' লেখা থাকে। Print Bill আর Money Receipt প্রিন্ট ছাড়া Generate Bill, Add Charge, Receive Money, Discount, Write off, Name on the bill কিছুই থাকে না।", "ভুল ধরা পড়লে 'বিল আবার খুলুন' চাপুন। এই বাটন দেখা যায় শুধু hotel.booking.writeoff permission থাকলে। খোলার পর ঠিক করুন; পরের যে টাকা নেওয়া বা Write off-এ বাকি আবার শূন্য হবে, তখন বিল নিজে থেকে আবার বন্ধ হবে।"] },
+      { "heading": "সতর্কতা", "warning": "Cancel করলে বুকিংয়ের টাকা ফেরত বা cancellation charge হিসেবে আয় হতে পারে — কোন হিসাব থেকে ফেরত যাবে তা বাছতে হবে।" }
     ]
   },
   "hotel-booking-form": {
@@ -35,12 +35,12 @@
     "updated": "17/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "তারিখ ধরে কোন ঘর, বেড বা হল খালি আছে দেখে বুকিং ধরা হয় এবং কে বুক করছে তা লেখা হয়। চাইলে বুকিংয়ের সাথেই অগ্রিম (Advance) নেওয়া যায়।",
+    "intro": "তারিখ ধরে কোন ঘর, বেড বা হল খালি আছে দেখে বুকিং ধরা হয় এবং কে বুক করছে তা লেখা হয়। চাইলে বুকিংয়ের সাথেই অগ্রিম (Advance) নেওয়া যায়।",
     "sections": [
-      { "heading": "বুকিং ধরা", "menu": "Hotel → Bookings → New Booking", "steps": ["Guest Type, Payment Type, Arrival ও Departure দিন।", "Building নির্বাচন করুন, Search চাপুন; N free লেখা ঘর/বেড থেকে যেগুলো নিতে চান নির্বাচন করুন। রং বদলাতে Colour by ব্যবহার করুন।", "হল লাগলে Halls and function spaces থেকে শিফট নির্বাচন করুন।", "যা বাছলেন তা ডান পাশে Booking summary-তে ভাড়াসহ ওঠে, নিচে Total দেখায়। ছোট স্ক্রিনে এই অংশটি ঘরের তালিকার নিচে আসে।", "Booking summary-তে Who is booking, Mobile, Adults, Children ও Notes দিন। Corporate হলে Company Name, Complimentary বা House use হলে কারণও এখানে লিখুন।", "Confirmed বা Held নির্বাচন করুন, তারপর Book চাপুন।", "Who is booking থেকে Enter চাপলে কার্সর পরের ঘরে যায়; Notes-এর পর (Advance-এর ঘর থাকলে সেগুলো পেরিয়ে) Book বাটনে গিয়ে আরেকবার Enter দিলে বুকিং সেভ হয়।","বুকিং সেভ হওয়ার সাথে সাথে Mobile নম্বরে বুকিং কনফার্মেশন এসএমএস যায়। এতে থাকে নাম, Booking Ref, Check in/Check out, রুম ও রাতের সংখ্যা, অতিথির সংখ্যা আর Total Bill, অর্থাৎ Booking summary-র Total। বুকিংয়ের সাথে অগ্রিম নিলে নিচে Advance ও Due (Total − Advance) লাইনও যায়, যেমন Total Bill: BDT 1,150, Advance: BDT 500, Due: BDT 650; অগ্রিম না নিলে এই দুই লাইন থাকে না। Complimentary বা House use হলে Total Bill-এর জায়গায় Complimentary লেখা যায়। এসএমএস গেলে সেভের বার্তায় \"SMS sent to\" নম্বরসহ দেখায়। এর জন্য Branch → Feature Controls → SMS Services-এ SMS Service ও Hotel Booking SMS দুটোই চালু থাকতে হবে, আর Mobile দিতে হবে। Walk-in বুকিংয়ে এসএমএস যায় না। লেখা বদলাতে SMS → Templates-এ Hotel Booking Confirmed খুলুন।"] },
-      { "heading": "অগ্রিম (Advance) নেওয়া", "menu": "Hotel → Bookings → New Booking", "steps": ["ঘর/বেড/হল বাছার পর Booking summary-তে Notes-এর নিচে Advance অংশ আসে। টাকা না নিলে Amount খালি রাখুন।", "Amount-এ অগ্রিমের টাকা দিন, How-এ Cash/Bank/Card/Mobile নির্বাচন করুন। Into which account-এর তালিকা How অনুযায়ী বদলায়, Cash Received ও Bank Received-এর মতো: Cash বাছলে শুধু ক্যাশ হিসাব, Bank বা Card বাছলে শুধু ব্যাংক হিসাব, Mobile বাছলে দুটোই। How বদলালে আগের বাছাই মুছে নতুন তালিকার প্রথম হিসাব বসে। bKash TrxID বা চেক নম্বর Reference-এ লিখুন।", "নিচে Total-এর পরে Advance ও Due (Total − Advance) দেখায়। Advance Total-এর বেশি হলে বুকিং সেভ হয় না।", "Book চাপলে বুকিং আর অগ্রিম একসাথে সেভ হয়: একটি Money Receipt (RC-…) ও ভাউচার হয় — Cash/Bank Dr., Advance Against Booking Cr.। এটা আয় নয়, রাতের বিল হওয়া পর্যন্ত দায় হিসেবে থাকে। সেভের বার্তায় রসিদ নম্বর দেখায়।", "Held বাছাই থাকলেও অগ্রিম নিলে বুকিং Confirmed হয়ে সেভ হয়।", "অগ্রিমটি বুকিংয়ের Folio-তে Payments তালিকায় advance হিসেবে দেখায়; সেখান থেকে Money Receipt প্রিন্ট করুন। বিল ও Booking Due রিপোর্টে এটি পরিশোধ হিসেবে বাদ গিয়ে বাকি কমায়।", "Advance অংশ দেখায় না: Edit booking-এ (তখন Folio-র Receive Money ব্যবহার করুন), Walk-in, Complimentary ও House use বুকিংয়ে, আর যার Folio-তে টাকা নেওয়ার অনুমতি (hotel.folio.bill) নেই তার জন্য।"] },
-      { "heading": "বিশেষ ধরন", "steps": ["Walk-in (no room) বুকিং কোনো ঘর ধরে না; Save করার পর Bill-এ যা বিক্রি হয়েছে যোগ করুন।","থাকার মেয়াদ বাড়াতে (যেমন অতিথি আরও ২ রাত থাকবেন): Hotel → Bookings-এ বুকিংয়ের Edit চাপুন, Departure নতুন তারিখে দিন, Search চাপুন। আগের রুমগুলো বাছাই করাই থাকে; শুধু দেখুন বাড়তি রাতগুলোতে রুমগুলো ফাঁকা কি না। তারপর Update চাপুন — শুধু নতুন রাতগুলো যোগ হয়, আগের রাত ও বিল যেমন ছিল তেমনই থাকে। বাড়তি রাতে কোনো রুম অন্য বুকিংয়ে থাকলে সেই রুম বাদ পড়ে না — যত রাত ফাঁকা ততদিন থাকে। যেমন 311, 312, 313 বাড়িয়ে 20/11 করলেন কিন্তু 19 তারিখ রাতে 313 অন্য বুকিংয়ে: 311 ও 312 থাকবে 20 পর্যন্ত, 313 থাকবে 19 পর্যন্ত। Booking summary-তে 313-এর নিচে \"until 19 Nov · 3 nights\" দেখায়, ভাড়াও ৩ রাতের। Update-এর বার্তায়ও \"MB / 313 until 19 Nov\" লেখা আসে। শুধু যে রুম প্রথম রাতেই অন্যের, সেটা বাছাই থেকে বাদ পড়ে। Booking summary-তে প্রতিটি রুমের পাশের অঙ্ক = রুমের ভাড়া × মোট রাত (Arrival থেকে Departure-এর আগের রাত পর্যন্ত)।", "Complimentary বা House use হলে ভাড়া বিল হয় না, তবে ঘর দখলে থাকে।"] },
-      { "heading": "সতর্কতা", "warning": "যে রাতের বিল হয়ে গেছে সেই রাত বুকিং থেকে বাদ দেওয়া যায় না — অতিথিকে check out করতে হবে।" }
+      { "heading": "বুকিং ধরা", "menu": "Hotel → Bookings → New Booking", "steps": ["Guest Type, Payment Type, Arrival ও Departure দিন।", "Building নির্বাচন করুন, Search চাপুন; N free লেখা ঘর/বেড থেকে যেগুলো নিতে চান নির্বাচন করুন। রং বদলাতে Colour by ব্যবহার করুন।", "হল লাগলে Halls and function spaces থেকে শিফট নির্বাচন করুন।", "যা বাছলেন তা ডান পাশে Booking summary-তে ভাড়াসহ ওঠে, নিচে Total দেখায়। ছোট স্ক্রিনে এই অংশটি ঘরের তালিকার নিচে আসে।", "Booking summary-তে Who is booking, Mobile, Adults, Children ও Notes দিন। Corporate হলে Company Name, Complimentary বা House use হলে কারণও এখানে লিখুন।", "Confirmed বা Held নির্বাচন করুন, তারপর Book চাপুন।", "Who is booking থেকে Enter চাপলে কার্সর পরের ঘরে যায়; Notes-এর পর (Advance-এর ঘর থাকলে সেগুলো পেরিয়ে) Book বাটনে গিয়ে আরেকবার Enter দিলে বুকিং সেভ হয়।","বুকিং সেভ হওয়ার সাথে সাথে Mobile নম্বরে বুকিং কনফার্মেশন এসএমএস যায়। এতে থাকে নাম, Booking Ref, Check in/Check out, রুম ও রাতের সংখ্যা, অতিথির সংখ্যা আর Total Bill, অর্থাৎ Booking summary-র Total। বুকিংয়ের সাথে অগ্রিম নিলে নিচে Advance ও Due (Total − Advance) লাইনও যায়, যেমন Total Bill: BDT 1,150, Advance: BDT 500, Due: BDT 650; অগ্রিম না নিলে এই দুই লাইন থাকে না। Complimentary বা House use হলে Total Bill-এর জায়গায় Complimentary লেখা যায়। এসএমএস গেলে সেভের বার্তায় \"SMS sent to\" নম্বরসহ দেখায়। এর জন্য Branch → Feature Controls → SMS Services-এ SMS Service ও Hotel Booking SMS দুটোই চালু থাকতে হবে, আর Mobile দিতে হবে। Walk-in বুকিংয়ে এসএমএস যায় না। লেখা বদলাতে SMS → Templates-এ Hotel Booking Confirmed খুলুন।"] },
+      { "heading": "অগ্রিম (Advance) নেওয়া", "menu": "Hotel → Bookings → New Booking", "steps": ["ঘর/বেড/হল বাছার পর Booking summary-তে Notes-এর নিচে Advance অংশ আসে। টাকা না নিলে Amount খালি রাখুন।", "Amount-এ অগ্রিমের টাকা দিন, How-এ Cash/Bank/Card/Mobile নির্বাচন করুন। Into which account-এর তালিকা How অনুযায়ী বদলায়, Cash Received ও Bank Received-এর মতো: Cash বাছলে শুধু ক্যাশ হিসাব, Bank বা Card বাছলে শুধু ব্যাংক হিসাব, Mobile বাছলে দুটোই। How বদলালে আগের বাছাই মুছে নতুন তালিকার প্রথম হিসাব বসে। bKash TrxID বা চেক নম্বর Reference-এ লিখুন।", "নিচে Total-এর পরে Advance ও Due (Total − Advance) দেখায়। Advance Total-এর বেশি হলে বুকিং সেভ হয় না।", "Book চাপলে বুকিং আর অগ্রিম একসাথে সেভ হয়: একটি Money Receipt (RC-…) ও ভাউচার হয় — Cash/Bank Dr., Advance Against Booking Cr.। এটা আয় নয়, রাতের বিল হওয়া পর্যন্ত দায় হিসেবে থাকে। সেভের বার্তায় রসিদ নম্বর দেখায়।", "Held বাছাই থাকলেও অগ্রিম নিলে বুকিং Confirmed হয়ে সেভ হয়।", "অগ্রিমটি বুকিংয়ের Folio-তে Payments তালিকায় advance হিসেবে দেখায়; সেখান থেকে Money Receipt প্রিন্ট করুন। বিল ও Booking Due রিপোর্টে এটি পরিশোধ হিসেবে বাদ গিয়ে বাকি কমায়।", "Advance অংশ দেখায় না: Edit booking-এ (তখন Folio-র Receive Money ব্যবহার করুন), Walk-in, Complimentary ও House use বুকিংয়ে, আর যার Folio-তে টাকা নেওয়ার অনুমতি (hotel.folio.bill) নেই তার জন্য।"] },
+      { "heading": "বিশেষ ধরন", "steps": ["Walk-in (no room) বুকিং কোনো ঘর ধরে না; Save করার পর Bill-এ যা বিক্রি হয়েছে যোগ করুন।","থাকার মেয়াদ বাড়াতে (যেমন অতিথি আরও ২ রাত থাকবেন): Hotel → Bookings-এ বুকিংয়ের Edit চাপুন, Departure নতুন তারিখে দিন, Search চাপুন। আগের রুমগুলো বাছাই করাই থাকে; শুধু দেখুন বাড়তি রাতগুলোতে রুমগুলো ফাঁকা কি না। তারপর Update চাপুন — শুধু নতুন রাতগুলো যোগ হয়, আগের রাত ও বিল যেমন ছিল তেমনই থাকে। বাড়তি রাতে কোনো রুম অন্য বুকিংয়ে থাকলে সেই রুম বাদ পড়ে না — যত রাত ফাঁকা ততদিন থাকে। যেমন 311, 312, 313 বাড়িয়ে 20/11 করলেন কিন্তু 19 তারিখ রাতে 313 অন্য বুকিংয়ে: 311 ও 312 থাকবে 20 পর্যন্ত, 313 থাকবে 19 পর্যন্ত। Booking summary-তে 313-এর নিচে \"until 19 Nov · 3 nights\" দেখায়, ভাড়াও ৩ রাতের। Update-এর বার্তায়ও \"MB / 313 until 19 Nov\" লেখা আসে। শুধু যে রুম প্রথম রাতেই অন্যের, সেটা বাছাই থেকে বাদ পড়ে। Booking summary-তে প্রতিটি রুমের পাশের অঙ্ক = রুমের ভাড়া × মোট রাত (Arrival থেকে Departure-এর আগের রাত পর্যন্ত)।", "Complimentary বা House use হলে ভাড়া বিল হয় না, তবে ঘর দখলে থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "যে রাতের বিল হয়ে গেছে সেই রাত বুকিং থেকে বাদ দেওয়া যায় না — অতিথিকে check out করতে হবে।" }
     ]
   },
   "hotel-hall-bookings": {
@@ -49,10 +49,10 @@
     "updated": "08/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক তারিখে কোন হল কোন শিফটে খালি, তা দেখে বসার (sitting) হিসেবে হল বুকিং ধরা হয়।",
+    "intro": "এক তারিখে কোন হল কোন শিফটে খালি, তা দেখে বসার (sitting) হিসেবে হল বুকিং ধরা হয়।",
     "sections": [
-      { "heading": "হল বুকিং", "menu": "Hotel → Bookings → Hall Bookings", "steps": ["Property ও Date নির্বাচন করুন।", "প্রতিটি হলের কার্ডে তারিখের পাশে শিফটের টাইল দেখা যায়: FREE খালি, BKD বুক করা। খালি টাইলে চাপলে TAKING লেখা ওঠে।", "যা বাছলেন তা ডান পাশে Booking summary-তে ভাড়াসহ ওঠে; তারিখ বদলালেও আগের বাছাই থাকে। বাদ দিতে পাশের × চাপুন।", "Booking summary-তে Booked by, Mobile ও Note দিন।", "Book these sittings চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "এখানে টাকা বিল হয় না — শুধু হল ধরা হয়; বিল হয় folio-তে।" }
+      { "heading": "হল বুকিং", "menu": "Hotel → Bookings → Hall Bookings", "steps": ["Property ও Date নির্বাচন করুন।", "প্রতিটি হলের কার্ডে তারিখের পাশে শিফটের টাইল দেখা যায়: FREE খালি, BKD বুক করা। খালি টাইলে চাপলে TAKING লেখা ওঠে।", "যা বাছলেন তা ডান পাশে Booking summary-তে ভাড়াসহ ওঠে; তারিখ বদলালেও আগের বাছাই থাকে। বাদ দিতে পাশের × চাপুন।", "Booking summary-তে Booked by, Mobile ও Note দিন।", "Book these sittings চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "এখানে টাকা বিল হয় না — শুধু হল ধরা হয়; বিল হয় folio-তে।" }
     ]
   },
   "hotel-reports": {
@@ -63,22 +63,22 @@
     "video": "",
     "intro": "গত রাতে কে ছিল, কী টাকা এলো, কত ভ্যাট কোন হারে জমা হলো, প্রপার্টি কত ভরা ছিল এবং কিট কীভাবে খরচ হলো — পাঁচ রিপোর্ট এক স্ক্রিনে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.report.view permission থাকলে।"] },
-      { "heading": "রিপোর্টগুলো", "menu": "Hotel → Reports", "steps": ["Guest register — Night of, Showing (In the building/Arriving/Leaving), Find; তালিকায় Guest, Room, Mobile, NID, Stay ও Booking; Print আছে।", "Collection — From, To ও Method; উপরে Receipts, Taken, Given back ও In hand; নিচে By method ও By account।", "VAT by rate — From ও To দিন (দুই তারিখই ধরা হয়); প্রতিটি হারে মোট VAT Collected এবং নিচে Grand Total দেখা যায়।", "Performance — Occupancy, ADR, RevPAR ও Room revenue; By room type ও Night by night টেবিল।", "Amenity & issues — Room-nights, Kits, Issued this range ও Tagged to an event; Expected against issued ও What each event ate।"] },
-      { "heading": "সতর্কতা", "warning": "VAT by rate-এ হার বিলের লাইনে যেভাবে লেখা হয়েছিল সেভাবেই দেখায় — পরে হার বদলালেও আগের বিল বদলাবে না; ডিসকাউন্ট থাকলে VAT-ও সেই অনুপাতে কমে। Performance-এ halls নেই — হল শিফটে বিক্রি হয়, রাতে নয়; Complimentary ঘর occupancy-তে গোনা হয় কিন্তু ADR/RevPAR-এ নয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.report.view permission থাকলে।"] },
+      { "heading": "রিপোর্টগুলো", "menu": "Hotel → Reports", "steps": ["Guest register — Night of, Showing (In the building/Arriving/Leaving), Find; তালিকায় Guest, Room, Mobile, NID, Stay ও Booking; Print আছে।", "Collection — From, To ও Method; উপরে Receipts, Taken, Given back ও In hand; নিচে By method ও By account।", "VAT by rate — From ও To দিন (দুই তারিখই ধরা হয়); প্রতিটি হারে মোট VAT Collected এবং নিচে Grand Total দেখা যায়।", "Performance — Occupancy, ADR, RevPAR ও Room revenue; By room type ও Night by night টেবিল।", "Amenity & issues — Room-nights, Kits, Issued this range ও Tagged to an event; Expected against issued ও What each event ate।"] },
+      { "heading": "সতর্কতা", "warning": "VAT by rate-এ হার বিলের লাইনে যেভাবে লেখা হয়েছিল সেভাবেই দেখায় — পরে হার বদলালেও আগের বিল বদলাবে না; ডিসকাউন্ট থাকলে VAT-ও সেই অনুপাতে কমে। Performance-এ halls নেই — হল শিফটে বিক্রি হয়, রাতে নয়; Complimentary ঘর occupancy-তে গোনা হয় কিন্তু ADR/RevPAR-এ নয়।" }
     ]
   },
   "hotel-booking-due": {
-    "title": "বুকিংয়ের বাকি",
+    "title": "বুকিংয়ের বাকি",
     "module": "Hotel",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "যে বুকিং checkout হয়ে গেছে কিন্তু অতিথি এখনো টাকা owes — তাদের তালিকা।",
+    "intro": "যে বুকিং checkout হয়ে গেছে কিন্তু অতিথি এখনো টাকা owes — তাদের তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.booking.due.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Hotel → Booking Due", "steps": ["Booking, Guest, Mobile, Checked out, Billed, Paid, Written off, Due, Days, Checked out by ও Reason দেখা যায়।", "নিচে Total due ও Advance held on open bookings।"] },
-      { "heading": "সতর্কতা", "warning": "কোনো ব্যালেন্স party-র খাতায় সরানো হলে সেটি এখানে আসবে না — ওই party-র লেজার দেখুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.booking.due.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Hotel → Booking Due", "steps": ["Booking, Guest, Mobile, Checked out, Billed, Paid, Written off, Due, Days, Checked out by ও Reason দেখা যায়।", "নিচে Total due ও Advance held on open bookings।"] },
+      { "heading": "সতর্কতা", "warning": "কোনো ব্যালেন্স party-র খাতায় সরানো হলে সেটি এখানে আসবে না — ওই party-র লেজার দেখুন।" }
     ]
   },
   "hotel-calendar": {
@@ -87,10 +87,10 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মাসজুড়ে প্রপার্টি কত ভরা ছিল এবং কোন রাত খালি — তা দেখা যায়। এটি শুধু পড়ার স্ক্রিন, কিছু বুক হয় না।",
+    "intro": "মাসজুড়ে প্রপার্টি কত ভরা ছিল এবং কোন রাত খালি — তা দেখা যায়। এটি শুধু পড়ার স্ক্রিন, কিছু বুক হয় না।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.calendar.view permission থাকলে।"] },
-      { "heading": "দেখা", "menu": "Hotel → Calendar", "steps": ["The month বা Room by room ট্যাব নির্বাচন করুন।", "Property ও Month ঠিক করুন; From ও How far দিয়ে দিনের সংখ্যা নির্বাচন করুন।", "Occupancy, Seat-nights sold, Held, not sold, ADR ও RevPAR দেখা যায়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.calendar.view permission থাকলে।"] },
+      { "heading": "দেখা", "menu": "Hotel → Calendar", "steps": ["The month বা Room by room ট্যাব নির্বাচন করুন।", "Property ও Month ঠিক করুন; From ও How far দিয়ে দিনের সংখ্যা নির্বাচন করুন।", "Occupancy, Seat-nights sold, Held, not sold, ADR ও RevPAR দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "ক্যালেন্ডার কিছু বুক করে না — বুকিং Bookings স্ক্রিনে করতে হবে।" }
     ]
   },
@@ -100,10 +100,10 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ঘর তৈরি কি না — Dirty, Being cleaned, Ready ও Out of order অবস্থা ধরে ঘরগুলো দেখা যায়।",
+    "intro": "ঘর তৈরি কি না — Dirty, Being cleaned, Ready ও Out of order অবস্থা ধরে ঘরগুলো দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.housekeeping.view permission থাকলে।"] },
-      { "heading": "অবস্থা বদল", "menu": "Hotel → Housekeeping", "steps": ["Property নির্বাচন করুন।", "উপরে Dirty, Being cleaned, Ready ও Out of order সংখ্যা দেখা যায়।", "ঘরের কার্ডে অন্য অবস্থার বাটনে চাপ দিলে অবস্থা বদলায়।", "Out of order-এ What is wrong with it লিখে নিশ্চিত করুন।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.housekeeping.view permission থাকলে।"] },
+      { "heading": "অবস্থা বদল", "menu": "Hotel → Housekeeping", "steps": ["Property নির্বাচন করুন।", "উপরে Dirty, Being cleaned, Ready ও Out of order সংখ্যা দেখা যায়।", "ঘরের কার্ডে অন্য অবস্থার বাটনে চাপ দিলে অবস্থা বদলায়।", "Out of order-এ What is wrong with it লিখে নিশ্চিত করুন।"] },
       { "heading": "সতর্কতা", "warning": "Out of order ঘর বুকিং স্ক্রিনে আর দেখাবে না, যতক্ষণ কেউ সেটি ঠিক না করে।" }
     ]
   },
@@ -113,11 +113,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "হোটেলের খরচের মাল (কিট, সাবান ইত্যাদি) কত আছে, কে নিল এবং কত খরচ হলো — তা দেখা যায়।",
+    "intro": "হোটেলের খরচের মাল (কিট, সাবান ইত্যাদি) কত আছে, কে নিল এবং কত খরচ হলো — তা দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.amenity.issue.view permission থাকলে।"] },
-      { "heading": "এন্ট্রি ও স্টক", "menu": "Hotel → Amenity & Issues", "steps": ["Entries ট্যাবে Search, Type, From ও To দিয়ে তালিকা দেখুন; No, Date, Type, Building, Event, Received by, Items ও Total qty থাকে।", "Stock Balance ট্যাবে Item, Head, Opening, Bought, Opening/Count, Issued, Balance ও Approx. value দেখা যায়।", "Issue, Opening বা Count Adjustment চেপে নতুন এন্ট্রি করুন।"] },
-      { "heading": "সতর্কতা", "warning": "মাল কেনার সময় খরচের খাতে দাম ধরা হয়; এখানে শুধু পরিমাণের হিসাব থাকে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.amenity.issue.view permission থাকলে।"] },
+      { "heading": "এন্ট্রি ও স্টক", "menu": "Hotel → Amenity & Issues", "steps": ["Entries ট্যাবে Search, Type, From ও To দিয়ে তালিকা দেখুন; No, Date, Type, Building, Event, Received by, Items ও Total qty থাকে।", "Stock Balance ট্যাবে Item, Head, Opening, Bought, Opening/Count, Issued, Balance ও Approx. value দেখা যায়।", "Issue, Opening বা Count Adjustment চেপে নতুন এন্ট্রি করুন।"] },
+      { "heading": "সতর্কতা", "warning": "মাল কেনার সময় খরচের খাতে দাম ধরা হয়; এখানে শুধু পরিমাণের হিসাব থাকে।" }
     ]
   },
   "hotel-amenity-issue-form": {
@@ -126,24 +126,24 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "স্টোরের একটি এন্ট্রি লেখা হয় — Issue, Opening Stock বা Count Adjustment।",
+    "intro": "স্টোরের একটি এন্ট্রি লেখা হয় — Issue, Opening Stock বা Count Adjustment।",
     "sections": [
-      { "heading": "এন্ট্রি", "menu": "Hotel → Amenity & Issues → Issue / Opening / Count Adjustment", "steps": ["Date দিন।", "Issue হলে Building, For which booking / event ও Received by দিন।", "Nights from ও To দিয়ে Load from amenity kits চাপলে পরিমাণ আসে; প্রতিটি বদলানো যায়।", "Item ও Quantity/Counted দিয়ে Add item করুন।", "Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "Event-এর নাম পরে যোগ করা যায় না — এখনই লিখুন, নাহলে ওই ইস্যুর material cost পাওয়া যাবে না।" }
+      { "heading": "এন্ট্রি", "menu": "Hotel → Amenity & Issues → Issue / Opening / Count Adjustment", "steps": ["Date দিন।", "Issue হলে Building, For which booking / event ও Received by দিন।", "Nights from ও To দিয়ে Load from amenity kits চাপলে পরিমাণ আসে; প্রতিটি বদলানো যায়।", "Item ও Quantity/Counted দিয়ে Add item করুন।", "Save চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "Event-এর নাম পরে যোগ করা যায় না — এখনই লিখুন, নাহলে ওই ইস্যুর material cost পাওয়া যাবে না।" }
     ]
   },
   "hotel-asset-purchase": {
-    "title": "অ্যাসেট ও ইনভেন্টরি ক্রয়",
+    "title": "অ্যাসেট ও ইনভেন্টরি ক্রয়",
     "module": "Hotel",
     "updated": "14/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "হোটেলের ফার্নিচার বা খরচের মাল এক ভাউচারে কেনা হয়, সাথে টাকা পরিশোধ।",
+    "intro": "হোটেলের ফার্নিচার বা খরচের মাল এক ভাউচারে কেনা হয়, সাথে টাকা পরিশোধ।",
     "sections": [
-      { "heading": "ক্রয় লেখা", "menu": "Transaction → Asset & Inventory Purchase", "steps": ["Accounts Head, Select Item, Quantity ও Rate দিয়ে Add Item চাপুন।", "Payment Details-এ Cash, Bank বা Credit নির্বাচন করুন; Bank হলে Bank Account ও Cheque No দিন।", "Supplier ও Payment Amount দিন; Notes লিখুন।", "Save Transaction চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
-      { "heading": "হিসাব", "steps": ["Cash/Bank হলে পরিশোধের ভাউচার ক্যাশ বা ব্যাংক বইয়ে যায়।", "Credit হলে পুরো বিল সরবরাহকারীর কাছে বাকি থাকে।", "Print দিয়ে ভাউচার ছাপা হয়।"] },
-      { "heading": "কর্মচারীর অগ্রিম থেকে কেনা", "steps": ["কর্মচারী আগে নেওয়া অগ্রিমের টাকায় কিনে মেমো দিলে Payment Details-এ Advance নির্বাচন করুন।", "Employee-তে যিনি কিনেছেন তাঁকে নির্বাচন করুন; নামের পাশে তাঁর হাতে কত টাকা আছে দেখায়। Bought from-এ দোকানের নাম লিখতে পারেন।", "বিলের পুরো টাকা তাঁর অগ্রিম থেকে কমে; এই দিন ক্যাশ বা ব্যাংক থেকে কিছু যায় না।", "এই বিলের ছাপা কাগজে শিরোনাম Purchase from Employee Advance, সাথে কে কিনেছেন আর কোন দোকান থেকে।", "বিল অগ্রিমের চেয়ে বেশি হলেও Save হয়; বাড়তি টাকা তাঁর পাওনা থাকে, যা Transaction → Purchase Advance থেকে দেওয়া হয়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.accounts.transaction.create permission থাকলে।"] },
+      { "heading": "ক্রয় লেখা", "menu": "Transaction → Asset & Inventory Purchase", "steps": ["Accounts Head, Select Item, Quantity ও Rate দিয়ে Add Item চাপুন।", "Payment Details-এ Cash, Bank বা Credit নির্বাচন করুন; Bank হলে Bank Account ও Cheque No দিন।", "Supplier ও Payment Amount দিন; Notes লিখুন।", "Save Transaction চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
+      { "heading": "হিসাব", "steps": ["Cash/Bank হলে পরিশোধের ভাউচার ক্যাশ বা ব্যাংক বইয়ে যায়।", "Credit হলে পুরো বিল সরবরাহকারীর কাছে বাকি থাকে।", "Print দিয়ে ভাউচার ছাপা হয়।"] },
+      { "heading": "কর্মচারীর অগ্রিম থেকে কেনা", "steps": ["কর্মচারী আগে নেওয়া অগ্রিমের টাকায় কিনে মেমো দিলে Payment Details-এ Advance নির্বাচন করুন।", "Employee-তে যিনি কিনেছেন তাঁকে নির্বাচন করুন; নামের পাশে তাঁর হাতে কত টাকা আছে দেখায়। Bought from-এ দোকানের নাম লিখতে পারেন।", "বিলের পুরো টাকা তাঁর অগ্রিম থেকে কমে; এই দিন ক্যাশ বা ব্যাংক থেকে কিছু যায় না।", "এই বিলের ছাপা কাগজে শিরোনাম Purchase from Employee Advance, সাথে কে কিনেছেন আর কোন দোকান থেকে।", "বিল অগ্রিমের চেয়ে বেশি হলেও Save হয়; বাড়তি টাকা তাঁর পাওনা থাকে, যা Transaction → Purchase Advance থেকে দেওয়া হয়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.accounts.transaction.create permission থাকলে।"] },
       { "heading": "সতর্কতা", "warning": "Payment Amount-এ আংশিক পরিশোধ এখনো চলে না — Cash/Bank হলে পুরো টাকা, Credit হলে শূন্য।" }
     ]
   },
@@ -153,23 +153,23 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক ভাউচারে একাধিক হিসাবের টাকা পরিশোধ করা হয়।",
+    "intro": "এক ভাউচারে একাধিক হিসাবের টাকা পরিশোধ করা হয়।",
     "sections": [
-      { "heading": "পরিশোধ লেখা", "menu": "Transaction → Payment Entry", "steps": ["Account Heads-এ Account Head, Amount (Tk.) ও Notes দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Voucher No ও Notes লিখুন।", "Total Debit, Total Credit ও Total Payment মিলিয়ে Save Payment চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ payment.entry.create permission থাকলে।"] },
+      { "heading": "পরিশোধ লেখা", "menu": "Transaction → Payment Entry", "steps": ["Account Heads-এ Account Head, Amount (Tk.) ও Notes দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Voucher No ও Notes লিখুন।", "Total Debit, Total Credit ও Total Payment মিলিয়ে Save Payment চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ payment.entry.create permission থাকলে।"] },
       { "heading": "সতর্কতা", "warning": "মোট debit ও credit সমান না হলে ভাউচার লেখা যাবে না।" }
     ]
   },
   "hotel-received-entry": {
-    "title": "একাধিক খাতে আদায়",
+    "title": "একাধিক খাতে আদায়",
     "module": "Hotel",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক ভাউচারে একাধিক হিসাবের টাকা গ্রহণ করা হয়।",
+    "intro": "এক ভাউচারে একাধিক হিসাবের টাকা গ্রহণ করা হয়।",
     "sections": [
-      { "heading": "আদায় লেখা", "menu": "Transaction → Received Entry", "steps": ["Account Heads-এ Account Head, Received Amount (Tk.) ও Received From দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Notes লিখুন।", "Received Summary মিলিয়ে Save Received চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ received.entry.create permission থাকলে।"] },
+      { "heading": "আদায় লেখা", "menu": "Transaction → Received Entry", "steps": ["Account Heads-এ Account Head, Received Amount (Tk.) ও Received From দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Notes লিখুন।", "Received Summary মিলিয়ে Save Received চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ received.entry.create permission থাকলে।"] },
       { "heading": "সতর্কতা", "warning": "Total Debit, Total Credit ও Total Received না মিললে ভাউচার লেখা যাবে না।" }
     ]
   }
