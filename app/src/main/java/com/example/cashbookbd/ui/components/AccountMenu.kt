@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import com.example.cashbookbd.ui.theme.ThemeMode
 import com.example.cashbookbd.ui.theme.appColors
 import androidx.compose.runtime.collectAsState
 import kotlin.math.roundToInt
@@ -89,8 +90,9 @@ fun AccountMenu(
     userName: String?,
     transactionDate: String?,
     photoUrl: String? = null,
-    isDark: Boolean,
-    onThemeChange: (Boolean) -> Unit,
+    /** The look in force: LIGHT, DARK or MODERN (the shell resolves SYSTEM). */
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit,
     isFullScreen: Boolean,
     onFullScreenChange: (Boolean) -> Unit,
     items: List<AccountMenuItem>,
@@ -177,12 +179,24 @@ fun AccountMenu(
                 )
             }
 
-            SwitchMenuItem(
-                label = stringResource(if (isDark) R.string.account_dark else R.string.account_light),
-                icon = if (isDark) DarkModeIcon else LightModeIcon,
-                checked = isDark,
-                onCheckedChange = onThemeChange,
-            )
+            // Light | Dark | Modern, one at a time — the web's DarkModeSwitcher,
+            // alone in its row as it is there.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                SegmentedPill(
+                    labels = listOf(
+                        stringResource(R.string.account_light),
+                        stringResource(R.string.account_dark),
+                        stringResource(R.string.account_modern),
+                    ),
+                    selected = ThemeChoices.indexOf(themeMode),
+                    onSelect = { onThemeChange(ThemeChoices[it]) },
+                )
+            }
 
             SwitchMenuItem(
                 label = stringResource(R.string.account_full_screen),
@@ -473,77 +487,6 @@ internal val SubscriptionIcon: ImageVector by lazy {
     }.build()
 }
 
-/**
- * The account menu's dark-mode glyph: a crescent moon. Drawn here because the
- * core icon set carries no moon (nor [LightModeIcon]'s sun); stroked and
- * colourless, so [Icon] tints it with the menu's ink.
- */
-private val DarkModeIcon: ImageVector by lazy {
-    ImageVector.Builder(
-        name = "DarkMode",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply {
-        path(
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 1.8f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ) {
-            moveTo(12f, 3f)
-            arcToRelative(6f, 6f, 0f, false, false, 9f, 9f)
-            arcToRelative(9f, 9f, 0f, true, true, -9f, -9f)
-            close()
-        }
-    }.build()
-}
-
-/**
- * The account menu's light-mode glyph: a sun — the counterpart to
- * [DarkModeIcon], swapped in when the theme is light.
- */
-private val LightModeIcon: ImageVector by lazy {
-    ImageVector.Builder(
-        name = "LightMode",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply {
-        path(
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 1.8f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ) {
-            // The core disc.
-            moveTo(8.2f, 12f)
-            arcToRelative(3.8f, 3.8f, 0f, false, true, 7.6f, 0f)
-            arcToRelative(3.8f, 3.8f, 0f, false, true, -7.6f, 0f)
-            close()
-            // The eight rays.
-            moveTo(18.6f, 12f)
-            horizontalLineTo(21f)
-            moveTo(16.67f, 16.67f)
-            lineTo(18.36f, 18.36f)
-            moveTo(12f, 18.6f)
-            verticalLineTo(21f)
-            moveTo(7.33f, 16.67f)
-            lineTo(5.64f, 18.36f)
-            moveTo(5.4f, 12f)
-            horizontalLineTo(3f)
-            moveTo(7.33f, 7.33f)
-            lineTo(5.64f, 5.64f)
-            moveTo(12f, 5.4f)
-            verticalLineTo(3f)
-            moveTo(16.67f, 7.33f)
-            lineTo(18.36f, 5.64f)
-        }
-    }.build()
-}
-
 /** Name over transaction date, with the avatar — the web dropdown's header. */
 @Composable
 private fun AccountHeader(userName: String?, transactionDate: String?, photoUrl: String?) {
@@ -696,6 +639,9 @@ fun accountMenuItems(
     }
     return items
 }
+
+/** The mode control's segments, in the web's order. */
+private val ThemeChoices = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.MODERN)
 
 private val AvatarSize = 32.dp
 private val MenuWidth = 240.dp

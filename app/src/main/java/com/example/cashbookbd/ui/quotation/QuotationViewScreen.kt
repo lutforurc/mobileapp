@@ -4,7 +4,13 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material3.HorizontalDivider
+import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -394,46 +400,84 @@ private fun QuotationBody(
         },
     )
 
-    Section("Terms & Conditions") { Text(q.jStr("terms").ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, color = ink) }
+    // The three sections under the table are cards, so their ink is the card's.
+    val colors = MaterialTheme.appColors
+    val body = MaterialTheme.typography.bodyMedium
+    val small = MaterialTheme.typography.bodySmall
+
+    Section("Terms & Conditions", Icons.Filled.Description, colors.action) {
+        Text(q.jStr("terms").ifBlank { "-" }, style = body, color = colors.text)
+    }
     if (q.jStr("notes").isNotBlank()) {
-        Section("Notes") { Text(q.jStr("notes"), style = MaterialTheme.typography.bodySmall, color = ink) }
+        Section("Notes", Icons.AutoMirrored.Filled.Notes, colors.warning) {
+            Text(q.jStr("notes"), style = body, color = colors.text)
+        }
     }
 
     val thisId = q.jLong("id")
-    Section("Revisions") {
-        val revisions = q.jObjs("revisions")
-        if (revisions.isEmpty()) Text("-", style = MaterialTheme.typography.bodySmall, color = ink)
-        revisions.forEach { rev ->
+    val revisions = q.jObjs("revisions")
+    Section("Revisions", Icons.Filled.History, colors.info, count = revisions.size) {
+        if (revisions.isEmpty()) Text("-", style = small, color = colors.textMuted)
+        revisions.forEachIndexed { i, rev ->
+            if (i > 0) HorizontalDivider(color = colors.divider)
             val label = "Rev ${rev.jInt("revision") ?: 0}"
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val revId = rev.jLong("id")
-                if (revId == thisId || revId == null) {
-                    Text(label, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold, color = ink, modifier = Modifier.weight(1f))
-                } else {
-                    Box(Modifier.weight(1f)) { LinkButton(text = label, onClick = { navController.navigate(QuotationMenu.view(revId)) }) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val revId = rev.jLong("id")
+                    if (revId == thisId || revId == null) {
+                        Text(label, style = body, fontWeight = AppFontWeight.SemiBold, color = colors.text)
+                    } else {
+                        LinkButton(text = label, onClick = { navController.navigate(QuotationMenu.view(revId)) })
+                    }
+                    Text(qDmy(rev.jStr("quotation_date")), style = small, color = colors.textMuted)
                 }
-                Text(qDmy(rev.jStr("quotation_date")), style = MaterialTheme.typography.bodySmall, color = ink)
                 QuotationStatusChip(rev.jInt("status") ?: 1)
             }
         }
     }
 
-    Section("Invoices from this quotation") {
-        val invoices = q.jObjs("invoices")
-        if (invoices.isEmpty()) Text("No invoice yet.", style = MaterialTheme.typography.bodySmall, color = ink)
-        invoices.forEach { inv ->
-            Row(Modifier.fillMaxWidth()) {
-                Text("${inv.jStr("vr_no")} · ${qDmy(inv.jStr("vr_date"))}", style = MaterialTheme.typography.bodySmall, color = ink, modifier = Modifier.weight(1f))
-                Text(kitMoneyDash(inv.jNum("total")), style = MaterialTheme.typography.bodySmall, color = ink)
+    val invoices = q.jObjs("invoices")
+    Section("Invoices from this quotation", Icons.Filled.Receipt, colors.success, count = invoices.size) {
+        if (invoices.isEmpty()) Text("No invoice yet.", style = small, color = colors.textMuted)
+        invoices.forEachIndexed { i, inv ->
+            if (i > 0) HorizontalDivider(color = colors.divider)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(inv.jStr("vr_no"), style = body, fontWeight = AppFontWeight.SemiBold, color = colors.text)
+                    Text(qDmy(inv.jStr("vr_date")), style = small, color = colors.textMuted)
+                }
+                Text(kitMoneyDash(inv.jNum("total")), style = body, fontWeight = AppFontWeight.SemiBold, color = colors.text)
             }
         }
     }
 }
 
+/**
+ * One block under the items table: a card headed by a tinted icon tile and its
+ * title, with [count] (revisions, invoices) as a quiet chip on the right.
+ */
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = MaterialTheme.appColors.textOnScreen)
-        content()
+private fun Section(
+    title: String,
+    icon: ImageVector,
+    tone: Color,
+    count: Int = 0,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(icon = icon, color = tone, size = 28.dp)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = MaterialTheme.appColors.text,
+                    modifier = Modifier.weight(1f),
+                )
+                if (count > 0) StatusChip(count.toString(), tone = StatusTone.Neutral, compact = true)
+            }
+            content()
+        }
     }
 }

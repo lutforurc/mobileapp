@@ -369,6 +369,31 @@ val LightPalette = BrandPalette(
 )
 
 /**
+ * Classic Light: the "Light" of the Light | Dark | Modern control, taking the
+ * neutrals of the web's classic design (`:root` in its theme/tokens.css) — the
+ * page, the ink, the lines.
+ *
+ * ⚠️ THE BRAND COLOURS DO NOT MOVE WITH THE MODE (owner, 2026-12-07): the top
+ * zone, the buttons and `primary` are the same navy in Light, Dark and Modern.
+ * The first Light painted them the web's classic blue (#2B5FD9) and the owner
+ * turned it down on sight. So nothing here may restate heroZone, buttonFill,
+ * primary, secondary or the gradient.
+ */
+val ClassicLightPalette = LightPalette.copy(
+    screen = Color(0xFFF4F7FA),         // --c-whiten
+    onScreen = Color(0xFF1A2029),       // --c-black
+    onCard = Color(0xFF1A2029),
+    onCardMuted = Color(0xFF59636F),    // --c-body
+    cardRow = Color(0xFFF7F9FB),        // gray-50
+    cardRaised = Color(0xFFEEF2F6),     // gray-100
+    cardMuted = Color(0xFFEEF2F6),
+    outline = Color(0xFF8590A0),        // --c-bodydark2
+    outlineVariant = Color(0xFFCBD3DE), // gray-300
+    accents = LightPalette.accents.copy(red = Color(0xFFCB3A4C)), // --c-danger
+    fieldFill = Color(0xFFEEF2F6),
+)
+
+/**
  * Dark: neutral graphite surfaces with the brand teal kept for emphasis.
  *
  * The mistake worth not repeating: the first dark theme painted every backdrop
@@ -447,9 +472,9 @@ val DarkPalette = BrandPalette(
     ),
     chartSeries = ChartSeriesColors,
     glance = GlanceHueSet,
-    // A step darker than light's blue, so the zone does not glare over a dark
-    // sheet; the sheet below it is the dark card.
-    heroZone = Color(0xFF17405E),
+    // The same navy as every other mode (owner, 2026-12-07: the zone's colour
+    // does not change with the mode). It was a step darker, #17405E, before.
+    heroZone = BrandSheet.BlueDeep,
     onHeroZone = BrandSheet.White,
     onHeroZoneMuted = Color(0xFFC9D9E6),
     // The chip/input step: lighter than both the card and the screen, so a

@@ -59,12 +59,15 @@ private fun schemeOf(p: BrandPalette, dark: Boolean): ColorScheme {
     )
 }
 
-private val LightScheme = schemeOf(LightPalette, dark = false)
-private val DarkScheme = schemeOf(DarkPalette, dark = true)
+/** One look, built once so reading a token costs nothing at recomposition. */
+private class Look(val palette: BrandPalette, dark: Boolean) {
+    val scheme = schemeOf(palette, dark)
+    val colors = appColorsOf(palette)
+}
 
-// Built once per theme so reading a token costs nothing at recomposition.
-private val LightAppColors = appColorsOf(LightPalette)
-private val DarkAppColors = appColorsOf(DarkPalette)
+private val ModernLook = Look(LightPalette, dark = false)
+private val ClassicLook = Look(ClassicLightPalette, dark = false)
+private val DarkLook = Look(DarkPalette, dark = true)
 
 /**
  * The app's theme. Android 12+ dynamic colour is deliberately not offered: the
@@ -74,6 +77,8 @@ private val DarkAppColors = appColorsOf(DarkPalette)
 @Composable
 fun CashBookbdTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    /** Light rather than Modern: the web's classic neutrals; dark has one form. */
+    classic: Boolean = false,
     /**
      * The user's own colours for the mode on screen (api a7484e3e), laid over
      * the shipped palette — null or empty leaves the palette exactly as built,
@@ -84,20 +89,23 @@ fun CashBookbdTheme(
     content: @Composable () -> Unit
 ) {
     val custom = userTheme?.takeUnless { it.isEmpty }
+    val look = when {
+        darkTheme -> DarkLook
+        classic -> ClassicLook
+        else -> ModernLook
+    }
     val palette = if (custom == null) {
-        if (darkTheme) DarkPalette else LightPalette
+        look.palette
     } else {
-        androidx.compose.runtime.remember(darkTheme, custom) {
-            (if (darkTheme) DarkPalette else LightPalette).withUserColors(custom)
-        }
+        androidx.compose.runtime.remember(look, custom) { look.palette.withUserColors(custom) }
     }
     val colors = if (custom == null) {
-        if (darkTheme) DarkAppColors else LightAppColors
+        look.colors
     } else {
         androidx.compose.runtime.remember(palette) { appColorsOf(palette) }
     }
     val scheme = if (custom == null) {
-        if (darkTheme) DarkScheme else LightScheme
+        look.scheme
     } else {
         androidx.compose.runtime.remember(palette, darkTheme) { schemeOf(palette, darkTheme) }
     }

@@ -41,22 +41,38 @@ fun LanguageSwitcher(
 ) {
     if (!visible) return
 
+    SegmentedPill(
+        labels = listOf(firstLabel, localLabel),
+        selected = if (isBangla) 1 else 0,
+        onSelect = { onSelect(it == 1) },
+        modifier = modifier,
+    )
+}
+
+/**
+ * The pill itself, for any number of choices: EN | BN, Normal | Modern, and
+ * the account menu's Light | Dark | Modern. One at a time; [selected] is lit.
+ */
+@Composable
+fun SegmentedPill(
+    labels: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier
             .clip(PillShape)
             .background(MaterialTheme.appColors.fieldFill),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LanguageOption(
-            label = firstLabel,
-            active = !isBangla,
-            onClick = { onSelect(false) },
-        )
-        LanguageOption(
-            label = localLabel,
-            active = isBangla,
-            onClick = { onSelect(true) },
-        )
+        labels.forEachIndexed { index, label ->
+            LanguageOption(
+                label = label,
+                active = index == selected,
+                onClick = { onSelect(index) },
+            )
+        }
     }
 }
 

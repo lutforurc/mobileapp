@@ -1,15 +1,26 @@
 package com.example.cashbookbd.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -34,10 +45,15 @@ import com.example.cashbookbd.ui.theme.appColors
  *                      (for the few dialogs whose actions fit no pair)
  */
 
-/** The title every dialog wears. */
+/** The title every dialog wears, on the navy zone across its top. */
 @Composable
 private fun DialogTitle(title: String) {
-    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = AppFontWeight.SemiBold)
+    Text(
+        title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = AppFontWeight.SemiBold,
+        color = MaterialTheme.appColors.onHeroZone,
+    )
 }
 
 /**
@@ -152,6 +168,7 @@ fun AppDialog(
  * style, shape and colours come from here, the buttons from the caller. Prefer
  * [AppDialog]; reach for this only when it genuinely cannot say it.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppDialogFrame(
     title: String?,
@@ -164,32 +181,61 @@ fun AppDialogFrame(
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
+    // A dialog is a small screen (owner, 2026-12-07: "match the theme"): the
+    // title sits on the navy zone, the rest on the sheet below it, and the
+    // links (Cancel, Not now) are inked in the same blue family as the filled
+    // confirm -- they were teal beside a navy button.
     // sheetStyle: the sign-in sheet's own look -- square, its tinted fill, white
     // fields, and links in the zone's navy -- for a dialog on a signed-out screen.
     val inks = if (sheetStyle) {
         colors.copy(fieldFill = colors.authFieldFill, action = colors.heroZone)
     } else {
-        colors
+        colors.copy(action = colors.onButtonSoft)
     }
     CompositionLocalProvider(LocalAppColors provides inks) {
-    AlertDialog(
+    // Not Material's AlertDialog: it pads its title, so the zone could not run
+    // edge to edge. The rest of its layout is kept -- 280-560dp wide, the
+    // content shrinking (and scrolling, if it can) before the buttons leave.
+    Dialog(
         onDismissRequest = { if (dismissOnOutside) onDismiss() },
-        modifier = modifier,
         properties = DialogProperties(
             dismissOnBackPress = dismissOnOutside,
             dismissOnClickOutside = dismissOnOutside,
         ),
-        title = title?.let { { DialogTitle(it) } },
-        text = content,
-        confirmButton = confirmButton,
-        dismissButton = dismissButton,
-        // Design C: the sheet's 28dp corner on all four sides, flat surface --
-        // no tonal tint; the scrim alone separates it from the page.
-        shape = if (sheetStyle) SheetShape else RoundedCornerShape(SheetCornerRadius),
-        containerColor = if (sheetStyle) colors.authSheet else MaterialTheme.colorScheme.surface,
-        titleContentColor = MaterialTheme.colorScheme.onSurface,
-        textContentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 0.dp,
-    )
+    ) {
+        Surface(
+            modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
+            // The sheet's 28dp corner on all four sides, flat: the scrim alone
+            // separates it from the page.
+            shape = if (sheetStyle) SheetShape else RoundedCornerShape(SheetCornerRadius),
+            color = if (sheetStyle) colors.authSheet else MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Column {
+                if (title != null) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(colors.heroZone)
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                    ) { DialogTitle(title) }
+                }
+                if (content != null) {
+                    Box(Modifier.weight(1f, fill = false).padding(start = 24.dp, end = 24.dp, top = 20.dp)) {
+                        ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
+                    }
+                }
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    dismissButton?.invoke()
+                    confirmButton()
+                }
+            }
+        }
+    }
     }
 }

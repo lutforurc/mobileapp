@@ -4,13 +4,16 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -48,10 +53,12 @@ import com.example.cashbookbd.ui.common.ReloadOnResume
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.FieldHint
 import com.example.cashbookbd.ui.components.FormBottomBar
+import com.example.cashbookbd.ui.components.IconBadge
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.invoice.CurrentBranchCache
 import com.example.cashbookbd.ui.invoice.TilesBranch
@@ -272,42 +279,70 @@ private fun ConfirmBody(
     onPick: (LedgerDropdownItem) -> Unit,
 ) {
     val colors = MaterialTheme.appColors
-    Text("From quotation ${q.quotationNo} Rev ${q.revision}", fontWeight = AppFontWeight.SemiBold)
-    if (q.isExpired) {
-        val until = SimpleDate.fromApi(q.validUntil.take(10))?.toDisplay().orEmpty()
-        Text("Expired (valid until $until)", color = colors.dangerText, fontWeight = AppFontWeight.SemiBold)
+    val small = MaterialTheme.typography.bodySmall
+
+    // Which quotation the invoice comes from.
+    InfoCard(Icons.Filled.Description, colors.action, trailing = { if (q.isExpired) ExpiredChip() }) {
+        Text("From quotation", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+        Text("${q.quotationNo} Rev ${q.revision}", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = colors.text)
+        if (q.isExpired) {
+            val until = SimpleDate.fromApi(q.validUntil.take(10))?.toDisplay().orEmpty()
+            Text("Valid until $until", style = small, color = colors.dangerText)
+        }
     }
     if (q.customerId == null && (q.prospectName.isNotBlank() || q.prospectMobile.isNotBlank())) {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(10.dp)) {
-                Text("Name on the quotation", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
-                Text(q.prospectName.ifBlank { "-" }, fontWeight = AppFontWeight.SemiBold)
-                Text(listOf(q.prospectMobile, q.prospectAddress).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+        InfoCard(Icons.Filled.Person, colors.warning) {
+            Text("Name on the quotation", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+            Text(q.prospectName.ifBlank { "-" }, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = colors.text)
+            val contact = listOf(q.prospectMobile, q.prospectAddress).filter { it.isNotBlank() }.joinToString(" · ")
+            if (contact.isNotEmpty()) Text(contact, style = small, color = colors.textMuted)
+        }
+    }
+
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text("Choose the customer", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = colors.textOnScreen)
+        Text("Pick the customer for this invoice, or add the person as a new customer.", style = small, color = colors.textOnScreenMuted)
+    }
+    if (state.candidatesLoading) FieldHint(text = "Loading quotation…")
+    if (!state.candidatesLoading && state.candidates.isEmpty()) FieldHint(text = "No matching customer found.")
+    state.candidates.forEach { c ->
+        InfoCard(
+            Icons.Filled.Person,
+            colors.info,
+            trailing = {
+                SecondaryButton(text = "Select", onClick = { onPick(LedgerDropdownItem(c.id, c.name, c.mobile.ifBlank { null })) }, compact = true)
+            },
+        ) {
+            Text(c.name, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold, color = colors.text)
+            val contact = listOf(c.mobile, c.address).filter { it.isNotBlank() }.joinToString(" · ")
+            if (contact.isNotEmpty()) Text(contact, style = small, color = colors.textMuted)
+            // Why this customer is offered: the quote names them, or they match it.
+            when {
+                c.onQuotation -> StatusChip("On the quotation", tone = StatusTone.Primary, compact = true)
+                c.match == "mobile" -> StatusChip("Mobile matches", tone = StatusTone.Success, compact = true)
+                c.match.isNotBlank() -> StatusChip("Name matches", tone = StatusTone.Neutral, compact = true)
             }
         }
     }
-    Text("Pick the customer for this invoice, or add the person as a new customer.")
-    if (state.candidatesLoading) FieldHint(text = "Loading quotation…")
-    if (!state.candidatesLoading && state.candidates.isEmpty()) FieldHint(text = "No matching customer found.")
-    state.candidates.forEachIndexed { i, c ->
-        if (i > 0) HorizontalDivider(color = colors.divider)
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row {
-                    Text(c.name, fontWeight = AppFontWeight.SemiBold)
-                    val tag = when {
-                        c.onQuotation -> "On the quotation"
-                        c.match == "mobile" -> "Mobile matches"
-                        c.match.isNotBlank() -> "Name matches"
-                        else -> ""
-                    }
-                    if (tag.isNotEmpty()) {
-                        Text("  $tag", style = MaterialTheme.typography.labelSmall, color = if (c.onQuotation) colors.textLink else colors.textMuted)
-                    }
-                }
-                Text(listOf(c.mobile, c.address).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
-            }
-            LinkButton(text = "Select", onClick = { onPick(LedgerDropdownItem(c.id, c.name, c.mobile.ifBlank { null })) })
+}
+
+/** One card of this screen: a tinted icon tile, the lines beside it, and what sits at the right edge. */
+@Composable
+private fun InfoCard(
+    icon: ImageVector,
+    tone: Color,
+    trailing: @Composable () -> Unit = {},
+    lines: @Composable ColumnScope.() -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(icon = icon, color = tone, size = 36.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp), content = lines)
+            trailing()
         }
     }
 }

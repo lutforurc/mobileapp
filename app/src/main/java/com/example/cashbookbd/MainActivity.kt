@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(fullScreen) { applySystemBars(fullScreen) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
+                ThemeMode.LIGHT, ThemeMode.MODERN -> false
                 ThemeMode.DARK -> true
             }
 
@@ -121,7 +121,11 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.ui.platform.LocalDensity provides
                     androidx.compose.ui.unit.Density(density.density, density.fontScale * textScale),
             ) {
-            CashBookbdTheme(darkTheme = darkTheme, userTheme = userTheme) {
+            CashBookbdTheme(
+                darkTheme = darkTheme,
+                classic = themeMode == ThemeMode.LIGHT,
+                userTheme = userTheme,
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

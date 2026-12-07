@@ -124,9 +124,17 @@ class AuthRepository(
         rememberMe: Boolean,
     ): LoginResult = answer(rememberMe) { api.login(LoginRequest(login = identifier.trim(), password = password)) }
 
-    /** The staging demo businesses for the sign-in page; empty anywhere else or on failure. */
-    suspend fun demoCards(): List<com.example.cashbookbd.data.remote.dto.DemoCard> = withContext(ioDispatcher) {
-        runCatching { api.demoCards().body()?.data.orEmpty().filter { it.key.isNotBlank() } }.getOrDefault(emptyList())
+    /**
+     * The staging demo businesses for the sign-in page; empty anywhere else.
+     * Null when the server could not be asked (no network, a DNS blip, a 5xx):
+     * that is not "no demos", and the caller asks again.
+     */
+    suspend fun demoCards(): List<com.example.cashbookbd.data.remote.dto.DemoCard>? = withContext(ioDispatcher) {
+        runCatching {
+            val response = api.demoCards()
+            if (!response.isSuccessful) null
+            else response.body()?.data.orEmpty().filter { it.key.isNotBlank() }
+        }.getOrNull()
     }
 
     /** Signs in as a staging demo business; answers like [login]. */

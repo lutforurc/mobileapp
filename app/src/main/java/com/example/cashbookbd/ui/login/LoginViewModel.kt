@@ -17,6 +17,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * Asks up to [tries] times, waiting [waitMs] (of the attempt, from 0) between
+ * them, while [ask] fails with null. The first answer is final, an empty one too.
+ */
+internal suspend fun <T : Any> askUntilAnswered(
+    tries: Int,
+    waitMs: (Int) -> Long,
+    ask: suspend () -> T?,
+): T? {
+    repeat(tries) { attempt ->
+        ask()?.let { return it }
+        if (attempt < tries - 1) kotlinx.coroutines.delay(waitMs(attempt))
+    }
+    return null
+}
+
 class LoginViewModel(
     private val authRepository: AuthRepository,
     private val sessionRepository: SessionRepository,
@@ -58,7 +74,13 @@ class LoginViewModel(
     val demoCards: StateFlow<List<com.example.cashbookbd.data.remote.dto.DemoCard>> = _demoCards.asStateFlow()
 
     init {
-        viewModelScope.launch { _demoCards.value = authRepository.demoCards() }
+        // Asked again when the ask itself fails: right after a logout the first
+        // request can die on a DNS blip, and one silent failure used to leave
+        // the cards off until the app was restarted. Waits 2, 4, 6, 8 seconds.
+        viewModelScope.launch {
+            askUntilAnswered(tries = 5, waitMs = { 2_000L * (it + 1) }) { authRepository.demoCards() }
+                ?.let { _demoCards.value = it }
+        }
     }
 
     /** Signs in as a demo business; the server holds its login, so no fields are needed. */

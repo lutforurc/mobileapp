@@ -299,10 +299,12 @@ fun AuthenticatedShell(
     val themeMode by themeManager.mode.collectAsStateWithLifecycle()
     val fullScreenManager = remember { ServiceLocator.provideFullScreenManager(context) }
     val isFullScreen by fullScreenManager.enabled.collectAsStateWithLifecycle()
-    val isDark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+    // The look in force, for the Light | Dark | Modern control: SYSTEM is
+    // whichever of dark and Modern the phone is asking for.
+    val look = when {
+        themeMode != ThemeMode.SYSTEM -> themeMode
+        isSystemInDarkTheme() -> ThemeMode.DARK
+        else -> ThemeMode.MODERN
     }
 
     // The language the activity is actually drawing in — the saved choice, or
@@ -491,10 +493,8 @@ fun AuthenticatedShell(
                         userName = sessionState.settings?.userName,
                         transactionDate = sessionState.settings?.transactionDate,
                         photoUrl = sessionState.settings?.userPhotoUrl,
-                        isDark = isDark,
-                        onThemeChange = { dark ->
-                            themeManager.setMode(if (dark) ThemeMode.DARK else ThemeMode.LIGHT)
-                        },
+                        themeMode = look,
+                        onThemeChange = themeManager::setMode,
                         isFullScreen = isFullScreen,
                         onFullScreenChange = fullScreenManager::setEnabled,
                         items = accountMenuItems(
