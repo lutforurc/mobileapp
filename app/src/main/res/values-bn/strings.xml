@@ -222,6 +222,18 @@
     <string name="delivery_cr_by">যিনি করেছেন: %1$s</string>
     <string name="delivery_cr_print_note">ডেলিভারি না হওয়া পরিমাণ বাতিল। এই লাইনগুলোর কোনো মাল ডেলিভারি হয়নি।</string>
     <string name="delivery_cr_screen_only">ক্রেডিট নোটের কাগজ ওয়েব থেকে প্রিন্ট হয়; এর তথ্য এখানে দেখানো হলো।</string>
+    <string name="delivery_stock_on_invoice">এই ইনভয়েস তার তারিখেই স্টক কেটে নিয়েছে, তাই ডেলিভারি দেওয়ার কিছু নেই। ডেলিভারিতে পাঠাতে চাইলে \"ডেলিভারিতে স্টক কাটুন\" চালু রেখে ইনভয়েস করুন।</string>
+    <string name="delivery_nothing_pending">এই ইনভয়েসে ডেলিভারি দেওয়ার মতো আর কিছু বাকি নেই।</string>
+    <string name="delivery_not_approved">এই ইনভয়েসটি এখনও অনুমোদিত হয়নি। আগে অনুমোদন করুন, তারপর ডেলিভারি দিন।</string>
+    <string name="delivery_invoice_loaded">ইনভয়েস লোড হয়েছে</string>
+    <string name="delivery_qty_not_number">একটি সংখ্যা লিখুন।</string>
+    <string name="delivery_qty_too_small">কমপক্ষে ০.০১।</string>
+    <string name="delivery_qty_too_small_for">%1$s: পরিমাণ কমপক্ষে ০.০১ হতে হবে।</string>
+    <string name="delivery_qty_over_inline">বাকির (%1$s) চেয়ে বেশি।</string>
+    <string name="delivery_tile_closed_hint">পাঠানোর কিছু বাকি নেই; বাকিটা বাতিল</string>
+    <string name="delivery_page_prev">আগের</string>
+    <string name="delivery_page_next">পরের</string>
+    <string name="delivery_page_of">পৃষ্ঠা %1$d / %2$d · %3$dটি ডেলিভারি</string>
     <!-- HRM screens: text with values (fixed HRM labels are in NavigationLabels) -->
     <string name="hrm_bonus_confirm">\"%1$s\" শিটটি %2$d জন কর্মচারীর জন্য তৈরি হবে, মোট %3$s। এতে আসল ভাউচার পোস্ট হবে।</string>
     <string name="hrm_salary_confirm">%1$s মাসের %2$s শিট %3$d জন কর্মচারীর জন্য তৈরি হবে, মোট %4$s। এতে আসল ভাউচার পোস্ট হবে।</string>
@@ -528,4 +540,21 @@
     <string name="lpg_address">ঠিকানা</string>
     <string name="lpg_new_customer_need">নাম, মোবাইল ও ঠিকানা লিখুন।</string>
     <string name="lpg_new_customer_not_found">কাস্টমার সেভ হয়েছে। নির্বাচন করতে খুঁজে নিন।</string>
+    <!-- Customers list: balance ranges beside the search box (web BalanceRangeMenu). -->
+    <string name="balance_ranges_button">ব্যালেন্স সীমা</string>
+    <string name="balance_ranges_arrange">তালিকা সাজান…</string>
+    <string name="balance_ranges_title">ব্যালেন্স সীমার তালিকা</string>
+    <string name="balance_ranges_name">নাম</string>
+    <string name="balance_ranges_from">থেকে</string>
+    <string name="balance_ranges_to">পর্যন্ত</string>
+    <string name="balance_ranges_add">সীমা যোগ করুন</string>
+    <string name="balance_ranges_move_up">উপরে নিন</string>
+    <string name="balance_ranges_move_down">নিচে নিন</string>
+    <string name="balance_ranges_reset">ডিফল্টে ফেরত নিন</string>
+    <string name="balance_ranges_help">থেকে বা পর্যন্ত খালি রাখলে সেদিকে কোনো সীমা থাকবে না। থেকে-র চেয়ে বেশি এবং পর্যন্ত-র চেয়ে কম ব্যালেন্স দেখাবে।</string>
+    <string name="balance_ranges_err_name">সারি %1$d: নাম দিতে হবে।</string>
+    <string name="balance_ranges_err_number">সারি %1$d: থেকে ও পর্যন্ত সংখ্যা হতে হবে।</string>
+    <string name="balance_ranges_err_limit">সারি %1$d: থেকে অথবা পর্যন্ত দিন।</string>
+    <string name="balance_ranges_err_order">সারি %1$d: থেকে-র মান পর্যন্ত-র চেয়ে কম হতে হবে।</string>
+    <string name="balance_ranges_saved">ব্যালেন্স সীমা সংরক্ষণ হয়েছে।</string>
 </resources>

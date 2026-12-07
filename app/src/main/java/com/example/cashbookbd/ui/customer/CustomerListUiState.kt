@@ -61,6 +61,16 @@ data class CustomerListUiState(
     val isHistoryLoading: Boolean = false,
     val historyError: String? = null,
     val history: ChangeLogView? = null,
+
+    /** The branch's saved balance ranges; empty = the defaults (see [BalanceRanges.shown]). */
+    val savedRanges: List<BalanceRange> = emptyList(),
+    /** The Arrange list editor is open. */
+    val rangeEditorOpen: Boolean = false,
+    val isSavingRanges: Boolean = false,
+    /** The server's refusal, shown inside the editor. */
+    val rangesError: String? = null,
+    /** One-shot: the ranges were saved (the screen shows its own message). */
+    val rangesSaved: Boolean = false,
 ) {
     val canPrev: Boolean get() = currentPage > 1
     val canNext: Boolean get() = currentPage < lastPage

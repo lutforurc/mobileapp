@@ -116,6 +116,8 @@ data class Settings(
      * to its default. Drives every transaction figure in the app.
      */
     val decimalPlaces: Int? = null,
+    /** Branch Date Format (web formatAppDate); null = dd/mm/yyyy. */
+    val dateFormat: String? = null,
     /** Branch meta: the customer form shows the Select Area field. */
     val needCustomerArea: Boolean = false,
     /** Branch meta: the customer form shows the Sex field. */

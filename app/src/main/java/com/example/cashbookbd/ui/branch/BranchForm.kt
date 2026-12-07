@@ -1200,16 +1200,7 @@ object BranchForm {
     const val DEFAULT_DATE_FORMAT = "dd/mm/yyyy"
 
     /** The web's DATE_FORMATS (appDateCore.ts) → the Java pattern that prints each. */
-    private val dateFormats = linkedMapOf(
-        "dd/mm/yyyy" to "dd/MM/yyyy",
-        "dd/mm/yy" to "dd/MM/yy",
-        "dd-mm-yyyy" to "dd-MM-yyyy",
-        "dd-mm-yy" to "dd-MM-yy",
-        "dd.mm.yyyy" to "dd.MM.yyyy",
-        "mm/dd/yyyy" to "MM/dd/yyyy",
-        "yyyy-mm-dd" to "yyyy-MM-dd",
-        "dd MMM yyyy" to "dd MMM yyyy",
-    )
+    private val dateFormats = com.example.cashbookbd.core.DateFormat.BRANCH_PATTERNS
 
     /** Each choice carries today's date, as the web's, so the owner sees the result. */
     val dateFormatOptions: List<SelectorOption>

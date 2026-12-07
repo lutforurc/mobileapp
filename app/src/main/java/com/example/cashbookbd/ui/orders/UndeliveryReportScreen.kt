@@ -280,9 +280,13 @@ private fun undeliveryFooter(state: OrderDeliveryUiState, kindLabels: Map<String
     val byKind = state.lines.groupBy { it.orderKind }
     return buildList {
         add(row("Total", state.lines))
+        // A kind's total row only when it carries a figure: no purchase orders,
+        // no PO Total row of dashes (web a5b4e616, undeliveryTotals.ts).
         listOf("do", "po", "stock").forEach { kind ->
-            if (kind != "stock" || byKind.containsKey("stock")) {
-                add(row(kindLabels[kind].orEmpty(), byKind[kind].orEmpty()))
+            val lines = byKind[kind].orEmpty()
+            val carries = lines.any { it.orderQty != 0.0 || it.deliveredQty != 0.0 || it.remainingQty != 0.0 || it.remainingAmount != 0.0 }
+            if (carries) {
+                add(row(kindLabels[kind].orEmpty(), lines))
             }
         }
     }

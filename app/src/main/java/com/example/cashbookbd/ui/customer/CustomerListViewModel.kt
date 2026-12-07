@@ -32,6 +32,10 @@ class CustomerListViewModel(
 
     init {
         load(page = 1)
+        viewModelScope.launch {
+            val saved = repository.loadBalanceRanges()
+            _uiState.update { it.copy(savedRanges = saved) }
+        }
     }
 
     /** Bumped per request, so a stale answer cannot overwrite a newer one. */
@@ -210,6 +214,49 @@ class CustomerListViewModel(
             }
         }
     }
+
+    // ---- Balance ranges (the ▾ beside the search box) ----
+
+    /** A picked range: its expression into the box, searched at once. */
+    fun pickBalanceRange(expression: String) {
+        _uiState.update { it.copy(searchQuery = expression) }
+        load(page = 1)
+    }
+
+    fun openRangeEditor() = _uiState.update { it.copy(rangeEditorOpen = true, rangesError = null) }
+
+    fun closeRangeEditor() {
+        if (_uiState.value.isSavingRanges) return
+        _uiState.update { it.copy(rangeEditorOpen = false, rangesError = null) }
+    }
+
+    /** Saves the (already validated) rows; an empty list puts the branch back on the defaults. */
+    fun saveBalanceRanges(rows: List<BalanceRange>) {
+        if (_uiState.value.isSavingRanges) return
+        _uiState.update { it.copy(isSavingRanges = true, rangesError = null) }
+        viewModelScope.launch {
+            when (val result = repository.saveBalanceRanges(rows)) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        isSavingRanges = false,
+                        rangeEditorOpen = false,
+                        savedRanges = result.data,
+                        rangesSaved = true,
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isSavingRanges = false,
+                        rangesError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun onRangesSavedShown() = _uiState.update { it.copy(rangesSaved = false) }
 
     fun onActionMessageShown() = _uiState.update { it.copy(actionMessage = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }

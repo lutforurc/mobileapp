@@ -94,6 +94,8 @@ fun CustomerListScreen(
     // The branch's "Opening ongoing" flag: off, the web list drops the Opening
     // column — its input, voucher link and Delete — leaving only the ledger page.
     val openingEnabled = sessionState.settings?.openingOngoing == true
+    val balanceRanges = BalanceRanges.shown(state.savedRanges, com.example.cashbookbd.core.LocalDigits.isBangla)
+    val rangesSavedText = stringResource(R.string.balance_ranges_saved)
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -105,6 +107,11 @@ fun CustomerListScreen(
         val message = state.actionMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
         viewModel.onActionMessageShown()
+    }
+    LaunchedEffect(state.rangesSaved) {
+        if (!state.rangesSaved) return@LaunchedEffect
+        viewModel.onRangesSavedShown()
+        snackbarHostState.showSnackbar(rangesSavedText)
     }
     LaunchedEffect(state.error) {
         val message = state.error ?: return@LaunchedEffect
@@ -150,11 +157,15 @@ fun CustomerListScreen(
                     // Enter runs the same Search the button does (web e543ab32).
                     imeAction = ImeAction.Search,
                     keyboardActions = KeyboardActions(onSearch = { viewModel.onSearch() }),
+                    leadingIcon = Icons.Filled.Search,
+                    // The branch's balance ranges: picking one types its
+                    // expression ("> 0 and < 1000") and searches (web 79d59b0d).
                     trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        BalanceRangeMenuButton(
+                            ranges = balanceRanges,
+                            canEdit = canEditCustomer,
+                            onPick = viewModel::pickBalanceRange,
+                            onArrange = viewModel::openRangeEditor,
                         )
                     },
                 )
@@ -254,6 +265,16 @@ fun CustomerListScreen(
 
     state.editing?.let { row ->
         EditDialog(state = state, row = row, openingEnabled = openingEnabled, viewModel = viewModel)
+    }
+
+    if (state.rangeEditorOpen) {
+        BalanceRangeEditor(
+            initial = balanceRanges,
+            isSaving = state.isSavingRanges,
+            serverError = state.rangesError,
+            onSave = viewModel::saveBalanceRanges,
+            onDismiss = viewModel::closeRangeEditor,
+        )
     }
 
     state.openingDeleteRow?.let { row ->

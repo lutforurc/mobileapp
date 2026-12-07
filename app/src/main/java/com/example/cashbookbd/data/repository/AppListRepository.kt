@@ -358,7 +358,9 @@ class AppListRepository(
                 value = tile.plus.sumOf(::figure) - tile.minus.sumOf(::figure),
                 highlight = tile.highlight,
             )
-        }
+        // A tile that would read nought is not drawn (web a5b4e616: the Orders
+        // list hides its empty cards -- no purchase orders, no PO tiles).
+        }.filter { kotlin.math.abs(it.value) >= 0.005 }
     }
 
     /**

@@ -191,6 +191,8 @@ data class SettingsBranchDto(
      * the whole settings parse. The mapper turns it into an Int or null.
      */
     @SerializedName("decimal_places") val decimalPlaces: String? = null,
+    /** Branch Settings -> Date Format ("dd/mm/yyyy", ...); the server sends the default when unset. */
+    @SerializedName("date_format") val dateFormat: String? = null,
     /**
      * "Opening ongoing" branch flag — 1 while the business is still entering
      * opening balances. Kept a string for the same lenient-parse reason as

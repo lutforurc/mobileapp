@@ -640,8 +640,9 @@ private fun ListBody(
 }
 
 /**
- * The web's totals row: every tile, always, in one horizontally scrolling
- * strip. A nought is written as a nought here, not the tables' dash — on a
+ * The web's totals row in one horizontally scrolling strip. Tiles that
+ * would read nought are dropped upstream (AppListRepository.summaryValues),
+ * as the web's Orders list does since a5b4e616. A nought is written as a nought here, not the tables' dash — on a
  * total a dash reads as "not calculated" (react cda71206).
  */
 @Composable

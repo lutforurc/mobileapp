@@ -715,6 +715,73 @@ class CustomerRepository(
         }
     }
 
+    /**
+     * The branch's saved balance ranges (`GET contact/balance-ranges`,
+     * `data.data`: `[{name, from, to}]`). Empty — none saved, or any failure —
+     * means the list offers the defaults.
+     */
+    suspend fun loadBalanceRanges(): List<com.example.cashbookbd.ui.customer.BalanceRange> =
+        withContext(ioDispatcher) {
+            try {
+                val json = api.get("contact/balance-ranges", emptyMap()).jsonBody()
+                json?.getAsJsonObject("data")?.get("data")?.toBalanceRanges().orEmpty()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+
+    /**
+     * Saves the branch's balance ranges (`POST contact/balance-ranges`, cs.edit).
+     * An empty list clears them, so the defaults follow the reader's language.
+     * Answers the list as the server stored it.
+     */
+    suspend fun saveBalanceRanges(
+        ranges: List<com.example.cashbookbd.ui.customer.BalanceRange>,
+    ): Resource<List<com.example.cashbookbd.ui.customer.BalanceRange>> = withContext(ioDispatcher) {
+        val body = JsonObject().apply {
+            add("ranges", JsonArray().apply {
+                ranges.forEach { r ->
+                    add(JsonObject().apply {
+                        addProperty("name", r.name)
+                        addProperty("from", r.from)
+                        addProperty("to", r.to)
+                    })
+                }
+            })
+        }
+        try {
+            val response = api.postObjectRaw("contact/balance-ranges", body)
+            if (response.code() == HTTP_UNAUTHORIZED) {
+                return@withContext Resource.Error(SESSION_EXPIRED, isUnauthorized = true)
+            }
+            val json = response.jsonBody()
+            // Refusals (validation 422, no cs.edit 403) carry success:false and a reason.
+            val rejected = json?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false ||
+                !response.isSuccessful
+            if (rejected) {
+                return@withContext Resource.Error(
+                    json?.message() ?: "Server error (${response.code()}). Please try again later."
+                )
+            }
+            Resource.Success(json?.getAsJsonObject("data")?.get("data")?.toBalanceRanges().orEmpty())
+        } catch (e: IOException) {
+            Resource.Error(NO_NETWORK)
+        } catch (e: HttpException) {
+            Resource.Error("Server error (${e.code()}). Please try again later.")
+        } catch (e: Exception) {
+            Resource.Error("Something went wrong. Please try again.")
+        }
+    }
+
+    private fun JsonElement.toBalanceRanges(): List<com.example.cashbookbd.ui.customer.BalanceRange> =
+        takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { el ->
+            val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+            fun num(key: String): Double? =
+                o.get(key)?.takeUnless { it.isJsonNull }?.asString?.toDoubleOrNull()
+            val name = o.str("name") ?: return@mapNotNull null
+            com.example.cashbookbd.ui.customer.BalanceRange(name, num("from"), num("to"))
+        }.orEmpty()
+
     private fun JsonObject.toCustomerRow(): CustomerRow? {
         val id = str("id") ?: return null
         return CustomerRow(

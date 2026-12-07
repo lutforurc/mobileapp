@@ -47,6 +47,7 @@ class SessionManager {
         // every screen's figures use this branch's decimal places without each
         // one having to observe the session itself.
         AmountFormat.setDecimalPlaces(settings.decimalPlaces)
+        com.example.cashbookbd.core.DateFormat.setBranchFormat(settings.dateFormat)
         _state.update {
             it.copy(
                 settings = settings,

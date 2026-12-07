@@ -222,6 +222,18 @@
     <string name="delivery_cr_by">By: %1$s</string>
     <string name="delivery_cr_print_note">Undelivered quantity cancelled. No goods were delivered against these lines.</string>
     <string name="delivery_cr_screen_only">The credit note paper prints from the web; its details are shown here.</string>
+    <string name="delivery_stock_on_invoice">This invoice already took its stock on the invoice date, so there is nothing to deliver. Write the invoice with \"Deduct stock on delivery\" turned on to send it by delivery instead.</string>
+    <string name="delivery_nothing_pending">Nothing left to deliver on this invoice.</string>
+    <string name="delivery_not_approved">This invoice is not approved yet. Approve it first, then post the delivery.</string>
+    <string name="delivery_invoice_loaded">Invoice loaded</string>
+    <string name="delivery_qty_not_number">Enter a number.</string>
+    <string name="delivery_qty_too_small">At least 0.01.</string>
+    <string name="delivery_qty_too_small_for">%1$s: the quantity must be at least 0.01.</string>
+    <string name="delivery_qty_over_inline">More than pending (%1$s).</string>
+    <string name="delivery_tile_closed_hint">nothing left to send; the rest cancelled</string>
+    <string name="delivery_page_prev">Previous</string>
+    <string name="delivery_page_next">Next</string>
+    <string name="delivery_page_of">Page %1$d of %2$d · %3$d deliveries</string>
     <!-- HRM screens: text with values (fixed HRM labels are in NavigationLabels) -->
     <string name="hrm_bonus_confirm">This will create the \"%1$s\" sheet for %2$d employee(s), total %3$s. This posts real vouchers.</string>
     <string name="hrm_salary_confirm">This will create the %1$s %2$s sheet for %3$d employee(s), total %4$s. This posts real vouchers.</string>
@@ -528,4 +540,21 @@
     <string name="lpg_address">Address</string>
     <string name="lpg_new_customer_need">Enter the name, mobile and address.</string>
     <string name="lpg_new_customer_not_found">Customer saved. Search for it to select it.</string>
+    <!-- Customers list: balance ranges beside the search box (web BalanceRangeMenu). -->
+    <string name="balance_ranges_button">Balance ranges</string>
+    <string name="balance_ranges_arrange">Arrange list…</string>
+    <string name="balance_ranges_title">Balance ranges</string>
+    <string name="balance_ranges_name">Name</string>
+    <string name="balance_ranges_from">From</string>
+    <string name="balance_ranges_to">To</string>
+    <string name="balance_ranges_add">Add range</string>
+    <string name="balance_ranges_move_up">Move up</string>
+    <string name="balance_ranges_move_down">Move down</string>
+    <string name="balance_ranges_reset">Reset to default</string>
+    <string name="balance_ranges_help">Leave From or To blank for no limit on that side. A range lists balances above From and below To.</string>
+    <string name="balance_ranges_err_name">Row %1$d: a name is required.</string>
+    <string name="balance_ranges_err_number">Row %1$d: From and To must be numbers.</string>
+    <string name="balance_ranges_err_limit">Row %1$d: give a From or a To.</string>
+    <string name="balance_ranges_err_order">Row %1$d: From must be less than To.</string>
+    <string name="balance_ranges_saved">Balance ranges saved.</string>
 </resources>

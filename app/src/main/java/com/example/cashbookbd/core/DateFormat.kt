@@ -44,6 +44,43 @@ object DateFormat {
         }.getOrNull()
     }
 
+    /** The branch's Date Format setting → its Java pattern (web appDateCore.ts DATE_FORMATS). */
+    val BRANCH_PATTERNS = linkedMapOf(
+        "dd/mm/yyyy" to "dd/MM/yyyy",
+        "dd/mm/yy" to "dd/MM/yy",
+        "dd-mm-yyyy" to "dd-MM-yyyy",
+        "dd-mm-yy" to "dd-MM-yy",
+        "dd.mm.yyyy" to "dd.MM.yyyy",
+        "mm/dd/yyyy" to "MM/dd/yyyy",
+        "yyyy-mm-dd" to "yyyy-MM-dd",
+        "dd MMM yyyy" to "dd MMM yyyy",
+    )
+
+    /** Set by the session when settings load, like AmountFormat's decimal places. */
+    @Volatile
+    private var branchPattern: String = "dd/MM/yyyy"
+
+    /** Unset or unknown is dd/mm/yyyy, what every screen showed before the setting. */
+    fun setBranchFormat(id: String?) {
+        branchPattern = BRANCH_PATTERNS[id?.trim()] ?: "dd/MM/yyyy"
+    }
+
+    /**
+     * [value] in the branch's Date Format (the web's formatAppDate). Reads what
+     * [dayMonthYear] reads; anything else comes back untouched.
+     */
+    fun branch(value: String?, blank: String = "-", pattern: String = branchPattern): String {
+        val text = value?.trim().orEmpty()
+        if (text.isEmpty()) return blank
+        val date = text.take(10)
+        val (y, m, d) = ISO.find(date)?.destructured?.let { (y, m, d) -> Triple(y.toInt(), m.toInt(), d.toInt()) }
+            ?: DAY_FIRST.find(date)?.destructured?.let { (d, m, y) -> Triple(if (y.length == 2) 2000 + y.toInt() else y.toInt(), m.toInt(), d.toInt()) }
+            ?: return LocalDigits.of(text)
+        if (m !in 1..12 || d !in 1..31) return LocalDigits.of(text)
+        val cal = java.util.GregorianCalendar(y, m - 1, d)
+        return LocalDigits.of(java.text.SimpleDateFormat(pattern, java.util.Locale.ENGLISH).format(cal.time))
+    }
+
     fun dayMonthYear(value: String?, blank: String = "-"): String {
         val text = value?.trim().orEmpty()
         if (text.isEmpty()) return blank
