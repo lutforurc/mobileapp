@@ -682,7 +682,7 @@ private fun TodoCard(
     val paper = noteColor(todo.color)
 
     Surface(
-        shape = AppShape,
+        shape = com.example.cashbookbd.ui.theme.CardShape,
         color = paper,
         shadowElevation = 3.dp,
         modifier = Modifier.fillMaxWidth(),

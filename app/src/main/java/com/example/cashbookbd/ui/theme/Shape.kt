@@ -30,7 +30,7 @@ val PillShape = RoundedCornerShape(percent = 50)
  * Change this number and all four change together, everywhere in the app:
  *  - inputs and dropdown fields  -> [com.example.cashbookbd.ui.components.FormFieldShape]
  *  - a dropdown's open list      -> Material's `extraSmall` slot (Theme.kt)
- *  - cards                       -> [CardShape], [AppCard]'s default
+ *  - cards                       -> were here; square since 2026-12-07, see [CardShape]
  *  - buttons                     -> AppButtons
  * 16dp: design C ("thumb-first", owner's choice 2026-12-03) replaced the
  * earlier square (radius 0) decision. Everything else (dialogs, chips, tiles,
@@ -42,15 +42,20 @@ val BoxShape = RoundedCornerShape(BoxCornerRadius)
 /**
  * Inputs, dropdowns and buttons: square. Owner's decision 2026-12-03, after
  * seeing design C on the device -- the controls lose their rounding, while
- * cards, the sheet and dialogs keep theirs. Change it here and every control
+ * the sheet and dialogs keep theirs (cards followed on 2026-12-07). Change it here and every control
  * follows.
  */
 val ControlCornerRadius = 0.dp
 val ControlShape = RoundedCornerShape(ControlCornerRadius)
 
-/** Cards: the [BoxCornerRadius] -- kept as its own name so screens say "card". */
-val CardCornerRadius = BoxCornerRadius
-val CardShape = BoxShape
+/**
+ * Cards: square, like the controls. Owner's decision 2026-12-07 ("no card
+ * keeps a radius above 0"), replacing design C's 16dp card corner. Every card
+ * -- the shared `Card` and the few drawn by hand -- takes [CardShape], so the
+ * number here is the only place a card's corner is decided.
+ */
+val CardCornerRadius = 0.dp
+val CardShape = RoundedCornerShape(CardCornerRadius)
 
 /** Design C's small corner: chips, icon tiles, a dropdown's open list. */
 val SmallCornerRadius = 12.dp

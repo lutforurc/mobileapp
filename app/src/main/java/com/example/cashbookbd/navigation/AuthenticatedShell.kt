@@ -101,7 +101,7 @@ import com.example.cashbookbd.report.ReportMenu
 import com.example.cashbookbd.transaction.TransactionMenu
 import com.example.cashbookbd.vrsettings.VrSettingsMenu
 import com.example.cashbookbd.ui.theme.SheetShape
-import com.example.cashbookbd.ui.theme.SmallShape
+import com.example.cashbookbd.ui.theme.ControlShape
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.components.MenuIconWell
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -1948,8 +1948,9 @@ private fun DrawerItem(
         selected = selected && expanded != true,
         onClick = onClick,
         // M3's default drawer item is a full pill, the one shape the theme's
-        // `shapes` mapping can't reach — pin it to the small-radius token.
-        shape = SmallShape,
+        // `shapes` mapping can't reach — pin it square, like the controls
+        // (owner, 2026-12-07).
+        shape = ControlShape,
         colors = NavigationDrawerItemDefaults.colors(
             selectedContainerColor = MaterialTheme.appColors.actionSoft,
             selectedIconColor = MaterialTheme.appColors.onActionSoft,
@@ -1971,7 +1972,7 @@ private fun DrawerSubItem(label: String, selected: Boolean, onClick: () -> Unit)
         },
         selected = selected,
         onClick = onClick,
-        shape = SmallShape,
+        shape = ControlShape,
         colors = NavigationDrawerItemDefaults.colors(
             selectedContainerColor = MaterialTheme.appColors.actionSoft,
             selectedTextColor = MaterialTheme.appColors.onActionSoft,

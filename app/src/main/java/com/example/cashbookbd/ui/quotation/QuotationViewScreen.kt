@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.HorizontalDivider
 import com.example.cashbookbd.ui.components.Card
@@ -343,24 +344,49 @@ private fun QuotationBody(
     } else {
         listOf(q.jStr("prospect_name"), q.jStr("prospect_mobile"), q.jStr("prospect_address"))
     }.filter { it.isNotBlank() }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(if (customer != null) "Customer" else "Prospect (not a customer yet)", style = MaterialTheme.typography.labelSmall, color = muted)
-        who.forEachIndexed { i, line ->
-            Text(
-                line,
-                style = if (i == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                fontWeight = if (i == 0) AppFontWeight.SemiBold else null,
-                color = ink,
-            )
-        }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        listOf(
-            "Quotation Date" to qDmy(q.jStr("quotation_date")),
-            "Valid Until" to qDmy(q.jStr("valid_until")),
-            "Created by" to q.jStr("created_by_name"),
-        ).filter { it.second.isNotBlank() }.forEach { (k, v) ->
-            Text("$k: $v", style = MaterialTheme.typography.bodySmall, color = ink)
+    // One card: who the quotation is for, then its dates side by side.
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(icon = Icons.Filled.Person, color = MaterialTheme.appColors.action, size = 36.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        if (customer != null) "Customer" else "Prospect (not a customer yet)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.appColors.textMuted,
+                    )
+                    who.forEachIndexed { i, line ->
+                        Text(
+                            line,
+                            style = if (i == 0) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodySmall,
+                            fontWeight = if (i == 0) AppFontWeight.SemiBold else null,
+                            color = if (i == 0) MaterialTheme.appColors.text else MaterialTheme.appColors.textMuted,
+                        )
+                    }
+                }
+            }
+            val facts = listOf(
+                "Quotation Date" to qDmy(q.jStr("quotation_date")),
+                "Valid Until" to qDmy(q.jStr("valid_until")),
+                "Created by" to q.jStr("created_by_name"),
+            ).filter { it.second.isNotBlank() }
+            if (facts.isNotEmpty()) {
+                HorizontalDivider()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    facts.forEach { (k, v) ->
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(k, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                            Text(
+                                v,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = AppFontWeight.SemiBold,
+                                // A date that has run out reads as one.
+                                color = if (k == "Valid Until" && q.jBool("is_expired")) MaterialTheme.appColors.dangerText else MaterialTheme.appColors.text,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 

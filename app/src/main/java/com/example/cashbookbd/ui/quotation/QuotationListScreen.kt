@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -255,6 +256,8 @@ fun QuotationListScreen(navController: NavHostController, onLogout: () -> Unit) 
                                 SecondaryButton(text = "New Quotation", onClick = { navController.navigate(QuotationMenu.ROUTE_NEW) }, modifier = Modifier.weight(1f))
                             }
                         }
+                        // Closes the filter block until the rows are in, as the quotation reports do (owner, 2026-12-07).
+                        if (result == null) HorizontalDivider()
                         when {
                             error != null && result == null -> ReportError(error!!, { load(1) })
                             result == null -> ReportLoading()

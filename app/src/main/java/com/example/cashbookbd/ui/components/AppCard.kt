@@ -22,7 +22,7 @@ import com.example.cashbookbd.ui.theme.appColors
  * and ignored the palette's `card` colour altogether. This one draws what the
  * palette describes — the `card` fill with a hairline edge.
  *
- * Design C: a card is a flat surface — the shared 16dp corner, a hairline
+ * Design C: a card is a flat surface — square corners ([CardShape]), a hairline
  * `cardBorder`, and no shadow in any state.
  *
  * Screens import this name instead of Material's (the same arrangement as the
@@ -32,7 +32,7 @@ import com.example.cashbookbd.ui.theme.appColors
 @Composable
 fun Card(
     modifier: Modifier = Modifier,
-    // Design C: the same 16dp corner as the fields and buttons.
+    // Square: the one card corner, decided in Shape.kt.
     shape: Shape = com.example.cashbookbd.ui.theme.CardShape,
     colors: CardColors = CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surface,

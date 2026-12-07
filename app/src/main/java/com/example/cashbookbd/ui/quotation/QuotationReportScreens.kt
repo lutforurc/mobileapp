@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,24 +42,30 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.FilterActions
+import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.CompactFields
 import com.example.cashbookbd.ui.reports.DateRangeFields
 import com.example.cashbookbd.ui.reports.LogoutOnExpiry
 import com.example.cashbookbd.ui.reports.ReportColWidth
 import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportError
 import com.example.cashbookbd.ui.reports.ReportFooterCell
+import com.example.cashbookbd.ui.reports.ReportHero
 import com.example.cashbookbd.ui.reports.ReportLoading
 import com.example.cashbookbd.ui.reports.ReportNote
 import com.example.cashbookbd.ui.reports.ReportTable
 import com.example.cashbookbd.ui.reports.ReportTableCell
 import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.reports.kitMoneyDash
+import com.example.cashbookbd.ui.reports.kitRangeText
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.ScreenGutter
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
@@ -96,6 +103,9 @@ class QuotationReportViewModel(private val api: WebApi) : ViewModel() {
     var error by mutableStateOf<String?>(null)
     var data by mutableStateOf<JsonObject?>(null)
     var sessionExpired by mutableStateOf(false)
+
+    /** An answer is on screen: not loading, no error. */
+    val showsTable: Boolean get() = data != null && !loading && error == null
 
     fun load(path: String, params: Map<String, String>) {
         loading = true
@@ -136,12 +146,19 @@ private fun rememberVm(key: String): QuotationReportViewModel {
     return viewModel(key = key, factory = QuotationReportViewModel.factory(context))
 }
 
-/** The shell every screen wears; a lapsed session goes back to login the way AppNavigation's backToLogin does. */
+/**
+ * The shell every screen wears: the blue zone with the report's [figure] (the
+ * [placeholder] until there is one), then the sheet. A lapsed session goes back
+ * to login the way AppNavigation's backToLogin does.
+ */
 @Composable
 private fun QuotationReportShell(
     title: String,
     navController: NavController,
     vm: QuotationReportViewModel,
+    placeholder: String,
+    figure: String? = null,
+    figureLabel: String = "",
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -161,8 +178,29 @@ private fun QuotationReportShell(
         // ponytail: the app's NavController is always the NavHost's; widen AuthenticatedShell if that changes.
         navController = navController as NavHostController,
         onLogout = logout,
-        content = content,
-    )
+    ) {
+        HeroSheet(
+            hero = { ReportHero(figure = figure.takeIf { vm.error == null }, label = figureLabel, placeholder = placeholder) },
+        ) { content() }
+    }
+}
+
+/**
+ * A report's filter block: the screen gutter, compact fields, and a hairline
+ * under it while there is no table yet -- it closes the block on an otherwise
+ * blank sheet and goes once the data is in (owner, 2026-12-07).
+ */
+@Composable
+private fun Filters(vm: QuotationReportViewModel, content: @Composable () -> Unit) {
+    CompactFields {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            content()
+            if (!vm.showsTable) HorizontalDivider(modifier = Modifier.padding(top = Spacing.xs))
+        }
+    }
 }
 
 /** Loading / error / prompt under the filters; true while there is nothing to draw. */
@@ -261,7 +299,12 @@ fun QuotationRegisterReportScreen(navController: NavController) {
     val ink = MaterialTheme.colorScheme.onSecondaryContainer
     val statusOptions = listOf(ALL_STATUS) + REGISTER_STATUSES.map { SelectorOption("$it", STATUS_LABELS.getValue(it)) }
 
-    QuotationReportShell("Quotation Register", navController, vm) {
+    QuotationReportShell(
+        "Quotation Register", navController, vm,
+        placeholder = kitRangeText(vm.from, vm.to),
+        figure = if (rows.isEmpty()) null else kitMoneyDash(grand),
+        figureLabel = "Total",
+    ) {
         ReportTable(
             columns = listOf(
                 ReportColumn<JsonObject>("Sl No.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { _, i -> cellText("${i + 1}") },
@@ -284,10 +327,7 @@ fun QuotationRegisterReportScreen(navController: NavController) {
                 ),
             ),
             above = {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                Filters(vm) {
                     DateRangeFields(vm.from, vm.to, { vm.from = it }, { vm.to = it })
                     AppSelectDropdown(
                         label = "Status",
@@ -307,7 +347,7 @@ fun QuotationRegisterReportScreen(navController: NavController) {
                 }
                 Pending(vm, "Choose the filters, then press Apply.", run)
             },
-            showTable = data != null && !vm.loading && vm.error == null,
+            showTable = vm.showsTable,
         )
     }
 }
@@ -330,7 +370,12 @@ fun QuotationConversionReportScreen(navController: NavController) {
     val d = vm.data
     val byUser = d?.jObjs("by_user").orEmpty()
 
-    QuotationReportShell("Quotation Conversion Summary", navController, vm) {
+    QuotationReportShell(
+        "Quotation Conversion Summary", navController, vm,
+        placeholder = kitRangeText(vm.from, vm.to),
+        figure = d?.let { String.format(Locale.US, "%.1f%%", it.jNum("conversion_rate")) },
+        figureLabel = "Conversion rate",
+    ) {
         ReportTable(
             columns = listOf(
                 ReportColumn<JsonObject>("User", ReportColWidth.Fixed(160.dp)) { r, _ ->
@@ -344,15 +389,12 @@ fun QuotationConversionReportScreen(navController: NavController) {
             data = byUser,
             noDataMessage = "No quotations found.",
             above = {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                Filters(vm) {
                     DateRangeFields(vm.from, vm.to, { vm.from = it }, { vm.to = it }, onApply = run, canApply = !vm.loading, isApplying = vm.loading)
                 }
                 if (!Pending(vm, "Choose the filters, then press Apply.", run) && d != null) ConversionTiles(d)
             },
-            showTable = d != null && !vm.loading && vm.error == null,
+            showTable = vm.showsTable,
         )
     }
 }
@@ -374,18 +416,18 @@ private fun ConversionTiles(d: JsonObject) {
     )
     ReportTable(
         columns = listOf(
-            ReportColumn<Pair<String, String>>("", ReportColWidth.Weight(1f)) { t, _ -> cellText(t.first, bold = true) },
+            ReportColumn<Pair<String, String>>("Summary", ReportColWidth.Weight(1f)) { t, _ -> cellText(t.first, bold = true) },
             ReportColumn<Pair<String, String>>("", ReportColWidth.Weight(1f), TextAlign.End) { t, _ -> cellText(t.second, maxLines = 2) },
         ),
         data = tiles,
         scrollable = false,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = ScreenGutter, vertical = Spacing.sm),
     )
     Text(
         "By user",
         fontWeight = AppFontWeight.SemiBold,
         color = MaterialTheme.appColors.textOnScreen,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = ScreenGutter, vertical = Spacing.xs),
     )
 }
 
@@ -418,6 +460,8 @@ fun QuotationExpiringReportScreen(navController: NavController) {
     val link = MaterialTheme.appColors.textLink
     val danger = MaterialTheme.appColors.danger
     val ink = MaterialTheme.appColors.textOnScreen
+    // A band is as wide as the table: a centred note would sit off screen.
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val dayOptions = DAY_CHOICES.map { SelectorOption("$it", "$it days") }
 
     // Only Item lines reach a cell: the others are drawn as bands.
@@ -425,7 +469,7 @@ fun QuotationExpiringReportScreen(navController: NavController) {
         c.render((l as? ExpLine.Item)?.row ?: JsonObject(), i)
     }
 
-    QuotationReportShell("Quotations Expiring Soon", navController, vm) {
+    QuotationReportShell("Quotations Expiring Soon", navController, vm, placeholder = "Expiring within ${vm.days} days") {
         ReportTable(
             columns = listOf(
                 col(noColumn(navController, link)),
@@ -446,14 +490,14 @@ fun QuotationExpiringReportScreen(navController: NavController) {
                         { Text(l.title, fontWeight = AppFontWeight.Bold, color = if (l.alert) danger else ink, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                     }
                     ExpLine.Empty -> {
-                        { ReportNote("No quotations found.") }
+                        { Text("No quotations found.", color = muted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                     }
                     is ExpLine.Item -> null
                 }
                 band
             },
             above = {
-                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Filters(vm) {
                     AppSelectDropdown(
                         label = "Expiring within",
                         options = dayOptions,
@@ -463,7 +507,7 @@ fun QuotationExpiringReportScreen(navController: NavController) {
                 }
                 Pending(vm, "", run)
             },
-            showTable = vm.data != null && !vm.loading && vm.error == null,
+            showTable = vm.showsTable,
         )
     }
 }

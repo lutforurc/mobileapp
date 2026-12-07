@@ -2,7 +2,7 @@ package com.example.cashbookbd.ui.update
 
 import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.theme.PillShape
-import com.example.cashbookbd.ui.theme.BoxShape
+import com.example.cashbookbd.ui.theme.CardShape
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -179,7 +179,7 @@ private fun UpdateCard(
     val primary = MaterialTheme.colorScheme.primary
     Card(
         modifier = modifier.fillMaxWidth().widthIn(max = 420.dp),
-        shape = BoxShape,
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {

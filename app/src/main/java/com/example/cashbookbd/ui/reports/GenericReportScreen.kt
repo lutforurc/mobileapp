@@ -750,7 +750,7 @@ private fun KpiCard(style: KpiStyle, value: String, modifier: Modifier = Modifie
     Row(
         modifier = modifier
             .height(IntrinsicSize.Min)
-            .clip(AppShape)
+            .clip(com.example.cashbookbd.ui.theme.CardShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Box(

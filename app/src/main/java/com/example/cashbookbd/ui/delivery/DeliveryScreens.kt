@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -529,31 +531,36 @@ fun DeliveryDashboardScreen(
                 )
             }
             item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    val dim = if (state.settled) 1f else 0.6f
-                    StatTile("Invoices", rows.size.toString(), "delivery invoices in this window", dim = dim)
-                    StatTile("Complete", rows.count { it.status == "complete" }.toString(), "everything ordered has gone out", MaterialTheme.appColors.success, dim)
-                    StatTile("Partial", rows.count { it.status == "partial" }.toString(), "some lines still to send", MaterialTheme.appColors.warning, dim)
-                    StatTile("Not delivered", rows.count { it.status == "none" }.toString(), "nothing has gone out yet", MaterialTheme.appColors.danger, dim)
+                val dim = if (state.settled) 1f else 0.6f
+                // Two to a row, the row as wide as the screen and its cards one height;
+                // an odd last card takes the whole row (owner, 2026-12-07).
+                val tiles = buildList<@Composable (Modifier) -> Unit> {
+                    add { m -> StatTile("Invoices", rows.size.toString(), "delivery invoices in this window", dim = dim, modifier = m) }
+                    add { m -> StatTile("Complete", rows.count { it.status == "complete" }.toString(), "everything ordered has gone out", MaterialTheme.appColors.success, dim, modifier = m) }
+                    add { m -> StatTile("Partial", rows.count { it.status == "partial" }.toString(), "some lines still to send", MaterialTheme.appColors.warning, dim, modifier = m) }
+                    add { m -> StatTile("Not delivered", rows.count { it.status == "none" }.toString(), "nothing has gone out yet", MaterialTheme.appColors.danger, dim, modifier = m) }
                     // Closed (rest cancelled) is counted in Invoices: its own tile, so the status tiles add up.
                     val closed = rows.count { it.status == "closed" }
                     if (closed > 0) {
-                        StatTile(stringResource(R.string.delivery_status_closed), closed.toString(), stringResource(R.string.delivery_tile_closed_hint), MaterialTheme.appColors.text, dim)
+                        add { m -> StatTile(stringResource(R.string.delivery_status_closed), closed.toString(), stringResource(R.string.delivery_tile_closed_hint), MaterialTheme.appColors.text, dim, modifier = m) }
                     }
-                    StatTile("Ordered", qty(rows.sumOf { it.ordered }), "quantity billed across these invoices", dim = dim)
-                    StatTile("Delivered", qty(rows.sumOf { it.delivered }), "quantity already dispatched", MaterialTheme.colorScheme.primary, dim)
+                    add { m -> StatTile("Ordered", qty(rows.sumOf { it.ordered }), "quantity billed across these invoices", dim = dim, modifier = m) }
+                    add { m -> StatTile("Delivered", qty(rows.sumOf { it.delivered }), "quantity already dispatched", MaterialTheme.colorScheme.primary, dim, modifier = m) }
                     // Closed, never to be sent -- only once something was cancelled.
                     val cancelled = rows.sumOf { it.cancelled }
                     if (cancelled > 0) {
-                        StatTile(stringResource(R.string.delivery_col_cancelled), qty(cancelled), stringResource(R.string.delivery_tile_cancelled_hint), MaterialTheme.appColors.textMuted, dim)
+                        add { m -> StatTile(stringResource(R.string.delivery_col_cancelled), qty(cancelled), stringResource(R.string.delivery_tile_cancelled_hint), MaterialTheme.appColors.textMuted, dim, modifier = m) }
                     }
                     // The server's pending: ordered - delivered - cancelled.
                     val pending = rows.sumOf { it.pending }
-                    StatTile("Pending", qty(pending), "quantity still to load", if (pending > 0) MaterialTheme.appColors.warning else null, dim)
+                    add { m -> StatTile("Pending", qty(pending), "quantity still to load", if (pending > 0) MaterialTheme.appColors.warning else null, dim, modifier = m) }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    tiles.chunked(2).forEach { row ->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { tile -> tile(Modifier.weight(1f).fillMaxHeight()) }
+                        }
+                    }
                 }
             }
             item {
@@ -606,17 +613,17 @@ private fun DashListHeader(title: String, count: Int, onOpenReport: () -> Unit) 
 
 /** A dashboard tile: label, figure, and what the figure means. */
 @Composable
-fun StatTile(label: String, value: String, working: String, tone: Color? = null, dim: Float = 1f) {
-    Card(Modifier.width(160.dp)) {
-        Column(Modifier.padding(10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted.copy(alpha = dim))
+fun StatTile(label: String, value: String, working: String, tone: Color? = null, dim: Float = 1f, modifier: Modifier = Modifier) {
+    Card(modifier) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.appColors.textMuted.copy(alpha = dim))
             Text(
                 value,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = AppFontWeight.Bold,
                 color = (tone ?: MaterialTheme.appColors.text).copy(alpha = dim),
             )
-            Text(working, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted.copy(alpha = dim))
+            Text(working, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted.copy(alpha = dim))
         }
     }
 }

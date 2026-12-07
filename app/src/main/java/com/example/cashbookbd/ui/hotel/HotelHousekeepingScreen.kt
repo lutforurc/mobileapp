@@ -614,7 +614,7 @@ private fun HkRoomCard(
 ) {
     val ink = hkInk(room.status)
     Surface(
-        shape = AppShape,
+        shape = com.example.cashbookbd.ui.theme.CardShape,
         color = hkTint(room.status),
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, ink),

@@ -193,7 +193,7 @@ private fun HistoryCard(item: VoucherHistoryItem) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(AppShape)
+            .clip(com.example.cashbookbd.ui.theme.CardShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
