@@ -1,14 +1,15 @@
 package com.example.cashbookbd.ui.hrm
 
+import androidx.compose.ui.semantics.Role
+import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.FigureCard
+import com.example.cashbookbd.ui.components.FigureGrid
 import com.example.cashbookbd.ui.theme.ScreenGutter
-import com.example.cashbookbd.ui.theme.CardShape
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -60,13 +59,13 @@ import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.PrimaryButton
-import com.example.cashbookbd.ui.components.SummaryTile
 import com.example.cashbookbd.ui.hrm.model.HolidayEvent
 import com.example.cashbookbd.ui.hrm.model.HolidayRecord
 import com.example.cashbookbd.ui.hrm.model.WeeklyHolidayPolicy
 import com.example.cashbookbd.ui.reports.PickerField
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.MonthYear
+import com.example.cashbookbd.ui.theme.asTint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -479,90 +478,103 @@ private fun TypeDropdown(
 private fun CalendarContent(state: HolidayCalendarUiState) {
     var selectedDate by remember { mutableStateOf<String?>(null) }
     val eventsByDate = remember(state.events) { state.events.groupBy { it.calendarDate } }
+    val colors = MaterialTheme.appColors
+    val today = remember {
+        val c = Calendar.getInstance()
+        String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+    }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        // Summary tiles — the web's five cards.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            CalendarTile("Total Days", state.events.size)
-            CalendarTile("Holiday", state.events.count { it.isHoliday })
-            CalendarTile("Weekly Holiday", state.events.count { it.isWeekly })
-            CalendarTile("Paid", state.events.count { it.paid })
-            CalendarTile("Optional", state.events.count { it.optional })
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // The web's five figures, three to a row across the page, each in the
+        // colour its kind of day wears on the grid below.
+        val figures = listOf(
+            Triple("Total Days", state.events.size, null),
+            Triple("Holiday", state.events.count { it.isHoliday }, colors.danger),
+            Triple("Weekly Holiday", state.events.count { it.isWeekly }, colors.warning),
+            Triple("Paid", state.events.count { it.paid }, colors.success),
+            Triple("Optional", state.events.count { it.optional }, colors.info),
+        )
+        FigureGrid(items = figures, columns = 3, modifier = Modifier.padding(horizontal = 16.dp)) { (label, value, tone) ->
+            FigureCard(
+                label = label,
+                value = com.example.cashbookbd.core.AmountFormat.count(value),
+                tone = tone,
+                modifier = Modifier.weight(1f),
+            )
         }
 
-        // Month heading + legend.
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            Text(
-                text = "${MONTH_NAMES[state.appliedMonth.month - 1]} ${state.appliedMonth.year}",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = AppFontWeight.SemiBold,
-            )
-            Text(
-                text = state.appliedBranchName,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.appColors.textOnScreenMuted,
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        // The month, edge to edge: seven columns need every dp a phone has.
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(CELL_GAP),
             ) {
-                LegendChip(MaterialTheme.colorScheme.primaryContainer, "Holiday")
-                LegendChip(MaterialTheme.colorScheme.secondaryContainer, "Weekly")
-                LegendChip(MaterialTheme.colorScheme.tertiaryContainer, "Optional")
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-
-        // Weekday header.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-        ) {
-            DAY_NAMES.forEach { day ->
-                Text(
-                    text = day.take(3),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = AppFontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f).padding(vertical = 6.dp),
-                )
-            }
-        }
-
-        // The month grid, always whole weeks (leading/trailing padding slots).
-        val cal = Calendar.getInstance().apply {
-            clear(); set(state.appliedMonth.year, state.appliedMonth.month - 1, 1)
-        }
-        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        val firstDayOffset = cal.get(Calendar.DAY_OF_WEEK) - 1
-        val slots: List<Int?> = List(firstDayOffset) { null } + (1..daysInMonth).toList()
-        val trailing = (7 - slots.size % 7) % 7
-        val allSlots = slots + List(trailing) { null }
-        val monthPart = String.format(Locale.US, "%02d", state.appliedMonth.month)
-
-        allSlots.chunked(7).forEach { week ->
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                week.forEach { day ->
-                    val dateKey = day?.let {
-                        "${state.appliedMonth.year}-$monthPart-" +
-                            String.format(Locale.US, "%02d", it)
-                    }
-                    DayCell(
-                        day = day,
-                        events = dateKey?.let { eventsByDate[it] }.orEmpty(),
-                        modifier = Modifier.weight(1f),
-                        onClick = { if (dateKey != null) selectedDate = dateKey },
+                Column(
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "${MONTH_NAMES[state.appliedMonth.month - 1]} ${state.appliedMonth.year}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = AppFontWeight.Bold,
                     )
+                    Text(
+                        text = state.appliedBranchName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted,
+                    )
+                    Row(
+                        modifier = Modifier.padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LegendChip(colors.danger, "Holiday")
+                        LegendChip(colors.warning, "Weekly")
+                        LegendChip(colors.info, "Optional")
+                    }
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                    DAY_NAMES.forEach { day ->
+                        Text(
+                            text = day.take(3),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = AppFontWeight.Bold,
+                            color = colors.action,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f).background(colors.action.asTint()).padding(vertical = 6.dp),
+                        )
+                    }
+                }
+
+                // The month grid, always whole weeks (leading/trailing blanks).
+                val cal = Calendar.getInstance().apply {
+                    clear(); set(state.appliedMonth.year, state.appliedMonth.month - 1, 1)
+                }
+                val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+                val firstDayOffset = cal.get(Calendar.DAY_OF_WEEK) - 1
+                val slots: List<Int?> = List(firstDayOffset) { null } + (1..daysInMonth).toList()
+                val allSlots = slots + List((7 - slots.size % 7) % 7) { null }
+                val monthPart = String.format(Locale.US, "%02d", state.appliedMonth.month)
+
+                allSlots.chunked(7).forEach { week ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                        week.forEach { day ->
+                            val dateKey = day?.let {
+                                "${state.appliedMonth.year}-$monthPart-" + String.format(Locale.US, "%02d", it)
+                            }
+                            DayCell(
+                                day = day,
+                                events = dateKey?.let { eventsByDate[it] }.orEmpty(),
+                                isToday = dateKey == today,
+                                modifier = Modifier.weight(1f),
+                                onClick = { if (dateKey != null) selectedDate = dateKey },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -577,102 +589,72 @@ private fun CalendarContent(state: HolidayCalendarUiState) {
     }
 }
 
+private val CELL_GAP = 2.dp
+
+/**
+ * One day: its number and, on a day off, what it is, in that kind's colour --
+ * a holiday red, the weekly day amber, an optional holiday blue. Today's
+ * number wears the action colour. A day with something on it opens the sheet.
+ */
 @Composable
 private fun DayCell(
     day: Int?,
     events: List<HolidayEvent>,
+    isToday: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    val hasHoliday = events.any { it.isHoliday }
-    val hasWeekly = events.any { it.isWeekly }
-    val hasOptional = events.any { it.optional }
-
-    val background = when {
-        day == null -> MaterialTheme.colorScheme.surfaceVariant
-        hasHoliday && hasOptional -> MaterialTheme.colorScheme.tertiaryContainer
-        hasHoliday -> MaterialTheme.colorScheme.primaryContainer
-        hasWeekly -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.surface
+    if (day == null) {
+        Spacer(modifier)
+        return
     }
-    val onCell = when {
-        day == null -> MaterialTheme.colorScheme.onSurfaceVariant
-        hasHoliday && hasOptional -> MaterialTheme.colorScheme.onTertiaryContainer
-        hasHoliday -> MaterialTheme.colorScheme.onPrimaryContainer
-        hasWeekly -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
+    val colors = MaterialTheme.appColors
+    val tone = when {
+        events.any { it.isHoliday && it.optional } -> colors.info
+        events.any { it.isHoliday } -> colors.danger
+        events.any { it.isWeekly } -> colors.warning
+        else -> null
     }
-
     Column(
         modifier = modifier
-            .heightIn(min = 64.dp)
-            .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-            .background(background)
-            .clickable(enabled = day != null && events.isNotEmpty(), onClick = onClick)
-            .padding(3.dp),
+            .height(76.dp)
+            .background(tone?.asTint() ?: colors.cardMuted)
+            .clickable(enabled = events.isNotEmpty(), role = Role.Button, onClick = onClick)
+            .padding(4.dp),
     ) {
-        if (day != null) {
+        Text(
+            text = day.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = AppFontWeight.Bold,
+            color = if (isToday) colors.onAction else tone ?: colors.text,
+            modifier = if (isToday) Modifier.background(colors.action).padding(horizontal = 6.dp) else Modifier,
+        )
+        events.firstOrNull()?.let { event ->
             Text(
-                text = day.toString(),
+                // The weekly day's title only repeats the column it is in.
+                text = if (event.isWeekly) "Weekly" else event.title,
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = AppFontWeight.SemiBold,
-                color = onCell,
+                color = tone ?: colors.text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
-            // Up to three chips, then "+N more", as on the web.
-            events.take(3).forEach { event ->
-                Text(
-                    text = event.title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = onCell,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (events.size > 3) {
-                Text(
-                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_more_events, events.size - 3),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = onCell,
-                )
-            }
+        }
+        if (events.size > 1) {
+            Text(
+                text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_more_events, events.size - 1),
+                style = MaterialTheme.typography.labelSmall,
+                color = tone ?: colors.text,
+                maxLines = 1,
+            )
         }
     }
 }
 
 @Composable
 private fun LegendChip(color: androidx.compose.ui.graphics.Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .background(color, CardShape)
-                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, CardShape),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.appColors.textOnScreenMuted,
-        )
-    }
-}
-
-@Composable
-private fun CalendarTile(label: String, value: Int) {
-    SummaryTile {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = com.example.cashbookbd.core.AmountFormat.count(value),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = AppFontWeight.Bold,
-            maxLines = 1,
-        )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(modifier = Modifier.size(12.dp).background(color))
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
     }
 }
 

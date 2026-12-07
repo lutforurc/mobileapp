@@ -1,6 +1,9 @@
 package com.example.cashbookbd.ui.hrm
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import com.example.cashbookbd.ui.components.LoadingState
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
@@ -53,7 +56,6 @@ import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
-import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.hrm.model.SalaryDetailRow
@@ -492,7 +494,7 @@ private fun SalaryDetailView(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LinkButton(text = "← Back", onClick = onBack)
+            RowIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onClick = onBack)
             Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                 Text(
                     text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_salary_month_title, monthLabel(detail.monthId)),

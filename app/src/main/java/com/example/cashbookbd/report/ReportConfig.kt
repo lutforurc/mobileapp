@@ -142,6 +142,17 @@ data class ReportExtraRow(
  * A single-select dropdown filter some reports need (e.g. Bank Information's
  * balance/loan type). The chosen [ReportChoice.value] is sent under [paramKey].
  */
+/**
+ * Columns that open a screen for their row, like the lists' cell link:
+ * [routePrefix] is followed by the row's [idKey] and [labelKey], URL-encoded.
+ */
+data class ReportCellLink(
+    val columns: List<String>,
+    val routePrefix: String,
+    val idKey: String,
+    val labelKey: String,
+)
+
 data class ReportChoiceParam(
     val paramKey: String,
     val label: String,
@@ -421,6 +432,8 @@ data class ReportConfig(
     val summaryOneUnitColumn: String? = null,
     /** A last row read from the payload: the web's adjustment line under the rows. */
     val extraRow: ReportExtraRow? = null,
+    /** Columns whose cells open a screen for the row (LC Status → the file's stages). */
+    val cellLink: ReportCellLink? = null,
 ) {
     /** True when the generic filter → result flow can run this report today. */
     val isGenericSupported: Boolean
@@ -2422,6 +2435,13 @@ object ReportMenu {
                 "total_foreign" to "Total (Foreign)", "paid_foreign" to "Paid (Foreign)",
             ),
             textColumns = listOf("file_no", "lc_no"),
+            // File No and LC No open the file's stages, top to bottom.
+            cellLink = ReportCellLink(
+                columns = listOf("file_no", "lc_no"),
+                routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_FILE_STAGES,
+                idKey = "file_id",
+                labelKey = "file_no",
+            ),
             dateColumns = listOf("lc_date", "lc_expiry_date", "last_shipment_date"),
             totalColumns = listOf("margin_held_bdt", "total_foreign", "paid_foreign"),
             zeroDashColumns = listOf("lc_margin_percent", "margin_held_bdt", "total_foreign", "paid_foreign"),

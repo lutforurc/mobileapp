@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -715,18 +714,7 @@ private fun buildColumns(
                 // A column the spec makes a link (the web's clickable Order No.)
                 // draws underlined and hands the tap to the screen's navigator.
                 if (state.cellLink?.columnKey == col.key) {
-                    ReportTableCell.Slot {
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            textDecoration = TextDecoration.Underline,
-                            maxLines = lines,
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp, vertical = 8.dp)
-                                .clickable { onCellLink(row) },
-                        )
-                    }
+                    com.example.cashbookbd.ui.reports.cellLink(text, maxLines = lines) { onCellLink(row) }
                 } else {
                     cellText(text, align = align, maxLines = lines)
                 }

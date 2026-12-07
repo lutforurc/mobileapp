@@ -1,5 +1,20 @@
 package com.example.cashbookbd.ui.importmgmt
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Anchor
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,8 +23,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DirectionsBoat
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,12 +65,16 @@ import com.example.cashbookbd.importmgmt.ImportMenu
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
+import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.IconBadge
 import com.example.cashbookbd.ui.components.KpiTile
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.MenuListRow
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SectionMenuList
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.reports.DateRangeFields
 import com.example.cashbookbd.ui.reports.LogoutOnExpiry
@@ -68,6 +92,7 @@ import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.asTint
 import com.google.gson.JsonArray
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
@@ -412,6 +437,32 @@ fun LandedCostSheetScreen(navController: NavHostController, onLogout: () -> Unit
     }
 }
 
+/** A file's name plate: its number, its supplier and the stage it stands at. */
+@Composable
+private fun ImportFileTitle(file: JsonObject) {
+    val colors = MaterialTheme.appColors
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        IconBadge(icon = Icons.Rounded.DirectionsBoat, color = colors.action, size = 40.dp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(file.jStr("file_no").ifBlank { "-" }, style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.Bold)
+            file.jStr("supplier_name").takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = colors.textMuted)
+            }
+        }
+        status(file.jStr("status")).takeIf { it.isNotBlank() }?.let { label ->
+            StatusChip(
+                text = label,
+                tone = when (file.jStr("status").lowercase()) {
+                    "draft" -> StatusTone.Warning
+                    "posted", "closed", "completed" -> StatusTone.Success
+                    else -> StatusTone.Primary
+                },
+                compact = true,
+            )
+        }
+    }
+}
+
 @Composable
 private fun LandedCostBody(data: JsonObject) {
     val file = data.jObj("file") ?: JsonObject()
@@ -421,24 +472,44 @@ private fun LandedCostBody(data: JsonObject) {
     val showStock = items.any { it.jNum("stock_qty") != it.jNum("qty") }
     val currency = file.jStr("currency")
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        listOf(
-            "File" to file.jStr("file_no"),
-            "Supplier" to file.jStr("supplier_name"),
-            "PI" to listOf(file.jStr("pi_no"), dmy(file.jStr("pi_date"))).filter { it.isNotBlank() && it != "-" }.joinToString(" · "),
-            "LC" to file.jStr("lc_no"),
-            "Status" to status(file.jStr("status")),
-            "FX Rate" to "$currency ${plain(file.jNumOrNull("fx_rate"))}",
-        ).filter { it.second.isNotBlank() }.forEach { (k, v) ->
-            Text("$k: $v", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreen)
+    // The file at a glance, as a card like the rest of the app: what it is and
+    // whose, its state, the three references, then how far to trust the figures.
+    val colors = MaterialTheme.appColors
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ImportFileTitle(file)
+            val facts = listOf(
+                Triple("PI", file.jStr("pi_no"), dmy(file.jStr("pi_date")).takeIf { it != "-" }.orEmpty()),
+                Triple("LC", file.jStr("lc_no"), ""),
+                Triple("FX Rate", "$currency ${plain(file.jNumOrNull("fx_rate"))}".trim(), ""),
+            ).filter { it.second.isNotBlank() || it.third.isNotBlank() }
+            if (facts.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    facts.forEach { (label, value, under) ->
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+                            Text(value.ifBlank { "-" }, style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.SemiBold)
+                            if (under.isNotBlank()) Text(under, style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+                        }
+                    }
+                }
+            }
+            val (basis, basisTone) = when (data.jStr("basis")) {
+                "actual" -> "Actual costs, as posted (late costs included)." to colors.success
+                "estimate" -> "Estimated costs. The file is not posted yet, so these figures will change when the actual costs come in." to colors.warning
+                "mixed" -> "Mixed. Some cost types are actual, the rest are still estimates." to colors.info
+                else -> "" to colors.info
+            }
+            if (basis.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(basisTone.asTint()).padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = basisTone, modifier = Modifier.size(16.dp))
+                    Text(basis, style = MaterialTheme.typography.labelSmall, color = colors.text)
+                }
+            }
         }
-        val basis = when (data.jStr("basis")) {
-            "actual" -> "Basis: actual costs, as posted (late costs included)."
-            "estimate" -> "Basis: estimated costs. The file is not posted yet, so these figures will change when the actual costs come in."
-            "mixed" -> "Basis: mixed. Some cost types are actual, the rest are still estimates."
-            else -> ""
-        }
-        if (basis.isNotEmpty()) Text(basis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
     }
 
     val num = TextAlign.End
@@ -473,7 +544,7 @@ private fun LandedCostBody(data: JsonObject) {
         add(ReportFooterCell(cellText(kitMoneyDash(totals.jNum("amount_bdt")), bold = true)))
         types.forEach { t -> add(ReportFooterCell(cellText(kitMoneyDash(totals.jObj("shares")?.jNum(t) ?: 0.0), bold = true))) }
         add(ReportFooterCell(cellText(kitMoneyDash(totals.jNum("landed_total")), bold = true)))
-        add(ReportFooterCell(cellText(""), colSpan = 4))
+        add(ReportFooterCell(cellText(""), colSpan = 3))
     }
     ReportTable(
         columns = columns,
@@ -575,3 +646,162 @@ fun EstimateVsActualScreen(navController: NavHostController, onLogout: () -> Uni
     }
 }
 
+
+// ---- File stages (an LC Status row) -------------------------------------------------
+
+private class FileStage(val code: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val hint: String)
+
+/** The seven stages a file walks through, in the server's order (ImportController::STATUSES). */
+private val FILE_STAGES = listOf(
+    FileStage("draft", Icons.Rounded.EditNote, "File opened, proforma invoice in hand"),
+    FileStage("lc_open", Icons.Rounded.AccountBalance, "LC opened at the bank"),
+    FileStage("shipped", Icons.Rounded.DirectionsBoat, "Goods on the way"),
+    FileStage("arrived", Icons.Rounded.Anchor, "Goods at the port"),
+    FileStage("cleared", Icons.Rounded.VerifiedUser, "Customs cleared"),
+    FileStage("posted", Icons.Rounded.Inventory2, "Stock and costs posted"),
+    FileStage("closed", Icons.Rounded.Lock, "File closed"),
+)
+
+private fun day(value: String): String = dmy(value).takeIf { it != "-" }.orEmpty()
+
+private fun dots(vararg parts: String): String = parts.filter { it.isNotBlank() }.joinToString(" · ")
+
+/**
+ * One import file's journey as a step bar that runs the height of the page:
+ * done stages ticked, the current one lit, the rest waiting. Opened from an
+ * LC Status row's File No or LC No.
+ */
+@Composable
+fun ImportFileStagesScreen(navController: NavHostController, onLogout: () -> Unit, fileId: Long, fileNo: String) {
+    val context = LocalContext.current
+    val api = remember { ServiceLocator.provideWebApi(context) }
+    val loader = remember { Loader() }
+    val scope = rememberCoroutineScope()
+    val run: () -> Unit = { scope.launch { loader.load { api.get("import/file/details/$fileId") } } }
+    LaunchedEffect(fileId) { run() }
+
+    AuthenticatedShell(title = "File Stages", currentRoute = ImportMenu.ROUTE_HOME, navController = navController, onLogout = onLogout) {
+        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            LoadedBody(loader, run, onLogout) { body -> FileStagesBody(body.jPayload(), fileNo) }
+        }
+    }
+}
+
+@Composable
+private fun FileStagesBody(data: JsonObject, fileNo: String) {
+    val file = (data.jObj("file") ?: JsonObject()).also { if (it.jStr("file_no").isBlank()) it.addProperty("file_no", fileNo) }
+    val reached = data.jObj("stage_dates") ?: JsonObject()
+    val shipments = data.jObjs("shipments")
+    val current = FILE_STAGES.indexOfFirst { it.code == file.jStr("status") }.coerceAtLeast(0)
+
+    // What each stage has to say for itself; a stage with nothing yet shows its hint.
+    val shippedOn = shipments.filter { it.jStr("shipment_date").isNotBlank() }
+    val arrivedOn = shipments.filter { it.jStr("arrival_date").isNotBlank() }
+    val more: (List<JsonObject>) -> String = { if (it.size > 1) "+${it.size - 1} more" else "" }
+    val lines: Map<String, List<String>> = mapOf(
+        "draft" to listOf(dots(file.jStr("pi_no").let { if (it.isBlank()) "" else "PI $it" }, day(file.jStr("pi_date")))),
+        "lc_open" to listOf(
+            dots(file.jStr("lc_no").let { if (it.isBlank()) "" else "LC $it" }, file.jStr("lc_bank_name")),
+            dots(
+                day(file.jStr("lc_date")).let { if (it.isBlank()) "" else "Opened $it" },
+                day(file.jStr("lc_expiry_date")).let { if (it.isBlank()) "" else "Expires $it" },
+            ),
+        ),
+        "shipped" to (shippedOn.firstOrNull()?.let { sh ->
+            listOf(
+                dots("BL ${sh.jStr("bl_no")}", day(sh.jStr("shipment_date")), more(shippedOn)),
+                dots(sh.jStr("vessel"), sh.jStr("shipping_line")),
+            )
+        } ?: listOf(day(file.jStr("last_shipment_date")).let { if (it.isBlank()) "" else "Ship by $it" })),
+        "arrived" to (arrivedOn.firstOrNull()?.let { sh ->
+            listOf(dots(file.jStr("port_of_discharge"), day(sh.jStr("arrival_date")), more(arrivedOn)))
+        } ?: listOf(dots(
+            file.jStr("port_of_discharge"),
+            shipments.firstOrNull { it.jStr("eta").isNotBlank() }?.let { "ETA ${day(it.jStr("eta"))}" }.orEmpty(),
+        ))),
+        "cleared" to listOf(file.jStr("clearing_agent_name").let { if (it.isBlank()) "" else "Agent: $it" }),
+    )
+
+    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.padding(12.dp)) { ImportFileTitle(file) }
+        }
+        Card(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            // The bar fills the card top to bottom; on a short screen the steps
+            // keep a readable height and the card scrolls instead.
+            BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+                val step = (maxHeight / FILE_STAGES.size).coerceAtLeast(72.dp)
+                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    FILE_STAGES.forEachIndexed { i, stage ->
+                        FileStageRow(
+                            stage = stage,
+                            index = i,
+                            current = current,
+                            date = day(reached.jStr(stage.code)),
+                            lines = lines[stage.code].orEmpty().filter { it.isNotBlank() }.ifEmpty { listOf(stage.hint) },
+                            modifier = Modifier.height(step),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileStageRow(stage: FileStage, index: Int, current: Int, date: String, lines: List<String>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.appColors
+    val done = index < current
+    val now = index == current
+    val rail: @Composable androidx.compose.foundation.layout.ColumnScope.(Boolean, Boolean) -> Unit = { shown, lit ->
+        if (shown) {
+            Box(Modifier.weight(1f).width(3.dp).background(if (lit) colors.action else colors.cardBorder))
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+    }
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The rail: the line down to this stage, its badge, the line on to the next.
+        Column(modifier = Modifier.width(48.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            rail(index > 0, index <= current)
+            Box(
+                modifier = Modifier
+                    .size(if (now) 46.dp else 34.dp)
+                    .then(if (now) Modifier.border(4.dp, colors.action.copy(alpha = 0.25f), CircleShape) else Modifier)
+                    .padding(if (now) 4.dp else 0.dp)
+                    .background(if (now || done) colors.action else colors.cardMuted, CircleShape)
+                    .then(if (now || done) Modifier else Modifier.border(1.dp, colors.cardBorder, CircleShape)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (done) Icons.Rounded.Check else stage.icon,
+                    contentDescription = null,
+                    tint = if (now || done) colors.onAction else colors.textMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            rail(index < FILE_STAGES.lastIndex, index < current)
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .then(if (now) Modifier.background(colors.action.asTint()).padding(horizontal = 10.dp, vertical = 8.dp) else Modifier),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    status(stage.code),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.Bold,
+                    color = if (now) colors.action else if (done) colors.text else colors.textMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                if (now) StatusChip(text = "Now", tone = StatusTone.Primary, compact = true)
+                if (date.isNotBlank()) Text(date, style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+            }
+            lines.take(2).forEach {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}

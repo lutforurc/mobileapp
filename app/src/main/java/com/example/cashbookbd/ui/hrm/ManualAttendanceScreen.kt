@@ -1,17 +1,23 @@
 package com.example.cashbookbd.ui.hrm
 
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.example.cashbookbd.ui.components.RowIconButton
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
+import com.example.cashbookbd.ui.reports.ReportColWidth
+import com.example.cashbookbd.ui.reports.ReportColumn
+import com.example.cashbookbd.ui.reports.ReportTable
+import com.example.cashbookbd.ui.reports.ReportTableCell
+import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.PillShape
-import com.example.cashbookbd.ui.theme.asStripe
-import com.example.cashbookbd.ui.theme.asTint
-import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.CardShape
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,40 +29,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.LoadingOverlay
-import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.AppLoader
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1324,187 +1316,71 @@ private fun AttendanceListHeader(count: Int) {
     }
 }
 
-/** Fixed column widths, so the header and every body row line up under one scroll. */
-private object AttCol {
-    val sl = 44.dp
-    val date = 76.dp
-    val employee = 150.dp
-    val type = 78.dp
-    val shift = 64.dp
-    val inT = 58.dp
-    val outT = 58.dp
-    val ot = 64.dp
-    val status = 92.dp
-    val approval = 88.dp
-    val action = 60.dp
-}
-
 /**
- * The web's Attendance List table. All 11 columns are wider than a phone, so the
- * header and rows share one horizontal scroll (they align because they use the
- * same fixed widths); the outer LazyColumn keeps the vertical scroll.
+ * The web's Attendance List, on the shared report table so it reads like every
+ * other table in the app: the same header, stripes, grid lines and sideways
+ * scroll. Not lazy -- the page's own list keeps the vertical scroll.
  */
 @Composable
 private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceEntry) -> Unit) {
-    val hScroll = rememberScrollState()
-    val border = MaterialTheme.colorScheme.onBackground.asTint()
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(CardShape)
-            .border(1.dp, border, CardShape),
-    ) {
-        Column(Modifier.horizontalScroll(hScroll)) {
-            Row(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.onBackground.asStripe())
-                    .padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                HeaderCell("#", AttCol.sl)
-                HeaderCell("DATE", AttCol.date)
-                HeaderCell("EMPLOYEE", AttCol.employee)
-                HeaderCell("TYPE", AttCol.type)
-                HeaderCell("SHIFT", AttCol.shift)
-                HeaderCell("IN", AttCol.inT)
-                HeaderCell("OUT", AttCol.outT)
-                HeaderCell("OT HR.", AttCol.ot)
-                HeaderCell("STATUS", AttCol.status)
-                HeaderCell("APPROVAL", AttCol.approval)
-                HeaderCell("ACTION", AttCol.action)
+    val columns = listOf<ReportColumn<AttendanceEntry>>(
+        ReportColumn("#", ReportColWidth.Fixed(36.dp), TextAlign.Center) { _, index -> cellText("${index + 1}", align = TextAlign.Center) },
+        // dd/MM/yy -- the row carries the yyyy-MM-dd wire date.
+        ReportColumn("Date", ReportColWidth.Fixed(76.dp)) { e, _ -> cellText(SimpleDate.fromApi(e.date)?.toShortDisplay() ?: e.date) },
+        ReportColumn("Employee", ReportColWidth.Fixed(150.dp)) { e, _ ->
+            cellText(e.employeeName + e.employeeSerial.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty())
+        },
+        ReportColumn("Type", ReportColWidth.Fixed(72.dp)) { e, _ -> cellText(e.employmentType.ifBlank { "-" }) },
+        ReportColumn("Shift", ReportColWidth.Fixed(72.dp)) { e, _ -> cellText(e.shiftName.ifBlank { "-" }) },
+        ReportColumn("In", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.inTime)) },
+        ReportColumn("Out", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.outTime)) },
+        ReportColumn("OT Hr.", ReportColWidth.Fixed(60.dp), TextAlign.End) { e, _ ->
+            cellText(if (e.overtimeMinutes > 0) String.format(java.util.Locale.US, "%.2f", e.overtimeMinutes / 60.0) else "-")
+        },
+        ReportColumn("Status", ReportColWidth.Fixed(96.dp)) { e, _ ->
+            ReportTableCell.Slot {
+                TableChip(
+                    e.status.replace('_', ' '),
+                    when (e.status.lowercase()) {
+                        "present", "late" -> StatusTone.Success
+                        "absent" -> StatusTone.Danger
+                        else -> StatusTone.Neutral
+                    },
+                )
             }
-            entries.forEachIndexed { index, entry ->
-                HorizontalDivider(color = MaterialTheme.appColors.border)
-                Row(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BodyCell("${index + 1}", AttCol.sl)
-                    // dd/MM/yy — the row carries the yyyy-MM-dd wire date.
-                    BodyCell(SimpleDate.fromApi(entry.date)?.toShortDisplay() ?: entry.date, AttCol.date)
-                    BodyCell(
-                        entry.employeeName +
-                            entry.employeeSerial.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty(),
-                        AttCol.employee,
-                    )
-                    BodyCell(entry.employmentType.ifBlank { "-" }, AttCol.type)
-                    BodyCell(entry.shiftName.ifBlank { "-" }, AttCol.shift)
-                    BodyCell(entry.inTime.ifBlank { "-" }, AttCol.inT)
-                    BodyCell(entry.outTime.ifBlank { "-" }, AttCol.outT)
-                    BodyCell(
-                        if (entry.overtimeMinutes > 0) {
-                            String.format(java.util.Locale.US, "%.2f", entry.overtimeMinutes / 60.0)
-                        } else {
-                            "-"
-                        },
-                        AttCol.ot,
-                    )
-                    CellBox(AttCol.status) { StatusPill(entry.status) }
-                    CellBox(AttCol.approval) { ApprovalPill(entry.approvalStatus) }
-                    CellBox(AttCol.action) {
-                        IconButton(onClick = { onEdit(entry) }, modifier = Modifier.size(32.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .background(MaterialTheme.colorScheme.primary, CardShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Create,
-                                    contentDescription = "Edit ${entry.employeeName}",
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-                    }
+        },
+        ReportColumn("Approval", ReportColWidth.Fixed(96.dp)) { e, _ ->
+            ReportTableCell.Slot {
+                TableChip(
+                    e.approvalStatus,
+                    when (e.approvalStatus.lowercase()) {
+                        "approved" -> StatusTone.Success
+                        "rejected" -> StatusTone.Danger
+                        else -> StatusTone.Primary
+                    },
+                )
+            }
+        },
+        ReportColumn("Action", ReportColWidth.Fixed(60.dp), TextAlign.Center) { e, _ ->
+            ReportTableCell.Slot {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    RowIconButton(Icons.Rounded.Edit, "Edit ${e.employeeName}") { onEdit(e) }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun HeaderCell(text: String, width: Dp) {
-    Text(
-        text = text,
-        modifier = Modifier.width(width).padding(horizontal = 8.dp),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = AppFontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onBackground.muted(),
-        textAlign = TextAlign.Center,
-        maxLines = 1,
+        },
     )
+    ReportTable(columns = columns, data = entries, scrollable = false)
 }
 
+/** A status in a table cell; "-" where a roster row has none yet. */
 @Composable
-private fun BodyCell(text: String, width: Dp) {
-    Text(
-        text = text,
-        modifier = Modifier.width(width).padding(horizontal = 8.dp),
-        style = MaterialTheme.typography.bodySmall,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-@Composable
-private fun CellBox(width: Dp, content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier.width(width).padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-/** A colored status pill — green for Present, red for Absent, muted otherwise. */
-@Composable
-private fun StatusPill(status: String) {
-    if (status.isBlank()) {
-        Text("-", style = MaterialTheme.typography.labelSmall)
-        return
-    }
-    val color = when (status.lowercase()) {
-        "present", "late" -> MaterialTheme.appColors.success
-        "absent" -> MaterialTheme.appColors.danger
-        else -> MaterialTheme.colorScheme.onBackground.muted()
-    }
-    Box(
-        modifier = Modifier
-            .background(color.asTint(), PillShape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-    ) {
-        Text(
-            text = status.replace('_', ' ').replaceFirstChar { it.uppercase() },
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-            maxLines = 1,
-        )
+private fun TableChip(text: String, tone: StatusTone) {
+    Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
+        if (text.isBlank()) Text("-", style = MaterialTheme.typography.bodySmall)
+        else StatusChip(text.replaceFirstChar { it.uppercase() }, tone = tone, compact = true)
     }
 }
 
-/** A muted approval pill; "-" for roster rows that have no entry (approval) yet. */
-@Composable
-private fun ApprovalPill(approval: String) {
-    if (approval.isBlank()) {
-        Text("-", style = MaterialTheme.typography.labelSmall)
-        return
-    }
-    val color = when (approval.lowercase()) {
-        "approved" -> MaterialTheme.appColors.success
-        "rejected" -> MaterialTheme.appColors.danger
-        else -> MaterialTheme.colorScheme.primary
-    }
-    Box(
-        modifier = Modifier
-            .background(color.asTint(), PillShape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
-    ) {
-        Text(
-            text = approval.replaceFirstChar { it.uppercase() },
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-            maxLines = 1,
-        )
-    }
-}
+/** The clock time of a punch: the API sends "2026-12-07 09:02:11", the cell wants "09:02". */
+private fun clockOf(stamp: String): String =
+    Regex("""(\d{1,2}:\d{2})""").find(stamp)?.groupValues?.get(1) ?: stamp.ifBlank { "-" }

@@ -11,6 +11,7 @@ import com.example.cashbookbd.ui.help.HELP_ROUTE
 import com.example.cashbookbd.ui.help.HelpScreen
 import com.example.cashbookbd.ui.importmgmt.EstimateVsActualScreen
 import com.example.cashbookbd.ui.importmgmt.ImportDashboardScreen
+import com.example.cashbookbd.ui.importmgmt.ImportFileStagesScreen
 import com.example.cashbookbd.ui.importmgmt.ImportHomeScreen
 import com.example.cashbookbd.ui.importmgmt.ImportSettingsScreen
 import com.example.cashbookbd.ui.importmgmt.LandedCostSheetScreen
@@ -48,6 +49,21 @@ fun NavGraphBuilder.importGraph(navController: NavHostController, backToLogin: (
                 navController, backToLogin,
                 initialFileId = entry.arguments?.getString(ImportMenu.ARG_FILE_ID)?.toLongOrNull(),
                 initialFileNo = entry.arguments?.getString(ImportMenu.ARG_FILE_NO).orEmpty(),
+            )
+        }
+    }
+    composable(
+        ImportMenu.ROUTE_FILE_STAGES_FILE,
+        arguments = listOf(
+            navArgument(ImportMenu.ARG_FILE_ID) { type = NavType.StringType },
+            navArgument(ImportMenu.ARG_FILE_NO) { type = NavType.StringType },
+        ),
+    ) { entry ->
+        PermissionGate(module = "import", anyOf = listOf(ImportMenu.PERM_REPORT, ImportMenu.PERM_VIEW)) {
+            ImportFileStagesScreen(
+                navController, backToLogin,
+                fileId = entry.arguments?.getString(ImportMenu.ARG_FILE_ID)?.toLongOrNull() ?: 0L,
+                fileNo = entry.arguments?.getString(ImportMenu.ARG_FILE_NO).orEmpty(),
             )
         }
     }

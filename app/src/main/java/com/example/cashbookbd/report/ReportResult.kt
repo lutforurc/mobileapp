@@ -11,6 +11,8 @@ data class ReportCell(
     val label: String,
     val value: String,
     val key: String = "",
+    /** A route this cell opens when tapped ([ReportCellLink]); null = plain text. */
+    val link: String? = null,
 )
 
 /** One record of a report, rendered as a card of label/value cells. */

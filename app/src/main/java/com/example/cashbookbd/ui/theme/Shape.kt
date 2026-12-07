@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.dp
  * they use `RoundedCornerShape(50)`/`CircleShape` because being round is their
  * meaning, not a styling choice.
  */
-val AppCornerRadius = 10.dp
+// Owner, 2026-12-07: square, like the controls and the cards. Dialogs keep [SheetCornerRadius].
+val AppCornerRadius = 0.dp
 
 /** The shape every rectangular element clips, fills and borders with. */
 val AppShape = RoundedCornerShape(AppCornerRadius)
@@ -57,8 +58,8 @@ val ControlShape = RoundedCornerShape(ControlCornerRadius)
 val CardCornerRadius = 0.dp
 val CardShape = RoundedCornerShape(CardCornerRadius)
 
-/** Design C's small corner: chips, icon tiles, a dropdown's open list. */
-val SmallCornerRadius = 12.dp
+/** Chips, icon tiles, a dropdown's open list: square too since 2026-12-07 (was design C's 12dp). */
+val SmallCornerRadius = 0.dp
 val SmallShape = RoundedCornerShape(SmallCornerRadius)
 
 /**

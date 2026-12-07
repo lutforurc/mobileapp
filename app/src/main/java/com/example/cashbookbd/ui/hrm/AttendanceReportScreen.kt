@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.FigureCard
+import com.example.cashbookbd.ui.components.FigureGrid
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
@@ -410,15 +412,20 @@ fun AttendanceReportScreen(
                             add("Approved" to AmountFormat.count(rows.count { it.approval == "approved" }))
                             add("Rejected" to AmountFormat.count(rows.count { it.approval == "rejected" }))
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            cards.forEach { (label, value) ->
-                                Card(Modifier.width(104.dp)) {
-                                    Column(Modifier.padding(8.dp)) {
-                                        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, maxLines = 2)
-                                        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
-                                    }
-                                }
-                            }
+                        val colors = MaterialTheme.appColors
+                        FigureGrid(items = cards, columns = 3) { (label, value) ->
+                            FigureCard(
+                                label = label,
+                                value = value,
+                                tone = when (label) {
+                                    "Absent/Missing", "Rejected" -> colors.danger
+                                    "Present", "Approved" -> colors.success
+                                    "Late", "Early Out", "Pending Approval", "Late Deduction Days", "Early Out Deduction Days" -> colors.warning
+                                    "Leave", "Half Day" -> colors.info
+                                    else -> null
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                     when {

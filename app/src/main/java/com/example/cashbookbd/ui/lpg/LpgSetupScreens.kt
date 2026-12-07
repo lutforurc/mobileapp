@@ -245,8 +245,8 @@ private fun LowStockDialog(low: List<JsonObject>, onClose: () -> Unit) {
             Column(Modifier.padding(top = 8.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (groups.isEmpty()) Text(stringResource(R.string.lpg_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 groups.forEach { (brand, rows) ->
-                    Column(Modifier.fillMaxWidth().border(1.dp, c.cardBorder, RoundedCornerShape(10.dp))) {
-                        Row(Modifier.fillMaxWidth().background(c.cardMuted, RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.fillMaxWidth().border(1.dp, c.cardBorder)) {
+                        Row(Modifier.fillMaxWidth().background(c.cardMuted).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(brand, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text("${rows.size}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }

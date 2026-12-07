@@ -50,6 +50,10 @@ object ImportMenu {
     /** Reached from an Import Files row (the AppList cell link appends `/{id}/{file_no}`). */
     const val ROUTE_LANDED_COST_FILE = "import/landed-cost/{fileId}/{fileNo}"
 
+    /** One file's stages as a step bar, reached from an LC Status row (`/{id}/{file_no}`). */
+    const val ROUTE_FILE_STAGES = "import/file-stages"
+    const val ROUTE_FILE_STAGES_FILE = "import/file-stages/{fileId}/{fileNo}"
+
     val all: List<ImportItem> = listOf(
         ImportItem(FILES_KEY, "Import Files", listOf(PERM_VIEW)),
         ImportItem(HS_CODES_KEY, "HS Codes", listOf(PERM_VIEW)),

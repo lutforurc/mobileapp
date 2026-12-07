@@ -155,6 +155,20 @@ fun cellText(
     highlight: Color? = null,
 ): ReportTableCell.Text = ReportTableCell.Text(text, align, bold, color, maxLines, startPadding, highlight)
 
+/** A cell that opens something: the text underlined in the action colour, tappable. */
+fun cellLink(text: String, maxLines: Int = 2, onClick: () -> Unit): ReportTableCell = ReportTableCell.Slot {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+        maxLines = maxLines,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = CellPadH, vertical = CellPadV),
+    )
+}
+
 // stickyHeader is stable on the current BOM; the opt-in only covers an older one.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -647,7 +661,9 @@ private fun <T> RowScope.RenderFooterCell(
     footerCell: ReportFooterCell,
     fixed: Boolean,
 ) {
-    val spanned = columns.subList(start, start + footerCell.colSpan)
+    // A footer that counts a column too many must not take the page down.
+    if (start >= columns.size) return
+    val spanned = columns.subList(start, (start + footerCell.colSpan).coerceAtMost(columns.size))
     val columnAlign = spanned.first().align
     val base: Modifier = spanWidth(spanned)
 
@@ -730,6 +746,14 @@ private fun <T> fitFixedColumns(
     measure: (String) -> Dp,
 ): List<ReportColumn<T>> = columns.mapIndexed { i, col ->
     val width = col.width as? ReportColWidth.Fixed ?: return@mapIndexed col
+    // The serial column is as narrow as its longest number allows, whatever
+    // width its screen wrote, and is headed "#" everywhere (owner, 2026-12-07).
+    if (col.header.trim().lowercase() in SerialHeaders) {
+        val longest = data.indices.mapNotNull { (col.render(data[it], it) as? ReportTableCell.Text)?.text }
+            .maxByOrNull { it.length }.orEmpty()
+        val fit = maxOf(measure(longest.ifEmpty { "#" }), measure("#")) + CellPadH * 2 + 2.dp
+        return@mapIndexed col.copy(header = "#", width = ReportColWidth.Fixed(fit), align = TextAlign.Center, headerAlign = TextAlign.Center)
+    }
     val cells = data.mapIndexedNotNull { index, row -> col.render(row, index) as? ReportTableCell.Text }
         .toMutableList()
     footerRows.forEach { footer ->
@@ -751,6 +775,9 @@ private fun <T> fitFixedColumns(
         }
     if (need != null && need > width.dp) col.copy(width = ReportColWidth.Fixed(need)) else col
 }
+
+/** Headers that mean "row number", lower-cased. */
+private val SerialHeaders = setOf("#", "sl", "sl.", "sl no", "sl. no.", "sl.no.", "sl no.", "s/n", "serial", "serial no")
 
 /** The widest a wrapping column grows to put its text on one line. */
 private val MaxWrapFit = 360.dp

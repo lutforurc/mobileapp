@@ -43,6 +43,7 @@ object NavigationLabels {
         "Landed Cost Sheet" to "ল্যান্ডেড কস্ট শিট",
         "Supplier Due" to "সাপ্লায়ারের বাকি",
         "LC Status" to "LC অবস্থা",
+        "File Stages" to "ফাইলের ধাপ",
         "Estimate vs Actual" to "আনুমানিক বনাম প্রকৃত",
         "Product Import History" to "পণ্যের আমদানি ইতিহাস",
         "Supplier Lead Time" to "সাপ্লায়ারের সময়",

@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.FigureCard
+import com.example.cashbookbd.ui.components.FigureGrid
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
@@ -332,22 +334,18 @@ fun ResellerAdminScreen(
                 }
                 item {
                     val o = state.overview
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
+                    FigureGrid(
+                        items = listOf(
                             "Resellers" to com.example.cashbookbd.core.AmountFormat.count(o?.get("total_resellers").n()),
                             "Active" to com.example.cashbookbd.core.AmountFormat.count(o?.get("active_resellers").n()),
                             "Companies" to com.example.cashbookbd.core.AmountFormat.count(o?.get("assigned_companies").n()),
                             "Commission" to currency(o?.get("approved_commission").n()),
                             "Paid" to currency(o?.get("paid_commission").n()),
                             "Payable" to currency(o?.get("payable_commission").n()),
-                        ).forEach { (label, value) ->
-                            Card(Modifier.width(104.dp)) {
-                                Column(Modifier.padding(8.dp)) {
-                                    Text(label, style = MaterialTheme.typography.labelSmall, color = muted)
-                                    Text(value, fontWeight = AppFontWeight.Bold, style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
-                        }
+                        ),
+                        columns = 3,
+                    ) { (label, value) ->
+                        FigureCard(label = label, value = value, modifier = Modifier.weight(1f))
                     }
                 }
                 item { SectionHeading(if (f.id != null) "Edit Reseller" else "New Reseller") }

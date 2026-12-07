@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
+import com.example.cashbookbd.ui.components.FigureCard
+import com.example.cashbookbd.ui.components.FigureRow
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
@@ -140,57 +142,11 @@ internal fun HotelOpsFigure(
     working: String? = null,
     tone: Color? = null,
     lead: Boolean = false,
-) {
-    val colors = MaterialTheme.appColors
-    val accent = tone ?: colors.action
-    Card(
-        modifier = modifier.fillMaxHeight(),
-        colors = CardDefaults.cardColors(containerColor = if (lead) accent.asTint() else MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, if (lead) accent else colors.cardBorder),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .drawBehind { drawRect(accent, size = Size(3.dp.toPx(), size.height)) }
-                .padding(start = 13.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.textMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = AppFontWeight.Bold,
-                color = tone ?: colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!working.isNullOrBlank()) {
-                Text(
-                    text = working,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
+) = FigureCard(label = label, value = value, modifier = modifier, working = working, tone = tone, lead = lead)
 
 /** A row of [HotelOpsFigure] cards, all as tall as the tallest. */
 @Composable
-internal fun HotelOpsFigureRow(content: @Composable RowScope.() -> Unit) = Row(
-    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    content = content,
-)
+internal fun HotelOpsFigureRow(content: @Composable RowScope.() -> Unit) = FigureRow(content = content)
 
 /**
  * A grid of equal-width tiles laid out [columns] to a row. A short final row

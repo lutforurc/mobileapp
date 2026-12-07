@@ -160,7 +160,7 @@ fun GenericReportScreen(
             // One lazy list: the filters (and the loading / empty / error
             // state, and the summary tiles) are the table's `above` slot, the
             // rows compose on demand.
-            ReportRowList(uiState, editor) {
+            ReportRowList(uiState, editor, onLink = { navController.navigate(it) }) {
                 CompactFields {
                     FilterCard(
                         state = uiState,
@@ -594,6 +594,7 @@ private fun ReportResults(
 private fun ReportRowList(
     state: GenericReportUiState,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    onLink: (String) -> Unit = {},
     above: @Composable () -> Unit,
 ) {
     val result = state.result?.takeIf { state.showsResult }
@@ -639,6 +640,7 @@ private fun ReportRowList(
     GenericReportTable(
         table = table,
         editor = editor,
+        onLink = onLink,
         ledgerFooterLine = ledgerFooter,
         showTable = result != null && table.columns.isNotEmpty(),
         reloading = state.isReportLoading && state.result != null,
@@ -795,6 +797,7 @@ private fun KpiCard(style: KpiStyle, value: String, modifier: Modifier = Modifie
 private fun GenericReportTable(
     table: TableModel,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    onLink: (String) -> Unit = {},
     /** The Ledger Details one-line footer (Opening … Closing); null elsewhere. */
     ledgerFooterLine: String? = null,
     showTable: Boolean = true,
@@ -839,6 +842,7 @@ private fun GenericReportTable(
                 null
             },
             editor = editable,
+            onLink = onLink,
         )
     }
     val footerRows = remember(table, ledgerFooterLine, showVouchers, editable) { when {
@@ -910,12 +914,11 @@ private fun buildGenericColumns(
     rowHighlights: List<Color?>,
     voucherColumn: VoucherColumn? = null,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    onLink: (String) -> Unit = {},
 ): List<ReportColumn<List<String>>> = buildList {
-    // As narrow as its longest number allows (owner, 2026-12-07): 8dp a digit
-    // plus the cell's own padding, so "9" takes 24dp and "1000" takes 48dp.
-    val serialDigits = maxOf(table.serials.maxOfOrNull { it.length } ?: 0, table.rows.size.toString().length)
     add(
-        ReportColumn("#", ReportColWidth.Fixed((16 + 8 * serialDigits).dp), TextAlign.Center) { _, index ->
+        // The table itself narrows a serial column to its longest number.
+        ReportColumn("#", ReportColWidth.Fixed(24.dp), TextAlign.Center) { _, index ->
             cellText(table.serials.getOrNull(index) ?: (index + 1).toString(), align = TextAlign.Center)
         },
     )
@@ -930,6 +933,10 @@ private fun buildGenericColumns(
                 ),
                 align = align,
             ) { row, index ->
+                // A cell the report makes a link (LC Status: File No, LC No).
+                table.links.getOrNull(index)?.getOrNull(ci)?.let { route ->
+                    return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) { onLink(route) }
+                }
                 cellText(
                     row.getOrNull(ci).orEmpty(),
                     align = align,
@@ -1021,6 +1028,8 @@ private data class TableModel(
     val edits: List<com.example.cashbookbd.navigation.VoucherEditRow?> = emptyList(),
     /** Per column, a width the report asked for; null = the default by type. */
     val widths: List<Dp?> = emptyList(),
+    /** Per row, per column: the route the cell opens (null = plain text); empty = no links. */
+    val links: List<List<String?>> = emptyList(),
 )
 
 /**
@@ -1109,6 +1118,10 @@ private fun buildTable(
             // Numbered within each band; the summary line takes no number.
             var n = 0
             rows.map { if (it.isSummary) { n = 0; "" } else (++n).toString() }
+        },
+        links = if (rows.none { r -> r.cells.any { it.link != null } }) emptyList() else rows.map { row ->
+            val byLabel = row.cells.associate { it.label to it.link }
+            columns.map { byLabel[it] }
         },
     )
 }

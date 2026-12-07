@@ -281,10 +281,19 @@ class GenericReportRepository(
                 val narrowed = if (narrowProductId.isBlank()) raw
                     else raw.filter { matchesProduct(it, narrowProductId, narrowProductLabel) }
                 val rows = config.runningBalance?.let { applyRunningBalance(payload, narrowed, it) } ?: narrowed
-                rows.map { it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }) }
+                rows.map { withCellLinks(it, it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }), config.cellLink) }
             }
         }
         return built.withPhoneFormat(config).withVehicleFormat(config)
+    }
+
+    /** Marks the [link]'s columns with the route their row opens. */
+    private fun withCellLinks(raw: JsonElement, row: ReportRow, link: com.example.cashbookbd.report.ReportCellLink?): ReportRow {
+        val obj = raw.takeIf { link != null && it.isJsonObject }?.asJsonObject ?: return row
+        val id = obj.get(link!!.idKey)?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } ?: return row
+        val label = obj.get(link.labelKey)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+        val route = "${link.routePrefix}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label.ifBlank { "-" })}"
+        return row.copy(cells = row.cells.map { if (it.key in link.columns && it.value.isNotBlank()) it.copy(link = route) else it })
     }
 
     /**
@@ -856,16 +865,9 @@ class GenericReportRepository(
         return result
     }
 
-    /** yyyy-MM-dd (or an ISO datetime) -> dd/MM/yyyy; anything else passes through. */
-    private fun reformatIsoDate(raw: String): String {
-        val datePart = raw.trim().substringBefore('T').substringBefore(' ')
-        val parts = datePart.split('-')
-        if (parts.size == 3 && parts[0].length == 4 && parts.all { it.toIntOrNull() != null }) {
-            val (y, m, d) = parts
-            return "${d.padStart(2, '0')}/${m.padStart(2, '0')}/$y"
-        }
-        return raw
-    }
+    /** yyyy-MM-dd (or an ISO datetime) in the branch's Date Format; anything else passes through. */
+    private fun reformatIsoDate(raw: String): String =
+        com.example.cashbookbd.core.DateFormat.auto(raw, time = false) ?: raw
 
     /**
      * The first non-blank value at [paths] within a raw row, for highlight-rule
@@ -929,7 +931,8 @@ class GenericReportRepository(
                 // A numeric zero renders as "-" everywhere in report tables.
                 number != null && text.isNotBlank() && number == 0.0 -> "-"
                 number != null && text.isNotBlank() -> AmountFormat.format(number)
-                else -> text
+                // A raw date or timestamp reads in the branch's Date Format.
+                else -> com.example.cashbookbd.core.DateFormat.auto(text) ?: text
             }
         }
         element.isJsonArray -> "${element.asJsonArray.size()} item(s)"

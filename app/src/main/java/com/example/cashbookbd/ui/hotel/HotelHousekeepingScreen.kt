@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -73,7 +74,6 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.theme.appColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -670,15 +670,7 @@ private fun HkRoomCard(
                         else -> return@forEach
                     }
                     // The word stays as the accessibility label; the eye reads the icon.
-                    androidx.compose.material3.OutlinedIconButton(
-                        onClick = { onMove(room, s.id) },
-                        enabled = !saving,
-                        modifier = Modifier.size(32.dp),
-                        shape = AppShape,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                    ) {
-                        Icon(icon, contentDescription = s.name, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                    }
+                    RowIconButton(icon, s.name, enabled = !saving) { onMove(room, s.id) }
                 }
             }
         }
