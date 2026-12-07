@@ -251,6 +251,10 @@ fun <T> ReportTable(
             }
         }
     }
+    // "Total" in the narrow serial column would be cut to "..."; it runs on over
+    // the blank cells beside it instead.
+    @Suppress("NAME_SHADOWING")
+    val footerRows = remember(footerRows, columns) { footerRows.map { spreadSerialLabel(it, columns) } }
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
 
@@ -774,6 +778,23 @@ private fun <T> fitFixedColumns(
             if (it.maxLines > 1) minOf(w, MaxWrapFit) else w
         }
     if (need != null && need > width.dp) col.copy(width = ReportColWidth.Fixed(need)) else col
+}
+
+/**
+ * A footer whose label sits alone in the serial column, with blank cells after
+ * it: the label takes those cells too, so it reads in full.
+ */
+private fun <T> spreadSerialLabel(footer: List<ReportFooterCell>, columns: List<ReportColumn<T>>): List<ReportFooterCell> {
+    val first = footer.firstOrNull() ?: return footer
+    val label = first.cell as? ReportTableCell.Text ?: return footer
+    if (first.colSpan != 1 || label.text.isBlank() || columns.firstOrNull()?.header != "#") return footer
+    val blanks = footer.drop(1).takeWhile {
+        it.cell == ReportTableCell.Empty || (it.cell as? ReportTableCell.Text)?.text?.isBlank() == true
+    }
+    val span = 1 + blanks.sumOf { it.colSpan }
+    // A span that mixes fixed and weighted columns would lose its fixed widths (see spanWidth).
+    if (blanks.isEmpty() || span > columns.size || columns.take(span).any { it.width !is ReportColWidth.Fixed }) return footer
+    return listOf(ReportFooterCell(label.copy(align = label.align ?: TextAlign.Start), span)) + footer.drop(1 + blanks.size)
 }
 
 /** Headers that mean "row number", lower-cased. */

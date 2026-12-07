@@ -40,7 +40,7 @@ data class DueAging(
     val buckets: List<AgingBucket>,
 )
 
-data class LowStockItem(val name: String, val stock: Double, val orderLevel: Double)
+data class LowStockItem(val name: String, val stock: Double, val orderLevel: Double, val code: String = "")
 
 data class LowStock(
     /** "order_level" (items at/under their reorder level) or "lowest" (no levels set). */
@@ -216,6 +216,7 @@ class DashboardRepository(
                             stock = item.num("stock"),
                             // camelCase from the PHP service, unlike the rest of the API.
                             orderLevel = item.num("orderLevel"),
+                            code = item.get("code")?.takeUnless { it.isJsonNull }?.asString.orEmpty(),
                         )
                     }
                     .orEmpty(),

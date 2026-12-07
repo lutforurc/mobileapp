@@ -34,6 +34,7 @@ data class Dashboard(
 data class TopProduct(
     val name: String,
     val quantity: Double,
+    val code: String = "",
 )
 
 /** One branch's block in the H/O panel: its heading, rows and subtotal. */
@@ -70,6 +71,7 @@ fun DashboardPayload.toDashboard(): Dashboard {
         TopProduct(
             name = it.name?.trim().orEmpty().ifBlank { "Unnamed product" },
             quantity = it.qty.toAmount(),
+            code = it.code?.trim().orEmpty(),
         )
     }
 

@@ -123,6 +123,7 @@ object CurrentBranchCache {
      */
     fun clear() {
         value = null
+        com.example.cashbookbd.core.ProductLabel.branchSaysTiles = false
     }
 
     suspend fun load(api: WebApi, force: Boolean = false): CurrentBranchInfo? {
@@ -146,6 +147,8 @@ object CurrentBranchCache {
             isRealEstate = o.flag("is_real_estate"),
         )
         value = info
+        // A Tiles and Sanitary branch shows every product with its code first.
+        com.example.cashbookbd.core.ProductLabel.branchSaysTiles = info.isTilesBranch
         return info
     }
 }

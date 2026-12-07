@@ -87,6 +87,8 @@ data class MonthlyTopProductsPayload(
 data class TopProductDto(
     @SerializedName("product_id") val productId: Long? = null,
     @SerializedName("name") val name: String? = null,
+    /** The product's code, once the server sends it (Tiles and Sanitary shows it before the name). */
+    @SerializedName("code") val code: String? = null,
     @SerializedName("qty") val qty: String? = null,
 )
 

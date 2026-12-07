@@ -548,7 +548,7 @@ class TradeLedgerRepository(
         val name = product?.text("name")?.trim().orEmpty()
         val category = product?.obj("category")?.text("name")?.trim().orEmpty()
         val code = product?.text("code")?.trim().orEmpty()
-        if (!showCategory || category.isEmpty()) return name
+        if (!showCategory || category.isEmpty()) return com.example.cashbookbd.core.ProductLabel.shown(code, name)
         val carried = name.lowercase().contains(category.lowercase())
         return buildString {
             if (!carried) append(category).append(' ')

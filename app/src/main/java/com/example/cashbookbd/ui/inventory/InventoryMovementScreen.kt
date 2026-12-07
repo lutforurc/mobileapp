@@ -417,7 +417,7 @@ private fun TransferLinesList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(line.product.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                        Text(com.example.cashbookbd.core.ProductLabel.shown(line.product.code, line.product.name), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                         val details = buildList {
                             add("Qty ${AmountFormat.format(line.qty)}" +
                                 line.product.unit.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty())
@@ -470,7 +470,7 @@ private fun MaterialLinesList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(line.product.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                        Text(com.example.cashbookbd.core.ProductLabel.shown(line.product.code, line.product.name), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                         Text(
                             text = "Qty ${AmountFormat.format(line.qty)}" +
                                 line.product.unit.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty(),

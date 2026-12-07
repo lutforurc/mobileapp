@@ -577,6 +577,10 @@ class GenericReportRepository(
         return cells
     }
 
+    /** Row keys that hold a product's name / its code when a report does not say (Tiles and Sanitary). */
+    private val AUTO_PRODUCT_NAME_KEYS = setOf("product_name", "item_name")
+    private val AUTO_PRODUCT_CODE_KEYS = listOf("product_code", "item_code", "code")
+
     private fun JsonElement.toReportRow(
         hidden: Set<String> = emptySet(),
         zeroDash: Set<String> = emptySet(),
@@ -609,22 +613,34 @@ class GenericReportRepository(
             var highlightLabel: String? = null
             // The product's code, read before the code cells are dropped: it
             // rides in front of the name ("CODE - NAME") instead of a column.
+            // A Tiles and Sanitary branch reads "CODE - NAME" in every report
+            // (owner, 2026-12-07): where the report did not ask for it, the
+            // row's own product name and code are found by their usual keys.
+            val autoLabelKey = if (productLabelKey == null && com.example.cashbookbd.core.ProductLabel.codeFirst) {
+                obj.keySet().map { it.lowercase(Locale.US) }.firstOrNull { it in AUTO_PRODUCT_NAME_KEYS }
+            } else {
+                null
+            }
+            val productLabelKey = productLabelKey ?: autoLabelKey
             val productCode = if (productLabelKey != null) {
                 // The configured names first; then any key that plainly is a
                 // code ("item_code", "product_code_no"), so a report whose
                 // payload words it differently still reads "CODE - NAME".
                 val exact = obj.entrySet().firstOrNull {
-                    it.key.lowercase(Locale.US) in productCodeKeys
+                    it.key.lowercase(Locale.US) in (if (autoLabelKey != null) AUTO_PRODUCT_CODE_KEYS else productCodeKeys)
                 }
-                val named = exact ?: obj.entrySet().firstOrNull {
+                // Found by guesswork only where the report named its product cell.
+                val named = exact ?: if (autoLabelKey != null) null else obj.entrySet().firstOrNull {
                     it.key.lowercase(Locale.US).contains("code")
                 }
-                named?.value?.let { rawText(it) }.orEmpty()
+                named?.value?.takeUnless { it.isJsonNull }?.let { rawText(it) }.orEmpty()
             } else {
                 ""
             }
             val cells = obj.entrySet()
                 .filterNot { it.key.lowercase(Locale.US) in hidden }
+                // The code now rides in front of the name; its own column goes.
+                .filterNot { autoLabelKey != null && it.key.lowercase(Locale.US) in AUTO_PRODUCT_CODE_KEYS }
                 .map { entry ->
                     val keyLower = entry.key.lowercase(Locale.US)
                     var value = when {

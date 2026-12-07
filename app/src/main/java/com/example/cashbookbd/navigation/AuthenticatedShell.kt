@@ -188,6 +188,11 @@ fun AuthenticatedShell(
     val inAppMessages = remember { ServiceLocator.provideInAppMessageManager(context) }
     val inAppState by inAppMessages.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { inAppMessages.ensureLoaded() }
+    // The branch's own facts (one read per session, cached): they say whether
+    // this is a Tiles and Sanitary shop, where products read "CODE - NAME".
+    LaunchedEffect(Unit) {
+        com.example.cashbookbd.ui.invoice.CurrentBranchCache.load(ServiceLocator.provideWebApi(context))
+    }
 
     // The single "Reports" section: any report its own menu lists.
     val canReports = com.example.cashbookbd.ui.reports.reportsMenuItems(sessionState.permissions, sessionState.settings?.businessTypeId, sessionState.settings).isNotEmpty()

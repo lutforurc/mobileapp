@@ -72,6 +72,11 @@ data class AppListColumn(
      * web's `sortKey`). Null = the header is inert.
      */
     val sortKey: String? = null,
+    /**
+     * For a product-name column: the row key of the product's code. On a Tiles
+     * and Sanitary branch the cell then reads "CODE - NAME" (ProductLabel.shown).
+     */
+    val productCodeKey: String? = null,
 )
 
 /**
@@ -84,6 +89,8 @@ data class ListCellLink(
     val routePrefix: String,
     val idKey: String = "id",
     val labelKey: String = "order_number",
+    /** Other columns of the same row that open another screen: column key → its route prefix. */
+    val alsoColumns: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -686,7 +693,7 @@ object AppLists {
             method = ListMethod.GET,
             params = mapOf("search" to ""),
             columns = listOf(
-                AppListColumn("name", "Product", sortKey = "name"),
+                AppListColumn("name", "Product", sortKey = "name", productCodeKey = "code"),
                 AppListColumn("category", "Category", sortKey = "category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit", sortKey = "unit"),
@@ -794,7 +801,7 @@ object AppLists {
             endpoint = "product/low-stock",
             method = ListMethod.GET,
             columns = listOf(
-                AppListColumn("name", "Product"),
+                AppListColumn("name", "Product", productCodeKey = "code"),
                 AppListColumn("category", "Category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit"),
@@ -813,7 +820,7 @@ object AppLists {
             endpoint = "product/negative-stock",
             method = ListMethod.GET,
             columns = listOf(
-                AppListColumn("name", "Product"),
+                AppListColumn("name", "Product", productCodeKey = "code"),
                 AppListColumn("category", "Category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit"),
@@ -832,7 +839,7 @@ object AppLists {
             // The web's default idle window (90 days).
             params = mapOf("days" to "90"),
             columns = listOf(
-                AppListColumn("name", "Product"),
+                AppListColumn("name", "Product", productCodeKey = "code"),
                 AppListColumn("category", "Category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit"),
@@ -851,7 +858,7 @@ object AppLists {
             endpoint = "product/warehouse-difference",
             method = ListMethod.GET,
             columns = listOf(
-                AppListColumn("name", "Product"),
+                AppListColumn("name", "Product", productCodeKey = "code"),
                 AppListColumn("category", "Category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit"),
@@ -1143,6 +1150,8 @@ object AppLists {
                 routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_LANDED_COST,
                 idKey = "id",
                 labelKey = "file_no",
+                // The LC No opens the file's stages, as it does on LC Status.
+                alsoColumns = mapOf("lc_no" to com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_FILE_STAGES),
             ),
         ),
         // The company's HS code master. Save is one upsert endpoint taking

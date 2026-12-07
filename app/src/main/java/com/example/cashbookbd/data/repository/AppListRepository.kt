@@ -306,6 +306,12 @@ class AppListRepository(
                         formatOrderOutstanding(obj, col.key)
                     } else {
                         format(dotGet(obj, col.key), numeric = col.numeric, valueMap = col.valueMap, cellFormat = col.format)
+                    }.let { shown ->
+                        // A product on a Tiles and Sanitary branch reads "CODE - NAME".
+                        val code = col.productCodeKey?.let { dotGet(obj, it) }?.takeUnless { it.isJsonNull }
+                            ?.takeIf { it.isJsonPrimitive }?.asString
+                        if (code.isNullOrBlank() || shown.isBlank() || shown == "-") shown
+                        else com.example.cashbookbd.core.ProductLabel.shown(code, shown)
                     }
                     val subline = col.sublineKey
                         ?.let { format(dotGet(obj, it), numeric = false) }

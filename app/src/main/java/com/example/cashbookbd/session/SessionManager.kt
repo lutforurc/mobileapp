@@ -48,6 +48,9 @@ class SessionManager {
         // one having to observe the session itself.
         AmountFormat.setDecimalPlaces(settings.decimalPlaces)
         com.example.cashbookbd.core.DateFormat.setBranchFormat(settings.dateFormat)
+        // A Tiles and Sanitary branch (the flag, or the trade's name) shows every product with its code first.
+        com.example.cashbookbd.core.ProductLabel.settingsSayTiles = settings.isTilesAndSanitary ||
+            com.example.cashbookbd.ui.invoice.TilesBranch.matches(settings.branchBusinessType)
         _state.update {
             it.copy(
                 settings = settings,
@@ -61,6 +64,7 @@ class SessionManager {
     /** Drop all session state (called on logout). */
     fun clear() {
         AmountFormat.setDecimalPlaces(null)
+        com.example.cashbookbd.core.ProductLabel.settingsSayTiles = false
         _state.value = State()
     }
 

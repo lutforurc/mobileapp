@@ -67,7 +67,8 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.IconBadge
-import com.example.cashbookbd.ui.components.KpiTile
+import com.example.cashbookbd.ui.components.FigureCard
+import com.example.cashbookbd.ui.components.FigureRow
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
 import com.example.cashbookbd.ui.components.MenuListRow
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -233,19 +234,21 @@ fun ImportDashboardScreen(navController: NavHostController, onLogout: () -> Unit
             LoadedBody(loader, refresh, onLogout) { body ->
                 val data = body.jPayload()
                 val tiles = data.jObj("tiles") ?: JsonObject()
-                TILES.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { (key, label, hint) ->
-                            val v = tiles.jNum(key)
-                            KpiTile(
-                                label = label,
-                                value = if (key in MONEY_TILES) kitMoneyDash(v) else count(v),
-                                caption = hint,
-                                accent = if (key in WARN_TILES && v > 0) MaterialTheme.appColors.danger else null,
-                                modifier = Modifier.weight(1f),
-                            )
+                // Two cards to a row; the odd one out (the payable) takes the full width.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TILES.chunked(2).forEach { pair ->
+                        FigureRow {
+                            pair.forEach { (key, label, hint) ->
+                                val v = tiles.jNum(key)
+                                FigureCard(
+                                    label = label,
+                                    value = if (key in MONEY_TILES) kitMoneyDash(v) else count(v),
+                                    working = hint,
+                                    tone = if (key in WARN_TILES && v > 0) MaterialTheme.appColors.danger else null,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
 
@@ -265,9 +268,7 @@ fun ImportDashboardScreen(navController: NavHostController, onLogout: () -> Unit
                 val danger = MaterialTheme.appColors.danger
                 ReportTable(
                     columns = listOf(
-                        ReportColumn<JsonObject>("FILE", ReportColWidth.Fixed(110.dp)) { r, _ ->
-                            cellText(r.jStr("file_no").ifBlank { "#" + r.jStr("file_id") }, bold = true)
-                        },
+                        ReportColumn<JsonObject>("FILE", ReportColWidth.Fixed(110.dp)) { r, _ -> fileLink(r, navController) },
                         ReportColumn<JsonObject>("ALERT", ReportColWidth.Fixed(240.dp)) { r, _ ->
                             val days = r.jInt("days_left")
                             cellText(
@@ -631,7 +632,7 @@ fun EstimateVsActualScreen(navController: NavHostController, onLogout: () -> Uni
                     SectionTitle("By file", "")
                     ReportTable(
                         columns = listOf(
-                            ReportColumn<JsonObject>("FILE NO", ReportColWidth.Fixed(110.dp)) { r, _ -> cellText(r.jStr("file_no")) },
+                            ReportColumn<JsonObject>("FILE NO", ReportColWidth.Fixed(110.dp)) { r, _ -> fileLink(r, navController) },
                             ReportColumn<JsonObject>("COST TYPE", ReportColWidth.Fixed(140.dp)) { r, _ -> cellText(ImportMenu.costTypeLabel(r.jStr("cost_type"))) },
                             ReportColumn<JsonObject>("ESTIMATE (BDT)", ReportColWidth.Fixed(110.dp), TextAlign.End) { r, _ -> cellText(kitMoneyDash(r.jNum("estimate_bdt"))) },
                             ReportColumn<JsonObject>("ACTUAL (BDT)", ReportColWidth.Fixed(110.dp), TextAlign.End) { r, _ -> cellText(kitMoneyDash(r.jNum("actual_bdt"))) },
@@ -661,6 +662,16 @@ private val FILE_STAGES = listOf(
     FileStage("posted", Icons.Rounded.Inventory2, "Stock and costs posted"),
     FileStage("closed", Icons.Rounded.Lock, "File closed"),
 )
+
+/** A row's File No as a link to that file's stages (the row carries file_id and file_no). */
+private fun fileLink(row: JsonObject, navController: NavHostController): com.example.cashbookbd.ui.reports.ReportTableCell {
+    val id = row.jStr("file_id")
+    val no = row.jStr("file_no").ifBlank { "#$id" }
+    if (id.isBlank()) return cellText(no)
+    return com.example.cashbookbd.ui.reports.cellLink(no) {
+        navController.navigate("${ImportMenu.ROUTE_FILE_STAGES}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(no)}")
+    }
+}
 
 private fun day(value: String): String = dmy(value).takeIf { it != "-" }.orEmpty()
 

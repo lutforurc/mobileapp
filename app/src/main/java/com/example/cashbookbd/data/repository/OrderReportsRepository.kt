@@ -272,7 +272,7 @@ class OrderReportsRepository(
                 ?: accDetails.firstNotNullOfOrNull { it.obj("coa_l4")?.str("name") }
                 ?: "-"
             val hasMaster = salesMaster != null || purchaseMaster != null
-            val productLine = if (hasMaster) productName.ifBlank { "-" } else primaryLedgerName
+            val productLine = if (hasMaster) com.example.cashbookbd.core.ProductLabel.shown(product?.str("code"), productName).ifBlank { "-" } else primaryLedgerName
             val remarks = accDetails.firstOrNull()?.str("remarks").orEmpty()
 
             // total = sales.total ?: purchase.total ?: max(Σdebit, Σcredit)

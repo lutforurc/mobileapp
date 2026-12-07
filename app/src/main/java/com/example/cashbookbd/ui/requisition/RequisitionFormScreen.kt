@@ -268,7 +268,7 @@ private fun RequisitionLinesTable(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1.5f)) {
-                        Text(line.item.name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                        Text(com.example.cashbookbd.core.ProductLabel.shown(line.item.code, line.item.name), style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         if (line.remarks.isNotBlank()) {
                             Text(
                                 text = line.remarks,

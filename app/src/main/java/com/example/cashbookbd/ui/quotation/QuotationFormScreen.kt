@@ -167,6 +167,8 @@ data class QuoteLine(
     val key: Long = nextKey.getAndIncrement(),
     val productId: String = "",
     val productName: String = "",
+    /** The product's own code — shown before the name on a Tiles and Sanitary branch; never posted. */
+    val productCode: String = "",
     val unitId: String = "",
     val unitName: String = "",
     val description: String = "",
@@ -210,7 +212,7 @@ data class QuotationFormUiState(
     val probe: String get() = "${prospectMobile.filter(Char::isDigit)}|${prospectName.trim().lowercase()}"
 }
 
-private class ProductHit(val name: String, val salesPrice: String, val unit: String)
+private class ProductHit(val name: String, val salesPrice: String, val unit: String, val code: String)
 
 class QuotationFormViewModel(
     private val quotationId: Long?,
@@ -258,6 +260,7 @@ class QuotationFormViewModel(
             QuoteLine(
                 productId = i.jStr("product_id"),
                 productName = i.jStr("product_name"),
+                productCode = i.jStr("product_code"),
                 unitId = i.jStr("unit_id"),
                 unitName = i.jStr("unit_name"),
                 description = i.jStr("description"),
@@ -357,7 +360,7 @@ class QuotationFormViewModel(
                 val arr = r.data.get("data").jAsArr() ?: r.data.get("data").jAsObj()?.get("data").jAsArr()
                 val rows = arr?.jObjects().orEmpty()
                 productCache = productCache + rows.associate { o ->
-                    o.jStr("value") to ProductHit(o.jStr("label"), o.jStr("label_4"), o.jStr("label_5"))
+                    o.jStr("value") to ProductHit(o.jStr("label"), o.jStr("label_4"), o.jStr("label_5"), o.jStr("code"))
                 }
                 Resource.Success(
                     rows.map { o ->
@@ -379,6 +382,7 @@ class QuotationFormViewModel(
             line.copy(
                 productId = option.id,
                 productName = hit?.name ?: option.label,
+                productCode = hit?.code.orEmpty(),
                 unitName = hit?.unit.orEmpty(),
                 unitId = "",
                 // The sales price fills an empty rate only; a typed rate stays.
@@ -388,7 +392,7 @@ class QuotationFormViewModel(
         }
     }
 
-    fun onProductCleared(key: Long) = setLine(key) { it.copy(productId = "", productName = "", unitName = "", unitId = "") }
+    fun onProductCleared(key: Long) = setLine(key) { it.copy(productId = "", productName = "", productCode = "", unitName = "", unitId = "") }
     fun onDescription(key: Long, v: String) = setLine(key) { it.copy(description = v) }
     fun onQty(key: Long, v: String) = setLine(key) { it.copy(qty = v.decimalOnly()) }
     fun onRate(key: Long, v: String) = setLine(key) { it.copy(rate = v.decimalOnly()) }
@@ -616,7 +620,7 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("${index + 1}.", fontWeight = AppFontWeight.SemiBold)
                         SearchableSelectDropdown(
-                            selected = line.productId.takeIf { it.isNotBlank() }?.let { SelectorOption(it, line.productName, line.unitName.ifBlank { null }) },
+                            selected = line.productId.takeIf { it.isNotBlank() }?.let { SelectorOption(it, com.example.cashbookbd.core.ProductLabel.shown(line.productCode, line.productName), line.unitName.ifBlank { null }) },
                             onSelected = { viewModel.onProduct(line.key, it) },
                             search = viewModel::searchProducts,
                             label = "Product",

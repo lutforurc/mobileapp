@@ -827,7 +827,7 @@ private fun LowStockSection(lowStock: LowStock) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = item.name,
+                        text = com.example.cashbookbd.core.ProductLabel.shown(item.code, item.name),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -954,7 +954,7 @@ private fun TopProductsSection(
                     modifier = Modifier.width(32.dp),
                 )
                 Text(
-                    text = product.name,
+                    text = com.example.cashbookbd.core.ProductLabel.shown(product.code, product.name),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )

@@ -216,12 +216,11 @@ fun AppListScreen(
                     onMeasureEdit = viewModel::startMeasureEdit,
                     onView = { viewRow = it.raw },
                     onSort = viewModel::onSort,
-                    onCellLink = { row ->
-                        val link = state.cellLink ?: return@ListBody
+                    onCellLink = { row, routePrefix ->
                         val id = row.linkId ?: return@ListBody
                         val label = row.linkLabel.orEmpty()
                         navController.navigate(
-                            "${link.routePrefix}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label)}"
+                            "$routePrefix/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label)}"
                         )
                     },
                 )
@@ -575,7 +574,7 @@ private fun ListBody(
     onMeasureEdit: (AppListRow) -> Unit = {},
     onView: (AppListRow) -> Unit = {},
     onSort: (com.example.cashbookbd.ui.reports.TableSortChoice?) -> Unit = {},
-    onCellLink: (AppListRow) -> Unit = {},
+    onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
 ) {
     when {
         // First load only: a reload keeps the rows up under the overlay.
@@ -688,7 +687,7 @@ private fun buildColumns(
     onHistory: (AppListRow) -> Unit,
     onDeepDelete: (AppListRow) -> Unit = {},
     onMeasureEdit: (AppListRow) -> Unit = {},
-    onCellLink: (AppListRow) -> Unit = {},
+    onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
     onView: (AppListRow) -> Unit = {},
 ): List<ReportColumn<AppListRow>> = buildList {
     // Serials continue across pages, as on the web: page 2 of 10 starts at 11.
@@ -713,8 +712,9 @@ private fun buildColumns(
                 val text = row.cells.getOrNull(ci).orEmpty()
                 // A column the spec makes a link (the web's clickable Order No.)
                 // draws underlined and hands the tap to the screen's navigator.
-                if (state.cellLink?.columnKey == col.key) {
-                    com.example.cashbookbd.ui.reports.cellLink(text, maxLines = lines) { onCellLink(row) }
+                val linkTo = state.cellLink?.let { if (it.columnKey == col.key) it.routePrefix else it.alsoColumns[col.key] }
+                if (linkTo != null && text.isNotBlank() && text != "-") {
+                    com.example.cashbookbd.ui.reports.cellLink(text, maxLines = lines) { onCellLink(row, linkTo) }
                 } else {
                     cellText(text, align = align, maxLines = lines)
                 }

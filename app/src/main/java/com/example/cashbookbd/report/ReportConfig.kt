@@ -1569,8 +1569,8 @@ object ReportMenu {
                 "selected_date" to "তারিখ",
                 "sales" to "বিতরণ",
                 "downpayment" to "ডাউন পেমেন্ট",
-                "kistyaday" to "কিস্তি আদায়",
-                "cashsales" to "নগদ বিক্রয়",
+                "kistyaday" to "কিস্তি আদায়",
+                "cashsales" to "নগদ বিক্রয়",
                 "expenditure" to "খরচ",
                 "comments" to "মন্তব্য",
             ),
@@ -2360,6 +2360,13 @@ object ReportMenu {
             ledgerParam = "supplier_id",
             ledgerRequired = false,
             hiddenColumns = listOf("file_id"),
+            // File No opens the file's stages, top to bottom.
+            cellLink = ReportCellLink(
+                columns = listOf("file_no"),
+                routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_FILE_STAGES,
+                idKey = "file_id",
+                labelKey = "file_no",
+            ),
             columnOrder = listOf(
                 "file_no", "pi_date", "pi_no", "supplier_name", "status", "currency",
                 "total_foreign", "total_bdt", "landed_cost_bdt", "landed_bdt",
@@ -2397,6 +2404,13 @@ object ReportMenu {
             ledgerParam = "supplier_id",
             ledgerRequired = false,
             hiddenColumns = listOf("file_id"),
+            // File No opens the file's stages, top to bottom.
+            cellLink = ReportCellLink(
+                columns = listOf("file_no"),
+                routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_FILE_STAGES,
+                idKey = "file_id",
+                labelKey = "file_no",
+            ),
             columnLabels = mapOf(
                 "file_no" to "File No", "supplier_name" to "Supplier",
                 "total_foreign" to "Total (Foreign)", "paid_foreign" to "Paid (Foreign)",
@@ -2462,6 +2476,13 @@ object ReportMenu {
                 ReportSelector(paramKey = "product_id", label = "Select Product", source = ReportSelectorSource.PRODUCT),
             ),
             hiddenColumns = listOf("file_id"),
+            // File No opens the file's stages, top to bottom.
+            cellLink = ReportCellLink(
+                columns = listOf("file_no"),
+                routePrefix = com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_FILE_STAGES,
+                idKey = "file_id",
+                labelKey = "file_no",
+            ),
             columnLabels = mapOf(
                 "file_no" to "File No", "supplier_name" to "Supplier",
                 "unit_price_foreign" to "Unit Price (Foreign)", "fx_rate" to "FX Rate",
