@@ -7,7 +7,7 @@ import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.CardShape
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1253,7 +1253,7 @@ private fun FilterApprovalHeader() {
                 .size(36.dp)
                 .background(
                     MaterialTheme.appColors.primaryTint,
-                    AppShape,
+                    CardShape,
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -1293,7 +1293,7 @@ private fun AttendanceListHeader(count: Int) {
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .background(MaterialTheme.appColors.primaryTint, AppShape),
+                .background(MaterialTheme.appColors.primaryTint, CardShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1351,8 +1351,8 @@ private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceE
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(AppShape)
-            .border(1.dp, border, AppShape),
+            .clip(CardShape)
+            .border(1.dp, border, CardShape),
     ) {
         Column(Modifier.horizontalScroll(hScroll)) {
             Row(
@@ -1406,7 +1406,7 @@ private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceE
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .background(MaterialTheme.colorScheme.primary, AppShape),
+                                    .background(MaterialTheme.colorScheme.primary, CardShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(

@@ -897,7 +897,6 @@ private fun GenericReportTable(
     }
 }
 
-private val COL_SL = 48.dp
 private val COL_VOUCHER = 96.dp
 
 /** The trailing thumbnail column's context, captured outside the render lambdas. */
@@ -912,8 +911,11 @@ private fun buildGenericColumns(
     voucherColumn: VoucherColumn? = null,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
 ): List<ReportColumn<List<String>>> = buildList {
+    // As narrow as its longest number allows (owner, 2026-12-07): 8dp a digit
+    // plus the cell's own padding, so "9" takes 24dp and "1000" takes 48dp.
+    val serialDigits = maxOf(table.serials.maxOfOrNull { it.length } ?: 0, table.rows.size.toString().length)
     add(
-        ReportColumn("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { _, index ->
+        ReportColumn("#", ReportColWidth.Fixed((16 + 8 * serialDigits).dp), TextAlign.Center) { _, index ->
             cellText(table.serials.getOrNull(index) ?: (index + 1).toString(), align = TextAlign.Center)
         },
     )

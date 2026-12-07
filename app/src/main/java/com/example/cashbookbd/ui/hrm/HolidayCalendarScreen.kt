@@ -1,7 +1,7 @@
 package com.example.cashbookbd.ui.hrm
 
 import com.example.cashbookbd.ui.theme.ScreenGutter
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.CardShape
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
@@ -645,8 +645,8 @@ private fun LegendChip(color: androidx.compose.ui.graphics.Color, label: String)
         Box(
             modifier = Modifier
                 .size(12.dp)
-                .background(color, AppShape)
-                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, AppShape),
+                .background(color, CardShape)
+                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, CardShape),
         )
         Spacer(Modifier.width(4.dp))
         Text(

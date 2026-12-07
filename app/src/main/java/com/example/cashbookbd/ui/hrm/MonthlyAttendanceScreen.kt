@@ -2,7 +2,7 @@ package com.example.cashbookbd.ui.hrm
 
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.CardShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.brand
@@ -576,7 +576,7 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                                             .border(
                                                 width = 1.dp,
                                                 color = MaterialTheme.colorScheme.primary,
-                                                shape = AppShape,
+                                                shape = CardShape,
                                             )
                                             .padding(horizontal = 4.dp)
                                     } else {
