@@ -113,9 +113,8 @@ share `HrmCrudForms.kt` (not HRM).
 
 - **Server-supplied text** (API messages, permission-gated menu names coming
   from settings) stays exactly as the server sends it.
-- **Number and date formatting** is not driven by the UI language. The locale
-  wrapper deliberately does **not** call `Locale.setDefault` (a Bangla default
-  renders Bengali digits), and the money/date code pins `Locale.US`. Two
-  display-only `DecimalFormat` instances (Dashboard, Pricing) still use the
-  device default — unchanged by this pass.
+- **Number and date formatting** still pins `Locale.US` (no `Locale.setDefault`).
+  Bangla digits on screen come from one place instead: `core/LocalDigits.kt`,
+  used by the shared `Text`, `DateFormat`, `AmountFormat` and `RelativeTime`
+  while the language is Bangla.
 - **Tenant branding** (`src/tenants/*`) is untouched; `app_name` is shared.

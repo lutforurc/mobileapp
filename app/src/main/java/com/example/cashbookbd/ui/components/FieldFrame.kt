@@ -187,9 +187,9 @@ fun fieldValueTextStyle() = MaterialTheme.typography.bodyMedium.copy(
 @Composable
 fun fieldPlaceholderTextStyle() = fieldValueTextStyle().copy(
     fontWeight = AppFontWeight.Normal,
-    // Fainter than the label above it (owner, 2026-12-03: placeholders read too
-    // dark, like a typed value). The label carries the field's meaning.
-    color = MaterialTheme.appColors.textMuted.copy(alpha = 0.6f),
+    // Fainter than the label above it (owner, 2026-12-03 / 2026-12-08: placeholders
+    // read too dark, like a typed value): the one placeholder token, as on the web.
+    color = MaterialTheme.appColors.placeholder,
 )
 
 /**

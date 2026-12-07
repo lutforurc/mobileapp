@@ -18,14 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.ui.production.model.ProductionAllocatableRow
@@ -65,8 +66,6 @@ private const val TAB_INPUTS = 0
 private const val TAB_OUTPUTS = 1
 private const val TAB_COSTS = 2
 private const val TAB_BATCHES = 3
-
-private val ENTRY_TABS = listOf("Materials in", "Products out", "Waste & Labour", "Recent batches")
 
 @Composable
 fun ProductionEntryScreen(
@@ -119,35 +118,32 @@ fun ProductionEntryScreen(
         modifier = modifier,
     ) {
         Box(Modifier.fillMaxSize()) {
+            // Web 6d3b8267: two slim cards on top, a four-card step strip, one
+            // body card for the open step, and Start over / Save draft held to
+            // the foot of the screen.
             Column(Modifier.fillMaxSize()) {
-                EntryHeader(state, viewModel)
-                TabRow(selectedTabIndex = state.tab) {
-                    ENTRY_TABS.forEachIndexed { index, title ->
-                        Tab(
-                            selected = state.tab == index,
-                            onClick = { viewModel.onTab(index) },
-                            text = {
-                                Text(
-                                    text = if (index == TAB_BATCHES) "$title (${state.batches.size})" else title,
-                                    maxLines = 1,
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            },
-                        )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    EntryHeader(state, viewModel)
+                    EntryStepStrip(state, viewModel)
+                    com.example.cashbookbd.ui.components.Card(modifier = Modifier.fillMaxWidth()) {
+                        val paneModifier = Modifier.padding(12.dp)
+                        when (state.tab) {
+                            TAB_INPUTS -> InputsPane(state, viewModel, searchProducts, paneModifier)
+                            TAB_OUTPUTS -> OutputsPane(state, viewModel, searchProducts, paneModifier)
+                            TAB_COSTS -> CostsPane(state, viewModel, paneModifier)
+                            else -> BatchesPane(state, viewModel, paneModifier)
+                        }
                     }
+                    Spacer(Modifier.height(8.dp))
                 }
-
-                val contentModifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-
-                when (state.tab) {
-                    TAB_INPUTS -> InputsPane(state, viewModel, searchProducts, contentModifier)
-                    TAB_OUTPUTS -> OutputsPane(state, viewModel, searchProducts, contentModifier)
-                    TAB_COSTS -> CostsPane(state, viewModel, contentModifier)
-                    else -> BatchesPane(state, viewModel, contentModifier)
-                }
+                // The register has nothing of its own to save.
+                if (state.tab != TAB_BATCHES) EntrySaveBar(state, viewModel)
             }
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -180,68 +176,29 @@ fun ProductionEntryScreen(
 
 @Composable
 private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntryViewModel) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(
-                        color = if (state.editingBatchId != null) {
-                            MaterialTheme.appColors.warning.copy(alpha = 0.15f)
-                        } else {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                        },
-                        shape = com.example.cashbookbd.ui.theme.PillShape,
-                    )
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = state.headerLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (state.editingBatchId != null) {
-                        Spacer(Modifier.size(8.dp))
-                        LinkButton(text = "Cancel", onClick = viewModel::resetForm)
-                    }
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton(
-                text = if (state.editingBatchId != null) "Update draft" else "Save draft",
-                onClick = viewModel::save,
-                enabled = state.canWrite,
-                isLoading = state.isSaving,
-                modifier = Modifier.weight(1f),
-            )
-            SecondaryButton(
-                text = "Start over",
-                onClick = viewModel::resetForm,
-                modifier = Modifier.weight(1f),
-            )
-        }
+    if (state.editingBatchId != null) {
+        ProdEditChip(text = state.headerLabel, onCancel = viewModel::resetForm)
+    } else {
         Text(
-            text = "A draft moves no stock. Post it from Recent batches when the batch is done.",
+            text = state.headerLabel,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = AppFontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .background(MaterialTheme.appColors.primaryTint, com.example.cashbookbd.ui.theme.PillShape)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        )
+    }
+    if (!state.canWrite) {
+        Text(
+            text = "You can read this screen but not save (production.create is not granted).",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.appColors.textOnScreenMuted,
         )
-        if (!state.canWrite) {
-            Text(
-                text = "You can read this screen but not save (production.create is not granted).",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.appColors.textOnScreenMuted,
-            )
-        }
+    }
 
+    // The batch itself.
+    ProdPlainCard {
         AppDateField(
             label = "Production date",
             date = SimpleDate.fromApi(state.date),
@@ -252,19 +209,22 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
             AppTextField(
                 value = state.batchRef,
                 onValueChange = viewModel::onBatchRef,
-                label = "Batch ref",
+                label = stringResource(R.string.production_entry_batch_ref_placeholder),
                 caption = "Batch ref",
                 modifier = Modifier.weight(1f),
             )
             AppTextField(
                 value = state.notes,
                 onValueChange = viewModel::onNotes,
-                label = "Note",
+                label = "Anything worth writing down",
                 caption = "Note",
                 modifier = Modifier.weight(1f),
             )
         }
+    }
 
+    // A recipe fills the batch; everything stays editable.
+    ProdPlainCard {
         val recipeOptions = listOf(SelectorOption("", "Enter by hand")) + state.recipes.map {
             SelectorOption(
                 it.id.toString(),
@@ -272,14 +232,14 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
                     (if (it.outputProduct.isNotBlank()) " — ${it.outputProduct}" else ""),
             )
         }
+        AppSelectDropdown(
+            label = "Recipe (optional)",
+            options = recipeOptions,
+            selected = recipeOptions.firstOrNull { it.id == state.recipeId } ?: recipeOptions.first(),
+            onSelected = { viewModel.chooseRecipe(it.id) },
+            modifier = Modifier.fillMaxWidth(),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-            AppSelectDropdown(
-                label = "Recipe (optional)",
-                options = recipeOptions,
-                selected = recipeOptions.firstOrNull { it.id == state.recipeId } ?: recipeOptions.first(),
-                onSelected = { viewModel.chooseRecipe(it.id) },
-                modifier = Modifier.weight(1.4f),
-            )
             AppTextField(
                 value = state.recipeQty,
                 onValueChange = viewModel::onRecipeQty,
@@ -296,7 +256,7 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
                     (if (state.recipeVersion.isNotBlank()) " v${state.recipeVersion}" else "") +
                     " — the batch is still yours to change.",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.appColors.textOnScreenMuted,
+                color = MaterialTheme.appColors.textMuted,
             )
         }
         if (state.recipeQtyChanged) {
@@ -306,6 +266,97 @@ private fun EntryHeader(state: ProductionEntryUiState, viewModel: ProductionEntr
                 color = MaterialTheme.appColors.dangerText,
                 fontWeight = AppFontWeight.SemiBold,
             )
+        }
+    }
+}
+
+/**
+ * The batch read as the work goes: materials in, waste and labour, products
+ * out — each with a running summary and a tick once it holds something — and
+ * the register as the fourth card. Two by two on a phone.
+ */
+@Composable
+private fun EntryStepStrip(state: ProductionEntryUiState, viewModel: ProductionEntryViewModel) {
+    val nothingYet = stringResource(R.string.production_entry_nothing_yet)
+    val costParts = listOfNotNull(
+        state.allocationTotal.takeIf { it > 0 }?.let {
+            stringResource(R.string.production_entry_expense_summary, AmountFormat.format(it))
+        },
+        state.lossActual.toDoubleOrNull()?.takeIf { it > 0 }?.let {
+            stringResource(R.string.production_entry_lost_summary, state.lossActual, state.lossBasis)
+        },
+    )
+    val costsFilled = state.allocations.values.any { (it.toDoubleOrNull() ?: 0.0) > 0 } ||
+        (state.lossActual.toDoubleOrNull() ?: 0.0) > 0
+
+    val inputs = Triple(
+        stringResource(R.string.production_entry_step_inputs),
+        if (state.inputs.isEmpty()) nothingYet
+        else pluralStringResource(R.plurals.production_entry_materials, state.inputs.size, state.inputs.size),
+        state.inputs.isNotEmpty(),
+    )
+    val costs = Triple(
+        stringResource(R.string.production_entry_step_costs),
+        costParts.joinToString(", ").ifBlank { stringResource(R.string.production_entry_no_expense_loss) },
+        costsFilled,
+    )
+    val outputs = Triple(
+        stringResource(R.string.production_entry_step_outputs),
+        if (state.outputs.isEmpty()) nothingYet
+        else pluralStringResource(R.plurals.production_entry_products, state.outputs.size, state.outputs.size),
+        state.outputs.isNotEmpty(),
+    )
+    val batchesTitle = stringResource(R.string.production_entry_step_batches)
+    val batchesSummary = pluralStringResource(R.plurals.production_entry_batches, state.batches.size, state.batches.size)
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ProdStepTile(1, inputs.first, inputs.second, state.tab == TAB_INPUTS, inputs.third,
+                onClick = { viewModel.onTab(TAB_INPUTS) }, modifier = Modifier.weight(1f))
+            ProdStepTile(2, costs.first, costs.second, state.tab == TAB_COSTS, costs.third,
+                onClick = { viewModel.onTab(TAB_COSTS) }, modifier = Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ProdStepTile(3, outputs.first, outputs.second, state.tab == TAB_OUTPUTS, outputs.third,
+                onClick = { viewModel.onTab(TAB_OUTPUTS) }, modifier = Modifier.weight(1f))
+            ProdStepTile(null, batchesTitle, batchesSummary, state.tab == TAB_BATCHES, false,
+                onClick = { viewModel.onTab(TAB_BATCHES) }, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** The draft's own buttons, held to the foot of the screen whichever step is open. */
+@Composable
+private fun EntrySaveBar(state: ProductionEntryUiState, viewModel: ProductionEntryViewModel) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface),
+    ) {
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "A draft moves no stock. Post it from Recent batches when the batch is done.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.appColors.textMuted,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SecondaryButton(
+                    text = "Start over",
+                    onClick = viewModel::resetForm,
+                    modifier = Modifier.weight(1f),
+                )
+                PrimaryButton(
+                    text = if (state.editingBatchId != null) "Update draft" else "Save draft",
+                    onClick = viewModel::save,
+                    enabled = state.canWrite,
+                    isLoading = state.isSaving,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -374,7 +425,7 @@ private fun InputsPane(
         AppTextField(
             value = state.inputDraftQty,
             onValueChange = viewModel::onInputQty,
-            label = "",
+            label = "0",
             caption = "Quantity" +
                 (state.inputDraft?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
             keyboardType = KeyboardType.Decimal,
@@ -391,7 +442,7 @@ private fun InputsPane(
             }
         }
 
-        Divider()
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         if (state.inputs.isEmpty()) {
             Text("Pick a material above and press Add.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
         } else {
@@ -425,7 +476,7 @@ private fun InputsPane(
         }
 
         state.check?.let { check ->
-            Divider()
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Text(
                 text = "Recipe needs at ${state.recipeQty.ifBlank { trimNum(check.yieldQty) }} ${check.unit}",
                 style = MaterialTheme.typography.titleSmall,
@@ -447,7 +498,6 @@ private fun InputsPane(
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -474,7 +524,7 @@ private fun OutputsPane(
             AppTextField(
                 value = state.outputDraftQty,
                 onValueChange = viewModel::onOutputQty,
-                label = "",
+                label = "0",
                 caption = "Good quantity" +
                     (state.outputDraft?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
                 keyboardType = KeyboardType.Decimal,
@@ -483,7 +533,7 @@ private fun OutputsPane(
             AppTextField(
                 value = state.outputDraftPrice,
                 onValueChange = viewModel::onOutputPrice,
-                label = "",
+                label = "0",
                 caption = "Sales price",
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
@@ -511,7 +561,7 @@ private fun OutputsPane(
             }
         }
 
-        Divider()
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         if (state.outputs.isEmpty()) {
             Text(
                 "Pick the product this batch made and press Add. Add more than one if the batch made several.",
@@ -552,7 +602,7 @@ private fun OutputsPane(
         }
 
         if (state.outputs.size > 1) {
-            Divider()
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
             Text(
                 text = "Share of cost %",
                 style = MaterialTheme.typography.titleSmall,
@@ -565,7 +615,7 @@ private fun OutputsPane(
                     AppTextField(
                         value = row.share.ifBlank { String.format(Locale.US, "%.2f", auto) },
                         onValueChange = { viewModel.onShare(row.localId, it) },
-                        label = "",
+                        label = "0",
                         caption = "%",
                         keyboardType = KeyboardType.Decimal,
                         modifier = Modifier.weight(0.6f),
@@ -586,7 +636,6 @@ private fun OutputsPane(
                 LinkButton(text = "Share by sales value again", onClick = viewModel::clearShares)
             }
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -602,7 +651,7 @@ private fun CostsPane(
             AppTextField(
                 value = state.lossActual,
                 onValueChange = viewModel::onLossActual,
-                label = "",
+                label = "0",
                 caption = "Lost in this batch",
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
@@ -619,7 +668,7 @@ private fun CostsPane(
             AppTextField(
                 value = state.lossTolerance,
                 onValueChange = viewModel::onLossTolerance,
-                label = "",
+                label = "0",
                 caption = "Normal tolerance %",
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
@@ -627,7 +676,7 @@ private fun CostsPane(
             AppTextField(
                 value = state.lossReason,
                 onValueChange = viewModel::onLossReason,
-                label = "",
+                label = stringResource(R.string.production_entry_reason_placeholder),
                 caption = "Reason, if abnormal",
                 modifier = Modifier.weight(1f),
             )
@@ -638,7 +687,7 @@ private fun CostsPane(
             color = MaterialTheme.appColors.textOnScreenMuted,
         )
 
-        Divider()
+        HorizontalDivider(color = MaterialTheme.appColors.divider)
         Text("Labour and factory expense", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
         Text(
             "Spend posted Factory Labour, Packing Labour or Factory Transport from this month on this batch.",
@@ -660,7 +709,6 @@ private fun CostsPane(
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -682,7 +730,7 @@ private fun AllocationRow(
         AppTextField(
             value = state.allocations[row.sourceAccDetailId].orEmpty(),
             onValueChange = { viewModel.onAllocation(row, it) },
-            label = "",
+            label = "0",
             caption = "Spend",
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(0.5f),
@@ -706,7 +754,6 @@ private fun BatchesPane(
         } else {
             state.batches.forEach { row -> BatchCard(row, state, viewModel) }
         }
-        Spacer(Modifier.height(24.dp))
     }
 }
 

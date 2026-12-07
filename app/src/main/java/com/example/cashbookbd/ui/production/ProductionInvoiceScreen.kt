@@ -17,7 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.di.ServiceLocator
@@ -125,239 +128,284 @@ fun ProductionInvoiceScreen(
         modifier = modifier,
     ) {
         Box(Modifier.fillMaxSize()) {
+            // The web's card look (b07ecc8c): three numbered cards, then the sum
+            // with its Due band and Save. Display only — every figure below is
+            // the state's own total/net/payment.
+            val isSale = mode == ProductionInvoiceMode.SALE
+            val secParty = stringResource(
+                when (mode) {
+                    ProductionInvoiceMode.SALE -> R.string.production_sec_invoice
+                    ProductionInvoiceMode.PURCHASE -> R.string.production_sec_bill
+                    ProductionInvoiceMode.SALES_RETURN -> R.string.production_sec_sale
+                }
+            )
+            val secItems = stringResource(
+                if (state.isReturn) R.string.production_sec_returned_items else R.string.production_sec_items
+            )
+            val secMoney = stringResource(
+                if (state.isReturn) R.string.production_sec_refund else R.string.production_sec_payment
+            )
+            val paymentName = stringResource(
+                when (mode) {
+                    ProductionInvoiceMode.SALE -> R.string.production_received
+                    ProductionInvoiceMode.PURCHASE -> R.string.production_paid
+                    ProductionInvoiceMode.SALES_RETURN -> R.string.production_cash_payment
+                }
+            )
+            val discountName = stringResource(R.string.production_discount)
+            val paid = state.effectivePayment.toDoubleOrNull() ?: 0.0
+            val discountValue = state.discount.toDoubleOrNull() ?: 0.0
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Find a saved voucher by its number, to correct it in place.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    AppTextField(
-                        value = state.searchNo,
-                        onValueChange = viewModel::onSearchNo,
-                        label = "e.g. 3-261000001",
-                        caption = "Vr. No. (find one to edit)",
-                        modifier = Modifier.weight(1f),
-                    )
-                    PrimaryButton(
-                        text = "Find",
-                        onClick = viewModel::find,
-                        compact = true,
-                        isLoading = state.isSearching,
+                if (state.editingMtmId != null) {
+                    ProdEditChip(
+                        text = stringResource(R.string.production_editing, state.editingVrNo),
+                        onCancel = viewModel::reset,
                     )
                 }
-                if (state.editingMtmId != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Editing ${state.editingVrNo}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = AppFontWeight.SemiBold,
+
+                ProdStepCard(n = 1, title = secParty) {
+                    // Finding a saved voucher is the rarer job, so it rides at
+                    // the top of the first card instead of a card of its own.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                        AppTextField(
+                            value = state.searchNo,
+                            onValueChange = viewModel::onSearchNo,
+                            label = "e.g. 3-261000001",
+                            caption = "Vr. No. (find one to edit)",
                             modifier = Modifier.weight(1f),
                         )
-                        LinkButton(text = "Cancel edit", onClick = viewModel::reset)
+                        SecondaryButton(
+                            text = "Find",
+                            onClick = viewModel::find,
+                            compact = true,
+                            isLoading = state.isSearching,
+                        )
                     }
+
+                    SearchableLedgerDropdown(
+                        selectedLedger = state.partyId.takeIf { it.isNotBlank() }?.let {
+                            LedgerDropdownItem(it.toIntOrNull() ?: 0, state.partyName, null)
+                        },
+                        onLedgerSelected = viewModel::onParty,
+                        searchLedgers = viewModel::searchParties,
+                        label = state.partyLabel,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    if (!isSale) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppTextField(
+                                value = state.billNo,
+                                onValueChange = viewModel::onBillNo,
+                                label = if (state.isReturn) "Original sale invoice" else "Supplier's bill",
+                                caption = if (state.isReturn) "Sale Invoice No." else "Bill No.",
+                                modifier = Modifier.weight(1f),
+                            )
+                            AppDateField(
+                                // On a return the date reads as a placeholder, not a
+                                // floating label, so the two boxes line up with the
+                                // invoice-number field beside it.
+                                label = if (state.isReturn) "" else "Bill Date",
+                                placeholder = if (state.isReturn) "Sale Invoice Date" else "",
+                                date = SimpleDate.fromApi(state.billDate),
+                                onPicked = viewModel::onBillDate,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+
+                    AppTextField(
+                        value = state.notes,
+                        onValueChange = viewModel::onNotes,
+                        label = "Optional",
+                        caption = "Note",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
-                SearchableLedgerDropdown(
-                    selectedLedger = state.partyId.takeIf { it.isNotBlank() }?.let {
-                        LedgerDropdownItem(it.toIntOrNull() ?: 0, state.partyName, null)
-                    },
-                    onLedgerSelected = viewModel::onParty,
-                    searchLedgers = viewModel::searchParties,
-                    label = state.partyLabel,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                ProdStepCard(n = 2, title = secItems) {
+                    SearchableSelectProduct(
+                        selected = state.draft,
+                        onSelected = viewModel::onDraftProduct,
+                        search = searchProducts,
+                    )
 
-                if (mode != ProductionInvoiceMode.SALE) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AppTextField(
-                            value = state.billNo,
-                            onValueChange = viewModel::onBillNo,
-                            label = if (state.isReturn) "Original sale invoice" else "Supplier's bill",
-                            caption = if (state.isReturn) "Sale Invoice No." else "Bill No.",
+                            value = state.draftQty,
+                            onValueChange = viewModel::onDraftQty,
+                            label = "0",
+                            caption = "Quantity" +
+                                (state.draft?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
                             modifier = Modifier.weight(1f),
                         )
-                        AppDateField(
-                            // On a return the date reads as a placeholder, not a
-                            // floating label, so the two boxes line up with the
-                            // invoice-number field beside it.
-                            label = if (state.isReturn) "" else "Bill Date",
-                            placeholder = if (state.isReturn) "Sale Invoice Date" else "",
-                            date = SimpleDate.fromApi(state.billDate),
-                            onPicked = viewModel::onBillDate,
+                        AppTextField(
+                            value = state.draftPrice,
+                            onValueChange = viewModel::onDraftPrice,
+                            label = "0",
+                            caption = if (state.isReturn) "Refund price" else "Price",
+                            enabled = !state.draftFree,
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
                             modifier = Modifier.weight(1f),
                         )
                     }
-                }
+                    if (!state.isReturn) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Free (price 0)",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(checked = state.draftFree, onCheckedChange = viewModel::onDraftFree)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryButton(
+                            text = if (state.editingLineId != null) "Update" else "Add",
+                            onClick = viewModel::addLine,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (state.editingLineId != null) {
+                            SecondaryButton(
+                                text = "Cancel",
+                                onClick = viewModel::cancelLineEdit,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
 
-                AppTextField(
-                    value = state.notes,
-                    onValueChange = viewModel::onNotes,
-                    label = "Optional",
-                    caption = "Note",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppTextField(
-                        value = state.discount,
-                        onValueChange = viewModel::onDiscount,
-                        label = "",
-                        caption = "Discount",
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
-                    )
-                    AppTextField(
-                        value = state.effectivePayment,
-                        onValueChange = viewModel::onPayment,
-                        label = "",
-                        caption = state.paymentLabel,
-                        enabled = !state.isCashParty,
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Divider()
-                Text(
-                    text = if (state.isReturn) "Returned items" else "Items",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
-
-                SearchableSelectProduct(
-                    selected = state.draft,
-                    onSelected = viewModel::onDraftProduct,
-                    search = searchProducts,
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppTextField(
-                        value = state.draftQty,
-                        onValueChange = viewModel::onDraftQty,
-                        label = "",
-                        caption = "Quantity" +
-                            (state.draft?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
-                    )
-                    AppTextField(
-                        value = state.draftPrice,
-                        onValueChange = viewModel::onDraftPrice,
-                        label = "",
-                        caption = if (state.isReturn) "Refund price" else "Price",
-                        enabled = !state.draftFree,
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (!state.isReturn) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (state.lines.isEmpty()) {
                         Text(
-                            text = "Free (price 0)",
+                            text = if (state.isReturn) "Add at least one returned item." else "No item yet.",
                             style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f),
+                            color = MaterialTheme.appColors.textMuted,
                         )
-                        Switch(checked = state.draftFree, onCheckedChange = viewModel::onDraftFree)
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton(
-                        text = if (state.editingLineId != null) "Update" else "Add",
-                        onClick = viewModel::addLine,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (state.editingLineId != null) {
-                        SecondaryButton(
-                            text = "Cancel",
-                            onClick = viewModel::cancelLineEdit,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                if (state.lines.isEmpty()) {
-                    Text(
-                        text = if (state.isReturn) "Add at least one returned item." else "No item yet.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
-                } else {
-                    state.lines.forEachIndexed { index, row ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.appColors.cardRow, com.example.cashbookbd.ui.theme.CardShape)
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = "${index + 1}. ${row.productName}" +
-                                        if (row.free) "  ·  free" else "",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = "${row.qty} ${row.unit} × ${row.price} = " +
-                                        AmountFormat.format(
-                                            (row.qty.toDoubleOrNull() ?: 0.0) *
-                                                (row.price.toDoubleOrNull() ?: 0.0)
-                                        ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.appColors.textOnScreenMuted,
-                                )
-                            }
-                            IconButton(onClick = { viewModel.editLine(row.localId) }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Edit line", modifier = Modifier.size(18.dp))
-                            }
-                            IconButton(onClick = { viewModel.removeLine(row.localId) }) {
-                                Icon(
-                                    Icons.Filled.Delete,
-                                    contentDescription = "Remove line",
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.appColors.danger,
-                                )
+                    } else {
+                        state.lines.forEachIndexed { index, row ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        if (row.localId == state.editingLineId) MaterialTheme.appColors.primaryTint
+                                        else MaterialTheme.appColors.cardRow,
+                                        com.example.cashbookbd.ui.theme.CardShape,
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${index + 1}. ${row.productName}" +
+                                            if (row.free) "  ·  free" else "",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "${row.qty} ${row.unit} × ${row.price} = " +
+                                            AmountFormat.format(
+                                                (row.qty.toDoubleOrNull() ?: 0.0) *
+                                                    (row.price.toDoubleOrNull() ?: 0.0)
+                                            ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.appColors.textMuted,
+                                    )
+                                }
+                                IconButton(onClick = { viewModel.editLine(row.localId) }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = "Edit line", modifier = Modifier.size(18.dp))
+                                }
+                                IconButton(onClick = { viewModel.removeLine(row.localId) }) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = "Remove line",
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.appColors.danger,
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = buildString {
-                            append("Total ").append(AmountFormat.format(state.total))
-                            append(" · Discount ").append(AmountFormat.format(state.discount.toDoubleOrNull() ?: 0.0))
-                            append(" · Net ").append(AmountFormat.format(state.net))
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
+                ProdStepCard(n = 3, title = secMoney) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppTextField(
+                            value = state.discount,
+                            onValueChange = viewModel::onDiscount,
+                            label = "0",
+                            caption = discountName,
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppTextField(
+                            value = state.effectivePayment,
+                            onValueChange = viewModel::onPayment,
+                            label = "0",
+                            caption = paymentName,
+                            enabled = !state.isCashParty,
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton(
-                        text = state.saveLabel,
-                        onClick = viewModel::save,
-                        enabled = state.canWrite,
-                        isLoading = state.isSaving,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Reset",
-                        onClick = viewModel::reset,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (!state.canWrite) {
-                    Text(
-                        text = "You can read this screen but not save the permission is not granted.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                    )
+                // The sum, read top to bottom like a receipt, then the buttons
+                // that commit it.
+                ProdPlainCard {
+                    val colors = MaterialTheme.appColors
+                    ProdSummaryRow(stringResource(R.string.production_total), state.total, colors.info)
+                    ProdSummaryRow(discountName, discountValue, colors.warning)
+                    if (state.isReturn) {
+                        ProdDueBand(
+                            label = stringResource(R.string.production_refund_total),
+                            amount = state.net,
+                            tone = if (state.net > 0) DueTone.OWED else DueTone.EMPTY,
+                        )
+                        ProdSummaryRow(paymentName, paid, colors.success)
+                    } else {
+                        HorizontalDivider(color = colors.divider)
+                        ProdSummaryRow(stringResource(R.string.production_net), state.net, MaterialTheme.colorScheme.primary, strong = true)
+                        ProdSummaryRow(paymentName, paid, colors.success)
+                        val due = (state.net - paid).coerceAtLeast(0.0)
+                        ProdDueBand(
+                            label = stringResource(R.string.production_due),
+                            amount = due,
+                            tone = dueTone(due, state.net),
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryButton(
+                            text = state.saveLabel,
+                            onClick = viewModel::save,
+                            enabled = state.canWrite,
+                            isLoading = state.isSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Reset",
+                            onClick = viewModel::reset,
+                        )
+                    }
+                    if (!state.canWrite) {
+                        Text(
+                            text = "You can read this screen but not save the permission is not granted.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted,
+                        )
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }

@@ -1,6 +1,8 @@
 package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.LoadingState
@@ -1102,17 +1104,17 @@ private fun SoldUnitsSummaryTiles(report: SoldUnitsReport) {
     val floored = flooredTotals(report)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SummaryFigure("Customers", countOrDash(totals.customerCount), Modifier.weight(1f))
-            SummaryFigure("Sold Units", countOrDash(totals.unitCount), Modifier.weight(1f))
-            SummaryFigure("Sold Parking", countOrDash(totals.parkingCount), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_customers), countOrDash(totals.customerCount), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_units), countOrDash(totals.unitCount), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_parking), countOrDash(totals.parkingCount), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SummaryFigure("Parking Value", moneyWhole(floored.parkingValue), Modifier.weight(1f))
-            SummaryFigure("Sale Value", moneyWhole(floored.saleValue), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_parking_value), moneyWhole(floored.parkingValue), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_sale_value), moneyWhole(floored.saleValue), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SummaryFigure("Received", moneyWhole(floored.received), Modifier.weight(1f))
-            SummaryFigure("Due", moneyWhole(floored.due), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_received), moneyWhole(floored.received), Modifier.weight(1f))
+            SummaryFigure(stringResource(R.string.sold_units_card_due), moneyWhole(floored.due), Modifier.weight(1f))
         }
     }
 }

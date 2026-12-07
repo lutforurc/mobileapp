@@ -8,6 +8,13 @@ import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +74,6 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
-import com.example.cashbookbd.ui.components.SummaryTile
 import com.example.cashbookbd.ui.reports.PickerField
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
@@ -623,7 +629,7 @@ fun UnitSaleScreen(
     }
 
     AuthenticatedShell(
-        title = if (state.isEdit) "Edit Unit Sale" else "Unit Sales",
+        title = stringResource(if (state.isEdit) R.string.unit_sale_edit_title else R.string.unit_sale_title),
         currentRoute = Routes.REAL_ESTATE,
         navController = navController,
         onLogout = onLogout,
@@ -642,9 +648,13 @@ fun UnitSaleScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(16.dp))
-                PrimaryButton(text = "Retry", onClick = viewModel::retryLoadSale)
+                PrimaryButton(text = stringResource(R.string.common_retry), onClick = viewModel::retryLoadSale)
             }
 
+            // The web's three numbered step cards, stacked for a phone: buyer
+            // and unit, extra charges, then booking payment (or, on an edit,
+            // the sale date and note). The price lines follow, and the totals
+            // card with its Due band sits beside Save at the bottom.
             else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -652,88 +662,96 @@ fun UnitSaleScreen(
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
-            TotalsHeader(state)
-
             if (state.isEdit) {
-                // Both are on papers the buyer already holds, so an edit shows
-                // them and leaves them alone. Getting either wrong is a
-                // cancellation, not a correction.
                 state.guards?.vrNo?.let {
                     Text(
-                        text = "Vr. No. $it",
+                        text = stringResource(R.string.unit_sale_vr_no, it),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                AppTextField(
-                    value = state.customerLabel,
-                    onValueChange = {},
-                    label = "Customer",
-                    caption = "Customer",
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                AppTextField(
-                    value = state.unitLabel,
-                    onValueChange = {},
-                    label = "Unit",
-                    caption = "Unit",
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                SearchableLedgerDropdown(
-                    selectedLedger = state.customer,
-                    onLedgerSelected = viewModel::onCustomerSelected,
-                    searchLedgers = viewModel::searchCustomers,
-                    label = "Select Customer",
-                )
+            }
+
+            StepCard(n = 1, title = stringResource(R.string.unit_sale_sec_buyer)) {
+                if (state.isEdit) {
+                    // Both are on papers the buyer already holds, so an edit shows
+                    // them and leaves them alone. Getting either wrong is a
+                    // cancellation, not a correction.
+                    AppTextField(
+                        value = state.customerLabel,
+                        onValueChange = {},
+                        label = stringResource(R.string.unit_sale_customer),
+                        caption = stringResource(R.string.unit_sale_customer),
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    AppTextField(
+                        value = state.unitLabel,
+                        onValueChange = {},
+                        label = stringResource(R.string.unit_sale_unit),
+                        caption = stringResource(R.string.unit_sale_unit),
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    SearchableLedgerDropdown(
+                        selectedLedger = state.customer,
+                        onLedgerSelected = viewModel::onCustomerSelected,
+                        searchLedgers = viewModel::searchCustomers,
+                        label = stringResource(R.string.unit_sale_select_customer),
+                    )
+                    SearchableSelectDropdown(
+                        selected = state.unit?.let { SelectorOption(it.id.toString(), it.label) },
+                        onSelected = viewModel::onUnitSelected,
+                        search = viewModel::searchUnits,
+                        label = stringResource(R.string.unit_sale_select_unit),
+                        placeholder = stringResource(R.string.unit_sale_search_hint),
+                        emptyText = stringResource(R.string.unit_sale_no_unit),
+                        minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
+                    )
+                }
+                // Editable in both modes: a parking added, dropped or swapped is
+                // the correction this screen is most often opened for.
                 SearchableSelectDropdown(
-                    selected = state.unit?.let { SelectorOption(it.id.toString(), it.label) },
-                    onSelected = viewModel::onUnitSelected,
-                    search = viewModel::searchUnits,
-                    label = "Select Unit",
-                    placeholder = "Type 2+ chars to search…",
-                    emptyText = "No unit found",
+                    selected = state.parking?.let { SelectorOption(it.id.toString(), it.label) },
+                    onSelected = viewModel::onParkingSelected,
+                    search = viewModel::searchParking,
+                    label = stringResource(R.string.unit_sale_select_parking),
+                    placeholder = stringResource(R.string.unit_sale_search_hint),
+                    emptyText = stringResource(R.string.unit_sale_no_parking),
                     minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
                 )
             }
-            // Editable in both modes: a parking added, dropped or swapped is
-            // the correction this screen is most often opened for.
-            SearchableSelectDropdown(
-                selected = state.parking?.let { SelectorOption(it.id.toString(), it.label) },
-                onSelected = viewModel::onParkingSelected,
-                search = viewModel::searchParking,
-                label = "Select Parking (optional)",
-                placeholder = "Type 2+ chars to search…",
-                emptyText = "No parking found",
-                minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
-            )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                AppSelectDropdown(
-                    label = "Charge Type",
-                    options = state.chargeTypes.map { SelectorOption(it.id.toString(), it.name) },
-                    selected = state.selectedChargeType?.let { SelectorOption(it.id.toString(), it.name) },
-                    onSelected = viewModel::onChargeTypeSelected,
-                    modifier = Modifier.weight(1f),
-                )
-                AppTextField(
-                    value = state.chargeAmount,
-                    onValueChange = viewModel::onChargeAmountChange,
-                    label = "Amount (Tk.)",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.weight(1f),
+            StepCard(
+                n = 2,
+                title = stringResource(R.string.unit_sale_sec_charges),
+                aside = stringResource(R.string.unit_sale_optional),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                    AppSelectDropdown(
+                        label = stringResource(R.string.unit_sale_charge_type),
+                        options = state.chargeTypes.map { SelectorOption(it.id.toString(), it.name) },
+                        selected = state.selectedChargeType?.let { SelectorOption(it.id.toString(), it.name) },
+                        onSelected = viewModel::onChargeTypeSelected,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AppTextField(
+                        value = state.chargeAmount,
+                        onValueChange = viewModel::onChargeAmountChange,
+                        label = "0",
+                        caption = stringResource(R.string.unit_sale_amount_tk),
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                SecondaryButton(
+                    text = stringResource(R.string.unit_sale_add_charge),
+                    onClick = viewModel::addCharge,
+                    enabled = state.canAddCharge,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            SecondaryButton(
-                text = "Add Charge",
-                onClick = viewModel::addCharge,
-                enabled = state.canAddCharge,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (state.isEdit) {
                 // Correcting a sale asks for none of the payment boxes: the
@@ -741,98 +759,101 @@ fun UnitSaleScreen(
                 // the buyer's hands and on the cash book. What an edit needs
                 // instead is the date the sale is dated, a note, and the plain
                 // facts that decide whether the figure below may move at all.
-                PickerField(
-                    label = "Sale Date",
-                    value = state.saleDate?.toDisplay() ?: "",
-                    placeholder = "Unchanged",
-                    trailingIcon = Icons.Filled.DateRange,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        showSaleDatePicker(
-                            context,
-                            state.saleDate ?: SimpleDate.today(),
-                            viewModel::onSaleDateSelected,
-                        )
-                    },
-                )
-                AppTextField(
-                    value = state.note,
-                    onValueChange = viewModel::onNoteChange,
-                    label = "Why this was corrected",
-                    caption = "Note",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                EditGuardsNotes(state.guards)
-                if (state.totalBelowReceived) {
-                    Text(
-                        text = "Tk. ${AmountFormat.format(state.received, 0)} has already been " +
-                            "received against this sale, so the total cannot be less than that.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.dangerText,
-                    )
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    AppSelectDropdown(
-                        label = "Payment Mode",
-                        options = PAYMENT_MODES,
-                        selected = state.paymentMode,
-                        onSelected = viewModel::onPaymentModeSelected,
-                        modifier = Modifier.weight(1f),
+                StepCard(n = 3, title = stringResource(R.string.unit_sale_sec_edit)) {
+                    PickerField(
+                        label = stringResource(R.string.unit_sale_sale_date),
+                        value = state.saleDate?.toDisplay() ?: "",
+                        placeholder = stringResource(R.string.unit_sale_unchanged),
+                        trailingIcon = Icons.Filled.DateRange,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            showSaleDatePicker(
+                                context,
+                                state.saleDate ?: SimpleDate.today(),
+                                viewModel::onSaleDateSelected,
+                            )
+                        },
                     )
                     AppTextField(
-                        value = state.receiptNo,
-                        onValueChange = viewModel::onReceiptNoChange,
-                        label = "Money Receipt No.",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                AppTextField(
-                    value = state.bookingAmount,
-                    onValueChange = viewModel::onBookingAmountChange,
-                    label = "Booking Tk.",
-                    keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (state.bookingExceedsTotal) {
-                    Text(
-                        text = "Booking money cannot be greater than the grand total.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.appColors.dangerText,
-                    )
-                }
-
-                if (state.showBankFields) {
-                    AppTextField(
-                        value = state.referenceNo,
-                        onValueChange = viewModel::onReferenceNoChange,
-                        label = "Check/Ref. Number",
+                        value = state.note,
+                        onValueChange = viewModel::onNoteChange,
+                        label = stringResource(R.string.unit_sale_note_hint),
+                        caption = stringResource(R.string.unit_sale_note),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    EditGuardsNotes(state.guards)
+                    if (state.totalBelowReceived) {
+                        Text(
+                            text = stringResource(
+                                R.string.unit_sale_total_below_received,
+                                AmountFormat.format(state.received, 0),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.appColors.dangerText,
+                        )
+                    }
+                }
+            } else {
+                StepCard(n = 3, title = stringResource(R.string.unit_sale_sec_payment)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                        AppTextField(
-                            value = state.bankName,
-                            onValueChange = viewModel::onBankNameChange,
-                            label = "Bank Name",
+                        AppSelectDropdown(
+                            label = stringResource(R.string.unit_sale_payment_mode),
+                            options = PAYMENT_MODES,
+                            selected = state.paymentMode,
+                            onSelected = viewModel::onPaymentModeSelected,
                             modifier = Modifier.weight(1f),
                         )
                         AppTextField(
-                            value = state.branchName,
-                            onValueChange = viewModel::onBranchNameChange,
-                            label = "Branch Name",
+                            value = state.receiptNo,
+                            onValueChange = viewModel::onReceiptNoChange,
+                            label = stringResource(R.string.unit_sale_receipt_no),
                             modifier = Modifier.weight(1f),
                         )
+                    }
+                    AppTextField(
+                        value = state.bookingAmount,
+                        onValueChange = viewModel::onBookingAmountChange,
+                        label = "0",
+                        caption = stringResource(R.string.unit_sale_booking_tk),
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (state.bookingExceedsTotal) {
+                        Text(
+                            text = stringResource(R.string.unit_sale_booking_over_total),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.appColors.dangerText,
+                        )
+                    }
+
+                    if (state.showBankFields) {
+                        AppTextField(
+                            value = state.referenceNo,
+                            onValueChange = viewModel::onReferenceNoChange,
+                            label = stringResource(R.string.unit_sale_check_no),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                            AppTextField(
+                                value = state.bankName,
+                                onValueChange = viewModel::onBankNameChange,
+                                label = stringResource(R.string.unit_sale_bank_name),
+                                modifier = Modifier.weight(1f),
+                            )
+                            AppTextField(
+                                value = state.branchName,
+                                onValueChange = viewModel::onBranchNameChange,
+                                label = stringResource(R.string.unit_sale_branch_name),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
 
-            PrimaryButton(
-                text = if (state.isEdit) "Update Sale" else "Save Unit Sale",
-                onClick = viewModel::submit,
-                enabled = state.canSubmit,
-                isLoading = state.isSubmitting,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            LinesTable(state = state, viewModel = viewModel)
+
+            TotalsCard(state = state, onSave = viewModel::submit)
 
             state.message?.let { message ->
                 Text(
@@ -842,43 +863,158 @@ fun UnitSaleScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-
-            LinesTable(state = state, viewModel = viewModel)
             }
         }
     }
 
     if (state.confirmParkingRemoval) {
         AppDialog(
-            title = "Remove parking",
-            confirmText = "Remove",
+            title = stringResource(R.string.unit_sale_remove_parking),
+            confirmText = stringResource(R.string.unit_sale_remove),
             onConfirm = viewModel::confirmRemoveParking,
             onDismiss = viewModel::dismissRemoveParking,
             destructive = true,
-            content = { Text("Remove parking from this sale?") },
+            content = { Text(stringResource(R.string.unit_sale_remove_parking_confirm)) },
         )
     }
 }
 
+/** One numbered step of the sale, as a square card of its own (the web's Step). */
+@Composable
+private fun StepCard(
+    n: Int,
+    title: String,
+    aside: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .background(MaterialTheme.appColors.primaryTint, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = n.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = AppFontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                aside?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            content()
+        }
+    }
+}
+
 /**
- * Grand Total / Booking / Due readouts, like the web's page header. On an edit
- * the money is history, not something being typed: what matters is what has
- * come in and what is still owed on the corrected figure.
+ * The sum, read top to bottom like a receipt: the total, what has come in, and
+ * a large Due band — red while money is owed, green once paid in full — then
+ * the button that commits it. On an edit the money is history: what matters is
+ * what has come in and what is still owed on the corrected figure.
  */
 @Composable
-private fun TotalsHeader(state: UnitSaleUiState) {
+private fun TotalsCard(state: UnitSaleUiState, onSave: () -> Unit) {
+    val dueShown = if (state.isEdit) state.editDue else state.due
+    val (bandFill, bandInk) = when {
+        dueShown > 0 -> MaterialTheme.appColors.dangerTint to MaterialTheme.appColors.dangerText
+        state.total > 0 -> MaterialTheme.appColors.successTint to MaterialTheme.appColors.success
+        else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurface
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            TotalsRow(stringResource(R.string.unit_sale_grand_total), formatSigned(state.total))
+            if (state.isEdit) {
+                TotalsRow(stringResource(R.string.unit_sale_received), AmountFormat.format(state.received, 0))
+            } else {
+                TotalsRow(stringResource(R.string.unit_sale_booking), AmountFormat.format(state.bookingAmt.toDouble(), 0))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .background(bandFill)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.unit_sale_due),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = bandInk,
+                )
+                Text(
+                    text = formatSigned(dueShown),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = AppFontWeight.Bold,
+                    color = bandInk,
+                    maxLines = 1,
+                )
+            }
+            PrimaryButton(
+                text = stringResource(if (state.isEdit) R.string.unit_sale_update else R.string.unit_sale_save),
+                onClick = onSave,
+                enabled = state.canSubmit,
+                isLoading = state.isSubmitting,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
+            // A greyed Save says nothing on its own -- say what opens it.
+            if (state.lines.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.unit_sale_save_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TotalsRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        HeaderTile("Grand Total", formatSigned(state.total), Modifier.weight(1f))
-        if (state.isEdit) {
-            HeaderTile("Received", AmountFormat.format(state.received, 0), Modifier.weight(1f))
-            HeaderTile("Due", formatSigned(state.editDue), Modifier.weight(1f))
-        } else {
-            HeaderTile("Booking", AmountFormat.format(state.bookingAmt.toDouble(), 0), Modifier.weight(1f))
-            HeaderTile("Due", formatSigned(state.due), Modifier.weight(1f))
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = AppFontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }
 
@@ -893,39 +1029,27 @@ private fun EditGuardsNotes(guards: SaleEditGuards?) {
     guards ?: return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Received so far: ${AmountFormat.format(guards.received, 0)} — the total " +
-                "cannot go below it. Money itself is corrected from the payment screens.",
+            text = stringResource(R.string.unit_sale_received_so_far, AmountFormat.format(guards.received, 0)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (guards.isApproved) {
             Text(
-                text = "This sale sits on an approved voucher. Remove the approval before " +
-                    "saving, or the save will be refused.",
+                text = stringResource(R.string.unit_sale_approved_warn),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.appColors.dangerText,
             )
         }
-        val papers = buildList {
-            if (guards.letterCount > 0) {
-                add("${guards.letterCount} allotment letter" + if (guards.letterCount > 1) "s" else "")
-            }
-            if (guards.bookingFormCount > 0) {
-                add("${guards.bookingFormCount} booking form" + if (guards.bookingFormCount > 1) "s" else "")
-            }
-        }
-        if (papers.isNotEmpty()) {
+        if (guards.letterCount > 0 || guards.bookingFormCount > 0) {
             Text(
-                text = papers.joinToString(" and ") + " already issued. Changing the amount " +
-                    "leaves them out of date — withdraw and reissue afterwards.",
+                text = stringResource(R.string.unit_sale_papers_issued, guards.letterCount, guards.bookingFormCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
         }
         if (guards.installmentCount > 0) {
             Text(
-                text = "${guards.installmentCount} installments are scheduled against this " +
-                    "sale. Check the schedule after changing the total.",
+                text = stringResource(R.string.unit_sale_installments_warn, guards.installmentCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
@@ -941,40 +1065,22 @@ private fun showSaleDatePicker(
     showDatePicker(context, initial, onPicked)
 }
 
-@Composable
-private fun HeaderTile(label: String, value: String, modifier: Modifier = Modifier) {
-    SummaryTile(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = AppFontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
 /** The pricing table: Item | Linked | Amount | Action. */
 @Composable
 private fun LinesTable(state: UnitSaleUiState, viewModel: UnitSaleViewModel) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                HeaderCell("Item", Modifier.weight(0.26f))
-                HeaderCell("Linked", Modifier.weight(0.32f))
-                HeaderCell("Amount", Modifier.weight(0.26f), TextAlign.End)
-                HeaderCell("Action", Modifier.weight(0.16f), TextAlign.Center)
+                HeaderCell(stringResource(R.string.unit_sale_col_item), Modifier.weight(0.26f))
+                HeaderCell(stringResource(R.string.unit_sale_col_linked), Modifier.weight(0.32f))
+                HeaderCell(stringResource(R.string.unit_sale_col_amount), Modifier.weight(0.26f), TextAlign.End)
+                HeaderCell(stringResource(R.string.unit_sale_col_action), Modifier.weight(0.16f), TextAlign.Center)
             }
             HorizontalDivider(color = MaterialTheme.appColors.divider)
 
             if (state.lines.isEmpty()) {
                 Text(
-                    text = "No pricing items yet. Select Unit to start.",
+                    text = stringResource(R.string.unit_sale_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -996,7 +1102,7 @@ private fun LinesTable(state: UnitSaleUiState, viewModel: UnitSaleViewModel) {
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Grand Total", fontWeight = AppFontWeight.Bold)
+                    Text(stringResource(R.string.unit_sale_grand_total), fontWeight = AppFontWeight.Bold)
                     Text(formatSigned(state.total), fontWeight = AppFontWeight.Bold)
                 }
             }
@@ -1023,7 +1129,14 @@ private fun LineRow(line: UnitSaleLine, viewModel: UnitSaleViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(0.26f)) {
-            Text(line.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            // The two locked lines are named by their type on screen; the
+            // stored title (sent to the server) is left as it is.
+            val title = when (line.type) {
+                TYPE_UNIT_PRICE -> stringResource(R.string.unit_sale_item_unit_price)
+                TYPE_PARKING -> stringResource(R.string.unit_sale_item_parking)
+                else -> line.title
+            }
+            Text(title, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
             line.note?.takeIf { it.isNotBlank() }?.let {
                 Text(
                     text = it,
@@ -1036,8 +1149,8 @@ private fun LineRow(line: UnitSaleLine, viewModel: UnitSaleViewModel) {
         }
         Text(
             text = when (line.linkedKind) {
-                "unit" -> "Unit: ${line.linkedLabel.orEmpty()}"
-                "parking" -> "Parking: ${line.linkedLabel.orEmpty()}"
+                "unit" -> stringResource(R.string.unit_sale_linked_unit, line.linkedLabel.orEmpty())
+                "parking" -> stringResource(R.string.unit_sale_linked_parking, line.linkedLabel.orEmpty())
                 else -> "-"
             },
             style = MaterialTheme.typography.bodySmall,
@@ -1070,21 +1183,33 @@ private fun LineRow(line: UnitSaleLine, viewModel: UnitSaleViewModel) {
             if (line.editMode == "LOCKED") {
                 Icon(
                     Icons.Filled.Lock,
-                    contentDescription = "Locked",
+                    contentDescription = stringResource(R.string.unit_sale_locked),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(4.dp),
                 )
                 if (line.type == TYPE_PARKING) {
                     IconButton(onClick = viewModel::requestRemoveParking) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Remove Parking", tint = MaterialTheme.colorScheme.error)
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(R.string.unit_sale_remove_parking),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             } else {
                 IconButton(onClick = { viewModel.startEditLine(line) }) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit amount", tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.unit_sale_edit_amount),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
                 }
                 IconButton(onClick = { viewModel.removeLine(line) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Remove", tint = MaterialTheme.colorScheme.error)
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.unit_sale_remove),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
                 }
             }
         }
@@ -1102,15 +1227,24 @@ private fun EditAmountRow(state: UnitSaleUiState, viewModel: UnitSaleViewModel) 
         AppTextField(
             value = state.editDraft,
             onValueChange = viewModel::onEditDraftChange,
-            label = "New amount",
+            label = "0",
+            caption = stringResource(R.string.unit_sale_new_amount),
             keyboardType = KeyboardType.Decimal,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = viewModel::saveEditLine) {
-            Icon(Icons.Filled.Check, contentDescription = "Save amount", tint = MaterialTheme.colorScheme.primary)
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = stringResource(R.string.unit_sale_save_amount),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
         IconButton(onClick = viewModel::cancelEditLine) {
-            Icon(Icons.Filled.Close, contentDescription = "Cancel", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = stringResource(R.string.unit_sale_cancel),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

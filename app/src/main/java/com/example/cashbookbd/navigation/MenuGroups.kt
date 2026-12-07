@@ -274,15 +274,14 @@ object MenuGroups {
         Group("Setup", listOf("lpg_cylinders", "lpg_exchange_settings", "lpg_opening_stock", "lpg_owed_opening")),
     )
 
+    /** Production (web b07ecc8c): the sidebar's three tab groups. */
     private val PRODUCTION = listOf(
         Group(
-            "Production",
-            listOf(
-                "productionEntry", "productionSales", "productionPurchase",
-                "productionSalesReturn", "productionScheme", "productionRecipe",
-                "productionRegister", "productionFreeGoods", "productionExpiry",
-            ),
+            "Transactions",
+            listOf("productionEntry", "productionSales", "productionPurchase", "productionSalesReturn"),
         ),
+        Group("Setup", listOf("productionRecipe", "productionScheme")),
+        Group("Reports", listOf("productionRegister", "productionFreeGoods", "productionExpiry")),
     )
 
     val menus: Map<String, List<Group>> = mapOf(

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
@@ -34,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +46,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ProductionRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -359,13 +363,14 @@ fun ProductionSchemeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(
-                    text = if (state.id != null) "Editing ${state.name}" else "New scheme",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = AppFontWeight.SemiBold,
-                )
+                if (state.id != null) {
+                    ProdEditChip(
+                        text = stringResource(R.string.production_editing, state.name),
+                        onCancel = viewModel::reset,
+                    )
+                }
                 if (!state.canWrite) {
                     Text(
                         text = "You can read schemes but not change them (production.create is not granted).",
@@ -374,127 +379,151 @@ fun ProductionSchemeScreen(
                     )
                 }
 
-                AppTextField(
-                    value = state.name,
-                    onValueChange = viewModel::onName,
-                    label = "e.g. Buy 100 get 2",
-                    caption = "Scheme name",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                SearchableSelectDropdown(
-                    selected = state.productId.takeIf { it.isNotBlank() }?.let {
-                        SelectorOption(it, state.productName)
-                    },
-                    onSelected = { viewModel.onProduct(it.id, it.label) },
-                    search = searchProducts,
-                    label = "Product",
-                    placeholder = "Type a product name…",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Free item",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text("একই পণ্য ফ্রি", style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.size(6.dp))
-                    Switch(checked = state.sameProduct, onCheckedChange = viewModel::onSameProduct)
-                }
-
-                if (state.sameProduct) {
+                // Three short cards (web b07ecc8c): what the scheme is on, the
+                // rule itself, and how long it runs.
+                ProdStepCard(n = 1, title = stringResource(R.string.production_scheme_sec_product)) {
                     AppTextField(
-                        value = state.productName,
-                        onValueChange = {},
-                        label = "Same as the product",
-                        caption = "Free item",
-                        enabled = false,
+                        value = state.name,
+                        onValueChange = viewModel::onName,
+                        label = "e.g. Buy 100 get 2",
+                        caption = "Scheme name",
                         modifier = Modifier.fillMaxWidth(),
                     )
-                } else {
+
                     SearchableSelectDropdown(
-                        selected = state.freeProductId.takeIf { it.isNotBlank() }?.let {
-                            SelectorOption(it, state.freeProductName)
+                        selected = state.productId.takeIf { it.isNotBlank() }?.let {
+                            SelectorOption(it, state.productName)
                         },
-                        onSelected = { viewModel.onFreeProduct(it.id, it.label) },
+                        onSelected = { viewModel.onProduct(it.id, it.label) },
                         search = searchProducts,
-                        label = "Free item",
+                        label = "Product",
                         placeholder = "Type a product name…",
                         modifier = Modifier.fillMaxWidth(),
                     )
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Free item",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("একই পণ্য ফ্রি", style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.size(6.dp))
+                        Switch(checked = state.sameProduct, onCheckedChange = viewModel::onSameProduct)
+                    }
+
+                    if (state.sameProduct) {
+                        AppTextField(
+                            value = state.productName,
+                            onValueChange = {},
+                            label = "Same as the product",
+                            caption = "Free item",
+                            enabled = false,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        SearchableSelectDropdown(
+                            selected = state.freeProductId.takeIf { it.isNotBlank() }?.let {
+                                SelectorOption(it, state.freeProductName)
+                            },
+                            onSelected = { viewModel.onFreeProduct(it.id, it.label) },
+                            search = searchProducts,
+                            label = "Free item",
+                            placeholder = "Type a product name…",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProdStepCard(n = 2, title = stringResource(R.string.production_scheme_sec_rule)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppTextField(
+                            value = state.threshold,
+                            onValueChange = viewModel::onThreshold,
+                            label = "0",
+                            caption = "Buy quantity",
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppTextField(
+                            value = state.freeQty,
+                            onValueChange = viewModel::onFreeQty,
+                            label = "0",
+                            caption = "Free quantity",
+                            keyboardType = KeyboardType.Decimal,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = state.repeatLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = state.repeatable, onCheckedChange = viewModel::onRepeatable)
+                    }
+                }
+
+                ProdStepCard(
+                    n = 3,
+                    title = stringResource(R.string.production_scheme_sec_validity),
+                    aside = {
+                        Text(
+                            text = stringResource(R.string.production_optional),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.appColors.textMuted,
+                        )
+                    },
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppDateField(
+                            label = "From",
+                            date = SimpleDate.fromApi(state.from),
+                            onPicked = viewModel::onFrom,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppDateField(
+                            label = "To",
+                            date = SimpleDate.fromApi(state.to),
+                            onPicked = viewModel::onTo,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
                     AppTextField(
-                        value = state.threshold,
-                        onValueChange = viewModel::onThreshold,
-                        label = "",
-                        caption = "Buy quantity",
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
+                        value = state.note,
+                        onValueChange = viewModel::onNote,
+                        label = "Optional",
+                        caption = "Note",
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                    AppTextField(
-                        value = state.freeQty,
-                        onValueChange = viewModel::onFreeQty,
-                        label = "",
-                        caption = "Free quantity",
-                        keyboardType = KeyboardType.Decimal,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppDateField(
-                        label = "From",
-                        date = SimpleDate.fromApi(state.from),
-                        onPicked = viewModel::onFrom,
-                        modifier = Modifier.weight(1f),
-                    )
-                    AppDateField(
-                        label = "To",
-                        date = SimpleDate.fromApi(state.to),
-                        onPicked = viewModel::onTo,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                AppTextField(
-                    value = state.note,
-                    onValueChange = viewModel::onNote,
-                    label = "Optional",
-                    caption = "Note",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = state.repeatLabel,
+                        text = "From and To left empty: the scheme runs until it is retired.",
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.appColors.textMuted,
                     )
-                    Switch(checked = state.repeatable, onCheckedChange = viewModel::onRepeatable)
                 }
-                Text(
-                    text = "From and To left empty: the scheme runs until it is retired.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.appColors.textOnScreenMuted,
-                )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton(
-                        text = state.saveLabel,
-                        onClick = viewModel::save,
-                        enabled = state.canWrite,
-                        isLoading = state.isSaving,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Reset",
-                        onClick = viewModel::reset,
-                        modifier = Modifier.weight(1f),
-                    )
+                // The rule read back as it will work, then the buttons that commit it.
+                ProdPlainCard {
+                    SchemeRuleSummary(state)
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryButton(
+                            text = state.saveLabel,
+                            onClick = viewModel::save,
+                            enabled = state.canWrite,
+                            isLoading = state.isSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Reset",
+                            onClick = viewModel::reset,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(6.dp))
@@ -538,6 +567,88 @@ fun ProductionSchemeScreen(
             onDismiss = viewModel::onRetireDismissed,
             destructive = true,
             confirmEnabled = !state.isRetiring,
+        )
+    }
+}
+
+/**
+ * The rule in one line, read back from what the boxes hold (web b07ecc8c).
+ * Display only: shown once both quantities are above zero, the same test
+ * Save applies.
+ */
+@Composable
+private fun SchemeRuleSummary(state: SchemeUiState) {
+    val threshold = state.threshold.toDoubleOrNull() ?: 0.0
+    val freeQty = state.freeQty.toDoubleOrNull() ?: 0.0
+    if (threshold <= 0 || freeQty <= 0) {
+        Text(
+            text = stringResource(R.string.production_scheme_summary_empty),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textMuted,
+        )
+        return
+    }
+    val colors = MaterialTheme.appColors
+    val freeName = if (state.sameProduct) state.productName else state.freeProductName
+    val from = SimpleDate.fromApi(state.from)?.toDisplay()
+    val to = SimpleDate.fromApi(state.to)?.toDisplay()
+    val validity = if (from != null || to != null) {
+        "${from ?: "…"} → ${to ?: "…"}"
+    } else {
+        stringResource(R.string.production_scheme_summary_open_ended)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        RuleChip(
+            figure = stringResource(R.string.production_scheme_summary_buy, state.threshold),
+            name = state.productName.ifBlank { "Product" },
+            fill = colors.infoTint,
+            ink = colors.info,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = colors.textMuted,
+            modifier = Modifier.padding(horizontal = 6.dp).size(16.dp),
+        )
+        RuleChip(
+            figure = stringResource(R.string.production_scheme_summary_get, state.freeQty),
+            name = freeName.ifBlank { "Free item" },
+            fill = colors.successTint,
+            ink = colors.success,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Text(
+        text = stringResource(
+            if (state.repeatable) R.string.production_scheme_summary_repeat
+            else R.string.production_scheme_summary_once
+        ) + " · " + validity,
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.textMuted,
+    )
+}
+
+@Composable
+private fun RuleChip(
+    figure: String,
+    name: String,
+    fill: androidx.compose.ui.graphics.Color,
+    ink: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .background(fill)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Text(figure, style = MaterialTheme.typography.labelLarge, fontWeight = AppFontWeight.Bold, color = ink)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelSmall,
+            color = ink,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }

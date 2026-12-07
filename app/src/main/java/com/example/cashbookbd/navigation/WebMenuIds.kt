@@ -163,17 +163,11 @@ object WebMenuIds {
         "profit_loss" to listOf("profitLoss", "balanceSheet", "businessSummary", "cashFlowStatement", "generalLedger"),
     )
 
-    /** Production — the web's nine-entry group. */
-    private val PRODUCTION: Map<String, String> = mapOf(
-        "productionEntry" to "production_entry",
-        "productionSales" to "production_sales",
-        "productionPurchase" to "production_purchase",
-        "productionSalesReturn" to "production_sales_return",
-        "productionScheme" to "production_scheme",
-        "productionRecipe" to "production_recipe",
-        "productionRegister" to "production_register",
-        "productionFreeGoods" to "production_free_goods",
-        "productionExpiry" to "production_expiry",
+    /** Production — three tab-group entries (web b07ecc8c), group ids as below. */
+    private val PRODUCTION: Map<String, String> = group(
+        "production_entry" to listOf("productionEntry", "productionSales", "productionPurchase", "productionSalesReturn"),
+        "production_recipe" to listOf("productionRecipe", "productionScheme"),
+        "production_register" to listOf("productionRegister", "productionFreeGoods", "productionExpiry"),
     )
 
     /** Assets — the web's one-child group; the app lists its tabs as entries. */

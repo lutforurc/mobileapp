@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,12 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -299,180 +303,183 @@ private fun RecipeForm(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionTitle("Recipe details")
-
-        AppTextField(
-            value = state.form.name,
-            onValueChange = { viewModel.onField("name", it) },
-            label = "e.g. Spice mix 1 kg",
-            caption = "Recipe name",
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        SearchableSelectDropdown(
-            selected = state.form.outputProductId.takeIf { it.isNotBlank() }?.let {
-                SelectorOption(id = it, label = state.form.outputProductName)
-            },
-            onSelected = { option ->
-                viewModel.onOutputProduct(option.id, option.label, option.sublabel.orEmpty())
-            },
-            search = searchProducts,
-            label = "Product it makes",
-            placeholder = "Type a product name…",
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        AppTextField(
-            value = state.form.yieldQty,
-            onValueChange = { viewModel.onField("yieldQty", it) },
-            label = "e.g. 95",
-            caption = if (state.form.unit.isBlank()) "Yield" else "Yield (${state.form.unit})",
-            keyboardType = KeyboardType.Decimal,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        AppDateField(
-            label = "Effective from",
-            date = state.effectiveDate,
-            onPicked = { viewModel.onEffectiveDate(it.toApi()) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Two numbered square cards (web b07ecc8c): the recipe, then its
+        // materials with the recipe read at a glance in chips.
+        ProdStepCard(n = 1, title = stringResource(R.string.production_recipe_sec_details)) {
             AppTextField(
-                value = state.form.lossTolerancePct,
-                onValueChange = { viewModel.onField("lossTolerancePct", it) },
-                label = "e.g. 5",
-                caption = "Normal loss %",
+                value = state.form.name,
+                onValueChange = { viewModel.onField("name", it) },
+                label = "e.g. Spice mix 1 kg",
+                caption = "Recipe name",
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            SearchableSelectDropdown(
+                selected = state.form.outputProductId.takeIf { it.isNotBlank() }?.let {
+                    SelectorOption(id = it, label = state.form.outputProductName)
+                },
+                onSelected = { option ->
+                    viewModel.onOutputProduct(option.id, option.label, option.sublabel.orEmpty())
+                },
+                search = searchProducts,
+                label = "Product it makes",
+                placeholder = "Type a product name…",
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            AppTextField(
+                value = state.form.yieldQty,
+                onValueChange = { viewModel.onField("yieldQty", it) },
+                label = "e.g. 95",
+                caption = if (state.form.unit.isBlank()) "Yield" else "Yield (${state.form.unit})",
                 keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
-            AppTextField(
-                value = state.form.lossBasis,
-                onValueChange = { viewModel.onField("lossBasis", it) },
-                label = "kg",
-                caption = "Loss measured in",
-                modifier = Modifier.weight(1f),
+
+            AppDateField(
+                label = "Effective from",
+                date = state.effectiveDate,
+                onPicked = { viewModel.onEffectiveDate(it.toApi()) },
+                modifier = Modifier.fillMaxWidth(),
             )
-        }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField(
-                value = state.form.suggestedCost,
-                onValueChange = { viewModel.onField("suggestedCost", it) },
-                label = "A reminder only",
-                caption = "Suggested cost (optional)",
-                keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.weight(1f),
-            )
-            AppTextField(
-                value = state.form.version,
-                onValueChange = {},
-                label = "",
-                caption = "Version",
-                enabled = false,
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        AppTextField(
-            value = state.form.note,
-            onValueChange = { viewModel.onField("note", it) },
-            label = "Anything worth writing down",
-            caption = "Note",
-            multiline = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(Modifier.height(4.dp))
-        SectionTitle("Materials")
-
-        SearchableSelectDropdown(
-            selected = state.lineDraft.productId.takeIf { it.isNotBlank() }?.let {
-                SelectorOption(id = it, label = state.lineDraft.productName)
-            },
-            onSelected = { option ->
-                viewModel.onDraftProduct(option.id, option.label, option.sublabel.orEmpty())
-            },
-            search = searchProducts,
-            label = "Material",
-            placeholder = "Type a product name…",
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppTextField(
-                value = state.lineDraft.qty,
-                onValueChange = { viewModel.onDraftField("qty", it) },
-                label = "",
-                caption = if (state.lineDraft.unit.isBlank()) "Quantity"
-                else "Quantity (${state.lineDraft.unit})",
-                keyboardType = KeyboardType.Decimal,
-                modifier = Modifier.weight(1f),
-            )
-            AppSelectDropdown(
-                label = "Kind",
-                options = listOf(
-                    SelectorOption("material", "Material"),
-                    SelectorOption("packaging", "Packaging"),
-                ),
-                selected = SelectorOption(
-                    state.lineDraft.lineType,
-                    if (state.lineDraft.lineType == "packaging") "Packaging" else "Material",
-                ),
-                onSelected = { viewModel.onDraftField("lineType", it.id) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        AppTextField(
-            value = state.lineDraft.note,
-            onValueChange = { viewModel.onDraftField("note", it) },
-            label = "Optional",
-            caption = "Note",
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton(
-                text = if (state.editingLineIndex == null) "Add" else "Update",
-                onClick = viewModel::onSubmitLine,
-                modifier = Modifier.weight(1f),
-            )
-            if (state.editingLineIndex != null) {
-                SecondaryButton(
-                    text = "Cancel",
-                    onClick = viewModel::cancelLineEdit,
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppTextField(
+                    value = state.form.lossTolerancePct,
+                    onValueChange = { viewModel.onField("lossTolerancePct", it) },
+                    label = "e.g. 5",
+                    caption = "Normal loss %",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f),
+                )
+                AppTextField(
+                    value = state.form.lossBasis,
+                    onValueChange = { viewModel.onField("lossBasis", it) },
+                    label = "kg",
+                    caption = "Loss measured in",
                     modifier = Modifier.weight(1f),
                 )
             }
-        }
 
-        if (state.lines.isEmpty()) {
-            Text(
-                text = "No material yet",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.appColors.textOnScreenMuted,
-            )
-        } else {
-            state.lines.forEachIndexed { index, line ->
-                LineRow(
-                    line = line,
-                    index = index,
-                    onEdit = { viewModel.editLine(index) },
-                    onRemove = { viewModel.removeLine(index) },
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppTextField(
+                    value = state.form.suggestedCost,
+                    onValueChange = { viewModel.onField("suggestedCost", it) },
+                    label = "A reminder only",
+                    caption = "Suggested cost (optional)",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f),
+                )
+                AppTextField(
+                    value = state.form.version,
+                    onValueChange = {},
+                    label = stringResource(R.string.production_recipe_version_auto),
+                    caption = "Version",
+                    enabled = false,
+                    modifier = Modifier.weight(1f),
                 )
             }
+
+            AppTextField(
+                value = state.form.note,
+                onValueChange = { viewModel.onField("note", it) },
+                label = "Anything worth writing down",
+                caption = "Note",
+                multiline = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
-        Text(
-            text = "Per batch of the yield above. Empty packets, labels and cartons are " +
-                "materials too — mark them as packaging so the count stays visible.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.appColors.textOnScreenMuted,
-        )
+        ProdStepCard(n = 2, title = stringResource(R.string.production_recipe_sec_materials)) {
+            RecipeChips(state)
+
+            SearchableSelectDropdown(
+                selected = state.lineDraft.productId.takeIf { it.isNotBlank() }?.let {
+                    SelectorOption(id = it, label = state.lineDraft.productName)
+                },
+                onSelected = { option ->
+                    viewModel.onDraftProduct(option.id, option.label, option.sublabel.orEmpty())
+                },
+                search = searchProducts,
+                label = "Material",
+                placeholder = "Type a product name…",
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppTextField(
+                    value = state.lineDraft.qty,
+                    onValueChange = { viewModel.onDraftField("qty", it) },
+                    label = "0",
+                    caption = if (state.lineDraft.unit.isBlank()) "Quantity"
+                    else "Quantity (${state.lineDraft.unit})",
+                    keyboardType = KeyboardType.Decimal,
+                    modifier = Modifier.weight(1f),
+                )
+                AppSelectDropdown(
+                    label = "Kind",
+                    options = listOf(
+                        SelectorOption("material", "Material"),
+                        SelectorOption("packaging", "Packaging"),
+                    ),
+                    selected = SelectorOption(
+                        state.lineDraft.lineType,
+                        if (state.lineDraft.lineType == "packaging") "Packaging" else "Material",
+                    ),
+                    onSelected = { viewModel.onDraftField("lineType", it.id) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            AppTextField(
+                value = state.lineDraft.note,
+                onValueChange = { viewModel.onDraftField("note", it) },
+                label = "Optional",
+                caption = "Note",
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryButton(
+                    text = if (state.editingLineIndex == null) "Add" else "Update",
+                    onClick = viewModel::onSubmitLine,
+                    modifier = Modifier.weight(1f),
+                )
+                if (state.editingLineIndex != null) {
+                    SecondaryButton(
+                        text = "Cancel",
+                        onClick = viewModel::cancelLineEdit,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            if (state.lines.isEmpty()) {
+                Text(
+                    text = "No material yet",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.textOnScreenMuted,
+                )
+            } else {
+                state.lines.forEachIndexed { index, line ->
+                    LineRow(
+                        line = line,
+                        index = index,
+                        onEdit = { viewModel.editLine(index) },
+                        onRemove = { viewModel.removeLine(index) },
+                    )
+                }
+            }
+
+            Text(
+                text = "Per batch of the yield above. Empty packets, labels and cartons are " +
+                    "materials too — mark them as packaging so the count stays visible.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textMuted,
+            )
+        }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -626,14 +633,34 @@ private fun RecipeRow(
     }
 }
 
+/** The recipe at a glance (web b07ecc8c): line counts, yield and normal loss. Display only. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = AppFontWeight.SemiBold,
-    )
+private fun RecipeChips(state: RecipeUiState) {
+    val packaging = state.lines.count { it.lineType == "packaging" }
+    val yieldQty = state.form.yieldQty.toDoubleOrNull() ?: 0.0
+    val loss = state.form.lossTolerancePct.toDoubleOrNull() ?: 0.0
+    val basis = state.form.lossBasis.trim()
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        ProdStatChip(stringResource(R.string.production_recipe_sec_materials), (state.lines.size - packaging).toString())
+        ProdStatChip(stringResource(R.string.production_recipe_packaging), packaging.toString())
+        ProdStatChip(
+            stringResource(R.string.production_recipe_yield),
+            if (yieldQty > 0) "${state.form.yieldQty} ${state.form.unit}".trim() else "-",
+        )
+        ProdStatChip(
+            stringResource(R.string.production_recipe_loss),
+            "${trimPct(loss)}%" +
+                if (basis.isNotEmpty()) " " + stringResource(R.string.production_recipe_loss_of, basis) else "",
+        )
+    }
 }
+
+private fun trimPct(value: Double): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 
 @Composable
 private fun CenterNote(text: String, modifier: Modifier = Modifier) {

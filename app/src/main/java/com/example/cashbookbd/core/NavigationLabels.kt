@@ -29,6 +29,8 @@ object NavigationLabels {
         "New entry" to "নতুন এন্ট্রি",
         "Closing balance" to "সমাপনী ব্যালেন্স",
         "Closing cash" to "সমাপনী নগদ",
+        // Date dialog preset (the shared table only has "This Month").
+        "This month" to "এই মাস",
         "Financial Report" to "আর্থিক রিপোর্ট",
         "Product Tracking" to "পণ্য ট্র্যাকিং",
         "Company Scheme" to "কোম্পানি স্কিম",

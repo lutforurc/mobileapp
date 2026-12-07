@@ -111,13 +111,13 @@
   "realestate-unit-sale": {
     "title": "ইউনিট বিক্রির দাম তৈরি",
     "module": "Real Estate",
-    "updated": "11/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ইউনিট, পার্কিং ও বাড়তি চার্জ মিলিয়ে বিক্রির মোট দাম তৈরি হয়; বুকিংয়ের টাকাও এখানে লেখা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.unit.sale.view permission থাকলে।"] },
-      { "heading": "নতুন বিক্রি", "menu": "Real Estate → Sales → Unit Sales", "steps": ["Select Customer ও Select Unit নির্বাচন করুন; দরকার হলে Select Parking।", "Charge Type ও Amount (Tk.) দিয়ে Add Charge চাপুন।", "Payment Mode, Money Receipt No., Booking Tk. ও প্রয়োজনে Check/Ref. Number, Bank Name, Branch Name দিন।", "Nominee দরকার হলে নির্বাচন করুন; Save চাপুন।"] },
+      { "heading": "নতুন বিক্রি", "menu": "Real Estate → Sales → Unit Sales", "steps": ["Buyer and unit: Customer ও Unit নির্বাচন করুন; দরকার হলে Parking।", "Extra charges: Charge type ও Amount (Tk.) দিয়ে Add charge চাপুন; চার্জটি নিচের তালিকায় নতুন লাইন হয়ে বসে।", "Booking payment: Payment mode, Money receipt no. ও Booking amount (Tk.) দিন; Cheque বা Bank Transfer হলে Cheque / Ref. no., Bank name, Branch name দিন।", "নিচের মোটের কার্ডে Grand Total, Booking ও Due মিলিয়ে নিন; Due লাল থাকলে টাকা বাকি।", "Save চাপুন।"] },
       { "heading": "সম্পাদনা", "steps": ["Edit-এ Sale Date ও Note (Why this was corrected) দিন।", "Received so far-এর নিচে মোট দাম নামানো যাবে না; টাকা payment screen থেকে ঠিক করুন।"] },
       { "heading": "সতর্কতা", "warning": "অনুমোদিত ভাউচারে থাকা বিক্রি বদলাতে আগে অনুমোদন সরাতে হবে। Nominee-দের share ১০০%-এ মিলতে হবে।" }
     ]

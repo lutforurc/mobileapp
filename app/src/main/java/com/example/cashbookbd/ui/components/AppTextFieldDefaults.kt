@@ -37,5 +37,8 @@ fun appTextFieldColors(): TextFieldColors {
         focusedLeadingIconColor = colors.action,
         unfocusedLeadingIconColor = colors.textMuted,
         cursorColor = colors.action,
+        focusedPlaceholderColor = colors.placeholder,
+        unfocusedPlaceholderColor = colors.placeholder,
+        disabledPlaceholderColor = colors.placeholder,
     )
 }

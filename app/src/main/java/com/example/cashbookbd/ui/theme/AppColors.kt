@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Every colour the app needs, named by the job it does.
@@ -124,6 +125,11 @@ data class AppColors(
     val authSheet: Color,
     /** A field's fill on [authSheet]. */
     val authFieldFill: Color,
+    /**
+     * A field's empty-state hint — lighter than [textMuted], so a hint never
+     * reads as a value already typed (web --c-placeholder, owner 2026-12-08).
+     */
+    val placeholder: Color,
 )
 
 /**
@@ -246,6 +252,8 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     dangerText = p.dangerText,
     authSheet = p.authSheet,
     authFieldFill = p.authFieldFill,
+    // Web --c-placeholder: #A0A8B3 on light/Modern, #707A88 on dark.
+    placeholder = if (p.card.luminance() < 0.5f) Color(0xFF707A88) else Color(0xFFA0A8B3),
 )
 
 val LocalAppColors = staticCompositionLocalOf { appColorsOf(LightPalette) }
