@@ -59,6 +59,27 @@ class DateFormatTest {
     }
 
     @Test
+    fun `a raw date or timestamp reads in the branch format`() {
+        val zone = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Dhaka"))
+            // A DATE column sent as UTC is local midnight: the date alone.
+            assertEquals("07/12/2026", DateFormat.auto("2026-12-06T18:00:00.000000Z"))
+            assertEquals("07/12/2026 14:30", DateFormat.auto("2026-12-07T08:30:00+00:00"))
+            assertEquals("06/12/2026", DateFormat.auto("2026-12-06"))
+            assertEquals("06/12/2026 09:05", DateFormat.auto("2026-12-06 09:05:00"))
+            assertEquals("06/12/2026", DateFormat.auto("2026-12-06 09:05:00", time = false))
+            assertEquals(null, DateFormat.auto("MR-20261207-L9WFLZ"))
+            assertEquals(null, DateFormat.auto("2026"))
+            DateFormat.setBranchFormat("dd MMM yyyy")
+            assertEquals("07 Dec 2026", DateFormat.auto("2026-12-06T18:00:00.000000Z"))
+        } finally {
+            DateFormat.setBranchFormat(null)
+            java.util.TimeZone.setDefault(zone)
+        }
+    }
+
+    @Test
     fun `a UTC date column reads as the local day`() {
         val zone = java.util.TimeZone.getDefault()
         try {

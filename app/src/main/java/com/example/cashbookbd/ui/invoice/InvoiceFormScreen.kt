@@ -365,7 +365,7 @@ private fun TradingHeaderFields(state: InvoiceFormUiState, viewModel: InvoiceFor
 private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceFormViewModel) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Switch(checked = state.isInstallment, onCheckedChange = viewModel::onInstallmentToggle)
             Text("Installment Sale", style = MaterialTheme.typography.bodyLarge)
         }
@@ -403,7 +403,7 @@ private fun InstallmentSection(state: InvoiceFormUiState, viewModel: InvoiceForm
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Switch(checked = state.isEarlyPayment, onCheckedChange = viewModel::onEarlyPaymentToggle)
                 Text("Early Payment", style = MaterialTheme.typography.bodyLarge)
             }

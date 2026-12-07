@@ -546,7 +546,7 @@ private fun CheckOutBody(
                     }
                     // Bill-wise due: the server says whether this user may leave it owing.
                     if (plan.canCheckoutDue && state.party == null && plan.booking.billedToPartyId == null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             Switch(
                                 checked = state.leaveOwing,
                                 onCheckedChange = viewModel::onLeaveOwing,

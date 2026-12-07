@@ -1,12 +1,16 @@
 package com.example.cashbookbd.ui.applist
 
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Visibility
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.clickable
-import com.example.cashbookbd.ui.components.rowIconChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,16 +29,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -761,104 +759,32 @@ private fun buildColumns(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (hasView) {
-                            IconButton(
-                                onClick = { onView(row) },
-                                enabled = row.raw != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Visibility,
-                                    contentDescription = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.unit_payment_view),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Visibility, androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.unit_payment_view), enabled = row.raw != null) { onView(row) }
                         }
                         if (hasEdit) {
-                            IconButton(
-                                onClick = { onEdit(row) },
-                                // Without an id there is nothing to open.
-                                enabled = row.editId != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Edit,
-                                    contentDescription = "Edit",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Edit, "Edit", enabled = row.editId != null) { onEdit(row) }
                         }
                         if (state.measureEnabled) {
                             // The measurement and packaging, in place of the
                             // web's four inline boxes.
-                            IconButton(
-                                onClick = { onMeasureEdit(row) },
-                                enabled = row.opening != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Edit,
-                                    contentDescription = "Edit measurement",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Edit, "Edit measurement", enabled = row.opening != null) { onMeasureEdit(row) }
                         }
                         if (state.openingEnabled) {
                             // Opening stock entry (Product List while the branch
                             // is "Opening ongoing") — opens the IMEI/Qty/Rate dialog.
-                            IconButton(
-                                onClick = { onOpeningEdit(row) },
-                                enabled = row.opening != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Edit,
-                                    contentDescription = "Set opening stock",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Edit, "Set opening stock", enabled = row.opening != null) { onOpeningEdit(row) }
                         }
                         if (hasHistory) {
-                            IconButton(
-                                onClick = { onHistory(row) },
-                                enabled = row.historyId != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Info,
-                                    contentDescription = "History",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Info, "History", enabled = row.historyId != null) { onHistory(row) }
                         }
                         if (hasDelete) {
-                            IconButton(
-                                onClick = { onDelete(row) },
-                                enabled = row.deleteId != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = "Delete",
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Delete, "Delete", MaterialTheme.appColors.danger, enabled = row.deleteId != null) { onDelete(row) }
                         }
                         if (hasDeepDelete) {
                             // The deeper delete: the product and its one old
                             // opening invoice. The server refuses unless every
                             // one of its conditions holds.
-                            IconButton(
-                                onClick = { onDeepDelete(row) },
-                                enabled = row.deleteId != null,
-                                modifier = Modifier.rowIconChip(),
-                            ) {
-                                // The web's second bin, a darker red than the first.
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = state.deepDeleteAction?.title,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                )
-                            }
+                            RowIconButton(Icons.Rounded.Delete, state.deepDeleteAction?.title, MaterialTheme.appColors.dangerText, enabled = row.deleteId != null) { onDeepDelete(row) }
                         }
                         if (state.hasStatusToggle) {
                             Switch(

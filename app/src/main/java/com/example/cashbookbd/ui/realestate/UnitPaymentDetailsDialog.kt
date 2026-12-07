@@ -1,7 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,9 +89,7 @@ fun UnitPaymentDetailsDialog(row: JsonObject, onDismiss: () -> Unit) {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         IconButton(
                             onClick = onDismiss,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .border(1.dp, onHeader.copy(alpha = 0.3f), RoundedCornerShape(6.dp)),
+                            modifier = Modifier.size(36.dp),
                         ) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.unit_payment_close), tint = onHeader)
                         }

@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -48,6 +53,7 @@ import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.StatusChip
 import com.example.cashbookbd.ui.components.StatusTone
@@ -65,7 +71,7 @@ import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.CardShape
 import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
@@ -298,23 +304,27 @@ fun UnitHandoverScreen(
                 }
             }
         },
-        ReportColumn("", ReportColWidth.Fixed(150.dp)) { r, _ ->
+        ReportColumn("", ReportColWidth.Fixed(88.dp)) { r, _ ->
             ReportTableCell.Slot {
                 val unitId = r.jStr("unit_id")
                 val handover = r.jObj("handover")
                 val sold = r.jStr("sale_id").isNotBlank()
-                Column(Modifier.padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val idle = state.busy.isEmpty()
+                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (handover == null && (sold || r.jBool("is_landowner_share")) && completedOn.isNotBlank()) {
-                        PrimaryButton("Hand over", onClick = { viewModel.handOver(r) }, compact = true, isLoading = state.busy == "h$unitId")
+                        RowIconButton(Icons.Rounded.Key, "Hand over", enabled = idle, isLoading = state.busy == "h$unitId") { viewModel.handOver(r) }
                     }
                     if (handover != null) {
-                        SecondaryButton("Reverse", onClick = { viewModel.askReverse(r) }, compact = true)
+                        RowIconButton(Icons.AutoMirrored.Rounded.Undo, "Reverse", colors.danger, enabled = idle) { viewModel.askReverse(r) }
                     }
                     if (handover == null && !sold) {
-                        SecondaryButton(
-                            if (r.jBool("is_landowner_share")) "Unmark landowner" else "Mark landowner",
-                            onClick = { viewModel.toggleLandowner(r) }, compact = true, isLoading = state.busy == "l$unitId",
-                        )
+                        val landowner = r.jBool("is_landowner_share")
+                        RowIconButton(
+                            if (landowner) Icons.Rounded.PersonOff else Icons.Rounded.Person,
+                            if (landowner) "Unmark landowner" else "Mark landowner",
+                            if (landowner) colors.warning else colors.action,
+                            enabled = idle, isLoading = state.busy == "l$unitId",
+                        ) { viewModel.toggleLandowner(r) }
                     }
                 }
             }
@@ -358,7 +368,7 @@ fun UnitHandoverScreen(
                             style = MaterialTheme.typography.labelSmall, color = colors.textOnScreenMuted,
                         )
                         // The building's cost: what every share below is a part of.
-                        Column(Modifier.fillMaxWidth().background(colors.infoTint, AppShape).padding(12.dp)) {
+                        Column(Modifier.fillMaxWidth().background(colors.infoTint, CardShape).padding(12.dp)) {
                             Text("Building cost", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
                             Text(money(cost?.jNum("total")), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.SemiBold)
                             Text(
@@ -369,7 +379,7 @@ fun UnitHandoverScreen(
                         // Construction: the gate every handover waits on.
                         Column(
                             Modifier.fillMaxWidth()
-                                .background(if (completedOn.isNotBlank()) colors.successTint else colors.warningTint, AppShape)
+                                .background(if (completedOn.isNotBlank()) colors.successTint else colors.warningTint, CardShape)
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {

@@ -736,6 +736,7 @@ fun ProductTrackingSummaryScreen(
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     modifier = Modifier.fillMaxWidth().clickable {
                         viewModel.onIncludeInactive(!state.includeInactive)
                     },

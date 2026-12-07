@@ -3,18 +3,21 @@ package com.example.cashbookbd.ui.hotel
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -23,11 +26,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import com.example.cashbookbd.core.AmountFormat
+import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +75,7 @@ import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.asTint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -241,12 +254,12 @@ private val HEAT_ALPHAS = floatArrayOf(0f, 0.14f, 0.30f, 0.48f, 0.70f, 0.92f)
 @Composable
 private fun heatFill(bucket: Int): Color =
     if (bucket == 0) MaterialTheme.appColors.cardMuted
-    else MaterialTheme.colorScheme.primary.copy(alpha = HEAT_ALPHAS[bucket])
+    else MaterialTheme.appColors.action.copy(alpha = HEAT_ALPHAS[bucket])
 
 /** The ink travels with the fill: the two strongest steps need the on-primary ink. */
 @Composable
 private fun heatInk(bucket: Int): Color =
-    if (bucket >= 4) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    if (bucket >= 4) MaterialTheme.appColors.onAction else MaterialTheme.appColors.text
 
 /**
  * The property over TIME rather than over one set of dates.
@@ -336,7 +349,7 @@ private fun MonthView(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { onShift(-1) }, enabled = !state.monthLoading) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "The month before")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "The month before", tint = MaterialTheme.appColors.action)
         }
         Text(
             text = HotelOpsDates.monthTitle(state.anchor),
@@ -346,7 +359,7 @@ private fun MonthView(
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = { onShift(1) }, enabled = !state.monthLoading) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "The month after")
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "The month after", tint = MaterialTheme.appColors.action)
         }
     }
 
@@ -381,117 +394,213 @@ private fun MonthBody(month: HotelCalendarMonth, dimmed: Boolean) {
 
         val weeks = remember(month) { hotelCalendarWeeks(month.days) }
         val today = remember { SimpleDate.today().toApi() }
-        val line = MaterialTheme.appColors.gridLine
-        Column {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                WEEKDAYS.forEach { name ->
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.appColors.textOnScreenMuted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = 4.dp),
-                    )
-                }
-            }
-            weeks.forEach { week ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    week.forEach { day ->
-                        if (day == null) {
-                            Box(
+        val colors = MaterialTheme.appColors
+        // The night whose figures are open under the grid: today when this is
+        // its month, otherwise none until one is tapped.
+        var picked by rememberSaveable(month.days.firstOrNull()?.date) {
+            mutableStateOf(month.days.firstOrNull { it.date == today }?.date)
+        }
+
+        // Wide cells on purpose (owner, 2026-12-07): the grid is broader than a
+        // phone and scrolls sideways, opening on today's column. The card runs
+        // edge to edge, past the page's gutters.
+        val scroll = rememberScrollState()
+        val step = with(LocalDensity.current) { (CELL_WIDTH + CELL_GAP).roundToPx() }
+        LaunchedEffect(month.days.firstOrNull()?.date) {
+            val column = weeks.firstNotNullOfOrNull { week -> week.indexOfFirst { it?.date == today }.takeIf { it >= 0 } }
+            scroll.scrollTo(((column ?: 0) - 1).coerceAtLeast(0) * step)
+        }
+        Card(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp)) {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Column(
+                    modifier = Modifier.horizontalScroll(scroll).padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(CELL_GAP),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                        WEEKDAYS.forEachIndexed { index, name ->
+                            // Friday and Saturday, the weekend here, in their own colour.
+                            val tone = if (index >= 5) colors.warning else colors.action
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = AppFontWeight.Bold,
+                                color = tone,
+                                textAlign = TextAlign.Center,
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(92.dp)
-                                    .border(0.5.dp, line),
+                                    .width(CELL_WIDTH)
+                                    .background(tone.asTint())
+                                    .padding(vertical = 6.dp),
                             )
-                        } else {
-                            MonthCell(day = day, isToday = day.date == today, modifier = Modifier.weight(1f))
                         }
                     }
+                    weeks.forEach { week ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
+                            week.forEach { day ->
+                                if (day == null) {
+                                    Spacer(Modifier.width(CELL_WIDTH))
+                                } else {
+                                    MonthCell(
+                                        day = day,
+                                        isToday = day.date == today,
+                                        selected = day.date == picked,
+                                        onClick = { picked = day.date },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(CELL_GAP, Alignment.End),
+                ) {
+                    Text("Empty", style = MaterialTheme.typography.labelSmall, color = colors.textMuted, modifier = Modifier.padding(end = 4.dp))
+                    (0..5).forEach { bucket ->
+                        Box(modifier = Modifier.size(width = 18.dp, height = 12.dp).background(heatFill(bucket)))
+                    }
+                    Text("Full", style = MaterialTheme.typography.labelSmall, color = colors.textMuted, modifier = Modifier.padding(start = 4.dp))
                 }
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text("empty", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textOnScreenMuted)
-            (0..5).forEach { bucket ->
-                Box(
-                    modifier = Modifier
-                        .size(width = 20.dp, height = 12.dp)
-                        .background(heatFill(bucket))
-                        .border(0.5.dp, line),
-                )
-            }
-            Text("full", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textOnScreenMuted)
-        }
+        val open = month.days.firstOrNull { it.date == picked }
+        if (open != null) DayCard(day = open, isToday = open.date == today)
+        else HotelOpsNote("Tap a night to see what it sold, what it earned and who came and went.")
+
         HotelOpsNote(
             "↓ arrivals · ↑ departures. A departure is counted on the morning after the last night slept.",
         )
     }
 }
 
+private val CELL_GAP = 2.dp
+private val CELL_WIDTH = 84.dp
+
+/**
+ * One night on the grid: its date, how full it was -- as the fill AND as the
+ * number, colour alone carries nothing to a reader with colour blindness --
+ * what it sold, and the arrivals (green) and departures (red) as solid tags
+ * that read on any fill. Today's date wears the action colour; the open night
+ * is ringed in it.
+ */
 @Composable
-private fun MonthCell(day: HotelCalendarDay, isToday: Boolean, modifier: Modifier = Modifier) {
+private fun MonthCell(
+    day: HotelCalendarDay,
+    isToday: Boolean,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.appColors
     val bucket = heatBucket(day.occupancy)
     val ink = heatInk(bucket)
-    // 12/16, the app's floor: five lines of it are 80dp, inside the cell's 86.
-    val small = MaterialTheme.typography.labelSmall
     Column(
-        modifier = modifier
-            .height(92.dp)
+        modifier = Modifier
+            .size(width = CELL_WIDTH, height = 84.dp)
+            // Past nights recede, fill and ink together.
+            .alpha(if (day.isPast) 0.8f else 1f)
             .background(heatFill(bucket))
-            .border(
-                width = if (isToday) 2.dp else 0.5.dp,
-                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.gridLine,
-            )
-            // Past nights recede; the ink goes with the fill so the number stays readable.
-            .alpha(if (day.isPast) 0.6f else 1f)
-            .padding(3.dp),
+            .then(if (selected) Modifier.border(2.dp, colors.action) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(6.dp),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = HotelOpsDates.dayOf(day.date),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = AppFontWeight.SemiBold,
-                color = ink,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = AppFontWeight.Bold,
+                color = if (isToday) colors.onAction else ink,
+                modifier = if (isToday) Modifier.background(colors.action).padding(horizontal = 6.dp) else Modifier,
             )
-            // The number, always, beside the colour.
-            Text(text = hotelOpsPercent(day.occupancy, 0), style = small, color = ink, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            if (bucket > 0) {
+                Text(
+                    text = hotelOpsPercent(day.occupancy, 0),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = AppFontWeight.Bold,
+                    color = ink,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
-        Text(
-            text = when {
-                day.sold > 0 || day.held > 0 -> buildString {
-                    append(day.sold).append(" sold")
-                    if (day.held > 0) append(" · ").append(day.held).append(" held")
-                }
-                else -> "empty"
-            },
-            style = small,
-            color = ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (day.revenue > 0.0) {
-            Text(text = hotelOpsMoney(day.revenue), style = small, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (day.arrivals > 0 || day.departures > 0) {
+        if (day.sold > 0 || day.held > 0) {
             Text(
                 text = buildString {
-                    if (day.arrivals > 0) append("↓").append(day.arrivals)
-                    if (day.arrivals > 0 && day.departures > 0) append(" ")
-                    if (day.departures > 0) append("↑").append(day.departures)
+                    append(day.sold).append(" sold")
+                    if (day.held > 0) append(" · ").append(day.held).append(" held")
                 },
-                style = small,
+                style = MaterialTheme.typography.labelSmall,
                 color = ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (day.arrivals > 0) MoveTag("↓${day.arrivals}", colors.success)
+            if (day.departures > 0) MoveTag("↑${day.departures}", colors.danger)
+        }
+    }
+}
+
+/** Arrivals or departures on a cell: a solid tag, so it reads on the palest fill and the strongest. */
+@Composable
+private fun MoveTag(text: String, tone: Color) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = AppFontWeight.SemiBold,
+        color = MaterialTheme.appColors.onAction,
+        modifier = Modifier.background(tone).padding(horizontal = 5.dp),
+    )
+}
+
+/** The open night in full: what the grid's cell has no room to say. */
+@Composable
+private fun DayCard(day: HotelCalendarDay, isToday: Boolean) {
+    val colors = MaterialTheme.appColors
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = listOf(day.weekday, HotelOpsDates.display(day.date)).filter { it.isNotBlank() }.joinToString(", "),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = AppFontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (isToday) StatusChip("Today", tone = StatusTone.Primary, compact = true)
+                StatusChip(
+                    text = if (day.sold > 0 || day.held > 0) "${hotelOpsPercent(day.occupancy, 1)} full" else "Empty",
+                    tone = if (day.sold > 0 || day.held > 0) StatusTone.Success else StatusTone.Neutral,
+                    compact = true,
+                )
+            }
+            Row {
+                DayFact("Sold", AmountFormat.count(day.sold), colors.action)
+                DayFact("Held", AmountFormat.count(day.held), colors.warning)
+                DayFact("Free", if (day.free > 0) "${AmountFormat.count(day.free)} of ${AmountFormat.count(day.capacity)}" else "-", colors.success)
+            }
+            Row {
+                DayFact("Revenue", hotelOpsMoney(day.revenue), colors.text)
+                DayFact("ADR", hotelOpsMoney(day.adr), colors.text)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Arrivals · Departures", style = MaterialTheme.typography.labelSmall, color = colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MoveTag("↓ ${AmountFormat.count(day.arrivals)}", colors.success)
+                        MoveTag("↑ ${AmountFormat.count(day.departures)}", colors.danger)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DayFact(label: String, value: String, tone: Color) {
+    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.Bold, color = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -81,6 +81,42 @@ object DateFormat {
         return LocalDigits.of(java.text.SimpleDateFormat(pattern, java.util.Locale.ENGLISH).format(cal.time))
     }
 
+    private val STAMP = Regex("""^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$""")
+
+    /**
+     * A raw API date or timestamp in the branch's Date Format, or null when
+     * [text] is not one (the caller keeps its text). The web's formatAppDate
+     * rules: plain date text is split, never moved; only text naming its own
+     * zone ("...Z", "+06:00") is an instant and shown in this phone's day.
+     * [time] adds HH:mm when the value carries a clock time.
+     */
+    // ponytail: local midnight prints as the date alone, because a DATE column
+    // the API serialises as UTC lands there; a real event at 00:00 loses its
+    // time. Give the column its own flag if that ever matters.
+    fun auto(text: String?, time: Boolean = true): String? {
+        val m = STAMP.find(text?.trim().orEmpty()) ?: return null
+        val (y, mo, d, hh, mi, ss, zone) = m.destructured
+        val cal = if (zone.isEmpty()) {
+            java.util.GregorianCalendar(y.toInt(), mo.toInt() - 1, d.toInt(), hh.toIntOrNull() ?: 0, mi.toIntOrNull() ?: 0)
+        } else {
+            val offset = if (zone == "Z") 0 else {
+                val digits = zone.drop(1).replace(":", "")
+                (if (zone[0] == '-') -1 else 1) * (digits.take(2).toInt() * 60 + digits.drop(2).toInt())
+            }
+            val utc = java.util.GregorianCalendar(java.util.TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(y.toInt(), mo.toInt() - 1, d.toInt(), hh.toIntOrNull() ?: 0, mi.toIntOrNull() ?: 0, ss.toIntOrNull() ?: 0)
+                add(java.util.Calendar.MINUTE, -offset)
+            }
+            java.util.GregorianCalendar().apply { timeInMillis = utc.timeInMillis }
+        }
+        val date = java.text.SimpleDateFormat(branchPattern, java.util.Locale.ENGLISH).format(cal.time)
+        val h = cal.get(java.util.Calendar.HOUR_OF_DAY)
+        val min = cal.get(java.util.Calendar.MINUTE)
+        val clock = if (time && hh.isNotEmpty() && (h != 0 || min != 0)) " %02d:%02d".format(h, min) else ""
+        return LocalDigits.of(date + clock)
+    }
+
     fun dayMonthYear(value: String?, blank: String = "-"): String {
         val text = value?.trim().orEmpty()
         if (text.isEmpty()) return blank

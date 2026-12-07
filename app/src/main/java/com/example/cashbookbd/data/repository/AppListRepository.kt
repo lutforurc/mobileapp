@@ -15,6 +15,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 import com.example.cashbookbd.core.AmountFormat
+import com.example.cashbookbd.core.DateFormat
 
 /**
  * One rendered row: a display [cells] string per configured column, plus the raw
@@ -456,7 +457,8 @@ class AppListRepository(
             val number = text.replace(",", "").toDoubleOrNull()
             when {
                 mapped != null -> mapped
-                number == null -> text
+                // A raw date or timestamp reads in the branch's Date Format.
+                number == null -> DateFormat.auto(text) ?: text
                 number == 0.0 -> "-"
                 numeric -> AmountFormat.format(number)
                 else -> text
@@ -466,26 +468,10 @@ class AppListRepository(
         else -> "…"
     }
 
-    /**
-     * dd/MM/yyyy whichever way round the date arrives (the web's
-     * formatDayMonthYear). The API sends "2023-02-18" into a table where every
-     * other date is day-first; a timestamp is trimmed to its date. Four-digit
-     * year on purpose — on a row saying a product has not moved in three
-     * years, 18/02/23 invites the reader to wonder which century.
-     */
+    /** A date column in the branch's Date Format, whichever way round it arrives; never a time. */
     private fun formatDayMonthYear(element: JsonElement): String {
-        val text = element.takeIf { it.isJsonPrimitive }?.asString?.trim()?.take(10) ?: return "-"
-        if (text.isEmpty()) return "-"
-        Regex("""^(\d{4})-(\d{1,2})-(\d{1,2})$""").find(text)?.let { m ->
-            val (y, mo, d) = m.destructured
-            return "${d.padStart(2, '0')}/${mo.padStart(2, '0')}/$y"
-        }
-        Regex("""^(\d{1,2})/(\d{1,2})/(\d{2,4})$""").find(text)?.let { m ->
-            val (d, mo, y) = m.destructured
-            val year = if (y.length == 2) "20$y" else y
-            return "${d.padStart(2, '0')}/${mo.padStart(2, '0')}/$year"
-        }
-        return text
+        val text = element.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
+        return DateFormat.auto(text, time = false) ?: DateFormat.branch(text)
     }
 
     /**

@@ -289,7 +289,7 @@ fun HotelDashboardScreen(
 
                 // The month. The owner's band.
                 if (totals != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HotelOpsFigureRow {
                         if (allows("performance-occupancy")) HotelOpsFigure(
                             label = "Occupancy",
                             value = hotelOpsPercent(totals.occupancy, 2),
@@ -303,7 +303,7 @@ fun HotelDashboardScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HotelOpsFigureRow {
                         if (allows("performance-revpar")) HotelOpsFigure(
                             label = "RevPAR",
                             value = hotelOpsMoney(totals.revpar),
@@ -356,7 +356,7 @@ private fun TonightBand(
 ) {
     val dash = "—"
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             if (allows("tonight-inhouse")) HotelOpsFigure(
                 label = "In the building",
                 value = counts?.inHouse?.let { AmountFormat.count(it) } ?: dash,
@@ -379,7 +379,7 @@ private fun TonightBand(
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             // Free is rooms LESS sold LESS held. A room on hold is neither
             // sold nor free, and offering it is how the desk promises a bed
             // somebody is already waiting on.

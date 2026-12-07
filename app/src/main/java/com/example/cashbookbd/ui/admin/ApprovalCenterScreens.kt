@@ -64,6 +64,7 @@ import com.example.cashbookbd.ui.reports.SnackOnMessage
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -408,7 +409,7 @@ fun ApprovalCenterScreen(
                 }
                 if (state.rows.isNotEmpty()) {
                     item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                             Switch(checked = state.selection.size == state.rows.size, onCheckedChange = { viewModel.toggleAll() })
                             Text("Select all on this page", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreen)
                         }

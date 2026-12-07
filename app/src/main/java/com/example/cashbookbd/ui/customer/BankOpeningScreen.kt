@@ -1,7 +1,8 @@
 package com.example.cashbookbd.ui.customer
 
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import com.example.cashbookbd.ui.components.LoadingState
-import com.example.cashbookbd.ui.components.rowIconChip
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.R
 import androidx.compose.ui.res.stringResource
@@ -19,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import com.example.cashbookbd.ui.components.Card
@@ -29,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -369,13 +369,7 @@ private fun bankOpeningColumns(
                     // An inactive account's figure can be removed, not changed —
                     // the web disables its input the same way.
                     if (canEdit && row.isActive) {
-                        IconButton(onClick = { onEdit(row) }, modifier = Modifier.rowIconChip()) {
-                            Icon(
-                                imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit opening of ${row.name}",
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
+                        RowIconButton(Icons.Rounded.Edit, "Edit opening of ${row.name}") { onEdit(row) }
                     }
                     // Only where there is a voucher to delete, and only to who
                     // the API will actually allow: destroy() asks for
@@ -383,13 +377,7 @@ private fun bankOpeningColumns(
                     // shown on the voucher permission alone (as the web still
                     // does) would only ever come back 403.
                     if (row.openingVrNo.isNotBlank() && canDeleteVoucher && canEdit) {
-                        IconButton(onClick = { onDelete(row) }, modifier = Modifier.rowIconChip()) {
-                            Icon(
-                                imageVector = Icons.Filled.Delete,
-                                contentDescription = "Delete opening balance of ${row.name}",
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        }
+                        RowIconButton(Icons.Rounded.Delete, "Delete opening balance of ${row.name}", MaterialTheme.appColors.danger) { onDelete(row) }
                     }
                 }
             }

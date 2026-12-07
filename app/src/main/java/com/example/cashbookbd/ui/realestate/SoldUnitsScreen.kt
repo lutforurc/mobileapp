@@ -733,7 +733,7 @@ fun SoldUnitsScreen(
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Switch(checked = state.dueOnly, onCheckedChange = viewModel::onDueOnlyToggle)
                 Text(
                     text = "Only units having due",

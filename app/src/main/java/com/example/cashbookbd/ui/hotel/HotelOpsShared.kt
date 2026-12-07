@@ -1,9 +1,14 @@
 package com.example.cashbookbd.ui.hotel
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,13 +37,13 @@ import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.LinkButton
-import com.example.cashbookbd.ui.components.SummaryTile
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.asTint
 import java.util.Calendar
 import java.util.Locale
 
@@ -120,8 +125,12 @@ internal fun HotelOpsBranchPicker(
  * "62.5% — 30 of 48 room-nights" can be argued with where a bare 62.5% can
  * only be believed.
  *
- * [lead] rings the tile in the primary colour — RevPAR, the one figure that
- * cannot be gamed by discounting or by selling three rooms at a high rate.
+ * A square card like every other in the app, with a bar of its colour down
+ * the leading edge: [tone] where the figure has a meaning (arriving, leaving,
+ * not ready), the action colour otherwise. [lead] tints the whole card --
+ * RevPAR, the one figure that cannot be gamed by discounting or by selling
+ * three rooms at a high rate. In a row of [HotelOpsFigureRow] the cards share
+ * one height.
  */
 @Composable
 internal fun HotelOpsFigure(
@@ -132,38 +141,56 @@ internal fun HotelOpsFigure(
     tone: Color? = null,
     lead: Boolean = false,
 ) {
-    val ring = if (lead) {
-        Modifier.border(1.dp, MaterialTheme.colorScheme.primary, AppShape)
-    } else {
-        Modifier
-    }
-    SummaryTile(modifier = modifier.then(ring)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.appColors.textMuted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = AppFontWeight.Bold,
-            color = tone ?: MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (!working.isNullOrBlank()) {
+    val colors = MaterialTheme.appColors
+    val accent = tone ?: colors.action
+    Card(
+        modifier = modifier.fillMaxHeight(),
+        colors = CardDefaults.cardColors(containerColor = if (lead) accent.asTint() else MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, if (lead) accent else colors.cardBorder),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .drawBehind { drawRect(accent, size = Size(3.dp.toPx(), size.height)) }
+                .padding(start = 13.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
-                text = working,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.appColors.textMuted,
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = AppFontWeight.Bold,
+                color = tone ?: colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!working.isNullOrBlank()) {
+                Text(
+                    text = working,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
+
+/** A row of [HotelOpsFigure] cards, all as tall as the tallest. */
+@Composable
+internal fun HotelOpsFigureRow(content: @Composable RowScope.() -> Unit) = Row(
+    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    content = content,
+)
 
 /**
  * A grid of equal-width tiles laid out [columns] to a row. A short final row
@@ -181,7 +208,7 @@ internal fun <T> HotelOpsGrid(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing)) {
         items.chunked(columns).forEach { row ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 row.forEach { content(it) }

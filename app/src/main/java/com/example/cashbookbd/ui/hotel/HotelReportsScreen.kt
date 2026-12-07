@@ -679,11 +679,11 @@ private fun CollectionBody(collection: HotelCollection, dimmed: Boolean) {
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
         verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             HotelOpsFigure("Receipts", AmountFormat.count(totals.count), modifier = Modifier.weight(1f))
             HotelOpsFigure("Taken", hotelOpsMoney(totals.received), modifier = Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             HotelOpsFigure(
                 "Given back",
                 hotelOpsMoney(totals.refunded),
@@ -768,7 +768,7 @@ private fun VatBody(summary: HotelVatSummary, dimmed: Boolean) {
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
         verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             HotelOpsFigure(
                 label = "VAT collected · ${summary.rateCount} " +
                     if (summary.rateCount == 1) "rate" else "rates",
@@ -907,7 +907,7 @@ private fun DueTab(state: HotelReportsUiState, onOpen: (Long) -> Unit, onRetry: 
                 modifier = Modifier.alpha(if (state.dueLoading) 0.6f else 1f),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HotelOpsFigureRow {
                     HotelOpsFigure(
                         "Total due (${due.rows.size})",
                         hotelOpsMoney(due.due),
@@ -1011,7 +1011,7 @@ private fun PerformanceBody(run: HotelPerformance, dimmed: Boolean) {
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
         verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             HotelOpsFigure(
                 label = "Occupancy",
                 value = hotelOpsPercent(totals.occupancy, 2),
@@ -1025,7 +1025,7 @@ private fun PerformanceBody(run: HotelPerformance, dimmed: Boolean) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HotelOpsFigureRow {
             // The lead figure. Occupancy can be bought with discounts and ADR
             // can be had by selling three rooms at a high rate; RevPAR is the
             // only one of the three that both of those show up in.

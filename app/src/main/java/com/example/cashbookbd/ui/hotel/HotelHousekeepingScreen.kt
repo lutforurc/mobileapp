@@ -493,7 +493,7 @@ private fun HkCountTile(
 ) {
     val ink = hkInk(state.id)
     Surface(
-        shape = AppShape,
+        shape = com.example.cashbookbd.ui.theme.CardShape,
         color = hkTint(state.id),
         contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(
@@ -501,7 +501,7 @@ private fun HkCountTile(
             color = if (active) MaterialTheme.colorScheme.primary else ink,
         ),
         modifier = modifier
-            .clip(AppShape)
+            .clip(com.example.cashbookbd.ui.theme.CardShape)
             .clickable(onClick = onClick),
     ) {
         Column(
