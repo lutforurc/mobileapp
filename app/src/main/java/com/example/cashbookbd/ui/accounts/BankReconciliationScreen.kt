@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.ui.res.stringResource
@@ -20,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Switch
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -419,7 +419,7 @@ fun BankReconciliationScreen(
 
             when {
                 state.isLoading && state.view == null -> CentredBox {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
 
                 state.error != null -> CentredBox {

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
@@ -25,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -327,7 +327,7 @@ fun HotelHallBookingScreen(
                 }
                 when {
                     state.isLoading && state.availability == null -> item {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { AppLoader() }
+                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { LoadingState() }
                     }
                     state.availability == null -> item {
                         Text(

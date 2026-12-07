@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.asset
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.components.showDatePicker
 import androidx.compose.foundation.horizontalScroll
@@ -15,11 +16,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -86,9 +86,9 @@ internal fun onTheDay(value: String?): String {
     return "$d/$m/$y"
 }
 
-/** A rate as it is spoken: "20%", never "20.00%". */
+/** A rate as it is spoken: "20%", never "20.00%"; no rate at all is "-". */
 internal fun percentText(rate: Double): String =
-    if (rate == rate.toLong().toDouble()) "${rate.toLong()}%" else "$rate%"
+    if (rate == 0.0) "-" else if (rate == rate.toLong().toDouble()) "${rate.toLong()}%" else "$rate%"
 
 /** Today, in the format the API takes. */
 internal fun todayApi(): String {
@@ -352,7 +352,7 @@ internal fun AssetChoiceRow(
 /** The whole screen while the first read is in flight. */
 @Composable
 internal fun AssetLoading(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
 }
 
 /**

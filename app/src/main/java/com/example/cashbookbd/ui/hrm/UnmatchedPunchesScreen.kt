@@ -291,8 +291,8 @@ fun UnmatchedPunchesScreen(
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PunchTile("Unmatched Codes", state.rows.size.toString())
-                PunchTile("Punches Waiting", state.rows.sumOf { it.punchTotal }.toString())
+                PunchTile("Unmatched Codes", com.example.cashbookbd.core.AmountFormat.count(state.rows.size))
+                PunchTile("Punches Waiting", com.example.cashbookbd.core.AmountFormat.count(state.rows.sumOf { it.punchTotal }))
             }
 
             ReportTable(

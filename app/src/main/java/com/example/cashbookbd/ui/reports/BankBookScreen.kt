@@ -8,6 +8,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -191,9 +191,7 @@ private val BankBookUiState.showsTable: Boolean
 @Composable
 private fun BankBookResults(state: BankBookUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading && state.report == null -> CenterBox {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
-        }
+        state.isReportLoading && state.report == null -> LoadingState()
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

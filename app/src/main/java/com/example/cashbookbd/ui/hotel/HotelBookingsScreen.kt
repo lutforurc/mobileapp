@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
@@ -51,8 +52,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.core.DateFormat
 import com.example.cashbookbd.ui.components.Text
@@ -408,7 +408,7 @@ fun HotelBookingsScreen(
                 state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 else -> Box(modifier = Modifier.weight(1f)) {
                     if (state.rows.isEmpty()) {
@@ -448,7 +448,7 @@ fun HotelBookingsScreen(
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
-                        ) { AppLoader() }
+                        ) { LoadingState() }
                     }
                 }
             }

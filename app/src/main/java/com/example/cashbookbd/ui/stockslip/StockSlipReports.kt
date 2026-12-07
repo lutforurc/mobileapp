@@ -276,7 +276,7 @@ fun StockSlipRegisterScreen(
                     ReportTable(
                         columns = listOf(
                             ReportColumn<RegisterGroup>("REASON", ReportColWidth.Weight(0.5f)) { r, _ -> cellText(r.label, maxLines = 2) },
-                            ReportColumn<RegisterGroup>("SLIPS", ReportColWidth.Weight(0.2f), TextAlign.End) { r, _ -> cellText(r.count.toString()) },
+                            ReportColumn<RegisterGroup>("SLIPS", ReportColWidth.Weight(0.2f), TextAlign.End) { r, _ -> cellText(com.example.cashbookbd.core.AmountFormat.count(r.count)) },
                             ReportColumn<RegisterGroup>(kind.moneyHeader, ReportColWidth.Weight(0.3f), TextAlign.End) { r, _ -> cellText(kitMoney(r.money)) },
                         ),
                         data = state.byReason,

@@ -296,7 +296,7 @@ private fun handoverColumns(
         // Plain, however long it has been. A register that shouted at ninety
         // days would be reporting a rule nobody has set.
         ReportColumn("DAYS OUT", ReportColWidth.Fixed(90.dp), TextAlign.End) { row, _ ->
-            cellText(row.daysOut.toString())
+            cellText(com.example.cashbookbd.core.AmountFormat.count(row.daysOut))
         },
         ReportColumn("", ReportColWidth.Fixed(56.dp), TextAlign.Center) { row, _ ->
             ReportTableCell.Slot {

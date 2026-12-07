@@ -214,7 +214,7 @@ fun BuyerDuesScreen(
                         }
                         Row(Modifier.fillMaxWidth()) {
                             BuyerDuesTile("Overdue", "${money(sum("overdue_amount"))} ($overdueBuyers)", Modifier.weight(2f))
-                            BuyerDuesTile("No schedule", "$noSchedule", Modifier.weight(1f))
+                            BuyerDuesTile("No schedule", AmountFormat.count(noSchedule), Modifier.weight(1f))
                         }
                         if (state.isLoading && rows.isEmpty()) ReportLoading()
                     }

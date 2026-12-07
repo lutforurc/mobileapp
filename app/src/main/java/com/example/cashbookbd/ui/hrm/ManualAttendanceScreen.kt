@@ -43,6 +43,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -1184,10 +1185,7 @@ fun ManualAttendanceScreen(
                 when {
                     // First load only: a reload keeps the last table up under the overlay.
                     state.isEntriesLoading && state.entries.isEmpty() -> item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalArrangement = Arrangement.Center,
-                        ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                        LoadingState()
                     }
                     state.entriesError != null -> item {
                         Text(
@@ -1397,7 +1395,7 @@ private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceE
                         if (entry.overtimeMinutes > 0) {
                             String.format(java.util.Locale.US, "%.2f", entry.overtimeMinutes / 60.0)
                         } else {
-                            "0.00"
+                            "-"
                         },
                         AttCol.ot,
                     )

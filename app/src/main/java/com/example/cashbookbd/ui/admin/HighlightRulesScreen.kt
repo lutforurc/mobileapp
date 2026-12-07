@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -469,12 +470,7 @@ private fun RulesList(state: HighlightRulesUiState, viewModel: HighlightRulesVie
     Spacer(Modifier.height(8.dp))
 
     when {
-        state.isLoading && state.rows.isEmpty() -> Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppLoader()
-        }
+        state.isLoading && state.rows.isEmpty() -> LoadingState()
 
         state.loadError != null -> Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),

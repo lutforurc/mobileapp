@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.ui.components.LoadingState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -134,7 +134,7 @@ fun DeliveryHistoryScreen(
 private fun HistoryResults(state: OrderDeliveryUiState, onRetry: () -> Unit) {
     when {
         state.isHistoryLoading && state.history == null -> CenterBox {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
+            LoadingState()
         }
 
         state.historyError != null -> CenterBox {
@@ -223,7 +223,7 @@ private fun HistorySummary(history: DeliveryHistory) {
                 Modifier.weight(1f),
             )
             SummaryBox("Delivered", qty(history.deliveredQty, history.unit), Modifier.weight(1f))
-            SummaryBox("Deliveries", history.deliveryCount.toString(), Modifier.weight(1f))
+            SummaryBox("Deliveries", AmountFormat.count(history.deliveryCount), Modifier.weight(1f))
             SummaryBox(
                 "Remaining",
                 qty(history.remainingQty, history.unit),

@@ -407,7 +407,7 @@ private fun QuotationBody(
             ReportColumn<JsonObject>("LINE TOTAL", ReportColWidth.Fixed(100.dp), end) { r, _ ->
                 cellText(kitMoneyDash(r.jNumOrNull("line_total") ?: (r.jNum("qty") * r.jNum("rate"))), bold = true)
             },
-            ReportColumn<JsonObject>("INVOICED QTY", ReportColWidth.Fixed(90.dp), end) { r, _ -> cellText(qty(r.jNum("invoiced_qty"))) },
+            ReportColumn<JsonObject>("INV. QTY", ReportColWidth.Fixed(90.dp), end) { r, _ -> cellText(qty(r.jNum("invoiced_qty"))) },
         ),
         data = items,
         scrollable = false,

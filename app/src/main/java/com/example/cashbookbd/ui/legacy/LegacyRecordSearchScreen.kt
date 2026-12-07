@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.legacy
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -232,7 +232,7 @@ fun LegacyRecordSearchScreen(
                 state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                ) { LoadingState() }
 
                 state.error != null -> Box(
                     Modifier.weight(1f).fillMaxWidth().padding(24.dp),

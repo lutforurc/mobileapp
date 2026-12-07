@@ -608,7 +608,7 @@ private fun SalaryRowCard(
                 LabelValue("Days", "${row.workingDays.compact()}/${row.monthDays}", Modifier.weight(1f))
                 LabelValue("Basic", AmountFormat.formatOrDash(row.proratedBasic()), Modifier.weight(1f))
                 if (isOvertime) {
-                    LabelValue("OT Hr.", (row.overtimeMinutes / 60.0).compact(), Modifier.weight(1f))
+                    LabelValue("OT Hr.", (row.overtimeMinutes / 60.0).let { if (it == 0.0) "-" else it.compact() }, Modifier.weight(1f))
                     LabelValue("OT Amt", AmountFormat.formatOrDash(row.overtimeAmount), Modifier.weight(1f))
                 } else {
                     LabelValue("Mobile Bill", AmountFormat.formatOrDash(row.proratedOthers()), Modifier.weight(1f))

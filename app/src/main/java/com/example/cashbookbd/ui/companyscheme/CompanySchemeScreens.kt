@@ -487,7 +487,7 @@ fun CompanySchemeReceivableScreen(
                         ReportTable(
                             columns = listOf(
                                 ReportColumn<SchemeSummary>("COMPANY", ReportColWidth.Fixed(150.dp)) { r, _ -> cellText(r.partyName, maxLines = 2) },
-                                ReportColumn<SchemeSummary>("IMEIS", ReportColWidth.Fixed(60.dp), TextAlign.End) { r, _ -> cellText(r.count.toString()) },
+                                ReportColumn<SchemeSummary>("IMEIS", ReportColWidth.Fixed(60.dp), TextAlign.End) { r, _ -> cellText(com.example.cashbookbd.core.AmountFormat.count(r.count)) },
                                 ReportColumn<SchemeSummary>("OPEN", ReportColWidth.Fixed(96.dp), TextAlign.End) { r, _ -> cellText(schemeMoney(r.open)) },
                                 ReportColumn<SchemeSummary>("OVERDUE", ReportColWidth.Fixed(96.dp), TextAlign.End) { r, _ ->
                                     cellText(schemeMoney(r.overdue), color = danger)

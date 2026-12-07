@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -14,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -257,7 +258,7 @@ fun HotelMoveRoomScreen(
                 state.isLoading && state.options == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.error != null && state.options == null -> Column(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -393,7 +394,7 @@ private fun MoveRoomBody(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HotelMoneyTile(
                         label = "Nights",
-                        value = plan.nightsMoving.toString(),
+                        value = AmountFormat.count(plan.nightsMoving),
                         modifier = Modifier.weight(1f),
                     )
                     HotelMoneyTile(
@@ -403,7 +404,7 @@ private fun MoveRoomBody(
                     )
                     HotelMoneyTile(
                         label = "Guests",
-                        value = plan.guestsMoving.toString(),
+                        value = AmountFormat.count(plan.guestsMoving),
                         modifier = Modifier.weight(1f),
                     )
                 }

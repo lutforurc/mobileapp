@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -567,7 +568,7 @@ private fun RegisterTab(
             "Leaving" to counts.departures,
         )
         HotelOpsGrid(items = tiles, columns = 3) { (label, value) ->
-            HotelOpsFigure(label = label, value = value.toString(), modifier = Modifier.weight(1f))
+            HotelOpsFigure(label = label, value = AmountFormat.count(value), modifier = Modifier.weight(1f))
         }
     }
 
@@ -679,7 +680,7 @@ private fun CollectionBody(collection: HotelCollection, dimmed: Boolean) {
         verticalArrangement = Arrangement.spacedBy(Spacing.field),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HotelOpsFigure("Receipts", totals.count.toString(), modifier = Modifier.weight(1f))
+            HotelOpsFigure("Receipts", AmountFormat.count(totals.count), modifier = Modifier.weight(1f))
             HotelOpsFigure("Taken", hotelOpsMoney(totals.received), modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -954,7 +955,7 @@ private fun dueColumns(onOpen: (Long) -> Unit): List<ReportColumn<HotelBookingDu
             cellText(if (r.writtenOff > 0.0) hotelOpsMoney(r.writtenOff) else "—")
         },
         ReportColumn("DUE", ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ -> cellText(hotelOpsMoney(r.due), color = danger) },
-        ReportColumn("DAYS", ReportColWidth.Fixed(60.dp), TextAlign.End) { r, _ -> cellText(r.daysOverdue.toString()) },
+        ReportColumn("DAYS", ReportColWidth.Fixed(60.dp), TextAlign.End) { r, _ -> cellText(AmountFormat.count(r.daysOverdue)) },
         ReportColumn("BY", ReportColWidth.Fixed(110.dp)) { r, _ -> cellText(r.checkedOutBy.ifBlank { "—" }) },
         ReportColumn("REASON", ReportColWidth.Fixed(160.dp)) { r, _ -> cellText(r.reason.ifBlank { "—" }, maxLines = 2) },
     )
@@ -1121,7 +1122,7 @@ private fun dailyColumns(): List<ReportColumn<HotelPerformanceDay>> = listOf(
 @Composable
 private fun roomTypeColumns(): List<ReportColumn<HotelPerformanceRoomType>> = listOf(
     ReportColumn("ROOM TYPE", ReportColWidth.Fixed(140.dp)) { r, _ -> cellText(r.name.ifBlank { "—" }, maxLines = 2) },
-    ReportColumn("ROOMS", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ -> cellText(r.rooms.toString()) },
+    ReportColumn("ROOMS", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ -> cellText(AmountFormat.count(r.rooms)) },
     ReportColumn("ROOM-NIGHTS SOLD", ReportColWidth.Fixed(120.dp), TextAlign.Center) { r, _ ->
         cellText("${r.sold} / ${r.roomNightsAvailable}")
     },

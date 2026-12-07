@@ -13,8 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -298,10 +298,7 @@ fun GroupReportScreen(
                     )
                 }
 
-                state.isLoading && state.report == null -> Box(
-                    Modifier.fillMaxWidth().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                state.isLoading && state.report == null -> LoadingState()
 
                 state.report != null -> GroupReportBody(report = state.report!!)
             }

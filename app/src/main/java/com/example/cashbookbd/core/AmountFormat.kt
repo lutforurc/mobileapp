@@ -44,10 +44,17 @@ object AmountFormat {
      * Formats [value] with grouping and exactly [places] fraction digits, cutting
      * off extra digits rather than rounding (per the branch setting's intent:
      * decimal_places=0 turns 2,000.99 into 2,000, not 2,001).
+     *
+     * A nought prints as "-" (owner, 2026-12-07: "wherever the app shows 0, it
+     * shows -"). That is decided on what would be printed, not on the value, so
+     * 0.004 at two places -- "0.00" -- is a dash too. Text for an input box must
+     * not come through here: a field holds a number, never a dash.
      */
     fun format(value: Double, places: Int = decimalPlaces): String {
         val f = formatterFor(places)
-        return lakhGroup(f.format(value), f.decimalFormatSymbols.decimalSeparator)
+        val plain = f.format(value)
+        if (plain.none { it in '1'..'9' || it in '১'..'৯' }) return "-"
+        return lakhGroup(plain, f.decimalFormatSymbols.decimalSeparator)
     }
 
     /**
@@ -68,12 +75,11 @@ object AmountFormat {
         return "$sign$pairs,${int.takeLast(3)}$frac"
     }
 
-    /**
-     * As [format], but a zero amount renders as "-". Report and list tables read
-     * cleaner when empty cells are a dash instead of a column of zeros.
-     */
-    fun formatOrDash(value: Double, places: Int = decimalPlaces): String =
-        if (value == 0.0) "-" else format(value, places)
+    /** A whole-number figure (a count on a tile, a total of rows): grouped, and "-" for none. */
+    fun count(n: Number): String = format(n.toDouble(), 0)
+
+    /** The same as [format] since every nought became a dash; kept for its callers. */
+    fun formatOrDash(value: Double, places: Int = decimalPlaces): String = format(value, places)
 
     /**
      * DecimalFormat is not thread-safe and amounts are formatted from many

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.legacy
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -155,7 +155,7 @@ fun LegacyPartyLedgerScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
 
                 state.error != null -> Box(

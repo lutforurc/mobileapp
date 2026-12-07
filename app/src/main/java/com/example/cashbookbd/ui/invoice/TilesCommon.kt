@@ -171,10 +171,10 @@ suspend fun loadTilesWarehouses(api: WebApi): List<TilesWarehouse> {
     }
 }
 
-/** The four terms and the answer, one to a line, every term shown (nought too). */
+/** The four terms and the answer, one to a line, every term shown (a nought as a dash). */
 @Composable
 fun TilesTotalPanel(terms: List<Pair<String, Double>>, total: Double) {
-    fun money(v: Double) = AmountFormat.format(v).let { if (it == "-") "0" else it }
+    fun money(v: Double) = AmountFormat.format(v)
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         terms.forEach { (label, amount) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

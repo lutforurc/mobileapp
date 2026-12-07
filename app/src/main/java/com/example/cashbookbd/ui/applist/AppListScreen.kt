@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.applist
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Visibility
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.shape.CircleShape
@@ -582,7 +582,7 @@ private fun ListBody(
 ) {
     when {
         // First load only: a reload keeps the rows up under the overlay.
-        state.isLoading && state.rows.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isLoading && state.rows.isEmpty() -> Center { LoadingState() }
 
         state.error != null -> Center {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

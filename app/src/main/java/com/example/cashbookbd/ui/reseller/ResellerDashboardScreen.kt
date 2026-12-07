@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CardDefaults
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -111,7 +110,7 @@ fun ResellerDashboardScreen(
 @Composable
 private fun LoadingState() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        AppLoader(color = MaterialTheme.colorScheme.onBackground)
+        com.example.cashbookbd.ui.components.LoadingState()
     }
 }
 
@@ -192,8 +191,8 @@ private fun ResellerDashboardContent(
 private fun KpiGrid(overview: ResellerOverview) {
     val accents = MaterialTheme.accents
     val tiles = listOf(
-        KpiTileData("Clients", overview.clients.toString(), accents.blue),
-        KpiTileData("Approved Payments", overview.approvedPayments.toString(), accents.purple),
+        KpiTileData("Clients", AmountFormat.count(overview.clients), accents.blue),
+        KpiTileData("Approved Payments", AmountFormat.count(overview.approvedPayments), accents.purple),
         KpiTileData("Approved Amount", formatMoney(overview.approvedAmount), MaterialTheme.appColors.success),
         KpiTileData("Commission", formatMoney(overview.commission), accents.amber),
         KpiTileData("Paid", formatMoney(overview.paid), accents.rose),

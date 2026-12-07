@@ -10,6 +10,7 @@ import com.example.cashbookbd.ui.theme.KpiColors
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
@@ -37,7 +38,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -552,7 +552,7 @@ private fun ReportResults(
     onRetry: () -> Unit,
 ) {
     when {
-        state.isReportLoading && state.result == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.result == null -> LoadingState()
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

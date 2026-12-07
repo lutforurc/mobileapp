@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.transaction
 
+import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +48,6 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.ui.components.AppDateField
 import com.example.cashbookbd.ui.components.AppDialog
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.Card
@@ -406,7 +406,7 @@ fun InterBranchTransfersScreen(
             Box(Modifier.fillMaxSize()) {
                 when {
                     state.isLoading && state.rows.isEmpty() ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
                     state.error != null -> Column(
                         Modifier.fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,

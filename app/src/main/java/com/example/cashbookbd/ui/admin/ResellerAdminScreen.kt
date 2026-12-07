@@ -334,9 +334,9 @@ fun ResellerAdminScreen(
                     val o = state.overview
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
-                            "Resellers" to (o?.jStr("total_resellers")?.ifBlank { "0" } ?: "0"),
-                            "Active" to (o?.jStr("active_resellers")?.ifBlank { "0" } ?: "0"),
-                            "Companies" to (o?.jStr("assigned_companies")?.ifBlank { "0" } ?: "0"),
+                            "Resellers" to com.example.cashbookbd.core.AmountFormat.count(o?.get("total_resellers").n()),
+                            "Active" to com.example.cashbookbd.core.AmountFormat.count(o?.get("active_resellers").n()),
+                            "Companies" to com.example.cashbookbd.core.AmountFormat.count(o?.get("assigned_companies").n()),
                             "Commission" to currency(o?.get("approved_commission").n()),
                             "Paid" to currency(o?.get("paid_commission").n()),
                             "Payable" to currency(o?.get("payable_commission").n()),

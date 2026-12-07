@@ -23,7 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.core.AmountFormat
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -361,8 +362,8 @@ private fun MonthBody(month: HotelCalendarMonth, dimmed: Boolean) {
     val totals = month.totals
     val figures = listOf(
         Triple("Occupancy", hotelOpsPercent(totals.occupancy, 1), null),
-        Triple("Seat-nights sold", totals.sold.toString(), null),
-        Triple("Held, not sold", totals.held.toString(), null),
+        Triple("Seat-nights sold", AmountFormat.count(totals.sold), null),
+        Triple("Held, not sold", AmountFormat.count(totals.held), null),
         Triple("ADR", hotelOpsMoney(totals.adr), "per bed SOLD"),
         Triple("RevPAR", hotelOpsMoney(totals.revpar), "per bed the property HAS"),
     )

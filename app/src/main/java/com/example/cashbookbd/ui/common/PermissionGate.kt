@@ -1,8 +1,8 @@
 package com.example.cashbookbd.ui.common
 
+import com.example.cashbookbd.ui.components.LoadingState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +51,7 @@ fun PermissionGate(
     when {
         state.isLoading && state.settings == null -> {
             Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                LoadingState()
             }
         }
         allowedAny && allowedAll && modulesOn -> content()

@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.hotel
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.PillShape
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.AppShape
 import android.content.Context
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -544,9 +544,7 @@ fun HotelNewBookingScreen(
                 // First load only: a new date range keeps the rooms up under the overlay.
                 if (state.isLoadingRooms && state.availability == null) {
                     item {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            AppLoader()
-                        }
+                        LoadingState()
                     }
                 }
 

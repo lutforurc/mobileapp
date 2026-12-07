@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.inventory
 
+import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.LoadingOverlay
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
@@ -230,7 +230,7 @@ fun TransferListScreen(
                     state.isLoading && state.challans.isEmpty() -> Box(
                         Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
-                    ) { AppLoader() }
+                    ) { LoadingState() }
 
                     state.error != null -> Column(
                         modifier = Modifier.fillMaxWidth().padding(24.dp),

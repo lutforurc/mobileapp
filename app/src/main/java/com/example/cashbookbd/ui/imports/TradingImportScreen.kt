@@ -399,7 +399,7 @@ fun TradingImportScreen(
                 } else {
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SummaryBox("Invoices", state.rows.size.toString(), Modifier.weight(1f))
+                            SummaryBox("Invoices", com.example.cashbookbd.core.AmountFormat.count(state.rows.size), Modifier.weight(1f))
                             SummaryBox("Invoice Total", kitMoney(state.rows.sumOf { it.qty * it.rate }), Modifier.weight(1f))
                             SummaryBox(kind.moneyTotalLabel, kitMoney(state.rows.sumOf { it.money }), Modifier.weight(1f))
                         }

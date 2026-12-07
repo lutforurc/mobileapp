@@ -9,6 +9,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
 import androidx.compose.foundation.background
@@ -30,7 +31,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -212,7 +212,7 @@ private val CashBookUiState.showsTable: Boolean
 @Composable
 private fun CashBookResults(state: CashBookUiState, onRetry: () -> Unit) {
     when {
-        state.isReportLoading && state.report == null -> CenterBox { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+        state.isReportLoading && state.report == null -> LoadingState()
 
         state.reportError != null -> CenterBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

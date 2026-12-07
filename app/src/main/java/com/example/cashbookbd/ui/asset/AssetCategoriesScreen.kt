@@ -326,7 +326,7 @@ private fun categoryColumns(
             }
         },
         ReportColumn("ASSETS", ReportColWidth.Fixed(70.dp), TextAlign.Center) { row, _ ->
-            cellText(row.assetCount.toString())
+            cellText(AmountFormat.count(row.assetCount))
         },
         ReportColumn("ACTION", ReportColWidth.Fixed(96.dp), TextAlign.Center) { row, _ ->
             ReportTableCell.Slot {

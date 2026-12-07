@@ -373,7 +373,7 @@ fun QuotationConversionReportScreen(navController: NavController) {
     QuotationReportShell(
         "Quotation Conversion Summary", navController, vm,
         placeholder = kitRangeText(vm.from, vm.to),
-        figure = d?.let { String.format(Locale.US, "%.1f%%", it.jNum("conversion_rate")) },
+        figure = d?.let { percent(it.jNum("conversion_rate")) },
         figureLabel = "Conversion rate",
     ) {
         ReportTable(

@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jBool
 import com.example.cashbookbd.core.jNum
@@ -535,14 +536,14 @@ fun DeliveryDashboardScreen(
                 // Two to a row, the row as wide as the screen and its cards one height;
                 // an odd last card takes the whole row (owner, 2026-12-07).
                 val tiles = buildList<@Composable (Modifier) -> Unit> {
-                    add { m -> StatTile("Invoices", rows.size.toString(), "delivery invoices in this window", dim = dim, modifier = m) }
-                    add { m -> StatTile("Complete", rows.count { it.status == "complete" }.toString(), "everything ordered has gone out", MaterialTheme.appColors.success, dim, modifier = m) }
-                    add { m -> StatTile("Partial", rows.count { it.status == "partial" }.toString(), "some lines still to send", MaterialTheme.appColors.warning, dim, modifier = m) }
-                    add { m -> StatTile("Not delivered", rows.count { it.status == "none" }.toString(), "nothing has gone out yet", MaterialTheme.appColors.danger, dim, modifier = m) }
+                    add { m -> StatTile("Invoices", AmountFormat.count(rows.size), "delivery invoices in this window", dim = dim, modifier = m) }
+                    add { m -> StatTile("Complete", AmountFormat.count(rows.count { it.status == "complete" }), "everything ordered has gone out", MaterialTheme.appColors.success, dim, modifier = m) }
+                    add { m -> StatTile("Partial", AmountFormat.count(rows.count { it.status == "partial" }), "some lines still to send", MaterialTheme.appColors.warning, dim, modifier = m) }
+                    add { m -> StatTile("Not delivered", AmountFormat.count(rows.count { it.status == "none" }), "nothing has gone out yet", MaterialTheme.appColors.danger, dim, modifier = m) }
                     // Closed (rest cancelled) is counted in Invoices: its own tile, so the status tiles add up.
                     val closed = rows.count { it.status == "closed" }
                     if (closed > 0) {
-                        add { m -> StatTile(stringResource(R.string.delivery_status_closed), closed.toString(), stringResource(R.string.delivery_tile_closed_hint), MaterialTheme.appColors.text, dim, modifier = m) }
+                        add { m -> StatTile(stringResource(R.string.delivery_status_closed), AmountFormat.count(closed), stringResource(R.string.delivery_tile_closed_hint), MaterialTheme.appColors.text, dim, modifier = m) }
                     }
                     add { m -> StatTile("Ordered", qty(rows.sumOf { it.ordered }), "quantity billed across these invoices", dim = dim, modifier = m) }
                     add { m -> StatTile("Delivered", qty(rows.sumOf { it.delivered }), "quantity already dispatched", MaterialTheme.colorScheme.primary, dim, modifier = m) }

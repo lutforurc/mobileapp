@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.components.AppDialog
@@ -284,7 +285,7 @@ fun SubscriptionAdminScreen(
                     modifier = Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
 
                 state.error != null -> Box(
@@ -416,7 +417,7 @@ private fun CounterTile(label: String, count: Int, modifier: Modifier = Modifier
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = count.toString(),
+            text = AmountFormat.count(count),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = AppFontWeight.Bold,
         )

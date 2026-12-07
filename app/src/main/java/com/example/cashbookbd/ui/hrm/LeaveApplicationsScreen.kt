@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -385,10 +385,7 @@ fun LeaveApplicationsScreen(
                 when {
                     // First load only: a reload keeps the last list up under the overlay.
                     state.isListLoading && state.applications.isEmpty() -> item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalArrangement = Arrangement.Center,
-                        ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                        LoadingState()
                     }
                     state.listError != null -> item {
                         Text(

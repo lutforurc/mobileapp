@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.cashbookbd.ui.components.AppAlertDialog
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -339,7 +339,7 @@ fun SalarySheetScreen(
                 (state.isLoading || state.isDetailLoading) && !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                ) { LoadingState() }
 
                 !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(32.dp),
@@ -399,7 +399,7 @@ fun SalarySheetScreen(
                             header = "Employees",
                             width = ReportColWidth.Fixed(88.dp),
                             align = TextAlign.Center,
-                        ) { row, _ -> cellText(row.employees.toString(), align = TextAlign.Center) },
+                        ) { row, _ -> cellText(AmountFormat.count(row.employees), align = TextAlign.Center) },
                         ReportColumn(
                             header = "Gross Salary",
                             width = ReportColWidth.Fixed(108.dp),

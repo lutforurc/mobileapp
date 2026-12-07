@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -291,7 +291,7 @@ fun OvertimeMatrixScreen(
                     state.isLoading && !state.loaded -> Box(
                         Modifier.fillMaxSize().padding(24.dp),
                         contentAlignment = Alignment.Center,
-                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    ) { LoadingState() }
 
                     !state.loaded -> Box(
                         Modifier.fillMaxSize().padding(32.dp),
@@ -344,7 +344,7 @@ private fun MatrixContent(state: OvertimeMatrixUiState) {
                 .padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OtTile("OT Hr.", String.format(Locale.US, "%.2f", data.totalOtMinutes / 60.0))
+            OtTile("OT Hr.", fmtHours(data.totalOtMinutes / 60.0))
             OtTile("OT Amount", com.example.cashbookbd.core.AmountFormat.format(data.totalOtAmount, 0))
         }
 

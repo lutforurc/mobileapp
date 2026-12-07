@@ -35,11 +35,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -256,12 +256,7 @@ fun FlatLayoutScreen(
 
                 when {
                     // First load only: a reload keeps the last layout up under the overlay.
-                    state.isLoading && state.layout == null -> Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AppLoader()
-                    }
+                    state.isLoading && state.layout == null -> LoadingState()
 
                     state.error != null -> Text(
                         text = state.error!!,
@@ -347,7 +342,7 @@ private fun CountTile(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = count.toString(),
+            text = AmountFormat.count(count),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = AppFontWeight.Bold,
             color = tint,

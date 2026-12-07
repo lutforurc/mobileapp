@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.Switch
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -289,7 +289,7 @@ fun HotelCheckOutScreen(
                 state.isLoading && state.plan == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.error != null && state.plan == null -> Column(
                     modifier = Modifier

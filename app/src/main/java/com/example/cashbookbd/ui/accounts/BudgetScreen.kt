@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -350,7 +350,7 @@ fun BudgetScreen(
 
             when {
                 state.isLoading && state.view == null -> CentredBox {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
 
                 state.error != null -> CentredBox {

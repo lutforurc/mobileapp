@@ -192,7 +192,8 @@ fun AppDialogFrame(
     } else {
         colors.copy(action = colors.onButtonSoft)
     }
-    CompositionLocalProvider(LocalAppColors provides inks) {
+    // A dialog is not a page: a loader in it keeps its own small height.
+    CompositionLocalProvider(LocalAppColors provides inks, LocalPageBounds provides null) {
     // Not Material's AlertDialog: it pads its title, so the zone could not run
     // edge to edge. The rest of its layout is kept -- 280-560dp wide, the
     // content shrinking (and scrolling, if it can) before the buttons leave.

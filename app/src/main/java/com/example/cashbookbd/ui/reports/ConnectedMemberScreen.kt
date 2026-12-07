@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -93,13 +93,13 @@ private fun summarize(areas: List<ConnectedMemberArea>): CmSummary = CmSummary(
     outstanding = areas.sumOf { it.outstanding },
 )
 
-/** The web's percentage(): zero total → "0.00%". */
+/** The web's percentage(); a nought (zero total too) is "-" (owner 2026-12-07). */
 private fun pct(value: Double, total: Double): String =
-    if (total == 0.0) "0.00%" else String.format(Locale.US, "%.2f%%", value / total * 100)
+    if (total == 0.0) "-" else String.format(Locale.US, "%.2f%%", value / total * 100).let { if (it.none { c -> c in '1'..'9' }) "-" else it }
 
-/** Member counts print raw (no separators, no dash rule), like the web. */
+/** Member counts print raw (no separators), like the web; a nought is "-" (owner 2026-12-07). */
 private fun count(value: Double): String =
-    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+    if (value == 0.0) "-" else if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 
 /** thousandSeparator: grouped, zero as "-". */
 private fun money(value: Double): String = AmountFormat.formatOrDash(value)
@@ -370,10 +370,7 @@ fun ConnectedMemberScreen(
                     )
                 }
 
-                state.isLoading && state.groups.isEmpty() -> Box(
-                    Modifier.fillMaxWidth().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                state.isLoading && state.groups.isEmpty() -> LoadingState()
 
                 else -> ConnectedMemberTable(state = state, onToggle = viewModel::toggleGroup)
             }

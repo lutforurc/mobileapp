@@ -246,7 +246,7 @@ class UnitHandoverViewModel(private val api: WebApi) : ViewModel() {
     }
 }
 
-private fun pct(share: Double) = String.format(Locale.US, "%.2f%%", share * 100)
+private fun pct(share: Double) = String.format(Locale.US, "%.2f%%", share * 100).let { if (it.none { c -> c in '1'..'9' }) "-" else it }
 private fun money(v: Double?) = if (v == null) "-" else AmountFormat.formatOrDash(v)
 
 @Composable

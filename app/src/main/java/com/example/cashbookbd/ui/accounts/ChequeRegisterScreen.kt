@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.accounts
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppAlertDialog
@@ -19,10 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -589,7 +589,7 @@ fun ChequeRegisterScreen(
 
                 when {
                     state.isLoading && state.rows.isEmpty() -> CentredBox {
-                        AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                        LoadingState()
                     }
 
                     state.error != null -> CentredBox {

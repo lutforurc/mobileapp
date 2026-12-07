@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.theme.PillShape
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -217,10 +217,7 @@ fun ProjectCostReportScreen(
                 when {
                     // First load of a tab only: a reload keeps the last result up
                     // under the overlay.
-                    state.isLoading && !state.sectionLoaded -> Box(
-                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { AppLoader() }
+                    state.isLoading && !state.sectionLoaded -> LoadingState()
 
                     !state.sectionLoaded -> EmptyState(
                         "Select a branch and date range, then tap Apply.",

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -162,7 +162,7 @@ private fun FilterCard(
 private fun Results(state: OrderWithTransactionUiState, onRetry: () -> Unit) {
     when {
         state.isReportLoading && state.report == null -> CenterBox {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
+            LoadingState()
         }
 
         state.reportError != null -> CenterBox {

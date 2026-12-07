@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jAsArr
 import com.example.cashbookbd.core.jAsObj
@@ -395,19 +396,19 @@ fun AttendanceReportScreen(
                         val count = { st: String -> rows.count { it.status == st } }
                         val active = state.employees.count { it.isActiveEmployee() }.takeIf { it > 0 } ?: state.serverActive
                         val cards = buildList {
-                            add("Active Employee" to active.toString())
-                            add("Attendance Entry" to rows.count { !it.generated }.toString())
-                            add("Absent/Missing" to count("absent").toString())
-                            add("Present" to count("present").toString())
-                            add("Half Day" to count("half_day").toString())
-                            add("Leave" to count("leave").toString())
-                            add("Late" to count("late").toString())
-                            if (type == AttendanceReportType.LATE) add("Late Deduction Days" to (count("late") / 3).toString())
-                            add("Early Out" to count("early_out").toString())
-                            if (type == AttendanceReportType.EARLY_OUT) add("Early Out Deduction Days" to (count("early_out") / 3).toString())
-                            add("Pending Approval" to rows.count { it.approval == "pending" }.toString())
-                            add("Approved" to rows.count { it.approval == "approved" }.toString())
-                            add("Rejected" to rows.count { it.approval == "rejected" }.toString())
+                            add("Active Employee" to AmountFormat.count(active))
+                            add("Attendance Entry" to AmountFormat.count(rows.count { !it.generated }))
+                            add("Absent/Missing" to AmountFormat.count(count("absent")))
+                            add("Present" to AmountFormat.count(count("present")))
+                            add("Half Day" to AmountFormat.count(count("half_day")))
+                            add("Leave" to AmountFormat.count(count("leave")))
+                            add("Late" to AmountFormat.count(count("late")))
+                            if (type == AttendanceReportType.LATE) add("Late Deduction Days" to AmountFormat.count(count("late") / 3))
+                            add("Early Out" to AmountFormat.count(count("early_out")))
+                            if (type == AttendanceReportType.EARLY_OUT) add("Early Out Deduction Days" to AmountFormat.count(count("early_out") / 3))
+                            add("Pending Approval" to AmountFormat.count(rows.count { it.approval == "pending" }))
+                            add("Approved" to AmountFormat.count(rows.count { it.approval == "approved" }))
+                            add("Rejected" to AmountFormat.count(rows.count { it.approval == "rejected" }))
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             cards.forEach { (label, value) ->
@@ -437,7 +438,7 @@ fun AttendanceReportScreen(
                                     ReportColumn<AttendanceRow>("SHIFT", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(r.shift.ifBlank { "-" }) },
                                     ReportColumn<AttendanceRow>("IN", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.inTime)) },
                                     ReportColumn<AttendanceRow>("OUT", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.outTime)) },
-                                    ReportColumn<AttendanceRow>("MINUTES", ReportColWidth.Fixed(76.dp), TextAlign.End) { r, _ -> cellText(r.minutes.ifBlank { "-" }) },
+                                    ReportColumn<AttendanceRow>("MINUTES", ReportColWidth.Fixed(76.dp), TextAlign.End) { r, _ -> cellText(r.minutes.takeUnless { it.isBlank() || it.toDoubleOrNull() == 0.0 } ?: "-") },
                                     ReportColumn<AttendanceRow>("STATUS", ReportColWidth.Fixed(100.dp)) { r, _ -> cellText(normalizeStatus(r.status)) },
                                     ReportColumn<AttendanceRow>("APPROVAL", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(normalizeStatus(r.approval)) },
                                 ),

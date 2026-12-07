@@ -186,8 +186,8 @@ class LegacyAccountsViewModel(private val api: WebApi) : ViewModel() {
     }
 }
 
-/** A nought keeps its figure in a total; every other value takes the app's format. */
-private fun totalFigure(v: Double) = if (v == 0.0) "0" else kitMoney(v)
+/** A total in the app's format; a nought is a dash there too (owner 2026-12-07). */
+private fun totalFigure(v: Double) = kitMoney(v)
 private fun dmy(v: String) = SimpleDate.fromApi(v.take(10))?.toDisplay() ?: v.ifBlank { "—" }
 
 @Composable

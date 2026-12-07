@@ -326,7 +326,7 @@ fun HotelAccountsEntryScreen(
                             Text(kind.summaryTitle, fontWeight = AppFontWeight.SemiBold)
                             SummaryLine(kind.methodLabel, if (state.isCash) "Cash" else "Bank", muted)
                             SummaryLine(kind.sideLabel, if (state.isCash) "Cash in Hand" else state.bank?.label ?: "—", muted)
-                            SummaryLine("Account Heads", state.rows.size.toString(), muted)
+                            SummaryLine("Account Heads", com.example.cashbookbd.core.AmountFormat.count(state.rows.size), muted)
                             HorizontalDivider()
                             // The two sides come to the same figure by construction;
                             // the Difference is shown so that is seen, not assumed.

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.theme.muted
@@ -26,7 +27,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
@@ -346,7 +346,7 @@ fun MonthlyAttendanceScreen(
                     state.isLoading && !state.loaded -> Box(
                         Modifier.fillMaxSize().padding(24.dp),
                         contentAlignment = Alignment.Center,
-                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    ) { LoadingState() }
 
                     !state.loaded -> Box(
                         Modifier.fillMaxSize().padding(32.dp),
@@ -468,9 +468,11 @@ private fun glyphWeight(glyph: String?): Double = when (glyph) {
     else -> 0.0
 }
 
-/** The web's formatTotal: integers plain, fractions to one decimal. */
+/** The web's formatTotal: integers plain, fractions to one decimal; a nought is a dash. */
 private fun formatTotal(value: Double): String =
-    if (value == value.toLong().toDouble()) {
+    if (value == 0.0) {
+        "-"
+    } else if (value == value.toLong().toDouble()) {
         value.toLong().toString()
     } else {
         String.format(Locale.US, "%.1f", value)

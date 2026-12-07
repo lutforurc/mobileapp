@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.analytics
 
 import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import android.content.Context
@@ -21,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -321,10 +321,7 @@ fun ComparisonScreen(
                 when {
                     // First load only: a filter change keeps the last chart up
                     // under the overlay.
-                    state.isLoading && state.series.isEmpty() -> Box(
-                        Modifier.fillMaxWidth().padding(24.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { AppLoader() }
+                    state.isLoading && state.series.isEmpty() -> LoadingState()
 
                     state.error != null -> Text(state.error!!, color = MaterialTheme.colorScheme.onBackground)
 

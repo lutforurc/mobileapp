@@ -16,11 +16,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -305,9 +305,7 @@ fun InAppMessagesAdminScreen(
                 }
                 when {
                     state.isLoading && state.rows.isEmpty() -> item {
-                        Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            AppLoader()
-                        }
+                        LoadingState()
                     }
                     state.error != null -> item {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -666,7 +664,7 @@ fun InAppMessageFormScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             if (state.isLoadingMessage) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppLoader()
+                    LoadingState()
                 }
             } else {
                 Column(

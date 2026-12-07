@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -629,12 +630,7 @@ private fun BranchLanguageStep(state: AddBranchUiState, viewModel: AddBranchView
 
     val language = state.language
     if (language.isLoading) {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
-        }
+        LoadingState()
         return
     }
 
@@ -728,12 +724,7 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
 
     val face = state.faceAttendance
     if (face.isLoading) {
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
-        }
+        LoadingState()
         return
     }
 

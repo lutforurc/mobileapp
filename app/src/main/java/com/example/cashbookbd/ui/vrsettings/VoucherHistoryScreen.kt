@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -132,9 +132,7 @@ fun VoucherHistoryScreen(
 private fun HistoryResults(state: VoucherHistoryUiState, onRetry: () -> Unit) {
     when {
         // First search only: a new search keeps the last result up under the overlay.
-        state.isLoading && state.result == null -> ResultsMessage {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
-        }
+        state.isLoading && state.result == null -> LoadingState()
 
         state.error != null -> ResultsMessage {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

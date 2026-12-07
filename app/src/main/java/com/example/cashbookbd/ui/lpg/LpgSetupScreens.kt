@@ -7,6 +7,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PropaneTank
+import androidx.compose.ui.graphics.Color
+import com.example.cashbookbd.ui.components.IconBadge
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -632,7 +640,16 @@ fun LpgExchangeSettingsScreen(navController: NavHostController, onLogout: () -> 
 
 // ---- Opening Stock ------------------------------------------------------------
 
-private class OpeningRow(val id: Long, val name: String, val fullRate: Double, val emptyRate: Double, val stock: String, full: String, empty: String, damaged: String) {
+/** A field under a bar of its own colour, one share of the row: which box is which, at a glance. */
+@Composable
+private fun RowScope.ToneField(tone: Color, field: @Composable () -> Unit) {
+    Column(Modifier.weight(1f)) {
+        Box(Modifier.fillMaxWidth().height(3.dp).background(tone))
+        field()
+    }
+}
+
+private class OpeningRow(val id: Long, val name: String, val fullRate: Double, val emptyRate: Double, val fullStock: Double, val emptyStock: Double, full: String, empty: String, damaged: String) {
     var full by mutableStateOf(full)
     var empty by mutableStateOf(empty)
     var damaged by mutableStateOf(damaged)
@@ -648,7 +665,6 @@ fun LpgOpeningStockScreen(navController: NavHostController, onLogout: () -> Unit
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     val savedText = stringResource(R.string.lpg_saved)
-    val stockFmt = stringResource(R.string.lpg_stock_line)
 
     fun blank(v: Double) = if (v == 0.0) "" else numText(v)
     fun fill(list: List<JsonObject>) {
@@ -657,7 +673,7 @@ fun LpgOpeningStockScreen(navController: NavHostController, onLogout: () -> Unit
             OpeningRow(
                 it.jLong("lpg_cylinder_id") ?: 0L, "${it.jStr("brand_name")} ${it.jStr("size_name")}",
                 it.jNum("full_rate"), it.jNum("empty_rate"),
-                String.format(stockFmt, lpgQty(it.jNum("full_stock"), dash = false), lpgQty(it.jNum("empty_stock"), dash = false)),
+                it.jNum("full_stock"), it.jNum("empty_stock"),
                 blank(it.jNum("full_opening")), blank(it.jNum("empty_opening")), blank(it.jNum("damaged_opening")),
             )
         }
@@ -676,15 +692,31 @@ fun LpgOpeningStockScreen(navController: NavHostController, onLogout: () -> Unit
             Text(stringResource(R.string.lpg_opening_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
             if (loading) ReportLoading()
             rows.forEach { row ->
+                // One cylinder: its mark and value, what is in stock now as chips,
+                // then the three opening boxes, each under its own colour --
+                // full green, empty orange, damaged red (owner, 2026-12-07).
+                val colors = MaterialTheme.appColors
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(row.name, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.lpg_opening_rates, lpgMoney(row.fullRate), lpgMoney(row.emptyRate)), style = MaterialTheme.typography.bodySmall)
-                        Text(row.stock, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconBadge(icon = Icons.Rounded.PropaneTank, color = colors.action, size = 36.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(row.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = colors.text)
+                                Text(
+                                    stringResource(R.string.lpg_opening_rates, lpgMoney(row.fullRate), lpgMoney(row.emptyRate)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textMuted,
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            StatusChip("${stringResource(R.string.lpg_full)} ${lpgQty(row.fullStock)}", tone = StatusTone.Success, compact = true)
+                            StatusChip("${stringResource(R.string.lpg_empty)} ${lpgQty(row.emptyStock)}", tone = StatusTone.Warning, compact = true)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LpgNumField(row.full, { row.full = it }, stringResource(R.string.lpg_full), Modifier.weight(1f), end = true)
-                            LpgNumField(row.empty, { row.empty = it }, stringResource(R.string.lpg_empty), Modifier.weight(1f), end = true)
-                            LpgNumField(row.damaged, { row.damaged = it }, stringResource(R.string.lpg_damaged), Modifier.weight(1f), end = true)
+                            ToneField(colors.success) { LpgNumField(row.full, { row.full = it }, stringResource(R.string.lpg_full), Modifier.fillMaxWidth(), end = true) }
+                            ToneField(colors.warning) { LpgNumField(row.empty, { row.empty = it }, stringResource(R.string.lpg_empty), Modifier.fillMaxWidth(), end = true) }
+                            ToneField(colors.danger) { LpgNumField(row.damaged, { row.damaged = it }, stringResource(R.string.lpg_damaged), Modifier.fillMaxWidth(), end = true) }
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.muted
 import android.content.Context
 import androidx.compose.foundation.background
@@ -358,21 +359,21 @@ private fun TonightBand(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (allows("tonight-inhouse")) HotelOpsFigure(
                 label = "In the building",
-                value = counts?.inHouse?.toString() ?: dash,
+                value = counts?.inHouse?.let { AmountFormat.count(it) } ?: dash,
                 working = "guests sleeping here tonight",
                 tone = MaterialTheme.appColors.info,
                 modifier = Modifier.weight(1f),
             )
             if (allows("tonight-arrivals")) HotelOpsFigure(
                 label = "Arriving",
-                value = counts?.arrivals?.toString() ?: dash,
+                value = counts?.arrivals?.let { AmountFormat.count(it) } ?: dash,
                 working = "expected at the desk today",
                 tone = MaterialTheme.appColors.success,
                 modifier = Modifier.weight(1f),
             )
             if (allows("tonight-departures")) HotelOpsFigure(
                 label = "Leaving",
-                value = counts?.departures?.toString() ?: dash,
+                value = counts?.departures?.let { AmountFormat.count(it) } ?: dash,
                 working = "rooms to turn round today",
                 tone = MaterialTheme.appColors.danger,
                 modifier = Modifier.weight(1f),
@@ -384,7 +385,7 @@ private fun TonightBand(
             // somebody is already waiting on.
             if (allows("tonight-free")) HotelOpsFigure(
                 label = "Free tonight",
-                value = tonight?.free?.toString() ?: dash,
+                value = tonight?.free?.let { AmountFormat.count(it) } ?: dash,
                 working = tonight?.let {
                     buildString {
                         append(it.sold).append(" let")
@@ -396,7 +397,7 @@ private fun TonightBand(
             )
             if (allows("tonight-notready")) HotelOpsFigure(
                 label = "Not ready",
-                value = notReady?.toString() ?: dash,
+                value = notReady?.let { AmountFormat.count(it) } ?: dash,
                 working = if (board != null) {
                     buildString {
                         append(board.dirty).append(" dirty, ").append(board.cleaning).append(" being done")

@@ -14,11 +14,11 @@ import androidx.compose.foundation.verticalScroll
 import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Switch
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -332,9 +332,7 @@ fun AccountDeletionScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.isLoading && state.status == null) {
-                Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                    AppLoader()
-                }
+                LoadingState()
                 return@Column
             }
 

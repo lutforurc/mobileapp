@@ -19,7 +19,12 @@ class AmountFormatTest {
             assertEquals("46,75,000.00", AmountFormat.format(4675000.0, 2))
             assertEquals("-46,75,000", AmountFormat.format(-4675000.0, 0))
             assertEquals("2,000", AmountFormat.format(2000.99, 0))
-            assertEquals("0.00", AmountFormat.format(0.0, 2))
+            // A nought is a dash, whatever would have been printed for it.
+            assertEquals("-", AmountFormat.format(0.0, 2))
+            assertEquals("-", AmountFormat.format(0.0, 0))
+            assertEquals("-", AmountFormat.format(0.004, 2))
+            assertEquals("-", AmountFormat.format(-0.004, 2))
+            assertEquals("0.01", AmountFormat.format(0.01, 2))
             assertEquals("-", AmountFormat.formatOrDash(0.0, 2))
             assertEquals("1,000.5", AmountFormat.formatOrDash(1000.5, 1))
         }
@@ -30,10 +35,18 @@ class AmountFormatTest {
             LocalDigits.setBangla(true)
             assertEquals("৪৬,৭৫,০০০", AmountFormat.format(4675000.0, 0))
             assertEquals("-১২,৩৪,৫৬৭.৫০", AmountFormat.format(-1234567.5, 2))
-            assertEquals("-", AmountFormat.formatOrDash(0.0, 2))
+            assertEquals("-", AmountFormat.format(0.0, 2))
+            assertEquals("০.০৫", AmountFormat.format(0.05, 2))
         } finally {
             LocalDigits.setBangla(false)
         }
         assertEquals("46,75,000", AmountFormat.format(4675000.0, 0))
+    }
+
+    // owner 2026-12-07: a nought is a dash
+    @Test fun `a count groups and prints none as a dash`() {
+        assertEquals("-", AmountFormat.count(0))
+        assertEquals("7", AmountFormat.count(7))
+        assertEquals("1,250", AmountFormat.count(1250L))
     }
 }

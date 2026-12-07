@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -282,7 +282,7 @@ fun HotelRoomsScreen(
                 when {
                     state.isLoading && state.rows.isEmpty() -> Box(
                         Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center,
-                    ) { AppLoader() }
+                    ) { LoadingState() }
 
                     state.error != null && state.rows.isEmpty() -> Box(
                         Modifier.fillMaxWidth().weight(1f).padding(24.dp), contentAlignment = Alignment.Center,
@@ -400,7 +400,7 @@ private fun RoomsTable(
                 when {
                     row.kind != "room" -> "—"
                     row.seatsCount > row.activeSeatsCount -> "${row.activeSeatsCount} / ${row.seatsCount}"
-                    else -> row.activeSeatsCount.toString()
+                    else -> AmountFormat.count(row.activeSeatsCount)
                 }
             )
         },

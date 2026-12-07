@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -354,7 +354,7 @@ fun PlanFormScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             if (state.isLoadingPlan) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppLoader()
+                    LoadingState()
                 }
             } else {
                 Column(

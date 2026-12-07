@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.tasks
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.faint
@@ -37,7 +38,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import com.example.cashbookbd.ui.components.AppLoader
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -502,7 +503,7 @@ fun MyTasksScreen(
         Box(Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
                 else -> TasksBoard(state = state, viewModel = viewModel, context = context)
             }

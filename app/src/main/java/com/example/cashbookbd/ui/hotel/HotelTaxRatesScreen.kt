@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.showDatePicker
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -254,7 +254,7 @@ fun HotelTaxRatesScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading && state.rows.isEmpty() ->
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
 
                 state.error != null && state.rows.isEmpty() ->
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -284,7 +284,7 @@ fun HotelTaxRatesScreen(
                                 Text("A bill made today:", style = MaterialTheme.typography.labelSmall, color = muted)
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("Service charge", style = MaterialTheme.typography.bodyMedium)
-                                    Text(percent(state.currentServiceCharge), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                    Text(if (state.currentServiceCharge == 0.0) "-" else percent(state.currentServiceCharge), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                                 }
                                 if (state.currentServiceCharge == 0.0) {
                                     Text(
@@ -387,7 +387,7 @@ private fun RatesTable(
                 }
             }
         },
-        ReportColumn("Rate", ReportColWidth.Fixed(70.dp), align = TextAlign.End) { row, _ -> cellText(percent(row.rate)) },
+        ReportColumn("Rate", ReportColWidth.Fixed(70.dp), align = TextAlign.End) { row, _ -> cellText(if (row.rate == 0.0) "-" else percent(row.rate)) },
         ReportColumn("From", ReportColWidth.Fixed(90.dp), align = TextAlign.Center) { row, _ -> cellText(onTheDay(row.effectiveFrom)) },
         // A rate with no end is the one still running — said in words rather
         // than left as a dash, which in a column of dates reads as missing data.

@@ -3,6 +3,7 @@ package com.example.cashbookbd.ui.realestate
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.LoadingOverlay
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppShape
@@ -33,7 +34,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Switch
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -753,9 +753,7 @@ fun SoldUnitsScreen(
             // ---- Results ----------------------------------------------------
             when {
                 // First load only: a reload keeps the last result up under the overlay.
-                state.isLoading && state.report == null -> CenteredBox {
-                    AppLoader(color = onScreen)
-                }
+                state.isLoading && state.report == null -> LoadingState()
 
                 state.loadError != null -> CenteredBox {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

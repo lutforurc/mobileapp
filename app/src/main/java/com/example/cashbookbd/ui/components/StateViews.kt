@@ -11,11 +11,18 @@ import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.theme.SmallShape
 import com.example.cashbookbd.ui.theme.Spacing
@@ -31,14 +38,51 @@ import com.example.cashbookbd.ui.theme.appColors
  * implementation; `ReportKit`'s old helpers now delegate here too.
  */
 
-/** A centred spinner — the screen is loading. */
+/**
+ * The page's rectangle in the window: everything under the top bar. The shell
+ * reports it, so [LoadingState] can find the page's middle from wherever it is
+ * put. Null where there is no page: a dialog, a menu.
+ */
+val LocalPageBounds = compositionLocalOf<State<Rect>?> { null }
+
+/**
+ * The screen is loading: the loader in the very middle of the page — always,
+ * whatever is above it (owner, 2026-12-07: "content or no content, the loader
+ * is always exactly in the middle of the page"). A filter block above does not
+ * push it down; it floats over the page's centre.
+ *
+ * It needs nothing from the caller: put it anywhere in the page — a `Column`,
+ * a scrolling one, a lazy list, a centred `Box` — and it reads where it stands
+ * while it is being placed, then draws the loader at the page's centre. So the
+ * loader is there from its first frame, and its own box stays small (its
+ * padding), never growing the page. Off a page (a dialog) the loader sits in
+ * that small box, as before.
+ */
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxWidth().padding(Spacing.xl),
-        contentAlignment = Alignment.Center,
-    ) {
-        AppLoader(color = MaterialTheme.appColors.action)
+    val pageBounds = LocalPageBounds.current
+    Layout(
+        content = { AppLoader(color = MaterialTheme.appColors.action) },
+        modifier = modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val loader = measurables.first().measure(Constraints())
+        val pad = Spacing.xl.roundToPx()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else loader.width + 2 * pad
+        val height = (loader.height + 2 * pad).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            // Read while placing: known in the first frame, and re-read when
+            // this box moves (a scroll), so the loader stays on the centre.
+            val here = coordinates?.positionInWindow()
+            val page = pageBounds?.value
+            if (here == null || page == null || page.isEmpty) {
+                loader.place((width - loader.width) / 2, (height - loader.height) / 2)
+            } else {
+                loader.place(
+                    (page.center.x - here.x - loader.width / 2f).roundToInt(),
+                    (page.center.y - here.y - loader.height / 2f).roundToInt(),
+                )
+            }
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.subscription
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -72,7 +72,7 @@ fun PricingScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 // First load only: coming back to the screen keeps the plans up under the overlay.
-                state.isLoading && state.plans.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                state.isLoading && state.plans.isEmpty() -> Center { LoadingState() }
                 state.error != null -> Center {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)

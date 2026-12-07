@@ -26,13 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -423,10 +423,7 @@ fun HolidayCalendarScreen(
 
                 when {
                     // First load only: a reload keeps the last calendar up under the overlay.
-                    state.isLoading && !state.loaded -> Box(
-                        Modifier.fillMaxWidth().padding(48.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    state.isLoading && !state.loaded -> LoadingState()
 
                     !state.loaded -> Box(
                         Modifier.fillMaxWidth().padding(48.dp),
@@ -671,7 +668,7 @@ private fun CalendarTile(label: String, value: Int) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = value.toString(),
+            text = com.example.cashbookbd.core.AmountFormat.count(value),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = AppFontWeight.Bold,
             maxLines = 1,

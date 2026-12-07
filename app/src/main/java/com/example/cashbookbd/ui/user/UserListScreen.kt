@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.user
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.layout.Arrangement
@@ -277,7 +278,7 @@ private fun UserListBody(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            AppLoader()
+            LoadingState()
         }
 
         state.error != null && state.rows.isEmpty() -> Column(

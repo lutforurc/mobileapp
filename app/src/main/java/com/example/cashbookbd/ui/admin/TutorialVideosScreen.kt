@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -412,7 +412,7 @@ fun TutorialVideosScreen(
                 when {
                     // First load only: a reload keeps the rows up under the overlay.
                     state.isLoading && state.rows.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        AppLoader()
+                        LoadingState()
                     }
 
                     state.listError != null -> Column(

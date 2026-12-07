@@ -413,7 +413,7 @@ private fun VoucherRegisterMonthRow(
 private fun VoucherRegisterGrandRow(grand: VoucherRegisterGrand, showsStock: Boolean) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Total", style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.Bold, modifier = Modifier.weight(2f))
-        Text(grand.total.toString(), modifier = Modifier.weight(1f), textAlign = TextAlign.End, fontWeight = AppFontWeight.Bold)
+        Text(AmountFormat.count(grand.total), modifier = Modifier.weight(1f), textAlign = TextAlign.End, fontWeight = AppFontWeight.Bold)
         if (showsStock) {
             Text(
                 AmountFormat.format(grand.purchaseQty + grand.salesQty, 0),

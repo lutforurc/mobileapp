@@ -584,16 +584,17 @@ class ParitySmokeTest {
     // ---- Invoice Wise Profit (react f0028a3b / c59b2cfb) ----
 
     @Test
-    fun `invoice wise profit - amounts dash at zero and received prints a nought`() {
+    fun `invoice wise profit - amounts and received dash at zero`() {
         // thousandSeparator: a zero amount is a dash ...
         assertEquals("-", invoiceWiseProfitAmountText(0.0))
         assertEquals("1,234.50", invoiceWiseProfitAmountText(1234.5))
         assertEquals("-45.00", invoiceWiseProfitAmountText(-45.0))
 
-        // ... except Received, where "nothing was paid" is 0.00 -- at least two
-        // decimals even when the branch drops them from every other amount.
-        assertEquals("0.00", invoiceWiseProfitReceivedText(0.0))
-        assertEquals("0.00", invoiceWiseProfitReceivedText(0.0, places = 0))
+        // ... and so is Received: the web prints 0.00 there, but the owner asked
+        // (2026-12-07) for a dash wherever the app shows a nought. A paid amount
+        // keeps at least two decimals even when the branch drops them elsewhere.
+        assertEquals("-", invoiceWiseProfitReceivedText(0.0))
+        assertEquals("-", invoiceWiseProfitReceivedText(0.0, places = 0))
         assertEquals("1,234.50", invoiceWiseProfitReceivedText(1234.5))
     }
 

@@ -190,7 +190,7 @@ private fun CostingContent(detail: ProductionCosting) {
                     },
                     ReportColumn("DIFFERENCE", ReportColWidth.Fixed(120.dp), TextAlign.End) { row, _ ->
                         val text = when {
-                            row.difference == 0.0 -> "0"
+                            row.difference == 0.0 -> "-"
                             else -> {
                                 val sign = if (row.difference > 0) "+" else ""
                                 "$sign${productionQtyText(row.difference)} ${row.unit}".trim()
@@ -279,7 +279,7 @@ private fun CostingContent(detail: ProductionCosting) {
                     cellText(row.productName.ifBlank { "-" }, maxLines = 2)
                 },
                 ReportColumn("SHARE %", ReportColWidth.Fixed(80.dp), TextAlign.End) { row, _ ->
-                    cellText(row.costSharePct?.let { String.format(java.util.Locale.US, "%.2f", it) }.orEmpty())
+                    cellText(row.costSharePct?.let { com.example.cashbookbd.core.AmountFormat.format(it, 2) }.orEmpty())
                 },
                 ReportColumn("QTY", ReportColWidth.Fixed(80.dp), TextAlign.End) { row, _ ->
                     cellText(productionQtyText(row.qty))

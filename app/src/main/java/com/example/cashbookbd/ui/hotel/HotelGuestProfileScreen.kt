@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -217,7 +218,7 @@ fun HotelGuestProfileScreen(
                 state.isLoading && state.profile == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.error != null && state.profile == null -> Column(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -301,10 +302,10 @@ private fun GuestProfileBody(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HotelMoneyTile(label = "Stays", value = totals.stays.toString(), modifier = Modifier.weight(1f))
+                HotelMoneyTile(label = "Stays", value = AmountFormat.count(totals.stays), modifier = Modifier.weight(1f))
                 HotelMoneyTile(
                     label = "No-shows",
-                    value = totals.noShows.toString(),
+                    value = AmountFormat.count(totals.noShows),
                     valueColor = if (totals.noShows > 0) MaterialTheme.appColors.warning else null,
                     modifier = Modifier.weight(1f),
                 )
@@ -318,8 +319,8 @@ private fun GuestProfileBody(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HotelMoneyTile(label = "Cancelled", value = totals.cancelled.toString(), modifier = Modifier.weight(1f))
-                HotelMoneyTile(label = "Upcoming", value = totals.upcoming.toString(), modifier = Modifier.weight(1f))
+                HotelMoneyTile(label = "Cancelled", value = AmountFormat.count(totals.cancelled), modifier = Modifier.weight(1f))
+                HotelMoneyTile(label = "Upcoming", value = AmountFormat.count(totals.upcoming), modifier = Modifier.weight(1f))
                 HotelMoneyTile(
                     label = "Last stay",
                     value = totals.lastStay.takeIf { it.isNotBlank() }?.let { hotelDate(it) } ?: "—",

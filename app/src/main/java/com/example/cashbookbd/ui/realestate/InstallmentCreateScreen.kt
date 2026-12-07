@@ -3,6 +3,7 @@ package com.example.cashbookbd.ui.realestate
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.LoadingOverlay
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.PillShape
@@ -646,12 +647,7 @@ fun InstallmentCreateScreen(
                 // ---- Saved schedule -------------------------------------------
                 // First load only: after an edit the saved schedule stays up under the overlay.
                 if (state.isSavedLoading && !state.hasSavedSchedule) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AppLoader(color = onScreen)
-                    }
+                    LoadingState()
                 } else if (state.hasSavedSchedule) {
                     Text(
                         text = "Saved Schedule",

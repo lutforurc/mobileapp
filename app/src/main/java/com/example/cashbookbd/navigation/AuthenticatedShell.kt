@@ -1,6 +1,10 @@
 package com.example.cashbookbd.navigation
 
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.boundsInWindow
+import com.example.cashbookbd.ui.components.LocalPageBounds
+import androidx.compose.ui.geometry.Rect
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -555,6 +559,7 @@ fun AuthenticatedShell(
                 }
                 }
 
+                val pageBounds = remember { mutableStateOf(Rect.Zero) }
                 Box(modifier = Modifier.weight(1f)) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         // Every screen rises as a sheet from under the blue bar:
@@ -574,9 +579,11 @@ fun AuthenticatedShell(
                                 .background(heroZone)
                                 // Shaped fill, not a clip: an anti-aliased clip left a
                                 // faint arc showing through a HeroSheet's blue zone.
-                                .background(MaterialTheme.colorScheme.background, SheetShape),
+                                .background(MaterialTheme.colorScheme.background, SheetShape)
+                                // The page's place in the window, for a loader that centres on it.
+                                .onGloballyPositioned { pageBounds.value = it.boundsInWindow() },
                         ) {
-                            content()
+                            CompositionLocalProvider(LocalPageBounds provides pageBounds) { content() }
                         }
                         if (showBottomBar) Spacer(Modifier.height(BottomBarHeight))
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

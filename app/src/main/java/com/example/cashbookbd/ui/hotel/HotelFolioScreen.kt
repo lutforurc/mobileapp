@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -20,8 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -527,7 +527,7 @@ fun HotelFolioScreen(
                 state.isLoading && state.folio == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.error != null && state.folio == null -> Column(
                     modifier = Modifier
@@ -919,7 +919,7 @@ private fun lineColumns(): List<ReportColumn<HotelFolioLine>> {
             }
         },
         ReportColumn("QTY", ReportColWidth.Fixed(56.dp), TextAlign.End) { r, _ ->
-            cellText(if (r.quantity == Math.rint(r.quantity)) r.quantity.toLong().toString() else r.quantity.toString())
+            cellText(if (r.quantity == 0.0) "-" else if (r.quantity == Math.rint(r.quantity)) r.quantity.toLong().toString() else r.quantity.toString())
         },
         ReportColumn("RATE", ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ -> cellText(hotelMoney(r.unitRate)) },
         ReportColumn("BASE", ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ -> cellText(hotelMoney(r.baseAmount)) },

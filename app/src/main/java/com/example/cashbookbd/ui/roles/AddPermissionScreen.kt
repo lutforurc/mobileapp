@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -387,12 +388,7 @@ private fun GroupPermissionList(state: AddPermissionUiState, viewModel: AddPermi
     Spacer(Modifier.height(8.dp))
 
     when {
-        state.isLoading && state.permissions.isEmpty() -> Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppLoader()
-        }
+        state.isLoading && state.permissions.isEmpty() -> LoadingState()
 
         // The company-1 403 message lands here as a clear message.
         state.loadError != null -> Column(

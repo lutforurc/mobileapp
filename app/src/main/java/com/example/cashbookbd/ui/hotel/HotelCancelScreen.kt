@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -232,7 +232,7 @@ fun HotelCancelScreen(
                 state.isLoading && state.info == null -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.error != null && state.info == null -> Column(
                     modifier = Modifier
@@ -352,7 +352,7 @@ private fun CancelBody(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HotelMoneyTile(label = "Nights held", value = info.nightsHeld.toString(), modifier = Modifier.weight(1f))
+                HotelMoneyTile(label = "Nights held", value = com.example.cashbookbd.core.AmountFormat.count(info.nightsHeld), modifier = Modifier.weight(1f))
                 HotelMoneyTile(label = "Money held", value = hotelMoney(info.amountHeld), modifier = Modifier.weight(1f))
                 HotelMoneyTile(
                     label = "On the bill",

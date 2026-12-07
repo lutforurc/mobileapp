@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -334,10 +335,7 @@ fun SalesSummaryScreen(
                 // ---- Result ----
                 when {
                     // First load only: a reload keeps the last result up under the overlay.
-                    state.isLoading && state.report == null -> Box(
-                        Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { AppLoader() }
+                    state.isLoading && state.report == null -> LoadingState()
 
                     !state.hasLoaded -> SalesSummaryEmptyState("Loading…")
 

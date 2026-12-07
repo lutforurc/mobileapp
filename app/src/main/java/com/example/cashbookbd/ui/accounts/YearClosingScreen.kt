@@ -3,7 +3,6 @@ package com.example.cashbookbd.ui.accounts
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,9 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -345,10 +344,7 @@ fun YearClosingScreen(
             Spacer(Modifier.height(14.dp))
 
             when {
-                state.isLoading && state.view == null -> Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                state.isLoading && state.view == null -> LoadingState()
 
                 state.error != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(

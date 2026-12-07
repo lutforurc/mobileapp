@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -158,7 +158,7 @@ fun UndeliveryReportScreen(
 private fun UndeliveryResults(state: OrderDeliveryUiState, onRetry: () -> Unit) {
     when {
         state.isUndeliveryLoading && state.lines.isEmpty() -> CenterBox {
-            AppLoader(color = MaterialTheme.colorScheme.onBackground)
+            LoadingState()
         }
 
         state.undeliveryError != null -> CenterBox {
@@ -301,7 +301,7 @@ private fun UndeliveryTotals(state: OrderDeliveryUiState) {
             .padding(horizontal = ScreenGutter, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TotalBox("Lines", state.lines.size.toString(), Modifier.weight(1f))
+        TotalBox("Lines", AmountFormat.count(state.lines.size), Modifier.weight(1f))
         TotalBox("Order Qty", AmountFormat.formatOrDash(state.totalOrderQty), Modifier.weight(1f))
         TotalBox("Delivered", AmountFormat.formatOrDash(state.totalDeliveredQty), Modifier.weight(1f))
         TotalBox(

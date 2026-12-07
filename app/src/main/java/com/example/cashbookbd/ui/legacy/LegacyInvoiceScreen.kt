@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.legacy
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.appColors
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
@@ -141,7 +141,7 @@ fun LegacyInvoiceScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    AppLoader(color = MaterialTheme.colorScheme.onBackground)
+                    LoadingState()
                 }
 
                 state.error != null -> Box(
@@ -283,7 +283,7 @@ private val invoiceItemColumns: List<ReportColumn<LegacyInvoiceItem>> = listOf(
     ReportColumn("SL", ReportColWidth.Fixed(40.dp)) { row, _ -> cellText(row.sl, align = TextAlign.Center) },
     ReportColumn("CODE", ReportColWidth.Fixed(70.dp)) { row, _ -> cellText(row.productCode.ifBlank { "-" }) },
     ReportColumn("PARTICULARS", ReportColWidth.Fixed(150.dp)) { row, _ -> cellText(row.productName, maxLines = 2) },
-    ReportColumn("QTY", ReportColWidth.Fixed(70.dp)) { row, _ -> cellText(row.qty.ifBlank { "-" }, align = TextAlign.Center) },
-    ReportColumn("RATE", ReportColWidth.Fixed(70.dp)) { row, _ -> cellText(row.rate.ifBlank { "-" }, align = TextAlign.End) },
-    ReportColumn("AMOUNT", ReportColWidth.Fixed(80.dp)) { row, _ -> cellText(row.amount.ifBlank { "-" }, align = TextAlign.End) },
+    ReportColumn("QTY", ReportColWidth.Fixed(70.dp)) { row, _ -> cellText(row.qty.takeUnless { it.isBlank() || it.toDoubleOrNull() == 0.0 } ?: "-", align = TextAlign.Center) },
+    ReportColumn("RATE", ReportColWidth.Fixed(70.dp)) { row, _ -> cellText(row.rate.takeUnless { it.isBlank() || it.toDoubleOrNull() == 0.0 } ?: "-", align = TextAlign.End) },
+    ReportColumn("AMOUNT", ReportColWidth.Fixed(80.dp)) { row, _ -> cellText(row.amount.takeUnless { it.isBlank() || it.toDoubleOrNull() == 0.0 } ?: "-", align = TextAlign.End) },
 )

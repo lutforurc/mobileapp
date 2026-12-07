@@ -2,13 +2,13 @@ package com.example.cashbookbd.ui.realestate
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.AppDialog
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -631,12 +630,7 @@ fun UnitSaleScreen(
         modifier = modifier,
     ) {
         when {
-            state.isLoadingSale -> Box(
-                modifier = Modifier.fillMaxSize().padding(vertical = 48.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                AppLoader()
-            }
+            state.isLoadingSale -> LoadingState()
 
             state.loadError != null -> Column(
                 modifier = Modifier.fillMaxSize().padding(24.dp),

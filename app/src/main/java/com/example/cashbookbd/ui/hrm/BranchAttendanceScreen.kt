@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -163,9 +163,11 @@ class BranchAttendanceViewModel(
     }
 }
 
-/** The web's summaryNumber: integers plain, fractions to one decimal. */
+/** The web's summaryNumber: integers plain, fractions to one decimal; a nought is a dash. */
 private fun summaryNumber(value: Double): String =
-    if (value == Math.floor(value) && !value.isInfinite()) {
+    if (value == 0.0) {
+        "-"
+    } else if (value == Math.floor(value) && !value.isInfinite()) {
         value.toLong().toString()
     } else {
         String.format(Locale.US, "%.1f", value)
@@ -285,7 +287,7 @@ fun BranchAttendanceScreen(
                 state.isLoading && !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                ) { LoadingState() }
 
                 !state.loaded -> Box(
                     Modifier.fillMaxSize().padding(32.dp),
@@ -317,8 +319,8 @@ private fun ResultContent(state: BranchAttendanceUiState) {
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            BranchTile("Branches", rows.size.toString())
-            BranchTile("Employees", rows.sumOf { it.employeeCount }.toString())
+            BranchTile("Branches", summaryNumber(rows.size.toDouble()))
+            BranchTile("Employees", summaryNumber(rows.sumOf { it.employeeCount }.toDouble()))
             BranchTile("Present", summaryNumber(rows.sumOf { it.presentDays }))
             BranchTile("Absent", summaryNumber(rows.sumOf { it.absentDays }))
             BranchTile("Leave", summaryNumber(leave))

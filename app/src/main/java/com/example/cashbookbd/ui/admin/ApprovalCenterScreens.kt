@@ -364,7 +364,7 @@ fun ApprovalCenterScreen(
                             Card(Modifier.weight(1f)) {
                                 Column(Modifier.padding(8.dp)) {
                                     Text(label, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
-                                    Text(value.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
+                                    Text(com.example.cashbookbd.core.AmountFormat.count(value), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
                                 }
                             }
                         }

@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.MaterialTheme
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,10 +82,7 @@ fun HotelRegistrationCardScreen(
                     contentAlignment = Alignment.Center,
                 ) { Text(error!!, color = MaterialTheme.appColors.dangerText) }
 
-                html == null -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                html == null -> LoadingState()
 
                 else -> {
                     Box(modifier = Modifier.weight(1f)) {

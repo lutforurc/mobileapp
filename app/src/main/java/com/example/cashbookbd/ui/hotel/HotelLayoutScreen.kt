@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.asGridLine
 import com.example.cashbookbd.ui.theme.asTint
@@ -28,8 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.Card
-import com.example.cashbookbd.ui.components.AppLoader
-import androidx.compose.material3.FilterChip
+import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -332,7 +332,7 @@ fun HotelLayoutScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading && state.buildings.isEmpty() ->
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { AppLoader() }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
 
                 state.error != null && state.buildings.isEmpty() ->
                     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -668,7 +668,7 @@ private fun RoomPanel(
         }
         add((if (room.isHall) "Seats" else "Holds") to "${room.capacity} ${if (room.isHall) "chair" else "guest"}${if (room.capacity == 1) "" else "s"}")
         if (!room.isHall) {
-            add("Beds" to (if (switchedOff > 0) "${room.activeBeds} in use, $switchedOff switched off" else "${room.activeBeds}"))
+            add("Beds" to (if (switchedOff > 0) "${room.activeBeds} in use, $switchedOff switched off" else AmountFormat.count(room.activeBeds)))
         }
         add("Status" to (if (room.isActive) "Active" else "Inactive"))
     }

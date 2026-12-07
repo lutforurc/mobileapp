@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.realestate
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.showDatePicker
 import android.content.Context
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.MaterialTheme
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -257,7 +257,7 @@ fun ProjectSummaryScreen(
                 state.isLoading && state.rows.isEmpty() -> Box(
                     Modifier.fillMaxSize().padding(24.dp),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                ) { LoadingState() }
 
                 !state.hasLoaded -> Box(
                     Modifier.fillMaxSize().padding(32.dp),
@@ -311,10 +311,10 @@ private fun ProjectSummaryTable(rows: List<ProjectOverviewRow>, reloading: Boole
             cellText(money(r.totalLabour), align = TextAlign.End)
         },
         ReportColumn("Units", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ ->
-            cellText(r.totalUnits.toString(), align = TextAlign.Center)
+            cellText(AmountFormat.count(r.totalUnits), align = TextAlign.Center)
         },
         ReportColumn("Sold", ReportColWidth.Fixed(56.dp), TextAlign.Center) { r, _ ->
-            cellText(r.soldUnits.toString(), align = TextAlign.Center)
+            cellText(AmountFormat.count(r.soldUnits), align = TextAlign.Center)
         },
         ReportColumn("Received", ReportColWidth.Fixed(104.dp), TextAlign.End) { r, _ ->
             cellText(money(r.receivedAmount), align = TextAlign.End)
@@ -354,8 +354,8 @@ private fun ProjectSummaryTable(rows: List<ProjectOverviewRow>, reloading: Boole
         total(money(rows.sumOf { it.totalIncome })),
         total(money(rows.sumOf { it.totalPurchase })),
         total(money(rows.sumOf { it.totalLabour })),
-        total(rows.sumOf { it.totalUnits }.toString(), TextAlign.Center),
-        total(rows.sumOf { it.soldUnits }.toString(), TextAlign.Center),
+        total(AmountFormat.count(rows.sumOf { it.totalUnits }), TextAlign.Center),
+        total(AmountFormat.count(rows.sumOf { it.soldUnits }), TextAlign.Center),
         total(money(rows.sumOf { it.receivedAmount })),
         total(money(rows.sumOf { it.outstandingAmount })),
         total((if (totalPl >= 0) "+" else "") + money(totalPl)),

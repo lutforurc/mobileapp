@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -104,7 +104,7 @@ fun RolePermissionScreen(
                 state.isLoading && state.roles.isEmpty() -> Box(
                     Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
-                ) { AppLoader() }
+                ) { LoadingState() }
 
                 state.loadError != null && state.roles.isEmpty() -> Column(
                     modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -224,10 +224,7 @@ private fun RolePermissionBody(
 
         when {
             // Only with nothing listed: otherwise the switches stay put under the overlay.
-            state.isLoadingPermissions && groups.isEmpty() -> Box(
-                Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                contentAlignment = Alignment.Center,
-            ) { AppLoader() }
+            state.isLoadingPermissions && groups.isEmpty() -> LoadingState()
 
             groups.isEmpty() -> Text(
                 text = if (state.isReadonly) "This role has no permissions." else "No permissions found.",

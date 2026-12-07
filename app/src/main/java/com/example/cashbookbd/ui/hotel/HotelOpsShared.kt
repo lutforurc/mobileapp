@@ -278,12 +278,7 @@ internal fun HotelOpsProblem(text: String, onRetry: (() -> Unit)? = null, modifi
 
 @Composable
 internal fun HotelOpsLoading(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) { AppLoader() }
+    com.example.cashbookbd.ui.components.LoadingState(modifier)
 }
 
 // ---------------------------------------------------------------------------
@@ -330,9 +325,9 @@ internal object HotelOpsDates {
 internal fun hotelOpsMoney(value: Double?): String =
     if (value == null) "—" else AmountFormat.format(value)
 
-/** A percentage with [decimals] places — "62.5%". */
+/** A percentage with [decimals] places — "62.5%"; one that prints no digit but nought is "-". */
 internal fun hotelOpsPercent(value: Double?, decimals: Int = 1): String =
-    if (value == null) "—" else String.format(Locale.US, "%.${decimals}f%%", value)
+    if (value == null) "—" else String.format(Locale.US, "%.${decimals}f%%", value).let { if (it.none { c -> c in '1'..'9' }) "-" else it }
 
 /** The shared date-picker dialog, seeded with what is already chosen. */
 internal fun hotelOpsPickDate(

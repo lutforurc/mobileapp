@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.reports
 
 import com.example.cashbookbd.ui.theme.Spacing
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.faint
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -404,7 +404,7 @@ fun DueInstallmentsScreen(
 
                 Box(modifier = Modifier.fillMaxWidth()) {
                     when {
-                        state.isLoading && !state.hasApplied -> CenteredBox { AppLoader(color = onScreen) }
+                        state.isLoading && !state.hasApplied -> LoadingState()
 
                         state.loadError != null -> CenteredBox {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {

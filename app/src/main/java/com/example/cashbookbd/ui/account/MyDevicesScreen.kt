@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.account
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -85,7 +86,7 @@ fun MyDevicesScreen(
         Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 when {
-                    state.isLoading && state.devices.isEmpty() -> Center { AppLoader(color = MaterialTheme.colorScheme.onBackground) }
+                    state.isLoading && state.devices.isEmpty() -> Center { LoadingState() }
 
                     state.error != null && state.devices.isEmpty() -> Center {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {

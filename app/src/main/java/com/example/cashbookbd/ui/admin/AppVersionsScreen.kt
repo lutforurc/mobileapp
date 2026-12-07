@@ -40,11 +40,11 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppDateField
 import com.example.cashbookbd.ui.components.AppDialog
-import com.example.cashbookbd.ui.components.AppLoader
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -303,7 +303,7 @@ fun AppVersionsScreen(
                 }
                 when {
                     state.isLoading && state.rows.isEmpty() -> item(key = "loading") {
-                        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { AppLoader() }
+                        LoadingState()
                     }
                     state.listError != null -> item(key = "error") {
                         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -436,7 +436,7 @@ private fun planColumns(): List<ReportColumn<AssetPlanRow>> {
         // between an asset bought in May and one owned all year.
         ReportColumn("DAYS", ReportColWidth.Fixed(70.dp), TextAlign.End) { row, _ ->
             cellText(
-                text = row.days.toString(),
+                text = AmountFormat.count(row.days),
                 color = if (row.days == 365) muted else info,
                 bold = row.days != 365,
             )

@@ -231,7 +231,7 @@ private fun LoadingState() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        AppLoader(color = MaterialTheme.appColors.action)
+        com.example.cashbookbd.ui.components.LoadingState()
     }
 }
 
@@ -674,7 +674,7 @@ private fun KpiStrip(
                         delta == null -> "—"
                         delta > 0 -> "▲ ${kotlin.math.abs(delta).toInt()}%"
                         delta < 0 -> "▼ ${kotlin.math.abs(delta).toInt()}%"
-                        else -> "— 0%"
+                        else -> "—"
                     },
                 ),
                 sparkline = kpi.spark,
@@ -690,12 +690,12 @@ private data class KpiSpec(
     val money: Boolean,
 )
 
-/** KPI figures round first; a rounded zero prints "0" (not the dash). */
+/** KPI figures round first; a rounded zero prints "-" (owner 2026-12-07: a nought is a dash). */
 private fun kpiValue(value: Double, money: Boolean): String {
     val rounded = Math.round(value)
     return LocalDigits.of(
         when {
-            rounded == 0L -> "0"
+            rounded == 0L -> "-"
             money -> formatMoney(rounded.toDouble())
             else -> rounded.toString()
         },
@@ -1124,6 +1124,7 @@ private fun formatMoney(value: Double): String {
  */
 private fun formatBdAmount(value: Double): String {
     val whole = Math.round(Math.abs(value)).toString()
+    if (whole == "0") return "-"
     val grouped = groupLakh(whole)
     return if (value < 0) "-$grouped" else grouped
 }

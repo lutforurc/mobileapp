@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.theme.appColors
@@ -519,12 +520,7 @@ private fun NotificationList(state: AdminNotificationsUiState, viewModel: AdminN
     Spacer(Modifier.height(8.dp))
 
     when {
-        state.isLoading && state.rows.isEmpty() -> Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppLoader()
-        }
+        state.isLoading && state.rows.isEmpty() -> LoadingState()
 
         // The PLATFORM-only 403 ("You are not allowed…") lands here as a clear message.
         state.loadError != null -> Column(
@@ -571,7 +567,7 @@ private fun notificationColumns(
                 cellText(audienceLabel(r, state.branches, state.roles), maxLines = 2, color = onScreen)
             },
             ReportColumn("Reads", ReportColWidth.Fixed(56.dp), TextAlign.End) { r, _ ->
-                cellText(r.readCount.toString(), align = TextAlign.End, color = onScreen)
+                cellText(com.example.cashbookbd.core.AmountFormat.count(r.readCount), align = TextAlign.End, color = onScreen)
             },
             ReportColumn("Created", ReportColWidth.Fixed(92.dp)) { r, _ ->
                 cellText(displayDate(r.createdAt) ?: "-", color = onScreen)
