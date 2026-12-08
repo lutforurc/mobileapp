@@ -305,7 +305,7 @@ class AppListRepository(
                     val primary = if (col.format == CellFormat.ORDER_OUTSTANDING) {
                         formatOrderOutstanding(obj, col.key)
                     } else {
-                        format(dotGet(obj, col.key), numeric = col.numeric, valueMap = col.valueMap, cellFormat = col.format)
+                        format(preferred(obj, col), numeric = col.numeric, valueMap = col.valueMap, cellFormat = col.format)
                     }.let { shown ->
                         // A product on a Tiles and Sanitary branch reads "CODE - NAME".
                         val code = col.productCodeKey?.let { dotGet(obj, it) }?.takeUnless { it.isJsonNull }
@@ -432,6 +432,12 @@ class AppListRepository(
     }
 
     /** Reads a possibly-nested field via a dot path (e.g. `action_by_user.name`). */
+    /** The column's value, or its [AppListColumn.preferKey]'s when the row carries one. */
+    private fun preferred(obj: JsonObject, col: com.example.cashbookbd.applist.AppListColumn): JsonElement? =
+        col.preferKey?.let { dotGet(obj, it) }
+            ?.takeIf { it.isJsonPrimitive && it.asString.isNotBlank() }
+            ?: dotGet(obj, col.key)
+
     private fun dotGet(obj: JsonObject, path: String): JsonElement? {
         var current: JsonElement = obj
         for (part in path.split(".")) {

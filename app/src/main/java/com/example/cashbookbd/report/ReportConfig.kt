@@ -1187,9 +1187,15 @@ object ReportMenu {
                 "received", "payment", "party_name", "mtmid", "is_approved",
                 // The cash label folds into the Description instead of a column.
                 "cash_transaction_type",
+                // Tiles and Sanitary: the server's "CODE - NAME" item list.
+                "sales_item_label",
             ),
-            // A 1-/2- voucher's Description shows its cash kind, not the account.
-            replaceLabels = mapOf("transaction_name" to "cash_transaction_type"),
+            // A 1-/2- voucher's Description shows its cash kind, not the account;
+            // the item names give way to the coded list when the server sends it.
+            replaceLabels = mapOf(
+                "transaction_name" to "cash_transaction_type",
+                "sales_item_name" to "sales_item_label",
+            ),
             // ...and the kind is shortened the way the web reads it.
             replaceValues = mapOf(
                 "Cash Received" to "Received",

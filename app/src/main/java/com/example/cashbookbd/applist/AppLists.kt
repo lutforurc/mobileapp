@@ -77,6 +77,11 @@ data class AppListColumn(
      * and Sanitary branch the cell then reads "CODE - NAME" (ProductLabel.shown).
      */
     val productCodeKey: String? = null,
+    /**
+     * A row key whose value replaces this column's when the server sends it
+     * (the Tiles and Sanitary "CODE - NAME" list the API builds for an order).
+     */
+    val preferKey: String? = null,
 )
 
 /**
@@ -465,7 +470,7 @@ object AppLists {
                 AppListColumn("order_number", "Order No"),
                 AppListColumn("order_date", "Date"),
                 AppListColumn("order_for", "Order For"),
-                AppListColumn("product_name", "Product"),
+                AppListColumn("product_name", "Product", preferKey = "product_label"),
                 AppListColumn("order_rate", "Rate", numeric = true),
                 AppListColumn("total_order", "Order Qty", numeric = true),
                 AppListColumn("trx_quantity", "Trx Qty", numeric = true),
