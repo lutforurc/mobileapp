@@ -152,7 +152,10 @@ private fun RolePermissionBody(
         state.visiblePermissions
             .groupBy { it.groupName }
             .toSortedMap()
-            .map { (group, perms) -> PermissionGroup(group, perms.sortedBy { it.name }) }
+            .map { (group, perms) ->
+                // A few sit after the rest of their group, as on the web's Roles screen.
+                PermissionGroup(group, perms.sortedWith(compareBy<PermissionItem>({ it.name in LAST_IN_GROUP }, { it.name })))
+            }
     }
 
     Column(
@@ -322,7 +325,15 @@ private fun ToggleControl(label: String, checked: Boolean, onCheckedChange: (Boo
 }
 
 /** "ledger.create.view" -> "Ledger Create View", mirroring the web's formatRoleNameForCashBook. */
-private fun formatPermissionName(name: String): String =
+/** Shown after the other permissions of their group (the web's Roles screen does the same). */
+private val LAST_IN_GROUP = setOf("order.project.purchase.create")
+
+/** The web's own wording for keys whose dotted name reads badly. */
+private val PERMISSION_LABELS = mapOf(
+    "order.project.purchase.create" to "Create Project Purchase from Order",
+)
+
+private fun formatPermissionName(name: String): String = PERMISSION_LABELS[name] ?:
     name.split('.').joinToString(" ") { part ->
         part.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
     }
