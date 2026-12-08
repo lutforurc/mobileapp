@@ -32,6 +32,8 @@ import com.example.cashbookbd.ui.login.AuthScaffold
 import com.example.cashbookbd.ui.login.AuthTitle
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +53,12 @@ data class ForgotPasswordUiState(
     val password: String = "",
     val passwordConfirm: String = "",
     val isBusy: Boolean = false,
+    /**
+     * Seconds until Resend may be pressed. Inside its cooldown the server still
+     * answers "sent" but sends no SMS, so an early resend would leave the user
+     * waiting for a code that never comes (the web's resendIn, react ee74b672).
+     */
+    val resendIn: Int = 0,
     val message: String? = null,
     /** Set once the password is updated; the screen returns to the login. */
     val done: Boolean = false,
@@ -62,6 +70,19 @@ class ForgotPasswordViewModel(
 
     private val _uiState = MutableStateFlow(ForgotPasswordUiState())
     val uiState: StateFlow<ForgotPasswordUiState> = _uiState.asStateFlow()
+
+    private var resendTimer: Job? = null
+
+    private fun startResendCountdown(seconds: Int) {
+        resendTimer?.cancel()
+        _uiState.update { it.copy(resendIn = seconds) }
+        resendTimer = viewModelScope.launch {
+            while (_uiState.value.resendIn > 0) {
+                delay(1_000)
+                _uiState.update { it.copy(resendIn = (it.resendIn - 1).coerceAtLeast(0)) }
+            }
+        }
+    }
 
     fun onMobile(v: String) = _uiState.update { it.copy(mobile = v.take(20)) }
     fun onOtp(v: String) = _uiState.update { it.copy(otp = v.filter { c -> c.isDigit() }.take(8)) }
@@ -80,7 +101,12 @@ class ForgotPasswordViewModel(
         viewModelScope.launch {
             val result = post("forgot-password/request-otp", mapOf("mobile" to state.mobile.trim()))
             when (result) {
-                is Resource.Success -> _uiState.update {
+                is Resource.Success -> {
+                    val wait = result.data.getAsJsonObject("data")
+                        ?.get("resend_after_seconds")?.takeUnless { e -> e.isJsonNull }
+                        ?.asString?.toIntOrNull()?.takeIf { it > 0 } ?: 60
+                    startResendCountdown(wait)
+                    _uiState.update {
                     it.copy(
                         isBusy = false,
                         step = ResetStep.VERIFY,
@@ -89,6 +115,7 @@ class ForgotPasswordViewModel(
                             ?.get("otp_session_id")?.takeUnless { e -> e.isJsonNull }?.asString.orEmpty(),
                         message = result.data.msg() ?: "If this number is registered, an OTP has been sent.",
                     )
+                    }
                 }
                 is Resource.Error -> _uiState.update { it.copy(isBusy = false, message = result.message) }
                 Resource.Loading -> Unit
@@ -292,7 +319,11 @@ fun ForgotPasswordScreen(
                         isLoading = state.isBusy,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    LinkButton(text = "Resend OTP", onClick = viewModel::requestOtp, enabled = !state.isBusy)
+                    LinkButton(
+                        text = if (state.resendIn > 0) "Resend OTP (${state.resendIn}s)" else "Resend OTP",
+                        onClick = viewModel::requestOtp,
+                        enabled = !state.isBusy && state.resendIn == 0,
+                    )
                     LinkButton(text = "Change Mobile", onClick = viewModel::changeMobile, enabled = !state.isBusy)
                 }
                 ResetStep.RESET -> {

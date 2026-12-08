@@ -475,6 +475,10 @@ object HrmCrudForms {
                 CrudField("branch_id", "Branch", CrudFieldKind.BRANCH),
                 CrudField("ip_address", "Local IP (optional)", CrudFieldKind.TEXT),
                 CrudField("comm_key", "Comm Key (optional)", CrudFieldKind.TEXT),
+                // The office's public IP(s), comma-separated (a CIDR range too);
+                // once set, the server refuses this serial from anywhere else.
+                // The web's AttendanceDevices "Allowed public IP" (react ebca50f3).
+                CrudField("allowed_ips", "Allowed public IP (optional)", CrudFieldKind.TEXT),
                 CrudField(
                     "status", "Status", CrudFieldKind.CHOICE, default = "1",
                     choices = listOf(SelectorOption("1", "On"), SelectorOption("0", "Off")),

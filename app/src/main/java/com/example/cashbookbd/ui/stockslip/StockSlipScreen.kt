@@ -142,6 +142,8 @@ data class StockSlipUiState(
     val kind: StockSlipKind,
     val canCreate: Boolean = false,
     val canApprove: Boolean = false,
+    /** voucher.photo.upload -- the web shows Product Out's Photos only with it (react 8a6adf04). */
+    val canUploadPhotos: Boolean = false,
     val reasons: List<SlipReason> = emptyList(),
     val warehouses: List<SelectorOption> = emptyList(),
     val reasonId: String = "",
@@ -224,9 +226,12 @@ class StockSlipViewModel(
     private val appContext: Context,
     canCreate: Boolean,
     canApprove: Boolean,
+    canUploadPhotos: Boolean,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(StockSlipUiState(kind = kind, canCreate = canCreate, canApprove = canApprove))
+    private val _uiState = MutableStateFlow(
+        StockSlipUiState(kind = kind, canCreate = canCreate, canApprove = canApprove, canUploadPhotos = canUploadPhotos)
+    )
     val uiState: StateFlow<StockSlipUiState> = _uiState.asStateFlow()
 
     /** The product the newest rate lookup is for. */
@@ -589,7 +594,7 @@ class StockSlipViewModel(
                             }
                             // Photos go on once the slip has a voucher to hang them on.
                             val mainTrxId = saved.jLong("main_trx_id") ?: 0L
-                            if (kind.photos && s.photos.isNotEmpty() && mainTrxId > 0) {
+                            if (kind.photos && s.canUploadPhotos && s.photos.isNotEmpty() && mainTrxId > 0) {
                                 msg += "\n" + uploadPhotos(mainTrxId, s.photos)
                             }
                             _uiState.update { it.copy(isSaving = false, message = msg) }
@@ -741,6 +746,7 @@ class StockSlipViewModel(
                     appContext = app,
                     canCreate = Permissions.has(permissions, kind.createPermission),
                     canApprove = Permissions.has(permissions, kind.approvePermission),
+                    canUploadPhotos = Permissions.has(permissions, "voucher.photo.upload"),
                 )
             }
         }
@@ -826,7 +832,7 @@ fun StockSlipScreen(
                     }
                 }
                 item { AppTextField(state.note, viewModel::onNote, label = "Anything worth writing down", caption = "Note", modifier = Modifier.fillMaxWidth()) }
-                if (kind.photos) {
+                if (kind.photos && state.canUploadPhotos) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SecondaryButton(
