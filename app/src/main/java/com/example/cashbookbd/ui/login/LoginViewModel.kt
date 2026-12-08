@@ -73,11 +73,24 @@ class LoginViewModel(
     private val _demoCards = MutableStateFlow<List<com.example.cashbookbd.data.remote.dto.DemoCard>>(emptyList())
     val demoCards: StateFlow<List<com.example.cashbookbd.data.remote.dto.DemoCard>> = _demoCards.asStateFlow()
 
+    private var demoCardsJob: kotlinx.coroutines.Job? = null
+
     init {
+        loadDemoCards()
+    }
+
+    /**
+     * Asks the current server for its demo cards. Called again when the server
+     * changes: the list belongs to a server, so the old one's cards are dropped
+     * at once and never shown (or missing) on the new one.
+     */
+    fun loadDemoCards() {
+        demoCardsJob?.cancel()
+        _demoCards.value = emptyList()
         // Asked again when the ask itself fails: right after a logout the first
         // request can die on a DNS blip, and one silent failure used to leave
         // the cards off until the app was restarted. Waits 2, 4, 6, 8 seconds.
-        viewModelScope.launch {
+        demoCardsJob = viewModelScope.launch {
             askUntilAnswered(tries = 5, waitMs = { 2_000L * (it + 1) }) { authRepository.demoCards() }
                 ?.let { _demoCards.value = it }
         }

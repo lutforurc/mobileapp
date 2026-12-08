@@ -128,7 +128,10 @@ fun LoginScreen(
     if (showServerDialog) {
         ServerSelectorDialog(
             onClose = { showServerDialog = false },
-            onServerChanged = { server = ServerConfig.currentBaseUrl },
+            onServerChanged = {
+                server = ServerConfig.currentBaseUrl
+                viewModel.loadDemoCards()
+            },
         )
     }
 
