@@ -331,7 +331,7 @@ class AppListRepository(
                 opening = if (spec.openingStock) obj.toOpeningStockRow() else null,
                 linkId = spec.cellLink?.let { dotGet(obj, it.idKey)?.asString },
                 linkLabel = spec.cellLink?.let { dotGet(obj, it.labelKey)?.asString },
-                raw = if (spec.paymentView) obj else null,
+                raw = if (spec.paymentView || spec.rowAction != null) obj else null,
             )
         }
         return if (paginator != null) {

@@ -1,6 +1,7 @@
 package com.example.cashbookbd.applist
 
 import com.example.cashbookbd.navigation.Routes
+import androidx.compose.material.icons.rounded.ShoppingBag
 
 /** HTTP method used to fetch a list. */
 enum class ListMethod { GET, POST }
@@ -82,6 +83,18 @@ data class AppListColumn(
      * (the Tiles and Sanitary "CODE - NAME" list the API builds for an order).
      */
     val preferKey: String? = null,
+)
+
+/**
+ * One extra icon in a row's Action column that opens another screen.
+ * [route] builds the destination from the payload row; null hides the icon on
+ * that row. [allOf] gates it on every listed permission.
+ */
+data class ListRowAction(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val allOf: List<String> = emptyList(),
+    val route: (com.google.gson.JsonObject) -> String?,
 )
 
 /**
@@ -275,6 +288,8 @@ data class AppListSpec(
     val cellLink: ListCellLink? = null,
     /** Each row gets an eye button opening the unit-payment details (Receive Register, web a6bdc3f1). */
     val paymentView: Boolean = false,
+    /** A row icon opening another screen (see [ListRowAction]). */
+    val rowAction: ListRowAction? = null,
 )
 
 /** One server-side dropdown filter: `{paramKey: picked id}`, blank = all. */
@@ -490,6 +505,20 @@ object AppLists {
             cellLink = ListCellLink(
                 columnKey = "order_number",
                 routePrefix = Routes.ORDER_DELIVERY_HISTORY,
+            ),
+            // Bag icon (web): a purchase order with something still to come
+            // opens Project Purchase filled from it.
+            rowAction = ListRowAction(
+                label = "Create Project Purchase",
+                icon = androidx.compose.material.icons.Icons.Rounded.ShoppingBag,
+                allOf = listOf("order.project.purchase.create", "real.estate.project.purchase.view"),
+                route = { row ->
+                    fun num(key: String) = row.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+                    val id = row.get("id")?.takeIf { it.isJsonPrimitive }?.asString
+                    val isPurchase = (num("order_type") ?: num("type_id"))?.toInt() == 1
+                    val remaining = (num("total_order") ?: 0.0) - (num("trx_quantity") ?: 0.0)
+                    if (id != null && isPurchase && remaining > 0) "${Routes.PROJECT_PURCHASE_FROM_ORDER}/$id" else null
+                },
             ),
             // The nine totals, always all nine in this order whatever the
             // order-type filter says (react bb088adf / 7fd5edbc): filtered to

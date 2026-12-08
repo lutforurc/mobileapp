@@ -216,6 +216,7 @@ fun AppListScreen(
                     onMeasureEdit = viewModel::startMeasureEdit,
                     onView = { viewRow = it.raw },
                     onSort = viewModel::onSort,
+                    onRowAction = { route -> navController.navigate(route) },
                     onCellLink = { row, routePrefix ->
                         val id = row.linkId ?: return@ListBody
                         val label = row.linkLabel.orEmpty()
@@ -575,6 +576,7 @@ private fun ListBody(
     onView: (AppListRow) -> Unit = {},
     onSort: (com.example.cashbookbd.ui.reports.TableSortChoice?) -> Unit = {},
     onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
+    onRowAction: (String) -> Unit = {},
 ) {
     when {
         // First load only: a reload keeps the rows up under the overlay.
@@ -602,9 +604,9 @@ private fun ListBody(
                 state.historyAction, state.togglingIds, state.openingEnabled, state.deepDeleteAction, state.measureEnabled,
                 // The serial column bakes in the page offset, so a page turn
                 // (or page-size change) must rebuild the columns.
-                state.currentPage, state.perPage, state.cellLink, state.paymentView,
+                state.currentPage, state.perPage, state.cellLink, state.paymentView, state.rowAction,
             ) {
-                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView)
+                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView, onRowAction)
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 if (state.summary.isNotEmpty()) {
@@ -689,6 +691,7 @@ private fun buildColumns(
     onMeasureEdit: (AppListRow) -> Unit = {},
     onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
     onView: (AppListRow) -> Unit = {},
+    onRowAction: (String) -> Unit = {},
 ): List<ReportColumn<AppListRow>> = buildList {
     // Serials continue across pages, as on the web: page 2 of 10 starts at 11.
     // Unpaginated lists sit on page 1, so their offset is zero.
@@ -726,10 +729,11 @@ private fun buildColumns(
     val hasHistory = state.historyAction != null
     val hasDeepDelete = state.deepDeleteAction != null
     val hasView = state.paymentView
-    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView) {
+    val rowAction = state.rowAction
+    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView || rowAction != null) {
         // Two icon buttons (or a button plus the toggle) need the wide column;
         // three or more (Edit + History + Delete) need it wider still.
-        val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled)
+        val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled, rowAction != null)
             .count { it }
         val width = when {
             actionCount > 2 -> COL_ACTION_WIDE
@@ -761,6 +765,11 @@ private fun buildColumns(
                             // Opening stock entry (Product List while the branch
                             // is "Opening ongoing") — opens the IMEI/Qty/Rate dialog.
                             RowIconButton(Icons.Rounded.Edit, "Set opening stock", enabled = row.opening != null) { onOpeningEdit(row) }
+                        }
+                        if (rowAction != null) {
+                            row.raw?.let(rowAction.route)?.let { route ->
+                                RowIconButton(rowAction.icon, rowAction.label) { onRowAction(route) }
+                            }
                         }
                         if (hasHistory) {
                             RowIconButton(Icons.Rounded.Info, "History", enabled = row.historyId != null) { onHistory(row) }

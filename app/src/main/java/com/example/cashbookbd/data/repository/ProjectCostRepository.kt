@@ -208,6 +208,20 @@ data class ProjectPurchaseVoucher(
     val discount: String,
     val paid: String,
     val products: List<ProjectPurchaseLine>,
+    /** The purchase order this invoice bills (its id as text), or blank. */
+    val orderNo: String = "",
+    val orderText: String = "",
+)
+
+/** A purchase order's still-to-come lines, to start a project purchase from. */
+data class ProjectPurchaseOrderPrefill(
+    val orderId: String,
+    val orderNumber: String,
+    val supplierId: Int?,
+    val supplierName: String,
+    val notes: String,
+    /** Lines with no project yet ([ProjectPurchaseLine.projectId] 0). */
+    val lines: List<ProjectPurchaseLine>,
 )
 
 /** A product option for the purchase form's picker; price is the last known rate. */
@@ -603,6 +617,8 @@ class ProjectCostRepository(
                 notes = data.str("notes").orEmpty(),
                 discount = data.str("discount").orEmpty().ifBlank { "0" },
                 paid = data.str("paid").orEmpty().ifBlank { "0" },
+                orderNo = data.str("order_no").orEmpty(),
+                orderText = data.str("order_text").orEmpty(),
                 products = data.get("products")?.takeIf { it.isJsonArray }?.asJsonArray
                     ?.mapIndexedNotNull { index, el ->
                         val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapIndexedNotNull null
@@ -615,6 +631,36 @@ class ProjectCostRepository(
                             projectId = o.intOr("project_id") ?: 0,
                             projectName = "",
                             buildingId = o.intOr("building_id"),
+                            buildingName = "",
+                        )
+                    }.orEmpty(),
+            )
+        }
+    }
+
+    /** A purchase order's remaining lines (qty = what is still to come). */
+    suspend fun purchaseOrderPrefill(orderId: String): Resource<ProjectPurchaseOrderPrefill> = withContext(ioDispatcher) {
+        request { api.get("real-estate/project-purchase/order-prefill/$orderId", emptyMap()) }.map { json ->
+            val data = json.dataObject() ?: throw IllegalStateException("Empty order payload")
+            ProjectPurchaseOrderPrefill(
+                orderId = data.str("order_id") ?: orderId,
+                orderNumber = data.str("order_number").orEmpty(),
+                supplierId = data.intOr("supplier_id"),
+                supplierName = data.str("supplier_name").orEmpty(),
+                notes = data.str("notes").orEmpty(),
+                lines = data.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
+                    ?.mapIndexedNotNull { index, el ->
+                        val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapIndexedNotNull null
+                        val productId = o.intOr("product_id") ?: return@mapIndexedNotNull null
+                        ProjectPurchaseLine(
+                            key = "order-$productId-$index",
+                            productId = productId,
+                            productName = o.str("product_name").orEmpty(),
+                            qty = o.str("qty").orEmpty(),
+                            price = o.str("rate").orEmpty().ifBlank { "0" },
+                            projectId = 0,
+                            projectName = "",
+                            buildingId = null,
                             buildingName = "",
                         )
                     }.orEmpty(),
@@ -638,9 +684,11 @@ class ProjectCostRepository(
         paid: Double,
         products: List<ProjectPurchaseLine>,
         mtmId: String?,
+        orderNo: String = "",
     ): Resource<String> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             addProperty("supplier", supplier)
+            addNullable("order_no", orderNo)
             addNullable("invoice_no", invoiceNo)
             addNullable("invoice_date", invoiceDate)
             addNullable("vehicle_no", vehicleNo)

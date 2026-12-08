@@ -75,8 +75,10 @@ fun ProjectPurchaseScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set when opened from the Orders list's bag icon. */
+    orderId: String? = null,
     viewModel: ProjectPurchaseViewModel = viewModel(
-        factory = ProjectPurchaseViewModel.provideFactory(androidx.compose.ui.platform.LocalContext.current),
+        factory = ProjectPurchaseViewModel.provideFactory(androidx.compose.ui.platform.LocalContext.current, orderId),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,6 +157,15 @@ fun ProjectPurchaseScreen(
                     placeholder = "Type to search supplier…",
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (state.orderId.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Purchase Order: ${state.orderNumber}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = AppFontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 // Notes finishes the supplier's row; the invoice's own number
                 // and date then start the next one together, which is the order
@@ -327,6 +338,30 @@ fun ProjectPurchaseScreen(
                         text = "Reset",
                         onClick = viewModel::resetAll,
                         modifier = Modifier.weight(0.7f),
+                    )
+                }
+
+                if (state.hasLinesWithoutProject) {
+                    // Order lines arrive with no project: pick Project / Building
+                    // in the line form above, then put it on every line.
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Project / Building for all lines",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = AppFontWeight.SemiBold,
+                        color = MaterialTheme.appColors.warning,
+                    )
+                    Text(
+                        text = "Some lines have no project yet. Choose the project and building above, then press Apply to all lines.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    PrimaryButton(
+                        text = "Apply to all lines",
+                        onClick = viewModel::applyProjectToAllLines,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
 

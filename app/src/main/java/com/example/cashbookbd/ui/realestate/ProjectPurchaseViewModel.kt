@@ -53,6 +53,9 @@ data class ProjectPurchaseUiState(
     val isSearching: Boolean = false,
     val editingVrNo: String? = null,
     val editingMtmId: String? = null,
+    /** The purchase order this invoice bills: its id (sent as `order_no`) and number. */
+    val orderId: String = "",
+    val orderNumber: String = "",
 
     val isSaving: Boolean = false,
     val actionMessage: String? = null,
@@ -68,6 +71,9 @@ data class ProjectPurchaseUiState(
     val isCashSupplier: Boolean get() = supplier?.id == ProjectCostRepository.CASH_COA4_ID
 
     val isRowEditing: Boolean get() = editingRowKey != null
+
+    /** Lines filled from an order arrive with no project. */
+    val hasLinesWithoutProject: Boolean get() = rows.any { it.projectId <= 0 }
 }
 
 /**
@@ -78,6 +84,8 @@ data class ProjectPurchaseUiState(
  */
 class ProjectPurchaseViewModel(
     private val repository: ProjectCostRepository,
+    /** Set when opened from the Orders list: fill the invoice from that order. */
+    private val orderId: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProjectPurchaseUiState())
@@ -90,6 +98,57 @@ class ProjectPurchaseViewModel(
 
     init {
         loadDdls()
+        orderId?.takeIf { it.isNotBlank() }?.let(::loadOrder)
+    }
+
+    /** Supplier, order, notes and the order's still-to-come lines; projects are left to the user. */
+    private fun loadOrder(id: String) {
+        viewModelScope.launch {
+            when (val result = repository.purchaseOrderPrefill(id)) {
+                is Resource.Success -> {
+                    val order = result.data
+                    _uiState.update {
+                        it.copy(
+                            supplier = order.supplierId?.let { sid -> LedgerDropdownItem(sid, order.supplierName, null) },
+                            orderId = order.orderId,
+                            orderNumber = order.orderNumber.ifBlank { order.orderId },
+                            notes = it.notes.ifBlank { order.notes },
+                            rows = order.lines,
+                            editingVrNo = null,
+                            editingMtmId = null,
+                            editingRowKey = null,
+                            actionMessage = "Order ${order.orderNumber.ifBlank { order.orderId }} loaded",
+                        ).syncCashPaid()
+                    }
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(actionMessage = result.message, sessionExpired = it.sessionExpired || result.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /** The line form's project and building onto every line (web's Apply to all lines). */
+    fun applyProjectToAllLines() {
+        val state = _uiState.value
+        val projectId = state.projectId.toIntOrNull()
+        if (projectId == null) {
+            _uiState.update { it.copy(actionMessage = "Choose the project this material is for.") }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                rows = it.rows.map { row ->
+                    row.copy(
+                        projectId = projectId,
+                        projectName = state.projectName,
+                        buildingId = state.buildingId.toIntOrNull(),
+                        buildingName = state.buildingName,
+                    )
+                },
+            )
+        }
     }
 
     fun loadDdls() {
@@ -230,7 +289,7 @@ class ProjectPurchaseViewModel(
         _uiState.update {
             it.copy(
                 editingRowKey = key,
-                projectId = row.projectId.toString(),
+                projectId = row.projectId.takeIf { it > 0 }?.toString().orEmpty(),
                 projectName = row.projectName,
                 buildingId = row.buildingId?.toString().orEmpty(),
                 buildingName = row.buildingName,
@@ -240,7 +299,7 @@ class ProjectPurchaseViewModel(
                 price = row.price,
             )
         }
-        loadBuildings(row.projectId)
+        if (row.projectId > 0) loadBuildings(row.projectId)
     }
 
     fun cancelRowEdit() = _uiState.update {
@@ -272,6 +331,7 @@ class ProjectPurchaseViewModel(
         val message = when {
             state.supplier == null -> "Choose a supplier."
             state.rows.isEmpty() -> "Add at least one product before saving."
+            state.hasLinesWithoutProject -> "Every line needs a project. Choose one and press Apply to all lines."
             state.isRowEditing -> "Finish the line you are editing first — Save Line, or Cancel."
             else -> null
         }
@@ -291,6 +351,7 @@ class ProjectPurchaseViewModel(
                 paid = state.paid.toDoubleOrNull() ?: 0.0,
                 products = state.rows,
                 mtmId = state.editingMtmId,
+                orderNo = state.orderId,
             )
             when (result) {
                 is Resource.Success -> {
@@ -351,6 +412,8 @@ class ProjectPurchaseViewModel(
                             },
                             editingVrNo = voucher.vrNo,
                             editingMtmId = voucher.mtmId,
+                            orderId = voucher.orderNo,
+                            orderNumber = voucher.orderText.ifBlank { voucher.orderNo },
                             editingRowKey = null,
                             actionMessage = "Voucher ${voucher.vrNo} loaded",
                         )
@@ -393,10 +456,11 @@ class ProjectPurchaseViewModel(
         private fun formatPlain(value: Double): String =
             java.math.BigDecimal(value.toString()).stripTrailingZeros().toPlainString()
 
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, orderId: String? = null) = viewModelFactory {
             initializer {
                 ProjectPurchaseViewModel(
                     repository = ServiceLocator.provideProjectCostRepository(context.applicationContext),
+                    orderId = orderId,
                 )
             }
         }

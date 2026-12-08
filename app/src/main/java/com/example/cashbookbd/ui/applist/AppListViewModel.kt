@@ -108,6 +108,9 @@ class AppListViewModel(
             deleteAction = spec?.deleteAction?.takeIf { allowed(it.anyOf) },
             historyAction = spec?.historyAction?.takeIf { allowed(it.anyOf) },
             paymentView = spec?.paymentView == true,
+            rowAction = spec?.rowAction?.takeIf {
+                com.example.cashbookbd.session.Permissions.hasAll(permissions, it.allOf)
+            },
             deepDeleteAction = spec?.deepDeleteAction?.takeIf { deep ->
                 allowed(deep.action.anyOf) && when (deep.gate) {
                     com.example.cashbookbd.applist.DeepDeleteGate.DELETE_WITH_OPENING_INVOICE ->

@@ -345,6 +345,9 @@ object Routes {
 
     /** Project Purchase — the purchase invoice with Building for Warehouse. */
     const val PROJECT_PURCHASE = "realestate/project-purchase"
+    /** Project Purchase filled from a purchase order: `…/order/{orderId}`. */
+    const val PROJECT_PURCHASE_FROM_ORDER = "realestate/project-purchase/order"
+    const val PROJECT_PURCHASE_ORDER_ARG = "orderId"
 
     /** Project Labour — the purchase form's twin, for work rather than material. */
     const val PROJECT_LABOUR = "realestate/project-labour"
@@ -1311,6 +1314,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 ProjectPurchaseScreen(
                     navController = navController,
                     onLogout = backToLogin,
+                )
+            }
+        }
+
+        // Opened from the Orders list's bag icon; both permissions, as the API asks.
+        composable(
+            route = "${Routes.PROJECT_PURCHASE_FROM_ORDER}/{${Routes.PROJECT_PURCHASE_ORDER_ARG}}",
+            arguments = listOf(navArgument(Routes.PROJECT_PURCHASE_ORDER_ARG) { type = NavType.StringType }),
+        ) { entry ->
+            PermissionGate(allOf = listOf("order.project.purchase.create", "real.estate.project.purchase.view")) {
+                ProjectPurchaseScreen(
+                    navController = navController,
+                    onLogout = backToLogin,
+                    orderId = entry.arguments?.getString(Routes.PROJECT_PURCHASE_ORDER_ARG),
                 )
             }
         }
