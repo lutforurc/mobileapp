@@ -42,7 +42,7 @@ import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.data.remote.WebApi
-import com.example.cashbookbd.data.repository.RequisitionRepository
+import com.example.cashbookbd.data.repository.InvoiceRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -119,7 +119,7 @@ class StockSlipRegisterViewModel(
     private val kind: StockSlipKind,
     private val api: WebApi,
     private val selectors: SelectorRepository,
-    private val requisition: RequisitionRepository,
+    private val products: InvoiceRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(StockSlipRegisterUiState())
     val uiState: StateFlow<StockSlipRegisterUiState> = _uiState.asStateFlow()
@@ -130,7 +130,7 @@ class StockSlipRegisterViewModel(
         }
         viewModelScope.launch {
             (api.loadReasons(kind) as? Resource.Success)?.let { r ->
-                _uiState.update { it.copy(reasons = r.data.map { x -> SelectorOption(x.id, x.name) }) }
+                _uiState.update { it.copy(reasons = r.data.map { x -> SelectorOption(x.id, x.label) }) }
             }
         }
     }
@@ -142,8 +142,9 @@ class StockSlipRegisterViewModel(
     fun onProduct(o: SelectorOption) = _uiState.update { it.copy(product = o) }
 
     suspend fun searchProducts(q: String): Resource<List<SelectorOption>> =
-        when (val r = requisition.searchItems(q)) {
-            is Resource.Success -> Resource.Success(r.data.map { SelectorOption(it.id, it.label, it.unit.ifBlank { null }) })
+        // The Sales / Product Out search: name, code, Bangla name, barcode, word by word.
+        when (val r = products.searchProducts(q)) {
+            is Resource.Success -> Resource.Success(r.data.map { SelectorOption(it.id, it.name, it.unit.ifBlank { null }) })
             is Resource.Error -> r
             Resource.Loading -> Resource.Loading
         }
@@ -170,11 +171,11 @@ class StockSlipRegisterViewModel(
                                     date = o.jStr(kind.dateKey), number = o.jStr(kind.numberKey),
                                     product = o.jStr("product_name"), quantity = o.jNum("quantity"),
                                     unit = o.jStr("unit_name"), rate = o.jNum("rate"), money = o.jNum(kind.moneyKey),
-                                    reason = o.jStr("reason_name"), warehouse = o.jStr("warehouse_name"), note = o.jStr("note"),
+                                    reason = com.example.cashbookbd.core.KnownLabels.localOr(o.jStr("reason_name"), o.jStr("reason_name_local")), warehouse = o.jStr("warehouse_name"), note = o.jStr("note"),
                                 )
                             },
                             byReason = data.jObjs("by_reason").map { o ->
-                                RegisterGroup(o.jStr("reason_name").ifBlank { "(no reason)" }, o.jInt("voucher_count") ?: 0, 0.0, "", o.jNum(kind.moneyKey))
+                                RegisterGroup(com.example.cashbookbd.core.KnownLabels.localOr(o.jStr("reason_name"), o.jStr("reason_name_local")).ifBlank { "(no reason)" }, o.jInt("voucher_count") ?: 0, 0.0, "", o.jNum(kind.moneyKey))
                             },
                             byProduct = data.jObjs("by_product").map { o ->
                                 RegisterGroup(o.jStr("product_name"), 0, o.jNum("quantity"), o.jStr("unit_name"), o.jNum(kind.moneyKey))
@@ -200,7 +201,7 @@ class StockSlipRegisterViewModel(
                 val app = context.applicationContext
                 StockSlipRegisterViewModel(
                     kind, ServiceLocator.provideWebApi(app), ServiceLocator.provideSelectorRepository(app),
-                    ServiceLocator.provideRequisitionRepository(app),
+                    ServiceLocator.provideInvoiceRepository(app),
                 )
             }
         }
@@ -315,6 +316,9 @@ data class StockSlipReasonsUiState(
     val isLoading: Boolean = false,
     val editingId: String? = null,
     val name: String = "",
+    val nameLocal: String = "",
+    /** Language Setup runs a local language: the Bangla box shows. */
+    val localLanguageEnabled: Boolean = false,
     val needsParty: Boolean = false,
     val sort: String = "",
     val isSaving: Boolean = false,
@@ -329,8 +333,12 @@ data class StockSlipReasonsUiState(
  * adding a reason here is all it takes. A reason already used on a slip is
  * retired rather than deleted — the server decides, and says which happened.
  */
-class StockSlipReasonsViewModel(private val kind: StockSlipKind, private val api: WebApi) : ViewModel() {
-    private val _uiState = MutableStateFlow(StockSlipReasonsUiState())
+class StockSlipReasonsViewModel(
+    private val kind: StockSlipKind,
+    private val api: WebApi,
+    localLanguageEnabled: Boolean = false,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(StockSlipReasonsUiState(localLanguageEnabled = localLanguageEnabled))
     val uiState: StateFlow<StockSlipReasonsUiState> = _uiState.asStateFlow()
 
     init { load() }
@@ -347,10 +355,11 @@ class StockSlipReasonsViewModel(private val kind: StockSlipKind, private val api
     }
 
     fun onName(v: String) = _uiState.update { it.copy(name = v) }
+    fun onNameLocal(v: String) = _uiState.update { it.copy(nameLocal = v) }
     fun onSort(v: String) = _uiState.update { it.copy(sort = v.filter { c -> c.isDigit() }) }
     fun toggleNeedsParty() = _uiState.update { it.copy(needsParty = !it.needsParty) }
-    fun clear() = _uiState.update { it.copy(editingId = null, name = "", needsParty = false, sort = "") }
-    fun edit(r: SlipReason) = _uiState.update { it.copy(editingId = r.id, name = r.name, needsParty = r.needsParty, sort = r.sort.toString()) }
+    fun clear() = _uiState.update { it.copy(editingId = null, name = "", nameLocal = "", needsParty = false, sort = "") }
+    fun edit(r: SlipReason) = _uiState.update { it.copy(editingId = r.id, name = r.name, nameLocal = r.nameLocal, needsParty = r.needsParty, sort = r.sort.toString()) }
 
     fun save() {
         val s = _uiState.value
@@ -361,6 +370,9 @@ class StockSlipReasonsViewModel(private val kind: StockSlipKind, private val api
         _uiState.update { it.copy(isSaving = true) }
         val body = JsonObject().apply {
             addProperty("name", s.name.trim())
+            // Only with a local language: without one there is no Bangla box,
+            // and leaving it out keeps a Bangla name written earlier.
+            if (s.localLanguageEnabled) addProperty("name_local", s.nameLocal.trim())
             addProperty("needs_party", s.needsParty)
             addProperty("sort", s.sort.toIntOrNull() ?: 99)
             addProperty("is_active", true)
@@ -404,7 +416,13 @@ class StockSlipReasonsViewModel(private val kind: StockSlipKind, private val api
 
     companion object {
         fun provideFactory(context: Context, kind: StockSlipKind) = viewModelFactory {
-            initializer { StockSlipReasonsViewModel(kind, ServiceLocator.provideWebApi(context.applicationContext)) }
+            initializer {
+                val app = context.applicationContext
+                StockSlipReasonsViewModel(
+                    kind, ServiceLocator.provideWebApi(app),
+                    localLanguageEnabled = ServiceLocator.provideSessionManager(app).state.value.settings?.companyLocalLanguage != null,
+                )
+            }
         }
     }
 }
@@ -428,6 +446,9 @@ fun StockSlipReasonsScreen(
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { AppTextField(state.name, viewModel::onName, label = kind.reasonExample, caption = "Reason", modifier = Modifier.fillMaxWidth()) }
+                if (state.localLanguageEnabled) {
+                    item { AppTextField(state.nameLocal, viewModel::onNameLocal, label = kind.reasonExampleLocal, caption = "Reason (Bangla)", modifier = Modifier.fillMaxWidth()) }
+                }
                 item { AppTextField(state.sort, viewModel::onSort, label = "99", caption = "Order", keyboardType = KeyboardType.Number, modifier = Modifier.fillMaxWidth()) }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -453,7 +474,7 @@ fun StockSlipReasonsScreen(
                     Card(Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("${i + 1}. ${r.name.ifBlank { "-" }}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                Text("${i + 1}. ${r.label.ifBlank { "-" }}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                                 Text(
                                     "Asks for a name: ${if (r.needsParty) "Yes" else "No"} · Order: ${r.sort} · " +
                                         "Offered: ${if (r.active) "Yes" else "Retired"}",
@@ -474,7 +495,7 @@ fun StockSlipReasonsScreen(
     state.askRemove?.let { r ->
         AppAlertDialog(
             title = "Remove Reason",
-            message = "Are you sure you want to remove the reason \"${r.name}\" ?\n\nA reason already used on a slip is retired rather than deleted.",
+            message = "Are you sure you want to remove the reason \"${r.label}\" ?\n\nA reason already used on a slip is retired rather than deleted.",
             confirmText = "Remove",
             onConfirm = viewModel::confirmRemove,
             onDismiss = viewModel::dismissRemove,

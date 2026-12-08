@@ -56,8 +56,7 @@ import com.example.cashbookbd.core.jObjects
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.data.remote.WebApi
-import com.example.cashbookbd.data.repository.RequisitionItemOption
-import com.example.cashbookbd.data.repository.RequisitionRepository
+import com.example.cashbookbd.data.repository.InvoiceRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.data.repository.StockShortageRow
 import com.example.cashbookbd.data.repository.StockShortageWarning
@@ -100,11 +99,16 @@ import kotlinx.coroutines.withContext
 data class SlipReason(
     val id: String,
     val name: String,
+    /** The Bangla name, '' when the reason has none or the server is unpatched. */
+    val nameLocal: String = "",
     /** The reason owes a name (a piece swapped back to a customer). */
     val needsParty: Boolean,
     val sort: Int,
     val active: Boolean,
-)
+) {
+    /** The name for the app's language: Bangla when drawing in Bangla and one is filled. */
+    val label: String get() = com.example.cashbookbd.core.KnownLabels.localOr(name, nameLocal)
+}
 
 /** Where a Product In line's rate came from; NONE opens the box. */
 enum class RateSource { PENDING, LAST_PURCHASE, MASTER, NONE }
@@ -207,6 +211,7 @@ internal suspend fun WebApi.loadReasons(kind: StockSlipKind): Resource<List<Slip
                     SlipReason(
                         id = it.jStr("id"),
                         name = it.jStr("name"),
+                        nameLocal = it.jStr("name_local"),
                         needsParty = it.jBool("needs_party"),
                         sort = it.jInt("sort") ?: 0,
                         active = it.jBool("is_active"),
@@ -222,7 +227,7 @@ class StockSlipViewModel(
     private val kind: StockSlipKind,
     private val api: WebApi,
     private val selectors: SelectorRepository,
-    private val requisition: RequisitionRepository,
+    private val products: InvoiceRepository,
     private val appContext: Context,
     canCreate: Boolean,
     canApprove: Boolean,
@@ -273,13 +278,13 @@ class StockSlipViewModel(
     fun onPhotos(uris: List<Uri>) = _uiState.update { it.copy(photos = uris) }
 
     suspend fun searchProducts(q: String): Resource<List<SelectorOption>> =
-        when (val r = requisition.searchItems(q)) {
-            is Resource.Success -> Resource.Success(r.data.map { it.toOption() })
+        // The Sales / Product Out search: name, code, Bangla name, barcode, word by word.
+        when (val r = products.searchProducts(q)) {
+            is Resource.Success -> Resource.Success(r.data.map { SelectorOption(it.id, it.name, it.unit.takeIf { u -> u.isNotBlank() }) })
             is Resource.Error -> r
             Resource.Loading -> Resource.Loading
         }
 
-    private fun RequisitionItemOption.toOption() = SelectorOption(id, label, unit.takeIf { it.isNotBlank() })
 
     /** Party lookup for the reasons that ask for one: name, mobile or code. */
     suspend fun searchParties(q: String): Resource<List<SelectorOption>> =
@@ -656,7 +661,7 @@ class StockSlipViewModel(
                                     mainTrxId = o.jLong("main_trx_id") ?: 0L,
                                     number = o.jStr(kind.numberKey),
                                     date = o.jStr(kind.dateKey),
-                                    reason = o.jStr("reason_name"),
+                                    reason = com.example.cashbookbd.core.KnownLabels.localOr(o.jStr("reason_name"), o.jStr("reason_name_local")),
                                     warehouse = o.jStr("warehouse_name"),
                                     party = o.jStr("party_name"),
                                     itemCount = o.jInt("item_count") ?: 0,
@@ -742,7 +747,7 @@ class StockSlipViewModel(
                     kind = kind,
                     api = ServiceLocator.provideWebApi(app),
                     selectors = ServiceLocator.provideSelectorRepository(app),
-                    requisition = ServiceLocator.provideRequisitionRepository(app),
+                    products = ServiceLocator.provideInvoiceRepository(app),
                     appContext = app,
                     canCreate = Permissions.has(permissions, kind.createPermission),
                     canApprove = Permissions.has(permissions, kind.approvePermission),
@@ -774,7 +779,7 @@ fun StockSlipScreen(
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
 
-    val reasonOptions = state.reasons.map { SelectorOption(it.id, it.name) }
+    val reasonOptions = state.reasons.map { SelectorOption(it.id, it.label) }
 
     AuthenticatedShell(title = kind.title, currentRoute = Routes.BRANCH_TRANSFER, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
