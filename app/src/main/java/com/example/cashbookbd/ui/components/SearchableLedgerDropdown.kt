@@ -31,12 +31,38 @@ import kotlinx.coroutines.delay
 /**
  * The value a caller receives when a ledger is chosen. Use [id] as the
  * `ledger_id` when calling report APIs.
+ *
+ * [code]/[fatherName]/[address] are the party details the web prints in the
+ * same box (its `DdlMultiline` lines: father, mobile, address); they are all
+ * optional, because a bare ledger head carries none of them.
  */
 data class LedgerDropdownItem(
     val id: Int,
     val name: String,
     val mobile: String?,
-)
+    /** The party's own code, shown in brackets after the name — "A/R Abdur Roshid (7394)". */
+    val code: String? = null,
+    /** The relation's name (`label_5`); [fatherLabel] says what it is to the party. */
+    val fatherName: String? = null,
+    /** "Father" unless the party filed that name as a husband/mother/… */
+    val fatherLabel: String = "Father",
+    val address: String? = null,
+) {
+    /** The name as the list and the filled box show it: `Name (code)`. */
+    val title: String get() = if (code != null) "$name ($code)" else name
+
+    /**
+     * The lines under the name, in the web's order — father, mobile, address —
+     * each dropped when the party has nothing for it. A blank mobile is
+     * dropped (the chart sends a space there).
+     */
+    val detailLines: List<String>
+        get() = listOfNotNull(
+            fatherName?.let { "$fatherLabel: $it" },
+            mobile?.trim()?.takeIf { it.isNotEmpty() }?.let { "Mobile: $it" },
+            address?.let { "Address: $it" },
+        )
+}
 
 /**
  * A self-contained, reusable searchable dropdown for ledger/account selection.
@@ -51,9 +77,10 @@ data class LedgerDropdownItem(
  * - Each further keystroke triggers [searchLedgers] after a [debounceMs] pause.
  * - A spinner shows while searching; "No ledger found" when empty; the returned
  *   [Resource.Error.message] when the search fails.
- * - Each result shows the ledger name on line 1 and, when present, the mobile
- *   number on a smaller muted line 2.
- * - After selection the field shows only the ledger name (never the mobile).
+ * - Each result shows the ledger name with the party's code in brackets, then —
+ *   when the party has them — the father's name, mobile and address on muted
+ *   lines beneath, exactly the lines the web's `DdlMultiline` draws.
+ * - After selection the field shows the name and code (never the party lines).
  *
  * All colours come from [MaterialTheme.colorScheme], so it follows light/dark.
  *
@@ -97,7 +124,7 @@ fun SearchableLedgerDropdown(
 
     // Reflect an externally set / cleared selection in the field text.
     LaunchedEffect(selectedLedger) {
-        query = selectedLedger?.name.orEmpty()
+        query = selectedLedger?.title.orEmpty()
         searchKey = ""
         expanded = false
     }
@@ -247,16 +274,17 @@ fun SearchableLedgerDropdown(
                 }
 
                 else -> results.forEachIndexed { index, item ->
-                    // Line 1: ledger name. Line 2: mobile, hidden when absent.
+                    // Name (code) on line 1; then father / mobile / address when
+                    // the party has them — the web's multiline party row.
                     AppMenuOption(
-                        label = item.name,
-                        sublabel = item.mobile,
+                        label = item.title,
+                        detailLines = item.detailLines,
                         selected = item.id == selectedLedger?.id,
                         showDivider = index < results.lastIndex,
                         onClick = {
                             expanded = false
                             searchKey = ""          // stop searching + hide menu
-                            query = item.name       // show only the name
+                            query = item.title      // show only the name + code
                             results = emptyList()
                             onLedgerSelected(item)
                         },

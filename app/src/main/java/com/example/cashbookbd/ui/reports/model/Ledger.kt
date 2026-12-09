@@ -5,6 +5,7 @@ import com.example.cashbookbd.core.VoucherImages
 import com.example.cashbookbd.data.remote.dto.ApiLedgerStatementDto
 import com.example.cashbookbd.data.remote.dto.LedgerSearchItemDto
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
+import com.example.cashbookbd.ui.customer.RELATION_TYPES
 
 /**
  * A ledger statement returned by `/reports/api-ledger`: an opening balance
@@ -70,11 +71,21 @@ internal fun com.google.gson.JsonElement?.isOn(): Boolean {
 fun LedgerSearchItemDto.toLedgerDropdownItem(): LedgerDropdownItem? {
     val id = value?.toInt() ?: return null
     val name = label?.trim().orEmpty().ifBlank { "Account $id" }
-    // `label_2` carries the party's mobile; blank/space for non-party accounts.
+    // `label_4` is the party's own code (0 or absent for a bare ledger head),
+    // `label_5` the relation's name (the server writes "0" when it was never
+    // filled) and `label_3` the address. `label_2` carries the party's mobile;
+    // every one of these columns is blank or a single space for a chart account.
     return LedgerDropdownItem(
         id = id,
         name = name,
         mobile = mobile?.trim()?.ifBlank { null },
+        code = code?.trim()?.takeUnless { it.isEmpty() || it.toDoubleOrNull() == 0.0 },
+        fatherName = father?.trim()?.takeUnless { it.isEmpty() || it == "0" },
+        fatherLabel = RELATION_TYPES
+            .firstOrNull { it.id == relation?.trim()?.lowercase() }
+            ?.label
+            ?: "Father",
+        address = address?.trim()?.ifBlank { null },
     )
 }
 

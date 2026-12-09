@@ -140,7 +140,9 @@ internal fun appMenuBorder() = BorderStroke(1.dp, MaterialTheme.appColors.cardBo
 
 /**
  * One option in an open list: [label], an optional muted [sublabel] under it,
- * at least 48dp tall. [selected] fills the row with the soft action colour.
+ * and any [detailLines] beneath that (the party's father/mobile/address, one
+ * line each), at least 48dp tall. [selected] fills the row with the soft action
+ * colour.
  */
 @Composable
 internal fun AppMenuOption(
@@ -148,10 +150,12 @@ internal fun AppMenuOption(
     onClick: () -> Unit,
     selected: Boolean = false,
     sublabel: String? = null,
+    detailLines: List<String> = emptyList(),
     showDivider: Boolean = true,
 ) {
     val colors = MaterialTheme.appColors
     val ink = if (selected) colors.onActionSoft else MaterialTheme.colorScheme.onSurface
+    val detailInk = if (selected) ink else MaterialTheme.colorScheme.onSurfaceVariant
     DropdownMenuItem(
         text = {
             Column {
@@ -166,7 +170,16 @@ internal fun AppMenuOption(
                     Text(
                         text = sublabel,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (selected) ink else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = detailInk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                detailLines.forEach { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = detailInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

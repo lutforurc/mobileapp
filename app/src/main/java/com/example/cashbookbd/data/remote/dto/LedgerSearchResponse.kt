@@ -24,13 +24,21 @@ data class LedgerSearchEnvelope(
 
 /**
  * One ledger/account option. `value` is the ledger/account id to send as
- * `ledger_id`; `label` is the display name. `label_2`/`label_4` (mobile / code)
- * help disambiguate people with the same name.
+ * `ledger_id`; `label` is the display name. The numbered labels are the party
+ * details the web's `DdlMultiline` prints under that name: `label_2` mobile,
+ * `label_3` address, `label_4` code, `label_5` the relation's name — and
+ * [relation] says what that name is to the party ('father', 'husband'…).
+ *
+ * The chart half of the list sends a single space in each party column as a
+ * UNION placeholder, so every one of them arrives blank-ish and is trimmed.
  */
 data class LedgerSearchItemDto(
     @SerializedName("value") val value: Long? = null,
     @SerializedName("label") val label: String? = null,
     @SerializedName("label_2") val mobile: String? = null,
+    @SerializedName("label_3") val address: String? = null,
     @SerializedName("label_4") val code: String? = null,
+    @SerializedName("label_5") val father: String? = null,
+    @SerializedName("relation") val relation: String? = null,
     @SerializedName("bangla") val bangla: String? = null,
 )
