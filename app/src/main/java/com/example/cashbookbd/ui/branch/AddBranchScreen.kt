@@ -12,6 +12,7 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.components.AppStepBar
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.accents
+import com.example.cashbookbd.ui.theme.brand
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import androidx.compose.foundation.background
@@ -177,17 +178,17 @@ fun AddBranchScreen(
                     } else if (state.step.title == FACE_STEP_TITLE) {
                         BranchFaceStep(state, viewModel)
                     } else {
-                    state.step.fields.forEach { field ->
-                        if (field.ownerOnly && !isOwner) return@forEach
+                    state.step.fields.forEachIndexed { fieldIndex, field ->
+                        if (field.ownerOnly && !isOwner) return@forEachIndexed
                         // A section the web draws only for a saved branch (Payroll).
-                        if (field.editOnly && !state.isEditing) return@forEach
+                        if (field.editOnly && !state.isEditing) return@forEachIndexed
                         // The Bangla boxes exist only while the company runs a
                         // local language, as the web's BilingualInput does.
                         if (field is BranchField.Text && field.localOnly && !state.localLanguageEnabled) {
-                            return@forEach
+                            return@forEachIndexed
                         }
                         val gate = field.visibleWhen
-                        if (gate != null && !state.flag(gate)) return@forEach
+                        if (gate != null && !state.flag(gate)) return@forEachIndexed
                         when (field) {
                             is BranchField.Section -> SectionHeading(field.label, field.description)
 
@@ -558,6 +559,7 @@ private fun ToggleField(
     onChange: (Boolean) -> Unit,
     description: String? = null,
     enabled: Boolean = true,
+    accent: androidx.compose.ui.graphics.Color? = null,
 ) {
     Column {
         Row(
@@ -570,6 +572,10 @@ private fun ToggleField(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
+                // Every switch's name in the theme's one main colour, never red
+                // (owner, 2026-12-10).
+                color = accent ?: MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)

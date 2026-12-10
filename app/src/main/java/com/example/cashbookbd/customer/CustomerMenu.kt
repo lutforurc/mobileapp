@@ -18,6 +18,8 @@ object CustomerMenu {
         CustomerItem("customers", "Customers", listOf("cs.view")),
         // Customer opening balances from an Excel sheet (web 874b9447).
         CustomerItem("customerOpeningImport", "Opening Import", listOf("party.opening.edit")),
+        // Somity / Area (web 29f9581d); also needs the branch's somity_module.
+        CustomerItem("areaInformation", "Area Information", listOf("cs.view")),
         CustomerItem("coaL1", "CoA L1", listOf("coa.l1.view")),
         CustomerItem("coaL2", "CoA L2", listOf("coa.l2.view")),
         CustomerItem("coaL3", "CoA L3", listOf("coa.l3.view")),

@@ -58,6 +58,11 @@ object MenuIcons {
         "group report" to Icons.Rounded.Workspaces,
         "collection sheet" to Icons.Rounded.Savings,
         "monthly report" to Icons.Rounded.CalendarMonth,
+        "employwise coll." to Icons.Rounded.SupportAgent,
+        "area-wise balance" to Icons.Rounded.MapsHomeWork,
+        "somity-wise collection" to Icons.Rounded.VolunteerActivism,
+        "collection date" to Icons.Rounded.EventAvailable,
+        "area information" to Icons.Rounded.Diversity2,
         // Purchase and sales
         "purchase return" to Icons.Rounded.RemoveShoppingCart,
         "sales return" to Icons.AutoMirrored.Rounded.AssignmentReturn,

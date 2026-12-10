@@ -287,6 +287,7 @@ data class SettingsBranchDto(
     @SerializedName("company_scheme") val companyScheme: String? = null,
     @SerializedName("quotation_module") val quotationModule: String? = null,
     @SerializedName("lpg_business_module") val lpgBusinessModule: String? = null,
+    @SerializedName("somity_module") val somityModule: String? = null,
     @SerializedName("requisition_module") val requisitionModule: String? = null,
     @SerializedName("asset_module") val assetModule: String? = null,
     @SerializedName("old_software_module") val oldSoftwareModule: String? = null,

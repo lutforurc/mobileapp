@@ -27,6 +27,7 @@ class MenuModuleGateTest {
                 "legacy" to "old_software_module",
                 "reseller" to "reseller_dashboard_module",
                 "lpg" to "lpg_business_module",
+                "somity" to "somity_module",
             ),
             MenuPermissions.branchModules,
         )

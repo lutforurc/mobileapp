@@ -16,6 +16,19 @@ place to resume.
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Somity / Area module (2026-12-10)
+
+Ported from web `Reseller-ui` @ `37f16a75`. Compiles, unit tests green; not tapped through on a device.
+
+| Item | Android |
+|---|---|
+| **Somity / Area Module?** switch | Edit Branch → Modules, key `somity_module`; `MenuPermissions.branchModules["somity"]` |
+| Gating | `ReportMenu.MODULE_OF`: Collection Sheet, Monthly Report, Employwise Coll. and the three area reports close with it |
+| **Area-wise Balance / Somity-wise Collection / Collection Date** | Generic reports `areaBalance` (`GET area/list?as_of`), `areaCollection` (`GET area/collection`), `areaCollectionDate` (`GET area/collection-date?month=yyyy-MM`, new `monthYearIso`) under Installment & Somity, gated on `cs.view` |
+| **Area Information** | `ui/customer/AreaInformationScreen.kt`: list + search, add/edit form (Division → District → Upazila, Somity No, Field Officer, names, Collection Day), delete; Customers menu, route `customers/area-information` |
+| Not ported | Area-wise Balance's tap-a-row member list |
+| Edit Branch | Every toggle's name drawn in the theme's colour cycle (`customerCycle`), bold |
+
 ### Employwise Coll. and Customer Number (2026-12-10)
 
 Ported from web `react-staging` @ `17c605fd` (API `apistaging` @ `e7d623bb`). Compiles; not yet tapped through on a device.

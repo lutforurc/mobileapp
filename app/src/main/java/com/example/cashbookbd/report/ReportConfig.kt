@@ -215,6 +215,8 @@ data class ReportConfig(
     val monthYearParam: String? = null,
     /** Separator [monthYearParam] uses between month and year ("-" = `MM-yyyy`). */
     val monthYearSeparator: String = "/",
+    /** Send the month as `yyyy-MM` (Collection Date) instead of `MM<sep>yyyy`. */
+    val monthYearIso: Boolean = false,
     /**
      * When set (with [yearParam]), the month/year picker sends the month number
      * ("1".."12") under this key and the year under [yearParam] — the HRM
@@ -1630,6 +1632,82 @@ object ReportMenu {
             totalColumns = listOf("collection", "sales", "downpayment", "cur_bal"),
             totalRowLabel = "Total",
         ),
+        // Somity / Area (web 29f9581d): three Customers tabs on the web, gated on
+        // cs.view and the branch's somity_module (see MODULE_OF).
+        ReportConfig(
+            key = "areaBalance",
+            title = "Area-wise Balance",
+            routeName = "ReportAreaBalance",
+            webPath = "/customer/area-balance",
+            anyOf = listOf("cs.view"),
+            endpointKey = "areaBalance",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_END_DATE,
+            branchParam = null,
+            startParam = null,
+            endParam = "as_of",
+            hiddenColumns = listOf(
+                "id", "bangla", "collection_date", "officer_id", "officer_name", "thana_id", "thana_name",
+                "thana_name_local", "district_id", "district_name", "district_name_local",
+                "division_id", "division_name", "division_name_local",
+            ),
+            columnOrder = listOf("name", "members", "somity_id", "debit_bal", "credit_bal"),
+            columnLabels = mapOf(
+                "name" to "Somity", "members" to "Members", "somity_id" to "Somity No",
+                "debit_bal" to "Dr", "credit_bal" to "Cr",
+            ),
+            textColumns = listOf("name", "somity_id"),
+            leftAlignColumns = listOf("name"),
+            wideColumns = listOf("name"),
+            totalColumns = listOf("debit_bal", "credit_bal"),
+        ),
+        ReportConfig(
+            key = "areaCollection",
+            title = "Somity-wise Collection",
+            routeName = "ReportAreaCollection",
+            webPath = "/customer/area-collection",
+            anyOf = listOf("cs.view"),
+            endpointKey = "areaCollection",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            branchParam = null,
+            hiddenColumns = listOf("id", "bangla", "collection_date"),
+            columnOrder = listOf("name", "somity_id", "members", "received", "paid"),
+            columnLabels = mapOf(
+                "name" to "Somity", "somity_id" to "Somity No", "members" to "Members",
+                "received" to "Received", "paid" to "Paid",
+            ),
+            textColumns = listOf("name", "somity_id"),
+            leftAlignColumns = listOf("name"),
+            wideColumns = listOf("name"),
+            totalColumns = listOf("members", "received", "paid"),
+        ),
+        ReportConfig(
+            key = "areaCollectionDate",
+            title = "Collection Date",
+            routeName = "ReportAreaCollectionDate",
+            webPath = "/customer/area-collection-date",
+            anyOf = listOf("cs.view"),
+            endpointKey = "areaCollectionDate",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            branchParam = null,
+            startParam = null,
+            endParam = null,
+            monthYearParam = "month",
+            monthYearIso = true,
+            hiddenColumns = listOf("id", "bangla", "collection_day"),
+            columnOrder = listOf("collection_date", "name", "somity_id", "due", "be_collect", "received", "status"),
+            columnLabels = mapOf(
+                "collection_date" to "Date", "name" to "Somity", "somity_id" to "Somity No",
+                "due" to "Due", "be_collect" to "To Collect", "received" to "Received", "status" to "Status",
+            ),
+            replaceValues = mapOf("collected" to "Collected", "today" to "Today", "due" to "Due"),
+            textColumns = listOf("collection_date", "name", "somity_id", "status"),
+            leftAlignColumns = listOf("name"),
+            wideColumns = listOf("name"),
+            totalColumns = listOf("due", "be_collect", "received"),
+        ),
         ReportConfig(
             key = "closingStock",
             title = "Closing Stock",
@@ -2582,6 +2660,13 @@ object ReportMenu {
         "deliveryReport" to "invoice",
         "hrmLoanBalance" to "hrm",
         "hrmLoanLedger" to "hrm",
+        // Web 01cfec14: Collection Sheet and Monthly Report close with Somity / Area.
+        "collectionSheet" to "somity",
+        "monthlyReport" to "somity",
+        "employeeCollection" to "somity",
+        "areaBalance" to "somity",
+        "areaCollection" to "somity",
+        "areaCollectionDate" to "somity",
     )
 
     /** True when the user can see the Reports parent section at all. */

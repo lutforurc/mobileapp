@@ -69,6 +69,7 @@ object MenuGroups {
             listOf(
                 "dueInstallments", "employeeInstallments", "collectionSheet",
                 "connectedMember", "monthlyReport", "employeeCollection",
+                "areaBalance", "areaCollection", "areaCollectionDate",
             ),
         ),
     )

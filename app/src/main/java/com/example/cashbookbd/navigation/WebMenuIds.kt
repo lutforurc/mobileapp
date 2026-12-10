@@ -29,7 +29,7 @@ object WebMenuIds {
         ),
         "reports/due-installments" to listOf(
             "dueInstallments", "employeeInstallments", "collectionSheet", "connectedMember", "monthlyReport",
-            "employeeCollection",
+            "employeeCollection", "areaBalance", "areaCollection", "areaCollectionDate",
         ),
     )
 
@@ -82,7 +82,7 @@ object WebMenuIds {
 
     /** Customers — two tab-group entries. */
     private val CUSTOMER: Map<String, String> = group(
-        "customer-supplier/list" to listOf("customers", "customerOpeningImport"),
+        "customer-supplier/list" to listOf("customers", "customerOpeningImport", "areaInformation"),
         "coal1/coal1-list" to listOf("coaL1", "coaL2", "coaL3", "coaL4", "bankOpening"),
     )
 

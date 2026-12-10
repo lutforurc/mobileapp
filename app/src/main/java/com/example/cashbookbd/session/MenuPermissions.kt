@@ -200,6 +200,9 @@ object MenuPermissions {
         "quotation" to "quotation_module",
         "lpg" to "lpg_business_module",
         "requisition" to "requisition_module",
+        // No drawer group of its own: the Area screens, Collection Sheet and
+        // Monthly Report check it (web branchModules.ts `somity`).
+        "somity" to "somity_module",
         "asset" to "asset_module",
         "help" to "help_module",
         "legacy" to "old_software_module",

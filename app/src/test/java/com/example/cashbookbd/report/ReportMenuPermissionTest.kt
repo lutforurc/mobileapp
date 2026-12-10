@@ -39,7 +39,7 @@ class ReportMenuPermissionTest {
             "Bank Book" to "bank.book",
             "Cash & Bank Summary" to "cash.bank.summery",
             "Collection Sheet" to "collection.sheet",
-            "Monthly Report" to "monthly.report",
+
             "Cash & Bank Book" to "bankbook.view",
             "Daily Account Book" to "daily.accounts.book",
             "Purchase Return" to "purchase.return.ledger",

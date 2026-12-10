@@ -292,7 +292,9 @@ class GenericReportViewModel(
                 ledgerId = if (state.showLedger) state.selectedLedger?.id?.toLong() else null,
                 choiceValue = if (state.showChoice) state.selectedChoice?.value else null,
                 selectorValues = selectorValues,
-                monthYear = if (cfg.monthYearParam != null) {
+                monthYear = if (cfg.monthYearParam != null && cfg.monthYearIso) {
+                    String.format(java.util.Locale.US, "%04d-%02d", state.monthYear.year, state.monthYear.month)
+                } else if (cfg.monthYearParam != null) {
                     state.monthYear.toParam().replace("/", cfg.monthYearSeparator)
                 } else {
                     null

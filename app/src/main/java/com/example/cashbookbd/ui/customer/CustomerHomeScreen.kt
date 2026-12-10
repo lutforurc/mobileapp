@@ -51,7 +51,12 @@ fun CustomerHomeScreen(
     androidx.compose.runtime.LaunchedEffect(Unit) { menuPrefs.refreshSub() }
 
     val items = com.example.cashbookbd.navigation.WebMenuIds.arrange(
-        "customer-supplier", CustomerMenu.visible(sessionState.permissions), subPrefs,
+        "customer-supplier",
+        CustomerMenu.visible(sessionState.permissions).filter {
+            it.key != "areaInformation" ||
+                com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "somity")
+        },
+        subPrefs,
     ) { it.key }
 
     AuthenticatedShell(
@@ -86,6 +91,7 @@ fun CustomerHomeScreen(
                     val route = when (item.key) {
                         "customers" -> Routes.CUSTOMERS_LIST
                         "bankOpening" -> Routes.BANK_OPENING
+                        "areaInformation" -> Routes.AREA_INFORMATION
                         "customerOpeningImport" -> com.example.cashbookbd.navigation.ParityRoutes.CUSTOMER_OPENING_IMPORT
                         else -> Routes.appListView(item.key)
                     }

@@ -204,6 +204,7 @@ class SettingsRepository(
                                 "quotation_module" to b?.quotationModule,
                                 "lpg_business_module" to b?.lpgBusinessModule,
                                 "requisition_module" to b?.requisitionModule,
+                                "somity_module" to b?.somityModule,
                                 "asset_module" to b?.assetModule,
                                 "help_module" to b?.helpModule,
                                 // Absent (older server) = on, as the server's DEFAULT_ON_MODULES.

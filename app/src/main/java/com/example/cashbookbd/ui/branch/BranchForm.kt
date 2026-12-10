@@ -952,6 +952,10 @@ object BranchForm {
                     description = "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports.",
                 ),
                 BranchField.Toggle(
+                    "somity_module", "Somity / Area Module?",
+                    description = "Shows the four Somity / Area tabs under Customers: Area Information, Area-wise Balance, Somity-wise Collection and Collection Date.",
+                ),
+                BranchField.Toggle(
                     "requisition_module", "Requisition Module?",
                     description = "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
                 ),
