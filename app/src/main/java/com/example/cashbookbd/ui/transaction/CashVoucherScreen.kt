@@ -182,7 +182,7 @@ data class CashVoucherUiState(
     val totalLabel: String = "Total",
     val variant: CashVoucherVariant = CashVoucherVariant.GENERAL,
 
-    // Entry fields. Account and order survive Add New, like the web form.
+    // Entry fields. All of them clear on Add New, so the next line starts empty.
     val account: TxnSelection? = null,
     val order: OrderOption? = null,
     val remarks: String = "",
@@ -568,7 +568,7 @@ class CashVoucherViewModel(
         }
     }
 
-    /** Adds the entry as a pending line; account and order stay for the next. */
+    /** Adds the entry as a pending line; the form then starts empty for the next. */
     fun addLine() {
         val state = _uiState.value
         val account = state.account ?: return
@@ -596,6 +596,12 @@ class CashVoucherViewModel(
                     // Every row of an edited voucher must share its hashed id.
                     mtmId = if (it.isEditMode) it.editingMtmId else "",
                 ),
+                // The next line starts empty: a fresh customer/supplier, and
+                // the order and tracked products that belonged to this one.
+                account = null,
+                order = null,
+                trackedProducts = emptyList(),
+                previousBalance = 0.0,
                 remarks = "",
                 amount = "",
                 // The product belongs to the row just added, not to the next

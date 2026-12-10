@@ -175,12 +175,15 @@ internal fun AppMenuOption(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                // Father / mobile / address under a party: read at a glance on
+                // a phone, so a size up from the sublabel, and a long address
+                // may take a second line.
                 detailLines.forEach { line ->
                     Text(
                         text = line,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = detailInk,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
