@@ -151,6 +151,8 @@ data class ReportCellLink(
     val routePrefix: String,
     val idKey: String,
     val labelKey: String,
+    /** Adds `?<this>=<the report's end date, yyyy-MM-dd>` to the route (Area-wise Balance's As-of). */
+    val endDateQuery: String? = null,
 )
 
 data class ReportChoiceParam(
@@ -1652,6 +1654,7 @@ object ReportMenu {
                 routePrefix = com.example.cashbookbd.navigation.Routes.AREA_MEMBERS,
                 idKey = "id",
                 labelKey = "name",
+                endDateQuery = "as_of",
             ),
             hiddenColumns = listOf(
                 "id", "bangla", "collection_date", "officer_id", "officer_name", "thana_id", "thana_name",

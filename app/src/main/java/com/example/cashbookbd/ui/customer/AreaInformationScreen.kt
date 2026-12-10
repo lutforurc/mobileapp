@@ -466,7 +466,7 @@ private fun AreaFormPane(form: AreaForm, vm: AreaInformationViewModel, saving: B
 
 /**
  * Area-wise Balance → tap a somity: its members with a balance, Dr / Cr, as
- * of today (web AreaBalance's member popup; GET area/members/{id}).
+ * of the report's As-of date (web AreaBalance's member popup; GET area/members/{id}).
  */
 @Composable
 fun AreaMembersScreen(
@@ -474,6 +474,8 @@ fun AreaMembersScreen(
     onLogout: () -> Unit,
     areaId: String,
     areaName: String,
+    /** The report's As-of date (yyyy-MM-dd); blank = today. */
+    asOf: String = "",
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -483,7 +485,7 @@ fun AreaMembersScreen(
 
     LaunchedEffect(areaId) {
         try {
-            val r = api.get("area/members/$areaId", emptyMap())
+            val r = api.get("area/members/$areaId", if (asOf.isBlank()) emptyMap() else mapOf("as_of" to asOf))
             if (r.code() == 401) {
                 onLogout()
                 return@LaunchedEffect
@@ -519,7 +521,7 @@ fun AreaMembersScreen(
             ) {
                 item {
                     Text(
-                        "${list.size} members · balance as of today",
+                        "${list.size} members · balance as of ${asOf.ifBlank { "today" }}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.appColors.textOnScreenMuted,
                     )

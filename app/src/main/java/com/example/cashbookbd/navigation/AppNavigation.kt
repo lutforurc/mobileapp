@@ -1976,13 +1976,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
 
-        composable("${Routes.AREA_MEMBERS}/{areaId}/{areaName}") { entry ->
+        composable(
+            "${Routes.AREA_MEMBERS}/{areaId}/{areaName}?as_of={asOf}",
+            arguments = listOf(navArgument("asOf") { type = NavType.StringType; defaultValue = "" }),
+        ) { entry ->
             PermissionGate(anyOf = listOf("cs.view")) {
                 com.example.cashbookbd.ui.customer.AreaMembersScreen(
                     navController = navController,
                     onLogout = backToLogin,
                     areaId = entry.arguments?.getString("areaId").orEmpty(),
                     areaName = entry.arguments?.getString("areaName").orEmpty(),
+                    asOf = entry.arguments?.getString("asOf").orEmpty(),
                 )
             }
         }

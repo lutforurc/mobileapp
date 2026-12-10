@@ -110,7 +110,7 @@ class GenericReportRepository(
                 )
             }
 
-            parseBody(response, config, narrowProductId, narrowProductLabel)
+            parseBody(response, config, narrowProductId, narrowProductLabel, endDate)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: HttpException) {
@@ -168,6 +168,7 @@ class GenericReportRepository(
         config: ReportConfig,
         narrowProductId: String = "",
         narrowProductLabel: String = "",
+        endDate: SimpleDate? = null,
     ): Resource<ReportResult> {
         val root = response.body()
             ?: return Resource.Error("Invalid response from server.")
@@ -192,7 +193,7 @@ class GenericReportRepository(
         }
 
         val payload = unwrap(root)
-        val rows = buildRows(payload, config, narrowProductId, narrowProductLabel)
+        val rows = buildRows(payload, config, narrowProductId, narrowProductLabel, endDate)
         val labels = config.summaryLabels.mapKeys { it.key.lowercase(Locale.US) }
         val summary = extractSummary(payload).let { cells ->
             if (labels.isEmpty()) cells
@@ -240,6 +241,7 @@ class GenericReportRepository(
         config: ReportConfig,
         narrowProductId: String = "",
         narrowProductLabel: String = "",
+        endDate: SimpleDate? = null,
     ): List<ReportRow> {
         // The attachment keys never render as text — the thumbnail column
         // (gated on the branch switch) replaces them.
@@ -285,18 +287,24 @@ class GenericReportRepository(
                 val narrowed = if (narrowProductId.isBlank()) raw
                     else raw.filter { matchesProduct(it, narrowProductId, narrowProductLabel) }
                 val rows = config.runningBalance?.let { applyRunningBalance(payload, narrowed, it) } ?: narrowed
-                rows.map { withCellLinks(it, it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }), config.cellLink) }
+                rows.map { withCellLinks(it, it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }), config.cellLink, endDate) }
             }
         }
         return built.withPhoneFormat(config).withVehicleFormat(config)
     }
 
     /** Marks the [link]'s columns with the route their row opens. */
-    private fun withCellLinks(raw: JsonElement, row: ReportRow, link: com.example.cashbookbd.report.ReportCellLink?): ReportRow {
+    private fun withCellLinks(
+        raw: JsonElement,
+        row: ReportRow,
+        link: com.example.cashbookbd.report.ReportCellLink?,
+        endDate: SimpleDate? = null,
+    ): ReportRow {
         val obj = raw.takeIf { link != null && it.isJsonObject }?.asJsonObject ?: return row
         val id = obj.get(link!!.idKey)?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } ?: return row
         val label = obj.get(link.labelKey)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
-        val route = "${link.routePrefix}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label.ifBlank { "-" })}"
+        val query = link.endDateQuery?.let { key -> endDate?.let { "?$key=${it.toApi()}" } }.orEmpty()
+        val route = "${link.routePrefix}/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label.ifBlank { "-" })}$query"
         return row.copy(cells = row.cells.map { if (it.key in link.columns && it.value.isNotBlank()) it.copy(link = route) else it })
     }
 
