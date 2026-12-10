@@ -1646,6 +1646,13 @@ object ReportMenu {
             branchParam = null,
             startParam = null,
             endParam = "as_of",
+            // The somity's name opens its members (web: a click on the row).
+            cellLink = ReportCellLink(
+                columns = listOf("name"),
+                routePrefix = com.example.cashbookbd.navigation.Routes.AREA_MEMBERS,
+                idKey = "id",
+                labelKey = "name",
+            ),
             hiddenColumns = listOf(
                 "id", "bangla", "collection_date", "officer_id", "officer_name", "thana_id", "thana_name",
                 "thana_name_local", "district_id", "district_name", "district_name_local",

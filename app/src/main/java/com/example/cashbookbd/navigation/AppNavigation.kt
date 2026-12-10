@@ -586,6 +586,7 @@ object Routes {
     /** Bank/cash opening balances (the web's Bank Opening page). */
     const val BANK_OPENING = "customers/bank-opening"
     const val AREA_INFORMATION = "customers/area-information"
+    const val AREA_MEMBERS = "reports/area-members"
 
     /** Add CoA L3 form, opened from the CoA L3 list's "New COA L3" button. */
     const val COA_L3_ADD = "coa/l3/add"
@@ -1971,6 +1972,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 com.example.cashbookbd.ui.customer.AreaInformationScreen(
                     navController = navController,
                     onLogout = backToLogin,
+                )
+            }
+        }
+
+        composable("${Routes.AREA_MEMBERS}/{areaId}/{areaName}") { entry ->
+            PermissionGate(anyOf = listOf("cs.view")) {
+                com.example.cashbookbd.ui.customer.AreaMembersScreen(
+                    navController = navController,
+                    onLogout = backToLogin,
+                    areaId = entry.arguments?.getString("areaId").orEmpty(),
+                    areaName = entry.arguments?.getString("areaName").orEmpty(),
                 )
             }
         }

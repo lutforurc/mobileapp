@@ -26,7 +26,7 @@ Ported from web `Reseller-ui` @ `37f16a75`. Compiles, unit tests green; not tapp
 | Gating | `ReportMenu.MODULE_OF`: Collection Sheet, Monthly Report, Employwise Coll. and the three area reports close with it |
 | **Area-wise Balance / Somity-wise Collection / Collection Date** | Generic reports `areaBalance` (`GET area/list?as_of`), `areaCollection` (`GET area/collection`), `areaCollectionDate` (`GET area/collection-date?month=yyyy-MM`, new `monthYearIso`) under Installment & Somity, gated on `cs.view` |
 | **Area Information** | `ui/customer/AreaInformationScreen.kt`: list + search, add/edit form (Division → District → Upazila, Somity No, Field Officer, names, Collection Day), delete; Customers menu, route `customers/area-information` |
-| Not ported | Area-wise Balance's tap-a-row member list |
+| Area-wise Balance members | Tap a somity's name → `AreaMembersScreen` (`GET area/members/{id}`), balance as of today, not the report's As-of date |
 | Edit Branch | Every toggle's name drawn in the theme's colour cycle (`customerCycle`), bold |
 
 ### Employwise Coll. and Customer Number (2026-12-10)

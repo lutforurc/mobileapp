@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -459,6 +460,94 @@ private fun AreaFormPane(form: AreaForm, vm: AreaInformationViewModel, saving: B
                 isLoading = saving,
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+/**
+ * Area-wise Balance → tap a somity: its members with a balance, Dr / Cr, as
+ * of today (web AreaBalance's member popup; GET area/members/{id}).
+ */
+@Composable
+fun AreaMembersScreen(
+    navController: NavHostController,
+    onLogout: () -> Unit,
+    areaId: String,
+    areaName: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val api = remember { ServiceLocator.provideReportApiService(context.applicationContext) }
+    var rows by remember { androidx.compose.runtime.mutableStateOf<List<JsonObject>?>(null) }
+    var error by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
+    LaunchedEffect(areaId) {
+        try {
+            val r = api.get("area/members/$areaId", emptyMap())
+            if (r.code() == 401) {
+                onLogout()
+                return@LaunchedEffect
+            }
+            val json = r.body()?.takeIf { it.isJsonObject }?.asJsonObject
+            if (json?.get("success")?.takeIf { it.isJsonPrimitive }?.asBoolean == false) error = json.msg()
+            rows = json?.get("data")?.let(::rowsOf).orEmpty()
+        } catch (e: Exception) {
+            error = "No internet connection or server error. Please try again."
+            rows = emptyList()
+        }
+    }
+
+    fun num(o: JsonObject, k: String) = o.s(k)?.replace(",", "")?.toDoubleOrNull() ?: 0.0
+    fun money(v: Double) = String.format(java.util.Locale.US, "%,.2f", v)
+
+    AuthenticatedShell(
+        title = areaName.ifBlank { "Members" },
+        currentRoute = Routes.REPORTS,
+        navController = navController,
+        onLogout = onLogout,
+        modifier = modifier,
+    ) {
+        val list = rows
+        when {
+            list == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { LoadingState() }
+            list.isEmpty() -> Box(Modifier.fillMaxSize().padding(24.dp), Alignment.Center) {
+                Text(error ?: "No member with a balance.", color = MaterialTheme.appColors.textOnScreenMuted)
+            }
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = ScreenGutter, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
+                    Text(
+                        "${list.size} members · balance as of today",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                    )
+                }
+                itemsIndexed(list) { i, r ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${i + 1}. ${r.s("name").orEmpty()}", fontWeight = FontWeight.Bold)
+                                r.s("mobile")?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text("Dr ${money(num(r, "debit_bal"))}")
+                                Text("Cr ${money(num(r, "credit_bal"))}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "Total  Dr ${money(list.sumOf { num(it, "debit_bal") })}  ·  Cr ${money(list.sumOf { num(it, "credit_bal") })}",
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+            }
         }
     }
 }
