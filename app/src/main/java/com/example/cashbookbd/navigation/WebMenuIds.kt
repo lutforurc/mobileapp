@@ -29,6 +29,7 @@ object WebMenuIds {
         ),
         "reports/due-installments" to listOf(
             "dueInstallments", "employeeInstallments", "collectionSheet", "connectedMember", "monthlyReport",
+            "employeeCollection",
         ),
     )
 

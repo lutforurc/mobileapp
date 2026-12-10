@@ -434,6 +434,11 @@ data class ReportConfig(
     val extraRow: ReportExtraRow? = null,
     /** Columns whose cells open a screen for the row (LC Status → the file's stages). */
     val cellLink: ReportCellLink? = null,
+    /**
+     * Adds figures the web works out in the browser (a percentage, a grade) to
+     * each raw row before it is rendered. Runs on a copy, NORMAL shape only.
+     */
+    val rowAugment: ((com.google.gson.JsonObject) -> Unit)? = null,
 ) {
     /** True when the generic filter → result flow can run this report today. */
     val isGenericSupported: Boolean
@@ -1588,6 +1593,44 @@ object ReportMenu {
             totalRowLabel = "Grand Total",
         ),
         ReportConfig(
+            key = "employeeCollection",
+            title = "Employwise Coll.",
+            routeName = "ReportEmployeeCollection",
+            webPath = "/somity-report/emp-wise-aday",
+            // Blade gates it on nothing; the web rides on Monthly Report's key.
+            anyOf = listOf("monthly.report"),
+            endpointKey = "employeeCollection",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            startParam = "startdate",
+            endParam = "enddate",
+            dateStyle = ReportDateStyle.DISPLAY,
+            // One line per field officer. Coll %, Coll Grade and Sal. Grade are
+            // worked out here, as the web does in the browser.
+            rowAugment = ::augmentEmployeeCollectionRow,
+            hiddenColumns = listOf("id"),
+            columnOrder = listOf(
+                "asign_officer", "collection", "coll_percent", "coll_grade",
+                "sales", "sales_grade", "downpayment", "cur_bal",
+            ),
+            columnLabels = mapOf(
+                "asign_officer" to "Name",
+                "collection" to "Collection",
+                "coll_percent" to "Coll (%)",
+                "coll_grade" to "Coll Grade",
+                "sales" to "Sales",
+                "sales_grade" to "Sal. Grade",
+                "downpayment" to "D. Payment",
+                "cur_bal" to "Outstanding",
+            ),
+            textColumns = listOf("asign_officer", "coll_percent", "coll_grade", "sales_grade"),
+            leftAlignColumns = listOf("asign_officer"),
+            wideColumns = listOf("asign_officer"),
+            zeroDashColumns = listOf("collection", "sales", "downpayment", "cur_bal"),
+            totalColumns = listOf("collection", "sales", "downpayment", "cur_bal"),
+            totalRowLabel = "Total",
+        ),
+        ReportConfig(
             key = "closingStock",
             title = "Closing Stock",
             routeName = "ReportClosingStock",
@@ -2563,4 +2606,29 @@ object ReportMenu {
      */
     fun permissionsFor(key: String): List<String> =
         byKey(key)?.anyOf ?: listOf(WILDCARD_PERMISSION)
+}
+
+/**
+ * Employwise Coll. (web EmployeeCollectionPrint): Coll % is collection over
+ * outstanding, "-" when nothing is outstanding. Collection over 13% is grade A,
+ * over 7% B, else C; sales over 4,00,000 A, from 2,00,000 B, else C.
+ */
+internal fun augmentEmployeeCollectionRow(row: com.google.gson.JsonObject) {
+    fun num(key: String): Double =
+        row.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.toDoubleOrNull() ?: 0.0
+
+    val outstanding = num("cur_bal")
+    val percent = if (outstanding > 0) num("collection") / outstanding * 100 else null
+    row.addProperty("coll_percent", percent?.let { String.format(java.util.Locale.US, "%.2f%%", it) } ?: "-")
+    row.addProperty(
+        "coll_grade",
+        when {
+            percent == null -> "-"
+            kotlin.math.ceil(percent) > 13 -> "A"
+            kotlin.math.ceil(percent) > 7 -> "B"
+            else -> "C"
+        },
+    )
+    val sales = num("sales")
+    row.addProperty("sales_grade", if (sales > 400000) "A" else if (sales >= 200000) "B" else "C")
 }

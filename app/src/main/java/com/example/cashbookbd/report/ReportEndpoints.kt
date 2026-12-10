@@ -55,6 +55,7 @@ object ReportEndpoints {
         "groupReport" to "reports/group/report/data",
         "collectionSheet" to "somity-report/collection-sheet",
         "monthlyReport" to "somity-report/monthly-report/data",
+        "employeeCollection" to "somity-report/emp-wise-aday/data",
         "closingStock" to "reports/closing-stock",
         "productStock" to "reports/product-stock",
         "imeiStock" to "reports/stock-imei-data",

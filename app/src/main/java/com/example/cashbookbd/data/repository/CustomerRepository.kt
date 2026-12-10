@@ -695,6 +695,22 @@ class CustomerRepository(
         }
 
     /**
+     * The Customer Number a new customer starts with (`GET
+     * contact/next-customer-number`, `data.next`): the branch's highest + 1, as
+     * the web and Blade forms fill it. Null on any failure; the box stays blank.
+     */
+    suspend fun nextCustomerNumber(): String? = withContext(ioDispatcher) {
+        try {
+            api.get("contact/next-customer-number", emptyMap()).jsonBody()
+                ?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?.get("next")?.takeIf { it.isJsonPrimitive }?.asString
+                ?.takeIf { it.isNotBlank() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
      * The web's on-blur duplicate check (`POST contact/mobile-check`). Null on
      * any failure — this is a warning, never a gate; the save stays allowed.
      */

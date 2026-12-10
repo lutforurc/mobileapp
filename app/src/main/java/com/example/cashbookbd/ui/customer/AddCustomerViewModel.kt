@@ -48,6 +48,15 @@ class AddCustomerViewModel(
 
     init {
         if (_uiState.value.showArea) loadAreas()
+        if (_uiState.value.showIdfrCode) loadNextCustomerNumber()
+    }
+
+    /** Fills Customer Number with the next free one, unless the user typed first. */
+    private fun loadNextCustomerNumber() {
+        viewModelScope.launch {
+            val next = repository.nextCustomerNumber() ?: return@launch
+            _uiState.update { if (it.idfrCode.isBlank()) it.copy(idfrCode = next) else it }
+        }
     }
 
     private fun loadAreas() {

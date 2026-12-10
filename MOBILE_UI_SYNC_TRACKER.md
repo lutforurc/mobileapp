@@ -16,6 +16,16 @@ place to resume.
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Employwise Coll. and Customer Number (2026-12-10)
+
+Ported from web `react-staging` @ `17c605fd` (API `apistaging` @ `e7d623bb`). Compiles; not yet tapped through on a device.
+
+| Item | Android |
+|---|---|
+| **Employwise Coll.** (`/somity-report/emp-wise-aday`) | Generic report `employeeCollection` under Installment & Somity, `POST somity-report/emp-wise-aday/data`, gated on `monthly.report`. Coll %, Coll Grade and Sal. Grade are computed per row by the new `ReportConfig.rowAugment` hook (`augmentEmployeeCollectionRow`) |
+| **Customer Number auto-fill** | Add Customer fills Customer Number from `GET contact/next-customer-number` when the branch has `have_customer_sl` on, unless the user typed first |
+| Collection Date thousand separators | Web only: the area screens are not on Android |
+
 ### The two delivery reports (2026-11-25)
 
 The Orders list's red column held four figures in one cell — Order Qty,

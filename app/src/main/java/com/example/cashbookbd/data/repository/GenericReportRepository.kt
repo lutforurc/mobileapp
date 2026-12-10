@@ -275,7 +275,11 @@ class GenericReportRepository(
                 }
             ReportResponseShape.KEYED_OBJECTS -> keyedObjectRows(payload).map { it.toReportRow(hidden, zeroDash, unitKey, labels, text, months, dates, config.highlightPaths, highlightKey, voucherSpec, config.stackedColumns, order, config.replaceLabels, config.replaceValues, config.invoiceAmountColumn, config.productLabelColumn?.lowercase(Locale.US), config.productCodeColumns.map { it.lowercase(Locale.US) }) }
             ReportResponseShape.NORMAL -> {
-                val raw = extractRows(payload) + listOfNotNull(config.extraRow?.let { extraRow(payload, it) })
+                val fetched = extractRows(payload) + listOfNotNull(config.extraRow?.let { extraRow(payload, it) })
+                // Figures the web works out in the browser, added to a copy of each row.
+                val raw = config.rowAugment?.let { augment ->
+                    fetched.map { el -> if (el.isJsonObject) el.deepCopy().also { augment(it.asJsonObject) } else el }
+                } ?: fetched
                 // The Product box narrows strictly, before anything is summed
                 // (web 475c6ce5).
                 val narrowed = if (narrowProductId.isBlank()) raw

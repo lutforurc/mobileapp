@@ -68,7 +68,7 @@ object MenuGroups {
             "Installment & Somity",
             listOf(
                 "dueInstallments", "employeeInstallments", "collectionSheet",
-                "connectedMember", "monthlyReport",
+                "connectedMember", "monthlyReport", "employeeCollection",
             ),
         ),
     )
