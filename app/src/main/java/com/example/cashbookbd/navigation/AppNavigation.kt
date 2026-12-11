@@ -631,6 +631,8 @@ object Routes {
 
     // Reseller self-service dashboard (top-level; gated by reseller.dashboard.view)
     const val RESELLER_DASHBOARD = "reseller/dashboard"
+    // Business Insights (web /insights): graphs only, under Dashboard.
+    const val BUSINESS_INSIGHTS = "insights"
 
     // Subscription section
     const val SUBSCRIPTION = "subscription/home"
@@ -2584,6 +2586,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 navController = navController,
                 onLogout = backToLogin,
             )
+        }
+
+        composable(Routes.BUSINESS_INSIGHTS) {
+            PermissionGate(module = "insights", anyOf = listOf("business.insights.view")) {
+                com.example.cashbookbd.ui.insights.BusinessInsightsScreen(navController = navController, onLogout = backToLogin)
+            }
         }
 
         composable(Routes.RESELLER_DASHBOARD) {

@@ -16,6 +16,18 @@ place to resume.
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Business Insights (2026-12-11)
+
+Ported from web `Reseller-ui` @ `59387e35` (API `Reseller` @ `307de0e8`). Not tapped through on a device.
+
+| Item | Android |
+|---|---|
+| **Business Insights Module?** switch | Edit Branch → Modules, key `business_insights_module`, off until switched on; `MenuPermissions.branchModules["insights"]` |
+| Gating | `MenuPermissions.map["insights"]` = `business.insights.view`, and the switch |
+| Menu | Drawer → Dashboard → **Business Insights** (route `insights`), after the module dashboards |
+| **Screen** | `ui/insights/BusinessInsightsScreen.kt`: graphs only, one call per band (`GET reports/insights/{customers,invoices,salesmix,cash,dues,stock,expenses,growth,compare}`), each shown as it lands; empty cards and sections hidden; 3D bar loader; NikoshBAN (`res/font/nikosh_ban.ttf`); Bangla month names; last 3 / 6 / 12 months; the session's branch only |
+| Not ported | Custom From–To range; tap-a-graph to open its report; the hover box (a phone has none -- the scale's top figure and each ranked bar's figure are printed instead) |
+
 ### Somity / Area module (2026-12-10)
 
 Ported from web `Reseller-ui` @ `37f16a75`. Compiles, unit tests green; not tapped through on a device.

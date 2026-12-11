@@ -248,6 +248,10 @@ fun AuthenticatedShell(
     val canReseller = com.example.cashbookbd.session.MenuPermissions
         .hasMenu(sessionState.permissions, "reseller") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "reseller")
+    // "Business Insights" — business.insights.view AND the branch's switch (web 2026-12-11).
+    val canInsights = com.example.cashbookbd.session.MenuPermissions
+        .hasMenu(sessionState.permissions, "insights") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "insights")
     // "Analytics" holds one screen (the item comparison chart), like the web.
     val canAnalytics = com.example.cashbookbd.session.Permissions
         .has(sessionState.permissions, "analytics.comparison")
@@ -365,6 +369,7 @@ fun AuthenticatedShell(
             canQuotation = canQuotation,
             canLpg = canLpg,
                 canReseller = canReseller,
+                canInsights = canInsights,
                 canAnalytics = canAnalytics,
                 canBranchTransfer = canBranchTransfer,
                 canLabourItems = canLabourItems,
@@ -980,6 +985,7 @@ private fun AppDrawerContent(
     canQuotation: Boolean = false,
     canLpg: Boolean = false,
     canReseller: Boolean,
+    canInsights: Boolean = false,
     canAnalytics: Boolean,
     canBranchTransfer: Boolean,
     canLabourItems: Boolean,
@@ -1032,7 +1038,7 @@ private fun AppDrawerContent(
                 add(
                     DrawerEntry(
                         "dashboard", "Dashboard", Icons.Filled.Home,
-                        currentRoute in setOf(Routes.HOME, ParityRoutes.DELIVERY_DASHBOARD, lpgDash, importDash, Routes.RESELLER_DASHBOARD), Routes.HOME,
+                        currentRoute in setOf(Routes.HOME, ParityRoutes.DELIVERY_DASHBOARD, lpgDash, importDash, Routes.RESELLER_DASHBOARD, Routes.BUSINESS_INSIGHTS), Routes.HOME,
                         children = buildList {
                             add(DrawerChild("dashboard", "Dashboard", currentRoute == Routes.HOME, Routes.HOME))
                             if (canDeliveryDashboard) add(
@@ -1044,6 +1050,7 @@ private fun AppDrawerContent(
                             if (canLpgDashboard) add(DrawerChild("lpg_dashboard", "LPG Dashboard", currentRoute == lpgDash, lpgDash))
                             if (canImportDashboard) add(DrawerChild("import_dashboard", "Import Dashboard", currentRoute == importDash, importDash))
                             if (canReseller) add(DrawerChild("reseller", "Reseller Dashboard", currentRoute == Routes.RESELLER_DASHBOARD, Routes.RESELLER_DASHBOARD))
+                            if (canInsights) add(DrawerChild("insights", "Business Insights", currentRoute == Routes.BUSINESS_INSIGHTS, Routes.BUSINESS_INSIGHTS))
                         },
                     )
                 )

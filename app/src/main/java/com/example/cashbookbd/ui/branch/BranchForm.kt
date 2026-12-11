@@ -971,6 +971,10 @@ object BranchForm {
                     "old_software_module", "Old Software Module?",
                     description = "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
                 ),
+                BranchField.Toggle(
+                    "business_insights_module", "Business Insights Module?",
+                    description = "Shows the Business Insights page under Dashboard: graphs of sales, profit, cash, dues and stock.",
+                ),
                 BranchField.Text(
                     "company_scheme_due_days", "Scheme Due Days", KeyboardType.Number,
                     description = "Days after the sale the brand is due to pay. The scheme sale form offers this as its due date; it can still be changed there.",

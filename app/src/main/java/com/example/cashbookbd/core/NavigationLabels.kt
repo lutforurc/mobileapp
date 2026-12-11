@@ -20,6 +20,7 @@ object NavigationLabels {
         "LPG Dashboard" to "এলপিজি ড্যাশবোর্ড",
         "Import Dashboard" to "ইমপোর্ট ড্যাশবোর্ড",
         "Reseller Dashboard" to "রিসেলার ড্যাশবোর্ড",
+        "Business Insights" to "ব্যবসার চিত্র",
         "Transaction" to "লেনদেন",
         "Invoice" to "ইনভয়েস",
         "Branch Transfer" to "শাখা ট্রান্সফার",

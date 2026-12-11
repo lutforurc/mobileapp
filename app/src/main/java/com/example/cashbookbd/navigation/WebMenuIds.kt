@@ -200,6 +200,7 @@ object WebMenuIds {
         "lpg_dashboard" to "lpg_dashboard",
         "import_dashboard" to "import_dashboard",
         "reseller" to "reseller",
+        "insights" to "insights",
     )
     private val ANALYTICS: Map<String, String> = mapOf("item/item-chart" to "item/item-chart")
 

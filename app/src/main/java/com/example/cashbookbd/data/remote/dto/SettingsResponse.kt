@@ -291,6 +291,8 @@ data class SettingsBranchDto(
     @SerializedName("requisition_module") val requisitionModule: String? = null,
     @SerializedName("asset_module") val assetModule: String? = null,
     @SerializedName("old_software_module") val oldSoftwareModule: String? = null,
+    // Business Insights page (web 2026-12-11): off until switched on.
+    @SerializedName("business_insights_module") val businessInsightsModule: String? = null,
     // Older servers never send these two; SettingsRepository reads absent as on.
     @SerializedName("invoice_module") val invoiceModule: String? = null,
     @SerializedName("reseller_dashboard_module") val resellerDashboardModule: String? = null,)

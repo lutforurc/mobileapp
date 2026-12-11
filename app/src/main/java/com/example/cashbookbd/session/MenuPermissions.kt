@@ -173,6 +173,8 @@ object MenuPermissions {
         "chart_of_accounts" to listOf("coa.l1.view", "coa.l2.view", "coa.l3.view", "coa.l4.view"),
         "analytics" to listOf("analytics.comparison"),
         "reseller" to listOf("reseller.dashboard.view"),
+        // Business Insights, under Dashboard (web menuPermissions.ts `insights`).
+        "insights" to listOf("business.insights.view"),
         "subscription_history" to listOf("subscription.view", "subscription.history"),
         // "Old Software" — the read-only RAAJRANI ERP archives (web menuPermissions.ts:175).
         "legacy" to listOf("legacy.record.view", "legacy.old.record.view", "legacy.accounts.view"),
@@ -207,6 +209,7 @@ object MenuPermissions {
         "help" to "help_module",
         "legacy" to "old_software_module",
         "reseller" to "reseller_dashboard_module",
+        "insights" to "business_insights_module",
     )
 
     /** The menu ids whose switch reads "1" in [values] (branch key → raw value). */

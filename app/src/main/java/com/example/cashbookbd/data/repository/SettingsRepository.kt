@@ -211,6 +211,7 @@ class SettingsRepository(
                                 "invoice_module" to (b?.invoiceModule ?: "1"),
                                 "reseller_dashboard_module" to (b?.resellerDashboardModule ?: "1"),
                                 "old_software_module" to b?.oldSoftwareModule,
+                                "business_insights_module" to b?.businessInsightsModule,
                             ),
                         )
                     },

@@ -28,6 +28,7 @@ class MenuModuleGateTest {
                 "reseller" to "reseller_dashboard_module",
                 "lpg" to "lpg_business_module",
                 "somity" to "somity_module",
+                "insights" to "business_insights_module",
             ),
             MenuPermissions.branchModules,
         )
