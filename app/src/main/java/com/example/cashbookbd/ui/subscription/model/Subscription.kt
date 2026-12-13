@@ -47,6 +47,8 @@ data class CurrentSubscription(
     val accessState: String = "full",
     /** Days left in the grace window; null once it is over or not yet begun. */
     val graceDaysLeft: Int? = null,
+    /** The plan's window after the end date. */
+    val graceDays: Int? = null,
     val startDate: String,
     val endDate: String,
     val trialEndAt: String,

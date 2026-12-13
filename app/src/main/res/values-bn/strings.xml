@@ -703,4 +703,6 @@
     </plurals>
     <string name="subscription_days_left">বাকি %1$d দিন</string>
     <string name="plan_users">ইউজার: %1$d</string>
+    <string name="subscription_grace_left">মেয়াদ শেষ — %1$d দিন পর বন্ধ হবে</string>
+    <string name="subscription_grace_days">গ্রেস দিন: %1$d</string>
 </resources>

@@ -52,6 +52,7 @@ class SubscriptionRepository(
                 accessState = obj.str("access_state")
                     ?: if (obj.str("access_status") == "blocked") "blocked" else "full",
                 graceDaysLeft = obj.int("grace_days_left"),
+                graceDays = obj.int("grace_days"),
                 startDate = obj.str("start_date").orEmpty(),
                 endDate = obj.str("end_date").orEmpty(),
                 trialEndAt = obj.str("trial_end_at").orEmpty(),

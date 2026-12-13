@@ -703,4 +703,6 @@
     </plurals>
     <string name="subscription_days_left">Days left: %1$d</string>
     <string name="plan_users">Users: %1$d</string>
+    <string name="subscription_grace_left">Expired — access closes in %1$d day(s)</string>
+    <string name="subscription_grace_days">Grace days: %1$d</string>
 </resources>

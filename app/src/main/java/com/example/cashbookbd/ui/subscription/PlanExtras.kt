@@ -75,9 +75,17 @@ fun SubscriptionDaysLeft() {
         if (result is Resource.Success) value = result.data
     }
     val plan = current ?: return
-    val left = subscriptionDaysLeft(plan) ?: return
+    // Past the end date but inside the grace window the app still works; say so.
+    val graceLeft = plan.graceDaysLeft.takeIf { plan.accessState == "grace" }
+    val left = subscriptionDaysLeft(plan)
+    val line = when {
+        graceLeft != null -> stringResource(R.string.subscription_grace_left, graceLeft)
+        left != null -> stringResource(R.string.subscription_days_left, left) +
+            (plan.graceDays?.takeIf { it > 0 }?.let { " + " + stringResource(R.string.subscription_grace_days, it) } ?: "")
+        else -> return
+    }
     Text(
-        text = "${plan.planName} — ${stringResource(R.string.subscription_days_left, left)}",
+        text = "${plan.planName} — $line",
         color = Color.White,
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.fillMaxWidth().background(Color(0xFFB91C1C)).padding(horizontal = 16.dp, vertical = 6.dp),
