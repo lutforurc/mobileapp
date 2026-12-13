@@ -519,13 +519,7 @@ private fun EditCustomerForm(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        AppSelectDropdown(
-            label = "Select Type *",
-            options = CLIENT_TYPES,
-            selected = CLIENT_TYPES.firstOrNull { it.id == state.typeId },
-            onSelected = { viewModel.onType(it.id) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        PartyTypeTabs(state.typeId, viewModel::onType)
         AppTextField(
             value = state.name,
             onValueChange = viewModel::onName,
@@ -765,7 +759,12 @@ private fun EditCustomerForm(
         }
 
         PrimaryButton(
-            text = "Update",
+            text = when (state.typeId) {
+                "2" -> "Update Supplier"
+                "3" -> "Update Supplier & Customer"
+                "4" -> "Update Advance"
+                else -> "Update Customer"
+            },
             onClick = viewModel::save,
             enabled = state.canSave,
             isLoading = state.isSaving,

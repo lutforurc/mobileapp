@@ -98,13 +98,7 @@ fun AddCustomerScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                AppSelectDropdown(
-                    label = "Type",
-                    options = CUSTOMER_TYPES,
-                    selected = state.type,
-                    onSelected = viewModel::onType,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                PartyTypeTabs(state.type?.id) { id -> CUSTOMER_TYPES.firstOrNull { it.id == id }?.let(viewModel::onType) }
                 AppTextField(
                     value = state.name,
                     onValueChange = viewModel::onName,
@@ -356,7 +350,13 @@ fun AddCustomerScreen(
                     )
                 }
                 PrimaryButton(
-                    text = "Save Customer",
+                    // Whole phrases, so the Bangla dictionary can match them.
+                    text = when (state.type?.id) {
+                        "2" -> "Save Supplier"
+                        "3" -> "Save Supplier & Customer"
+                        "4" -> "Save Advance"
+                        else -> "Save Customer"
+                    },
                     onClick = viewModel::save,
                     enabled = state.canSave,
                     isLoading = state.isSaving,
