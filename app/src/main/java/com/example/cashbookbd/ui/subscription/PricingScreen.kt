@@ -62,6 +62,12 @@ fun PricingScreen(
         }
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val currentPlanId by androidx.compose.runtime.produceState("") {
+        val result = com.example.cashbookbd.di.ServiceLocator.provideSubscriptionRepository(context).getCurrent()
+        if (result is com.example.cashbookbd.core.Resource.Success) value = result.data?.planId.orEmpty()
+    }
+
     AuthenticatedShell(
         title = "Pricing",
         currentRoute = Routes.SUBSCRIPTION,
@@ -88,7 +94,9 @@ fun PricingScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(state.plans) { PlanCard(it) }
+                    // Every feature any plan has, so a card also says what it lacks.
+                    val allFeatures = state.plans.flatMap { it.features }.map { it.name }.distinct()
+                    items(state.plans) { PlanCard(it, allFeatures, isCurrent = it.id == currentPlanId) }
                 }
             }
             LoadingOverlay(state.isLoading && state.plans.isNotEmpty())
@@ -97,9 +105,13 @@ fun PricingScreen(
 }
 
 @Composable
-private fun PlanCard(plan: SubscriptionPlan) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun PlanCard(plan: SubscriptionPlan, allFeatures: List<String>, isCurrent: Boolean) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        border = if (isCurrent) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (isCurrent) Pill("Current Plan")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(plan.name, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold, modifier = Modifier.weight(1f))
                 if (plan.billingInterval.isNotBlank()) Pill(plan.billingInterval.replace('_', ' '))
@@ -131,12 +143,19 @@ private fun PlanCard(plan: SubscriptionPlan) {
                 QuotaText("Support Time", plan.supportTime)
             }
 
-            val features = plan.features.filter { it.enabled }
-            if (features.isNotEmpty()) {
+            if (allFeatures.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text("Included Features", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
-                features.forEach {
-                    Text("• ${it.name}", style = MaterialTheme.typography.bodyMedium)
+                val included = plan.features.filter { it.enabled }.map { it.name }.toSet()
+                allFeatures.forEach { name ->
+                    val yes = name in included
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(if (yes) "✓" else "✗", color = if (yes) MaterialTheme.appColors.success else MaterialTheme.colorScheme.error)
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (yes) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

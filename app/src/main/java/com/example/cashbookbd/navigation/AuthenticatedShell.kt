@@ -593,7 +593,13 @@ fun AuthenticatedShell(
                                 // The page's place in the window, for a loader that centres on it.
                                 .onGloballyPositioned { pageBounds.value = it.boundsInWindow() },
                         ) {
-                            CompositionLocalProvider(LocalPageBounds provides pageBounds) { content() }
+                            CompositionLocalProvider(LocalPageBounds provides pageBounds) {
+                                Column {
+                                    // Said before the plan runs out, on Home only.
+                                    if (currentRoute == Routes.HOME) com.example.cashbookbd.ui.subscription.SubscriptionDaysLeft()
+                                    content()
+                                }
+                            }
                         }
                         if (showBottomBar) Spacer(Modifier.height(BottomBarHeight))
                         Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

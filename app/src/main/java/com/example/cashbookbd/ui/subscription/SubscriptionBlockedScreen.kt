@@ -125,6 +125,9 @@ fun SubscriptionBlockedScreen(
 
             Spacer(Modifier.height(28.dp))
 
+            PlanPriceList()
+            Spacer(Modifier.height(20.dp))
+
             // The way out: plans and the manual payment form, and nothing else.
             PrimaryButton(
                 text = stringResource(R.string.subscription_blocked_pay),
