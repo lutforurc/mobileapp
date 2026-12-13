@@ -804,15 +804,33 @@ class GenericReportRepository(
         val out = withoutOld.map { cell ->
             when (cell.key) {
                 "debit" -> cell.copy(
-                    value = if (money.isInvoiceRow) "" else moneyText(money.debit),
+                    // What THIS party was posted, not the whole voucher (web).
+                    value = if (money.isInvoiceRow) "" else moneyText(num("posted_debit") ?: money.debit),
                 )
                 "credit" -> cell.copy(
-                    value = if (money.isInvoiceRow) "" else moneyText(money.credit),
+                    // What THIS party was posted, not the whole voucher (web).
+                    value = if (money.isInvoiceRow) "" else moneyText(num("posted_credit") ?: money.credit),
                 )
                 else -> cell
             }
         }
-        return out + ReportCell(
+        // The web's Pur. Qty. / Sal. Qty.: the row's quantity under its own side.
+        val kind = text("trx_type").lowercase(Locale.US).ifEmpty {
+            when (text("vr_no").substringBefore('-').trim().toIntOrNull()) {
+                3 -> "sales"
+                4 -> "purchase"
+                else -> ""
+            }
+        }
+        val quantity = num("quantity") ?: 0.0
+        fun qtyCell(label: String, key: String, side: String) = ReportCell(
+            label = label,
+            value = if (kind == side && quantity > 0) AmountFormat.format(quantity) else "",
+            key = key,
+        )
+
+        return out + qtyCell("Pur. Qty.", "purchase_qty", "purchase") +
+            qtyCell("Sal. Qty.", "sales_qty", "sales") + ReportCell(
             label = "Inv. Amt",
             value = if (money.invoiceAmount == 0.0) "" else AmountFormat.format(money.invoiceAmount),
             key = key,

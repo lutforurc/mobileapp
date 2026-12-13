@@ -106,3 +106,25 @@ fun ledgerMoney(input: LedgerMoneyInput): LedgerMoney {
         isInvoiceRow = isInvoice,
     )
 }
+
+/**
+ * Ledger Details' Search, the web's rule: voucher number, order number, vehicle
+ * number and rate only, commas ignored. [cells] is the row by raw key.
+ */
+fun ledgerSearchMatches(cells: Map<String, String>, query: String): Boolean {
+    fun plain(value: String) = value.lowercase(java.util.Locale.US).replace(",", "")
+    val needle = plain(query.trim())
+    if (needle.isEmpty()) return true
+    val truck = cells["truck_no"].orEmpty()
+    return listOf(
+        cells["vr_no"].orEmpty().substringBefore('\n'),
+        // The order number is a line of the stacked Description.
+        cells["transaction_name"].orEmpty().lineSequence()
+            .firstOrNull { ORDER_NUMBER.containsMatchIn(it) }.orEmpty(),
+        truck,
+        truck.filter { it.isLetterOrDigit() },
+        cells["rate"].orEmpty(),
+    ).any { plain(it).contains(needle) }
+}
+
+private val ORDER_NUMBER = Regex("^[A-Z]+-\\d")

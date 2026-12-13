@@ -232,6 +232,16 @@ private fun FilterCard(
             )
         }
 
+        if (state.showLedger) {
+            Spacer(Modifier.height(12.dp))
+            SearchableLedgerDropdown(
+                selectedLedger = state.selectedLedger,
+                onLedgerSelected = onLedgerSelected,
+                searchLedgers = searchLedgers,
+                label = if (state.ledgerRequired) "Select Ledger" else "Select Ledger (optional)",
+            )
+        }
+
         state.selectors.forEach { field ->
             Spacer(Modifier.height(12.dp))
             if (field.config.source.searchable) {
@@ -261,16 +271,6 @@ private fun FilterCard(
                 label = state.searchFilterHint,
                 caption = "Search",
                 modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        if (state.showLedger) {
-            Spacer(Modifier.height(12.dp))
-            SearchableLedgerDropdown(
-                selectedLedger = state.selectedLedger,
-                onLedgerSelected = onLedgerSelected,
-                searchLedgers = searchLedgers,
-                label = if (state.ledgerRequired) "Select Ledger" else "Select Ledger (optional)",
             )
         }
 
@@ -603,11 +603,23 @@ private fun ReportRowList(
     // box narrows too, but strictly and BEFORE grouping: that happens in the
     // repository, so the band headings, group totals and Grand Total all follow
     // the picked product (web 475c6ce5).
-    val shownRows = remember(result, state.appliedSearch) {
+    val shownRows = remember(result, state.appliedSearch, state.ledgerFooter) {
         val rows = result?.rows.orEmpty()
         val needle = state.appliedSearch.trim()
         if (needle.isBlank()) {
             rows
+        } else if (state.ledgerFooter) {
+            // Ledger Details: the web's columns only, and the rows left are
+            // numbered again from one.
+            rows.filter { row ->
+                com.example.cashbookbd.report.ledgerSearchMatches(
+                    row.cells.associate { it.key.orEmpty() to it.value }, needle,
+                )
+            }.mapIndexed { index, row ->
+                row.copy(cells = row.cells.map {
+                    if (it.key == "sl_number") it.copy(value = (index + 1).toString()) else it
+                })
+            }
         } else {
             rows.filter { row ->
                 row.cells.any { cell ->
@@ -634,8 +646,8 @@ private fun ReportRowList(
         )
     }
 
-    val ledgerFooter = remember(result, state.ledgerFooter) {
-        if (result != null && state.ledgerFooter) ledgerFooterLine(result) else null
+    val ledgerFooter = remember(result, shownRows, state.ledgerFooter) {
+        if (result != null && state.ledgerFooter) ledgerFooterLine(result, shownRows) else null
     }
     GenericReportTable(
         table = table,
@@ -1142,14 +1154,16 @@ private fun parseCellNumber(value: String): Double =
  * one for an unfiltered statement), so there the opening is added by hand and
  * the row is not counted a second time.
  */
-private fun ledgerFooterLine(result: ReportResult): String {
+private fun ledgerFooterLine(result: ReportResult, shownRows: List<ReportRow>): String {
     val summary = result.summary.associate { it.key.lowercase(java.util.Locale.US) to it.value }
     fun summaryNum(vararg keys: String): Double? = keys.firstNotNullOfOrNull { key ->
         summary[key]?.let { parseCellNumber(it) }
     }
     // The opening row is drawn inside the Debit (or Credit) column, so it is
     // counted in those totals; the synthetic band summaries are still left out.
-    fun rowSum(key: String): Double = result.rows
+    // Every sum is of the rows on screen, as the web's is; the server's own
+    // summary quantities and amounts do not agree with its rows.
+    fun rowSum(key: String, rows: List<ReportRow> = shownRows): Double = rows
         .filterNot { it.isSummary }
         .sumOf { row ->
             row.cells.firstOrNull { it.key.equals(key, ignoreCase = true) }
@@ -1159,21 +1173,26 @@ private fun ledgerFooterLine(result: ReportResult): String {
     // The opening row, exactly as LedgerMoney.isOpeningRow reads it: the
     // voucher number reads "opening", or the remarks name an opening balance.
     val hasOpeningRow = result.rows.any { row ->
-        row.cells.firstOrNull { it.key == "vr_no" }?.value?.trim()
+        // Both cells are stacked: the number is the first line of its cell and
+        // the remarks sit inside the Description.
+        row.cells.firstOrNull { it.key == "vr_no" }?.value?.lineSequence()?.first()?.trim()
             ?.equals("opening", ignoreCase = true) == true ||
-            row.cells.firstOrNull { it.key == "remarks" }?.value
+            row.cells.firstOrNull { it.key == "transaction_name" }?.value
                 ?.contains("opening balance", ignoreCase = true) == true
     }
     val opening = if (hasOpeningRow) 0.0 else summaryNum("opening_balance", "opening") ?: 0.0
-    val purchaseQty = summaryNum("purchase_qty") ?: 0.0
-    val salesQty = summaryNum("sales_qty") ?: 0.0
-    val purchaseAmt = summaryNum("purchase_amt") ?: rowSum("purchase_total")
-    val salesAmt = summaryNum("sales_amt") ?: rowSum("sales_total")
-    val invAmt = summaryNum("inv_amt") ?: rowSum("inv_amt")
+    val purchaseQty = rowSum("purchase_qty")
+    val salesQty = rowSum("sales_qty")
+    val purchaseAmt = rowSum("purchase_total")
+    val salesAmt = rowSum("sales_total")
+    val invAmt = rowSum("inv_amt")
     val debit = rowSum("debit")
     val credit = rowSum("credit")
+    // The closing is the statement's own: a search never changes it.
+    fun all(key: String) = rowSum(key, result.rows)
     val closing = Math.round(
-        (opening + salesAmt - purchaseAmt - invAmt + debit - credit) * 100.0,
+        (opening + all("sales_total") - all("purchase_total") - all("inv_amt") +
+            all("debit") - all("credit")) * 100.0,
     ) / 100.0
     // The footer's Opening figure is still the statement's own opening, whether
     // or not the row counted towards the columns.

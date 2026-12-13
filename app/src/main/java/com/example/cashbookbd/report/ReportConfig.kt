@@ -1172,7 +1172,16 @@ object ReportMenu {
             endpointKey = "customerSupplierStatement",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_LEDGER_DATE_RANGE,
+            // Opens on the first of the business date's month.
+            startDateDefault = ReportConfig.StartDateDefault.MONTH_FIRST,
             ledgerParam = "party_id",
+            // The web's Select Product box (sent as item_id) and its Search box
+            // over the rows already on screen.
+            selectors = listOf(
+                ReportSelector("item_id", "Select Product (optional)", ReportSelectorSource.PRODUCT, required = false),
+            ),
+            searchFilter = true,
+            searchFilterHint = "Search voucher, order, vehicle or rate…",
             // The web draws a transaction-type selector here; its values are
             // the voucher prefix kinds. All Transactions is selectable, not a
             // disabled placeholder (web c28dc0e1), and the cash pair reads
@@ -1189,7 +1198,7 @@ object ReportMenu {
                 ),
             ),
             highlightPaths = listOf("remarks"),
-            highlightColumn = "remarks",
+            highlightColumn = "transaction_name",
             // The web's twelve columns; the raw voucher internals stay hidden.
             hiddenColumns = listOf(
                 "voucher_type", "trx_type", "product_name", "quantity", "total",
@@ -1213,16 +1222,27 @@ object ReportMenu {
             // Inv. Amt sits between Sal. Total and Debit, and the Debit/Credit
             // cells empty on invoice rows (the settlement leg moves here).
             invoiceAmountColumn = "inv_amt",
+            // The web's order: Sl, Vr No & Date, Description, Vehicle No, the
+            // two quantities, then the money.
             columnOrder = listOf(
-                "vr_no", "vr_date", "transaction_name", "sales_item_name",
-                "order_number", "truck_no", "rate", "purchase_total",
-                "sales_total", "inv_amt", "debit", "credit", "balance", "remarks",
+                "sl_number", "vr_no", "vr_date", "transaction_name", "truck_no",
+                "purchase_qty", "sales_qty", "rate", "purchase_total",
+                "sales_total", "inv_amt", "debit", "credit", "balance",
             ),
             columnLabels = mapOf(
+                "sl_number" to "Sl. No",
+                "transaction_name" to "Description",
                 "truck_no" to "Vehicle No",
                 "purchase_total" to "Pur. Total",
                 "sales_total" to "Sal. Total",
                 "inv_amt" to "Inv. Amt",
+            ),
+            // One Description cell, as on the web: kind, items, remarks, order.
+            stackedColumns = listOf(
+                ReportStackedColumn("Vr No & Date", "vr_no", "vr_date", bottomIsDate = true),
+                ReportStackedColumn("Description", "transaction_name", "sales_item_name"),
+                ReportStackedColumn("Description", "transaction_name", "remarks"),
+                ReportStackedColumn("Description", "transaction_name", "order_number"),
             ),
             vehicleColumns = listOf("truck_no"),
             // The web's footer: Debit/Credit stay the full ledger movement and
