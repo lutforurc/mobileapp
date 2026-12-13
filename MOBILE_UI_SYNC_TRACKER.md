@@ -16,6 +16,20 @@ place to resume.
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Web catch-up to 2026-12-13
+
+Ported from web `Reseller-ui` @ `efe54d56` (API `Reseller` @ `ebd41f9c`). Clean build and unit tests green; not tapped through on a device.
+
+| Item | Android |
+|---|---|
+| Quotation form | New line qty empty; VAT / discount capped at the subtotal; a second empty line refused |
+| Quotation delete | Permanent delete for Rejected / Expired, not converted (`quotation.edit`), from list and view |
+| Unit Fittings / Templates | Sample templates, size and list filters, per-unit set / delete, in-use templates protected, extra items, paging |
+| Unit Handover | Due % column |
+| Branch Settings | Rounding choice; invoice totals shown rounded; step renamed Attendance |
+| Pay head | Provident Fund flag |
+| Not ported | Printing of fittings / template sheets; Employee ID Card settings (the app has no ID card); Filter panel layout; messages with runtime figures stay English |
+
 ### Business Insights (2026-12-11)
 
 Ported from web `Reseller-ui` @ `59387e35` (API `Reseller` @ `307de0e8`). Not tapped through on a device.

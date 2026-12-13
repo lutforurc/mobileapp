@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.R
@@ -154,6 +156,10 @@ internal fun percentOf(base: Double, percent: String): Double =
     java.math.BigDecimal.valueOf(base).multiply(java.math.BigDecimal.valueOf(percent.toDoubleOrNull() ?: 0.0))
         .divide(java.math.BigDecimal(100)).setScale(2, java.math.RoundingMode.HALF_UP).toDouble()
 
+/** Web valueRow cap: 100 for a percentage, the subtotal for a fixed amount. */
+internal fun overCap(value: String, isPercent: Boolean, subtotal: Double): Boolean =
+    (value.toDoubleOrNull() ?: 0.0) > (if (isPercent) 100.0 else Math.round(subtotal * 100) / 100.0) + 0.005
+
 /** "TDS / VAT (5%)" when the quotation's figure was typed as a percent; the label alone when Fixed (web withPercent). */
 internal fun withPercent(label: String, percent: Double?): String = if (percent == null) label else "$label (${plainNumber(percent)}%)"
 
@@ -172,7 +178,7 @@ data class QuoteLine(
     val unitId: String = "",
     val unitName: String = "",
     val description: String = "",
-    val qty: String = "1",
+    val qty: String = "",
     val rate: String = "",
 )
 
@@ -414,7 +420,7 @@ class QuotationFormViewModel(
     // ---- Save ----
 
     /** "draft" keeps the status it has (Draft when new); "sent" saves it as Sent. */
-    fun save(mode: String, percentOverMessage: String) {
+    fun save(mode: String, percentOverMessage: String, overSubtotalMessage: String) {
         val s = _uiState.value
         if (s.saving.isNotEmpty() || s.loading) return
         val items = s.lines.filter { it.productId.isNotBlank() }
@@ -424,6 +430,9 @@ class QuotationFormViewModel(
             items.isEmpty() || items.any { (it.qty.toDoubleOrNull() ?: 0.0) <= 0.0 } -> "Add at least one product with a quantity above zero."
             (s.vatIsPercent && (s.vat.toDoubleOrNull() ?: 0.0) > 100) ||
                 (s.discountIsPercent && (s.discount.toDoubleOrNull() ?: 0.0) > 100) -> percentOverMessage
+            // Fixed or percent, neither amount may be more than the subtotal.
+            (!s.vatIsPercent && overCap(s.vat, false, s.totals.subtotal)) ||
+                (!s.discountIsPercent && overCap(s.discount, false, s.totals.subtotal)) -> overSubtotalMessage
             else -> null
         }
         if (problem != null) {
@@ -615,11 +624,15 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
             }
 
             // ---- Lines ----
+            // One empty line is enough: Add Line goes to the one already waiting (web).
+            val emptyKey = state.lines.firstOrNull { it.productId.isBlank() }?.key
+            val emptyFocus = remember { FocusRequester() }
             state.lines.forEachIndexed { index, line ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("${index + 1}.", fontWeight = AppFontWeight.SemiBold)
                         SearchableSelectDropdown(
+                            modifier = if (line.key == emptyKey) Modifier.focusRequester(emptyFocus) else Modifier,
                             selected = line.productId.takeIf { it.isNotBlank() }?.let { SelectorOption(it, com.example.cashbookbd.core.ProductLabel.shown(line.productCode, line.productName), line.unitName.ifBlank { null }) },
                             onSelected = { viewModel.onProduct(line.key, it) },
                             search = viewModel::searchProducts,
@@ -646,7 +659,7 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                     }
                 }
             }
-            AddButton(text = "Add Line", onClick = viewModel::addLine)
+            AddButton(text = "Add Line", onClick = { if (emptyKey != null) emptyFocus.requestFocus() else viewModel.addLine() })
 
             // ---- Terms and notes ----
             AppTextField(state.terms, viewModel::onTerms, label = "Terms & Conditions", multiline = true, modifier = Modifier.fillMaxWidth())
@@ -660,8 +673,8 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                         Text("Subtotal", modifier = Modifier.weight(1f))
                         Text(kitMoney(t.subtotal))
                     }
-                    ValueRow(stringResource(R.string.quotation_vat), state.vatIsPercent, viewModel::onVatIsPercent, state.vat, viewModel::onVat, t.vat, ImeAction.Next)
-                    ValueRow(stringResource(R.string.quotation_discount), state.discountIsPercent, viewModel::onDiscountIsPercent, state.discount, viewModel::onDiscount, t.discount, ImeAction.Done)
+                    ValueRow(stringResource(R.string.quotation_vat), state.vatIsPercent, viewModel::onVatIsPercent, state.vat, viewModel::onVat, t.vat, t.subtotal, ImeAction.Next)
+                    ValueRow(stringResource(R.string.quotation_discount), state.discountIsPercent, viewModel::onDiscountIsPercent, state.discount, viewModel::onDiscount, t.discount, t.subtotal, ImeAction.Done)
                     Row {
                         Text("Total", fontWeight = AppFontWeight.Bold, modifier = Modifier.weight(1f))
                         Text(kitMoney(t.total), fontWeight = AppFontWeight.Bold)
@@ -672,10 +685,11 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
         FormBottomBar {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val percentOver = stringResource(R.string.quotation_percent_over)
+                val overSubtotal = stringResource(R.string.quotation_over_subtotal)
                 val busy = state.saving.isNotEmpty() || state.loading
                 PrimaryButton(
                     text = if (state.editing) "Save" else "Save as Draft",
-                    onClick = { viewModel.save("draft", percentOver) },
+                    onClick = { viewModel.save("draft", percentOver, overSubtotal) },
                     isLoading = state.saving == "draft",
                     enabled = !busy,
                     modifier = Modifier.weight(1f),
@@ -684,7 +698,7 @@ private fun QuotationFormBody(state: QuotationFormUiState, viewModel: QuotationF
                 if (!state.editing || state.status == 1) {
                     SecondaryButton(
                         text = "Save & Mark Sent",
-                        onClick = { viewModel.save("sent", percentOver) },
+                        onClick = { viewModel.save("sent", percentOver, overSubtotal) },
                         isLoading = state.saving == "sent",
                         enabled = !busy,
                         modifier = Modifier.weight(1f),
@@ -704,6 +718,7 @@ private fun ValueRow(
     value: String,
     onValue: (String) -> Unit,
     amount: Double,
+    subtotal: Double,
     imeAction: ImeAction,
 ) {
     val fixed = SelectorOption("fixed", stringResource(R.string.quotation_fixed))
@@ -723,4 +738,5 @@ private fun ValueRow(
         )
     }
     if (isPercent) FieldHint(text = stringResource(R.string.quotation_percent_amount, kitMoney(amount)))
+    if (overCap(value, isPercent, subtotal)) FieldHint(text = stringResource(R.string.quotation_over_subtotal), isError = true)
 }

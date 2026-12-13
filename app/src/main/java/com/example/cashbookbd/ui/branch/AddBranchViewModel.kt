@@ -111,6 +111,7 @@ class AddBranchViewModel(
             "pad_logo_margin_left" to "8",
             "ledger_discount_split" to "",
             "decimal_places" to "0",
+            "rounding_mode" to "normal",
             "date_format" to BranchForm.DEFAULT_DATE_FORMAT,
             "due_list_show_area" to "1",
             "company_scheme_due_weekday" to "",
@@ -223,6 +224,7 @@ class AddBranchViewModel(
             "date_format" to BranchForm.DEFAULT_DATE_FORMAT,
             "wage_split_divisor" to "1.5",
             "wage_split_house_rent_percent" to "50",
+            "rounding_mode" to "normal",
         ).forEach { (key, fallback) -> if (unset(key)) out[key] = fallback }
         return out
     }

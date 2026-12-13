@@ -135,8 +135,8 @@ data class CombinedInvoiceUiState(
     val isError: Boolean = false,
     val sessionExpired: Boolean = false,
 ) {
-    val purchaseTotal: Double get() = lines.sumOf { it.purchaseTotal }
-    val salesTotal: Double get() = lines.sumOf { it.salesTotal }
+    val purchaseTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.purchaseTotal })
+    val salesTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.salesTotal })
 
     val varianceEnabled: Boolean get() = varianceType.id.isNotEmpty()
 

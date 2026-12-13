@@ -191,6 +191,8 @@ data class SettingsBranchDto(
      * the whole settings parse. The mapper turns it into an Int or null.
      */
     @SerializedName("decimal_places") val decimalPlaces: String? = null,
+    /** Branch Settings -> Rounding: "normal", "up" or "down". */
+    @SerializedName("rounding_mode") val roundingMode: String? = null,
     /** Branch Settings -> Date Format ("dd/mm/yyyy", ...); the server sends the default when unset. */
     @SerializedName("date_format") val dateFormat: String? = null,
     /**

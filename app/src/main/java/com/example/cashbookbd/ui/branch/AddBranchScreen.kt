@@ -312,7 +312,7 @@ private const val CUSTOM_PAD = "3"
 // The two steps whose values live on endpoints of their own rather than on the
 // branch payload, so their panels are drawn by hand instead of from fields.
 private const val LANGUAGE_STEP_TITLE = "Language Settings"
-private const val FACE_STEP_TITLE = "Face Attendance"
+private const val FACE_STEP_TITLE = "Attendance"
 
 // Steps are asked for by name, not by the number they happen to sit at — the
 // list varies per user (the SaaS step), and a numbered check silently renames

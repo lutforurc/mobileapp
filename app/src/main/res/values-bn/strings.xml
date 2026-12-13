@@ -274,6 +274,9 @@
     <string name="quotation_action_mark_sent">পাঠানো হয়েছে</string>
     <string name="quotation_action_mark_accepted">গৃহীত</string>
     <string name="quotation_action_mark_rejected">বাতিল</string>
+    <string name="quotation_over_subtotal">TDS / VAT ও Discount উপমোটের বেশি হতে পারে না।</string>
+    <string name="quotation_action_delete">ডিলিট</string>
+    <string name="quotation_deleted">কোটেশন মুছে ফেলা হলো।</string>
     <string name="quotation_action_create_invoice">ইনভয়েস তৈরি করুন</string>
     <!-- HRM (web 799169a8): approved-day confirm, loan installment -->
     <string name="hrm_att_approved_edit_title">অনুমোদিত হাজিরা</string>

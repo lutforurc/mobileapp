@@ -1,5 +1,6 @@
 package com.example.cashbookbd.core
 
+import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -39,6 +40,33 @@ object AmountFormat {
     }
 
     val current: Int get() = decimalPlaces
+
+    @Volatile
+    private var roundingMode: String? = null
+
+    /** Branch Settings -> Rounding: "normal" (default), "up" or "down". */
+    fun setRounding(mode: String?) {
+        roundingMode = mode
+    }
+
+    /**
+     * An invoice total brought to the branch's Decimal Places the way Rounding
+     * says -- the rule the API saves with (web branchMoney.ts). Only for invoice
+     * totals; line qty/rate never pass through here.
+     */
+    fun branchMoney(value: Double, places: Int = decimalPlaces, mode: String? = roundingMode): Double =
+        BigDecimal.valueOf(value)
+            // 6 places first, so float noise (100.0000000001) is not rounded up.
+            .setScale(6, RoundingMode.HALF_UP)
+            .setScale(
+                places.coerceIn(0, 4),
+                when (mode) {
+                    "up" -> RoundingMode.CEILING
+                    "down" -> RoundingMode.FLOOR
+                    else -> RoundingMode.HALF_UP
+                },
+            )
+            .toDouble()
 
     /**
      * Formats [value] with grouping and exactly [places] fraction digits, cutting

@@ -253,6 +253,8 @@ class UnitHandoverViewModel(private val api: WebApi) : ViewModel() {
 }
 
 private fun pct(share: Double) = String.format(Locale.US, "%.2f%%", share * 100).let { if (it.none { c -> c in '1'..'9' }) "-" else it }
+/** How much of the sale price is still owed. */
+private fun duePct(due: Double, sale: Double) = if (sale > 0) String.format(Locale.US, "%.2f%%", due / sale * 100) else "-"
 private fun money(v: Double?) = if (v == null) "-" else AmountFormat.formatOrDash(v)
 
 @Composable
@@ -287,6 +289,10 @@ fun UnitHandoverScreen(
         ReportColumn("Due", ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ ->
             val due = r.jNumOrNull("due")
             cellText(money(due), bold = (due ?: 0.0) > 0, color = if ((due ?: 0.0) > 0) colors.dangerText else androidx.compose.ui.graphics.Color.Unspecified)
+        },
+        ReportColumn("Due %", ReportColWidth.Fixed(70.dp), TextAlign.End) { r, _ ->
+            val owes = r.jNum("due") > 0
+            cellText(duePct(r.jNum("due"), r.jNum("sale_total")), bold = owes, color = if (owes) colors.dangerText else androidx.compose.ui.graphics.Color.Unspecified)
         },
         ReportColumn("Share", ReportColWidth.Fixed(70.dp), TextAlign.End) { r, _ -> cellText(pct(r.jNum("share"))) },
         ReportColumn("Cost", ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ -> cellText(money(costOf(r))) },
@@ -344,6 +350,7 @@ fun UnitHandoverScreen(
                         ReportFooterCell(cellText(money(rows.sumOf { it.jNum("sale_total") }), bold = true)),
                         ReportFooterCell(cellText(money(rows.sumOf { it.jNum("received") }), bold = true)),
                         ReportFooterCell(cellText(money(rows.sumOf { it.jNum("due") }), bold = true)),
+                        ReportFooterCell(cellText(duePct(rows.sumOf { it.jNum("due") }, rows.sumOf { it.jNum("sale_total") }), bold = true)),
                         ReportFooterCell(cellText(pct(rows.sumOf { it.jNum("share") }), bold = true)),
                         ReportFooterCell(cellText(money(rows.sumOf(costOf)), bold = true)),
                         ReportFooterCell(ReportTableCell.Empty, colSpan = 2),

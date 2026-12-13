@@ -47,6 +47,7 @@ class SessionManager {
         // every screen's figures use this branch's decimal places without each
         // one having to observe the session itself.
         AmountFormat.setDecimalPlaces(settings.decimalPlaces)
+        AmountFormat.setRounding(settings.roundingMode)
         com.example.cashbookbd.core.DateFormat.setBranchFormat(settings.dateFormat)
         // A Tiles and Sanitary branch (the flag, or the trade's name) shows every product with its code first.
         com.example.cashbookbd.core.ProductLabel.settingsSayTiles = settings.isTilesAndSanitary ||
@@ -64,6 +65,7 @@ class SessionManager {
     /** Drop all session state (called on logout). */
     fun clear() {
         AmountFormat.setDecimalPlaces(null)
+        AmountFormat.setRounding(null)
         com.example.cashbookbd.core.ProductLabel.settingsSayTiles = false
         _state.value = State()
     }

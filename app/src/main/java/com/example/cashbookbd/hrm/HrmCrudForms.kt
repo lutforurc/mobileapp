@@ -435,6 +435,11 @@ object HrmCrudForms {
                     "include_in_deduction_base", "In attendance-deduction base", CrudFieldKind.CHOICE,
                     default = "0", choices = YES_NO,
                 ),
+                // Deductions only: the server saves 0 on an earning.
+                CrudField(
+                    "is_provident_fund", "Provident Fund (posts to PF Payable)", CrudFieldKind.CHOICE,
+                    default = "0", choices = YES_NO,
+                ),
                 CrudField(
                     "salary_sheet_types", "Appears On", CrudFieldKind.CHOICE, default = "monthly",
                     choices = listOf(

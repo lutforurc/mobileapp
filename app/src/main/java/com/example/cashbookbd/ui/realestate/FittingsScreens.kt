@@ -15,11 +15,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,9 +61,11 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.RowIconButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.delivery.ListPager
 import com.example.cashbookbd.ui.reports.DateField
 import com.example.cashbookbd.ui.reports.LogoutOnExpiry
 import com.example.cashbookbd.ui.reports.ReportColWidth
@@ -125,6 +131,21 @@ fun fittingLineCharge(qty: Double, rate: Double, newQty: Double?, newRate: Doubl
     return Math.round((maxOf(0.0, nr - rate) * minOf(nq, qty) + maxOf(0.0, nq - qty) * nr) * 100) / 100.0
 }
 
+/** Sample template name, then (search words, quantity) per line. */
+private val SAMPLE_SPECS: List<Pair<String, List<Pair<List<String>, Int>>>> = run {
+    val fan = listOf("ceiling fan", "fan")
+    val light = listOf("light", "bulb", "led")
+    val switch = listOf("switch", "socket")
+    val geyser = listOf("geyser", "water heater")
+    val cabinet = listOf("kitchen cabinet", "cabinet")
+    val lock = listOf("door lock", "lock")
+    listOf(
+        "Sample 1200 sft Type" to listOf(fan to 2, light to 12, switch to 10, geyser to 1, cabinet to 1, lock to 3),
+        "Sample 1500 sft Type" to listOf(fan to 4, light to 20, switch to 16, geyser to 2, cabinet to 1, listOf("wardrobe") to 2, lock to 4),
+        "Sample 900 sft Type" to listOf(fan to 2, light to 8, switch to 6, geyser to 1, lock to 2),
+    )
+}
+
 private fun numText(v: Double) = if (v == Math.floor(v)) v.toLong().toString() else v.toString()
 private fun JsonObject.putNullable(key: String, v: String?) =
     if (v.isNullOrBlank()) add(key, JsonNull.INSTANCE) else addProperty(key, v)
@@ -167,6 +188,8 @@ data class FittingTemplatesUiState(
     val brands: List<String> = emptyList(),
     val draft: TemplateDraft? = null,
     val confirmDelete: JsonObject? = null,
+    val confirmSamples: Boolean = false,
+    val sampling: Boolean = false,
     val busy: Boolean = false,
     val message: String? = null,
     val sessionExpired: Boolean = false,
@@ -242,6 +265,107 @@ class FittingTemplatesViewModel(private val api: WebApi) : ViewModel() {
         write("real-estate/fittings/templates/save", body) { _uiState.update { it.copy(draft = null) } }
     }
 
+    fun askSamples(show: Boolean) = _uiState.update { it.copy(confirmSamples = show) }
+
+    /**
+     * Three starting templates from the tenant's own Product List (web createSamples).
+     * Each candidate is resolved through the branch's product picker; a name that
+     * already exists is left alone.
+     */
+    fun createSamples() {
+        _uiState.update { it.copy(confirmSamples = false) }
+        if (_uiState.value.busy) return
+        _uiState.update { it.copy(busy = true, sampling = true) }
+        viewModelScope.launch {
+            fun done(text: String) = _uiState.update { it.copy(busy = false, sampling = false, message = text) }
+            val r = api.get(
+                "product/product-list",
+                mapOf("page" to "1", "per_page" to "0", "category_id" to "", "brand_id" to "", "group_id" to "", "search" to ""),
+            )
+            if (r !is Resource.Success) {
+                (r as? Resource.Error)?.let { e ->
+                    done(e.message)
+                    _uiState.update { it.copy(sessionExpired = e.isUnauthorized) }
+                }
+                return@launch
+            }
+            fun idOf(o: JsonObject) = o.jInt("product_id")?.takeIf { it > 0 } ?: o.jInt("id") ?: 0
+            fun nameOf(o: JsonObject) = o.jStr("name").trim().lowercase()
+            val list = r.data.jRows()
+                .flatMap { it.jObjs("items").ifEmpty { listOf(it) } }
+                .filter { idOf(it) > 0 && it.jStr("name").isNotBlank() }
+
+            val found = mutableMapOf<String, FitProduct?>()
+            suspend fun branchProduct(row: JsonObject): FitProduct? {
+                val name = nameOf(row)
+                if (name !in found) {
+                    val options = (products.search(name) as? Resource.Success)?.data.orEmpty()
+                    found[name] = options.firstOrNull { it.label.trim().lowercase() == name }?.let { products.picked(it.id) }
+                }
+                return found[name]
+            }
+
+            val taken = _uiState.value.templates.map { it.jStr("name").lowercase() }.toSet()
+            var created = 0
+            var skipped = 0
+            var refusal = ""
+            for ((name, specLines) in SAMPLE_SPECS) {
+                if (name.lowercase() in taken) {
+                    skipped++
+                    continue
+                }
+                val usedIds = mutableSetOf<Int>()
+                val usedNames = mutableSetOf<String>()
+                val lines = JsonArray()
+                fun free(o: JsonObject) = idOf(o) !in usedIds && nameOf(o) !in usedNames
+                fun add(row: JsonObject, p: FitProduct, qty: Int) {
+                    usedIds += idOf(row)
+                    usedNames += nameOf(row)
+                    lines.add(JsonObject().apply {
+                        addProperty("product_id", p.id.toIntOrNull() ?: idOf(row))
+                        addProperty("product_name", p.name)
+                        addProperty("brands", p.brand.ifBlank { row.jStr("brand") })
+                        addProperty("unit_name", p.unit)
+                        addProperty("qty", qty)
+                        addProperty("rate", p.rate)
+                    })
+                }
+                for ((words, qty) in specLines) {
+                    val row = list.firstOrNull { o ->
+                        val text = "${o.jStr("name")} ${o.jStr("brand")} ${o.jStr("category")}".lowercase()
+                        free(o) && words.any { it in text }
+                    } ?: continue
+                    add(row, branchProduct(row) ?: continue, qty)
+                }
+                // Keywords that matched nothing: top up with other products of the branch.
+                for (row in list.take(12)) {
+                    if (lines.size() >= 4) break
+                    if (free(row)) add(row, branchProduct(row) ?: continue, 1)
+                }
+                if (lines.size() == 0) continue
+                val body = JsonObject().apply {
+                    add("id", JsonNull.INSTANCE)
+                    addProperty("name", name)
+                    addProperty("notes", "Sample template. Edit the items, quantities and rates, or delete it.")
+                    add("lines", lines)
+                }
+                when (val saved = api.post("real-estate/fittings/templates/save", body)) {
+                    is Resource.Success -> created++
+                    is Resource.Error -> refusal = saved.message
+                    Resource.Loading -> Unit
+                }
+            }
+            done(
+                when {
+                    created == 0 && refusal.isNotBlank() -> refusal
+                    created > 0 || skipped > 0 -> "$created sample template(s) created, $skipped already existed."
+                    else -> "Could not build the samples — add the fitting products to the Product List first."
+                },
+            )
+            load()
+        }
+    }
+
     fun askDelete(t: JsonObject?) = _uiState.update { it.copy(confirmDelete = t) }
     fun delete() {
         val id = _uiState.value.confirmDelete?.jInt("id") ?: return
@@ -297,12 +421,15 @@ fun FittingTemplatesScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "Products come from the Product List and brands from the Brand list. Picking a product fills its unit and rate; both can be changed on the line.",
+                    "Products come from the Product List and brands from the Brand list. Picking a product fills its unit and rate; the rate can be changed on the line, while the unit always comes from the product.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted,
                 )
                 val draft = state.draft
                 if (draft == null) {
-                    PrimaryButton("New template", onClick = viewModel::newTemplate)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SecondaryButton("Sample templates", onClick = { viewModel.askSamples(true) }, isLoading = state.sampling, modifier = Modifier.weight(1f))
+                        PrimaryButton("New template", onClick = viewModel::newTemplate, modifier = Modifier.weight(1f))
+                    }
                     if (state.templates.isEmpty()) ReportNote("No templates yet.")
                     state.templates.forEach { t ->
                         val lines = t.jObjs("lines")
@@ -315,19 +442,21 @@ fun FittingTemplatesScreen(
                                             "Lines: ${lines.size} · ${AmountFormat.format(templateValue(lines.map { it.jNum("qty") to it.jNum("rate") }))}",
                                             style = MaterialTheme.typography.labelSmall, color = muted,
                                         )
+                                        val inUse = t.jInt("units_in_use") ?: 0
+                                        if (inUse > 0) {
+                                            Text("Used on $inUse unit(s)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.warning)
+                                        }
                                     }
                                     IconButton(onClick = { viewModel.edit(t) }) { Icon(Icons.Filled.Edit, contentDescription = "Edit") }
-                                    IconButton(onClick = { viewModel.askDelete(t) }) {
-                                        Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MaterialTheme.appColors.danger)
+                                    // In use on a unit: the server refuses, so the bin is off.
+                                    val free = (t.jInt("units_in_use") ?: 0) == 0
+                                    IconButton(onClick = { viewModel.askDelete(t) }, enabled = free) {
+                                        Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = if (free) MaterialTheme.appColors.danger else muted)
                                     }
                                 }
-                                Text(
-                                    lines.joinToString(" · ") { l ->
-                                        l.jStr("product_name") + l.jStr("brands").takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty() +
-                                            " — ${numText(l.jNum("qty"))} ${l.jStr("unit_name")}"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall, color = muted,
-                                )
+                                if (t.jStr("notes").isNotBlank()) {
+                                    Text(t.jStr("notes"), style = MaterialTheme.typography.labelSmall, color = muted)
+                                }
                             }
                         }
                     }
@@ -340,7 +469,7 @@ fun FittingTemplatesScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text("Line ${index + 1}", fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
                                     IconButton(onClick = { viewModel.onDraft { d -> d.copy(lines = d.lines.filterIndexed { i, _ -> i != index }) } }) {
-                                        Icon(Icons.Filled.Close, contentDescription = "Remove line", tint = MaterialTheme.appColors.danger)
+                                        Icon(Icons.Filled.Delete, contentDescription = "Remove line", tint = MaterialTheme.appColors.danger)
                                     }
                                 }
                                 SearchableSelectDropdown(
@@ -353,7 +482,7 @@ fun FittingTemplatesScreen(
                                 )
                                 BrandsField(state.brands, line.brands) { v -> viewModel.setLine(index) { it.copy(brands = v) } }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    AppTextField(line.unit, { v -> viewModel.setLine(index) { it.copy(unit = v) } }, "Unit", Modifier.weight(1f))
+                                    AppTextField(line.unit, {}, "Unit", Modifier.weight(1f), enabled = false)
                                     AppTextField(line.qty, { v -> viewModel.setLine(index) { it.copy(qty = v) } }, "Qty", Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
                                     AppTextField(line.rate, { v -> viewModel.setLine(index) { it.copy(rate = v) } }, "Rate", Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
                                 }
@@ -375,6 +504,16 @@ fun FittingTemplatesScreen(
         }
     }
 
+    if (state.confirmSamples) {
+        AppAlertDialog(
+            title = "Sample templates",
+            message = "Create three sample fitting templates from your Product List? Items that cannot be matched are left out, and templates that already exist are not touched.",
+            confirmText = "Create",
+            onConfirm = viewModel::createSamples,
+            onDismiss = { viewModel.askSamples(false) },
+            dismissText = "Cancel",
+        )
+    }
     state.confirmDelete?.let { t ->
         AppAlertDialog(
             title = "Delete",
@@ -401,6 +540,8 @@ data class UnitFitLine(
 ) {
     private val q get() = qty.toDoubleOrNull() ?: 0.0
     private val r get() = rate.toDoubleOrNull() ?: 0.0
+    /** Exists only on the taken side: default quantity 0. */
+    val extra: Boolean get() = q == 0.0
     val changed: Boolean get() = newProductId.isNotBlank() ||
         (newQty.isNotBlank() && newQty.toDoubleOrNull() != q) ||
         (newRate.isNotBlank() && newRate.toDoubleOrNull() != r)
@@ -427,6 +568,14 @@ data class UnitFittingsUiState(
     val size: String = "",
     val rows: List<JsonObject> = emptyList(),
     val open: OpenUnit? = null,
+    /** "" all units, "with" has a list, "without" no list. */
+    val listStatus: String = "",
+    val page: Int = 1,
+    val replaceExisting: Boolean = false,
+    val confirmReplace: Boolean = false,
+    /** The unit asked about before its list is replaced / removed. */
+    val unitApply: JsonObject? = null,
+    val unitDelete: JsonObject? = null,
     val date: SimpleDate = SimpleDate.today(),
     val confirmClear: Boolean = false,
     val confirmDiscard: Boolean = false,
@@ -435,8 +584,24 @@ data class UnitFittingsUiState(
     val sessionExpired: Boolean = false,
 ) {
     val sizes: List<Double> get() = rows.map { it.jNum("size_sqft") }.filter { it > 0 }.distinct().sorted()
-    val withList: Int get() = rows.count { it.jStr("fitting_id").isNotBlank() }
+    /** The units the table shows, and the scope Set on all speaks of. */
+    val inView: List<JsonObject> get() = rows.filter { r ->
+        (size.isBlank() || r.jNum("size_sqft") == size.toDoubleOrNull()) &&
+            when (listStatus) {
+                "with" -> r.jStr("fitting_id").isNotBlank()
+                "without" -> r.jStr("fitting_id").isBlank()
+                else -> true
+            }
+    }
+    val withList: Int get() = inView.count { it.jStr("fitting_id").isNotBlank() }
+    /** Bulk clear works by size, not list status; handed-over and charged units are kept. */
+    val clearable: Int get() = (if (size.isBlank()) rows else inView).count {
+        it.jStr("fitting_id").isNotBlank() && it.jStr("vr_no").isBlank() && !handedOver(it)
+    }
 }
+
+private fun handedOver(r: JsonObject) = (r.jInt("handed_over") ?: 0) == 1
+private const val FIT_PAGE = 20
 
 class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
     private val _uiState = MutableStateFlow(UnitFittingsUiState())
@@ -463,12 +628,19 @@ class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
     suspend fun searchProducts(q: String) = products.search(q)
 
     fun onBuilding(o: SelectorOption) {
-        _uiState.update { it.copy(building = o, size = "", open = null, rows = emptyList()) }
+        _uiState.update { it.copy(building = o, size = "", listStatus = "", page = 1, open = null, rows = emptyList()) }
         loadUnits()
     }
 
     fun onTemplate(o: SelectorOption) = _uiState.update { it.copy(template = o) }
-    fun onSize(o: SelectorOption) = _uiState.update { it.copy(size = o.id) }
+    fun onSize(o: SelectorOption) = _uiState.update { it.copy(size = o.id, page = 1) }
+    fun onListStatus(o: SelectorOption) = _uiState.update { it.copy(listStatus = o.id, page = 1) }
+    fun showAllUnits() = _uiState.update { it.copy(size = "", listStatus = "", page = 1) }
+    fun onPage(page: Int) = _uiState.update { it.copy(page = page) }
+    fun onReplaceExisting(v: Boolean) = _uiState.update { it.copy(replaceExisting = v) }
+    fun dismissReplace() = _uiState.update { it.copy(confirmReplace = false) }
+    fun askUnitDelete(r: JsonObject?) = _uiState.update { it.copy(unitDelete = r) }
+    fun dismissUnitApply() = _uiState.update { it.copy(unitApply = null) }
     fun onDate(d: SimpleDate) = _uiState.update { it.copy(date = d) }
 
     private fun loadUnits() {
@@ -488,28 +660,107 @@ class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
         _uiState.value.size.toDoubleOrNull()?.let { addProperty("size_sqft", it) } ?: add("size_sqft", JsonNull.INSTANCE)
     }
 
+    private fun templateId(): Int? = _uiState.value.template?.id?.toIntOrNull().also { id ->
+        if (id == null) _uiState.update { it.copy(message = "Select a template") }
+    }
+
+    /** Replacing is destructive, so it is asked about first. */
     fun apply() {
+        templateId() ?: return
         val s = _uiState.value
-        val buildingId = s.building?.id?.toIntOrNull() ?: return
-        val templateId = s.template?.id?.toIntOrNull()
-        if (templateId == null) {
-            _uiState.update { it.copy(message = "Select a template") }
-            return
-        }
-        bulk("apply", "real-estate/fittings/apply", sizeBody(JsonObject().apply {
+        if (s.replaceExisting && s.withList > 0) _uiState.update { it.copy(confirmReplace = true) }
+        else applyAll(replaceFirst = false)
+    }
+
+    fun applyAll(replaceFirst: Boolean) {
+        val buildingId = _uiState.value.building?.id?.toIntOrNull() ?: return
+        val templateId = templateId() ?: return
+        _uiState.update { it.copy(confirmReplace = false) }
+        val clearBody = sizeBody(JsonObject().apply { addProperty("building_id", buildingId) })
+        val body = sizeBody(JsonObject().apply {
             addProperty("building_id", buildingId)
             addProperty("template_id", templateId)
-        })) { d -> "Set on ${d.jStr("applied").ifBlank { "0" }} unit(s); ${d.jStr("skipped").ifBlank { "0" }} already had a list and were left as they were." }
+        })
+        setTemplate("apply", clearBody.takeIf { replaceFirst }, body)
+    }
+
+    /** The chosen template on ONE unit; a unit with a list is asked about, then cleared first. */
+    fun applyToUnit(row: JsonObject, confirmed: Boolean = false) {
+        val templateId = templateId() ?: return
+        val buildingId = _uiState.value.building?.id?.toIntOrNull() ?: return
+        val unitId = row.jInt("unit_id") ?: return
+        val hasList = row.jStr("fitting_id").isNotBlank()
+        if (hasList && !confirmed) {
+            _uiState.update { it.copy(unitApply = row) }
+            return
+        }
+        _uiState.update { it.copy(unitApply = null) }
+        fun base() = JsonObject().apply {
+            addProperty("building_id", buildingId)
+            addProperty("unit_id", unitId)
+        }
+        setTemplate("a$unitId", base().takeIf { hasList }, base().apply { addProperty("template_id", templateId) })
+    }
+
+    private fun setTemplate(key: String, clearFirst: JsonObject?, body: JsonObject) {
+        if (_uiState.value.busy.isNotEmpty()) return
+        _uiState.update { it.copy(busy = key) }
+        viewModelScope.launch {
+            var cleared: JsonObject? = null
+            if (clearFirst != null) {
+                when (val r = api.post("real-estate/fittings/clear", clearFirst)) {
+                    is Resource.Success -> cleared = r.data.jObj("data")?.jObj("data") ?: JsonObject()
+                    is Resource.Error -> {
+                        fail(r)
+                        return@launch
+                    }
+                    Resource.Loading -> Unit
+                }
+            }
+            when (val r = api.post("real-estate/fittings/apply", body)) {
+                is Resource.Success -> {
+                    val d = r.data.jObj("data")?.jObj("data") ?: JsonObject()
+                    val applied = d.jInt("applied") ?: 0
+                    val skipped = d.jInt("skipped") ?: 0
+                    val c = cleared
+                    val text = if (c != null && key == "apply") {
+                        "Cleared ${c.jInt("cleared") ?: 0} list(s), kept ${c.jInt("kept") ?: 0}, then set the template on $applied unit(s); $skipped skipped."
+                    } else {
+                        "Set on $applied unit(s); $skipped already had a list and were left as they were."
+                    }
+                    _uiState.update { it.copy(busy = "", message = text) }
+                }
+                is Resource.Error -> fail(r)
+                Resource.Loading -> Unit
+            }
+            loadUnits()
+        }
     }
 
     fun askClear(show: Boolean) = _uiState.update { it.copy(confirmClear = show) }
 
-    /** Flats with a buyer's change are kept by the server. */
+    /** Handed-over units and those with a charge voucher are kept by the server. */
     fun clear() {
         val buildingId = _uiState.value.building?.id?.toIntOrNull() ?: return
         bulk("clear", "real-estate/fittings/clear", sizeBody(JsonObject().apply { addProperty("building_id", buildingId) })) { d ->
             _uiState.update { it.copy(open = null, confirmClear = false) }
-            "Cleared ${d.jStr("cleared").ifBlank { "0" }} unit(s); ${d.jStr("kept").ifBlank { "0" }} with a buyer's change were kept."
+            "Cleared ${d.jStr("cleared").ifBlank { "0" }} unit(s); ${d.jStr("kept").ifBlank { "0" }} kept (handed over or with a charge voucher)."
+        }
+    }
+
+    /** One unit's list; its charge voucher, if any, is voided with it. */
+    fun deleteUnit() {
+        val row = _uiState.value.unitDelete ?: return
+        val buildingId = _uiState.value.building?.id?.toIntOrNull() ?: return
+        val unitId = row.jInt("unit_id") ?: return
+        val body = JsonObject().apply {
+            addProperty("building_id", buildingId)
+            addProperty("unit_id", unitId)
+        }
+        bulk("d$unitId", "real-estate/fittings/clear", body) { d ->
+            _uiState.update { it.copy(unitDelete = null) }
+            if ((d.jInt("cleared") ?: 0) == 0) "Nothing was removed — the unit is handed over."
+            else "Fittings list removed from unit ${row.jStr("unit_no")}."
         }
     }
 
@@ -523,7 +774,7 @@ class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
                     _uiState.update { it.copy(busy = "", message = text, confirmClear = false) }
                     loadUnits()
                 }
-                is Resource.Error -> { fail(r); _uiState.update { it.copy(confirmClear = false) } }
+                is Resource.Error -> { fail(r); _uiState.update { it.copy(confirmClear = false, unitDelete = null) } }
                 Resource.Loading -> Unit
             }
         }
@@ -593,13 +844,25 @@ class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
         val p = option?.let { products.picked(it.id) }
         setLine(index) { l ->
             if (p == null) l.copy(newProductId = "", newProductName = "", newBrands = "", newUnit = "", newQty = "", newRate = "")
-            else l.copy(newProductId = p.id, newProductName = p.name, newBrands = p.brand, newUnit = p.unit.ifBlank { l.unit }, newRate = numText(p.rate))
+            else l.copy(
+                newProductId = p.id, newProductName = p.name, newBrands = p.brand, newUnit = p.unit.ifBlank { l.unit }, newRate = numText(p.rate),
+                // An extra item has no default quantity: it starts at one, else its charge is 0.
+                newQty = if (l.extra && l.newQty.isBlank()) "1" else l.newQty,
+            )
         }
     }
+
+    /** One item the buyer takes that the default list never had. */
+    fun addExtraItem() = onOpen { it.copy(lines = it.lines + UnitFitLine("", "", "", "", "0", "0")) }
+    fun removeLine(index: Int) = onOpen { o -> o.copy(lines = o.lines.filterIndexed { i, _ -> i != index }) }
 
     fun save() {
         val o = _uiState.value.open ?: return
         if (_uiState.value.busy.isNotEmpty()) return
+        if (o.lines.any { it.extra && it.newProductId.isBlank() }) {
+            _uiState.update { it.copy(message = "Select a product on every extra item.") }
+            return
+        }
         val body = JsonObject().apply {
             addProperty("unit_id", o.unitId)
             addProperty("charge_date", _uiState.value.date.toApi())
@@ -607,11 +870,12 @@ class UnitFittingsViewModel(private val api: WebApi) : ViewModel() {
             add("lines", JsonArray().apply {
                 o.lines.forEach { l ->
                     add(JsonObject().apply {
-                        addProperty("product_id", l.productId.toInt())
-                        addProperty("brands", l.brands)
-                        addProperty("unit_name", l.unit)
-                        addProperty("qty", l.qty)
-                        addProperty("rate", l.rate)
+                        // An extra line carries the picked product as its base, at 0 qty and rate.
+                        addProperty("product_id", (if (l.extra) l.newProductId else l.productId).toInt())
+                        putNullable("brands", if (l.extra) l.newBrands else l.brands)
+                        putNullable("unit_name", if (l.extra) l.newUnit else l.unit)
+                        addProperty("qty", if (l.extra) "0" else l.qty)
+                        addProperty("rate", if (l.extra) "0" else l.rate)
                         l.newProductId.toIntOrNull()?.let { addProperty("new_product_id", it) } ?: add("new_product_id", JsonNull.INSTANCE)
                         putNullable("new_brands", l.newBrands)
                         putNullable("new_unit_name", l.newUnit)
@@ -663,8 +927,11 @@ fun UnitFittingsScreen(
             if (open != null) {
                 UnitFittingEditor(open, state, viewModel)
             } else {
+                val inView = state.inView
+                val pages = maxOf(1, (inView.size + FIT_PAGE - 1) / FIT_PAGE)
+                val page = state.page.coerceIn(1, pages)
                 val columns = listOf<ReportColumn<JsonObject>>(
-                    ReportColumn("SL", ReportColWidth.Fixed(36.dp), TextAlign.Center) { _, i -> cellText("${i + 1}") },
+                    ReportColumn("SL", ReportColWidth.Fixed(36.dp), TextAlign.Center) { _, i -> cellText("${(page - 1) * FIT_PAGE + i + 1}") },
                     ReportColumn("Unit", ReportColWidth.Fixed(100.dp)) { r, _ ->
                         cellText(r.jStr("unit_no") + r.jStr("floor").takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty(), bold = true, maxLines = 2)
                     },
@@ -672,7 +939,8 @@ fun UnitFittingsScreen(
                         cellText(r.jNum("size_sqft").takeIf { it > 0 }?.let(::numText) ?: "-")
                     },
                     ReportColumn("Buyer", ReportColWidth.Fixed(130.dp)) { r, _ ->
-                        cellText(r.jStr("customer").ifBlank { "Not sold" }, color = if (r.jStr("customer").isBlank()) colors.textMuted else androidx.compose.ui.graphics.Color.Unspecified, maxLines = 2)
+                        val sold = r.jStr("customer").isNotBlank()
+                        cellText(r.jStr("customer").ifBlank { "Not sold" }, bold = sold, color = if (sold) colors.success else colors.warning, maxLines = 2)
                     },
                     ReportColumn("Template", ReportColWidth.Fixed(110.dp)) { r, _ ->
                         if (r.jStr("fitting_id").isNotBlank()) cellText(r.jStr("template_name").ifBlank { "Own list" }, maxLines = 2)
@@ -680,36 +948,55 @@ fun UnitFittingsScreen(
                     },
                     ReportColumn("Charge", ReportColWidth.Fixed(90.dp), TextAlign.End) { r, _ -> cellText(AmountFormat.formatOrDash(r.jNum("charge_total"))) },
                     ReportColumn("Voucher", ReportColWidth.Fixed(90.dp)) { r, _ -> cellText(r.jStr("vr_no").ifBlank { "-" }) },
-                    ReportColumn("", ReportColWidth.Fixed(80.dp)) { r, _ ->
+                    ReportColumn("", ReportColWidth.Fixed(120.dp)) { r, _ ->
                         ReportTableCell.Slot {
                             val id = r.jInt("unit_id") ?: 0
-                            Box(Modifier.padding(4.dp)) {
-                                SecondaryButton("Open", onClick = { viewModel.openUnit(id) }, compact = true, isLoading = state.busy == "u$id")
+                            val idle = state.busy.isEmpty()
+                            Row(Modifier.padding(4.dp)) {
+                                if (r.jStr("fitting_id").isNotBlank()) {
+                                    RowIconButton(
+                                        Icons.Rounded.Delete,
+                                        if (handedOver(r)) "This unit is handed over; its fittings list cannot be deleted." else "Delete fittings",
+                                        colors.danger, enabled = idle && !handedOver(r), isLoading = state.busy == "d$id",
+                                    ) { viewModel.askUnitDelete(r) }
+                                }
+                                RowIconButton(Icons.Rounded.Layers, "Set template on this unit", enabled = idle, isLoading = state.busy == "a$id") { viewModel.applyToUnit(r) }
+                                RowIconButton(Icons.Rounded.Edit, "Edit fittings", enabled = idle, isLoading = state.busy == "u$id") { viewModel.openUnit(id) }
                             }
                         }
                     },
                 )
                 ReportTable(
                     columns = columns,
-                    data = state.rows,
+                    data = inView.drop((page - 1) * FIT_PAGE).take(FIT_PAGE),
                     rowKey = { r, _ -> r.jStr("unit_id") },
                     showTable = state.building != null,
                     noDataMessage = "No units in this building.",
+                    below = { if (pages > 1) ListPager(page, pages, inView.size, viewModel::onPage) },
                     above = {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppSelectDropdown("Building", state.buildings, state.building, viewModel::onBuilding, placeholder = "Select a building")
                             if (state.building == null) return@Column
                             AppSelectDropdown("Template", state.templates, state.template, viewModel::onTemplate, placeholder = "Select a template")
                             val sizes = listOf(SelectorOption("", "All sizes")) + state.sizes.map { SelectorOption(numText(it), "${numText(it)} sft") }
-                            AppSelectDropdown("Size", sizes, sizes.firstOrNull { it.id == state.size }, viewModel::onSize)
+                            AppSelectDropdown("Unit type (size)", sizes, sizes.firstOrNull { it.id == state.size }, viewModel::onSize)
+                            val statuses = listOf(SelectorOption("", "All units"), SelectorOption("with", "Has a list"), SelectorOption("without", "No list"))
+                            AppSelectDropdown("List", statuses, statuses.firstOrNull { it.id == state.listStatus }, viewModel::onListStatus)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Switch(checked = state.replaceExisting, onCheckedChange = viewModel::onReplaceExisting)
+                                Text("Replace existing lists", color = colors.textOnScreenMuted)
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 PrimaryButton("Set on all units", onClick = viewModel::apply, isLoading = state.busy == "apply", modifier = Modifier.weight(1f))
                                 SecondaryButton(
-                                    "Clear all", onClick = { viewModel.askClear(true) }, enabled = state.withList > 0,
+                                    "Clear all", onClick = { viewModel.askClear(true) }, enabled = state.clearable > 0,
                                     isLoading = state.busy == "clear", modifier = Modifier.weight(1f),
                                 )
                             }
-                            Text("${state.rows.size} units, ${state.withList} with a list", style = MaterialTheme.typography.bodySmall, color = colors.textOnScreenMuted)
+                            Text("${inView.size} units, ${state.withList} with a list", style = MaterialTheme.typography.bodySmall, color = colors.textOnScreenMuted)
+                            if (state.size.isNotBlank() || state.listStatus.isNotBlank()) {
+                                SecondaryButton("Show all units", onClick = viewModel::showAllUnits, compact = true)
+                            }
                         }
                     },
                 )
@@ -719,16 +1006,52 @@ fun UnitFittingsScreen(
     }
 
     if (state.confirmClear) {
-        val count = state.size.toDoubleOrNull()?.let { s -> state.rows.count { it.jStr("fitting_id").isNotBlank() && it.jNum("size_sqft") == s } } ?: state.withList
         AppAlertDialog(
             title = "Clear all",
-            message = "Take the fittings list off $count unit(s)? Units with a buyer's change or a charge voucher are kept.",
+            message = "Take the fittings list off ${state.clearable} unit(s) without a charge voucher? Handed-over units and units with a charge voucher are kept — use a row's delete button for those.",
             confirmText = "Clear all",
             onConfirm = viewModel::clear,
             onDismiss = { viewModel.askClear(false) },
             dismissText = "Cancel",
             destructive = true,
             isLoading = state.busy == "clear",
+        )
+    }
+    if (state.confirmReplace) {
+        AppAlertDialog(
+            title = "Replace existing lists",
+            message = "${state.withList} unit(s) here already have a list. Replace it with this template? Units already handed over or carrying a charge voucher are kept.",
+            confirmText = "Replace",
+            onConfirm = { viewModel.applyAll(replaceFirst = true) },
+            onDismiss = viewModel::dismissReplace,
+            dismissText = "Cancel",
+            destructive = true,
+        )
+    }
+    state.unitApply?.let { r ->
+        AppAlertDialog(
+            title = "Set template on this unit",
+            message = "Replace the existing list on unit ${r.jStr("unit_no")} with this template? Its charge voucher, if any, will be voided; a handed-over unit is kept.",
+            confirmText = "Replace",
+            onConfirm = { viewModel.applyToUnit(r, confirmed = true) },
+            onDismiss = viewModel::dismissUnitApply,
+            dismissText = "Cancel",
+            destructive = true,
+        )
+    }
+    state.unitDelete?.let { r ->
+        val unit = r.jStr("unit_no")
+        val voucher = r.jStr("vr_no")
+        AppAlertDialog(
+            title = "Delete fittings",
+            message = if (voucher.isBlank()) "Take the fittings list off unit $unit? This cannot be undone."
+            else "Take the fittings list off unit $unit? Charge voucher $voucher will be voided with it. This cannot be undone.",
+            confirmText = "Delete",
+            onConfirm = viewModel::deleteUnit,
+            onDismiss = { viewModel.askUnitDelete(null) },
+            dismissText = "Cancel",
+            destructive = true,
+            isLoading = state.busy.startsWith("d"),
         )
     }
     if (state.confirmDiscard) {
@@ -769,12 +1092,21 @@ private fun UnitFittingEditor(open: OpenUnit, state: UnitFittingsUiState, viewMo
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(l.productName, fontWeight = AppFontWeight.SemiBold)
-                    if (l.brands.isNotBlank()) Text(l.brands, style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
-                    Text(
-                        "Qty ${l.qty} ${l.unit} · Default Rate ${AmountFormat.format(l.rate.toDoubleOrNull() ?: 0.0)}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    if (l.extra) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Extra item", fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { viewModel.removeLine(index) }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Remove item", tint = colors.danger)
+                            }
+                        }
+                    } else {
+                        Text(l.productName, fontWeight = AppFontWeight.SemiBold)
+                        if (l.brands.isNotBlank()) Text(l.brands, style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
+                        Text(
+                            "Qty ${l.qty} ${l.unit} · Default Rate ${AmountFormat.format(l.rate.toDoubleOrNull() ?: 0.0)}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SearchableSelectDropdown(
                             selected = l.newProductId.takeIf { it.isNotBlank() }?.let { SelectorOption(it, l.newProductName) },
@@ -805,6 +1137,7 @@ private fun UnitFittingEditor(open: OpenUnit, state: UnitFittingsUiState, viewMo
                 }
             }
         }
+        SecondaryButton("Add item", onClick = viewModel::addExtraItem, compact = true)
         if (open.lines.isNotEmpty()) {
             Text("Total change charge: ${AmountFormat.format(open.lines.sumOf { it.charge })}", fontWeight = AppFontWeight.SemiBold)
         }

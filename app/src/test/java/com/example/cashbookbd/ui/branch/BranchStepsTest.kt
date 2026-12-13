@@ -18,7 +18,7 @@ class BranchStepsTest {
             val shown = titles(type, admin = true)
             assertTrue(shown.containsAll(listOf("Real Estate Setup", "Hotel Setup", "Modules", "SaaS Setup")))
             // Only the permission-gated steps (Language, Face) can be missing: null permissions here.
-            assertEquals(all.filter { it != "Language Settings" && it != "Face Attendance" }, shown)
+            assertEquals(all.filter { it != "Language Settings" && it != "Attendance" }, shown)
         }
     }
 

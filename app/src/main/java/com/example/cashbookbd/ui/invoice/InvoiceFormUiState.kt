@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.data.repository.StockShortageWarning
 import com.example.cashbookbd.data.repository.TradingExtras
 import com.example.cashbookbd.data.repository.TxnSelection
@@ -25,6 +26,7 @@ data class InvoiceFormUiState(
     val autoFillPrice: Boolean = false,
     val showInvoiceNo: Boolean = false,
     val showInvoiceDate: Boolean = false,
+    val isReturn: Boolean = false,
     /** Electronics-inventory branch (id 2): adds a per-line serial field. */
     val isElectronics: Boolean = false,
     /** Trading-inventory branch (id 4): adds vehicle/order pickers and per-line warehouse/bag/variance. */
@@ -109,7 +111,9 @@ data class InvoiceFormUiState(
     val stockShortage: StockShortageWarning? = null,
     val sessionExpired: Boolean = false,
 ) {
-    val total: Double get() = lines.sumOf { it.amount }
+    /** The server rounds sales and purchase totals, not returns. */
+    val total: Double
+        get() = lines.sumOf { it.amount }.let { if (isReturn) it else AmountFormat.branchMoney(it) }
 
     val canAddLine: Boolean
         get() = selectedProduct != null &&

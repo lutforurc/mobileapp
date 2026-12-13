@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.quotation
 
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import com.example.cashbookbd.ui.components.Card
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
@@ -130,7 +132,7 @@ private fun qty(v: Double): String = when {
     else -> v.toString()
 }
 
-private enum class Confirm { REVISE, REJECT, EXPIRED_INVOICE }
+private enum class Confirm { REVISE, REJECT, EXPIRED_INVOICE, DELETE }
 
 private class QAction(@StringRes val label: Int, val icon: ImageVector, val tone: Color, val show: Boolean, val onClick: () -> Unit)
 
@@ -199,6 +201,7 @@ internal fun QuotationActions(
     }
     val toInvoice = { navController.navigate(QuotationMenu.createInvoice(id)) }
 
+    val deletedMessage = stringResource(R.string.quotation_deleted)
     val colors = MaterialTheme.appColors
     val canEdit = can(QuotationMenu.PERM_EDIT)
     // Every action the row offers: label, icon, tone (web QuotationActions), whether shown, what it does.
@@ -212,6 +215,8 @@ internal fun QuotationActions(
         QAction(R.string.quotation_action_mark_sent, Icons.AutoMirrored.Filled.Send, colors.action, status == 1 && canEdit) { setStatus(2) },
         QAction(R.string.quotation_action_mark_accepted, Icons.Filled.Check, colors.success, status in listOf(1, 2, 4) && canEdit) { setStatus(3) },
         QAction(R.string.quotation_action_mark_rejected, Icons.Filled.Close, colors.danger, status in 1..3 && canEdit) { confirm = Confirm.REJECT },
+        // Only a rejected or an expired quotation may be removed for good; the server refuses an invoiced one.
+        QAction(R.string.quotation_action_delete, Icons.Filled.Delete, colors.danger, (status == 4 || row.jBool("is_expired")) && (row.jLong("converted_sales_id") ?: 0L) == 0L && canEdit) { confirm = Confirm.DELETE },
     ).filter { it.show }
     val canInvoice = status in listOf(1, 2, 3, 7) && can(QuotationMenu.PERM_CONVERT)
     val invoiceClick = { if (row.jBool("is_expired")) confirm = Confirm.EXPIRED_INVOICE else toInvoice() }
@@ -263,6 +268,24 @@ internal fun QuotationActions(
             confirmText = "Create Invoice",
             onConfirm = { confirm = null; toInvoice() },
             onDismiss = { confirm = null },
+        )
+        Confirm.DELETE -> AppAlertDialog(
+            title = "Delete quotation permanently?",
+            message = "Quotation $no and its lines will be removed from the database for good. This cannot be undone.",
+            confirmText = "Delete Permanently",
+            onConfirm = {
+                post("quotation/delete/$id", JsonObject(), deletedMessage) {
+                    // The list reloads in place; the view has nothing left to show.
+                    if (compact) onChanged(null) else {
+                        Toast.makeText(context, deletedMessage, Toast.LENGTH_SHORT).show()
+                        navController.popBackStack()
+                        navController.navigate(QuotationMenu.ROUTE_LIST) { launchSingleTop = true }
+                    }
+                }
+            },
+            onDismiss = { confirm = null },
+            destructive = true,
+            isLoading = busy,
         )
         null -> Unit
     }

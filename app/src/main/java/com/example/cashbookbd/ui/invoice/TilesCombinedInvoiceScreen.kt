@@ -167,8 +167,8 @@ data class TilesCombinedUiState(
     /** A Tiles branch without "Have Warehouse" keeps one godown, picked for it. */
     val singleWarehouse: Boolean get() = branch?.isTilesBranch == true && !branch.haveWarehouse
 
-    val purchaseTotal: Double get() = lines.sumOf { it.qty * it.purchasePrice }
-    val salesTotal: Double get() = lines.sumOf { it.qty * it.salesPrice }
+    val purchaseTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.qty * it.purchasePrice })
+    val salesTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.qty * it.salesPrice })
 
     private fun n(v: String) = v.toDoubleOrNull() ?: 0.0
 

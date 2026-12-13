@@ -84,7 +84,7 @@ data class AddBranchUiState(
     val steps: List<BranchStep> get() = BranchForm.forBusinessType(roleSteps, values["business_type_id"], isAdministrator)
 
     val hasLanguageStep: Boolean get() = steps.any { it.title == "Language Settings" }
-    val hasFaceStep: Boolean get() = steps.any { it.title == "Face Attendance" }
+    val hasFaceStep: Boolean get() = steps.any { it.title == "Attendance" }
 
     /**
      * Both clears show under the same two conditions: the permission, and a
@@ -145,6 +145,7 @@ data class AddBranchUiState(
         BranchOptions.LEDGER_DISCOUNT_SPLIT -> BranchForm.ledgerDiscountSplitOptions
         BranchOptions.SCHEME_DUE_WEEKDAY -> BranchForm.schemeDueWeekdayOptions
         BranchOptions.DATE_FORMAT -> BranchForm.dateFormatOptions
+        BranchOptions.ROUNDING_MODE -> BranchForm.roundingModeOptions
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.invoice
 
+import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.HorizontalDivider
@@ -197,7 +198,11 @@ data class TilesInvoiceUiState(
     /** A tiles branch without "Have Warehouse" keeps one godown, picked for it. */
     val singleWarehouse: Boolean get() = branch?.isTilesBranch == true && branch.haveWarehouse.not()
 
-    val linesTotal: Double get() = lines.sumOf { it.qty * it.price }
+    /** The server rounds sales and purchase totals, not returns. */
+    val linesTotal: Double
+        get() = lines.sumOf { it.qty * it.price }.let {
+            if (kind == TilesInvoiceKind.SALES || kind == TilesInvoiceKind.PURCHASE) AmountFormat.branchMoney(it) else it
+        }
 
     private fun n(s: String) = s.toDoubleOrNull() ?: 0.0
 

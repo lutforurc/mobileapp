@@ -140,6 +140,7 @@ enum class BranchOptions {
     LEDGER_DISCOUNT_SPLIT,
     SCHEME_DUE_WEEKDAY,
     DATE_FORMAT,
+    ROUNDING_MODE,
 }
 
 /**
@@ -841,6 +842,10 @@ object BranchForm {
                     "decimal_places", "Decimal Places", KeyboardType.Number,
                     description = "How many digits after the point every amount is shown with. 0 rounds to whole Taka.",
                 ),
+                BranchField.Choice(
+                    "rounding_mode", "Rounding", BranchOptions.ROUNDING_MODE,
+                    description = "How an invoice total, discount and payment with more digits than Decimal Places is rounded. Saved with Update.",
+                ),
                 // Payroll: only for a branch that exists (the web's formData.id).
                 BranchField.Section(
                     "Payroll",
@@ -988,7 +993,7 @@ object BranchForm {
             ),
         ),
         BranchStep(
-            title = "Face Attendance",
+            title = "Attendance",
             summary = "Face terminals: whether their punches are approved as they land, and how long the raw punch log is kept.",
             fields = emptyList(),
             anyOf = listOf("hrm.attendance.device.manage"),
@@ -1187,6 +1192,12 @@ object BranchForm {
         SelectorOption(id = "right", label = "Right Side"),
         SelectorOption(id = "left", label = "Left Side"),
         SelectorOption(id = "top", label = "Top (above the heading)"),
+    )
+
+    val roundingModeOptions = listOf(
+        SelectorOption(id = "normal", label = "Normal (.5 and above goes up)"),
+        SelectorOption(id = "up", label = "Always up"),
+        SelectorOption(id = "down", label = "Always down (drop the fraction)"),
     )
 
     val ledgerDiscountSplitOptions = listOf(

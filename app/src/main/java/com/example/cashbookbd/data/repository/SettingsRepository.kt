@@ -93,6 +93,7 @@ class SettingsRepository(
                     userPhotoUrl = payload?.user?.profilePhoto?.takeIf { it.isNotBlank() },
                     transactionDate = payload?.trxDt?.takeIf { it.isNotBlank() },
                     decimalPlaces = payload?.branch?.decimalPlaces?.trim()?.toIntOrNull(),
+                    roundingMode = payload?.branch?.roundingMode?.trim(),
                     dateFormat = payload?.branch?.dateFormat?.trim()?.takeIf { it.isNotEmpty() },
                     // The web gates the Product List's opening columns on == 1.
                     openingOngoing = payload?.branch?.isOpening?.trim()?.toDoubleOrNull() == 1.0,

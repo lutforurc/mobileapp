@@ -99,6 +99,7 @@ class InvoiceFormViewModel(
             showVehicleNumber = !(isElectronics && spec?.kind == InvoiceKind.SALES),
             showExtraCharges = isElectronics && spec?.kind == InvoiceKind.SALES,
             allowBlankAmount = isTrading && spec?.isReturn != true,
+            isReturn = spec?.isReturn == true,
         )
     )
     val uiState: StateFlow<InvoiceFormUiState> = _uiState.asStateFlow()
@@ -243,6 +244,7 @@ class InvoiceFormViewModel(
                 showVehicleNumber = !(isElectronics && spec?.kind == InvoiceKind.SALES),
                 showExtraCharges = isElectronics && spec?.kind == InvoiceKind.SALES,
                 allowBlankAmount = isTrading && spec?.isReturn != true,
+                isReturn = spec?.isReturn == true,
             )
         }
     }

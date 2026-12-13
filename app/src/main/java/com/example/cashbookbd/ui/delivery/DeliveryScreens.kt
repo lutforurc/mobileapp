@@ -1700,7 +1700,7 @@ private fun QtyProblemText(problem: QtyProblem?, max: Double) {
 
 /** Previous / Next under Recent Deliveries. */
 @Composable
-private fun ListPager(page: Int, pages: Int, total: Int, onPage: (Int) -> Unit) {
+internal fun ListPager(page: Int, pages: Int, total: Int, onPage: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         LinkButton(text = stringResource(R.string.delivery_page_prev), onClick = { onPage(page - 1) }, enabled = page > 1)
         Text(stringResource(R.string.delivery_page_of, page, pages, total), style = MaterialTheme.typography.bodySmall)
