@@ -15,6 +15,7 @@ object MenuPermissions {
             "year.closing.run",
             "budget.view",
             "cash.received.create",
+            "due.collection",
             "cash.payment.create",
             "bank.received.create",
             "bank.payment.create",

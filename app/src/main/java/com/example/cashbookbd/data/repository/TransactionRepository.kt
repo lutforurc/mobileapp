@@ -241,6 +241,23 @@ class TransactionRepository(
         )
     }
 
+    /** One party's receipt: the single row the Cash Received screen would post. */
+    suspend fun receiveDue(coa4Id: String, name: String, amount: String, remarks: String): Resource<String> = postForMessage {
+        api.postArray(
+            "trading/cash/received",
+            JsonArray().apply {
+                add(JsonObject().apply {
+                    addProperty("id", System.currentTimeMillis())
+                    addProperty("mtmId", "")
+                    addProperty("account", coa4Id)
+                    addProperty("accountName", name)
+                    addProperty("remarks", remarks.trim())
+                    addProperty("amount", amount.trim())
+                })
+            },
+        )
+    }
+
     /**
      * Head Office Cash Received/Payment: the rows wrapped with the chosen
      * branch/project meta, POSTed to [endpoint] (`accounts/received|payment`).

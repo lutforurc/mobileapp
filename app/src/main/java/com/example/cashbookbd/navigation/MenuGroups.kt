@@ -86,7 +86,7 @@ object MenuGroups {
     )
 
     private val TRANSACTION = listOf(
-        Group("Cash", listOf("cashReceived", "cashPayment")),
+        Group("Cash", listOf("cashReceived", "dueCollection", "cashPayment")),
         Group("Bank", listOf("bankReceived", "bankPayment", "bankReconciliation", "chequeRegister")),
         Group(
             "Journal & Others",

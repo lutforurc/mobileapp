@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,6 +92,20 @@ fun CustomerListScreen(
     val canDeleteVoucher = Permissions.hasAny(sessionState.permissions, listOf("voucher.delete"))
     // The full Edit Customer form rides cs.edit, like the web's edit button.
     val canEditCustomer = Permissions.hasAny(sessionState.permissions, listOf("cs.edit"))
+    // Head office takes money from branches on its own screen.
+    val canReceive = Permissions.hasAny(sessionState.permissions, listOf("customer.receive")) &&
+        sessionState.settings?.businessTypeId != 1
+    var receiveRow by remember { mutableStateOf<CustomerRow?>(null) }
+    receiveRow?.let { row ->
+        ReceiveDueDialog(
+            row = row,
+            onDismiss = { receiveRow = null },
+            onSaved = {
+                receiveRow = null
+                viewModel.load(state.currentPage)
+            },
+        )
+    }
     // The branch's "Opening ongoing" flag: off, the web list drops the Opening
     // column — its input, voucher link and Delete — leaving only the ledger page.
     val openingEnabled = sessionState.settings?.openingOngoing == true
@@ -238,6 +253,8 @@ fun CustomerListScreen(
                             openingEnabled = openingEnabled,
                             canDeleteVoucher = canDeleteVoucher,
                             canEditCustomer = canEditCustomer,
+                            canReceive = canReceive && !openingEnabled,
+                            onReceive = { receiveRow = it },
                             onEdit = viewModel::startEdit,
                             onEditCustomer = { row ->
                                 navController.navigate("${Routes.CUSTOMER_EDIT}/${row.id}")
@@ -307,6 +324,8 @@ private fun customerColumns(
     onOpenLedger: (CustomerRow) -> Unit,
     onDeleteOpening: (CustomerRow) -> Unit,
     onHistory: (CustomerRow) -> Unit,
+    canReceive: Boolean,
+    onReceive: (CustomerRow) -> Unit,
 ): List<ReportColumn<CustomerRow>> {
     val onScreen = MaterialTheme.colorScheme.onBackground
     // "All" answers one page, so there is no offset to add.
@@ -369,8 +388,26 @@ private fun customerColumns(
             )
         },
         // The party's ledger, signed; a nought (or no ledger) reads as a dash.
-        ReportColumn("Balance", ReportColWidth.Fixed(110.dp), TextAlign.End) { row, _ ->
-            cellText(com.example.cashbookbd.core.AmountFormat.formatOrDash(row.balance), align = TextAlign.End, color = onScreen)
+        ReportColumn("Balance", ReportColWidth.Fixed(if (canReceive) 190.dp else 110.dp), TextAlign.End) { row, _ ->
+            if (canReceive && row.balance > 0 && row.coa4Id.isNotBlank()) {
+                ReportTableCell.Slot {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.TextButton(onClick = { onReceive(row) }) { Text("Receive") }
+                        Text(
+                            com.example.cashbookbd.core.AmountFormat.format(row.balance),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = onScreen,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            } else {
+                cellText(com.example.cashbookbd.core.AmountFormat.formatOrDash(row.balance), align = TextAlign.End, color = onScreen)
+            }
         },
         ReportColumn("Action", ReportColWidth.Fixed(168.dp), TextAlign.Center) { row, _ ->
             ReportTableCell.Slot {

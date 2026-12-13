@@ -587,6 +587,7 @@ object Routes {
     const val BANK_OPENING = "customers/bank-opening"
     const val AREA_INFORMATION = "customers/area-information"
     const val AREA_MEMBERS = "reports/area-members"
+    const val TRANSACTION_DUE_COLLECTION = "transaction/due-collection"
 
     /** Add CoA L3 form, opened from the CoA L3 list's "New COA L3" button. */
     const val COA_L3_ADD = "coa/l3/add"
@@ -875,6 +876,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         onLogout = backToLogin,
                     )
                 }
+            }
+        }
+
+        composable(Routes.TRANSACTION_DUE_COLLECTION) {
+            PermissionGate(anyOf = listOf("due.collection")) {
+                com.example.cashbookbd.ui.customer.DueCollectionScreen(
+                    navController = navController,
+                    onLogout = backToLogin,
+                )
             }
         }
 

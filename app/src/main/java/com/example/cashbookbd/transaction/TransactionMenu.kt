@@ -43,6 +43,8 @@ object TransactionMenu {
         TransactionItem("yearClosing", "Year Closing", listOf("year.closing.run"), shownFor = { it.yearClosingEnabled }),
         TransactionItem("budget", "Budget", listOf("budget.view")),
         TransactionItem("cashReceived", "Cash Received", listOf("cash.received.create"), shownFor = separateReceived),
+        // Head office takes money from branches, not customers.
+        TransactionItem("dueCollection", "Due Collection", listOf("due.collection"), shownFor = { it.businessTypeId != 1 }),
         TransactionItem("cashPayment", "Cash Payment", listOf("cash.payment.create"), shownFor = separatePayment),
         TransactionItem("bankReceived", "Bank Received", listOf("bank.received.create"), shownFor = separateReceived),
         TransactionItem("bankPayment", "Bank Payment", listOf("bank.payment.create"), shownFor = separatePayment),

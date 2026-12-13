@@ -97,6 +97,7 @@ private fun NavHostController.openTransaction(item: TransactionItem) {
         // The web's Installments page (receive per row) — the Due Installments
         // report stays under Reports.
         item.key == "installments" -> Routes.INSTALLMENTS
+        item.key == "dueCollection" -> Routes.TRANSACTION_DUE_COLLECTION
         item.key == "purchaseAdvance" -> Routes.PURCHASE_ADVANCE
         item.key == "interBranchTransfers" -> INTER_BRANCH_ROUTE
         item.key == com.example.cashbookbd.hotel.HotelMenu.ASSET_PURCHASE_KEY ->

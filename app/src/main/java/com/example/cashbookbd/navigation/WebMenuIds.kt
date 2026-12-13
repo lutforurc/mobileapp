@@ -40,6 +40,7 @@ object WebMenuIds {
         "yearClosing" to "accounts/year-closing",
         "budget" to "accounts/budget",
         "cashReceived" to "cash_receive",
+        "dueCollection" to "due_collection",
         "cashPayment" to "accounts/cash/payment",
         "bankReceived" to "accounts/bank/receive",
         "bankPayment" to "accounts/bank/payment",

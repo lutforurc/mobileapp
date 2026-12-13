@@ -293,6 +293,8 @@ class CustomerRepository(
         search: String,
         /** Client Type, applied server-side before paging (web 48ae21bd); blank = every party. */
         partyTypeId: String = "",
+        /** Only parties that owe the branch (Due Collection). */
+        duesOnly: Boolean = false,
     ): Resource<CustomerPage> = withContext(ioDispatcher) {
         try {
             val response = api.post(
@@ -303,6 +305,7 @@ class CustomerRepository(
                     put("search", search.trim())
                     // Absent rather than empty: the server's own "no filter".
                     if (partyTypeId.isNotBlank()) put("party_type_id", partyTypeId)
+                    if (duesOnly) put("dues_only", "1")
                 },
             )
             if (response.code() == HTTP_UNAUTHORIZED) {
