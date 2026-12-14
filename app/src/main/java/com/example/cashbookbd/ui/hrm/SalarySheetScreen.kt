@@ -325,6 +325,22 @@ fun SalarySheetScreen(
                         isLoading = state.isLoading,
                     )
                 }
+                // The yearly papers of the searched branch and year.
+                val branch = state.selectedBranch
+                if (branch != null && state.loaded && state.rows.isNotEmpty()) {
+                    var printError by remember { mutableStateOf<String?>(null) }
+                    Spacer(Modifier.height(8.dp))
+                    YearlySalaryPrintButton(
+                        branchId = branch.id,
+                        branchName = branch.name,
+                        year = state.year,
+                        rows = state.rows,
+                        onError = { printError = it },
+                    )
+                    printError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 state.message?.let {
                     Spacer(Modifier.height(8.dp))
                     Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)

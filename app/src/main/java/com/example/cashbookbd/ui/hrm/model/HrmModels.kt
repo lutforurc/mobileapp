@@ -319,3 +319,33 @@ sealed interface AttendanceSaveResult {
     /** 422 `approved_entry`: the day is approved; re-send with confirm_approved. */
     data class ApprovedEntry(val message: String) : AttendanceSaveResult
 }
+
+/** One month of an employee's salary in the yearly report. */
+data class YearMonth(
+    val gross: Double = 0.0,
+    val overtime: Double = 0.0,
+    val loan: Double = 0.0,
+    val attendance: Double = 0.0,
+    val net: Double = 0.0,
+    val paid: Double = 0.0,
+)
+
+data class YearBonus(val amount: Double, val paid: Double)
+
+data class YearLoan(val taken: Double, val recovered: Double)
+
+/** A line of `hrms/salary-sheet-yearly`; the maps are keyed 0 (January) to 11. */
+data class YearEmployee(
+    val key: String,
+    val name: String,
+    val nameLocal: String,
+    val designation: String,
+    val department: String,
+    val cardNo: String,
+    val mobile: String,
+    val address: String,
+    val months: Map<Int, YearMonth>,
+    val bonus: Map<Int, YearBonus>,
+    val loanOpening: Double,
+    val loans: Map<Int, YearLoan>,
+)

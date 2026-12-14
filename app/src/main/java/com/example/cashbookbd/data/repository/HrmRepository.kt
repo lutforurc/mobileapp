@@ -16,6 +16,10 @@ import com.example.cashbookbd.ui.hrm.model.WeeklyHolidayPolicy
 import com.example.cashbookbd.ui.hrm.model.SalaryDetailRow
 import com.example.cashbookbd.ui.hrm.model.SalarySheetDetail
 import com.example.cashbookbd.ui.hrm.model.SalarySheetSummary
+import com.example.cashbookbd.ui.hrm.model.YearBonus
+import com.example.cashbookbd.ui.hrm.model.YearEmployee
+import com.example.cashbookbd.ui.hrm.model.YearLoan
+import com.example.cashbookbd.ui.hrm.model.YearMonth
 import com.example.cashbookbd.ui.hrm.model.BonusEmployee
 import com.example.cashbookbd.ui.hrm.model.EmployeeDetail
 import com.example.cashbookbd.ui.hrm.model.EmployeeSettings
@@ -984,6 +988,60 @@ class HrmRepository(
         }
         val response = api.post("hrms/salary-generate", body)
         parseMessage(response, fallback = "Salary generated successfully")
+    }
+
+    /** A year of salary, bonus and loan per employee, added up by the server. */
+    suspend fun salarySheetYearly(
+        branchId: Long,
+        yearId: Int,
+    ): Resource<List<YearEmployee>> = request {
+        val body = JsonObject().apply {
+            addProperty("branch_id", branchId)
+            addProperty("year_id", yearId.toString())
+        }
+        val response = api.post("hrms/salary-sheet-yearly", body)
+        parseEnvelope(response) { payload ->
+            // Months arrive keyed 1..12 — or as an empty array when there are none.
+            fun <T> byMonth(row: JsonObject, key: String, read: (JsonObject) -> T): Map<Int, T> {
+                val element = row.get(key)
+                val entries: List<Pair<Int, JsonElement>> = when {
+                    element == null -> emptyList()
+                    element.isJsonObject -> element.asJsonObject.entrySet()
+                        .mapNotNull { (month, value) -> month.toIntOrNull()?.let { it - 1 to value } }
+                    element.isJsonArray -> element.asJsonArray.mapIndexed { index, value -> index - 1 to value }
+                    else -> emptyList()
+                }
+                return entries.mapNotNull { (month, value) ->
+                    value.asObjectOrNull()?.let { month to read(it) }
+                }.toMap()
+            }
+            rowsOf(payload).mapNotNull { row ->
+                val obj = row.asObjectOrNull() ?: return@mapNotNull null
+                YearEmployee(
+                    key = obj.text("key").orEmpty(),
+                    name = obj.text("name").orEmpty(),
+                    nameLocal = obj.text("nameLocal").orEmpty(),
+                    designation = obj.text("designation").orEmpty(),
+                    department = obj.text("department").orEmpty(),
+                    cardNo = obj.text("cardNo").orEmpty(),
+                    mobile = obj.text("mobile").orEmpty(),
+                    address = obj.text("address").orEmpty(),
+                    months = byMonth(obj, "months") {
+                        YearMonth(
+                            gross = it.number("gross"),
+                            overtime = it.number("overtime"),
+                            loan = it.number("loan"),
+                            attendance = it.number("attendance"),
+                            net = it.number("net"),
+                            paid = it.number("paid"),
+                        )
+                    },
+                    bonus = byMonth(obj, "bonus") { YearBonus(it.number("amount"), it.number("paid")) },
+                    loanOpening = obj.number("loanOpening"),
+                    loans = byMonth(obj, "loans") { YearLoan(it.number("taken"), it.number("recovered")) },
+                )
+            }
+        }
     }
 
     /** The salary sheet list — one row per generated voucher/month. */
