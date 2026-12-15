@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="why_failed_button">Why did this fail?</string>
+    <string name="why_failed_title">Why did this fail?</string>
+    <string name="why_failed_server_said">The system said</string>
+    <string name="why_failed_reason">Reason</string>
+    <string name="why_failed_fix">What you can do</string>
+    <string name="why_failed_unknown">We do not know the cause of this yet. Report it to the owner so it can be looked at.</string>
+    <string name="why_failed_report">Report to owner</string>
+    <string name="why_failed_note_label">What were you doing? (optional)</string>
+    <string name="why_failed_note_hint">A few words help us find the cause.</string>
+    <string name="why_failed_send_note">Only the message above, this screen and the voucher number are sent, never amounts.</string>
+    <string name="why_failed_sending">Sending…</string>
+    <string name="why_failed_sent">Thank you. The owner has been told.</string>
+    <string name="why_failed_send_failed">The report could not be sent. Please try again.</string>
+    <string name="why_failed_close">Close</string>
+    <string name="why_failed_see_my_reports">See my reports</string>
+    <string name="why_failed_my_reports">My reports</string>
+    <string name="why_failed_no_reports">You have not sent any report yet.</string>
+    <string name="why_failed_owner_reply">Owner reply</string>
+    <string name="why_failed_mine_failed">Your reports could not be loaded.</string>
+    <string name="why_failed_status_open">Open</string>
+    <string name="why_failed_status_seen">Seen</string>
+    <string name="why_failed_status_solved">Solved</string>
+</resources>

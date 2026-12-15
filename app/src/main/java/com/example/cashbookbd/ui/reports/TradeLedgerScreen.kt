@@ -501,22 +501,7 @@ fun TradeLedgerScreen(
                             onSearch = { viewModel.apply() },
                         ),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PickerField(
-                            label = "Start Date",
-                            value = state.startDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { pickTradeDate(context, state.startDate, viewModel::onStartDate) },
-                        )
-                        PickerField(
-                            label = "End Date",
-                            value = state.endDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { pickTradeDate(context, state.endDate, viewModel::onEndDate) },
-                        )
-                    }
+                    DateRangeFields(state.startDate, state.endDate, viewModel::onStartDate, viewModel::onEndDate)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PrimaryButton(
                             text = "Apply",

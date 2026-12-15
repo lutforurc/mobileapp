@@ -141,7 +141,9 @@ class MainActivity : ComponentActivity() {
                         // Signed in but no company yet: the business form, and
                         // never the shell (the server refuses its every call).
                         com.example.cashbookbd.ui.onboarding.BusinessRequiredGate {
-                            AppNavigation()
+                            com.example.cashbookbd.ui.whyfailed.WhyFailedHost {
+                                AppNavigation()
+                            }
                         }
                     }
                     }

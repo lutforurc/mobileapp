@@ -29,6 +29,8 @@ fun KpiTile(
     accent: Color? = null,
     caption: String? = null,
     sparkline: List<Double>? = null,
+    /** A second muted line under the caption (e.g. last month's figure). */
+    secondary: String? = null,
 ) {
     SummaryTile(modifier = modifier) {
         Text(
@@ -47,6 +49,13 @@ fun KpiTile(
         if (!caption.isNullOrBlank()) {
             Text(
                 text = caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!secondary.isNullOrBlank()) {
+            Text(
+                text = secondary,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

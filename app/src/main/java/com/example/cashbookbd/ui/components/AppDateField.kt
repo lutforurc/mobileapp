@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberDatePickerState
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -25,10 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.R
+import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.SheetCornerRadius
 import com.example.cashbookbd.ui.theme.appColors
@@ -127,6 +130,10 @@ fun AppDatePickerDialog(
     val state = rememberDatePickerState(
         initialSelectedDateMillis = (current ?: SimpleDate.today()).toUtcMillis(),
     )
+    // A range counts from the branch's business date and the company's financial year.
+    val settings = ServiceLocator.provideSessionManager(LocalContext.current.applicationContext).state.value.settings
+    val presetBase = if (onRangePicked != null) SimpleDate.fromDisplay(settings?.transactionDate) ?: SimpleDate.today() else SimpleDate.today()
+    val fyStart = settings?.fyStartMonth?.takeIf { it in 1..12 } ?: 7
     val app = MaterialTheme.appColors
     val colors = DatePickerDefaults.colors(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -167,9 +174,9 @@ fun AppDatePickerDialog(
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                datePresets(SimpleDate.today(), range = onRangePicked != null).forEach { preset ->
+                datePresets(presetBase, range = onRangePicked != null, fyStartMonth = fyStart).forEach { preset ->
                     SecondaryButton(
-                        text = preset.label,
+                        text = stringResource(preset.labelRes),
                         onClick = {
                             if (onRangePicked != null) onRangePicked(preset.start, preset.end)
                             else onPicked(preset.start)
@@ -185,23 +192,26 @@ fun AppDatePickerDialog(
 }
 
 /** One quick choice in the date dialog; a single-date preset has [start] == [end]. */
-internal data class DatePreset(val label: String, val start: SimpleDate, val end: SimpleDate)
+internal data class DatePreset(@StringRes val labelRes: Int, val start: SimpleDate, val end: SimpleDate)
 
 /**
- * The presets offered on [today]. "This month" runs from the 1st to today (a
- * report never needs the days that have not happened); "Last month" is the
- * whole previous calendar month.
+ * The presets offered on [today] (a range uses the branch's business date).
+ * Same list and maths as the web's datePresets.ts: "This month" runs from the
+ * 1st to today, "Last month" is the whole previous calendar month, "This
+ * financial year" runs from the 1st of [fyStartMonth] to today.
  */
-internal fun datePresets(today: SimpleDate, range: Boolean): List<DatePreset> {
+internal fun datePresets(today: SimpleDate, range: Boolean, fyStartMonth: Int = 7): List<DatePreset> {
     val yesterday = today.plusDays(-1)
     val monthStart = today.copy(day = 1)
     val lastMonthEnd = monthStart.plusDays(-1)
+    val fyYear = if (today.month >= fyStartMonth) today.year else today.year - 1
     return listOf(
-        DatePreset("Today", today, today),
-        DatePreset("Yesterday", yesterday, yesterday),
+        DatePreset(R.string.preset_today, today, today),
+        DatePreset(R.string.preset_yesterday, yesterday, yesterday),
     ) + if (!range) emptyList() else listOf(
-        DatePreset("This month", monthStart, today),
-        DatePreset("Last month", lastMonthEnd.copy(day = 1), lastMonthEnd),
+        DatePreset(R.string.preset_this_month, monthStart, today),
+        DatePreset(R.string.preset_last_month, lastMonthEnd.copy(day = 1), lastMonthEnd),
+        DatePreset(R.string.preset_this_fy, SimpleDate(fyYear, fyStartMonth, 1), today),
     )
 }
 

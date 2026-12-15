@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_month_sales">This Month\'s Sales</string>
+    <string name="dashboard_month_purchase">This Month\'s Purchase</string>
+    <string name="dashboard_last_month_same_days">Last month, same days</string>
+    <string name="dashboard_qa_cash_received">Cash Received</string>
+    <string name="dashboard_qa_cash_payment">Cash Payment</string>
+    <string name="dashboard_qa_sales">Sales</string>
+    <string name="dashboard_qa_purchase">Purchase</string>
+    <string name="dashboard_qa_new_customer">New Customer</string>
+</resources>

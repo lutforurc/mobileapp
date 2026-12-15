@@ -34,6 +34,9 @@ enum class CellFormat {
      * OUTSTANDING; direction is the order type, not a minus sign.
      */
     ORDER_OUTSTANDING,
+
+    /** Minutes said as days, hours, minutes: 13312 -> "9d 5h 52m" (web 9981da2e). */
+    MINUTE_SPAN,
 }
 
 /**
@@ -416,6 +419,8 @@ object AppLists {
                 AppListColumn("branch", "Branch"),
                 // The web stacks the phone under the email in the same column.
                 AppListColumn("email", "Email", sublineKey = "phone"),
+                // Last Transaction Date (web c4fd4cf2; API ce368d2e).
+                AppListColumn("last_transaction_date", "LTD", format = CellFormat.DATE_DMY),
             ),
             // Company User is gated on company.user in the web sidebar, matching
             // its Admin menu entry.
@@ -1454,6 +1459,7 @@ object AppLists {
                 AppListColumn("mapped_employees", "Employees", numeric = true),
                 AppListColumn("punch_total", "Punches", numeric = true),
                 AppListColumn("last_seen_at", "Last Contact"),
+                AppListColumn("minutes_since_seen", "Offline For", format = CellFormat.MINUTE_SPAN),
                 AppListColumn("status", "Status", valueMap = mapOf("1" to "On", "0" to "Off")),
             ),
             anyOf = listOf("hrm.attendance.device.manage"),

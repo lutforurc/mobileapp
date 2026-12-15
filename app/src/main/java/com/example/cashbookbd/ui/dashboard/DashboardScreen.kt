@@ -210,6 +210,7 @@ fun DashboardScreen(
                                 rowActions = uiState.rowActions,
                                 onReceive = viewModel::onReceive,
                                 allows = allows,
+                                navController = navController,
                             )
                     }
                 },
@@ -361,6 +362,7 @@ private fun DashboardContent(
     onReceive: (ReceivedFromHo) -> Unit,
     /** Roles → Dashboard Cards, by the app's card id (see [DashboardCardIds]). */
     allows: (String) -> Boolean = { true },
+    navController: NavHostController? = null,
 ) {
     // The user's saved order over the widgets this dashboard has; the web's
     // Compact density tightens the gaps.
@@ -383,6 +385,9 @@ private fun DashboardContent(
         ),
         verticalArrangement = Arrangement.spacedBy(if (compact) Spacing.md else Spacing.xl),
     ) {
+        // The web's QuickActions strip, above everything else.
+        if (navController != null) item { QuickActions(navController) }
+
         // The web's KPI row sits above the widget grid — only its hidden flag
         // counts, its saved order position is ignored.
         if (summary != null && "kpi-row" !in prefs.hidden) {
@@ -642,6 +647,8 @@ private fun KpiStrip(
         listOf(
             KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
             KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
+            KpiSpec(stringResource(R.string.dashboard_month_sales), "monthSales", money = true, monthly = true),
+            KpiSpec(stringResource(R.string.dashboard_month_purchase), "monthPurchase", money = true, monthly = true),
         )
     } else {
         listOf(
@@ -649,6 +656,8 @@ private fun KpiStrip(
             KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
             KpiSpec(stringResource(R.string.dashboard_new_customers), "newCustomers", money = false),
             KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
+            KpiSpec(stringResource(R.string.dashboard_month_sales), "monthSales", money = true, monthly = true),
+            KpiSpec(stringResource(R.string.dashboard_month_purchase), "monthPurchase", money = true, monthly = true),
         )
     }
     // The web's tile ids are "kpi-" + the summary key ("kpi-sales", "kpi-newCustomers", …).
@@ -678,6 +687,9 @@ private fun KpiStrip(
                     },
                 ),
                 sparkline = kpi.spark,
+                secondary = if (spec.monthly) {
+                    stringResource(R.string.dashboard_last_month_same_days) + ": " + kpiValue(kpi.previous, spec.money)
+                } else null,
             )
         }
     }
@@ -688,6 +700,8 @@ private data class KpiSpec(
     val label: String,
     val key: String,
     val money: Boolean,
+    /** Month tiles also print last month's figure up to the same day. */
+    val monthly: Boolean = false,
 )
 
 /** KPI figures round first; a rounded zero prints "-" (owner 2026-12-07: a nought is a dash). */

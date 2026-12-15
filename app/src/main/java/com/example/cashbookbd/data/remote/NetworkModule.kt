@@ -97,6 +97,8 @@ object NetworkModule {
             .addInterceptor(SubscriptionBlockInterceptor())
             // 409/10040: signed in, no company yet -- the business form takes over.
             .addInterceptor(BusinessRequiredInterceptor(tokenProvider))
+            // Remembers the server's refusal sentence for the "Why did this fail?" button.
+            .addInterceptor(RefusalInterceptor())
             .addInterceptor(logging)
             .build()
     }

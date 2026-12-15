@@ -461,6 +461,9 @@ class AppListRepository(
         element == null || element.isJsonNull -> "-"
         cellFormat == CellFormat.DATE_DMY -> formatDayMonthYear(element)
         cellFormat == CellFormat.DAY_SPAN -> formatDaySpan(element)
+        cellFormat == CellFormat.MINUTE_SPAN ->
+            element.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+                ?.let { com.example.cashbookbd.core.MinutesSpan.format(it.toLong()) } ?: "-"
         element.isJsonPrimitive -> {
             val text = element.asString
             // Status-style codes ("1" -> "Active", "true" -> "Active") first —

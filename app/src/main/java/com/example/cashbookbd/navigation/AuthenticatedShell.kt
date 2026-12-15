@@ -701,6 +701,16 @@ private val QuickUnifiedFallback = mapOf(
     com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY to "cashPayment",
 )
 
+/** The route a "New entry" voucher opens (shared by the sheet and the dashboard's quick actions). */
+internal fun quickEntryRoute(key: String, isTiles: Boolean): String = when {
+    key == "sales" && isTiles -> ParityRoutes.TILES_SALES
+    key == "purchase" && isTiles -> ParityRoutes.TILES_PURCHASE
+    key == com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY -> com.example.cashbookbd.hotel.HotelMenu.ROUTE_RECEIVED_ENTRY
+    key == com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY -> com.example.cashbookbd.hotel.HotelMenu.ROUTE_PAYMENT_ENTRY
+    key == "sales" || key == "purchase" -> Routes.invoiceView(key)
+    else -> Routes.txnView(key)
+}
+
 /**
  * The bottom navigation: Home, Invoice, New entry, Reports and More (the
  * drawer) — five equal items. A destination the user may not open is left out
@@ -918,13 +928,7 @@ private fun NewEntrySheet(
                 com.example.cashbookbd.ui.components.MenuListRow(
                     title = item.title,
                     onClick = {
-                        onOpen(
-                            when {
-                                item.key == "sales" && isTiles -> ParityRoutes.TILES_SALES
-                                item.key == "purchase" && isTiles -> ParityRoutes.TILES_PURCHASE
-                                else -> Routes.invoiceView(item.key)
-                            },
-                        )
+                        onOpen(quickEntryRoute(item.key, isTiles))
                     },
                 )
             }
@@ -932,15 +936,7 @@ private fun NewEntrySheet(
                 com.example.cashbookbd.ui.components.MenuListRow(
                     title = item.title,
                     onClick = {
-                        onOpen(
-                            when (item.key) {
-                                com.example.cashbookbd.hotel.HotelMenu.RECEIVED_ENTRY_KEY ->
-                                    com.example.cashbookbd.hotel.HotelMenu.ROUTE_RECEIVED_ENTRY
-                                com.example.cashbookbd.hotel.HotelMenu.PAYMENT_ENTRY_KEY ->
-                                    com.example.cashbookbd.hotel.HotelMenu.ROUTE_PAYMENT_ENTRY
-                                else -> Routes.txnView(item.key)
-                            },
-                        )
+                        onOpen(quickEntryRoute(item.key, isTiles))
                     },
                 )
             }

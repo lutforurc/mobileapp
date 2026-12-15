@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="why_failed_button">কেন হলো না?</string>
+    <string name="why_failed_title">কেন হলো না?</string>
+    <string name="why_failed_server_said">সিস্টেম বলেছে</string>
+    <string name="why_failed_reason">কারণ</string>
+    <string name="why_failed_fix">আপনি যা করতে পারেন</string>
+    <string name="why_failed_unknown">এই সমস্যার কারণ আমাদের এখনো জানা নেই। মালিককে জানান, যাতে বিষয়টি দেখা যায়।</string>
+    <string name="why_failed_report">মালিককে জানান</string>
+    <string name="why_failed_note_label">আপনি কী করছিলেন? (ঐচ্ছিক)</string>
+    <string name="why_failed_note_hint">দু-এক কথায় লিখলে কারণ খুঁজতে সুবিধা হয়।</string>
+    <string name="why_failed_send_note">শুধু উপরের বার্তা, এই স্ক্রিন ও ভাউচার নম্বর পাঠানো হয় — কোনো টাকার অঙ্ক নয়।</string>
+    <string name="why_failed_sending">পাঠানো হচ্ছে…</string>
+    <string name="why_failed_sent">ধন্যবাদ। মালিককে জানানো হয়েছে।</string>
+    <string name="why_failed_send_failed">রিপোর্ট পাঠানো গেল না। আবার চেষ্টা করুন।</string>
+    <string name="why_failed_close">বন্ধ করুন</string>
+    <string name="why_failed_see_my_reports">আমার রিপোর্ট দেখুন</string>
+    <string name="why_failed_my_reports">আমার রিপোর্ট</string>
+    <string name="why_failed_no_reports">আপনি এখনো কোনো রিপোর্ট পাঠাননি।</string>
+    <string name="why_failed_owner_reply">মালিকের উত্তর</string>
+    <string name="why_failed_mine_failed">আপনার রিপোর্ট আনা যায়নি।</string>
+    <string name="why_failed_status_open">খোলা</string>
+    <string name="why_failed_status_seen">দেখা হয়েছে</string>
+    <string name="why_failed_status_solved">সমাধান হয়েছে</string>
+</resources>

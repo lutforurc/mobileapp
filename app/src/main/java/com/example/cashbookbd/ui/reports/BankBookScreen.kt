@@ -150,22 +150,7 @@ private fun FilterCard(
         }
 
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PickerField(
-                label = "Start Date",
-                value = state.startDate.toDisplay(),
-                trailingIcon = Icons.Filled.DateRange,
-                modifier = Modifier.weight(1f),
-                onClick = { showDatePicker(context, state.startDate, onStartDate) },
-            )
-            PickerField(
-                label = "End Date",
-                value = state.endDate.toDisplay(),
-                trailingIcon = Icons.Filled.DateRange,
-                modifier = Modifier.weight(1f),
-                onClick = { showDatePicker(context, state.endDate, onEndDate) },
-            )
-        }
+        DateRangeFields(state.startDate, state.endDate, onStartDate, onEndDate)
 
         Spacer(Modifier.height(16.dp))
         FilterActions(

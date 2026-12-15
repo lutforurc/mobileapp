@@ -286,7 +286,9 @@ private fun FilterCard(
 
         if (state.showStartDate || state.showEndDate) {
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+            if (state.showStartDate && state.showEndDate) {
+                DateRangeFields(state.startDate, state.endDate, onStartDate, onEndDate)
+            } else Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 if (state.showStartDate) {
                     PickerField(
                         label = "Start Date",

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_month_sales">এই মাসের বিক্রি</string>
+    <string name="dashboard_month_purchase">এই মাসের ক্রয়</string>
+    <string name="dashboard_last_month_same_days">গত মাস (একই দিন পর্যন্ত)</string>
+    <string name="dashboard_qa_cash_received">নগদ প্রাপ্তি</string>
+    <string name="dashboard_qa_cash_payment">নগদ পরিশোধ</string>
+    <string name="dashboard_qa_sales">বিক্রয়</string>
+    <string name="dashboard_qa_purchase">ক্রয়</string>
+    <string name="dashboard_qa_new_customer">নতুন কাস্টমার</string>
+</resources>
