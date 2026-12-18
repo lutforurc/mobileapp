@@ -34,12 +34,17 @@ class LedgerRepository(
     suspend fun searchLedgers(
         query: String,
         acType: String = "",
+        acTypeList: List<String> = emptyList(),
     ): Resource<List<LedgerDropdownItem>> = withContext(ioDispatcher) {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return@withContext Resource.Success(emptyList())
 
         safeCall {
-            val response = api.searchLedgers(searchName = trimmed, acType = acType)
+            val response = if (acTypeList.isNotEmpty()) {
+                api.searchLedgersExcluding(searchName = trimmed, acTypes = acTypeList)
+            } else {
+                api.searchLedgers(searchName = trimmed, acType = acType)
+            }
             response.unauthorizedOrNull()?.let { return@safeCall it }
 
             if (response.code() == 404) {

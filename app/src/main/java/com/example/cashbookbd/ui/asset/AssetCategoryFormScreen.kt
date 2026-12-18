@@ -312,36 +312,46 @@ fun AssetCategoryFormScreen(
                         "It stops at one taka, so the asset never vanishes off the books.",
                 )
 
-                HeadDropdown(
-                    label = "Asset head",
-                    hint = "Where what it cost sits. Balance sheet.",
-                    heads = state.balanceSheetHeads,
-                    value = state.draft.assetCoa4Id,
-                    onPicked = { value -> viewModel.onDraft { it.copy(assetCoa4Id = value) } },
-                )
-                HeadDropdown(
-                    label = "Accumulated depreciation",
-                    hint = "Grows underneath the asset. Balance sheet.",
-                    heads = state.balanceSheetHeads,
-                    value = state.draft.accumDepCoa4Id,
-                    onPicked = { value -> viewModel.onDraft { it.copy(accumDepCoa4Id = value) } },
-                )
-                HeadDropdown(
-                    label = "Depreciation charge",
-                    hint = "This year's expense. Profit and loss.",
-                    heads = state.expenseHeads,
-                    value = state.draft.depExpenseCoa4Id,
-                    onPicked = { value -> viewModel.onDraft { it.copy(depExpenseCoa4Id = value) } },
-                )
-                // The fourth head is what SELLING needs. A category can be
-                // perfectly able to depreciate and unable to dispose.
-                HeadDropdown(
-                    label = "Gain or loss on sale",
-                    hint = "Only needed to sell or write one off. Profit and loss.",
-                    heads = state.expenseHeads,
-                    value = state.draft.disposalCoa4Id,
-                    onPicked = { value -> viewModel.onDraft { it.copy(disposalCoa4Id = value) } },
-                )
+                // Web 380ec256: a NEW category is not asked for its four heads —
+                // the server makes them on save. They show on an edit.
+                if (state.isNew) {
+                    FieldHint(
+                        "The four ledger heads are made for you when you save — the category's " +
+                            "own two under Fixed Assets, and the two the whole company shares. " +
+                            "Open a saved category to see them or choose your own.",
+                    )
+                } else {
+                    HeadDropdown(
+                        label = "Asset head",
+                        hint = "Where what it cost sits. Balance sheet.",
+                        heads = state.balanceSheetHeads,
+                        value = state.draft.assetCoa4Id,
+                        onPicked = { value -> viewModel.onDraft { it.copy(assetCoa4Id = value) } },
+                    )
+                    HeadDropdown(
+                        label = "Accumulated depreciation",
+                        hint = "Grows underneath the asset. Balance sheet.",
+                        heads = state.balanceSheetHeads,
+                        value = state.draft.accumDepCoa4Id,
+                        onPicked = { value -> viewModel.onDraft { it.copy(accumDepCoa4Id = value) } },
+                    )
+                    HeadDropdown(
+                        label = "Depreciation charge",
+                        hint = "This year's expense. Profit and loss.",
+                        heads = state.expenseHeads,
+                        value = state.draft.depExpenseCoa4Id,
+                        onPicked = { value -> viewModel.onDraft { it.copy(depExpenseCoa4Id = value) } },
+                    )
+                    // The fourth head is what SELLING needs. A category can be
+                    // perfectly able to depreciate and unable to dispose.
+                    HeadDropdown(
+                        label = "Gain or loss on sale",
+                        hint = "Only needed to sell or write one off. Profit and loss.",
+                        heads = state.expenseHeads,
+                        value = state.draft.disposalCoa4Id,
+                        onPicked = { value -> viewModel.onDraft { it.copy(disposalCoa4Id = value) } },
+                    )
+                }
 
                 AppTextField(
                     value = state.draft.notes,
@@ -363,7 +373,7 @@ fun AssetCategoryFormScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     PrimaryButton(
-                        text = "Save",
+                        text = if (state.isNew) "Save" else "Update",
                         onClick = viewModel::save,
                         isLoading = state.isSaving,
                         modifier = Modifier.weight(1f),

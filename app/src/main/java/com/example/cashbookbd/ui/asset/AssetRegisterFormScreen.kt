@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+
+import androidx.compose.ui.Alignment
+import com.example.cashbookbd.data.repository.LedgerRepository
+import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.ui.components.LedgerDropdownItem
+import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +71,12 @@ data class AssetDraft(
      * already footed on them would stop footing.
      */
     val locked: Boolean = false,
+    /** The register has already posted its journal (a voucher exists and stands). */
+    val inBooks: Boolean = false,
+    /** "Post this to the books" — offered only on an unposted, unlocked asset. */
+    val postToBooks: Boolean = false,
+    /** The other side of the journal, chosen from the chart. */
+    val counter: LedgerDropdownItem? = null,
 )
 
 data class AssetFormUiState(
@@ -83,6 +96,7 @@ class AssetFormViewModel(
     private val repository: AssetRepository,
     private val assetId: Long?,
     private val branchId: Long?,
+    private val ledgers: LedgerRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AssetFormUiState())
@@ -139,6 +153,7 @@ class AssetFormViewModel(
                                 openingAsOn = asset.openingAsOn,
                                 notes = asset.notes,
                                 locked = charged > 0.0 || asset.locked,
+                                inBooks = result.data.inBooks,
                             ),
                         )
                     }
@@ -174,8 +189,16 @@ class AssetFormViewModel(
             return
         }
 
+        if (draft.postToBooks && !draft.inBooks && !draft.locked && draft.counter == null) {
+            _uiState.update {
+                it.copy(error = "Which account is the other side of this entry? Choose one before posting.")
+            }
+            return
+        }
+
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
+            val posting = draft.postToBooks && !draft.inBooks && !draft.locked
             val result = repository.saveAsset(
                 AssetInput(
                     id = draft.id,
@@ -190,6 +213,8 @@ class AssetFormViewModel(
                     openingAccumDep = draft.openingAccumDep,
                     openingAsOn = draft.openingAsOn,
                     notes = draft.notes,
+                    postToBooks = posting,
+                    counterCoa4Id = if (posting) draft.counter?.id?.toLong() else null,
                 ),
             )
             when (result) {
@@ -210,6 +235,14 @@ class AssetFormViewModel(
 
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
+    /**
+     * Counter-account search. Income, expense and manufacturing (level-1 ids
+     * 3, 4, 5) are never the other side of an asset arriving; the rest are
+     * capital, a loan, the bank or the supplier owed. Web: `acType={['3','4','5']}`.
+     */
+    suspend fun searchCounter(query: String) =
+        ledgers.searchLedgers(query, acTypeList = listOf("3", "4", "5"))
+
     private fun trimNumber(value: Double): String =
         if (value == 0.0) "" else AmountText.plain(value)
 
@@ -220,6 +253,7 @@ class AssetFormViewModel(
                     AssetRepository.get(context.applicationContext),
                     assetId,
                     branchId,
+                    ServiceLocator.provideLedgerRepository(context.applicationContext),
                 )
             }
         }
@@ -405,6 +439,70 @@ fun AssetRegisterFormScreen(
                         "entries, and posting them again would double both the asset and the " +
                         "depreciation.",
                 )
+
+                // Posted is not frozen — only charged is. A charged row offers
+                // nothing here; an unposted one can be posted on the spot.
+                if (!state.draft.locked) {
+                    if (state.draft.inBooks) {
+                        FormNote(
+                            "In the books. Saving replaces its journal with one for the new " +
+                                "figures — the old voucher is withdrawn and a new number issued.",
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "Post this to the books",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = AppFontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = state.draft.postToBooks,
+                                onCheckedChange = { on ->
+                                    viewModel.onDraft { it.copy(postToBooks = on) }
+                                },
+                            )
+                        }
+                        FormNote(
+                            "Raises one journal now: the cost against the category's asset head, " +
+                                "balanced by the account you choose. Leave it off for an asset " +
+                                "already in the ledger from the old books.",
+                        )
+                    }
+                    if (!state.draft.inBooks && state.draft.postToBooks) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.draft.counter,
+                            onLedgerSelected = { picked ->
+                                viewModel.onDraft { it.copy(counter = picked) }
+                            },
+                            searchLedgers = viewModel::searchCounter,
+                            label = "Counter account *",
+                            placeholder = "Capital, a loan, the bank or a supplier",
+                            onCleared = { viewModel.onDraft { it.copy(counter = null) } },
+                        )
+                        val cost = state.draft.cost.toDoubleOrNull() ?: 0.0
+                        val opening = state.draft.openingAccumDep.toDoubleOrNull() ?: 0.0
+                        val net = maxOf(cost - opening, 0.0)
+                        val category = categoryOptions
+                            .firstOrNull { it.id == state.draft.categoryId && it.id.isNotBlank() }
+                            ?.label ?: "the category"
+                        FormNote(
+                            buildString {
+                                append("The voucher will be: Dr $category ${AmountText.plain(cost)}")
+                                if (opening > 0) append(" · Cr Accumulated depreciation ${AmountText.plain(opening)}")
+                                if (net > 0) {
+                                    append(" · Cr ${state.draft.counter?.name ?: "the counter account"} ")
+                                    append(AmountText.plain(net))
+                                }
+                                append(".")
+                            },
+                        )
+                    }
+                }
 
                 AppTextField(
                     value = state.draft.notes,

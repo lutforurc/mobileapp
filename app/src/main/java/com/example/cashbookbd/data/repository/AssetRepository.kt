@@ -131,6 +131,7 @@ class AssetRepository(
             asset = body.obj("asset")?.toAssetRow(),
             depreciations = body.arr("depreciations").mapObjects { it.toChargedYear() },
             writtenDownValue = body.dbl("written_down_value"),
+            inBooks = body.flag("in_books"),
         )
     }
 
@@ -150,6 +151,10 @@ class AssetRepository(
             addProperty("opening_accum_dep", input.openingAccumDep.trim().ifBlank { "0" })
             addProperty("opening_as_on", input.openingAsOn.ifBlank { null })
             addProperty("notes", input.notes.trim().ifBlank { null })
+            if (input.postToBooks) {
+                addProperty("post_to_books", true)
+                input.counterCoa4Id?.let { addProperty("counter_coa4_id", it) }
+            }
         },
     )
 
@@ -885,6 +890,8 @@ data class AssetDetail(
     val asset: AssetRow?,
     val depreciations: List<AssetChargedYear>,
     val writtenDownValue: Double,
+    /** A voucher exists and still stands: the register has already posted it. */
+    val inBooks: Boolean = false,
 )
 
 /** An asset being typed. */
@@ -901,6 +908,10 @@ data class AssetInput(
     val openingAccumDep: String,
     val openingAsOn: String,
     val notes: String,
+    /** "Post this to the books" — only for an asset not yet in them. */
+    val postToBooks: Boolean = false,
+    /** The other side of the journal; required when [postToBooks]. */
+    val counterCoa4Id: Long? = null,
 )
 
 data class AssetPlanRow(

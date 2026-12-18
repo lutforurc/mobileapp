@@ -26,6 +26,17 @@ interface LedgerApiService {
     ): Response<LedgerSearchResponse>
 
     /**
+     * Same source, with an EXCLUDE list of level-1 account ids (`acType[]=3&acType[]=4`),
+     * as the web's `buildDdlQuery` sends an array. The `[]` is part of the name, so
+     * [acTypes] is passed pre-encoded (digits only).
+     */
+    @GET("chart_of_accounts/ddl/l4-list")
+    suspend fun searchLedgersExcluding(
+        @Query("searchName") searchName: String,
+        @Query(value = "acType[]", encoded = true) acTypes: List<String>,
+    ): Response<LedgerSearchResponse>
+
+    /**
      * GET {BASE_URL}/reports/api-ledger?branch_id=&ledger_id=&start_date=&end_date=&delay=
      *
      * Returns the selected ledger's detail (id, name, party mobile, account
