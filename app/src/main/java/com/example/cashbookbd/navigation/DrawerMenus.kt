@@ -37,6 +37,7 @@ object DrawerMenus {
         DrawerMenuDef("products", "Products"),
         DrawerMenuDef("labour_items", "Labour Items"),
         DrawerMenuDef("admin", "Admin"),
+        DrawerMenuDef("server-management", "Server Management"),
         DrawerMenuDef("vr_settings", "VR Settings"),
         DrawerMenuDef("hrm", "HRM"),
         DrawerMenuDef("customer-supplier", "Customers"),

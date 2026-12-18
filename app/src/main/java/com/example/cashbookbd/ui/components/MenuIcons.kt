@@ -145,6 +145,7 @@ object MenuIcons {
         "tutorial videos" to Icons.Rounded.VideoLibrary,
         "website templates" to Icons.Rounded.Web,
         "app versions" to Icons.Rounded.SystemUpdate,
+        "server management" to Icons.Rounded.Dns,
         "sms logs" to Icons.Rounded.MarkChatRead,
         "sms templates" to Icons.Rounded.Textsms,
         "roles" to Icons.Rounded.AdminPanelSettings,

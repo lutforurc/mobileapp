@@ -189,6 +189,8 @@ data class Settings(
     val needPackage: Boolean = false,
     /** The platform's own administrator (Website Templates). */
     val isPlatformAdmin: Boolean = false,
+    /** The owner's admin host (server verdict): opens Server Management. */
+    val isTenantAdmin: Boolean = false,
     /** Super Administrator or Administrator (server verdict): every Branch Settings step. */
     val isAdministrator: Boolean = false,
     /**

@@ -64,6 +64,8 @@ data class SettingsPayload(
     /** The signed-in user's company — only what the screens read. */
     @SerializedName("company") val company: SettingsCompanyDto? = null,
     /** Platform admin (company 1): opens Website Templates. true/1, either. */
+    /** The owner's admin host (web `is_tenant_admin`): opens Server Management. true/1, either. */
+    @SerializedName("is_tenant_admin") val isTenantAdmin: com.google.gson.JsonElement? = null,
     @SerializedName("is_platform_admin") val isPlatformAdmin: com.google.gson.JsonElement? = null,
     /** Super Administrator or Administrator: Branch Settings shows every step. true/1, either. */
     @SerializedName("is_administrator") val isAdministrator: com.google.gson.JsonElement? = null,

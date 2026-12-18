@@ -45,6 +45,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.filled.DirectionsBoat
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.HelpCenter
@@ -210,6 +211,8 @@ fun AuthenticatedShell(
     val canVrSettings = VrSettingsMenu.hasParentAccess(sessionState.permissions)
     // The "Admin" section is shown when the user has any admin permission.
     val canAdmin = AdminMenu.hasParentAccess(sessionState.permissions)
+    // Server Management: the owner's admin host only (server verdict).
+    val canServerManagement = sessionState.settings?.isTenantAdmin == true
     // The "HRM" section is shown when the user has any HRM permission.
     val canHrm = HrmMenu.hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "hrm")
     // The "Requisition" section is shown when the user has any requisition permission.
@@ -358,6 +361,7 @@ fun AuthenticatedShell(
                 canProduction = canProduction,
                 canRealEstate = canRealEstate,
                 canAdmin = canAdmin,
+                canServerManagement = canServerManagement,
                 canHrm = canHrm,
                 canCustomers = canCustomers,
                 canProducts = canProducts,
@@ -681,6 +685,7 @@ private val BottomBarRoutes = setOf(
     Routes.PRODUCTS,
     Routes.LABOUR_ITEMS,
     Routes.ADMIN,
+    ParityRoutes.SERVER_MANAGEMENT,
     Routes.VR_SETTINGS,
     Routes.HRM,
     Routes.CUSTOMERS,
@@ -976,6 +981,7 @@ private fun AppDrawerContent(
     canProduction: Boolean,
     canRealEstate: Boolean,
     canAdmin: Boolean,
+    canServerManagement: Boolean,
     canHrm: Boolean,
     canCustomers: Boolean,
     canProducts: Boolean,
@@ -1120,6 +1126,8 @@ private fun AppDrawerContent(
                 // rarely — the menus near the top are the ones reached daily.
                 if (canLabourItems) add(DrawerEntry("labour_items", "Labour Items", LabourItemsIcon, currentRoute == Routes.LABOUR_ITEMS, Routes.LABOUR_ITEMS))
                 if (canAdmin) add(DrawerEntry("admin", "Admin", AdminIcon, currentRoute == Routes.ADMIN, Routes.ADMIN))
+                // The owner's own menu, on the admin host only (server says so: is_tenant_admin).
+                if (canServerManagement) add(DrawerEntry("server-management", "Server Management", Icons.Rounded.Dns, currentRoute == ParityRoutes.SERVER_MANAGEMENT, ParityRoutes.SERVER_MANAGEMENT))
                 if (canVrSettings) add(DrawerEntry("vr_settings", "VR Settings", VrSettingsIcon, currentRoute == Routes.VR_SETTINGS, Routes.VR_SETTINGS))
                 if (canHrm) add(DrawerEntry("hrm", "HRM", HrmIcon, currentRoute == Routes.HRM, Routes.HRM))
                 if (canCustomers) add(DrawerEntry("customer-supplier", "Customers", Icons.Filled.Person, currentRoute == Routes.CUSTOMERS, Routes.CUSTOMERS))

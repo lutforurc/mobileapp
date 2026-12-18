@@ -76,6 +76,7 @@ object ParityRoutes {
     const val BULK_UPLOAD = "admin/bulk-upload"
     const val WEBSITE_TEMPLATES = "admin/website-templates"
     const val APP_VERSIONS = "admin/app-versions"
+    const val SERVER_MANAGEMENT = "admin/server-management"
     const val RESELLER_ADMIN = "admin/resellers"
 
     // ---- Old Software ----
@@ -314,6 +315,10 @@ fun NavGraphBuilder.parityGraph(
         PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
             com.example.cashbookbd.ui.admin.WebsiteTemplatesScreen(navController, backToLogin)
         }
+    }
+    composable(ParityRoutes.SERVER_MANAGEMENT) {
+        // The server (PlatformAdmin) is the real gate; the menu entry only shows on the admin host.
+        com.example.cashbookbd.ui.admin.ServerManagementScreen(navController, backToLogin)
     }
     composable(ParityRoutes.APP_VERSIONS) {
         PermissionGate(anyOf = listOf("app.version.manage")) {
