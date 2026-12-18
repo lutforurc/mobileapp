@@ -8,13 +8,30 @@ place to resume.
 
 | | |
 |---|---|
-| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `475c6ce5` (2026-11-19). Previous checkpoint was `9698fc1b` (2026-11-17) |
-| **API reviewed** | `cashbook_api` branch `Language-API` @ `ed343899` (2026-11-24) — first local read; the repo is at `F:\All_Database\www\cashbook_api` |
+| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
+| **API reviewed** | `cashbook_api` branch `Reseller` @ `edda8aa0` (2026-12-19; `apistaging` and `live-central` the same). Previous: `a8eee657` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
-| **Pass date** | 2026-11-19 |
+| **Pass date** | 2026-12-19 (git tag `parity-2026-12-19`) |
 | **Last verified on a device** | Nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
+
+### Web catch-up to 2026-12-19
+
+**This is the flag to resume from.** To catch up next time, list the web commits after `0faefd64` (`git log --no-merges 0faefd64..Reseller-ui` in `cashbookbd_react`) and the API commits after `edda8aa0` (`git log --no-merges edda8aa0..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward. Tag `parity-2026-12-19` marks the Android commit of this pass.
+
+Read web `Reseller-ui` `441e1228..0faefd64` and API `Reseller` `a8eee657..edda8aa0` (2026-12-18 → 2026-12-19).
+
+| Web / API change | Android |
+|---|---|
+| **Monthly Wage Sheet** (web `WageSheet.tsx`, API `WageSheetController`, `POST hrms/salary-wage-sheet`, branch + month `MM-YYYY`) | **Ported** as the generic report `hrmWageSheet` under HRM → Salary Reports (`ReportConfig.kt`, `ReportEndpoints.kt`, `HrmMenu`, `MenuGroups`, `WebMenuIds`, Bangla name in `NavigationLabels`). Gate `salary.sheet.view`. Phone columns: name, card no, designation, total salary, working / present / absent days, OT hours and amount, earning, absence deduction, advance, stamp, payable, with a Total row. Not on the phone: the 30-column paper, department-wise sheets, the attendance-gap and voucher-check notes, **Lock / Unlock / Post voucher**, print and the Paper Layout papers (web-only for now) |
+| Wage sheet overtime rate by the revision in force at the month's end (API `edda8aa0`) | Server only; the phone shows whatever the server sends |
+| Attendance: a branch that pays early can enter days up to the month's end (web `f2a2ddc8`, API `f6bd1ad2`) | **Nothing to port**: the Single Employee tab reads `future` from `entries/employee-days`, which the server now decides. Not checked: the range / bulk entry date pickers, which may still stop at today on the phone |
+| Bangla digits while typing in the employee form, date and month pickers (Bangla digits kept while the box is clicked into), Paper Layout paper names and descriptions in Bangla, Bangla pay head names, header date in Bangla digits, ID card dialog (web `6b44ccf0`, `c6c3a06c`, `93443fb5`, `cbce4e16`, `4d3dcebe`) | Web presentation only |
+| Attendance hand note (docx) | Documentation only |
+| Server Management polish after `441e1228`: User Activity cards open only the web or only the mobile app's users (web `91eea761`, `7dade728`), Server Health databases serial number (`b7ea0165`) | **Not checked** against the app's Server Management screens; look at these first next time |
+
+Built with `assembleDebug` and the JVM unit tests (result in the commit message). **Not tapped through on a device**, and the Monthly Wage Sheet screen has not been opened against a real server from the phone.
 
 ### Web catch-up to 2026-12-18
 

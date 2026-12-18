@@ -2462,6 +2462,66 @@ object ReportMenu {
             replaceValues = mapOf("" to "No Department"),
         ),
 
+        // The web's Monthly Wage Sheet (the Jibika paper, web WageSheet.tsx; API
+        // WageSheetController): one row per worker for a month, read live from
+        // attendance. POST branch_id + month_id "MM-YYYY"; rows at data.data.rows.
+        // The phone shows the money and attendance that decide the pay; the full
+        // 30-column paper, the lock / voucher buttons and the print stay on the
+        // web. No server-side permission beyond the web tab's salary.sheet.view.
+        ReportConfig(
+            key = "hrmWageSheet",
+            title = "Monthly Wage Sheet",
+            routeName = "HrmWageSheet",
+            webPath = "/hrms/salary-wage-sheet",
+            anyOf = listOf("salary.sheet.view"),
+            endpointKey = "hrmWageSheet",
+            method = ReportMethod.POST,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            startParam = null,
+            endParam = null,
+            monthYearParam = "month_id",
+            monthYearSeparator = "-",
+            section = ReportConfig.SECTION_HRM,
+            hiddenColumns = listOf(
+                "sl", "employee_id", "name_local", "department_id", "department_name", "grade",
+                "joining_date", "date_of_birth", "basic", "house_rent", "food", "medical", "transport",
+                "month_days", "weekly_holiday", "festival_holiday", "casual_leave", "sick_leave",
+                "earned_leave", "missing_days", "missing_dates", "late_days", "ot_rate",
+                "attendance_bonus", "present_pay", "leave_pay", "arrear", "other_amount",
+            ),
+            columnOrder = listOf(
+                "name", "card_no", "designation", "total_salary", "working_days", "present_days",
+                "absent_days", "ot_hours", "ot_amount", "total_earning", "absence_deduction",
+                "advance", "revenue_stamp", "payable",
+            ),
+            columnLabels = mapOf(
+                "name" to "Name",
+                "card_no" to "Card No",
+                "designation" to "Designation",
+                "total_salary" to "Total Salary",
+                "working_days" to "Working Days",
+                "present_days" to "Present",
+                "absent_days" to "Absent",
+                "ot_hours" to "OT Hours",
+                "ot_amount" to "OT Amount",
+                "total_earning" to "Earning",
+                "absence_deduction" to "Absence Ded.",
+                "advance" to "Advance",
+                "revenue_stamp" to "Stamp",
+                "payable" to "Payable",
+            ),
+            textColumns = listOf("name", "card_no", "designation"),
+            totalColumns = listOf(
+                "total_salary", "working_days", "present_days", "absent_days", "ot_hours", "ot_amount",
+                "total_earning", "absence_deduction", "advance", "revenue_stamp", "payable",
+            ),
+            totalRowLabel = "Total",
+            zeroDashColumns = listOf(
+                "total_salary", "working_days", "present_days", "absent_days", "ot_hours", "ot_amount",
+                "total_earning", "absence_deduction", "advance", "revenue_stamp", "payable",
+            ),
+        ),
+
         // ---- Requisition section (listed by RequisitionMenu) ----
         ReportConfig(
             key = "requisitionComparison",

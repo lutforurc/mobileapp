@@ -93,6 +93,7 @@ object ReportEndpoints {
         "hrmBonusSheet" to "hrms/festival-bonus-sheet",
         "hrmLeaveBalance" to "hrms/attendance/leave-balances",
         "hrmDepartmentSalaryCost" to "hrms/salary-department-cost",
+        "hrmWageSheet" to "hrms/salary-wage-sheet",
     )
 
     fun path(endpointKey: String): String? = map[endpointKey]

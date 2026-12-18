@@ -136,6 +136,7 @@ object NavigationLabels {
         "Attendance Settings" to "হাজিরা সেটিংস",
         "Salary & Bonus Generate" to "বেতন ও বোনাস তৈরি",
         "Salary Reports" to "বেতন রিপোর্ট",
+        "Monthly Wage Sheet" to "মাসিক বেতন শীট",
         "Attendance Register" to "হাজিরা খাতা",
         "Daily" to "দৈনিক",
         "Monthly" to "মাসিক",

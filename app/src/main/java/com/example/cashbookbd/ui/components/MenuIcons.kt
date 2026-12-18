@@ -215,6 +215,7 @@ object MenuIcons {
         "salary components" to Icons.Rounded.Extension,
         "salary structures" to Icons.Rounded.Schema,
         "department salary cost" to Icons.Rounded.DonutSmall,
+        "monthly wage sheet" to Icons.Rounded.TableChart,
         // Labour menu
         "category" to Icons.Rounded.Category,
         "brand" to Icons.Rounded.Loyalty,

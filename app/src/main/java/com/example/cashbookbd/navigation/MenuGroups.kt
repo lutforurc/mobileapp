@@ -180,7 +180,7 @@ object MenuGroups {
         ),
         Group(
             "Salary Reports",
-            listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmSalaryMismatch"),
+            listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmWageSheet", "hrmSalaryMismatch"),
             section = "Salary & Bonus",
         ),
         Group("Loan", listOf("hrmLoanBalance", "hrmLoanLedger"), section = "Loan"),

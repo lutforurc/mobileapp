@@ -126,7 +126,7 @@ object WebMenuIds {
         "hrms_attendance_setup" to listOf("attendanceSetup", "hrmAttendanceDevices", "hrmAuditHistory"),
         "hrms/salary/salary-generate" to listOf("salaryGenerate", "bonusGenerate"),
         "hrms_salary_component_list" to listOf("hrmSalaryComponents", "hrmSalaryStructures"),
-        "hrms/salary-sheet" to listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmSalaryMismatch"),
+        "hrms/salary-sheet" to listOf("hrmSalarySheet", "hrmBonusReports", "hrmDepartmentSalaryCost", "hrmWageSheet", "hrmSalaryMismatch"),
         "employee_loan_balance" to listOf("hrmLoanBalance", "hrmLoanLedger"),
     )
 
