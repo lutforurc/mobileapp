@@ -84,6 +84,10 @@ data class TransferChallan(
     val fromBranch: String,
     val toBranch: String,
     val status: Int,
+    /** On a receive: the issue voucher it was made against (web 2026-12-21). */
+    val issueVrNo: String = "",
+    /** On a receive: what arrived does not agree with what was sent. */
+    val isMismatch: Boolean = false,
 )
 
 /** One price a consignment's goods stand on: [qty] units at [rate]. */
@@ -123,6 +127,9 @@ data class TransferComparison(
     val totals: ComparisonRow?,
     /** False while nothing has been received against this challan yet. */
     val isReceived: Boolean,
+    /** Which voucher is which: the issue, and every live receive made on it. */
+    val issueVrNo: String = "",
+    val receiveVrNos: List<String> = emptyList(),
 )
 
 /**
@@ -183,7 +190,12 @@ class InventoryMovementRepository(
      * caller's company and — outside the Head Office — to the branches the
      * caller is party to; it caps the answer at the newest 200 rows.
      */
-    suspend fun fetchChallans(received: Boolean): Resource<List<TransferChallan>> =
+    suspend fun fetchChallans(
+        received: Boolean,
+        search: String = "",
+        /** Issues: the transfer_status number; receives: `received` or `mismatch`. */
+        statusFilter: String = "",
+    ): Resource<List<TransferChallan>> =
         withContext(ioDispatcher) {
             safeCall {
                 val endpoint = if (received) "warehouse/received/list" else "warehouse/transfer/list"
@@ -192,6 +204,10 @@ class InventoryMovementRepository(
                     // The issue register would otherwise list receives too —
                     // they live in the same table, told apart by type.
                     if (!received) put("transfer_type", "1")
+                    if (search.isNotBlank()) put("search", search.trim())
+                    if (statusFilter.isNotBlank()) {
+                        put(if (received) "status_filter" else "transfer_status", statusFilter)
+                    }
                 }
                 val response = reportApi.get(endpoint, params)
                 response.unauthorizedOrNull()?.let { return@safeCall it }
@@ -215,6 +231,8 @@ class InventoryMovementRepository(
                             fromBranch = o.str("from_branch_name").orEmpty(),
                             toBranch = o.str("to_branch_name").orEmpty(),
                             status = o.str("transfer_status")?.toDoubleOrNull()?.toInt() ?: 0,
+                            issueVrNo = o.str("issue_vr_no").orEmpty(),
+                            isMismatch = o.get("is_mismatch")?.takeUnless { it.isJsonNull }?.asBoolean == true,
                         )
                     }
                 )
@@ -272,6 +290,12 @@ class InventoryMovementRepository(
                             ?.asJsonObject?.toComparisonRow(),
                         isReceived = payload.get("is_received")
                             ?.takeUnless { it.isJsonNull }?.asBoolean == true,
+                        issueVrNo = payload.get("issue_voucher")?.takeIf { it.isJsonObject }
+                            ?.asJsonObject?.str("vr_no").orEmpty(),
+                        receiveVrNos = payload.get("receive_vouchers")?.takeIf { it.isJsonArray }
+                            ?.asJsonArray
+                            ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject?.str("vr_no") }
+                            .orEmpty(),
                     )
                 )
             }

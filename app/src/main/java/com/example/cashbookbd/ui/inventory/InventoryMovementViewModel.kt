@@ -38,6 +38,8 @@ class InventoryMovementViewModel(
     private val inventoryMovementRepository: InventoryMovementRepository,
     private val reportRepository: ReportRepository,
     private val selectorRepository: SelectorRepository,
+    /** The signed-in user's branch: Branch Issue starts from it (web 2026-12-21). */
+    private val userBranchId: String? = null,
 ) : ViewModel() {
 
     private val spec = InventoryForms.byKey(formKey)
@@ -127,7 +129,9 @@ class InventoryMovementViewModel(
                     else -> {
                         // Issue: From = protected; To = every branch, defaulting to
                         // the first that isn't the From side.
-                        val from = state.fromBranch ?: protectedOptions.firstOrNull()
+                        val from = state.fromBranch
+                            ?: protectedOptions.firstOrNull { it.id == userBranchId }
+                            ?: protectedOptions.firstOrNull()
                         state.copy(
                             isBranchesLoading = false,
                             fromOptions = protectedOptions,
@@ -490,6 +494,8 @@ class InventoryMovementViewModel(
                     inventoryMovementRepository = ServiceLocator.provideInventoryMovementRepository(appContext),
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
                     selectorRepository = ServiceLocator.provideSelectorRepository(appContext),
+                    userBranchId = ServiceLocator.provideSessionManager(appContext)
+                        .state.value.settings?.branchId?.toString(),
                 )
             }
         }

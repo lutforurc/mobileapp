@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,7 +52,10 @@ import com.example.cashbookbd.data.repository.TransferComparison
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppSelectDropdown
+import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.accents
 import com.example.cashbookbd.ui.theme.appColors
@@ -64,6 +69,19 @@ import kotlinx.coroutines.launch
 // transfer_status meanings, as the web's TRANSFER_STATUS constant reads them.
 private const val STATUS_IN_TRANSIT = 1
 private const val STATUS_RECEIVED = 3
+private const val STATUS_MISMATCH = 2
+
+private const val KEY_IN_TRANSIT = "inTransit"
+private const val KEY_MISMATCH = "mismatch"
+private const val KEY_RECEIVED = "received"
+
+/** The status dropdown, named as the web names it. Receives have no in-transit. */
+private fun statusOptions(received: Boolean): List<SelectorOption> = buildList {
+    add(SelectorOption("", "All Status"))
+    if (!received) add(SelectorOption(KEY_IN_TRANSIT, "\uD83D\uDE9A In Transit"))
+    add(SelectorOption(KEY_MISMATCH, "\u26A0 Mismatch Found"))
+    add(SelectorOption(KEY_RECEIVED, "\u2714 Fully Received"))
+}
 
 data class TransferListUiState(
     /** 0 = Issued challans, 1 = Received challans. */
@@ -71,6 +89,12 @@ data class TransferListUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val challans: List<TransferChallan> = emptyList(),
+
+    // Same two filters as the web lists: free-text search (voucher, challan,
+    // product, date, and the issue a receive is against) and a status.
+    val search: String = "",
+    /** "" = all; otherwise one of the keys in [statusOptions]. */
+    val statusKey: String = "",
 
     // One challan compared at a time — two open at once and it stops being
     // clear which set of figures belongs to which voucher.
@@ -93,11 +117,19 @@ class TransferListViewModel(
         load()
     }
 
+    fun onSearchChange(text: String) = _uiState.update { it.copy(search = text) }
+
+    fun onStatusSelected(key: String) {
+        _uiState.update { it.copy(statusKey = key) }
+        load()
+    }
+
     fun onTabSelected(tab: Int) {
         if (tab == _uiState.value.tab) return
         // The other tab's list stays on screen until this tab's lands (load()
         // replaces it and closes any open comparison then).
-        _uiState.update { it.copy(tab = tab) }
+        // A status of one tab means nothing on the other, so it is cleared.
+        _uiState.update { it.copy(tab = tab, statusKey = "") }
         load()
     }
 
@@ -105,7 +137,18 @@ class TransferListViewModel(
         val received = _uiState.value.tab == 1
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            when (val result = repository.fetchChallans(received)) {
+            val s = _uiState.value
+            // Issues filter on transfer_status (1 / 2 / 3); receives on received / mismatch.
+            val statusParam = when {
+                s.statusKey.isBlank() -> ""
+                received -> if (s.statusKey == KEY_MISMATCH) "mismatch" else "received"
+                else -> when (s.statusKey) {
+                    KEY_IN_TRANSIT -> "1"
+                    KEY_MISMATCH -> "2"
+                    else -> "3"
+                }
+            }
+            when (val result = repository.fetchChallans(received, s.search, statusParam)) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isLoading = false, challans = result.data, comparedId = null, comparison = null)
                 }
@@ -224,6 +267,25 @@ fun TransferListScreen(
                 )
             }
 
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                AppTextField(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    label = "Search voucher, challan, product or date",
+                    imeAction = ImeAction.Search,
+                    keyboardActions = KeyboardActions(onSearch = { viewModel.load() }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(6.dp))
+                val options = statusOptions(state.tab == 1)
+                AppSelectDropdown(
+                    label = "Status",
+                    options = options,
+                    selected = options.firstOrNull { it.id == state.statusKey } ?: options.first(),
+                    onSelected = { viewModel.onStatusSelected(it.id) },
+                )
+            }
+
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
                     // First load only: a tab switch keeps the last list up under the overlay.
@@ -303,6 +365,13 @@ private fun ChallanCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (challan.issueVrNo.isNotBlank()) {
+                        Text(
+                            text = "against ${challan.issueVrNo}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onScreen.muted(),
+                        )
+                    }
                     val info = listOf(challan.date, challan.challanNumber)
                         .filter { it.isNotBlank() }
                         .distinct()
@@ -315,7 +384,7 @@ private fun ChallanCard(
                         )
                     }
                 }
-                StatusPill(challan.status)
+                StatusPill(challan)
             }
             Spacer(Modifier.height(4.dp))
             Text(
@@ -339,12 +408,19 @@ private fun ChallanCard(
     }
 }
 
-/** In Transit amber, Received green — the web list's status pills. */
+/**
+ * In Transit amber, Fully Received green, Mismatch Found red — the web list's
+ * status pills. A challan is a mismatch when the issue was only part received
+ * (status 2) or, on a receive, when the API says what arrived disagrees with
+ * what was sent (more or less).
+ */
 @Composable
-private fun StatusPill(status: Int) {
-    val (label, color) = when (status) {
-        STATUS_IN_TRANSIT -> "In Transit" to MaterialTheme.accents.amber
-        STATUS_RECEIVED -> "Received" to MaterialTheme.appColors.success
+private fun StatusPill(challan: TransferChallan) {
+    val (label, color) = when {
+        challan.isMismatch || challan.status == STATUS_MISMATCH ->
+            "\u26A0 Mismatch Found" to MaterialTheme.appColors.dangerText
+        challan.status == STATUS_IN_TRANSIT -> "\uD83D\uDE9A In Transit" to MaterialTheme.accents.amber
+        challan.status == STATUS_RECEIVED -> "\u2714 Fully Received" to MaterialTheme.appColors.success
         else -> return
     }
     Text(
@@ -378,6 +454,29 @@ private fun ComparisonTable(comparison: TransferComparison) {
     var openRows by remember(comparison) { mutableStateOf(emptySet<Int>()) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        // Which voucher is which — the web panel's "Issue: … → Receive: …".
+        if (comparison.issueVrNo.isNotBlank()) {
+            Text(
+                text = "Issue: ${comparison.issueVrNo} \u2192 Receive: " +
+                    comparison.receiveVrNos.joinToString(", ").ifBlank { "-" },
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = AppFontWeight.SemiBold,
+                color = onScreen,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        val totalDiff = comparison.totals?.difference ?: 0.0
+        if (comparison.isReceived && totalDiff != 0.0) {
+            Text(
+                text = "\u26A0 Mismatch: issued ${qty(comparison.totals?.issuedQty ?: 0.0)}, " +
+                    "received ${qty(comparison.totals?.receivedQty ?: 0.0)} " +
+                    "(difference ${if (totalDiff > 0) "+" else ""}${qty(totalDiff)})",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = AppFontWeight.SemiBold,
+                color = MaterialTheme.appColors.dangerText,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         if (!comparison.isReceived) {
             Text(
                 text = "Nothing received against this challan yet.",
@@ -437,7 +536,7 @@ private fun ComparisonTable(comparison: TransferComparison) {
 }
 
 /**
- * What a comparison line cost. One price reads "at 3,500 = 31,500"; several
+ * What a comparison line cost. One price reads "@ 3,500 = 31,500"; several
  * read as a count that opens to the real prices — never their average.
  */
 @Composable
@@ -447,7 +546,7 @@ private fun CostLine(row: ComparisonRow, isOpen: Boolean, onToggle: () -> Unit) 
 
     Text(
         text = when {
-            row.rate != null -> "at ${AmountFormat.format(row.rate!!)} = ${AmountFormat.format(row.amount)}"
+            row.rate != null -> "@ ${AmountFormat.format(row.rate!!)} = ${AmountFormat.format(row.amount)}"
             else -> "${row.costLayers.size} rates = ${AmountFormat.format(row.amount)} ${if (isOpen) "▴" else "▾"}"
         },
         style = MaterialTheme.typography.labelSmall,
@@ -460,7 +559,7 @@ private fun CostLine(row: ComparisonRow, isOpen: Boolean, onToggle: () -> Unit) 
     if (isOpen && canOpen) {
         row.costLayers.forEach { layer ->
             Text(
-                text = "${qty(layer.qty)} at ${AmountFormat.format(layer.rate)} = ${AmountFormat.format(layer.amount)}",
+                text = "${qty(layer.qty)} @ ${AmountFormat.format(layer.rate)} = ${AmountFormat.format(layer.amount)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = muted,
                 modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 2.dp),

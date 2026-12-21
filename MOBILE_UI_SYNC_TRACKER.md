@@ -8,17 +8,40 @@ place to resume.
 
 | | |
 |---|---|
-| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
-| **API reviewed** | `cashbook_api` branch `Reseller` @ `edda8aa0` (2026-12-19; `apistaging` and `live-central` the same). Previous: `a8eee657` |
+| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `e7528fbc` (2026-12-21). Previous: `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
+| **API reviewed** | `cashbook_api` branch `Reseller` @ `295c7665` (2026-12-21). Previous: `edda8aa0` (2026-12-19), `a8eee657` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
-| **Pass date** | 2026-12-19 (git tag `parity-2026-12-19`) |
+| **Pass date** | 2026-12-21 (git tag `parity-2026-12-21`) |
 | **Last verified on a device** | Nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Web catch-up to 2026-12-21
+
+**This is the flag to resume from.** To catch up next time, list the web commits after `e7528fbc` (`git log --no-merges e7528fbc..Reseller-ui` in `cashbookbd_react`) and the API commits after `295c7665` (`git log --no-merges 295c7665..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward. Tag `parity-2026-12-21` marks the Android commit of this pass.
+
+Read web `Reseller-ui` `0faefd64..e7528fbc` (27 non-merge commits) and API `Reseller` `edda8aa0..295c7665` (16).
+
+| Web / API change | Android |
+|---|---|
+| **Transfer List / Receive List**: Status pills renamed and coloured (🚚 In Transit amber, ⚠ Mismatch Found red, ✔ Fully Received green); a receive shows `against <issue voucher>` and a mismatch flag (API `is_mismatch`, `issue_vr_no` on `warehouse/received/list`); Status dropdown filter (issues: `transfer_status` 1/2/3, receives: `status_filter` received/mismatch); the Receive List search now works server-side | **Ported** in `TransferListScreen.kt` and `InventoryMovementRepository.fetchChallans(search, statusFilter)`: search box (Search key runs it) and a Status dropdown above the list; the dropdown resets when the tab changes |
+| **Issued vs Received** panel: `Issue: <no> → Receive: <no>` line (API `issue_voucher`, `receive_vouchers` on `warehouse/transfer/comparison`) and a red Mismatch banner when the totals differ | **Ported** in `ComparisonTable` |
+| Challan multi-rate line reads `@ 32,755` instead of `at 32,755` | **Ported** in the comparison cost lines. The printed challan on the phone (`ChallanPrintScreen`) was not changed — check it if it prints per-rate lines |
+| **Edit a received transfer** (sender edits the issue, receiver edits the receive; permission `branch.transfer.edit_received`, reason required; `POST warehouse/transfer/update-with-receive/{id}`) | **Not ported**: web-only for now. A correction of a received voucher is deliberately gated and wants a reason box and the stock-shortage confirm; not worth a phone screen yet |
+| Branch Issue: From Branch defaults to the logged-in branch | **Ported**: `InventoryMovementViewModel` picks the signed-in user's branch (`settings.branchId`) from the From options, else the first, as before |
+| **Product In Out** Reason column (API `reason`) | **Ported**: `reason` added to the `productInOut` column order and labels |
+| Product Stock: rows with a negative balance tinted red | **Not ported**: the generic report table has no row tint (only the phrase-highlight border), so it needs a table feature; do it with the next table work |
+| Orders: confirm before close / reopen | **Nothing to port**: the phone has no close / reopen on orders |
+| Customers: Active / Inactive switch and print filter (API `is_active`, `apiSetCustomerActive`) | **Not ported**: it only drives the web's List Customers print |
+| Wage Sheet: Excel / PDF download, month comparison, head count in the Total row label (print paper) | Web-only (downloads and print paper) |
+| HR salary sheet charged to a real-estate project; Project Cost "recorded costs the reports cannot show" | **Not checked** against the phone's salary and Project Cost screens: look at these first next time |
+| Server Health: compare tenants, make them match a reference, create a tenant database, schema-sync options (API `SchemaSync`, `ServerHealthController`); "Read live at" in the branch date format | **Not ported**: administrator tooling that changes databases; kept on the web. The phone's Server Health screen was not re-checked for the date format |
+
+Built with `compileDebugKotlin` and `testDebugUnitTest` (both pass offline). **Not tapped through on a device**: the new search box, Status dropdown and pills on Transfer / Receive List have not been opened against a real server from the phone.
+
 ### Web catch-up to 2026-12-19
 
-**This is the flag to resume from.** To catch up next time, list the web commits after `0faefd64` (`git log --no-merges 0faefd64..Reseller-ui` in `cashbookbd_react`) and the API commits after `edda8aa0` (`git log --no-merges edda8aa0..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward. Tag `parity-2026-12-19` marks the Android commit of this pass.
+Previous flag. Tag `parity-2026-12-19` marks the Android commit of that pass.
 
 Read web `Reseller-ui` `441e1228..0faefd64` and API `Reseller` `a8eee657..edda8aa0` (2026-12-18 → 2026-12-19).
 

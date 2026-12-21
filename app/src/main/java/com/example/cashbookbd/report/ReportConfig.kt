@@ -1351,6 +1351,7 @@ object ReportMenu {
                 "vr_date" to "Vr. Date",
                 "opening" to "Opening",
                 "stock" to "Stock",
+                "reason" to "Reason",
             ),
             dateColumns = listOf("vr_date"),
             // The web computes the Stock column client-side: opening stock,
@@ -1363,7 +1364,7 @@ object ReportMenu {
             ),
             columnOrder = listOf(
                 "vr_no", "vr_date", "opening",
-                "purchase", "sales_return", "sales", "purchase_return", "stock",
+                "purchase", "sales_return", "sales", "purchase_return", "stock", "reason",
             ),
             totalColumns = listOf("purchase", "sales_return", "sales", "purchase_return"),
         ),
