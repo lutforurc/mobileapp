@@ -34,7 +34,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  *
  * ⚠️ DELIBERATELY HIDDEN. There is no link on the login screen any more: the
  * dialog opens from five quick taps on the logo, or a long press on it (see
- * LoginScreen). Ordinary users never need it and only got confused by it; the
+ * LoginScreen; the customer sign-in has the same door). Ordinary users never need it and only got confused by it; the
  * admins who move a phone to their company's server are told the gesture.
  * Composed only while open, so every opening starts from the current code.
  */

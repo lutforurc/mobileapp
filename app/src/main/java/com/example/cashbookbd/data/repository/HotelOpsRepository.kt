@@ -181,6 +181,8 @@ data class HotelRegister(
 /** One receipt on the collection report; [signed] is negative for a refund. */
 data class HotelCollectionRow(
     val id: Long,
+    /** The stay the receipt belongs to; null from a server that does not send it yet. */
+    val bookingId: Long?,
     val paymentNo: String,
     val paymentDate: String,
     val purpose: String,
@@ -615,6 +617,7 @@ class HotelOpsRepository(
                         val amount = o.num("amount") ?: 0.0
                         HotelCollectionRow(
                             id = o.long("id") ?: return@mapNotNull null,
+                            bookingId = o.long("booking_id"),
                             paymentNo = o.text("payment_no"),
                             paymentDate = o.text("payment_date").take(10),
                             purpose = o.text("purpose"),

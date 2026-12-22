@@ -81,6 +81,7 @@ class EditUserViewModel(
                     role = roles.firstOrNull { r -> r.id == detail.roleId },
                     sidebarMenu = detail.sidebarMenu,
                     useFilterParameter = detail.useFilterParameter,
+                    allowedBranchIds = detail.allowedBranchIds,
                 )
             }
         }
@@ -93,6 +94,10 @@ class EditUserViewModel(
     fun onRole(option: SelectorOption) = _uiState.update { it.copy(role = option) }
     fun onSidebarMenu(value: Boolean) = _uiState.update { it.copy(sidebarMenu = value) }
     fun onUseFilterParameter(value: Boolean) = _uiState.update { it.copy(useFilterParameter = value) }
+    fun onAllowedBranch(id: Long, allowed: Boolean) = _uiState.update {
+        val ids = it.allowedBranchIds.orEmpty()
+        it.copy(allowedBranchIds = if (allowed) ids + id else ids - id)
+    }
 
     fun save() {
         val state = _uiState.value
@@ -112,6 +117,7 @@ class EditUserViewModel(
                     lang = state.lang,
                     sidebarMenu = state.sidebarMenu,
                     useFilterParameter = state.useFilterParameter,
+                    allowedBranchIds = state.allowedBranchIds,
                 )
             )
             when (result) {

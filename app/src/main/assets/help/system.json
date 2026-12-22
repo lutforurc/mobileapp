@@ -142,7 +142,7 @@
     "intro": "গ্রাহক নিজের পাওনা, জমা, কিস্তি ও ডিউ এক জায়গায় দেখেন।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.dashboard permission থাকলে।"] },
-      { "heading": "সারসংক্ষেপ", "menu": "Customer → Dashboard", "steps": ["Total Received, Total Payment ও Balance কার্ড দেখুন।", "Overview, Statement, Due, Installments ও Payments ট্যাব নির্বাচন করুন।", "Installment Summary-তে Total, Paid, Due ও Overdue দেখা যায়।"] },
+      { "heading": "সারসংক্ষেপ", "menu": "Customer → Dashboard", "steps": ["উপরের প্যানেলে বড় করে Balance Due, পাশে Total Payment ও Total Received; সবুজ বারে মোট কত শতাংশ পরিশোধ হয়েছে দেখা যায়।", "Overview, Statement, Due, Installments ও Payments ট্যাব নির্বাচন করুন।", "Installment Summary-তে Total, Paid, Due ও Overdue দেখা যায়।", "Statement ট্যাবে Opening + Total Debit − Total Credit = Closing হিসাবটা দেখা যায়।", "ফোনে টেবিলের বদলে প্রতিটি সারি কার্ডের মতো দেখায়; পাশে স্ক্রল করতে হয় না।"] },
       { "heading": "বিস্তারিত", "steps": ["Installment Information-এ Sl. No., Invoice. No, Install. No, Due Date, Amount ও Status থাকে।", "Payment History-এ Vr. No, Vr. date, Inst. No ও Amount থাকে।", "Logout দিয়ে বেরোন; উপরে থিম বদলানোর সুইচ আছে।"] },
       { "heading": "সতর্কতা", "warning": "Balance মানে Received বিয়োগ Payment; কোন কিস্তি কখন দিতে হবে তা Due ট্যাবে দেখুন।" }
     ]

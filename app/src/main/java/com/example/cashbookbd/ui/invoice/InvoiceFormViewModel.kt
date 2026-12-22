@@ -98,7 +98,6 @@ class InvoiceFormViewModel(
             showSalesOrderPicker = isTrading && spec?.kind == InvoiceKind.SALES,
             showVehicleNumber = !(isElectronics && spec?.kind == InvoiceKind.SALES),
             showExtraCharges = isElectronics && spec?.kind == InvoiceKind.SALES,
-            allowBlankAmount = isTrading && spec?.isReturn != true,
             isReturn = spec?.isReturn == true,
         )
     )
@@ -243,7 +242,6 @@ class InvoiceFormViewModel(
                 showSalesOrderPicker = isTrading && spec?.kind == InvoiceKind.SALES,
                 showVehicleNumber = !(isElectronics && spec?.kind == InvoiceKind.SALES),
                 showExtraCharges = isElectronics && spec?.kind == InvoiceKind.SALES,
-                allowBlankAmount = isTrading && spec?.isReturn != true,
                 isReturn = spec?.isReturn == true,
             )
         }
@@ -260,6 +258,8 @@ class InvoiceFormViewModel(
     private fun cashAutoAmount(s: InvoiceFormUiState): String {
         val net = (s.total + s.extraChargesTotal - (s.discount.toDoubleOrNull() ?: 0.0))
             .coerceAtLeast(0.0)
+        // Nothing to pay yet: the box stays empty and shows its 0 (web 6c4d793f).
+        if (net == 0.0) return ""
         return when {
             spec?.isReturn == true && spec.kind == InvoiceKind.PURCHASE ->
                 if (net % 1.0 == 0.0) net.toLong().toString() else net.toString()
@@ -300,11 +300,11 @@ class InvoiceFormViewModel(
             it.copy(
                 party = party,
                 // Cash locks the auto amount (Electronics sales stays editable);
-                // leaving cash resets it — '' on Trading, '0' elsewhere (web).
+                // leaving cash empties it (web).
                 amountLocked = isCash && !it.showExtraCharges,
                 amount = when {
                     isCash -> cashAutoAmount(it)
-                    wasCash -> if (isTrading) "" else "0"
+                    wasCash -> ""
                     else -> it.amount
                 },
             )
@@ -596,8 +596,8 @@ class InvoiceFormViewModel(
                 spec = currentSpec,
                 party = state.party!!,
                 lines = state.lines,
-                // Trading saves a blank amount as 0, like the web's '' → '0'.
-                amount = state.amount.trim().ifBlank { if (state.allowBlankAmount) "0" else "" },
+                // An untouched box is empty on screen; the server is sent a nought (web).
+                amount = state.amount.trim().ifBlank { "0" },
                 discount = state.discount.toDoubleOrNull() ?: 0.0,
                 notes = state.notes.trim(),
                 invoiceNo = state.invoiceNo.trim(),

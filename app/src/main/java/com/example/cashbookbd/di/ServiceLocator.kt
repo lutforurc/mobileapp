@@ -412,6 +412,18 @@ object ServiceLocator {
         }
 
     @Volatile
+    private var customerPortalRepository: com.example.cashbookbd.data.repository.CustomerPortalRepository? = null
+
+    /** The customer's own sign-in and account (the web's /customer), apart from the staff session. */
+    fun provideCustomerPortalRepository(context: Context): com.example.cashbookbd.data.repository.CustomerPortalRepository =
+        customerPortalRepository ?: synchronized(this) {
+            customerPortalRepository ?: com.example.cashbookbd.data.repository.CustomerPortalRepository(
+                api = provideRetrofit(context).create(com.example.cashbookbd.data.remote.CustomerPortalApi::class.java),
+                tokens = TokenManager(context.applicationContext, TokenManager.CUSTOMER_FILE_NAME),
+            ).also { customerPortalRepository = it }
+        }
+
+    @Volatile
     private var webApi: com.example.cashbookbd.data.remote.WebApi? = null
 
     /** The shared call wrapper the 2026-10 parity screens speak through. */

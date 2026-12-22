@@ -171,6 +171,9 @@ private val PACK_SIZE_FORM_CONFIG = MasterFormConfig(
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
+    /** The customer's own sign-in and dashboard (the web's /customer), apart from the staff app. */
+    const val CUSTOMER_LOGIN = "customer-portal/login"
+    const val CUSTOMER_PORTAL = "customer-portal/home"
     const val FORGOT_PASSWORD = "forgot-password"
     const val HOME = "home"
 
@@ -656,7 +659,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     // Skip the login screen if a token is already stored.
     var loggedIn by remember { mutableStateOf(authRepository.isLoggedIn()) }
-    val startDestination = if (loggedIn) Routes.HOME else Routes.LOGIN
+    // Read once: the graph must not be rebuilt under a customer who signs in later.
+    val customerAtStart = remember { ServiceLocator.provideCustomerPortalRepository(context).isLoggedIn() }
+    val startDestination = when {
+        loggedIn -> Routes.HOME
+        customerAtStart -> Routes.CUSTOMER_PORTAL
+        else -> Routes.LOGIN
+    }
 
     // Cold start with a stored token: permissions must be in memory before the
     // authenticated UI shows, so menus/screens gate correctly.
@@ -760,6 +769,31 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 },
                 onForgotPasswordClick = {
                     navController.navigate(Routes.FORGOT_PASSWORD) { launchSingleTop = true }
+                },
+                onCustomerLoginClick = {
+                    navController.navigate(Routes.CUSTOMER_LOGIN) { launchSingleTop = true }
+                },
+            )
+        }
+
+        composable(Routes.CUSTOMER_LOGIN) {
+            com.example.cashbookbd.ui.customerportal.CustomerLoginScreen(
+                onSignedIn = {
+                    navController.navigate(Routes.CUSTOMER_PORTAL) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onStaffLogin = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.CUSTOMER_PORTAL) {
+            com.example.cashbookbd.ui.customerportal.CustomerPortalScreen(
+                onSignedOut = {
+                    // The staff page underneath, so Back and "Staff login" both have somewhere to go.
+                    navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
+                    navController.navigate(Routes.CUSTOMER_LOGIN)
                 },
             )
         }
@@ -1041,10 +1075,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             ProfileScreen(navController = navController, onLogout = backToLogin)
         }
 
-        // Personal, like Profile above: no permission gate; the server scopes
-        // every row to the signed-in user.
+        // account.deletion.request since 22 Dec 2026 (web c93c6572); the server refuses without it.
         composable(Routes.ACCOUNT_DELETION) {
-            AccountDeletionScreen(navController = navController, onLogout = backToLogin)
+            PermissionGate(anyOf = listOf("account.deletion.request")) {
+                AccountDeletionScreen(navController = navController, onLogout = backToLogin)
+            }
         }
 
         composable(Routes.ANALYTICS_COMPARISON) {

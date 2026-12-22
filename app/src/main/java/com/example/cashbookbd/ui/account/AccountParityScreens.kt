@@ -89,8 +89,7 @@ data class SwitchBranchUiState(
 }
 
 /**
- * Move this login to another branch (SwitchBranch.tsx). Personal: no
- * permission stands in front of it. The list is `branch/ddl/all-branch`, the
+ * Move this login to another branch (SwitchBranch.tsx), behind switch.branch. The list is `branch/ddl/all-branch`, the
  * access rule the rest of the app applies, and the API checks the choice
  * again. The web ends in a full reload because every branch-scoped figure on
  * screen belongs to the branch just left; here the session is read again and
@@ -142,6 +141,7 @@ class SwitchBranchViewModel(
                     // The working branch changed; drop the cached branch too so the
                     // tile/invoice screens stop choosing their form from the one left.
                     com.example.cashbookbd.ui.invoice.CurrentBranchCache.clear()
+                    com.example.cashbookbd.navigation.ShellCounts.away = null
                     session.refresh()
                     _uiState.update { it.copy(isSaving = false, switched = r.data.jStr("message").ifBlank { "Working branch changed." }) }
                 }
@@ -193,21 +193,23 @@ fun SwitchBranchScreen(
         ) {
             Text("Working in: ${state.currentName.ifBlank { "—" }}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.appColors.textOnScreenMuted)
             state.formError?.let { FormErrorBox(it) }
+            // Not when the list failed to load: that is an error, not a single branch.
+            val nothingToSwitch = !state.loading && state.formError == null && state.branches.size <= 1
             if (state.loading) {
                 ReportLoading()
-            } else {
+            } else if (!nothingToSwitch) {
                 AppSelectDropdown("Branch", state.branches, state.selected, viewModel::onSelect)
             }
-            if (state.alreadyHere) {
+            if (state.alreadyHere && !nothingToSwitch) {
                 Text("This is already your working branch.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
             }
-            if (!state.loading && state.branches.size <= 1) {
+            if (nothingToSwitch) {
                 Text(
                     "You have access to one branch, so there is nothing to switch to.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted,
                 )
             }
-            PrimaryButton(
+            if (!nothingToSwitch) PrimaryButton(
                 text = "Switch Branch",
                 onClick = viewModel::submit,
                 isLoading = state.isSaving,

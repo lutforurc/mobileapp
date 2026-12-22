@@ -160,7 +160,7 @@ class LabourInvoiceViewModel(
                 supplier = state.supplier!!,
                 billNo = state.billNo.trim(),
                 billDate = state.billDate?.toApi().orEmpty(),
-                paymentAmt = state.paymentAmt.trim(),
+                paymentAmt = state.paymentAmt.trim().ifBlank { "0" },
                 discount = state.discount.toDoubleOrNull() ?: 0.0,
                 notes = state.notes.trim(),
                 lines = state.lines,
@@ -191,7 +191,7 @@ class LabourInvoiceViewModel(
      */
     private fun LabourInvoiceUiState.withComputedPayment(): LabourInvoiceUiState {
         val net = total - (discount.toDoubleOrNull() ?: 0.0)
-        return copy(paymentAmt = String.format(Locale.US, "%.2f", net))
+        return copy(paymentAmt = if (net == 0.0) "" else String.format(Locale.US, "%.2f", net))
     }
 
     private fun String.decimalOnly(): String =

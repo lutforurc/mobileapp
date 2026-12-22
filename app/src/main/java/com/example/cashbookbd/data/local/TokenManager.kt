@@ -10,7 +10,7 @@ import androidx.security.crypto.MasterKey
  * by a key held in the Android Keystore, so the token is never persisted in
  * plaintext on disk.
  */
-class TokenManager(context: Context) {
+class TokenManager(context: Context, private val fileName: String = PREFS_FILE_NAME) {
 
     private val prefs: SharedPreferences by lazy {
         val masterKey = MasterKey.Builder(context.applicationContext)
@@ -19,7 +19,7 @@ class TokenManager(context: Context) {
 
         EncryptedSharedPreferences.create(
             context.applicationContext,
-            PREFS_FILE_NAME,
+            fileName,
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
@@ -88,10 +88,13 @@ class TokenManager(context: Context) {
         prefs.edit().remove(KEY_SETTINGS_CACHE).apply()
     }
 
-    private companion object {
-        const val PREFS_FILE_NAME = "cashbook_secure_prefs"
-        const val KEY_TOKEN = "auth_token"
-        const val KEY_REMEMBER_ME = "remember_me"
-        const val KEY_SETTINGS_CACHE = "settings_cache"
+    companion object {
+        private const val PREFS_FILE_NAME = "cashbook_secure_prefs"
+
+        /** The customer portal's token, never mixed with the staff one. Kept out of backups like it (res/xml). */
+        const val CUSTOMER_FILE_NAME = "cashbook_customer_secure_prefs"
+        private const val KEY_TOKEN = "auth_token"
+        private const val KEY_REMEMBER_ME = "remember_me"
+        private const val KEY_SETTINGS_CACHE = "settings_cache"
     }
 }

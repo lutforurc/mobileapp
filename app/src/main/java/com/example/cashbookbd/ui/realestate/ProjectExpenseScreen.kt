@@ -130,8 +130,8 @@ fun ProjectExpenseScreen(
                 )
                 Spacer(Modifier.height(10.dp))
 
-                // Pull a saved voucher up by number to correct it.
-                VoucherSearchRow(
+                // Bank Expense only: a cash voucher is opened from a report's Edit (web d881cb98).
+                if (bank) VoucherSearchRow(
                     query = state.searchQuery,
                     onQuery = viewModel::onSearchQuery,
                     onSearch = viewModel::onSearch,

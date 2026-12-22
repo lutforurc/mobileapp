@@ -8,17 +8,47 @@ place to resume.
 
 | | |
 |---|---|
-| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `e7528fbc` (2026-12-21). Previous: `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
-| **API reviewed** | `cashbook_api` branch `Reseller` @ `295c7665` (2026-12-21). Previous: `edda8aa0` (2026-12-19), `a8eee657` |
+| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `245035d9` (2026-12-22). Previous: `e7528fbc` (2026-12-21), `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
+| **API reviewed** | `cashbook_api` branch `Reseller` @ `618c153f` (2026-12-22). Previous: `295c7665` (2026-12-21), `edda8aa0` (2026-12-19), `a8eee657` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
-| **Pass date** | 2026-12-21 (git tag `parity-2026-12-21`) |
-| **Last verified on a device** | Nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
+| **Pass date** | 2026-12-22 (git tag `parity-2026-12-22`, to be put on the Android commit of this pass) |
+| **Last verified on a device** | 2026-12-22 pass: see the end of its section. Before that: nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Web catch-up to 2026-12-22
+
+**This is the flag to resume from.** To catch up next time, list the web commits after `245035d9` (`git log --no-merges 245035d9..Reseller-ui` in `cashbookbd_react`) and the API commits after `618c153f` (`git log --no-merges 618c153f..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward.
+
+Read web `Reseller-ui` `e7528fbc..245035d9` (23 non-merge commits) and API `Reseller` `295c7665..618c153f` (14).
+
+| Web / API change | Android |
+|---|---|
+| **Customer login and dashboard** (web `0570847d`, `245035d9`) | **New on the phone**: "Customer login" on the sign-in page opens a portal with five tabs (`ui/customerportal/`, `CustomerPortalApi`, `CustomerPortalRepository`); test `CustomerPortalTest`. The company code is not on its sign-in page (owner, 2026-12-22): five taps on the logo open the same Change server dialog as on the staff page |
+| Switch Branch only with `switch.branch`, and not for a user with one branch (web `e411824e`, `4456bcc0`) | **Ported** in `AuthenticatedShell` (`canSwitchBranch`), `ParityGraph`, `AccountParityScreens` |
+| Request Account Deletion only with `account.deletion.request` (web `c93c6572`) | **Ported** in the account menu and `AppNavigation`. Google Play asks for a way to delete an account inside the app: check before a store release |
+| Off-branch voucher warning (web `e5aac85f`, `away_from` on `GET me`) | **Ported**: `AwayBranchBar` on the voucher entry screen |
+| Allowed Branches per user (web `e5aac85f`) | **Ported** in Edit User; the list is sent back only if the server gave it |
+| Office Hours (web `e5aac85f`, `settings/office-hours`, `user.edit`) | **Ported**: `ui/account/OfficeHoursScreen.kt`, from the account menu |
+| Invoice amounts: an empty box with a right-aligned `0`, blank saved as 0 (web `6c4d793f`) | **Ported** in the invoice, labour invoice and production sale forms; `FieldFrame` now aligns the placeholder as the value |
+| Voucher search box removed from Cash Payment and Bank Received, kept on Bank Expense (web `d881cb98`) | **Ported** in `ProjectExpenseScreen` (the real-estate Cash Payment / Bank Expense form) |
+| User Activity: Active today lists only today's users (web `c2c5bb52`) | **Ported** in `ServerManagementScreen` |
+| Hotel Collection: receipt and booking numbers open the paper (web `76c92850`, API `9e396a18`) | **Ported**, on `hotel.folio.view`. The voucher number is not a link: the app has no general voucher view by number. `booking_type` is not read; the bill screen loads it |
+| Fixed Assets badges, count buttons and voucher summary (web `93388c1b`) | **Ported** in the Setup, Verification and Depreciation screens |
+| Help topics and Bangla words | **Carried over**: `assets/help/*`, `i18n_bn.json` |
+| Header badge, header search icons, narrow Billing tabs, asset purchase box colour (web `a11f39ba`, `2319007e`, `86893f32`, `bb16d361`, `922d6949`, `cf5bee48`, `e0f19d98`, `6f6d341c`) | Web look only |
+| One message per refusal, a negative number names its field (web `a2b55c7d`) | Web toasts only |
+| SMS timing and date, demo, htaccess, throttling, security alerts, platform refusal text (API) | Server only |
+
+**Phone only, not on the web** (owner, 2026-12-22): the customer's installment reminder, `ui/customerportal/InstallmentReminder.kt`. A periodic Android job (every 6 hours, needs a network) reads `customer/me` and notifies 3 days before, the day before and on the due date, once each; no Firebase and no API change. It starts when a customer with installments owed opens the portal and ends on sign-out. Test `InstallmentReminderTest`. Portal reads are sent again when Android has cut a kept connection (`CustomerPortalRepository.get`).
+
+Left over from the 2026-12-21 list: Project Cost's one-line "recorded cost(s) the reports above cannot show" notice is already on the phone. Charging a salary sheet to a real-estate project (web `2565194e`) is **not ported**: the phone has no salary sheet generation.
+
+Built with `assembleDebug`; all 130 JVM unit tests pass. **Opened on an emulator** against the real API code on local data: account menu, Office Hours (not saved), Allowed Branches (not saved), the voucher warning, Sales amounts, Asset Setup / Verification / Depreciation, Hotel Collection with its receipt and bill. **Not opened**: the Active today tab (owner's host only), a user with one branch, Labour Invoice, the production sale and the real-estate Cash Payment form. **No save was tried** on any of these screens.
+
 ### Web catch-up to 2026-12-21
 
-**This is the flag to resume from.** To catch up next time, list the web commits after `e7528fbc` (`git log --no-merges e7528fbc..Reseller-ui` in `cashbookbd_react`) and the API commits after `295c7665` (`git log --no-merges 295c7665..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward. Tag `parity-2026-12-21` marks the Android commit of this pass.
+Previous flag. Tag `parity-2026-12-21` marks the Android commit of that pass.
 
 Read web `Reseller-ui` `0faefd64..e7528fbc` (27 non-merge commits) and API `Reseller` `edda8aa0..295c7665` (16).
 

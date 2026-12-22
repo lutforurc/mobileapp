@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Office hours and per-user branch list (web e5aac85f). -->
+<resources>
+    <string name="branch_ctl_office_hours">Office Hours</string>
+    <string name="branch_ctl_hours_note">Admins are notified when a voucher is saved outside these hours. Leave Start empty to turn this off.</string>
+    <string name="branch_ctl_start">Start</string>
+    <string name="branch_ctl_end">End</string>
+    <string name="branch_ctl_clear">Clear the hours (turn this off)</string>
+    <string name="branch_ctl_closed_days">Closed days</string>
+    <string name="branch_ctl_end_missing">Please set the end time too.</string>
+    <string name="branch_ctl_save">Save</string>
+    <string name="branch_ctl_hours_saved">Office hours saved.</string>
+    <string name="branch_ctl_allowed_branches">Allowed Branches (switch)</string>
+    <string name="branch_ctl_allowed_hint">None ticked = all branches of the company.</string>
+    <!-- 0 = Sunday, the order the server stores. -->
+    <string-array name="branch_ctl_days">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+</resources>

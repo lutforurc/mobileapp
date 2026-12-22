@@ -77,6 +77,8 @@ class RefusalInterceptor : Interceptor {
             if (code == 401) return@runCatching
             val path = request.url.encodedPath.removePrefix("/").removePrefix("api/")
             if (path.startsWith("support/")) return@runCatching
+            // "Why did this fail?" asks the server as staff; a customer cannot.
+            if (CustomerPortalApi.owns(path)) return@runCatching
 
             val raw = response.peekBody(PEEK_LIMIT).string()
             val body = JsonParser.parseString(raw).takeIf { it.isJsonObject }?.asJsonObject

@@ -68,6 +68,7 @@ object ParityRoutes {
     // ---- Account (the user menu) ----
     const val SWITCH_BRANCH = "account/switch-branch"
     const val CHANGE_PASSWORD = "account/change-password"
+    const val OFFICE_HOURS = "account/office-hours"
 
     // ---- Admin ----
     const val APPROVAL_CENTER = "admin/approval-center"
@@ -286,9 +287,16 @@ fun NavGraphBuilder.parityGraph(
         }
     }
 
-    // ---- Account: personal, no permission stands in front of either ----
+    // ---- Account: one's own password asks for no permission; the other two do ----
     composable(ParityRoutes.SWITCH_BRANCH) {
-        com.example.cashbookbd.ui.account.SwitchBranchScreen(navController, backToLogin)
+        PermissionGate(anyOf = listOf("switch.branch")) {
+            com.example.cashbookbd.ui.account.SwitchBranchScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.OFFICE_HOURS) {
+        PermissionGate(anyOf = listOf("user.edit")) {
+            com.example.cashbookbd.ui.account.OfficeHoursScreen(navController, backToLogin)
+        }
     }
     composable(ParityRoutes.CHANGE_PASSWORD) {
         com.example.cashbookbd.ui.account.ChangePasswordScreen(navController, backToLogin)

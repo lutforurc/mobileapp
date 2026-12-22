@@ -235,7 +235,9 @@ fun InvoiceFormScreen(
                     AppTextField(
                         value = state.amount,
                         onValueChange = viewModel::onAmountChange,
-                        label = state.amountLabel,
+                        label = "0",
+                        caption = state.amountLabel,
+                        textAlign = TextAlign.End,
                         // A Cash (17) party locks the auto-computed figure.
                         enabled = !state.amountLocked,
                         keyboardType = KeyboardType.Decimal,
@@ -245,7 +247,9 @@ fun InvoiceFormScreen(
                     AppTextField(
                         value = state.discount,
                         onValueChange = viewModel::onDiscountChange,
-                        label = "Discount",
+                        label = "0",
+                        caption = "Discount",
+                        textAlign = TextAlign.End,
                         keyboardType = KeyboardType.Decimal,
                         imeAction = ImeAction.Next,
                         modifier = Modifier.weight(1f),
@@ -324,7 +328,6 @@ private fun InvoiceFormUiState.saveBlocker(): String? = when {
     canSubmit || isSubmitting || editLoading -> null
     party == null -> partyLabel
     lines.isEmpty() -> "Add Product"
-    amount.isBlank() && !allowBlankAmount -> amountLabel
     isInstallment && (installmentAmount.toDoubleOrNull() ?: 0.0) <= 0.0 -> "Installment Amount"
     isInstallment && (installmentsNo.toIntOrNull() ?: 0) <= 0 -> "Installments No."
     else -> null

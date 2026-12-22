@@ -12,8 +12,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="cashbook_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="cashbook_customer_secure_prefs.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="cashbook_secure_prefs.xml" />
+        <exclude domain="sharedpref" path="cashbook_customer_secure_prefs.xml" />
     </device-transfer>
 </data-extraction-rules>

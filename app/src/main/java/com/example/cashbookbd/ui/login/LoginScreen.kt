@@ -93,6 +93,7 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onRegisterClick: () -> Unit,
     onForgotPasswordClick: () -> Unit = {},
+    onCustomerLoginClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(
         factory = LoginViewModel.provideFactory(LocalContext.current)
@@ -105,8 +106,6 @@ fun LoginScreen(
 
     // The hidden Change server gesture on the logo (see the logo below).
     var showServerDialog by remember { mutableStateOf(false) }
-    var logoTaps by remember { mutableIntStateOf(0) }
-    var lastLogoTap by remember { mutableLongStateOf(0L) }
 
     // Navigate away once, when login succeeds.
     LaunchedEffect(uiState.isLoginSuccessful) {
@@ -150,20 +149,7 @@ fun LoginScreen(
             // never need to change server, and the admins who do are told the
             // gesture. No ripple and no countdown toast, so nothing gives it away.
             LoginBrand(
-                logoModifier = Modifier.pointerInput(Unit) {
-                    detectTapGestures(
-                        onLongPress = { showServerDialog = true },
-                        onTap = {
-                            val now = System.currentTimeMillis()
-                            logoTaps = if (now - lastLogoTap <= LOGO_TAP_GAP_MS) logoTaps + 1 else 1
-                            lastLogoTap = now
-                            if (logoTaps >= LOGO_TAPS_TO_OPEN) {
-                                logoTaps = 0
-                                showServerDialog = true
-                            }
-                        },
-                    )
-                },
+                logoModifier = Modifier.hiddenServerDoor { showServerDialog = true },
             )
         },
     ) {
@@ -337,6 +323,16 @@ fun LoginScreen(
         }
         }
 
+        // The company's customers have a door of their own (the web's /customer).
+        Spacer(Modifier.height(12.dp))
+        SecondaryButton(
+            text = stringResource(R.string.portal_customer_login),
+            onClick = onCustomerLoginClick,
+            enabled = !uiState.isLoading,
+            icon = Icons.Filled.Person,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
         // Staging demo businesses (web DemoLoginAccounts): the server lists them only on staging.
         val demoCards by viewModel.demoCards.collectAsStateWithLifecycle()
         if (demoCards.isNotEmpty()) {
@@ -391,6 +387,52 @@ private fun demoCardName(key: String, fallback: String): String = when (key) {
     else -> fallback
 }
 
+/** The outlined logo alone: the sign-in page's mark, and the customer sign-in's. */
+@Composable
+internal fun LogoMark(logoModifier: Modifier = Modifier) {
+    val whiteInk = BuildConfig.LOGO_HAS_WHITE_INK
+    val outline = MaterialTheme.appColors.onHeroZone
+    Box(
+        modifier = Modifier
+            .clip(SmallShape)
+            .then(
+                if (whiteInk) Modifier.border(1.5.dp, outline, SmallShape)
+                else Modifier.background(outline)
+            )
+            .padding(10.dp),
+    ) {
+        Image(
+            painter = painterResource(if (whiteInk) R.drawable.logo_dark else R.drawable.logo),
+            contentDescription = stringResource(R.string.app_name),
+            modifier = logoModifier.height(LogoHeight),
+        )
+    }
+}
+
+/**
+ * The hidden door to "Change server" on the logo: five quick taps, or a long
+ * press, the way Android's Developer options open. Nothing on the page shows it.
+ */
+@Composable
+internal fun Modifier.hiddenServerDoor(onOpen: () -> Unit): Modifier {
+    var taps by remember { mutableIntStateOf(0) }
+    var lastTap by remember { mutableLongStateOf(0L) }
+    return pointerInput(Unit) {
+        detectTapGestures(
+            onLongPress = { onOpen() },
+            onTap = {
+                val now = System.currentTimeMillis()
+                taps = if (now - lastTap <= LOGO_TAP_GAP_MS) taps + 1 else 1
+                lastTap = now
+                if (taps >= LOGO_TAPS_TO_OPEN) {
+                    taps = 0
+                    onOpen()
+                }
+            },
+        )
+    }
+}
+
 /**
  * The logo, the app's name and its line, in the zone's inks -- the top of the
  * sign-in page, and the whole of [LoginBackdrop].
@@ -404,24 +446,9 @@ private fun demoCardName(key: String, fallback: String): String = when (key) {
  */
 @Composable
 private fun LoginBrand(modifier: Modifier = Modifier, logoModifier: Modifier = Modifier) {
-    val whiteInk = BuildConfig.LOGO_HAS_WHITE_INK
     val outline = MaterialTheme.appColors.onHeroZone
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .clip(SmallShape)
-                .then(
-                    if (whiteInk) Modifier.border(1.5.dp, outline, SmallShape)
-                    else Modifier.background(outline)
-                )
-                .padding(10.dp),
-        ) {
-            Image(
-                painter = painterResource(if (whiteInk) R.drawable.logo_dark else R.drawable.logo),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = logoModifier.height(LogoHeight),
-            )
-        }
+        LogoMark(logoModifier)
         // The app's name under the mark (owner, 2026-12-04). No welcome title
         // here (owner, 2026-12-03): it made the zone taller, and with the
         // keyboard up that pushed the fields out of sight.

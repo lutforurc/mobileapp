@@ -232,6 +232,9 @@ fun RowScope.FieldTextInput(
                     style = fieldPlaceholderTextStyle(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    // A right-aligned number box shows its 0 where the number will stand.
+                    textAlign = textAlign,
+                    modifier = if (textAlign != null) Modifier.fillMaxWidth() else Modifier,
                 )
             }
             inner()

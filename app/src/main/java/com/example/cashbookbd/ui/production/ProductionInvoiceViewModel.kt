@@ -74,7 +74,7 @@ data class ProductionInvoiceUiState(
     val isCashParty: Boolean get() = partyId == "17"
 
     val effectivePayment: String
-        get() = if (isCashParty) plainAmount(net) else payment
+        get() = if (!isCashParty) payment else if (net > 0) plainAmount(net) else ""
 
     val partyLabel: String
         get() = when (mode) {
@@ -124,7 +124,7 @@ class ProductionInvoiceViewModel(
         ledgerRepository.searchLedgers(query, acType = "3")
 
     fun onParty(item: LedgerDropdownItem) = _uiState.update {
-        it.copy(partyId = item.id.toString(), partyName = item.name, payment = "0")
+        it.copy(partyId = item.id.toString(), partyName = item.name, payment = "")
     }
 
     fun onBillNo(v: String) = _uiState.update { it.copy(billNo = v.take(255)) }

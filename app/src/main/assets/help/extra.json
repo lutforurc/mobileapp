@@ -152,7 +152,7 @@
     "intro": "সরবরাহকারীর শ্রমিকের কাজের বিল — আইটেম, পরিমাণ, দর, পেমেন্ট ও ডিসকাউন্ট।",
     "sections": [
       { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
+      { "heading": "সতর্কতা", "warning": "Payment Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
     ]
   },
   "purchase-import": {
@@ -191,7 +191,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.combined.create permission থাকলে।"] },
       { "heading": "চালান", "menu": "Invoices → Tiles Combined", "steps": ["Select Supplier ও Select Customer নির্বাচন করুন; Payment Tk. ও Received Tk. দিন।", "Date, Purchase Discount, Sales Discount ও Notes দিন।", "Purchase ও Sales অংশে Memo/Challan নম্বর-তারিখ দিন।", "Select Product, Select Warehouse, Quantity, Purchase Rate ও Sales Rate দিয়ে Update Item করুন।", "SL. NO. · PRODUCT NAME · QUANTITY · PURCHASE RATE · PURCHASE · SALES RATE · TOTAL মিলিয়ে Save করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Purchase Rate বা Sales Rate বাদ দিলে মোট ভুল হবে; স্টক কম থাকলে সেভের আগে সতর্কতা আসবে।" }
+      { "heading": "সতর্কতা", "warning": "Payment Tk., Received Tk., Purchase Discount ও Sales Discount ফাঁকা রাখলে 0 ধরে সেভ হয়। Purchase Rate বা Sales Rate বাদ দিলে মোট ভুল হবে; স্টক কম থাকলে সেভের আগে সতর্কতা আসবে।" }
     ]
   },
   "trading-combined": {
@@ -204,7 +204,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ trading.combined.create permission থাকলে।"] },
       { "heading": "চালান", "menu": "Invoices → Trading Combined", "steps": ["Select Supplier, Select Customer ও Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Both বা Sales) ও Discount Amount দিন।", "Select Product, Bag Number, Weight Variance, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update Item করুন।", "Purchase Tk., Sales Tk., Profit / Loss মিলিয়ে Save করুন।"] },
-      { "heading": "সতর্কতা", "warning": "দুই দিকের দর না দিলে লাভ-ক্ষতি ভুল দেখাবে। একই পণ্য দুইবার যোগ করলে পরিমাণ দ্বিগুণ হবে।" }
+      { "heading": "সতর্কতা", "warning": "Amount Tk. ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। দুই দিকের দর না দিলে লাভ-ক্ষতি ভুল দেখাবে। একই পণ্য দুইবার যোগ করলে পরিমাণ দ্বিগুণ হবে।" }
     ]
   },
   "order-list": {
@@ -302,7 +302,7 @@
     "intro": "নিজের কাজের শাখা বদলে অন্য অনুমোদিত শাখায় যাওয়া হয়।",
     "sections": [
       { "heading": "বদল", "menu": "Switch Branch", "steps": ["Working in দেখে Branch নির্বাচন করুন।", "Switch Branch চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু অনুমোদিত শাখায় যাওয়া যায়; একটির বেশি না থাকলে বদলানোর কিছু নেই। বদলালে নতুন শাখার তথ্য দেখাবে।" }
+      { "heading": "সতর্কতা", "warning": "শুধু অনুমোদিত শাখায় যাওয়া যায়; অনুমোদিত শাখা একটি হলে উপরের বারে শাখার বোতাম, মেনুর Switch Branch আর এই পাতার Switch Branch বোতাম দেখায় না। বদলালে নতুন শাখার তথ্য দেখাবে।" }
     ]
   },
   "delivery-dashboard": {

@@ -92,6 +92,7 @@ import com.example.cashbookbd.hotel.HotelMenu
 import com.example.cashbookbd.hrm.HrmMenu
 import com.example.cashbookbd.products.ProductsMenu
 import com.example.cashbookbd.core.jRows
+import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.core.AppLanguage
 import com.example.cashbookbd.core.NavigationLabels
 import com.example.cashbookbd.core.applyLanguageChoice
@@ -108,6 +109,7 @@ import com.example.cashbookbd.vrsettings.VrSettingsMenu
 import com.example.cashbookbd.ui.theme.SheetShape
 import com.example.cashbookbd.ui.theme.ControlShape
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.components.MenuIconWell
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.ime
@@ -286,6 +288,15 @@ fun AuthenticatedShell(
             as? com.example.cashbookbd.core.Resource.Success)
             ?.let { branchCount = it.data.jRows().size; ShellCounts.branchCount = branchCount }
     }
+    // switch.branch since 22 Dec 2026 (web e411824e): the server refuses the rest.
+    val canSwitchBranch = branchCount > 1 && com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "switch.branch")
+    // The usual branch, only while this login works in another one (web e5aac85f).
+    var away by remember { androidx.compose.runtime.mutableStateOf(ShellCounts.away) }
+    LaunchedEffect(Unit) {
+        if (ShellCounts.away != null) return@LaunchedEffect
+        (ServiceLocator.provideWebApi(context).get("me") as? com.example.cashbookbd.core.Resource.Success)
+            ?.let { away = AwayBranch(it.data.jStr("branch"), it.data.jStr("away_from")); ShellCounts.away = away }
+    }
     // "Product Tracking" — the web's group for the settings + two reports.
     val canProductTracking = com.example.cashbookbd.producttracking.ProductTrackingMenu
         .hasParentAccess(sessionState.permissions) && com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "product_tracking")
@@ -389,7 +400,7 @@ fun AuthenticatedShell(
                 userName = sessionState.settings?.userName,
                 userEmail = sessionState.settings?.userEmail,
                 transactionDate = sessionState.settings?.transactionDate,
-                onSwitchBranch = if (branchCount > 1) {
+                onSwitchBranch = if (canSwitchBranch) {
                     {
                         scope.launch { drawerState.close() }
                         navigateTo(ParityRoutes.SWITCH_BRANCH)
@@ -520,13 +531,26 @@ fun AuthenticatedShell(
                             onProfile = { navigateTo(Routes.PROFILE) },
                             onMyTasks = { navigateTo(Routes.MY_TASKS) },
                             myTasksNewCount = myTasksNewCount,
-                            onSwitchBranch = if (branchCount > 1) {
+                            onSwitchBranch = if (canSwitchBranch) {
                                 { navigateTo(ParityRoutes.SWITCH_BRANCH) }
                             } else {
                                 null
                             },
+                            onOfficeHours = if (
+                                com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "user.edit")
+                            ) {
+                                { navigateTo(ParityRoutes.OFFICE_HOURS) }
+                            } else {
+                                null
+                            },
                             onChangePassword = { navigateTo(ParityRoutes.CHANGE_PASSWORD) },
-                            onAccountDeletion = { navigateTo(Routes.ACCOUNT_DELETION) },
+                            onAccountDeletion = if (
+                                com.example.cashbookbd.session.Permissions.has(sessionState.permissions, "account.deletion.request")
+                            ) {
+                                { navigateTo(Routes.ACCOUNT_DELETION) }
+                            } else {
+                                null
+                            },
 
                             onMyDevices = { navigateTo(Routes.MY_DEVICES) },
                             // The web user dropdown: Subscription for every user,
@@ -601,6 +625,8 @@ fun AuthenticatedShell(
                                 Column {
                                     // Said before the plan runs out, on Home only.
                                     if (currentRoute == Routes.HOME) com.example.cashbookbd.ui.subscription.SubscriptionDaysLeft()
+                                    // The money forms, as the web's /accounts pages: a voucher belongs to the working branch.
+                                    if (currentRoute == Routes.TRANSACTIONS) away?.takeIf { it.usual.isNotBlank() }?.let { AwayBranchBar(it) }
                                     content()
                                 }
                             }
@@ -2012,6 +2038,23 @@ private fun DrawerSubItem(label: String, selected: Boolean, onClick: () -> Unit)
     )
 }
 
+/** The branch this login works in now, and its usual one while that is another (else blank). */
+data class AwayBranch(val working: String, val usual: String)
+
+@Composable
+private fun AwayBranchBar(away: AwayBranch) {
+    Text(
+        stringResource(R.string.shell_away_branch, away.working, away.usual),
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = AppFontWeight.SemiBold,
+        color = MaterialTheme.appColors.warning,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.appColors.warning.asTint())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
 /**
  * The shell's two header counts, kept for the session instead of re-fetched by
  * every screen's shell. The branch count does not change mid-session; the task
@@ -2019,6 +2062,7 @@ private fun DrawerSubItem(label: String, selected: Boolean, onClick: () -> Unit)
  */
 object ShellCounts {
     @Volatile var branchCount: Int? = null
+    @Volatile var away: AwayBranch? = null
     @Volatile var tasksNew: Int? = null
     @Volatile private var tasksAt = 0L
 
@@ -2031,6 +2075,7 @@ object ShellCounts {
 
     fun clear() {
         branchCount = null
+        away = null
         tasksNew = null
         tasksAt = 0L
     }

@@ -202,13 +202,14 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     val idle = companies.filter { it.jBool("idle") }
     val falling = companies.filter { it.jBool("falling") }
     val today = smToday()
-    fun onToday(vararg ways: String) = users.filter { it.jStr("from") in ways && it.jStr("last_seen_at").startsWith(today) }
+    val activeToday = users.filter { it.jStr("last_seen_at").startsWith(today) }
+    fun onToday(vararg ways: String) = activeToday.filter { it.jStr("from") in ways }
     val app = onToday("app")
     val web = onToday("web", "web-phone")
     fun sum(key: String) = clients.sumOf { it.jInt(key) ?: 0 }
 
     val tabNames = listOf(
-        "Live", "Users", "Mobile app today", "Web today", "Login log",
+        "Live", "Active today", "Users", "Mobile app today", "Web today", "Login log",
         "Clients", "Companies", "Idle", "Falling", "Suspicious",
     )
     var tab by rememberSaveable { mutableStateOf(tabNames[0]) }
@@ -217,6 +218,7 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
 
     val (rows, note) = when (tab) {
         "Live" -> users.filter { it.jBool("live") } to "Active in the last ${data.jStr("live_minutes")} minutes."
+        "Active today" -> activeToday to ""
         "Users" -> users to ""
         "Mobile app today" -> app to ""
         "Web today" -> web to ""
@@ -232,7 +234,7 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
 
     val cards = listOf(
         Triple("Live now", sum("live").toString(), SmGradients.Emerald),
-        Triple("Active today", sum("today").toString(), SmGradients.Amber),
+        Triple("Active today", activeToday.size.toString(), SmGradients.Amber),
         Triple("Total users", sum("users").toString(), SmGradients.Blue),
         Triple("Clients", clients.size.toString(), SmGradients.Violet),
         Triple("Companies", companies.size.toString(), SmGradients.Cyan),
@@ -241,7 +243,7 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
         Triple("On web today", web.size.toString(), SmGradients.Sky),
     )
     val cardTarget = mapOf(
-        "Live now" to "Live", "Active today" to "Users", "Total users" to "Users", "Clients" to "Clients",
+        "Live now" to "Live", "Active today" to "Active today", "Total users" to "Users", "Clients" to "Clients",
         "Companies" to "Companies", "Idle companies" to "Idle",
         "On mobile app today" to "Mobile app today", "On web today" to "Web today",
     )
@@ -355,7 +357,7 @@ private fun suspiciousCols() = listOf(
 
 /** Each tab's own columns, as the web's userColumns / companyColumns. */
 private fun columnsFor(tab: String, onLogout: (Row) -> Unit): List<SmCol> = when (tab) {
-    "Live", "Users", "Mobile app today", "Web today" -> userCols(onLogout)
+    "Live", "Active today", "Users", "Mobile app today", "Web today" -> userCols(onLogout)
     "Login log" -> loginCols()
     "Clients" -> clientCols()
     "Suspicious" -> suspiciousCols()

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Office hours and per-user branch list (web e5aac85f). -->
+<resources>
+    <string name="branch_ctl_office_hours">অফিসের সময়</string>
+    <string name="branch_ctl_hours_note">এই সময়ের বাইরে ভাউচার সেভ হলে অ্যাডমিনরা নোটিফিকেশন পাবেন। বন্ধ রাখতে চাইলে শুরুর সময় খালি রাখুন।</string>
+    <string name="branch_ctl_start">শুরু</string>
+    <string name="branch_ctl_end">শেষ</string>
+    <string name="branch_ctl_clear">সময় মুছুন (বন্ধ রাখুন)</string>
+    <string name="branch_ctl_closed_days">বন্ধের দিন</string>
+    <string name="branch_ctl_end_missing">শেষ সময়ও দিন।</string>
+    <string name="branch_ctl_save">সেভ করুন</string>
+    <string name="branch_ctl_hours_saved">অফিসের সময় সেভ হয়েছে।</string>
+    <string name="branch_ctl_allowed_branches">অনুমোদিত ব্রাঞ্চ (সুইচ)</string>
+    <string name="branch_ctl_allowed_hint">কোনোটি নির্বাচন না করলে কোম্পানির সব ব্রাঞ্চ।</string>
+    <!-- 0 = Sunday, the order the server stores. -->
+    <string-array name="branch_ctl_days">
+        <item>রবিবার</item>
+        <item>সোমবার</item>
+        <item>মঙ্গলবার</item>
+        <item>বুধবার</item>
+        <item>বৃহস্পতিবার</item>
+        <item>শুক্রবার</item>
+        <item>শনিবার</item>
+    </string-array>
+</resources>

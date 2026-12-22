@@ -2,7 +2,11 @@ package com.example.cashbookbd.ui.asset
 
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +43,10 @@ import com.example.cashbookbd.ui.components.BrandPill
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.StatusChip
+import com.example.cashbookbd.ui.components.StatusTone
+import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.reports.ReportColWidth
 import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportFooterCell
@@ -329,19 +337,19 @@ fun AssetDepreciationScreen(
 
                     if (plan.totals.isNotEmpty()) {
                         AssetPanel(title = "What the voucher will say") {
-                            plan.totals.forEach { one ->
-                                AssetLine(
-                                    label = one.categoryName,
-                                    sublabel = "${one.assets} asset(s)",
-                                    value = AmountFormat.format(one.amount),
-                                )
+                            plan.totals.forEachIndexed { i, one -> VoucherCategoryLine(i, one.categoryName, one.assets, one.amount) }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 6.dp)
+                                    .background(toneTint(AssetTone.Success), AppShape)
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                val ink = toneInk(AssetTone.Success)
+                                Text("Total", fontWeight = AppFontWeight.Bold, color = ink)
+                                Text(AmountFormat.format(chargeable), fontWeight = AppFontWeight.Bold, color = ink)
                             }
-                            AssetLine(
-                                label = "Total",
-                                value = AmountFormat.format(chargeable),
-                                strong = true,
-                                divider = false,
-                            )
                             Text(
                                 text = "Debit each category's depreciation head, credit its " +
                                     "accumulated depreciation — one journal for this property, " +
@@ -406,6 +414,28 @@ fun AssetDepreciationScreen(
             dismissText = "Leave it",
         )
     }
+}
+
+/** One category of the voucher: a dot of its own colour, how many assets, and the charge. */
+@Composable
+private fun VoucherCategoryLine(index: Int, name: String, assets: Int, amount: Double) {
+    val dots = with(MaterialTheme.appColors) { listOf(info, warning, success, danger, MaterialTheme.colorScheme.primary) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(10.dp).background(dots[index % dots.size], CircleShape))
+        Text(name, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold, modifier = Modifier.weight(1f))
+        StatusChip("$assets asset(s)", tone = StatusTone.Primary, compact = true)
+        Text(
+            AmountFormat.format(amount),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = AppFontWeight.SemiBold,
+            color = MaterialTheme.appColors.info,
+        )
+    }
+    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.appColors.border)
 }
 
 @Composable

@@ -50,3 +50,23 @@ object MobileFormat {
         return out.toString()
     }
 }
+
+/**
+ * A Bangladeshi mobile number however it was typed -- Bangla digits, +880 or
+ * 880 in front, spaces and dashes -- as the server stores it: 01XXXXXXXXX.
+ * Same rule as the web's customer sign-in (CustomerLogin.tsx toLocalMobile).
+ */
+fun toLocalMobile(value: String): String {
+    val digits = value.mapNotNull { c ->
+        when (c) {
+            in '0'..'9' -> c
+            in '\u09E6'..'\u09EF' -> '0' + (c - '\u09E6')
+            else -> null
+        }
+    }.joinToString("")
+    return digits
+        .replace(Regex("^(?:00)?880*(?=0|1)"), "0")
+        .replace(Regex("^0+(?=0)"), "")
+        .replace(Regex("^(?=1[3-9]\\d{8}$)"), "0")
+        .take(11)
+}

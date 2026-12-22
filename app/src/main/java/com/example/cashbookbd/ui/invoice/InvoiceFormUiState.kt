@@ -41,8 +41,6 @@ data class InvoiceFormUiState(
     val showExtraCharges: Boolean = false,
     /** Cash (17) party locks the auto-computed amount (Electronics sales stays editable). */
     val amountLocked: Boolean = false,
-    /** Trading invoices may save a blank amount as 0, like the web. */
-    val allowBlankAmount: Boolean = false,
 
     val party: TxnSelection? = null,
 
@@ -140,7 +138,6 @@ data class InvoiceFormUiState(
             !editLoading &&
             party != null &&
             lines.isNotEmpty() &&
-            (amount.isNotBlank() || allowBlankAmount) &&
             installmentReady
 
     /** The weight-variance input is only usable once a direction is chosen. */

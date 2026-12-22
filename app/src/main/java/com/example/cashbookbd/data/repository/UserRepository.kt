@@ -59,6 +59,8 @@ data class UserDetail(
     val lang: String,
     val sidebarMenu: Boolean,
     val useFilterParameter: Boolean,
+    /** Branches this user may switch to; empty = all of the company. Null = a server without the list. */
+    val allowedBranchIds: Set<Long>? = null,
 )
 
 /** The fields the Edit User form submits to `user/user-update`. */
@@ -72,6 +74,8 @@ data class EditUser(
     val lang: String,
     val sidebarMenu: Boolean,
     val useFilterParameter: Boolean,
+    /** Null leaves the list out of the request (see [UserDetail.allowedBranchIds]). */
+    val allowedBranchIds: Set<Long>? = null,
 )
 
 /** A freshly generated temporary password (`user/temporary-password/{id}`). */
@@ -265,6 +269,8 @@ class UserRepository(
                     lang = payload.str("lang").orEmpty(),
                     sidebarMenu = payload.boolLoose("sidebar_menu"),
                     useFilterParameter = payload.boolLoose("use_filter_parameter"),
+                    allowedBranchIds = payload.get("allowed_branch_ids")?.takeIf { it.isJsonArray }
+                        ?.asJsonArray?.mapNotNull { it.asString.toLongOrNull() }?.toSet(),
                 )
             )
         } catch (e: IOException) {
@@ -298,6 +304,7 @@ class UserRepository(
             put("lang", user.lang.trim().ifBlank { DEFAULT_LANGUAGE })
             put("sidebar_menu", if (user.sidebarMenu) "1" else "0")
             put("use_filter_parameter", if (user.useFilterParameter) "1" else "0")
+            user.allowedBranchIds?.let { put("allowed_branch_ids", it.toList()) }
         }
         try {
             val response = api.postAny("user/user-update", body)

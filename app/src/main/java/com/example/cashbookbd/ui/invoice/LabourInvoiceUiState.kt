@@ -24,7 +24,7 @@ data class LabourInvoiceUiState(
 
     val lines: List<LabourLine> = emptyList(),
 
-    val discount: String = "0",
+    val discount: String = "",
     /** Auto-computed total − discount (2 decimals); editable unless Cash. */
     val paymentAmt: String = "",
 
@@ -49,7 +49,6 @@ data class LabourInvoiceUiState(
     val canSubmit: Boolean
         get() = supplier != null &&
             lines.isNotEmpty() &&
-            paymentAmt.isNotBlank() &&
             (discount.toDoubleOrNull() ?: 0.0) >= 0.0 &&
             !isSubmitting
 }

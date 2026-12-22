@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.invoice
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
+import androidx.compose.ui.text.style.TextAlign
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -154,7 +155,8 @@ fun LabourInvoiceScreen(
                     AppTextField(
                         value = state.paymentAmt,
                         onValueChange = viewModel::onPaymentChange,
-                        label = "Payment Amount",
+                        label = "0",
+                        textAlign = TextAlign.End,
                         imeAction = ImeAction.Next,
                         caption = "Payment Amount",
                         // The Cash supplier (account 17) always pays the computed amount.
@@ -165,7 +167,8 @@ fun LabourInvoiceScreen(
                     AppTextField(
                         value = state.discount,
                         onValueChange = viewModel::onDiscountChange,
-                        label = "Discount Amount",
+                        label = "0",
+                        textAlign = TextAlign.End,
                         imeAction = ImeAction.Done,
                         caption = "Discount",
                         keyboardType = KeyboardType.Decimal,
@@ -214,7 +217,6 @@ private fun LabourInvoiceUiState.saveBlocker(): String? = when {
     canSubmit || isSubmitting -> null
     supplier == null -> "Select Supplier"
     lines.isEmpty() -> "Add Labour Item"
-    paymentAmt.isBlank() -> "Payment Amount"
     (discount.toDoubleOrNull() ?: 0.0) < 0.0 -> "Discount Amount"
     else -> null
 }

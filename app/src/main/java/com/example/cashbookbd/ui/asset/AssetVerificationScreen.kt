@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import com.example.cashbookbd.ui.components.Text
@@ -371,7 +375,7 @@ private fun roundColumns(
                 }
             }
         },
-        ReportColumn("WHAT THE COUNT FOUND", ReportColWidth.Fixed(230.dp), TextAlign.Center) { row, _ ->
+        ReportColumn("WHAT THE COUNT FOUND", ReportColWidth.Fixed(290.dp), TextAlign.Center) { row, _ ->
             ReportTableCell.Slot {
                 AssetChoiceRow(modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
                     COUNT_CHOICES.forEach { (id, label, tone) ->
@@ -380,6 +384,11 @@ private fun roundColumns(
                             label = label,
                             selected = picked,
                             tone = tone,
+                            icon = when (id) {
+                                "found" -> Icons.Filled.Check
+                                "damaged" -> Icons.Filled.Warning
+                                else -> Icons.Filled.Close
+                            },
                             // Tapping the one already chosen takes it back.
                             onClick = { onTick(row, if (picked) null else id) },
                         )

@@ -3,6 +3,8 @@ package com.example.cashbookbd.ui.asset
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.components.showDatePicker
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -22,6 +26,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import com.example.cashbookbd.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.example.cashbookbd.ui.components.Text
@@ -34,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,7 +49,9 @@ import com.example.cashbookbd.ui.reports.PickerField
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.AppShape
+import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.appColors
+import com.example.cashbookbd.ui.theme.asDivider
 
 /**
  * The pieces every Fixed Asset screen is built from.
@@ -68,7 +76,7 @@ internal fun toneInk(tone: AssetTone): Color = when (tone) {
 }
 
 @Composable
-private fun toneTint(tone: AssetTone): Color = when (tone) {
+internal fun toneTint(tone: AssetTone): Color = when (tone) {
     AssetTone.Info -> MaterialTheme.appColors.infoTint
     AssetTone.Success -> MaterialTheme.appColors.successTint
     AssetTone.Warning -> MaterialTheme.appColors.warningTint
@@ -194,6 +202,24 @@ internal fun AssetNotice(
     }
 }
 
+/** A state as a coloured pill with its icon; a long reason wraps inside it. */
+@Composable
+internal fun AssetStateBadge(text: String, icon: ImageVector, tone: AssetTone) {
+    val ink = toneInk(tone)
+    Row(
+        modifier = Modifier
+            .widthIn(max = 190.dp)
+            .background(toneTint(tone), PillShape)
+            .border(1.dp, ink.asDivider(), PillShape)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold, color = ink)
+    }
+}
+
 /** One figure of a summary bar: a word, and the tone it is meant to read in. */
 internal data class AssetSummaryPart(
     val text: String,
@@ -270,6 +296,8 @@ internal fun AssetLine(
     valueTone: AssetTone = AssetTone.Plain,
     strong: Boolean = false,
     divider: Boolean = true,
+    /** Drawn in place of [value], e.g. an [AssetStateBadge]. */
+    valueContent: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -295,7 +323,7 @@ internal fun AssetLine(
                     )
                 }
             }
-            Text(
+            if (valueContent != null) valueContent() else Text(
                 text = value,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (strong) AppFontWeight.Bold else AppFontWeight.Normal,
@@ -321,13 +349,25 @@ internal fun AssetChoice(
     modifier: Modifier = Modifier,
     tone: AssetTone = AssetTone.Info,
     enabled: Boolean = true,
+    /** With an icon the chip wears its tone, pale, before it is picked too. */
+    icon: ImageVector? = null,
 ) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
-        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        label = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+                Text(label, style = MaterialTheme.typography.labelMedium)
+            }
+        },
         colors = FilterChipDefaults.filterChipColors(
+            containerColor = if (icon != null) toneTint(tone) else Color.Unspecified,
+            labelColor = if (icon != null) toneInk(tone) else Color.Unspecified,
             selectedContainerColor = toneInk(tone),
             selectedLabelColor = MaterialTheme.appColors.onAction,
         ),

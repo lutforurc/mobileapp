@@ -23,11 +23,14 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,7 +67,9 @@ import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportFooterCell
 import com.example.cashbookbd.ui.reports.ReportTable
 import com.example.cashbookbd.ui.reports.ReportTableCell
+import com.example.cashbookbd.ui.reports.cellLink
 import com.example.cashbookbd.ui.reports.cellText
+import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
@@ -448,6 +453,9 @@ fun HotelReportsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val session by remember { ServiceLocator.provideSessionManager(context) }.state.collectAsStateWithLifecycle()
+    // The bill and the receipt are the folio's papers, on the folio's permission.
+    val canPrintPaper = Permissions.has(session.permissions, "hotel.folio.view")
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -501,6 +509,11 @@ fun HotelReportsScreen(
                         onFrom = { hotelOpsPickDate(context, state.from, viewModel::onFrom) },
                         onTo = { hotelOpsPickDate(context, state.to, viewModel::onTo) },
                         onMethod = viewModel::onMethod,
+                        onPaper = if (canPrintPaper) {
+                            { bookingId, paymentId -> navController.navigate(HotelMenu.billPaper(bookingId, paymentId)) }
+                        } else {
+                            null
+                        },
                         onRetry = viewModel::loadCollection,
                     )
                     TAB_DUE -> DueTab(
@@ -635,6 +648,8 @@ private fun CollectionTab(
     onFrom: () -> Unit,
     onTo: () -> Unit,
     onMethod: (SelectorOption) -> Unit,
+    /** Opens the bill, or with a payment id its receipt; null without the permission. */
+    onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
     onRetry: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -666,12 +681,17 @@ private fun CollectionTab(
         state.collection != null -> CollectionBody(
             collection = state.collection,
             dimmed = state.collectionLoading,
+            onPaper = onPaper,
         )
     }
 }
 
 @Composable
-private fun CollectionBody(collection: HotelCollection, dimmed: Boolean) {
+private fun CollectionBody(
+    collection: HotelCollection,
+    dimmed: Boolean,
+    onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+) {
     val totals = collection.totals
     val danger = MaterialTheme.appColors.danger
     val primary = MaterialTheme.colorScheme.primary
@@ -714,7 +734,7 @@ private fun CollectionBody(collection: HotelCollection, dimmed: Boolean) {
             )
         }
         ReportTable(
-            columns = collectionColumns(),
+            columns = collectionColumns(onPaper),
             data = collection.rows,
             noDataMessage = "No money taken in that range.",
             scrollable = false,
@@ -847,18 +867,38 @@ private fun methodLabel(method: String): String =
     method.replaceFirstChar { it.uppercase() }.ifBlank { "—" }
 
 @Composable
-private fun collectionColumns(): List<ReportColumn<HotelCollectionRow>> {
+private fun collectionColumns(
+    onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+): List<ReportColumn<HotelCollectionRow>> {
+    val link = MaterialTheme.colorScheme.primary
     val muted = MaterialTheme.appColors.textMuted
     val warning = MaterialTheme.appColors.warning
     val danger = MaterialTheme.appColors.danger
     return listOf(
         ReportColumn("#", ReportColWidth.Fixed(40.dp), TextAlign.Center) { r, _ -> cellText(r.serialNo.toString()) },
-        ReportColumn("RECEIPT", ReportColWidth.Fixed(130.dp)) { r, _ -> cellText(r.paymentNo.ifBlank { "—" }) },
+        ReportColumn("RECEIPT", ReportColWidth.Fixed(130.dp)) { r, _ ->
+            if (onPaper != null && r.bookingId != null && r.paymentNo.isNotBlank()) {
+                cellLink(r.paymentNo) { onPaper(r.bookingId, r.id) }
+            } else {
+                cellText(r.paymentNo.ifBlank { "—" })
+            }
+        },
         ReportColumn("DATE", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(HotelOpsDates.display(r.paymentDate)) },
         ReportColumn("BOOKING", ReportColWidth.Fixed(160.dp)) { r, _ ->
+            val canOpen = onPaper != null && r.bookingId != null && r.bookingNo.isNotBlank()
             ReportTableCell.Slot {
-                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(r.bookingNo.ifBlank { "—" }, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                Column(
+                    modifier = Modifier
+                        .then(if (canOpen) Modifier.clickable { onPaper!!(r.bookingId!!, null) } else Modifier)
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        r.bookingNo.ifBlank { "—" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (canOpen) link else Color.Unspecified,
+                        textDecoration = if (canOpen) TextDecoration.Underline else null,
+                        maxLines = 1,
+                    )
                     if (r.bookerName.isNotBlank()) {
                         Text(r.bookerName, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
                     }

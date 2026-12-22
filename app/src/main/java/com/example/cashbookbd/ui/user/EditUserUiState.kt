@@ -21,6 +21,8 @@ data class EditUserUiState(
     val role: SelectorOption? = null,
     val sidebarMenu: Boolean = false,
     val useFilterParameter: Boolean = false,
+    /** Branches the user may switch to; empty = all, null = the server has no such list. */
+    val allowedBranchIds: Set<Long>? = null,
 
     /** True while the prefill + pickers load. */
     val isLoading: Boolean = false,

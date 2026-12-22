@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
@@ -582,6 +583,8 @@ fun accountMenuItems(
     myTasksNewCount: Int = 0,
     /** Move this login to another branch (web 53a2ba80). */
     onSwitchBranch: (() -> Unit)? = null,
+    /** The company's office hours (web e5aac85f, user.edit). */
+    onOfficeHours: (() -> Unit)? = null,
     /** The user's own password. */
     onChangePassword: (() -> Unit)? = null,
     onAccountDeletion: (() -> Unit)? = null,
@@ -602,6 +605,9 @@ fun accountMenuItems(
     }
     onSwitchBranch?.let {
         items += AccountMenuItem(stringResource(R.string.account_switch_branch), Icons.Filled.Share, it)
+    }
+    onOfficeHours?.let {
+        items += AccountMenuItem(stringResource(R.string.branch_ctl_office_hours), Icons.Filled.Schedule, it)
     }
     // Devices and the plan sit with the everyday account actions; the two
     // destructive/security actions come last, in the owner's numbered order.

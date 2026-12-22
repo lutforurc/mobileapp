@@ -26,14 +26,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.account.CheckRow
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -180,6 +183,24 @@ private fun EditUserForm(state: EditUserUiState, viewModel: EditUserViewModel) {
             },
             modifier = Modifier.fillMaxWidth(),
         )
+        // Which branches this user may switch to (web e5aac85f).
+        state.allowedBranchIds?.let { allowed ->
+            Column {
+                Text(
+                    stringResource(R.string.branch_ctl_allowed_branches),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    stringResource(R.string.branch_ctl_allowed_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                state.branches.forEach { b ->
+                    CheckRow(b.name, b.id in allowed) { viewModel.onAllowedBranch(b.id, it) }
+                }
+            }
+        }
         AppTextField(
             value = state.lang,
             onValueChange = viewModel::onLang,

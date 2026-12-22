@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -213,17 +217,15 @@ private fun HeadsPanel(title: String, rows: List<AssetSetupHead>) {
             AssetLine(
                 label = h.name,
                 sublabel = "under ${h.under}",
-                value = when (h.status) {
-                    "ok" -> "Ready"
-                    "missing" -> h.detail.ifBlank { "Will be created" }
-                    else -> h.detail.ifBlank { "Cannot be created from here" }
-                },
-                valueTone = when (h.status) {
-                    "ok" -> AssetTone.Success
-                    "missing" -> AssetTone.Warning
-                    else -> AssetTone.Danger
-                },
+                value = "",
                 divider = i < rows.lastIndex,
+                valueContent = {
+                    when (h.status) {
+                        "ok" -> AssetStateBadge("Ready", Icons.Filled.CheckCircle, AssetTone.Success)
+                        "missing" -> AssetStateBadge(h.detail.ifBlank { "Will be created" }, Icons.Filled.AddCircle, AssetTone.Warning)
+                        else -> AssetStateBadge(h.detail.ifBlank { "Cannot be created from here" }, Icons.Filled.Cancel, AssetTone.Danger)
+                    }
+                },
             )
         }
     }
