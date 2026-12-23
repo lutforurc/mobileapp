@@ -108,8 +108,9 @@ class AppListViewModel(
             deleteAction = spec?.deleteAction?.takeIf { allowed(it.anyOf) },
             historyAction = spec?.historyAction?.takeIf { allowed(it.anyOf) },
             paymentView = spec?.paymentView == true,
-            rowAction = spec?.rowAction?.takeIf {
-                com.example.cashbookbd.session.Permissions.hasAll(permissions, it.allOf)
+            rowActions = spec?.rowActions.orEmpty().filter {
+                com.example.cashbookbd.session.Permissions.hasAll(permissions, it.allOf) &&
+                    (!it.needsOrderForm || settings?.inventorySystemId == com.example.cashbookbd.invoice.TRADING_INVENTORY_SYSTEM_ID || com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(settings, com.example.cashbookbd.ui.invoice.CurrentBranchCache.value))
             },
             deepDeleteAction = spec?.deepDeleteAction?.takeIf { deep ->
                 allowed(deep.action.anyOf) && when (deep.gate) {

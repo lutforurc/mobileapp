@@ -1,6 +1,7 @@
 package com.example.cashbookbd.applist
 
 import com.example.cashbookbd.navigation.Routes
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ShoppingBag
 
 /** HTTP method used to fetch a list. */
@@ -97,6 +98,8 @@ data class ListRowAction(
     val label: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val allOf: List<String> = emptyList(),
+    /** Offered only on a branch whose sales form can be held to an order: Tiles and Trading. */
+    val needsOrderForm: Boolean = false,
     val route: (com.google.gson.JsonObject) -> String?,
 )
 
@@ -292,7 +295,7 @@ data class AppListSpec(
     /** Each row gets an eye button opening the unit-payment details (Receive Register, web a6bdc3f1). */
     val paymentView: Boolean = false,
     /** A row icon opening another screen (see [ListRowAction]). */
-    val rowAction: ListRowAction? = null,
+    val rowActions: List<ListRowAction> = emptyList(),
 )
 
 /** One server-side dropdown filter: `{paramKey: picked id}`, blank = all. */
@@ -513,7 +516,7 @@ object AppLists {
             ),
             // Bag icon (web): a purchase order with something still to come
             // opens Project Purchase filled from it.
-            rowAction = ListRowAction(
+            rowActions = listOf(ListRowAction(
                 label = "Create Project Purchase",
                 icon = androidx.compose.material.icons.Icons.Rounded.ShoppingBag,
                 allOf = listOf("order.project.purchase.create", "real.estate.project.purchase.view"),
@@ -524,7 +527,24 @@ object AppLists {
                     val remaining = (num("total_order") ?: 0.0) - (num("trx_quantity") ?: 0.0)
                     if (id != null && isPurchase && remaining > 0) "${Routes.PROJECT_PURCHASE_FROM_ORDER}/$id" else null
                 },
-            ),
+            ), ListRowAction(
+                // Green button (web): a sales order with something still to
+                // deliver opens the Tiles sale filled from it.
+                label = "Create Invoice",
+                icon = androidx.compose.material.icons.Icons.Rounded.Description,
+                allOf = listOf("sales.create"),
+                needsOrderForm = true,
+                route = { row ->
+                    fun num(key: String) = row.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+                    fun text(key: String) = row.get(key)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+                    val isSale = (num("order_type") ?: num("type_id"))?.toInt() == 2
+                    val remaining = (num("total_order") ?: 0.0) - (num("trx_quantity") ?: 0.0)
+                    if (text("id").isNotBlank() && isSale && remaining > 0) {
+                        val no = android.net.Uri.encode(text("order_number").ifBlank { text("id") })
+                        "${com.example.cashbookbd.navigation.ParityRoutes.SALES_FROM_ORDER}/${text("id")}/$no"
+                    } else null
+                },
+            )),
             // The nine totals, always all nine in this order whatever the
             // order-type filter says (react bb088adf / 7fd5edbc): filtered to
             // purchases, the DO tiles simply read nought.

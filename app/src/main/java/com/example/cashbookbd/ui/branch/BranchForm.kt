@@ -391,6 +391,10 @@ object BranchForm {
                     description = "Prints each item's description line under its name.",
                 ),
                 BranchField.Toggle(
+                    "show_sales_reference", "Show Reference in Sales Invoice?",
+                    description = "Shows the Reference switch beside the customer on the tiles sales invoice, where the person who brought the sale is chosen. Off, the switch is not drawn; references already saved stay on their invoices.",
+                ),
+                BranchField.Toggle(
                     "show_brand_in_invoice", "Show brand in invoice",
                     description = "Prints the brand of each item beside its name.",
                 ),
@@ -1233,12 +1237,12 @@ object BranchForm {
 
     /**
      * Switches that read as ON when the branch never saved them, as the web
-     * loads them: six of the modules (SettingsController's default) and two
+     * loads them: six of the modules (SettingsController's default) and three
      * settings that describe what the software always did before they existed.
      */
     val onWhenUnset = listOf(
         "branch_transfer_module", "labour_module", "hrm_module",
         "requisition_module", "asset_module", "help_module",
-        "ledger_show_product_details", "block_below_cost_sale",
+        "ledger_show_product_details", "block_below_cost_sale", "show_sales_reference",
     )
 }

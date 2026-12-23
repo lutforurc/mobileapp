@@ -827,4 +827,6 @@
     <string name="portal_reminder_tomorrow">আগামীকাল কিস্তির তারিখ</string>
     <string name="portal_reminder_days">%1$s দিন পর কিস্তির তারিখ</string>
     <string name="portal_reminder_line">কিস্তি %1$s: %2$s টাকা, শেষ তারিখ %3$s</string>
+    <string name="tiles_order_locked_note">অর্ডার %1$s — এই ইনভয়েসে কেবল এর পণ্যগুলোই বিক্রি করা যায়।</string>
+    <string name="tiles_rate_fixed_by_order">দরটি এই অর্ডারে নির্ধারিত, বদলানো যাবে না।</string>
 </resources>

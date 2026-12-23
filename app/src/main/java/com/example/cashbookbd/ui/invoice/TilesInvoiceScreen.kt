@@ -1,11 +1,15 @@
 package com.example.cashbookbd.ui.invoice
 
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.HorizontalDivider
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,6 +84,7 @@ import com.example.cashbookbd.ui.reports.kitMoney
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
+import com.example.cashbookbd.ui.theme.AppShape
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonArray
@@ -187,6 +192,8 @@ data class TilesInvoiceUiState(
     val quotation: com.example.cashbookbd.ui.quotation.QuotationPrefill? = null,
     /** Set once an invoice from a quotation is saved: offers the way back to it. */
     val savedQuotationId: Long? = null,
+    /** The sales order this sale is raised from: customer, products and rates are its own. */
+    val order: SalesOrderLock? = null,
     val isSaving: Boolean = false,
     val shortage: StockShortageWarning? = null,
     val message: String? = null,
@@ -235,6 +242,9 @@ class TilesInvoiceViewModel(
     private val api: WebApi,
     private val ledgers: LedgerRepository,
     private val transactions: TransactionRepository,
+    /** Set when opened from the Orders list: the sales order's id and its number. */
+    private val orderId: String = "",
+    private val orderNo: String = "",
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TilesInvoiceUiState(kind = kind))
@@ -260,6 +270,7 @@ class TilesInvoiceViewModel(
             VoucherEdit.take(target)?.let { loadForEdit(it) }
             if (kind == TilesInvoiceKind.SALES) {
                 com.example.cashbookbd.ui.quotation.QuotationInvoice.take()?.let { applyQuotation(it, default?.id) }
+                if (orderId.isNotBlank()) loadOrder(default?.id.orEmpty())
             }
         }
         if (kind == TilesInvoiceKind.SALES || kind == TilesInvoiceKind.PURCHASE) {
@@ -297,6 +308,32 @@ class TilesInvoiceViewModel(
             )
         }
         q.customer?.let { onParty(it) } ?: syncCashAmount()
+    }
+
+    /**
+     * Web TilesBusinessSales' order effect: the order's party becomes the
+     * customer and every line still open lands at the ordered rate, out of the
+     * branch's own godown.
+     */
+    private suspend fun loadOrder(godownId: String) {
+        val r = api.get("invoice/order/search", mapOf("q" to orderNo.ifBlank { orderId }, "order_type" to "2"))
+        val body = (r as? Resource.Success)?.data
+        val rows = body?.get("data").jAsArr() ?: body?.get("data").jAsObj()?.get("data").jAsArr()
+        val o = rows?.jObjects().orEmpty().firstOrNull { it.jStr("value") == orderId }
+        val partyId = o?.jStr("party_id")?.toIntOrNull()
+        if (o == null || partyId == null) {
+            _uiState.update { it.copy(message = "Could not load that order.", sessionExpired = (r as? Resource.Error)?.isUnauthorized == true) }
+            return
+        }
+        val order = SalesOrderLock(orderId, o.jStr("label").ifBlank { orderNo }, parseOrderItems(o))
+        _uiState.update { s ->
+            s.copy(
+                order = order,
+                lines = order.items.filter { it.remaining > 0 }
+                    .map { lineOf(it.productId, it.name, it.code, it.unit, it.remaining, it.rate, godownId) },
+            )
+        }
+        onParty(LedgerDropdownItem(partyId, o.jStr("label_2"), null))
     }
 
     /** The voucher being rewritten: its hashed id, and what the form does not show. */
@@ -401,6 +438,7 @@ class TilesInvoiceViewModel(
                 manualChallanDate = editDate(e.manualChallanDate),
                 deductsStock = e.deductsStock,
                 referrerId = e.referrerId,
+                order = e.salesOrder,
                 trackedProduct = e.trackedProductId.takeIf { it.isNotBlank() }?.let { SelectorOption(it, "Product $it") },
                 lines = e.lines.map { l ->
                     lineOf(l.productId, l.name, l.code, l.unit, l.qty, l.price, l.warehouseId,
@@ -506,6 +544,15 @@ class TilesInvoiceViewModel(
         _uiState.update { it.copy(product = p, price = if (price > 0) plain(price) else "") }
     }
 
+    /** One of the order's own products: what it has open, at its rate. */
+    fun onOrderProduct(option: SelectorOption) = _uiState.update { s ->
+        val i = s.order?.item(option.id) ?: return@update s
+        s.copy(
+            product = TilesProduct(i.productId, i.name, i.code, i.unit, 0.0, 0.0, "", "", "", ""),
+            qty = if (i.remaining > 0) plain(i.remaining) else "", price = plain(i.rate),
+        )
+    }
+
     fun onQty(v: String) = _uiState.update { it.copy(qty = v.decimalOnly()) }
     fun onPrice(v: String) = _uiState.update { it.copy(price = v.decimalOnly()) }
     fun onWarehouse(o: SelectorOption) = _uiState.update { s -> s.copy(warehouse = s.warehouses.firstOrNull { it.id == o.id }) }
@@ -524,6 +571,7 @@ class TilesInvoiceViewModel(
             qty <= 0 -> "Please enter a valid quantity."
             price <= 0 -> "Please enter a valid price."
             s.lines.withIndex().any { (i, l) -> i != s.editIndex && l.product.id == p.id } -> "This product is already added."
+            s.order?.over(p.id, qty) != null -> s.order.over(p.id, qty)?.let { "${it.name}: only ${plain(it.remaining)} left on this order." }
             s.isSales && p.purchasePrice > 0 && price < p.purchasePrice ->
                 "Sales price cannot be below the purchase price (${plain(p.purchasePrice)})."
             else -> null
@@ -672,6 +720,12 @@ class TilesInvoiceViewModel(
             addProperty("transportationAmt", s.transportationAmt.toDoubleOrNull() ?: 0.0)
             addProperty("invoice_deducts_stock", s.deductsStock)
             addProperty("referrer_id", s.referrerId)
+            // Absent on an edit, the server keeps the order the invoice has.
+            s.order?.let {
+                addProperty("salesOrderNumber", it.id)
+                // An edit keeps the form it was written on, so only a new one says.
+                if (editMtmId.isBlank()) addProperty("invoice_workflow", "tiles")
+            }
             // Sent only when converting a quotation; absent leaves an edit's link as it was.
             s.quotation?.let { addProperty("quotation_id", it.quotationId) }
         } else {
@@ -728,12 +782,12 @@ class TilesInvoiceViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context, kind: TilesInvoiceKind) = viewModelFactory {
+        fun provideFactory(context: Context, kind: TilesInvoiceKind, orderId: String = "", orderNo: String = "") = viewModelFactory {
             initializer {
                 val app = context.applicationContext
                 TilesInvoiceViewModel(
                     kind, ServiceLocator.provideWebApi(app), ServiceLocator.provideLedgerRepository(app),
-                    ServiceLocator.provideTransactionRepository(app),
+                    ServiceLocator.provideTransactionRepository(app), orderId, orderNo,
                 )
             }
         }
@@ -748,12 +802,16 @@ fun TilesInvoiceScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     kind: TilesInvoiceKind,
+    orderId: String = "",
+    orderNo: String = "",
     viewModel: TilesInvoiceViewModel = viewModel(
         key = "tiles-${kind.name}",
-        factory = TilesInvoiceViewModel.provideFactory(LocalContext.current, kind),
+        factory = TilesInvoiceViewModel.provideFactory(LocalContext.current, kind, orderId, orderNo),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val sessionContext = LocalContext.current
+    val session by remember { ServiceLocator.provideSessionManager(sessionContext.applicationContext) }.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var showReferrer by remember { mutableStateOf(false) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
@@ -786,6 +844,7 @@ fun TilesInvoiceScreen(
                 state.editingVrNo?.let { vrNo ->
                     com.example.cashbookbd.ui.components.FieldHint(text = VoucherEdit.note(vrNo))
                 }
+                state.order?.let { SalesOrderBanner(it) }
                 state.quotation?.let { q ->
                     Text("From quotation ${q.quotationNo} Rev ${q.revision}", fontWeight = AppFontWeight.SemiBold)
                     if (q.isExpired) {
@@ -809,11 +868,14 @@ fun TilesInvoiceScreen(
                             onLedgerSelected = viewModel::onParty,
                             searchLedgers = viewModel::searchParties,
                             label = kind.partyLabel,
+                            // The customer belongs to the order that brought them in.
+                            enabled = state.order == null,
                         )
                     }
                     // Who recommended the sale: the switch alone, uncaptioned —
                     // the name lives in the popup. It always opens the popup.
-                    if (state.isSales) {
+                    // Branch → Invoice Setup may leave it out; a saved reference still goes back.
+                    if (state.isSales && session.settings?.showSalesReference != false) {
                         Switch(checked = state.referrerId.isNotBlank(), onCheckedChange = { showReferrer = true }, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
@@ -907,23 +969,35 @@ fun TilesInvoiceScreen(
                 // ---- The line being written ----
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SearchableSelectDropdown(
-                            selected = state.product?.let {
-                                SelectorOption(it.id, it.dropdownLabel, it.unit)
-                            },
-                            onSelected = viewModel::onProduct,
-                            search = viewModel::searchProducts,
-                            label = "Select Product",
-                            placeholder = "Search product",
-                            emptyText = "No product found",
-                        )
+                        val order = state.order
+                        if (order != null) {
+                            // Only this order's products, each with what is left of it.
+                            val options = order.items.map {
+                                SelectorOption(it.productId, "${com.example.cashbookbd.core.ProductLabel.of(it.code, it.name)} (${plain(it.remaining)} ${it.unit})")
+                            }
+                            AppSelectDropdown("Select Product", options, options.firstOrNull { it.id == state.product?.id }, viewModel::onOrderProduct)
+                        } else {
+                            SearchableSelectDropdown(
+                                selected = state.product?.let {
+                                    SelectorOption(it.id, it.dropdownLabel, it.unit)
+                                },
+                                onSelected = viewModel::onProduct,
+                                search = viewModel::searchProducts,
+                                label = "Select Product",
+                                placeholder = "Search product",
+                                emptyText = "No product found",
+                            )
+                        }
                         if (!state.singleWarehouse) {
                             val options = state.warehouses.map { SelectorOption(it.id, it.name) }
                             AppSelectDropdown("Select Warehouse", options, state.warehouse?.let { SelectorOption(it.id, it.name) }, viewModel::onWarehouse)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppTextField(state.qty, viewModel::onQty, label = "Quantity" + (state.product?.unit?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""), keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
-                            AppTextField(state.price, viewModel::onPrice, label = if (state.isSales) "Enter Price" else "Price", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
+                            AppTextField(state.price, viewModel::onPrice, label = if (state.isSales) "Enter Price" else "Price", keyboardType = KeyboardType.Decimal, enabled = order == null, imeAction = ImeAction.Done, modifier = Modifier.weight(1f))
+                        }
+                        if (order != null) {
+                            com.example.cashbookbd.ui.components.FieldHint(text = stringResource(R.string.tiles_rate_fixed_by_order))
                         }
                         val lineTotal = (state.qty.toDoubleOrNull() ?: 0.0) * (state.price.toDoubleOrNull() ?: 0.0)
                         Text("Line total: ${kitMoney(lineTotal)}", style = MaterialTheme.typography.labelSmall)
@@ -990,3 +1064,14 @@ fun TilesInvoiceScreen(
     }
 }
 
+
+/** Says the invoice is held to an order, coloured apart from every other line, in the theme's own green. */
+@Composable
+internal fun SalesOrderBanner(order: SalesOrderLock) {
+    Text(
+        stringResource(R.string.tiles_order_locked_note, order.number),
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.appColors.successTint, AppShape)
+            .border(1.dp, MaterialTheme.appColors.success, AppShape).padding(horizontal = 12.dp, vertical = 8.dp),
+        color = MaterialTheme.appColors.success, fontWeight = AppFontWeight.Bold,
+    )
+}

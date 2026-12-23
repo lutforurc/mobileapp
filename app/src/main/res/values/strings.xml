@@ -827,4 +827,6 @@
     <string name="portal_reminder_tomorrow">Installment due tomorrow</string>
     <string name="portal_reminder_days">Installment due in %1$s days</string>
     <string name="portal_reminder_line">Installment %1$s: Tk. %2$s, due %3$s</string>
+    <string name="tiles_order_locked_note">Order %1$s — only its products can be sold on this invoice.</string>
+    <string name="tiles_rate_fixed_by_order">The rate is fixed by this order and cannot be changed.</string>
 </resources>

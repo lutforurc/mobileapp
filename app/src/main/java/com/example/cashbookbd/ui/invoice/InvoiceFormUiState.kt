@@ -50,6 +50,8 @@ data class InvoiceFormUiState(
     val warehouses: List<SelectorOption> = emptyList(),
     val purchaseOrder: OrderOption? = null,
     val salesOrder: OrderOption? = null,
+    /** Set while the invoice is held to [salesOrder]: its products, rates and what is left. */
+    val order: SalesOrderLock? = null,
 
     // Current (not-yet-added) product line entry.
     val selectedProduct: InvoiceProduct? = null,
@@ -112,6 +114,9 @@ data class InvoiceFormUiState(
     /** The server rounds sales and purchase totals, not returns. */
     val total: Double
         get() = lines.sumOf { it.amount }.let { if (isReturn) it else AmountFormat.branchMoney(it) }
+
+    /** What [productId] already has on the invoice. */
+    fun qtyOnInvoice(productId: String): Double = lines.filter { it.product.id == productId }.sumOf { it.qty }
 
     val canAddLine: Boolean
         get() = selectedProduct != null &&

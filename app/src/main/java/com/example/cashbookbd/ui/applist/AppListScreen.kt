@@ -604,7 +604,7 @@ private fun ListBody(
                 state.historyAction, state.togglingIds, state.openingEnabled, state.deepDeleteAction, state.measureEnabled,
                 // The serial column bakes in the page offset, so a page turn
                 // (or page-size change) must rebuild the columns.
-                state.currentPage, state.perPage, state.cellLink, state.paymentView, state.rowAction,
+                state.currentPage, state.perPage, state.cellLink, state.paymentView, state.rowActions,
             ) {
                 buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView, onRowAction)
             }
@@ -729,11 +729,11 @@ private fun buildColumns(
     val hasHistory = state.historyAction != null
     val hasDeepDelete = state.deepDeleteAction != null
     val hasView = state.paymentView
-    val rowAction = state.rowAction
-    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView || rowAction != null) {
+    val rowActions = state.rowActions
+    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView || rowActions.isNotEmpty()) {
         // Two icon buttons (or a button plus the toggle) need the wide column;
         // three or more (Edit + History + Delete) need it wider still.
-        val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled, rowAction != null)
+        val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled, rowActions.isNotEmpty())
             .count { it }
         val width = when {
             actionCount > 2 -> COL_ACTION_WIDE
@@ -766,7 +766,8 @@ private fun buildColumns(
                             // is "Opening ongoing") — opens the IMEI/Qty/Rate dialog.
                             RowIconButton(Icons.Rounded.Edit, "Set opening stock", enabled = row.opening != null) { onOpeningEdit(row) }
                         }
-                        if (rowAction != null) {
+                        // At most one of these stands on a row: each asks for its own kind.
+                        rowActions.forEach { rowAction ->
                             row.raw?.let(rowAction.route)?.let { route ->
                                 RowIconButton(rowAction.icon, rowAction.label) { onRowAction(route) }
                             }

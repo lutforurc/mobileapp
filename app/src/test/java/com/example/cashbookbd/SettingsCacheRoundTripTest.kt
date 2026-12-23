@@ -20,6 +20,7 @@ class SettingsCacheRoundTripTest {
             decimalPlaces = 2,
             fyStartMonth = 1,
             ledgerShowProductDetails = false,
+            showSalesReference = false,
             dashboardCards = mapOf("hotel" to listOf("nights"), "normal" to emptyList()),
             canManageDashboardCards = true,
         )

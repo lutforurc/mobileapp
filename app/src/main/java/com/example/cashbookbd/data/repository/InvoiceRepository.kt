@@ -105,10 +105,10 @@ class InvoiceRepository(
      * `invoice/order/search`. Blank/short (<3-char) queries return empty,
      * matching the web picker.
      */
-    suspend fun searchOrders(query: String, orderType: String? = null): Resource<List<OrderOption>> =
+    suspend fun searchOrders(query: String, orderType: String? = null, minChars: Int = 3): Resource<List<OrderOption>> =
         withContext(ioDispatcher) {
             val q = query.trim()
-            if (q.length < 3) return@withContext Resource.Success(emptyList())
+            if (q.length < minChars) return@withContext Resource.Success(emptyList())
             try {
                 val response = reportApi.get(
                     "invoice/order/search",
@@ -580,6 +580,7 @@ class InvoiceRepository(
                 productName = o.str("label_3").orEmpty(),
                 rate = o.str("label_5")?.replace(",", "")?.toDoubleOrNull(),
                 remainingQty = o.str("label_8")?.replace(",", "")?.toDoubleOrNull(),
+                items = com.example.cashbookbd.ui.invoice.parseOrderItems(o),
             )
         }
     }

@@ -205,6 +205,8 @@ data class Settings(
     val fyStartMonth: Int = 7,
     /** Ledgers draw each voucher's product lines; off shows the row totals only. */
     val ledgerShowProductDetails: Boolean = true,
+    /** The Tiles sale shows its Reference switch. */
+    val showSalesReference: Boolean = true,
     /** The branch deducts stock on delivery — the Delivery screens' gate. */
     val deductStockOnDelivery: Boolean = false,
     /** Product List shows the delete-with-opening-invoice button. */

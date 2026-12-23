@@ -18,6 +18,8 @@ data class OrderOption(
     val productName: String,
     val rate: Double?,
     val remainingQty: Double?,
+    /** Every line of the order, each with its rate and what is still open. */
+    val items: List<com.example.cashbookbd.ui.invoice.SalesOrderItem> = emptyList(),
 )
 
 /** One product option from the invoice product search. */

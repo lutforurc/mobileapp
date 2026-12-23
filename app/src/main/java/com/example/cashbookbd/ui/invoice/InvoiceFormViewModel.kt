@@ -46,6 +46,9 @@ class InvoiceFormViewModel(
     private val sessionManager: SessionManager,
     private val sessionRepository: com.example.cashbookbd.data.repository.SessionRepository? = null,
     private val transactionRepository: com.example.cashbookbd.data.repository.TransactionRepository? = null,
+    /** Set when opened from the Orders list: the sales order's id and its number. */
+    private val orderId: String = "",
+    private val orderNo: String = "",
 ) : ViewModel() {
 
     private val spec = InvoiceForms.byKey(invoiceKey)
@@ -117,6 +120,10 @@ class InvoiceFormViewModel(
         // re-derive the variant flags when they land.
         viewModelScope.launch {
             refreshVariant()
+            if (orderId.isNotBlank()) {
+                loadOrder()
+                return@launch
+            }
             // Opened from a report's Edit: load that invoice once the variant
             // (and so its edit endpoint) is settled.
             val target = when {
@@ -136,6 +143,35 @@ class InvoiceFormViewModel(
             }
         }
     }
+
+    /** Web TradingBusinessSales' `?order=`: every line still open lands at the ordered rate. */
+    private suspend fun loadOrder() {
+        // By its number, however short: the picker's three letters are for typing.
+        val r = invoiceRepository.searchOrders(orderNo.ifBlank { orderId }, orderType = "2", minChars = 1)
+        val order = (r as? Resource.Success)?.data?.firstOrNull { it.id == orderId }
+        if (order == null || order.partyId.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    message = (r as? Resource.Error)?.message ?: "Could not load that order.", isError = true,
+                    sessionExpired = (r as? Resource.Error)?.isUnauthorized == true,
+                )
+            }
+            return
+        }
+        _uiState.update {
+            it.copy(salesOrder = order, order = lockOf(order), lines = openLines(order))
+        }
+        onPartySelected(TxnSelection(order.partyId, order.customerName))
+    }
+
+    private fun lockOf(order: OrderOption) = SalesOrderLock(order.id, order.orderNumber, order.items)
+
+    private fun openLines(order: OrderOption): List<InvoiceLine> =
+        order.items.filter { it.remaining > 0 }.map { InvoiceLine(product = it.toProduct(), qty = it.remaining, price = it.rate) }
+
+    private fun SalesOrderItem.toProduct() = com.example.cashbookbd.ui.invoice.model.InvoiceProduct(
+        id = productId, name = name, unit = unit, purchasePrice = null, code = code,
+    )
 
     /** The invoice being rewritten; null on a fresh entry. */
     private var editRef: com.example.cashbookbd.data.repository.InvoiceEditRef? = null
@@ -196,6 +232,11 @@ class InvoiceFormViewModel(
                         purchaseOrder = e.purchaseOrderId.takeIf { it.isNotBlank() }?.let {
                             OrderOption(id = it, orderNumber = e.purchaseOrderText, customerName = "", productName = "", rate = null, remainingQty = null)
                         },
+                        // Sent back on update: a save without it takes the invoice off its order.
+                        salesOrder = e.salesOrderId.takeIf { sales && it.isNotBlank() }?.let {
+                            OrderOption(id = it, orderNumber = e.salesOrderText, customerName = "", productName = "", rate = null, remainingQty = null)
+                        },
+                        order = e.salesOrder.takeIf { sales && isTrading },
                         trackedProduct = e.trackedProductId.takeIf { it.isNotBlank() }?.let { id ->
                             s.trackedProducts.firstOrNull { it.id == id } ?: SelectorOption(id, "Product $id")
                         },
@@ -487,7 +528,23 @@ class InvoiceFormViewModel(
      */
     fun onSalesOrderSelected(option: SelectorOption) {
         val order = orderCache[option.id] ?: return
-        _uiState.update { it.copy(salesOrder = order) }
+        if (spec?.isReturn != true && editRef == null && order.items.isNotEmpty() && order.partyId.isNotBlank()) {
+            // One product left goes to the entry, two or more to the list (web).
+            val open = openLines(order)
+            _uiState.update {
+                it.copy(
+                    salesOrder = order, order = lockOf(order),
+                    // Another order's lines do not follow to this one.
+                    lines = if (open.size > 1) open else if (it.order != null) emptyList() else it.lines,
+                    selectedProduct = null, qty = "", price = "",
+                )
+            }
+            if (open.size == 1) onOrderProductSelected(SelectorOption(open.first().product.id, ""))
+            onPartySelected(TxnSelection(order.partyId, order.customerName))
+            recalcCashAmount()
+            return
+        }
+        _uiState.update { it.copy(salesOrder = order, order = null) }
         viewModelScope.launch {
             if (order.partyId.isNotBlank()) {
                 // The order names its party by id — the name search matches on
@@ -516,6 +573,20 @@ class InvoiceFormViewModel(
         }
     }
 
+    /** Clearing the order releases the lock, for an ordinary invoice (web). */
+    fun onSalesOrderCleared() = _uiState.update { it.copy(salesOrder = null, order = null) }
+
+    /** One of the order's own products: what is left of it after this invoice's lines, at its rate. */
+    fun onOrderProductSelected(option: SelectorOption) = _uiState.update { s ->
+        val item = s.order?.item(option.id) ?: return@update s
+        val left = item.remaining - s.qtyOnInvoice(item.productId)
+        s.copy(
+            selectedProduct = item.toProduct(),
+            qty = if (left > 0) left.plain() else "",
+            price = item.rate.plain(),
+        )
+    }
+
     /** Adds the current product entry as a line and clears the entry fields. */
     fun addLine() {
         val state = _uiState.value
@@ -523,6 +594,14 @@ class InvoiceFormViewModel(
         val qty = state.qty.toDoubleOrNull() ?: return
         val price = state.price.toDoubleOrNull() ?: return
         if (qty <= 0 || price <= 0) return
+        state.order?.let { order ->
+            val refusal = if (order.item(product.id) == null) "Only the products on this sales order can be sold."
+            else order.over(product.id, qty + state.qtyOnInvoice(product.id))?.let { "${it.name}: only ${it.remaining.plain()} left on this order." }
+            if (refusal != null) {
+                _uiState.update { it.copy(message = refusal, isError = true) }
+                return
+            }
+        }
         _uiState.update {
             it.copy(
                 lines = it.lines + InvoiceLine(
@@ -541,6 +620,7 @@ class InvoiceFormViewModel(
                 qty = "",
                 price = "",
                 serialNo = "",
+                message = null,
                 // Keep the picked warehouse (usually the same across lines); clear the rest.
                 bag = "",
                 variance = "",
@@ -663,6 +743,7 @@ class InvoiceFormViewModel(
                             vehicleNumber = "",
                             purchaseOrder = null,
                             salesOrder = null,
+                            order = null,
                             selectedWarehouse = null,
                             bag = "",
                             variance = "",
@@ -695,7 +776,7 @@ class InvoiceFormViewModel(
         filterIndexed { i, c -> c.isDigit() || (c == '.' && !take(i).contains('.')) }
 
     companion object {
-        fun provideFactory(context: Context, invoiceKey: String) = viewModelFactory {
+        fun provideFactory(context: Context, invoiceKey: String, orderId: String = "", orderNo: String = "") = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 InvoiceFormViewModel(
@@ -706,6 +787,8 @@ class InvoiceFormViewModel(
                     sessionManager = ServiceLocator.provideSessionManager(appContext),
                     sessionRepository = ServiceLocator.provideSessionRepository(appContext),
                     transactionRepository = ServiceLocator.provideTransactionRepository(appContext),
+                    orderId = orderId,
+                    orderNo = orderNo,
                 )
             }
         }

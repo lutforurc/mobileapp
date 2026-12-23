@@ -1,5 +1,7 @@
 package com.example.cashbookbd.data.repository
 
+import com.example.cashbookbd.ui.invoice.SalesOrderLock
+import com.example.cashbookbd.ui.invoice.parseOrderItems
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jAsArr
 import com.example.cashbookbd.core.jAsObj
@@ -70,6 +72,11 @@ data class InvoiceEdit(
     val manualChallanDate: String,
     /** Tiles sales: "1" the invoice takes the stock, "0" a delivery will. */
     val deductsStock: String,
+    /** The sales order the sale was raised from; its own goods counted as still open. */
+    val salesOrder: SalesOrderLock?,
+    /** The order a Trading sale is linked to, kept on update even where nothing is held to it. */
+    val salesOrderId: String,
+    val salesOrderText: String,
     val referrerId: String,
 )
 
@@ -180,6 +187,11 @@ fun parseInvoiceEdit(body: JsonObject, sales: Boolean): Resource<InvoiceEdit> {
             manualChallanDate = trx.jStr("manual_challan_date"),
             deductsStock = master.jStr("invoice_deducts_stock").ifBlank { "1" },
             referrerId = data.jStr("referrer_id"),
+            salesOrderId = master.get("sales_order").jAsObj()?.jStr("id").orEmpty(),
+            salesOrderText = master.get("sales_order").jAsObj()?.jStr("order_number").orEmpty(),
+            salesOrder = data.get("sales_order").jAsObj()?.takeIf { it.jStr("id").isNotBlank() }?.let {
+                SalesOrderLock(it.jStr("id"), it.jStr("number"), parseOrderItems(it))
+            },
         )
     )
 }

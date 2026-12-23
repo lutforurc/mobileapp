@@ -52,7 +52,7 @@ data class AppListUiState(
     /** The per-row eye opening the unit-payment details. */
     val paymentView: Boolean = false,
     /** The spec's extra row icon, when the user holds all its permissions. */
-    val rowAction: com.example.cashbookbd.applist.ListRowAction? = null,
+    val rowActions: List<com.example.cashbookbd.applist.ListRowAction> = emptyList(),
     /** The row whose change log dialog is open; null when closed. */
     val historyRow: AppListRow? = null,
     val isHistoryLoading: Boolean = false,

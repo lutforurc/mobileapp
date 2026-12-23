@@ -75,8 +75,10 @@ fun InvoiceFormScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    orderId: String = "",
+    orderNo: String = "",
     viewModel: InvoiceFormViewModel = viewModel(
-        factory = InvoiceFormViewModel.provideFactory(LocalContext.current, invoiceKey)
+        factory = InvoiceFormViewModel.provideFactory(LocalContext.current, invoiceKey, orderId, orderNo)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -142,12 +144,16 @@ fun InvoiceFormScreen(
                     com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(vrNo))
                 }
 
+                state.order?.let { SalesOrderBanner(it) }
+
                 // ---- Who and when ----
                 SearchableLedgerDropdown(
                     selectedLedger = state.party?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
                     onLedgerSelected = { viewModel.onPartySelected(TxnSelection(it.id.toString(), it.name)) },
                     searchLedgers = viewModel::searchAccounts,
                     label = state.partyLabel,
+                    // The customer belongs to the order that brought them in.
+                    enabled = state.order == null,
                 )
 
                 // Every variant but Electronics sales takes a vehicle number (web).
@@ -347,11 +353,21 @@ private fun TradingHeaderFields(state: InvoiceFormUiState, viewModel: InvoiceFor
         placeholder = "Type 3+ chars to search…",
         emptyText = "No order found",
     )
-    if (state.showSalesOrderPicker) {
+    if (state.editingVrNo != null && state.salesOrder != null) {
+        // A saved invoice stays on its order.
+        AppTextField(
+            value = state.salesOrder.orderNumber,
+            onValueChange = {},
+            label = "Sales Order",
+            enabled = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else if (state.showSalesOrderPicker) {
         SearchableSelectDropdown(
             selected = state.salesOrder?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
             onSelected = viewModel::onSalesOrderSelected,
             search = viewModel::searchSalesOrders,
+            onCleared = viewModel::onSalesOrderCleared,
             label = "Sales Order",
             placeholder = "Type 3+ chars to search…",
             emptyText = "No order found",
@@ -455,15 +471,29 @@ private fun ProductEntry(
     ) {
         Text("Add Product", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
 
-        SearchableSelectDropdown(
-            selected = state.selectedProduct?.let {
-                SelectorOption(it.id, it.dropdownLabel, it.unit)
-            },
-            onSelected = onProductSelected,
-            search = searchProducts,
-            label = "Select Product",
-            emptyText = "No product found",
-        )
+        val order = state.order
+        if (order != null) {
+            // Only this order's products, each with what is left of it.
+            val options = order.items.map {
+                SelectorOption(it.productId, "${com.example.cashbookbd.core.ProductLabel.of(it.code, it.name)} (${AmountFormat.format(it.remaining)} ${it.unit})")
+            }
+            AppSelectDropdown(
+                label = "Select Product",
+                options = options,
+                selected = options.firstOrNull { it.id == state.selectedProduct?.id },
+                onSelected = viewModel::onOrderProductSelected,
+            )
+        } else {
+            SearchableSelectDropdown(
+                selected = state.selectedProduct?.let {
+                    SelectorOption(it.id, it.dropdownLabel, it.unit)
+                },
+                onSelected = onProductSelected,
+                search = searchProducts,
+                label = "Select Product",
+                emptyText = "No product found",
+            )
+        }
 
         // Electronics (Computer and Accessories) sales take an optional IMEI/serial.
         if (state.isElectronics) {
@@ -528,10 +558,15 @@ private fun ProductEntry(
                 value = state.price,
                 onValueChange = onPriceChange,
                 label = "Price",
+                enabled = order == null,
                 imeAction = ImeAction.Done,
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
             )
+        }
+
+        if (order != null) {
+            com.example.cashbookbd.ui.components.FieldHint(text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.tiles_rate_fixed_by_order))
         }
 
         PrimaryButton(

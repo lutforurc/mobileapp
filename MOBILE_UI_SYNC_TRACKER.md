@@ -8,17 +8,33 @@ place to resume.
 
 | | |
 |---|---|
-| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `245035d9` (2026-12-22). Previous: `e7528fbc` (2026-12-21), `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
-| **API reviewed** | `cashbook_api` branch `Reseller` @ `618c153f` (2026-12-22). Previous: `295c7665` (2026-12-21), `edda8aa0` (2026-12-19), `a8eee657` |
+| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `af3f7070` (2026-12-23). Previous: `245035d9` (2026-12-22), `e7528fbc` (2026-12-21), `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
+| **API reviewed** | `cashbook_api` branch `Reseller` @ `efa1ffd4` (2026-12-23). Previous: `86824a7f` (2026-12-22), `618c153f` (2026-12-22), `295c7665` (2026-12-21), `edda8aa0` (2026-12-19), `a8eee657` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
-| **Pass date** | 2026-12-22 (git tag `parity-2026-12-22`, to be put on the Android commit of this pass) |
+| **Pass date** | 2026-12-23 (git tag `parity-2026-12-23`, to be put on the Android commit of this pass) |
 | **Last verified on a device** | 2026-12-22 pass: see the end of its section. Before that: nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Web catch-up to 2026-12-23
+
+**This is the flag to resume from.** To catch up next time, list the web commits after `af3f7070` (`git log --no-merges af3f7070..Reseller-ui` in `cashbookbd_react`) and the API commits after `efa1ffd4` (`git log --no-merges efa1ffd4..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward.
+
+| Web / API change | Android |
+|---|---|
+| **Tiles sale from a sales order** (web `TilesBusinessSales.tsx`, `Orders.tsx`; API `SalesOrderInvoice.php`) | **Ported.** Orders list: "Create Invoice" on a sales order with something left, with `sales.create`. The form carries the order's number, locks the customer and the rate, offers only the order's products and refuses more than is left (`SalesOrderLock.kt`, test `SalesOrderLockTest`). An edit reads the order from `sales_order` and keeps to it |
+| **Trading sale from a sales order** (web `TradingBusinessSales.tsx`; API `TradingSalesController.php` edit reply gains `sales_order`) | **Ported.** The same button on a Trading branch opens `InvoiceFormScreen`; both forms share the route `invoice/sales/order/{id}/{no}`, `SalesOrderLock.kt` and `SalesOrderBanner`. Picking a Sales Order on the form locks it the same way, clearing it releases it. An edit now sends its order back (before this it took the invoice off its order) and is held to it. The API's Trading **update** does not itself check the limit, on web or phone |
+| **"Show Reference in Sales Invoice?"** (web `AddBranch.tsx` Invoice Setup, `TilesBusinessSales.tsx`; API meta `show_sales_reference`, unset = on) | **Ported.** The switch is on the branch form's Invoice Setup step, and the Tiles sale draws its Reference switch by it |
+| An edit that names no order keeps the invoice's order (API) | Server only: older installed apps no longer take an invoice off its order |
+| Part-cash edit posts its sale lines on the journal (API `AccountService.php`) | Server only |
+| Customer portal: a sale with several entries opens its voucher (API `86824a7f`) | Server only |
+| Help topics `sales-tiles`, `sales-trading`, `order-list` | The new sections, in the app's own wording |
+
+Built with `assembleDebug`; all 134 JVM unit tests pass. **Not opened on a device or emulator**, and no save was tried from the app.
+
 ### Web catch-up to 2026-12-22
 
-**This is the flag to resume from.** To catch up next time, list the web commits after `245035d9` (`git log --no-merges 245035d9..Reseller-ui` in `cashbookbd_react`) and the API commits after `618c153f` (`git log --no-merges 618c153f..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward.
+Previous flag. Tag `parity-2026-12-22` marks the Android commit of that pass.
 
 Read web `Reseller-ui` `e7528fbc..245035d9` (23 non-merge commits) and API `Reseller` `295c7665..618c153f` (14).
 

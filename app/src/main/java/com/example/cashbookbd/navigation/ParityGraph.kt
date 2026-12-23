@@ -92,6 +92,8 @@ object ParityRoutes {
 
     // ---- Tiles and Sanitary's own invoices ----
     const val TILES_SALES = "invoice/tiles/sales"
+    /** A sale filled from a sales order, on the branch's own form: `…/{orderId}/{orderNo}`. */
+    const val SALES_FROM_ORDER = "invoice/sales/order"
     const val TILES_PURCHASE = "invoice/tiles/purchase"
     const val TILES_SALES_RETURN = "invoice/tiles/sales-return"
     const val TILES_PURCHASE_RETURN = "invoice/tiles/purchase-return"
@@ -347,6 +349,28 @@ fun NavGraphBuilder.parityGraph(
     composable(ParityRoutes.TILES_SALES) {
         PermissionGate(module = "invoice", anyOf = listOf("sales.create")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.SALES)
+        }
+    }
+    composable("${ParityRoutes.SALES_FROM_ORDER}/{orderId}/{orderNo}") { entry ->
+        PermissionGate(module = "invoice", anyOf = listOf("sales.create")) {
+            val orderId = entry.arguments?.getString("orderId").orEmpty()
+            val orderNo = entry.arguments?.getString("orderNo").orEmpty()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            // Settled once: a settings refresh must not swap the form under a half-written bill.
+            val tiles = androidx.compose.runtime.saveable.rememberSaveable {
+                com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(
+                    com.example.cashbookbd.di.ServiceLocator.provideSessionManager(context.applicationContext).state.value.settings,
+                    com.example.cashbookbd.ui.invoice.CurrentBranchCache.value,
+                )
+            }
+            if (tiles) {
+                com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(
+                    navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.SALES,
+                    orderId = orderId, orderNo = orderNo,
+                )
+            } else {
+                com.example.cashbookbd.ui.invoice.InvoiceFormScreen("sales", navController, backToLogin, orderId = orderId, orderNo = orderNo)
+            }
         }
     }
     composable(ParityRoutes.TILES_PURCHASE) {

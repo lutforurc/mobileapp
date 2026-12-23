@@ -15,25 +15,26 @@
   "sales-trading": {
     "title": "ট্রেডিং বিক্রয় চালান",
     "module": "Sales & Purchase",
-    "updated": "06/11/2026",
+    "updated": "23/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ট্রেডিং ব্যবসার বিক্রয় চালান — বস্তার নম্বর, ওজন পার্থক্য ও অর্ডার লিংক সহ।",
     "sections": [
       { "heading": "ফর্ম", "menu": "Invoice → Sales", "steps": ["Select Customer, Vehicle Number, Select Purchase Order / Select Sales Order নির্বাচন করুন।", "Received Amount, Discount Amount ও Notes দিন।", "Select Product, Select Warehouse, Enter Bag Number, Weight Variance ও Variance Type (Not Applicable / (+) Increase / (-) Decrease) দিন।", "Enter Quantity ও Enter Price দিয়ে Add New / Update; Save বা Update চাপুন।"] },
-      { "heading": "বিশেষ নিয়ম", "steps": ["Sales Order বাছলে Customer তার থেকেই আসে; বদলাতে Order বদলান বা খালি করুন।", "Select Product (Optional) দিয়ে ভাউচারটি কোন পণ্যের বিপরীতে তা যোগ করুন; খালি রাখলে আগের হিসাবই থাকে।"] },
+      { "heading": "বিশেষ নিয়ম", "steps": ["Sales Order নির্বাচন করলে, বা Order List-এ Create Invoice চাপলে, Customer ও বাকি পণ্য অর্ডার থেকেই আসে; বদলাতে Order বদলান বা খালি করুন।", "তখন কেবল অর্ডারের পণ্যই যোগ করা যায়, দর বদলানো যায় না, আর বাকির বেশি পরিমাণ নেয় না। সেভ করা চালান এডিট করলেও অর্ডার ও সীমা একই থাকে।", "Select Product (Optional) দিয়ে ভাউচারটি কোন পণ্যের বিপরীতে তা যোগ করুন; খালি রাখলে আগের হিসাবই থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Received Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। Weight Variance (+) হলে পরিমাণ বাড়ে, (-) হলে কমে — Variance Type না বাছলে ঘরটি বন্ধ থাকে। Approved ভাউচার বদলানো যায় না।" }
     ]
   },
   "sales-tiles": {
     "title": "টাইলস ও স্যানিটারি বিক্রয়",
     "module": "Sales & Purchase",
-    "updated": "26/11/2026",
+    "updated": "23/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "টাইলস/স্যানিটারি শাখার বিক্রয় — মেমো-চালানের হাতে লেখা নম্বর ও ডেলিভারি স্টক নিয়ম সহ।",
     "sections": [
-      { "heading": "ফর্ম", "menu": "Invoice → Sales", "steps": ["Select Customer নির্বাচন করুন; Reference চালু করলে Select Reference, Type a name or mobile দিয়ে রেফারেন্স দিন।", "Received Amount, Discount Amount ও Notes দিন।", "Memo No., Memo Date, Challan No ও Challan Date লিখুন (শাখার নাম অনুযায়ী)।", "Select Product, Select Warehouse, Quantity ও Enter Price দিয়ে Add New / Update; Save চাপুন।", "Select Customer ও Select Product-এ নামের পাশে বাংলা নামও দেখা যায়, আর বাংলা লিখে খুঁজলেও পাওয়া যায় — তবে শুধু কোম্পানিতে বাংলা চালু থাকলে এবং সেই গ্রাহক/পণ্যের বাংলা নাম থাকলে; না থাকলে শুধু ইংরেজি নামই থাকে।"] },
+      { "heading": "ফর্ম", "menu": "Invoice → Sales", "steps": ["Select Customer নির্বাচন করুন; Reference সুইচ (শাখার Invoice Setup-এ চালু থাকলে দেখা যায়) চাপলে Select Reference, Type a name or mobile দিয়ে রেফারেন্স দিন।", "Received Amount, Discount Amount ও Notes দিন।", "Memo No., Memo Date, Challan No ও Challan Date লিখুন (শাখার নাম অনুযায়ী)।", "Select Product, Select Warehouse, Quantity ও Enter Price দিয়ে Add New / Update; Save চাপুন।", "Select Customer ও Select Product-এ নামের পাশে বাংলা নামও দেখা যায়, আর বাংলা লিখে খুঁজলেও পাওয়া যায় — তবে শুধু কোম্পানিতে বাংলা চালু থাকলে এবং সেই গ্রাহক/পণ্যের বাংলা নাম থাকলে; না থাকলে শুধু ইংরেজি নামই থাকে।"] },
+      { "heading": "অর্ডার থেকে চালান", "menu": "Admin → Orders → Orders", "steps": ["Order List-এ বিক্রয় অর্ডারের Create Invoice বোতামে চাপলে এই ফর্ম খোলে; উপরে অর্ডার নম্বর দেখা যায়, আর গ্রাহক ও অর্ডারের বাকি পণ্যগুলো পরিমাণ ও দর সহ বসে যায়।", "লাইনের Edit চেপে পরিমাণ কমানো যায়; যে পণ্য এখন যাবে না তার লাইন Delete করুন। Select Product-এ শুধু ওই অর্ডারের পণ্য আসে।", "অর্ডারে যত বাকি আছে তার বেশি লেখা যায় না; গ্রাহক ও দর বদলানো যায় না।", "চার্জ, ছাড়, Received Amount, মেমো, চালান ও Deduct stock on delivery সাধারণ বিক্রয়ের মতোই।", "Save করলে অর্ডারের বাকি কমে; চালান এডিট করলে বাকি নতুন করে মেলে, মুছে দিলে বাকি ফিরে আসে।", "Reset চাপলে অর্ডার সরে গিয়ে সাধারণ ফর্ম হয়।"] },
       { "heading": "ডেলিভারি ও মোট", "steps": ["Deduct stock on delivery চালু থাকলে স্টক ডেলিভারির সময় কমে; বন্ধ থাকলে এখনই কমে।", "Previous Balance, Current Invoice, Discount, Received Amount ও Total Tk. সবসময় দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "Received Amount, Discount Amount ও চার্জের ঘর ফাঁকা রাখলে 0 ধরে সেভ হয়। একই পণ্য দুইবার যোগ করা যায় না। বিক্রয় দর ক্রয় দরের চেয়ে কম হলে লাইন যোগ করা যায় না — তবে শাখার Invoice Setup → Pricing-এ “Block Sales Below Purchase Price?” বন্ধ থাকলে লোকসানে বিক্রয়ও লেখা যায়। ডেলিভারি হয়ে গেলে লাইন মোছা যায় না — বিক্রয় ফেরত দিন।" }
     ]

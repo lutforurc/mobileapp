@@ -210,12 +210,13 @@
   "order-list": {
     "title": "অর্ডার তালিকা",
     "module": "Orders",
-    "updated": "06/11/2026",
+    "updated": "23/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
     "sections": [
       { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
+      { "heading": "বিক্রয় অর্ডার থেকে চালান", "menu": "Admin → Orders → Orders", "steps": ["বিক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে Action ঘরের Create Invoice বোতামে চাপলে বিক্রয় চালানের ফর্ম খোলে, অর্ডারের গ্রাহক ও বাকি পণ্য সহ।", "বোতামটি টাইলস ও স্যানিটারি এবং ট্রেডিং শাখায় দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
     ]
   },
