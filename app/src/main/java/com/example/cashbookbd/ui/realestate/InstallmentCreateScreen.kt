@@ -10,6 +10,7 @@ import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.muted
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.FirstRowEarlyPayload
@@ -150,7 +153,10 @@ data class InstallmentCreateUiState(
     val isStatementLoading: Boolean = false,
     val statementJson: String? = null,
 
+    /** Server text, shown as it came. */
     val message: String? = null,
+    /** The app's own message, as a string id; wins over [message] when set. */
+    @StringRes val messageRes: Int? = null,
     val isError: Boolean = false,
     val sessionExpired: Boolean = false,
 ) {
@@ -240,6 +246,7 @@ class InstallmentCreateViewModel(
                 savedRows = emptyList(),
                 statementJson = null,
                 message = null,
+                messageRes = null,
                 isError = false,
             )
         }
@@ -283,6 +290,7 @@ class InstallmentCreateViewModel(
                     it.copy(
                         isSavedLoading = false,
                         message = result.message,
+                        messageRes = null,
                         isError = true,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
@@ -326,11 +334,11 @@ class InstallmentCreateViewModel(
         val discount = if (state.earlyPayment) state.earlyDiscountInput.toDoubleOrNull() ?: 0.0 else 0.0
         if (state.earlyPayment && discount > 0.0 && state.earlyPaymentDate == null) {
             _uiState.update {
-                it.copy(message = "Pick an early payment date for the discount.", isError = true)
+                it.copy(message = null, messageRes = R.string.re_installment_need_early_date, isError = true)
             }
             return
         }
-        _uiState.update { it.copy(isCreating = true, message = null, isError = false) }
+        _uiState.update { it.copy(isCreating = true, message = null, messageRes = null, isError = false) }
         viewModelScope.launch {
             val result = repository.createSchedule(
                 bookingId = sale.id,
@@ -344,7 +352,7 @@ class InstallmentCreateViewModel(
             when (result) {
                 is Resource.Success -> {
                     _uiState.update {
-                        it.copy(isCreating = false, message = result.data.message, isError = false)
+                        it.copy(isCreating = false, message = result.data.message, messageRes = null, isError = false)
                     }
                     refreshSavedSchedule(summary)
                 }
@@ -352,6 +360,7 @@ class InstallmentCreateViewModel(
                     it.copy(
                         isCreating = false,
                         message = result.message,
+                        messageRes = null,
                         isError = true,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
@@ -372,6 +381,7 @@ class InstallmentCreateViewModel(
             editEarlyDiscountInput =
                 if (row.earlyPaymentDiscount > 0.0) row.earlyPaymentDiscount.toPlainAmount() else "",
             message = null,
+            messageRes = null,
             isError = false,
         )
     }
@@ -403,12 +413,12 @@ class InstallmentCreateViewModel(
 
         val newAmount = state.editAmountInput.toDoubleOrNull()
         if (newAmount == null || newAmount <= 0.0) {
-            _uiState.update { it.copy(message = "Enter an amount greater than 0.", isError = true) }
+            _uiState.update { it.copy(message = null, messageRes = R.string.re_installment_amount_positive, isError = true) }
             return
         }
         val dueApi = (state.editDate ?: parseAnyDate(target.dueDate))?.toApi()
         if (dueApi == null) {
-            _uiState.update { it.copy(message = "Pick a due date.", isError = true) }
+            _uiState.update { it.copy(message = null, messageRes = R.string.re_installment_need_due_date, isError = true) }
             return
         }
 
@@ -429,7 +439,8 @@ class InstallmentCreateViewModel(
                         if (nextAmount <= 0.0) {
                             _uiState.update {
                                 it.copy(
-                                    message = "Next installment amount must remain greater than 0",
+                                    message = null,
+                                    messageRes = R.string.re_installment_next_positive,
                                     isError = true,
                                 )
                             }
@@ -440,7 +451,8 @@ class InstallmentCreateViewModel(
                     balance < 0 -> {
                         _uiState.update {
                             it.copy(
-                                message = "Installment total cannot be greater than Installment Base",
+                                message = null,
+                                messageRes = R.string.re_installment_total_exceeds_base,
                                 isError = true,
                             )
                         }
@@ -449,7 +461,8 @@ class InstallmentCreateViewModel(
                     else -> {
                         _uiState.update {
                             it.copy(
-                                message = "Cannot auto-balance — no following installment",
+                                message = null,
+                                messageRes = R.string.re_installment_no_following,
                                 isError = true,
                             )
                         }
@@ -459,7 +472,7 @@ class InstallmentCreateViewModel(
             }
         }
 
-        _uiState.update { it.copy(isSavingEdit = true, message = null, isError = false) }
+        _uiState.update { it.copy(isSavingEdit = true, message = null, messageRes = null, isError = false) }
         viewModelScope.launch {
             val early = if (target.installmentNo == 1) {
                 FirstRowEarlyPayload(
@@ -480,6 +493,7 @@ class InstallmentCreateViewModel(
                     it.copy(
                         isSavingEdit = false,
                         message = first.message,
+                        messageRes = null,
                         isError = true,
                         sessionExpired = it.sessionExpired || first.isUnauthorized,
                     )
@@ -502,7 +516,8 @@ class InstallmentCreateViewModel(
                 it.copy(
                     isSavingEdit = false,
                     editTarget = null,
-                    message = balanceError ?: "Installment updated successfully.",
+                    message = balanceError,
+                    messageRes = if (balanceError == null) R.string.re_installment_updated else null,
                     isError = balanceError != null,
                 )
             }
@@ -524,7 +539,7 @@ class InstallmentCreateViewModel(
         val state = _uiState.value
         if (state.isStatementLoading) return
         if (!state.hasSavedSchedule) {
-            _uiState.update { it.copy(message = "Load a saved installment plan first", isError = true) }
+            _uiState.update { it.copy(message = null, messageRes = R.string.re_installment_load_plan_first, isError = true) }
             return
         }
         val summary = state.summary ?: return
@@ -614,7 +629,7 @@ fun InstallmentCreateScreen(
     }
 
     AuthenticatedShell(
-        title = "Installment Create",
+        title = stringResource(R.string.re_installment_title),
         currentRoute = Routes.REAL_ESTATE,
         navController = navController,
         onLogout = onLogout,
@@ -633,7 +648,7 @@ fun InstallmentCreateScreen(
                 // Where the web's header has Print Installment Statement: here it
                 // opens the paper in a popup, once a saved plan is loaded.
                 SecondaryButton(
-                    text = "View Statement",
+                    text = stringResource(R.string.re_installment_view_statement),
                     onClick = viewModel::openStatement,
                     enabled = state.hasSavedSchedule && !state.isSavedLoading && !state.isSummaryLoading,
                     isLoading = state.isStatementLoading,
@@ -648,12 +663,12 @@ fun InstallmentCreateScreen(
                     AppTextField(
                         value = state.saleQuery,
                         onValueChange = viewModel::onSaleQueryChange,
-                        label = "Type to search sales…",
-                        caption = "Search Sale",
+                        label = stringResource(R.string.re_installment_search_sale_hint),
+                        caption = stringResource(R.string.re_installment_search_sale),
                         modifier = Modifier.weight(1f),
                     )
                     PrimaryButton(
-                        text = "Load",
+                        text = stringResource(R.string.re_installment_load),
                         onClick = viewModel::loadSales,
                         isLoading = state.isSalesLoading,
                     )
@@ -662,12 +677,12 @@ fun InstallmentCreateScreen(
                     Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
                 }
                 AppSelectDropdown(
-                    label = "Select Sale",
+                    label = stringResource(R.string.re_installment_select_sale),
                     options = state.saleOptions.map { SelectorOption(id = it.id.toString(), label = it.label) },
                     selected = state.selectedSale?.let { SelectorOption(id = it.id.toString(), label = it.label) },
                     onSelected = viewModel::onSaleSelected,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = if (state.isSalesLoading) "Loading sales…" else "Select Sale",
+                    placeholder = if (state.isSalesLoading) stringResource(R.string.re_installment_loading_sales) else stringResource(R.string.re_installment_select_sale),
                 )
 
                 // ---- Summary --------------------------------------------------
@@ -691,7 +706,7 @@ fun InstallmentCreateScreen(
                     )
 
                     else -> Text(
-                        text = "Select a sale to build its installment schedule.",
+                        text = stringResource(R.string.re_installment_pick_sale),
                         color = onScreen.muted(),
                         modifier = Modifier.padding(vertical = 12.dp),
                     )
@@ -702,7 +717,7 @@ fun InstallmentCreateScreen(
                     ScheduleForm(state = state, viewModel = viewModel, context = context)
                 }
 
-                state.message?.let { message ->
+                (state.messageRes?.let { stringResource(it) } ?: state.message)?.let { message ->
                     Text(
                         text = message,
                         color = if (state.isError) onScreen else MaterialTheme.colorScheme.primary,
@@ -714,7 +729,7 @@ fun InstallmentCreateScreen(
                 // ---- Preview --------------------------------------------------
                 if (state.summary != null && !state.hasSavedSchedule && state.previewRows.isNotEmpty()) {
                     Text(
-                        text = "Preview",
+                        text = stringResource(R.string.re_installment_preview),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = AppFontWeight.Bold,
                         color = onScreen,
@@ -732,7 +747,7 @@ fun InstallmentCreateScreen(
                     LoadingState()
                 } else if (state.hasSavedSchedule) {
                     Text(
-                        text = "Saved Schedule",
+                        text = stringResource(R.string.re_installment_saved_schedule),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = AppFontWeight.Bold,
                         color = onScreen,
@@ -740,7 +755,7 @@ fun InstallmentCreateScreen(
                     ReportTable(
                         columns = savedColumns(viewModel),
                         data = state.savedRows,
-                        footerRows = savedFooterRows(state.savedRows),
+                        footerRows = savedFooterRows(state.savedRows, stringResource(R.string.re_installment_total)),
                         scrollable = false,
                     )
                 }
@@ -754,7 +769,7 @@ fun InstallmentCreateScreen(
 
     state.statementJson?.let { json ->
         PaperDialog(
-            title = "Installment Statement",
+            title = stringResource(R.string.re_installment_statement),
             kind = "installment_statement",
             dataJson = json,
             onDismiss = viewModel::onStatementDismiss,
@@ -776,7 +791,7 @@ private fun SaleSummaryPanel(summary: SaleSummary, alreadyCreated: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Sale Summary",
+                text = stringResource(R.string.re_installment_sale_summary),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -784,23 +799,23 @@ private fun SaleSummaryPanel(summary: SaleSummary, alreadyCreated: Boolean) {
         }
         Spacer(Modifier.height(4.dp))
         SummaryLine(
-            "Customer",
+            stringResource(R.string.unit_sale_customer),
             listOf(summary.customerName, summary.customerMobile)
                 .filter { it.isNotBlank() }
                 .joinToString(" — ")
                 .ifBlank { "-" },
         )
         SummaryLine(
-            "Unit",
+            stringResource(R.string.unit_sale_unit),
             listOf(summary.unitLabel, summary.parkingLabel)
                 .filter { it.isNotBlank() }
                 .joinToString(" / ")
                 .ifBlank { "-" },
         )
-        SummaryLine("Total Sale", AmountFormat.format(summary.totalAmount))
-        SummaryLine("Booking Money", AmountFormat.format(summary.effectiveBookingAmount))
-        SummaryLine("Down Payment", AmountFormat.format(summary.effectiveDownPayment))
-        SummaryLine("Installment Base", AmountFormat.format(summary.scheduleBase), bold = true)
+        SummaryLine(stringResource(R.string.re_installment_total_sale), AmountFormat.format(summary.totalAmount))
+        SummaryLine(stringResource(R.string.re_installment_booking_money), AmountFormat.format(summary.effectiveBookingAmount))
+        SummaryLine(stringResource(R.string.re_installment_down_payment), AmountFormat.format(summary.effectiveDownPayment))
+        SummaryLine(stringResource(R.string.re_installment_base), AmountFormat.format(summary.scheduleBase), bold = true)
     }
 }
 
@@ -827,7 +842,7 @@ private fun SummaryLine(label: String, value: String, bold: Boolean = false) {
 @Composable
 private fun AlreadyCreatedBadge() {
     Text(
-        text = "Already Created",
+        text = stringResource(R.string.re_installment_already_created),
         style = MaterialTheme.typography.labelSmall,
         fontWeight = AppFontWeight.Bold,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -857,8 +872,8 @@ private fun ScheduleForm(
             AppTextField(
                 value = state.amountInput,
                 onValueChange = viewModel::onAmountChange,
-                label = "Installment Amount",
-                caption = "Installment Amount *",
+                label = stringResource(R.string.re_installment_amount),
+                caption = stringResource(R.string.re_installment_amount_required),
                 enabled = !locked,
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.weight(1f),
@@ -866,8 +881,8 @@ private fun ScheduleForm(
             AppTextField(
                 value = state.countInput,
                 onValueChange = viewModel::onCountChange,
-                label = "Max $MAX_INSTALLMENTS",
-                caption = "Installments No. *",
+                label = stringResource(R.string.re_installment_max, MAX_INSTALLMENTS),
+                caption = stringResource(R.string.re_installment_count_required),
                 enabled = !locked,
                 keyboardType = KeyboardType.Number,
                 modifier = Modifier.weight(1f),
@@ -875,7 +890,7 @@ private fun ScheduleForm(
         }
 
         PickerField(
-            label = "Start Date",
+            label = stringResource(R.string.re_installment_start_date),
             value = state.startDate.toDisplay(),
             trailingIcon = Icons.Filled.DateRange,
             modifier = Modifier.fillMaxWidth(),
@@ -895,7 +910,7 @@ private fun ScheduleForm(
                 enabled = !locked,
             )
             Text(
-                text = "Early Payment Discount?",
+                text = stringResource(R.string.re_installment_early_toggle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = onScreen,
                 modifier = Modifier.padding(start = 10.dp),
@@ -908,15 +923,15 @@ private fun ScheduleForm(
                     value = state.earlyDiscountInput,
                     onValueChange = viewModel::onEarlyDiscountChange,
                     label = "0",
-                    caption = "Early Discount",
+                    caption = stringResource(R.string.re_installment_early_discount),
                     enabled = !locked,
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.weight(1f),
                 )
                 PickerField(
-                    label = "Early Payment Date",
+                    label = stringResource(R.string.re_installment_early_date),
                     value = state.earlyPaymentDate?.toDisplay() ?: "",
-                    placeholder = "Pick date",
+                    placeholder = stringResource(R.string.re_installment_pick_date),
                     trailingIcon = Icons.Filled.DateRange,
                     modifier = Modifier.weight(1f),
                     onClick = {
@@ -934,7 +949,7 @@ private fun ScheduleForm(
 
         if (!locked) {
             PrimaryButton(
-                text = "Create Schedule",
+                text = stringResource(R.string.re_installment_create),
                 onClick = viewModel::create,
                 enabled = state.canCreate,
                 isLoading = state.isCreating,
@@ -957,21 +972,21 @@ private fun previewColumns(
     val earlyDate = if (state.earlyPayment) state.earlyPaymentDate?.toDisplay() else null
     val earlyDiscount = if (state.earlyPayment) state.earlyDiscountInput.toDoubleOrNull() ?: 0.0 else 0.0
     return listOf(
-        ReportColumn("Inst No", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_no), ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ ->
             cellText(r.installmentNo.toString(), align = TextAlign.Center, color = onScreen)
         },
-        ReportColumn("Due Date", ReportColWidth.Fixed(96.dp)) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_due_date), ReportColWidth.Fixed(96.dp)) { r, _ ->
             cellText(r.dueDate.toShortDisplay(), color = onScreen)
         },
-        ReportColumn("Amount", ReportColWidth.Fixed(104.dp), TextAlign.End) { r, _ ->
+        ReportColumn(stringResource(R.string.unit_sale_col_amount), ReportColWidth.Fixed(104.dp), TextAlign.End) { r, _ ->
             cellText(AmountFormat.formatOrDash(r.amount), align = TextAlign.End, color = onScreen)
         },
         // The early-payment terms belong to the first installment only.
-        ReportColumn("Early Pay Date", ReportColWidth.Fixed(110.dp)) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_early_date), ReportColWidth.Fixed(110.dp)) { r, _ ->
             val value = if (r.installmentNo == 1) earlyDate ?: "-" else "-"
             cellText(value, color = onScreen)
         },
-        ReportColumn("Early Discount", ReportColWidth.Fixed(110.dp), TextAlign.End) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_early_discount), ReportColWidth.Fixed(110.dp), TextAlign.End) { r, _ ->
             val value = if (r.installmentNo == 1) AmountFormat.formatOrDash(earlyDiscount) else "-"
             cellText(value, align = TextAlign.End, color = onScreen)
         },
@@ -985,36 +1000,36 @@ private fun savedColumns(
 ): List<ReportColumn<SavedInstallmentRow>> {
     val onScreen = MaterialTheme.colorScheme.onBackground
     return listOf(
-        ReportColumn("Inst No", ReportColWidth.Fixed(60.dp), TextAlign.Center) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_no), ReportColWidth.Fixed(60.dp), TextAlign.Center) { r, _ ->
             cellText(r.installmentNo.toString(), align = TextAlign.Center, color = onScreen)
         },
-        ReportColumn("Due Date", ReportColWidth.Fixed(94.dp)) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_due_date), ReportColWidth.Fixed(94.dp)) { r, _ ->
             cellText(r.dueDate.asShortDate().ifBlank { "-" }, color = onScreen)
         },
-        ReportColumn("Amount", ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ ->
+        ReportColumn(stringResource(R.string.unit_sale_col_amount), ReportColWidth.Fixed(100.dp), TextAlign.End) { r, _ ->
             cellText(AmountFormat.formatOrDash(r.amount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn("Paid", ReportColWidth.Fixed(94.dp), TextAlign.End) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_paid), ReportColWidth.Fixed(94.dp), TextAlign.End) { r, _ ->
             cellText(AmountFormat.formatOrDash(r.paidAmount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn("Due", ReportColWidth.Fixed(94.dp), TextAlign.End) { r, _ ->
+        ReportColumn(stringResource(R.string.unit_sale_due), ReportColWidth.Fixed(94.dp), TextAlign.End) { r, _ ->
             cellText(AmountFormat.formatOrDash(r.dueAmount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn("Status", ReportColWidth.Fixed(104.dp), TextAlign.Center) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_status), ReportColWidth.Fixed(104.dp), TextAlign.Center) { r, _ ->
             if (r.status.isBlank()) {
                 cellText("-", align = TextAlign.Center, color = onScreen)
             } else {
                 ReportTableCell.Slot { InstallmentStatusPill(r.status) }
             }
         },
-        ReportColumn("Action", ReportColWidth.Fixed(84.dp), TextAlign.Center) { r, _ ->
+        ReportColumn(stringResource(R.string.unit_sale_col_action), ReportColWidth.Fixed(84.dp), TextAlign.Center) { r, _ ->
             ReportTableCell.Slot {
                 Box(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     SecondaryButton(
-                        text = "Edit",
+                        text = stringResource(R.string.re_installment_edit),
                         onClick = { viewModel.onEditRequested(r) },
                         compact = true,
                     )
@@ -1025,9 +1040,12 @@ private fun savedColumns(
 }
 
 /** A bold Total row under the saved table (amount / paid / due). */
-private fun savedFooterRows(rows: List<SavedInstallmentRow>): List<List<ReportFooterCell>> = listOf(
+private fun savedFooterRows(
+    rows: List<SavedInstallmentRow>,
+    totalLabel: String,
+): List<List<ReportFooterCell>> = listOf(
     listOf(
-        ReportFooterCell(cellText("Total", bold = true), colSpan = 2),
+        ReportFooterCell(cellText(totalLabel, bold = true), colSpan = 2),
         ReportFooterCell(
             cellText(AmountFormat.formatOrDash(rows.sumOf { it.amount }), align = TextAlign.End, bold = true)
         ),
@@ -1054,8 +1072,8 @@ private fun EditInstallmentDialog(
 ) {
     val target = state.editTarget ?: return
     AppDialog(
-        title = "Edit Installment #${target.installmentNo}",
-        confirmText = "Save",
+        title = stringResource(R.string.re_installment_edit_title, target.installmentNo),
+        confirmText = stringResource(R.string.unit_sale_save),
         onConfirm = viewModel::saveEdit,
         onDismiss = viewModel::onEditDismiss,
         isLoading = state.isSavingEdit,
@@ -1063,9 +1081,9 @@ private fun EditInstallmentDialog(
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 PickerField(
-                    label = "Due Date",
+                    label = stringResource(R.string.re_installment_due_date),
                     value = state.editDate?.toDisplay() ?: "",
-                    placeholder = "Pick date",
+                    placeholder = stringResource(R.string.re_installment_pick_date),
                     trailingIcon = Icons.Filled.DateRange,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
@@ -1079,16 +1097,16 @@ private fun EditInstallmentDialog(
                 AppTextField(
                     value = state.editAmountInput,
                     onValueChange = viewModel::onEditAmountChange,
-                    label = "Amount",
-                    caption = "Amount",
+                    label = stringResource(R.string.unit_sale_col_amount),
+                    caption = stringResource(R.string.unit_sale_col_amount),
                     keyboardType = KeyboardType.Decimal,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (target.installmentNo == 1) {
                     PickerField(
-                        label = "Early Payment Date",
+                        label = stringResource(R.string.re_installment_early_date),
                         value = state.editEarlyDate?.toDisplay() ?: "",
-                        placeholder = "Pick date",
+                        placeholder = stringResource(R.string.re_installment_pick_date),
                         trailingIcon = Icons.Filled.DateRange,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
@@ -1103,7 +1121,7 @@ private fun EditInstallmentDialog(
                         value = state.editEarlyDiscountInput,
                         onValueChange = viewModel::onEditEarlyDiscountChange,
                         label = "0",
-                        caption = "Early Discount",
+                        caption = stringResource(R.string.re_installment_early_discount),
                         keyboardType = KeyboardType.Decimal,
                         modifier = Modifier.fillMaxWidth(),
                     )

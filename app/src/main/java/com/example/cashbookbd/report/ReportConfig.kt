@@ -1492,6 +1492,74 @@ object ReportMenu {
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
             native = true,
         ),
+        // The Tiles Purchase sheet (web reports/tiles-purchase): a month's
+        // purchase invoices, each line under its "Invoice No · Date · Supplier"
+        // band, figured by the API (TilesPurchaseReportController ports the
+        // web's tilesPurchaseCalc). An invoice whose company measurement or
+        // commissions are not set comes back with its figures blank and the
+        // Missing column naming them -- the web stops such an invoice too.
+        ReportConfig(
+            key = "tilesPurchase",
+            title = "Tiles Purchase",
+            routeName = "ReportTilesPurchase",
+            webPath = "/reports/tiles-purchase",
+            anyOf = listOf("tiles.purchase.report"),
+            endpointKey = "tilesPurchase",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_ONLY,
+            startParam = null,
+            endParam = null,
+            // `month=yyyy-MM`, as the web's month picker sends it.
+            monthYearParam = "month",
+            monthYearIso = true,
+            groupByColumn = "invoice",
+            columnOrder = listOf(
+                "invoice", "code", "product_name", "size", "box", "company_measurement", "sft",
+                "rate", "without_measurement", "monthly", "monthly_total", "broken",
+                "broken_total", "quarterly", "quarterly_total", "offer", "offer_total",
+                "invoice_amount", "actual_per_sft", "actual_per_pcs", "quantity", "total",
+                "missing",
+            ),
+            columnLabels = mapOf(
+                "invoice" to "Invoice",
+                "code" to "Code",
+                "product_name" to "Product",
+                "size" to "Size",
+                "box" to "Box",
+                "company_measurement" to "Co. Measurement",
+                "sft" to "SFT",
+                "rate" to "Rate",
+                "without_measurement" to "Without Measurement",
+                "monthly" to "Monthly SFT",
+                "monthly_total" to "Monthly Total",
+                "broken" to "Broken SFT",
+                "broken_total" to "Broken Total",
+                "quarterly" to "Quarterly SFT",
+                "quarterly_total" to "Quarterly Total",
+                "offer" to "Offer SFT",
+                "offer_total" to "Offer Total",
+                "invoice_amount" to "Invoice Amt",
+                "actual_per_sft" to "Actual Price/SFT",
+                "actual_per_pcs" to "Actual Price/pcs",
+                "quantity" to "Quaty",
+                "total" to "Total",
+                "missing" to "Missing",
+            ),
+            textColumns = listOf("invoice", "code", "product_name", "size", "missing"),
+            leftAlignColumns = listOf("invoice", "code", "product_name", "missing"),
+            wideColumns = listOf("invoice", "product_name", "missing"),
+            // The columns the web's Total row foots.
+            totalColumns = listOf(
+                "box", "sft", "monthly_total", "broken_total", "quarterly_total",
+                "offer_total", "invoice_amount", "quantity", "total",
+            ),
+            summaryLabels = mapOf(
+                "invoice_count" to "Invoices",
+                "held_invoice_count" to "Settings missing",
+                "invoice" to "Invoice Amt",
+                "total" to "Total",
+            ),
+        ),
         ReportConfig(
             key = "mitchMatch",
             title = "Mismatch",

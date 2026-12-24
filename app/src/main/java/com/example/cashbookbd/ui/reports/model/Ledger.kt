@@ -131,6 +131,7 @@ fun ApiLedgerStatementDto.toLedgerStatement(): LedgerStatement {
                     isApproved = dto.isApproved.isOn(),
                     combinedNumber = dto.combinedNumber?.trim().orEmpty(),
                     editScreen = dto.editScreen?.trim().orEmpty(),
+                    invoiceWorkflow = dto.invoiceWorkflow?.trim().orEmpty(),
                 )
             },
         )

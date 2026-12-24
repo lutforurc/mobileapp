@@ -54,7 +54,7 @@ object MenuGroups {
             "Purchase & Sales",
             listOf(
                 "purchaseLedger", "salesLedger", "purchaseReturnLedger",
-                "salesReturnLedger", "customerSales", "deliveryReport", "salesReferrer",
+                "salesReturnLedger", "tilesPurchase", "customerSales", "deliveryReport", "salesReferrer",
             ),
         ),
         Group(

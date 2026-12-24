@@ -50,6 +50,8 @@ object ReportEndpoints {
         "productLedgerData" to "reports/product-ledger-data",
         "labourLedger" to "reports/labour/ledger",
         "purchaseLedger" to "reports/purchase/ledger",
+        // Needs the API's TilesPurchaseReportController (worktree, not yet on Reseller).
+        "tilesPurchase" to "reports/tiles-purchase",
         "salesLedger" to "reports/sales/ledger",
         "mitchMatch" to "reports/mitch-match/data",
         "groupReport" to "reports/group/report/data",

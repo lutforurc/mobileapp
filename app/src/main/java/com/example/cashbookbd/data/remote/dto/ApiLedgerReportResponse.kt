@@ -93,4 +93,6 @@ data class ApiLedgerRowDto(
     @SerializedName("edit_vr_no") val editVrNo: String? = null,
     /** A screen the number cannot name (`employee_loan`). */
     @SerializedName("edit_screen") val editScreen: String? = null,
+    /** The invoice form that wrote the voucher ("order" / "tiles"); null on older vouchers. */
+    @SerializedName("invoice_workflow") val invoiceWorkflow: String? = null,
 )

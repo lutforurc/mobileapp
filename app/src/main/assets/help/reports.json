@@ -904,12 +904,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সরবরাহকারীর এক মাসের টাইলস ক্রয়ের শিট — মাপ, কমিশন ও প্রতি sft/pcs দামসহ।",
+    "intro": "এক মাসের টাইলস ক্রয়ের শিট — প্রতিটি ক্রয় ইনভয়েসের লাইন, মাপ, কমিশন ও প্রতি sft/pcs দামসহ।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.purchase.report permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Supplier ও Month নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "এই স্ক্রিনে উপরে ডেমো ডেটার কথা লেখা থাকে — আসল হিসাবের জন্য ক্লায়েন্টের তথ্য দিয়ে যাচাই করুন।" }
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Branch ও Month নির্বাচন করুন।", "Apply চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "যে ইনভয়েসের কোম্পানির মাপ, Monthly, Quarterly, Offer বা Broken % জানা নেই, তার লাইনে অঙ্ক দেখায় না; Missing ঘরে কোনটি নেই তা লেখা থাকে, আর মোটে সেটি ধরা হয় না।"] },
+      { "heading": "সতর্কতা", "warning": "কোম্পানির মাপ, Monthly, Quarterly, Offer ও Broken % এখনো সফটওয়্যারে সংরক্ষণের জায়গা নেই, তাই আপাতত সব ইনভয়েস Missing দেখায়; এগুলো রাখার ব্যবস্থা হলে অঙ্ক আসবে।" }
     ]
   }
 }

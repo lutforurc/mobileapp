@@ -39,7 +39,7 @@ object MenuPermissions {
         "asset" to listOf("asset.category.view", "asset.register.view"),
         // The web's menuPermissions.ts reports list, less the keys whose report
         // the mobile Reports menu does not list: audit.trail.view / mitch.match
-        // (VR Settings → Audit) and tiles.purchase.report (no mobile screen).
+        // (VR Settings → Audit).
         "reports" to listOf(
             "cashbook.view",
             "bankbook.view",
@@ -68,6 +68,7 @@ object MenuPermissions {
             "godown.stock",
             "product.in.out.catwise",
             "purchase.ledger",
+            "tiles.purchase.report",
             "sales.ledger",
             "purchase.return.ledger",
             "sales.return.ledger",
