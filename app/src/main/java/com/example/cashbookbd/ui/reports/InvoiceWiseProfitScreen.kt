@@ -341,5 +341,5 @@ private fun footerRow(
 /** The report-row facts the shared voucher editor reads, or null for no row. */
 private fun InvoiceWiseProfitRow.editRow(): VoucherEditRow? {
     if (voucherNo.isBlank() || voucherNo == "-") return null
-    return VoucherEditRow(vrNo = voucherNo)
+    return VoucherEditRow(vrNo = voucherNo, invoiceWorkflow = invoiceWorkflow)
 }

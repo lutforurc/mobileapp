@@ -278,6 +278,8 @@ data class SettingsBranchDto(
     @SerializedName("ledger_show_product_details") val ledgerShowProductDetails: String? = null,
     /** Branch → Invoice Setup → "Show Reference in Sales Invoice?". Only an explicit "0" hides it. */
     @SerializedName("show_sales_reference") val showSalesReference: String? = null,
+    /** Branch → "Cash Payment Discount?": real-estate Cash Payment shows Previous Balance and Discount (web 2384e3bb). "1" = on. */
+    @SerializedName("cash_payment_discount") val cashPaymentDiscount: String? = null,
     /** Branch meta: stock leaves on a delivery, not on the invoice (web 760144c6). */
     @SerializedName("deduct_stock_on_delivery") val deductStockOnDelivery: String? = null,
     /** Product List's second delete: product + its one old opening invoice (web 4244e4d1). */

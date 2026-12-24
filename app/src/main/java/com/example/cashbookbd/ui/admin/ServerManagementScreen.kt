@@ -114,6 +114,23 @@ class ServerMgmtViewModel(private val api: WebApi) : ViewModel() {
         }
     }
 
+    /** Signs a portal customer out of every device (the web's signOutCustomer). */
+    fun logoutCustomer(row: Row) {
+        viewModelScope.launch {
+            val path = "admin/support/tenant-activity/${row.jStr("tenant_id")}/customer-logout/${row.jStr("id")}"
+            when (val r = api.post(path)) {
+                is Resource.Success -> {
+                    _state.update { it.copy(message = r.data.jStr("message").ifBlank { "Signed out." }) }
+                    load()
+                }
+                is Resource.Error -> _state.update {
+                    it.copy(message = r.message.ifBlank { "Could not sign out." }, sessionExpired = r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
     fun messageShown() = _state.update { it.copy(message = null) }
     fun sessionHandled() = _state.update { it.copy(sessionExpired = false) }
 
@@ -207,14 +224,23 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     val app = onToday("app")
     val web = onToday("web", "web-phone")
     fun sum(key: String) = clients.sumOf { it.jInt(key) ?: 0 }
+    val customers = data.jObjs("customers")
+    // Today's, and anyone live even if their last stamp fell before midnight; live ones first.
+    val customersToday = customers
+        .filter { it.jBool("live") || it.jStr("last_seen_at").startsWith(today) }
+        .sortedByDescending { it.jBool("live") }
+    val customersLive = customersToday.count { it.jBool("live") }
+    val liveMinutes = data.jStr("live_minutes")
 
     val tabNames = listOf(
         "Live", "Active today", "Users", "Mobile app today", "Web today", "Login log",
+        "Customers today", "Customers", "Customer logins",
         "Clients", "Companies", "Idle", "Falling", "Suspicious",
     )
     var tab by rememberSaveable { mutableStateOf(tabNames[0]) }
     var search by rememberSaveable { mutableStateOf("") }
     var confirm by remember { mutableStateOf<Row?>(null) }
+    var confirmCustomer by remember { mutableStateOf<Row?>(null) }
 
     val (rows, note) = when (tab) {
         "Live" -> users.filter { it.jBool("live") } to "Active in the last ${data.jStr("live_minutes")} minutes."
@@ -223,6 +249,11 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
         "Mobile app today" -> app to ""
         "Web today" -> web to ""
         "Login log" -> logins to ""
+        "Customers today" -> customersToday to
+            "Customers active today. The $customersLive live now (active in the last $liveMinutes minutes) are at the top."
+        "Customers" -> customers to
+            "Customers who have signed in to the customer portal. A green dot means active in the last $liveMinutes minutes."
+        "Customer logins" -> data.jObjs("customer_logins") to "Every customer portal sign-in, and every refused one."
         "Clients" -> clients to ""
         "Companies" -> companies to ""
         "Idle" -> idle to "Inactive, or no voucher entry in the last ${data.jStr("idle_days")} days."
@@ -241,11 +272,13 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
         Triple("Idle companies", idle.size.toString(), SmGradients.Rose),
         Triple("On mobile app today", app.size.toString(), SmGradients.Lime),
         Triple("On web today", web.size.toString(), SmGradients.Sky),
+        Triple("Customers today", customersToday.size.toString(), OrangeAmber),
     )
     val cardTarget = mapOf(
         "Live now" to "Live", "Active today" to "Active today", "Total users" to "Users", "Clients" to "Clients",
         "Companies" to "Companies", "Idle companies" to "Idle",
         "On mobile app today" to "Mobile app today", "On web today" to "Web today",
+        "Customers today" to "Customers today",
     )
 
     LazyColumn(
@@ -270,7 +303,20 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
             }
         }
         if (shown.isEmpty()) item { SmMuted("Nothing to show.", 14) }
-        if (shown.isNotEmpty()) item { SmPaged(columnsFor(tab) { confirm = it }, shown, tab + search) }
+        if (shown.isNotEmpty()) item {
+            SmPaged(columnsFor(tab, onLogout = { confirm = it }, onCustomerLogout = { confirmCustomer = it }), shown, tab + search)
+        }
+    }
+
+    confirmCustomer?.let { r ->
+        AppAlertDialog(
+            title = "Log out?",
+            message = "Sign ${r.jStr("name")} (${r.jStr("client")}) out of the customer portal on every device?",
+            confirmText = "Log out",
+            onConfirm = { vm.logoutCustomer(r); confirmCustomer = null },
+            onDismiss = { confirmCustomer = null },
+            destructive = true,
+        )
     }
 
     confirm?.let { r ->
@@ -350,15 +396,104 @@ private fun clientCols() = listOf(
 private fun suspiciousCols() = listOf(
     SmCol("Name tried", 200.dp) { SmPerson(it.jStr("login_input"), "") },
     clientCol(),
+    SmCol("Login", 100.dp) { r ->
+        if (r.jStr("kind") == "customer") SmPill("Customer", SmWarn) else SmPill("Staff", SmInfo)
+    },
     SmCol("IP", 140.dp) { SmMuted(it.jStr("ip_address").ifBlank { "-" }, 13) },
     SmCol("Tries", 80.dp) { SmCount(it.jStr("tries"), SmBad) },
     SmCol("Last try", 160.dp) { SmSeen(it.jStr("last_try")) },
 )
 
+/** The "Customers today" card: the web's from-orange-500 to-amber-600. */
+private val OrangeAmber = SmGradient(androidx.compose.ui.graphics.Color(0xFFF97316), androidx.compose.ui.graphics.Color(0xFFD97706))
+
+/** The web's userActivity.reason / outReason labels; an unknown one shows as sent. */
+private val CUSTOMER_REASON = mapOf(
+    "unknown customer" to "No such customer",
+    "wrong password" to "Wrong password",
+    "portal off" to "Portal off",
+)
+private val CUSTOMER_OUT_REASON = mapOf(
+    "logout" to "Logged out",
+    "forced" to "Signed out by owner",
+    "access removed" to "Access removed",
+)
+
+/** Portal customers: who, and whether they are signed in still (the web's customerColumns). */
+private fun customerCols(onLogout: (Row) -> Unit) = listOf(
+    SmCol("Customer", 210.dp) { SmPerson(it.jStr("name").ifBlank { "-" }, it.jStr("phone"), live = it.jBool("live")) },
+    clientCol(),
+    SmCol("Company", 200.dp) { SmMuted(it.jStr("company").ifBlank { "-" }, 13) },
+    SmCol("From", 170.dp) { r ->
+        Column {
+            FromBadge(r.jStr("from"))
+            val device = r.jStr("device")
+            if (device.isNotBlank()) {
+                Text(
+                    device, color = androidx.compose.material3.MaterialTheme.appColors.textMuted, fontSize = 11.sp,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+    },
+    SmCol("Signed in", 120.dp) { r ->
+        val count = r.jInt("signed_in") ?: 0
+        when {
+            !r.jBool("portal_on") -> SmPill("Portal off", SmBad)
+            count > 0 -> SmPill(if (count == 1) "1 device" else "$count devices", SmGood)
+            else -> SmPill("Signed out", SmWarn)
+        }
+    },
+    SmCol("Last login", 150.dp) { SmSeen(it.jStr("last_login_at")) },
+    SmCol("Last activity", 150.dp) { SmSeen(it.jStr("last_seen_at")) },
+    SmCol("Logins (30 days)", 120.dp) { SmCount(it.jStr("recent_logins"), SmInfo) },
+    SmCol("Phone", 100.dp) { r -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { SmContactIcons(r.jStr("phone")) } },
+    SmCol("Action", 90.dp) { r ->
+        if ((r.jInt("signed_in") ?: 0) > 0) SmIconButton(Icons.AutoMirrored.Rounded.Logout, SmBad, "Log out") { onLogout(r) }
+        else SmMuted("-", 13)
+    },
+)
+
+/** Every portal sign-in attempt (the web's customerLoginColumns). */
+private fun customerLoginCols() = listOf(
+    SmCol("Customer", 200.dp) { r ->
+        val input = r.jStr("login_input")
+        SmPerson(r.jStr("name").ifBlank { input }.ifBlank { "-" }, input)
+    },
+    clientCol(),
+    fromCol(),
+    SmCol("Result", 150.dp) { r ->
+        val ok = r.jStr("result") == "success"
+        Column {
+            SmPill(if (ok) "Success" else "Failed", if (ok) SmGood else SmBad)
+            val reason = r.jStr("reason")
+            if (reason.isNotBlank()) SmMuted(CUSTOMER_REASON[reason] ?: reason, 11)
+        }
+    },
+    SmCol("Time", 150.dp) { SmSeen(it.jStr("in_time")) },
+    SmCol("Left", 160.dp) { r ->
+        val out = r.jStr("out_time")
+        when {
+            r.jStr("result") != "success" -> SmMuted("-", 13)
+            out.isNotBlank() -> Column {
+                SmSeen(out)
+                val why = r.jStr("out_reason")
+                if (why.isNotBlank()) SmMuted(CUSTOMER_OUT_REASON[why] ?: why, 11)
+            }
+            else -> Text("Still signed in", color = SmGood, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+        }
+    },
+    SmCol("IP", 130.dp) { SmMuted(it.jStr("ip_address").ifBlank { "-" }, 13) },
+    SmCol("Device", 240.dp) { SmMuted(it.jStr("computer_name").ifBlank { "-" }, 12) },
+)
+
 /** Each tab's own columns, as the web's userColumns / companyColumns. */
-private fun columnsFor(tab: String, onLogout: (Row) -> Unit): List<SmCol> = when (tab) {
+private fun columnsFor(tab: String, onLogout: (Row) -> Unit, onCustomerLogout: (Row) -> Unit): List<SmCol> = when (tab) {
     "Live", "Active today", "Users", "Mobile app today", "Web today" -> userCols(onLogout)
     "Login log" -> loginCols()
+    "Customers today", "Customers" -> customerCols(onCustomerLogout)
+    "Customer logins" -> customerLoginCols()
     "Clients" -> clientCols()
     "Suspicious" -> suspiciousCols()
     else -> companyCols()

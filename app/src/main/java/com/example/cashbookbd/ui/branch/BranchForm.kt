@@ -827,6 +827,10 @@ object BranchForm {
                     visibleWhen = "is_opening",
                 ),
                 BranchField.Toggle(
+                    "cash_payment_discount", "Cash Payment Discount?",
+                    description = "Real-estate Cash Payment shows the party's Previous Balance and a Discount field. Off, the screen keeps its Voucher Note.",
+                ),
+                BranchField.Toggle(
                     "need_demo_tutorial", "Need Demo Tutorial?",
                     description = "Offers the guided walkthrough to users of this branch. Turn off once the staff know their way around.",
                 ),

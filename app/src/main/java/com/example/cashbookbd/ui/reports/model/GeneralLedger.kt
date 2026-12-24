@@ -15,6 +15,8 @@ data class GeneralLedgerRow(
     val balanceType: String,
     val isApproved: Boolean = false,
     val isBankVoucher: Boolean = false,
+    /** Which invoice form wrote it ("order" / "tiles"); blank = legacy. */
+    val invoiceWorkflow: String = "",
 )
 
 /** One Accounts Head block: its opening, its entries, and the closing balance. */
@@ -86,6 +88,7 @@ data class GeneralLedgerTableRow(
     val isOpening: Boolean,
     val isApproved: Boolean = false,
     val isBankVoucher: Boolean = false,
+    val invoiceWorkflow: String = "",
 )
 
 /**
@@ -119,6 +122,7 @@ fun generalLedgerTableRows(account: GeneralLedgerAccount): List<GeneralLedgerTab
             isOpening = false,
             isApproved = row.isApproved,
             isBankVoucher = row.isBankVoucher,
+            invoiceWorkflow = row.invoiceWorkflow,
         )
     }
     return listOf(opening) + details

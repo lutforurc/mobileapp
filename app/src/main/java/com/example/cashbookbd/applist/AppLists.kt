@@ -38,6 +38,20 @@ enum class CellFormat {
 
     /** Minutes said as days, hours, minutes: 13312 -> "9d 5h 52m" (web 9981da2e). */
     MINUTE_SPAN,
+
+    /**
+     * Login History's duration (web LoginLogReport duration()): fractional
+     * minutes as "45m", "7h 25m" or "2h", two decimals at most.
+     */
+    LOGIN_DURATION,
+
+    /**
+     * Login History's Logged Out cell (web 21100e30): "-" on a refused
+     * attempt, "Not signed out" with no out time, and the time with
+     * "Last active · logged in again" / "Last active · device removed" under
+     * it when the row's `out_reason` is not a logout.
+     */
+    SESSION_END,
 }
 
 /**
@@ -483,8 +497,8 @@ object AppLists {
                 // A session never signed out of has an empty out time and no
                 // duration — the log cannot tell someone still working from
                 // someone who closed the tab, so it claims neither.
-                AppListColumn("out_time", "Logged Out"),
-                AppListColumn("duration_minutes", "Duration (min)", numeric = true),
+                AppListColumn("out_time", "Logged Out", format = CellFormat.SESSION_END),
+                AppListColumn("duration_minutes", "Duration", format = CellFormat.LOGIN_DURATION),
                 AppListColumn("ip_address", "IP Address"),
                 AppListColumn("computer_name", "Device"),
             ),

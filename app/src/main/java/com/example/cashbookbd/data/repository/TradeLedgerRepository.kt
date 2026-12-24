@@ -64,6 +64,21 @@ data class TradeLedgerRow(
      * detail sum for a payload without a master total or a goods-only bill.
      */
     val billTotal: Double = 0.0,
+    /**
+     * The bill's three charges, read back by the server from the ledger lines
+     * the purchase posted (api 2d10a00d): service charge, carriage (head 197)
+     * and TDS / VAT. Sales rows carry them once sales post them; until then 0.
+     */
+    val serviceCharge: Double = 0.0,
+    val transportation: Double = 0.0,
+    val tdsVat: Double = 0.0,
+    /**
+     * Purchase only: the charges that are NOT already inside [billTotal]
+     * (web purchaseExtraCharges, 2384e3bb). A Project Purchase stores the goods
+     * alone in the master total and posts the charges beside it; a Tiles bill
+     * stores them inside the total, so they are not added twice.
+     */
+    val extraCharges: Double = 0.0,
     val branchId: String,
     val voucherImage: String,
     val remarks: String,
@@ -99,6 +114,21 @@ data class TradeLedgerTotals(
     val discount: Double,
     val payment: Double,
     val balance: Double,
+    val serviceCharge: Double = 0.0,
+    val transportation: Double = 0.0,
+    val tdsVat: Double = 0.0,
+)
+
+/**
+ * One column of the branch's saved ledger paper (web Print Designer), which
+ * the screen follows for order, headings and which columns show (web
+ * ledgerPaperColumns.ts). [pattern] is the composed column's own pattern,
+ * blank when it uses the paper's default.
+ */
+data class TradeLedgerPaperColumn(
+    val field: String,
+    val label: String,
+    val pattern: String,
 )
 
 data class TradeLedgerReport(
@@ -175,6 +205,48 @@ class TradeLedgerRepository(
             Resource.Error("Something went wrong. Please try again.")
         }
     }
+
+    /**
+     * The branch's saved Sales/Purchase Ledger paper's table columns
+     * (`GET print-templates/{sales_ledger|purchase_ledger}?branch_id=`), which
+     * the screen follows (web 2384e3bb / 76504ede). No saved layout, a layout
+     * with no table, a return ledger, or any failure: null, and the screen
+     * keeps its own columns — the report is what they came for.
+     */
+    suspend fun fetchPaperColumns(kind: TradeLedgerKind, branchId: String): List<TradeLedgerPaperColumn>? =
+        withContext(ioDispatcher) {
+            val docType = when (kind) {
+                TradeLedgerKind.SALES -> "sales_ledger"
+                TradeLedgerKind.PURCHASE -> "purchase_ledger"
+                else -> return@withContext null
+            }
+            try {
+                val response = api.get("print-templates/$docType", mapOf("branch_id" to branchId))
+                val layout = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?.obj("data")?.obj("data")?.obj("layout")
+                    ?: return@withContext null
+                val table = layout.get("bands")?.takeIf { it.isJsonArray }?.asJsonArray
+                    ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+                    ?.firstOrNull { it.text("type") == "table" }
+                    ?: return@withContext null
+                val columns = table.get("columns")?.takeIf { it.isJsonArray }?.asJsonArray
+                    ?.mapNotNull { el ->
+                        val c = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                        val field = c.text("field").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                        // A layout saved with a `parts` list means one token per line.
+                        val parts = c.get("parts")?.takeIf { it.isJsonArray }?.asJsonArray
+                            ?.mapNotNull { p -> p.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } }
+                            .orEmpty()
+                        val pattern = c.text("pattern").takeIf { it.isNotBlank() }
+                            ?: parts.joinToString("\n") { "{$it}" }
+                        TradeLedgerPaperColumn(field = field, label = c.text("label"), pattern = pattern)
+                    }
+                    .orEmpty()
+                columns.takeIf { it.isNotEmpty() }
+            } catch (e: Exception) {
+                null
+            }
+        }
 
     // ---- Row actions -------------------------------------------------------
 
@@ -398,6 +470,18 @@ class TradeLedgerRepository(
             detailTotal
         }
 
+        // The bill's charges, on the record itself (api 2d10a00d).
+        val serviceCharge = dbl("service_charge")
+        val transportation = dbl("transportation")
+        val tdsVat = dbl("tds_vat")
+        val charges = serviceCharge + transportation + tdsVat
+        // purchaseExtraCharges: only when the master total is the goods alone
+        // are the charges outside it and owed on top.
+        val extraCharges = if (
+            kind == TradeLedgerKind.PURCHASE && charges > 0 &&
+            kotlin.math.abs(masterTotal - detailTotal) < 0.5
+        ) charges else 0.0
+
         val discount: Double?
         val payment: Double
         val balance: Double
@@ -405,8 +489,9 @@ class TradeLedgerRepository(
             discount = accDetails.firstOrNull { it.long("coa4_id") == COA_PURCHASE_DISCOUNT }?.dbl("credit")
             payment = accDetails.firstOrNull { it.long("coa4_id") == COA_CASH }?.dbl("credit") ?: 0.0
             // The bill paid in full must read a nought balance: the charges live
-            // in the master total, not in the details.
-            balance = billTotal -
+            // in the master total, not in the details — or, on a Project
+            // Purchase, beside it (extraCharges).
+            balance = billTotal + extraCharges -
                 accDetails.filter { it.long("coa4_id") == COA_CASH }.sumOf { it.dbl("credit") } -
                 accDetails.filter { it.long("coa4_id") == COA_PURCHASE_DISCOUNT }.sumOf { it.dbl("credit") }
         } else {
@@ -438,6 +523,10 @@ class TradeLedgerRepository(
             payment = payment,
             balance = balance,
             billTotal = billTotal,
+            serviceCharge = serviceCharge,
+            transportation = transportation,
+            tdsVat = tdsVat,
+            extraCharges = extraCharges,
             branchId = text("branch_id"),
             voucherImage = text("voucher_image"),
             remarks = text("remarks"),
@@ -570,11 +659,21 @@ class TradeLedgerRepository(
         val discount = sumOf { it.discount ?: 0.0 }
         val payment = sumOf { it.payment }
         val balance = if (kind == TradeLedgerKind.PURCHASE) {
-            total - payment - discount
+            // A Project Purchase's charges sit beside its total (web 2384e3bb).
+            total + sumOf { it.extraCharges } - payment - discount
         } else {
             sumOf { it.balance }
         }
-        return TradeLedgerTotals(quantity, total, discount, payment, balance)
+        return TradeLedgerTotals(
+            quantity = quantity,
+            total = total,
+            discount = discount,
+            payment = payment,
+            balance = balance,
+            serviceCharge = sumOf { it.serviceCharge },
+            transportation = sumOf { it.transportation },
+            tdsVat = sumOf { it.tdsVat },
+        )
     }
 
     /** The web's formatTransportationNumber — capitals on every path (515b1071). */

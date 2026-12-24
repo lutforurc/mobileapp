@@ -19,6 +19,8 @@ data class InvoiceWiseProfitRow(
     val receivedAmount: Double,
     val discount: Double,
     val profit: Double,
+    /** Which invoice form wrote it ("order" / "tiles"); blank = legacy. */
+    val invoiceWorkflow: String = "",
 )
 
 /** The server's foot over the whole filtered set, not just the visible page. */

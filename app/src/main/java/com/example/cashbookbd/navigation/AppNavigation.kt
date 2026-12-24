@@ -1066,7 +1066,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.CASH_BANK_BOOK) {
-            PermissionGate(anyOf = listOf("cashbook.view")) {
+            PermissionGate(anyOf = listOf("bankbook.view")) {
                 com.example.cashbookbd.ui.reports.CashBankBookScreen(navController = navController, onLogout = backToLogin)
             }
         }
@@ -1089,13 +1089,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.IN_APP_MESSAGES) {
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("admin.in.app.messages.view")) {
                 InAppMessagesAdminScreen(navController = navController, onLogout = backToLogin)
             }
         }
 
         composable(Routes.IN_APP_MESSAGE_ADD) {
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("admin.in.app.messages.view")) {
                 InAppMessageFormScreen(navController = navController, onLogout = backToLogin)
             }
         }
@@ -1104,7 +1104,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             route = Routes.IN_APP_MESSAGE_EDIT_PATTERN,
             arguments = listOf(navArgument(Routes.IN_APP_MESSAGE_ID_ARG) { type = NavType.StringType }),
         ) { backStackEntry ->
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("admin.in.app.messages.view")) {
                 InAppMessageFormScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1134,7 +1134,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.INVENTORY_SYSTEMS) {
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("inventory.systems.view")) {
                 InventorySystemsScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1143,8 +1143,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.BUSINESS_TYPES) {
-            // Same gate as the web sidebar's entry; the server adds platform.admin.
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            // Its own key, business.create (web App.tsx); the server adds platform.admin.
+            PermissionGate(anyOf = listOf("business.create")) {
                 com.example.cashbookbd.ui.admin.BusinessTypesScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1153,9 +1153,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.TUTORIAL_VIDEOS) {
-            // Same gate as the web sidebar entry; the server additionally
+            // Its own key, tutorial.videos.manage (web App.tsx); the server additionally
             // restricts every tutorial-videos route to the platform admin.
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("tutorial.videos.manage")) {
                 TutorialVideosScreen(
                     navController = navController,
                     onLogout = backToLogin,
@@ -1459,7 +1459,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             route = Routes.RE_CRUD_ADD,
             arguments = listOf(navArgument(Routes.RE_CRUD_KEY_ARG) { type = NavType.StringType }),
         ) { entry ->
-            PermissionGate(anyOf = listOf("real.estate.view")) {
+            // Each form on its own list's key (web App.tsx), not the retired real.estate.view.
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(entry.arguments?.getString(Routes.RE_CRUD_KEY_ARG).orEmpty())) {
                 RealEstateCrudFormScreen(
                     crudKey = entry.arguments?.getString(Routes.RE_CRUD_KEY_ARG).orEmpty(),
                     crudId = null,
@@ -1476,7 +1477,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 navArgument(Routes.RE_CRUD_ID_ARG) { type = NavType.StringType },
             ),
         ) { entry ->
-            PermissionGate(anyOf = listOf("real.estate.view")) {
+            // Each form on its own list's key (web App.tsx), not the retired real.estate.view.
+            PermissionGate(anyOf = RealEstateMenu.permissionsFor(entry.arguments?.getString(Routes.RE_CRUD_KEY_ARG).orEmpty())) {
                 RealEstateCrudFormScreen(
                     crudKey = entry.arguments?.getString(Routes.RE_CRUD_KEY_ARG).orEmpty(),
                     crudId = entry.arguments?.getString(Routes.RE_CRUD_ID_ARG),
@@ -1573,19 +1575,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         composable(Routes.ADMIN_NOTIFICATIONS) {
-            PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+            PermissionGate(anyOf = listOf("admin.notifications.view")) {
                 AdminNotificationsScreen(navController = navController, onLogout = backToLogin)
             }
         }
 
         composable(Routes.ADD_PERMISSION) {
-            PermissionGate(anyOf = listOf("roles.create")) {
+            PermissionGate(anyOf = listOf("permission.create")) {
                 AddPermissionScreen(navController = navController, onLogout = backToLogin)
             }
         }
 
         composable(Routes.GROUP_REPORT_SETUP) {
-            PermissionGate(anyOf = listOf("group.report")) {
+            PermissionGate(anyOf = listOf("group.report.setup")) {
                 GroupReportSetupScreen(navController = navController, onLogout = backToLogin)
             }
         }

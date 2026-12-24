@@ -719,6 +719,10 @@ class GenericReportRepository(
             isApproved = jBool("is_approved"),
             combinedNumber = jStr("combined_number"),
             editScreen = jStr("edit_screen"),
+            // Which invoice form wrote it ("order" / "tiles"); blank = legacy.
+            // Of the generic reports only Ledger Details (ledger-with-product)
+            // sends it today; elsewhere it reads blank.
+            invoiceWorkflow = jStr("invoice_workflow"),
         )
     }
 

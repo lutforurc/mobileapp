@@ -9,7 +9,6 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -367,7 +365,7 @@ fun HotelHallBookingScreen(
                                     }
                                 }
                                 AppTextField(value = state.booker, onValueChange = viewModel::onBooker, label = "Who is taking it", caption = "Booked by")
-                                AppTextField(value = state.mobile, onValueChange = viewModel::onMobile, label = "01…", caption = "Mobile")
+                                AppTextField(value = state.mobile, onValueChange = viewModel::onMobile, label = "01…", caption = "Mobile", keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
                                 AppTextField(value = state.notes, onValueChange = viewModel::onNotes, label = "Wedding — 300 guests", caption = "Note (optional)")
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     PrimaryButton(
@@ -432,7 +430,13 @@ private fun HallCard(hall: HallRow, chosen: Set<String>, onToggle: (HallRow, Hal
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall, color = muted,
             )
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // A hall with many sittings folds onto more lines rather than
+            // scrolling sideways: a shift out of sight past the edge is a shift
+            // nobody sells (web 5e2a1d28).
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 hall.sittings.forEach { cell ->
                     SittingCell(
                         cell = cell,

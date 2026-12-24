@@ -30,7 +30,7 @@ class VoucherViewRepository(private val api: WebApi) {
         return when (val result = api.post(PATH, body)) {
             is Resource.Success -> {
                 val data = result.data.jPayload()
-                val view = parse(data)
+                val view = parse(data).let { it.copy(paperKind = paperKind(it.number, data), paperJson = data.toString()) }
                 Resource.Success(if (view.lines.isEmpty()) withStockSlipLines(view, data) else view)
             }
             is Resource.Error -> result
@@ -55,8 +55,9 @@ class VoucherViewRepository(private val api: WebApi) {
         }
         val id = data.jStr("id").takeIf { it.isNotBlank() } ?: return view
         val result = api.get("$path/$id", mapOf("by" to "trx"))
-        val details = (result as? Resource.Success)?.data?.jPayload()?.jObjs("details").orEmpty()
-        if (details.isEmpty()) return view
+        val slip = (result as? Resource.Success)?.data?.jPayload()
+        val details = slip?.jObjs("details").orEmpty()
+        if (details.isEmpty()) return view.copy(paperKind = null)
         val lines = details.map { line ->
             val quantity = line.jNum("quantity")
             // Product In names its rate and line value; Product Out only the
@@ -72,7 +73,60 @@ class VoucherViewRepository(private val api: WebApi) {
                 serial = line.jStr("note"),
             )
         }
-        return view.copy(lines = lines, total = lines.sumOf { it.amount })
+        // The slip paper reads this payload as it came, master and all.
+        val paper = if (slip?.jObj("master") != null) slip.toString() else null
+        return view.copy(
+            lines = lines,
+            total = lines.sumOf { it.amount },
+            paperKind = if (paper != null) (if (prefix == 25) "product_in" else "product_out") else null,
+            paperJson = paper ?: "",
+        )
+    }
+
+    /**
+     * Which of the web's papers draws this voucher -- VoucherPrintRegistry's
+     * switch on the number's prefix, read the same way. Null keeps the app's
+     * own popup: a voucher the web has no paper for here (delivery, credit
+     * note, LPG, a production batch), or one whose payload lacks what its
+     * paper needs.
+     */
+    private fun paperKind(number: String, d: JsonObject): String? {
+        val has = { key: String -> d.get(key).jAsObj() != null }
+        return when (number.substringBefore('-').trim().toIntOrNull()) {
+            3, 10 -> "sales".takeIf { has("sales_master") }
+            // The hotel's Accounts Transaction bill numbers in the purchase
+            // series but has no purchase master; its lines pick its own paper.
+            4, 9 -> if (d.jObjs("item_purchase_lines").isNotEmpty()) "item_purchase"
+                else "purchase".takeIf { has("purchase_master") }
+            13 -> "sales_return".takeIf { has("sales_return_master") }
+            12 -> "purchase_return".takeIf { has("purchase_return_master") }
+            1 -> "cash_received"
+            2 -> "cash_payment"
+            5 -> "journal"
+            25, 26 -> null // set by withStockSlipLines once the slip has loaded
+            // Production Sales / Return / Purchase number by a per-database
+            // prefix and write the ordinary tables, so their master names the paper.
+            else -> when {
+                has("sales_master") -> "sales"
+                has("sales_return_master") -> "sales_return"
+                has("purchase_master") -> "purchase"
+                else -> null
+            }
+        }
+    }
+
+    /**
+     * The get-settings payload the papers' letterhead and footer read (the
+     * web store's settings.data). Kept per server for the session: it is the
+     * same for every voucher, and a paper without it still draws.
+     */
+    suspend fun paperSettings(): String {
+        val server = com.example.cashbookbd.core.ServerConfig.currentBaseUrl
+        cachedSettings?.let { (forServer, json) -> if (forServer == server) return json }
+        val result = api.post(SETTINGS_PATH, JsonObject())
+        val json = (result as? Resource.Success)?.data?.jPayload()?.toString() ?: return "null"
+        cachedSettings = server to json
+        return json
     }
 
     private fun parse(d: JsonObject): VoucherView {
@@ -144,6 +198,10 @@ class VoucherViewRepository(private val api: WebApi) {
 
     private companion object {
         const val PATH = "electronics/sales/invoice-print"
+        const val SETTINGS_PATH = "settings/get-settings"
+
+        @Volatile
+        var cachedSettings: Pair<String, String>? = null
         val MASTERS = listOf("sales_master", "purchase_master", "sales_return_master", "purchase_return_master")
         val PRICE_KEYS = listOf("sales_price", "purchase_price", "return_price", "price", "rate")
     }
@@ -165,6 +223,10 @@ data class VoucherView(
     val notes: String,
     val preparedBy: String,
     val approvedBy: String,
+    /** The web paper that draws this voucher (VoucherPaperView kind), or null for the app's own view. */
+    val paperKind: String? = null,
+    /** That paper's payload, as JSON. */
+    val paperJson: String = "",
 )
 
 data class VoucherLine(

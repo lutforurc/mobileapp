@@ -661,6 +661,8 @@ private fun EditCustomerForm(
                     "Entered once. Afterwards it can only be changed by clearing the branch's opening."
                 },
                 keyboardType = KeyboardType.Number,
+                // A party opening may be owed either way (web allowNegative).
+                allowNegative = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

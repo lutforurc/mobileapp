@@ -690,16 +690,23 @@ fun ImportFileStagesScreen(navController: NavHostController, onLogout: () -> Uni
     val scope = rememberCoroutineScope()
     val run: () -> Unit = { scope.launch { loader.load { api.get("import/file/details/$fileId") } } }
     LaunchedEffect(fileId) { run() }
+    // After a payment is added or cancelled: fetch again without the loading
+    // state, so the open view (and its saved message) stays on screen.
+    val reload: () -> Unit = {
+        scope.launch {
+            (api.get("import/file/details/$fileId") as? Resource.Success)?.let { loader.result = it }
+        }
+    }
 
     AuthenticatedShell(title = "File Stages", currentRoute = ImportMenu.ROUTE_HOME, navController = navController, onLogout = onLogout) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            LoadedBody(loader, run, onLogout) { body -> FileStagesBody(body.jPayload(), fileNo) }
+            LoadedBody(loader, run, onLogout) { body -> FileStagesBody(body.jPayload(), fileNo, fileId, reload) }
         }
     }
 }
 
 @Composable
-private fun FileStagesBody(data: JsonObject, fileNo: String) {
+private fun FileStagesBody(data: JsonObject, fileNo: String, fileId: Long, onChanged: () -> Unit) {
     val file = (data.jObj("file") ?: JsonObject()).also { if (it.jStr("file_no").isBlank()) it.addProperty("file_no", fileNo) }
     val reached = data.jObj("stage_dates") ?: JsonObject()
     val shipments = data.jObjs("shipments")
@@ -733,11 +740,37 @@ private fun FileStagesBody(data: JsonObject, fileNo: String) {
         "cleared" to listOf(file.jStr("clearing_agent_name").let { if (it.isBlank()) "" else "Agent: $it" }),
     )
 
+    // Stages, the file's payments, and the vouchers it posted (web
+    // ImportPaymentsTab / ImportVouchersSection); a voucher number opens the
+    // voucher popup. Payments can be added and cancelled (ImportPaymentForm.kt).
+    val payments = data.jObjs("payments")
+    val vouchers = data.jObjs("vouchers")
+    var view by remember { mutableStateOf(0) }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.padding(12.dp)) { ImportFileTitle(file) }
         }
-        Card(modifier = Modifier.fillMaxWidth().weight(1f)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Stages", "Payments (${payments.size})", "Vouchers (${vouchers.size})").forEachIndexed { i, label ->
+                com.example.cashbookbd.ui.components.FilterChip(
+                    selected = view == i,
+                    onClick = { view = i },
+                    label = { Text(label) },
+                )
+            }
+        }
+        if (view == 1) {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+                ImportPaymentsPanel(fileId = fileId, file = file, payments = payments, onVoucher = { openVoucher = it }, onChanged = onChanged)
+            }
+        } else if (view == 2) {
+            Column(modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+                ImportVouchersList(vouchers) { openVoucher = it }
+            }
+        } else Card(modifier = Modifier.fillMaxWidth().weight(1f)) {
             // The bar fills the card top to bottom; on a short screen the steps
             // keep a readable height and the card scrolls instead.
             BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {

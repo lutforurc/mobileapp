@@ -207,6 +207,8 @@ data class Settings(
     val ledgerShowProductDetails: Boolean = true,
     /** The Tiles sale shows its Reference switch. */
     val showSalesReference: Boolean = true,
+    /** Real-estate Cash Payment shows the party's Previous Balance and a Discount (Branch → "Cash Payment Discount?"). */
+    val cashPaymentDiscount: Boolean = false,
     /** The branch deducts stock on delivery — the Delivery screens' gate. */
     val deductStockOnDelivery: Boolean = false,
     /** Product List shows the delete-with-opening-invoice button. */

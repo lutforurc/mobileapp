@@ -968,6 +968,33 @@ private fun buildGenericColumns(
                         return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) { onOpenVoucher(no) }
                     }
                 }
+                // Product Profit Loss's Pur. Invoice cell: each purchase number
+                // opens its own voucher, one per line (web getPurchaseInvoiceEntries).
+                if (ci == table.purchaseInvoiceCol) {
+                    val nos = table.purchaseInvoiceNos.getOrNull(index).orEmpty()
+                    if (nos.size == 1) {
+                        return@ReportColumn cellLink(nos.first()) { onOpenVoucher(nos.first()) }
+                    }
+                    if (nos.size > 1) {
+                        return@ReportColumn ReportTableCell.Slot {
+                            // The same padding cellLink gives (ReportTable's CellPadH/V).
+                            Column(modifier = Modifier.padding(vertical = 3.dp)) {
+                                nos.forEach { no ->
+                                    Text(
+                                        text = no,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .clickable { onOpenVoucher(no) }
+                                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 cellText(
                     row.getOrNull(ci).orEmpty(),
                     align = align,
@@ -1065,6 +1092,10 @@ private data class TableModel(
     val voucherCol: Int = -1,
     /** Per row, the voucher number its VR NO cell opens (null = plain text). */
     val voucherNos: List<String?> = emptyList(),
+    /** Index in [columns] of the purchase_invoice cell whose numbers open vouchers; -1 = none. */
+    val purchaseInvoiceCol: Int = -1,
+    /** Per row, the purchase voucher numbers its Pur. Invoice cell opens (empty = plain text). */
+    val purchaseInvoiceNos: List<List<String>> = emptyList(),
 )
 
 /**
@@ -1081,6 +1112,10 @@ private fun voucherNoOrNull(cell: String): String? {
     if (no.any { it.isWhitespace() } || no.none { it.isDigit() }) return null
     return no
 }
+
+/** The purchase numbers of a Pur. Invoice cell (the API joins them with ", "). */
+private fun purchaseInvoiceNos(cell: String): List<String> =
+    cell.split(',', '\n').mapNotNull { voucherNoOrNull(it) }.distinct()
 
 /**
  * Builds a table from the parsed rows: columns are the union of cell labels (in
@@ -1154,6 +1189,8 @@ private fun buildTable(
 
     val highlightLabel = rows.firstNotNullOfOrNull { it.highlightLabel }
     val voucherCol = if (!voucherLinks) -1 else columns.indexOfFirst { keyByLabel[it] == "vr_no" }
+    // Only Product Profit Loss carries a purchase_invoice column among the linked reports.
+    val purchaseInvoiceCol = if (!voucherLinks) -1 else columns.indexOfFirst { keyByLabel[it] == "purchase_invoice" }
     return TableModel(
         columns = columns,
         numeric = numeric,
@@ -1178,6 +1215,10 @@ private fun buildTable(
         voucherCol = voucherCol,
         voucherNos = if (voucherCol < 0) emptyList() else rows.mapIndexed { ri, row ->
             if (row.isSummary) null else voucherNoOrNull(matrix[ri][voucherCol])
+        },
+        purchaseInvoiceCol = purchaseInvoiceCol,
+        purchaseInvoiceNos = if (purchaseInvoiceCol < 0) emptyList() else rows.mapIndexed { ri, row ->
+            if (row.isSummary) emptyList() else purchaseInvoiceNos(matrix[ri][purchaseInvoiceCol])
         },
     )
 }

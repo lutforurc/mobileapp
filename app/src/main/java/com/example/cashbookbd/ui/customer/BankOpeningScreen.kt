@@ -407,6 +407,7 @@ private fun EditOpeningDialog(
                 onValueChange = viewModel::onEditAmount,
                 label = "Enter opening balance",
                 keyboardType = KeyboardType.Number,
+                allowNegative = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(4.dp))

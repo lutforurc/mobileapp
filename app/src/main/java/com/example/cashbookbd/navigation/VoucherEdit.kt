@@ -25,6 +25,11 @@ data class VoucherEditRow(
     val combinedNumber: String = "",
     /** A screen the number cannot name (`employee_loan`). */
     val editScreen: String = "",
+    /**
+     * The form that wrote an invoice (`invoice_workflow`: "order" / "tiles");
+     * blank for a voucher that predates the column, or any other screen.
+     */
+    val invoiceWorkflow: String = "",
 )
 
 /**
@@ -125,7 +130,10 @@ object VoucherEdit {
      * Opens the row's voucher on its own screen. [isTiles] picks the Tiles and
      * Sanitary invoice screens, as the Invoice menu does; [isRealEstate] sends a
      * purchase to Project Purchase, the only screen such a branch buys on (web
-     * PurchaseIndex, owner 4 Dec 2026). Returns a message when the voucher has
+     * PurchaseIndex, owner 4 Dec 2026). [tilesFor], when given, decides the
+     * Tiles screen per target instead: a branch offering both invoice
+     * workflows reopens a Sales/Purchase on the form the voucher was written
+     * on (web withInvoiceWorkflowQuery). Returns a message when the voucher has
      * no screen here, else null.
      */
     fun open(
@@ -133,6 +141,7 @@ object VoucherEdit {
         row: VoucherEditRow,
         isTiles: Boolean,
         isRealEstate: Boolean = false,
+        tilesFor: ((VoucherEditTarget) -> Boolean)? = null,
     ): String? {
         val target = target(row)
             ?.let { if (isRealEstate && it == VoucherEditTarget.PURCHASE) VoucherEditTarget.PROJECT_PURCHASE else it }
@@ -140,7 +149,7 @@ object VoucherEdit {
         val number = if (target == VoucherEditTarget.COMBINED) row.combinedNumber else editableNo(row)
         if (number.isBlank()) return "Edit route not found for this voucher."
         handOff(target, number)
-        navController.navigate(route(target, isTiles))
+        navController.navigate(route(target, tilesFor?.invoke(target) ?: isTiles))
         return null
     }
 

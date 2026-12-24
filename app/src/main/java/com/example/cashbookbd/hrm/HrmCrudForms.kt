@@ -107,7 +107,7 @@ private val ACTIVE_INACTIVE = listOf(
     SelectorOption("0", "Inactive"),
 )
 
-private val SETUP_ANY = listOf("attendance.view", "employee.view")
+private val SETUP_ANY = listOf("hrm.attendance.setup.view")
 
 /** Registry of the HRM add/edit forms (only the ones the web actually has). */
 object HrmCrudForms {
@@ -116,7 +116,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmDesignationLevels",
             title = "Designation Level",
-            anyOf = listOf("employee.view"),
+            anyOf = listOf("hrm.designation.level.view"),
             listPath = "hrms/designation-levels/list",
             storePath = "hrms/designation-levels/store",
             updatePath = "hrms/designation-levels/update",
@@ -131,7 +131,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmDesignations",
             title = "Designation",
-            anyOf = listOf("employee.view"),
+            anyOf = listOf("hrm.designation.view"),
             listPath = "hrms/designations/list",
             storePath = "hrms/designations/store",
             updatePath = "hrms/designations/update",
@@ -148,7 +148,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmShifts",
             title = "Shift",
-            anyOf = SETUP_ANY + "shift.view",
+            anyOf = SETUP_ANY,
             listPath = "hrms/attendance/shifts",
             storePath = "hrms/attendance/shifts/store",
             updatePath = "hrms/attendance/shifts/update",
@@ -208,7 +208,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmRosters",
             title = "Shift Roster",
-            anyOf = SETUP_ANY + "shift.view",
+            anyOf = SETUP_ANY,
             listPath = "hrms/attendance/shift-rosters",
             storePath = "hrms/attendance/shift-rosters/store",
             updatePath = "hrms/attendance/shift-rosters/update",
@@ -233,7 +233,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmWeeklyHolidays",
             title = "Weekly Holiday",
-            anyOf = SETUP_ANY + "holiday.view",
+            anyOf = SETUP_ANY,
             listPath = "hrms/attendance/weekly-holidays",
             storePath = "hrms/attendance/weekly-holidays/store",
             updatePath = "hrms/attendance/weekly-holidays/update",
@@ -262,7 +262,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmHolidaysList",
             title = "Holiday",
-            anyOf = SETUP_ANY + "holiday.view",
+            anyOf = SETUP_ANY,
             listPath = "hrms/attendance/holidays",
             storePath = "hrms/attendance/holidays/store",
             updatePath = "hrms/attendance/holidays/update",
@@ -294,7 +294,7 @@ object HrmCrudForms {
         HrmCrudSpec(
             key = "hrmLeaveTypes",
             title = "Leave Type",
-            anyOf = SETUP_ANY + "leave.view",
+            anyOf = SETUP_ANY,
             listPath = "hrms/attendance/leave-types",
             storePath = "hrms/attendance/leave-types/store",
             updatePath = "hrms/attendance/leave-types/update",

@@ -218,6 +218,12 @@ class InvoiceRepository(
         allowNegative: Boolean = false,
         /** The invoice being rewritten; null posts a fresh one. */
         edit: InvoiceEditRef? = null,
+        /**
+         * Which form wrote a new invoice (`invoice_workflow`, "order"/"tiles"),
+         * stored beside the voucher so a report's Edit reopens that form when the
+         * branch runs both. Sent on a new invoice only; null sends nothing.
+         */
+        invoiceWorkflow: String? = null,
     ): Resource<InvoiceOutcome> = withContext(ioDispatcher) {
         val useElectronics = electronics && spec.electronicsEndpoint != null
         val body = if (spec.isReturn) {
@@ -230,6 +236,7 @@ class InvoiceRepository(
             )
         }
         if (allowNegative) body.addProperty("allow_negative", true)
+        if (edit == null && !invoiceWorkflow.isNullOrBlank()) body.addProperty("invoice_workflow", invoiceWorkflow)
         if (edit != null) {
             // The update reads the store's own body plus the voucher's hashed
             // id and the number it was opened by (web: formData.searchInvoice).

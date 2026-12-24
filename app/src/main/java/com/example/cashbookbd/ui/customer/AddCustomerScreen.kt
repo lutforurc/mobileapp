@@ -252,6 +252,8 @@ fun AddCustomerScreen(
                         label = "Enter opening balance",
                         caption = "Opening Balance (optional)",
                         keyboardType = KeyboardType.Number,
+                        // A party opening may be owed either way (web allowNegative).
+                        allowNegative = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(

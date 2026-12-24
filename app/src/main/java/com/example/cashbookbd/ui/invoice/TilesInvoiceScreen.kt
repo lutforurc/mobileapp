@@ -848,6 +848,18 @@ fun TilesInvoiceScreen(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ScreenGutter, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
+                // Forms Setup "Both": this is the Tiles & Sanitary form; the row
+                // swaps to Order Management. Returns, and a sale raised from an
+                // order or a quotation, have none.
+                if (kind == TilesInvoiceKind.SALES || kind == TilesInvoiceKind.PURCHASE) {
+                    InvoiceWorkflowSwitchRow(
+                        sales = kind == TilesInvoiceKind.SALES,
+                        current = InvoiceWorkflow.TILES,
+                        hidden = state.editingVrNo != null || state.editLoading ||
+                            orderId.isNotBlank() || state.order != null || state.quotation != null,
+                        navController = navController,
+                    )
+                }
                 if (state.editLoading) {
                     com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
                 }

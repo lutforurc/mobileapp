@@ -14,6 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.cashbookbd.ui.theme.asTint
 import com.example.cashbookbd.ui.theme.muted
@@ -475,6 +482,42 @@ fun HotelNewBookingScreen(
     // read-only for a clerk who does not hold it.
     val canComplimentary = Permissions.hasAny(sessionState.permissions, listOf("hotel.booking.complimentary"))
 
+    // The keyboard's Next walks the form the way Enter does on the web
+    // (5e2a1d28): Name, Mobile, Adults, Children, then the boxes this booking
+    // shows (Company Name, Why, the advance), and Notes last. Notes says Done,
+    // which puts the keyboard away with Save Booking in reach. Built from what
+    // is drawn, so a hidden box never swallows the step. Plain "move down"
+    // would jump from Adults past Children, which sits beside it.
+    val focusManager = LocalFocusManager.current
+    val nameFocus = remember { FocusRequester() }
+    val mobileFocus = remember { FocusRequester() }
+    val adultsFocus = remember { FocusRequester() }
+    val childrenFocus = remember { FocusRequester() }
+    val companyFocus = remember { FocusRequester() }
+    val whyFocus = remember { FocusRequester() }
+    val advanceFocus = remember { FocusRequester() }
+    val referenceFocus = remember { FocusRequester() }
+    val notesFocus = remember { FocusRequester() }
+    val enterOrder = listOfNotNull(
+        nameFocus,
+        mobileFocus,
+        adultsFocus,
+        childrenFocus,
+        companyFocus.takeIf { state.isCorporate },
+        whyFocus.takeIf { canComplimentary && state.bookingType != "walk_in" && state.stayKind != "paid" },
+        advanceFocus.takeIf { state.canTakeAdvance },
+        referenceFocus.takeIf { state.canTakeAdvance && state.advance > 0 },
+        notesFocus,
+    )
+    fun walkFrom(from: FocusRequester) = KeyboardActions(onNext = {
+        val to = enterOrder.getOrNull(enterOrder.indexOf(from) + 1)
+        // A box scrolled out of the list is not composed and cannot take the
+        // focus; fall back to the next thing down rather than stopping.
+        if (to == null || runCatching { to.requestFocus() }.isFailure) {
+            if (!focusManager.moveFocus(FocusDirection.Down)) focusManager.clearFocus()
+        }
+    })
+
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
             viewModel.onSessionExpiredHandled()
@@ -609,7 +652,9 @@ fun HotelNewBookingScreen(
                             value = state.bookerName,
                             onValueChange = viewModel::onBookerName,
                             label = "Name",
-                            modifier = Modifier.fillMaxWidth(),
+                            keyboardActions = walkFrom(nameFocus),
+                            imeAction = ImeAction.Next,
+                            modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
                         )
                     }
                     item {
@@ -617,7 +662,10 @@ fun HotelNewBookingScreen(
                             value = state.bookerMobile,
                             onValueChange = viewModel::onBookerMobile,
                             label = "Mobile",
-                            modifier = Modifier.fillMaxWidth(),
+                            keyboardType = KeyboardType.Phone,
+                            keyboardActions = walkFrom(mobileFocus),
+                            imeAction = ImeAction.Next,
+                            modifier = Modifier.fillMaxWidth().focusRequester(mobileFocus),
                         )
                     }
                     state.returning?.let { guest ->
@@ -665,13 +713,19 @@ fun HotelNewBookingScreen(
                                 value = state.adults,
                                 onValueChange = viewModel::onAdults,
                                 label = "Adults",
-                                modifier = Modifier.weight(1f),
+                                keyboardType = KeyboardType.Number,
+                                keyboardActions = walkFrom(adultsFocus),
+                                imeAction = ImeAction.Next,
+                                modifier = Modifier.weight(1f).focusRequester(adultsFocus),
                             )
                             AppTextField(
                                 value = state.children,
                                 onValueChange = viewModel::onChildren,
                                 label = "Children",
-                                modifier = Modifier.weight(1f),
+                                keyboardType = KeyboardType.Number,
+                                keyboardActions = walkFrom(childrenFocus),
+                                imeAction = ImeAction.Next,
+                                modifier = Modifier.weight(1f).focusRequester(childrenFocus),
                             )
                         }
                     }
@@ -693,7 +747,9 @@ fun HotelNewBookingScreen(
                                 value = state.companyName,
                                 onValueChange = viewModel::onCompanyName,
                                 label = "Company Name",
-                                modifier = Modifier.fillMaxWidth(),
+                                keyboardActions = walkFrom(companyFocus),
+                                imeAction = ImeAction.Next,
+                                modifier = Modifier.fillMaxWidth().focusRequester(companyFocus),
                             )
                         }
                     }
@@ -722,7 +778,9 @@ fun HotelNewBookingScreen(
                                     value = state.stayKindReason,
                                     onValueChange = viewModel::onStayKindReason,
                                     label = "Why",
-                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardActions = walkFrom(whyFocus),
+                                    imeAction = ImeAction.Next,
+                                    modifier = Modifier.fillMaxWidth().focusRequester(whyFocus),
                                     caption = "Who it is for, or on whose word. A free room is a discount, and a discount needs a reason.",
                                 )
                             }
@@ -744,7 +802,9 @@ fun HotelNewBookingScreen(
                                 label = "0.00",
                                 caption = "Advance amount",
                                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-                                modifier = Modifier.fillMaxWidth(),
+                                keyboardActions = walkFrom(advanceFocus),
+                                imeAction = ImeAction.Next,
+                                modifier = Modifier.fillMaxWidth().focusRequester(advanceFocus),
                             )
                         }
                         if (state.advance > 0) {
@@ -788,7 +848,9 @@ fun HotelNewBookingScreen(
                                     onValueChange = viewModel::onAdvanceReference,
                                     label = "bKash TrxID, cheque no…",
                                     caption = "Reference",
-                                    modifier = Modifier.fillMaxWidth(),
+                                    keyboardActions = walkFrom(referenceFocus),
+                                    imeAction = ImeAction.Next,
+                                    modifier = Modifier.fillMaxWidth().focusRequester(referenceFocus),
                                 )
                             }
                             item {
@@ -807,7 +869,9 @@ fun HotelNewBookingScreen(
                             value = state.notes,
                             onValueChange = viewModel::onNotes,
                             label = "Notes",
-                            modifier = Modifier.fillMaxWidth(),
+                            imeAction = ImeAction.Done,
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                            modifier = Modifier.fillMaxWidth().focusRequester(notesFocus),
                         )
                     }
                     item {

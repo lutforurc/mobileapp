@@ -304,6 +304,8 @@ class AppListRepository(
                 cells = spec.columns.map { col ->
                     val primary = if (col.format == CellFormat.ORDER_OUTSTANDING) {
                         formatOrderOutstanding(obj, col.key)
+                    } else if (col.format == CellFormat.SESSION_END) {
+                        formatSessionEnd(obj, col.key)
                     } else {
                         format(preferred(obj, col), numeric = col.numeric, valueMap = col.valueMap, cellFormat = col.format)
                     }.let { shown ->
@@ -461,6 +463,7 @@ class AppListRepository(
         element == null || element.isJsonNull -> "-"
         cellFormat == CellFormat.DATE_DMY -> formatDayMonthYear(element)
         cellFormat == CellFormat.DAY_SPAN -> formatDaySpan(element)
+        cellFormat == CellFormat.LOGIN_DURATION -> formatLoginDuration(element)
         cellFormat == CellFormat.MINUTE_SPAN ->
             element.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
                 ?.let { com.example.cashbookbd.core.MinutesSpan.format(it.toLong()) } ?: "-"
@@ -481,6 +484,39 @@ class AppListRepository(
         }
         element.isJsonArray -> "${element.asJsonArray.size()} item(s)"
         else -> "…"
+    }
+
+    /**
+     * Login History's Logged Out cell (web 21100e30). A refused attempt opened
+     * nothing, so it closed nothing: "-". No out time: "Not signed out". A
+     * session ended by a new login or a removed device shows its last-active
+     * time with the reason under it.
+     */
+    private fun formatSessionEnd(obj: JsonObject, key: String): String {
+        fun text(k: String) = dotGet(obj, k)?.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
+        val result = text("result").ifBlank { "success" }
+        if (result != "success") return "-"
+        val out = text(key)
+        if (out.isEmpty()) return "Not signed out"
+        val shown = DateFormat.auto(out) ?: out
+        val reason = text("out_reason")
+        return when {
+            reason.isEmpty() || reason == "logout" -> shown
+            reason == "new login" -> "$shown\nLast active · logged in again"
+            else -> "$shown\nLast active · device removed"
+        }
+    }
+
+    /** Fractional minutes as the web's Login History says them: "45m", "7h 25m", "2h". */
+    private fun formatLoginDuration(element: JsonElement): String {
+        val minutes = element.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.toDoubleOrNull()
+            ?: return "-"
+        fun round(v: Double): String =
+            java.math.BigDecimal.valueOf(v).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+        if (minutes < 60) return "${round(minutes)}m"
+        val hours = kotlin.math.floor(minutes / 60).toLong()
+        val rest = round(minutes % 60)
+        return if (rest == "0") "${hours}h" else "${hours}h ${rest}m"
     }
 
     /** A date column in the branch's Date Format, whichever way round it arrives; never a time. */

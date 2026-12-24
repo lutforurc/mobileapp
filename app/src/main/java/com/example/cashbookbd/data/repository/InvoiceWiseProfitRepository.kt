@@ -63,6 +63,7 @@ class InvoiceWiseProfitRepository(private val api: WebApi) {
                     receivedAmount = row.jNum("received_amount"),
                     discount = row.jNum("discount"),
                     profit = row.jNum("profit"),
+                    invoiceWorkflow = row.jStr("invoice_workflow"),
                 )
             },
             summary = InvoiceWiseProfitSummary(

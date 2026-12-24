@@ -364,9 +364,8 @@ class TransactionFormViewModel(
                         message = result.data,
                         isError = false,
                         // The voucher just written, for the View voucher popup.
-                        // An Employee Loan is not a voucher the popup reads.
-                        savedVoucherNo = if (currentSpec.kind == com.example.cashbookbd.transaction.TxnKind.EMPLOYEE_LOAN) null
-                        else com.example.cashbookbd.data.repository.savedVoucherNo(result.data),
+                        // An Employee Loan is a voucher too: its reply names it ("Vr. No. X").
+                        savedVoucherNo = com.example.cashbookbd.data.repository.savedVoucherNo(result.data),
                         selections = if (it.isBankBatch) {
                             it.selections.filterKeys { k -> k == "bank" }
                         } else {

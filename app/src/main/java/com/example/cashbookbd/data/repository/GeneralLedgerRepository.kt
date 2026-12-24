@@ -122,6 +122,7 @@ class GeneralLedgerRepository(private val api: WebApi) {
                 balanceType = row.jStr("balance_type"),
                 isApproved = row.jBool("is_approved"),
                 isBankVoucher = row.jBool("is_bank_voucher"),
+                invoiceWorkflow = row.jStr("invoice_workflow"),
             )
         },
     )

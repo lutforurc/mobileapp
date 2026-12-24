@@ -206,6 +206,29 @@ fun ProjectExpenseScreen(
                     emptyText = "No account found",
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (state.showPartyBalance && state.previousBalance != 0.0) {
+                    // Signed as the ledger signs it: a party we owe reads negative.
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp)
+                            .background(MaterialTheme.appColors.infoTint, AppShape)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = "Previous Balance",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = AmountFormat.format(state.previousBalance),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = AppFontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 // Only an expense head is saved with a project (the line drops
                 // it otherwise), but the box stays open until an account is
@@ -259,12 +282,36 @@ fun ProjectExpenseScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(10.dp))
-                AppTextField(
-                    value = state.note,
-                    onValueChange = viewModel::onNote,
-                    label = "Note (whole voucher)",
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (state.showPartyBalance) {
+                    // Branch "Cash Payment Discount?": the discount takes the
+                    // note's place, as on the web.
+                    AppTextField(
+                        value = state.discount,
+                        onValueChange = viewModel::onDiscount,
+                        label = "Discount (Tk.)",
+                        keyboardType = KeyboardType.Decimal,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (state.previousBalance != 0.0) {
+                        val discount = state.discount.toDoubleOrNull() ?: 0.0
+                        Text(
+                            text = "Current Balance = Previous Balance + Amount (Tk.) + Discount (Tk.): " +
+                                "${AmountFormat.format(state.previousBalance)} + ${AmountFormat.format(state.total)} + " +
+                                "${AmountFormat.format(discount)} = " +
+                                AmountFormat.format(state.previousBalance + state.total + discount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                            modifier = Modifier.padding(top = 3.dp, start = 4.dp),
+                        )
+                    }
+                } else {
+                    AppTextField(
+                        value = state.note,
+                        onValueChange = viewModel::onNote,
+                        label = "Note (whole voucher)",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
 
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {

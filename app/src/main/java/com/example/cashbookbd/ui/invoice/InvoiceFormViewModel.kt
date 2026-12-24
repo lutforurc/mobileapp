@@ -707,6 +707,14 @@ class InvoiceFormViewModel(
                 },
                 allowNegative = allowNegative,
                 edit = editRef,
+                // Web TradingBusinessSales/Purchase: a new Trading invoice names
+                // its form, so a "Both" branch's Edit reopens it here, not on Tiles.
+                // The trading stores keep it; other stores never see it.
+                invoiceWorkflow = if (isTrading && !isElectronics && !currentSpec.isReturn && editRef == null) {
+                    InvoiceWorkflow.ORDER
+                } else {
+                    null
+                },
             )
             if ((result as? Resource.Success)?.data is InvoiceOutcome.Saved) editRef = null
             when (result) {

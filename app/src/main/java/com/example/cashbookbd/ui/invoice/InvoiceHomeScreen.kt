@@ -59,6 +59,19 @@ fun InvoiceHomeScreen(
     }
     val isTiles = TilesBranch.isTiles(sessionState.settings, branchInfo)
 
+    // Branch Setup -> Forms Setup's Sales / Purchase choice. "Both — choose per
+    // invoice" asks which form to open (web InvoiceWorkflowSwitch); Elegant or
+    // Essential opens that form; Automatic keeps the trade's choice above.
+    var variants by remember { mutableStateOf(InvoiceVariantCache.value) }
+    LaunchedEffect(sessionState.settings?.branchId) {
+        variants = InvoiceVariantCache.load(branchApi, sessionState.settings?.branchId, force = true)
+    }
+    fun opensTiles(preferred: String?): Boolean =
+        if (preferred == null) isTiles
+        else InvoiceWorkflow.useTiles(preferred, isTiles, sessionState.settings?.inventorySystemId)
+    // The menu key ("sales" / "purchase") waiting on the workflow choice.
+    var choosingFor by remember { mutableStateOf<String?>(null) }
+
     // The user's own inside-the-menu arrangement (the web's sidebar-sub).
     val menuPrefs = remember { ServiceLocator.provideMenuPreferencesRepository(context) }
     val subPrefs by menuPrefs.subState.collectAsStateWithLifecycle()
@@ -112,14 +125,74 @@ fun InvoiceHomeScreen(
                         InvoiceMenu.DELIVERY_KEY -> com.example.cashbookbd.navigation.ParityRoutes.delivery(null)
                         "purchaseImport" -> com.example.cashbookbd.navigation.ParityRoutes.PURCHASE_IMPORT
                         "salesImport" -> com.example.cashbookbd.navigation.ParityRoutes.SALES_IMPORT
-                        "sales" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES else Routes.invoiceView(item.key)
-                        "purchase" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE else Routes.invoiceView(item.key)
+                        // Both: ask which form (null route), else the one form.
+                        "sales" -> if (variants?.salesBoth == true) null else workflowRoute(item.key, opensTiles(variants?.sales))
+                        "purchase" -> if (variants?.purchaseBoth == true) null else workflowRoute(item.key, opensTiles(variants?.purchase))
                         "salesReturn" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES_RETURN else Routes.invoiceView(item.key)
                         "purchaseReturn" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView(item.key)
                         else -> Routes.invoiceView(item.key)
                     }
-                    navController.navigate(route)
+                    if (route == null) {
+                        choosingFor = item.key
+                    } else {
+                        navController.navigate(route)
+                    }
                 },
+            )
+        }
+    }
+
+    choosingFor?.let { key ->
+        val preferred = if (key == "purchase") variants?.purchase else variants?.sales
+        // The branch's own workflow is offered first (web: the switch opens on it).
+        val first = InvoiceWorkflow.own(preferred.orEmpty(), isTiles, sessionState.settings?.inventorySystemId)
+            ?: InvoiceWorkflow.forBranch(isTiles)
+        InvoiceWorkflowChooser(
+            first = first,
+            onPick = { workflow ->
+                choosingFor = null
+                navController.navigate(workflowRoute(key, workflow == InvoiceWorkflow.TILES))
+            },
+            onDismiss = { choosingFor = null },
+        )
+    }
+}
+
+/** Sales / Purchase on the Tiles screen or on the app's own invoice form. */
+private fun workflowRoute(key: String, tiles: Boolean): String = when {
+    key == "sales" && tiles -> com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES
+    key == "purchase" && tiles -> com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE
+    else -> Routes.invoiceView(key)
+}
+
+/**
+ * The web's InvoiceWorkflowSwitch, asked before the form opens: the two
+ * buttons are the two existing screens, unchanged. An existing invoice is
+ * edited from its report, which reopens the form that wrote it.
+ */
+@Composable
+private fun InvoiceWorkflowChooser(first: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val order = listOf(first) + listOf(InvoiceWorkflow.ORDER, InvoiceWorkflow.TILES).filter { it != first }
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = "Invoice Form",
+        confirmText = "Cancel",
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+    ) {
+        Column {
+            order.forEach { workflow ->
+                com.example.cashbookbd.ui.components.MenuListRow(
+                    title = InvoiceWorkflow.label(workflow),
+                    subtitle = InvoiceWorkflow.variantLabel(workflow),
+                    onClick = { onPick(workflow) },
+                )
+            }
+            Text(
+                text = "Switching starts a new invoice. Edit an existing one from its report.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textMuted,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
     }

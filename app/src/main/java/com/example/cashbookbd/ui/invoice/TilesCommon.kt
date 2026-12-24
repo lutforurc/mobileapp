@@ -93,6 +93,129 @@ object TilesBranch {
             branch?.isTilesBranch == true
 }
 
+/**
+ * The two invoice workflows a branch may offer at once (web invoiceWorkflow.ts):
+ * Order Management (the app's Sales/Purchase Invoice form) and Tiles & Sanitary
+ * (the Tiles screens). Branch Setup -> Forms Setup "Both — choose per invoice"
+ * offers the two side by side; the voucher remembers which one wrote it in
+ * `main_trx_master.invoice_workflow`.
+ *
+ * The ids are the server's: `invoice_workflow` stores exactly these words.
+ */
+object InvoiceWorkflow {
+    const val ORDER = "order"
+    const val TILES = "tiles"
+
+    /** Forms Setup's value for "Both — choose per invoice". */
+    const val BOTH = "both"
+
+    /** The inventory system an Order Management branch runs (web: Trading, id 4). */
+    private const val ORDER_INVENTORY_SYSTEM_ID = 4
+
+    /** A stored workflow is checked, not trusted ("production", "lpg" … are not these two). */
+    fun isWorkflow(value: String?): Boolean = value == ORDER || value == TILES
+
+    /** The wording on the choice, as Forms Setup names the two. */
+    fun label(workflow: String): String = if (workflow == TILES) "Tiles & Sanitary" else "Order Management"
+
+    /** The second line: the form's Branch Setup name. */
+    fun variantLabel(workflow: String): String = if (workflow == TILES) "Elegant" else "Essential"
+
+    /** The branch's fallback when nothing names a workflow (web invoiceWorkflowForBranch). */
+    fun forBranch(isTiles: Boolean): String = if (isTiles) TILES else ORDER
+
+    /**
+     * Which of the two the branch's OWN form is (web ownInvoiceWorkflow): null
+     * when that form is neither (Smart, Partner, Standard, Classic). "Both"
+     * counts as Automatic here.
+     */
+    fun own(preferred: String, isTiles: Boolean, inventorySystemId: Int?): String? = when {
+        preferred == TILES -> TILES
+        preferred == "trading" -> ORDER
+        preferred.isNotBlank() && preferred != BOTH -> null
+        isTiles -> TILES
+        inventorySystemId == ORDER_INVENTORY_SYSTEM_ID -> ORDER
+        else -> null
+    }
+
+    /**
+     * Whether Sales/Purchase opens on the Tiles screen (web pickInvoiceForm),
+     * the app's own invoice form otherwise.
+     *
+     * - [requested]: the workflow the voucher was written on (an Edit), else null.
+     * - [legacyEdit]: an Edit of a voucher that predates the column.
+     *
+     * With Both, a named workflow wins; a legacy voucher on a branch whose own
+     * form is neither workflow reopens on that own form. Without Both, a named
+     * workflow is honoured only when the branch's own form is one of the two,
+     * so an invoice written before the preference moved still reopens where it
+     * was written.
+     */
+    fun useTiles(
+        preferred: String,
+        isTiles: Boolean,
+        inventorySystemId: Int?,
+        requested: String? = null,
+        legacyEdit: Boolean = false,
+    ): Boolean {
+        // The branch's own form, as the app already chose it, with Forms Setup's
+        // Elegant / Essential taking precedence over the trade.
+        val ownForm = when (preferred) {
+            TILES -> true
+            "trading" -> false
+            else -> isTiles
+        }
+        val named = requested?.trim()?.lowercase()?.takeIf { isWorkflow(it) }
+        val ownWorkflow = own(preferred, isTiles, inventorySystemId)
+        if (preferred == BOTH) {
+            if (named != null) return named == TILES
+            if (ownWorkflow == null && legacyEdit) return ownForm
+            return (ownWorkflow ?: forBranch(isTiles)) == TILES
+        }
+        if (named != null && ownWorkflow != null) return named == TILES
+        return ownForm
+    }
+}
+
+/**
+ * Branch Setup -> Forms Setup's Sales and Purchase choices (`invoice_variant_sales`,
+ * `invoice_variant_purchase`). Blank is Automatic.
+ */
+data class InvoiceVariants(val sales: String = "", val purchase: String = "") {
+    val salesBoth: Boolean get() = sales == InvoiceWorkflow.BOTH
+    val purchaseBoth: Boolean get() = purchase == InvoiceWorkflow.BOTH
+}
+
+/**
+ * The two choices, read off `settings/get-settings`' branch row. The session's
+ * Settings does not carry them yet, so they are read here once per branch.
+ */
+object InvoiceVariantCache {
+    @Volatile
+    var value: InvoiceVariants? = null
+
+    @Volatile
+    private var branchKey: Long? = null
+
+    fun clear() {
+        value = null
+        branchKey = null
+    }
+
+    suspend fun load(api: WebApi, branchId: Long?, force: Boolean = false): InvoiceVariants? {
+        if (!force && branchKey == branchId) value?.let { return it }
+        val body = (api.post("settings/get-settings") as? Resource.Success)?.data ?: return value
+        val branch = body.jPayload().get("branch").jAsObj() ?: return value
+        val info = InvoiceVariants(
+            sales = branch.jStr("invoice_variant_sales").trim(),
+            purchase = branch.jStr("invoice_variant_purchase").trim(),
+        )
+        value = info
+        branchKey = branchId
+        return info
+    }
+}
+
 private fun JsonObject.flag(key: String): Boolean {
     val v = get(key) ?: return false
     if (v.isJsonNull) return false
@@ -123,6 +246,7 @@ object CurrentBranchCache {
      */
     fun clear() {
         value = null
+        InvoiceVariantCache.clear()
         com.example.cashbookbd.core.ProductLabel.branchSaysTiles = false
     }
 

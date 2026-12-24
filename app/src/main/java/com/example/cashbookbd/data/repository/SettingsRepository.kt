@@ -171,6 +171,7 @@ class SettingsRepository(
                     needProductGroup = payload?.branch?.needProductGroup?.trim() == "1",
                     needPackage = payload?.branch?.needPackage?.trim() == "1",
                     showSalesReference = payload?.branch?.showSalesReference?.trim()?.toDoubleOrNull() != 0.0,
+                    cashPaymentDiscount = payload?.branch?.cashPaymentDiscount.isOnFlag(),
                     ledgerShowProductDetails = payload?.branch?.ledgerShowProductDetails?.trim() != "0",
                     isPlatformAdmin = payload?.isPlatformAdmin?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
                         ?.let { p -> if (p.isBoolean) p.asBoolean else p.asString.trim().let { it == "1" || it.equals("true", true) } } == true,

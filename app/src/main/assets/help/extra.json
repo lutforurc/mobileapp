@@ -45,7 +45,7 @@
     "video": "",
     "intro": "কর্মচারীকে দেওয়া ঋণ লেখা বা বদলানোর এন্ট্রি।",
     "sections": [
-      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।"] },
+      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।", "সেভ হলে View voucher বোতাম চাপলে ভাউচারটি পপআপে খোলে।"] },
       { "heading": "সতর্কতা", "warning": "অনুমোদিত ঋণ বদলানো যায় না। কর্মচারী বা অঙ্ক না দিলে সেভ হবে না।" }
     ]
   },

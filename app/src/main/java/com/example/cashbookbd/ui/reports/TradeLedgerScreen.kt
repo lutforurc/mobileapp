@@ -56,6 +56,7 @@ import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.data.repository.TradeLedgerKind
+import com.example.cashbookbd.data.repository.TradeLedgerPaperColumn
 import com.example.cashbookbd.data.repository.TradeLedgerReport
 import com.example.cashbookbd.data.repository.TradeLedgerRow
 import com.example.cashbookbd.di.ServiceLocator
@@ -102,6 +103,88 @@ private val COL_PAYMENT = 92.dp
 private val COL_BALANCE = 92.dp
 private val COL_VOUCHER = 96.dp
 private val COL_ACTION = 84.dp
+private val COL_CHARGE = 96.dp
+
+/** Real Estate's business type: its ledgers always show the three charge columns. */
+private const val REAL_ESTATE_BUSINESS_TYPE_ID = 9
+
+/** One screen column under its key, with what the footer writes beneath it. */
+private class KeyedColumn(
+    val key: String,
+    val column: ReportColumn<TradeLedgerRow>,
+    /** Null: the column has no total; the leading run of these carries the label. */
+    val footer: ReportTableCell? = null,
+)
+
+/** Which screen column draws each field the paper can hold (web FIELD_TO_COLUMN). */
+private val PAPER_FIELD_TO_COLUMN = mapOf(
+    "sl" to "sl_number",
+    "challan_no" to "challan_no",
+    "challan_date" to "challan_no",
+    "coa_name" to "product_name",
+    "product_details_lines" to "product_name",
+    "product_details_flat" to "product_name",
+    "product_details_format" to "product_name",
+    "product_lines" to "product_name",
+    "qty_lines" to "quantity",
+    "qty" to "quantity",
+    "rate_lines" to "rate",
+    "amount_lines" to "total",
+    "amount" to "total",
+    "service_charge" to "service_charge",
+    "transportation" to "transportation",
+    "tds_vat" to "tds_vat",
+    "discount" to "discount",
+    "received" to "received",
+    "balance" to "balance",
+    "vehicle_no" to "vehicle_no",
+)
+
+/** The ledger block's default pattern (web DEFAULT_LEDGER_PRODUCT_PATTERN). */
+private const val DEFAULT_LEDGER_PRODUCT_PATTERN = "{coa_name}\n{products}\n[Vehicle No: {vehicle_no}]\n{notes}"
+
+/**
+ * Whether the paper prints the vehicle number inside its Product & Details
+ * cell (web paperShowsVehicleInDetails, 76504ede): the ready-made blocks always
+ * do; the composed column only where its pattern — its own or the default —
+ * names {vehicle_no}. No saved paper: false.
+ */
+private fun paperShowsVehicleInDetails(paper: List<TradeLedgerPaperColumn>?): Boolean =
+    paper?.any { c ->
+        if (c.field == "product_details_format") {
+            c.pattern.trim().ifEmpty { DEFAULT_LEDGER_PRODUCT_PATTERN }.contains("{vehicle_no}")
+        } else {
+            c.field in setOf("product_details_lines", "product_details_flat", "product_lines")
+        }
+    } == true
+
+/**
+ * Order and name the screen's columns by the paper (web applyPaperColumns).
+ * [pool] is every column the screen can draw, the three charge columns
+ * included. Fields with no screen column are skipped; the voucher image and
+ * Action stay, last. Nothing matched: the screen's own [columns].
+ */
+private fun applyPaperColumns(
+    columns: List<KeyedColumn>,
+    pool: List<KeyedColumn>,
+    paper: List<TradeLedgerPaperColumn>?,
+): List<KeyedColumn> {
+    if (paper == null) return columns
+    val byKey = pool.associateBy { it.key }
+    val picked = mutableListOf<KeyedColumn>()
+    val seen = mutableSetOf<String>()
+    for (field in paper) {
+        val key = PAPER_FIELD_TO_COLUMN[field.field] ?: continue
+        val column = byKey[key] ?: continue
+        if (!seen.add(column.key)) continue
+        val label = field.label.trim()
+        picked += if (label.isNotEmpty()) {
+            KeyedColumn(column.key, column.column.copy(header = label), column.footer)
+        } else column
+    }
+    if (picked.isEmpty()) return columns
+    return picked + columns.filter { it.key == "voucher_image" || it.key == "action" }
+}
 
 data class TradeLedgerUiState(
     val kind: TradeLedgerKind = TradeLedgerKind.PURCHASE,
@@ -119,6 +202,13 @@ data class TradeLedgerUiState(
     val error: String? = null,
     val hasApplied: Boolean = false,
     val report: TradeLedgerReport? = null,
+    /**
+     * The branch's saved ledger paper's columns, which the table follows
+     * (web ledgerPaperColumns.ts). Null: no saved paper, the screen's own.
+     */
+    val paperColumns: List<TradeLedgerPaperColumn>? = null,
+    /** Which branch [paperColumns] was read for. */
+    val paperBranchId: Long? = null,
 
     // The web ACTION column's two real actions, behind their own permissions.
     val canApprove: Boolean = false,
@@ -249,6 +339,7 @@ class TradeLedgerViewModel(
         val branch = state.selectedBranch ?: return
         if (state.isLoading) return
         _uiState.update { it.copy(isLoading = true, error = null) }
+        if (!kind.isReturn && state.paperBranchId != branch.id) loadPaper(branch.id)
         viewModelScope.launch {
             val result = repository.fetch(
                 kind = kind,
@@ -273,6 +364,15 @@ class TradeLedgerViewModel(
                 }
                 Resource.Loading -> Unit
             }
+        }
+    }
+
+    /** The branch's saved paper, read once per branch; a failure keeps the screen's own columns. */
+    private fun loadPaper(branchId: Long) {
+        _uiState.update { it.copy(paperBranchId = branchId, paperColumns = null) }
+        viewModelScope.launch {
+            val paper = repository.fetchPaperColumns(kind, branchId.toString())
+            _uiState.update { if (it.paperBranchId == branchId) it.copy(paperColumns = paper) else it }
         }
     }
 
@@ -688,12 +788,54 @@ private fun TradeLedgerTable(
     // The voucher whose popup is open, from a tap of its number.
     var openVoucher by remember { mutableStateOf<String?>(null) }
     val opensVoucher = !state.kind.isReturn
+    // The saved paper prints the vehicle inside Product & Details: so does the
+    // screen (web 76504ede). Its own Vehicle column shows only where the paper
+    // keeps one, or where there is no saved paper.
+    val paper = if (state.kind.isReturn) null else state.paperColumns
+    val vehicleInDetails = paperShowsVehicleInDetails(paper)
+
+    val totals = report.totals
+    fun totalCell(value: Double) = cellText(money(value), bold = true, align = TextAlign.End)
+    val qtyFooter = totalCell(totals.quantity)
+    val totalFooter = totalCell(totals.total)
+    val discountFooter = totalCell(totals.discount)
+    val paymentFooter = totalCell(totals.payment)
+    val balanceFooter = totalCell(totals.balance)
+
+    // The bill's charges (web 2384e3bb). A Real Estate branch always sees the
+    // three; any other only the ones some row carries — no empty columns. The
+    // returns carry none.
+    val allChargeColumns: List<KeyedColumn> = if (state.kind.isReturn) emptyList() else listOf(
+        Triple("service_charge", "SERVICE CHARGE", TradeLedgerRow::serviceCharge to totals.serviceCharge),
+        Triple("transportation", "TRANSPORTATION", TradeLedgerRow::transportation to totals.transportation),
+        Triple("tds_vat", "TDS / VAT", TradeLedgerRow::tdsVat to totals.tdsVat),
+    ).map { (key, header, pick) ->
+        val (value, total) = pick
+        KeyedColumn(
+            key,
+            ReportColumn<TradeLedgerRow>(header, ReportColWidth.Fixed(COL_CHARGE), TextAlign.End) { r, _ ->
+                val v = value(r)
+                if (v != 0.0) cellText(AmountFormat.format(v)) else ReportTableCell.Empty
+            },
+            totalCell(total),
+        )
+    }
+    val realEstate = settings?.businessTypeId == REAL_ESTATE_BUSINESS_TYPE_ID
+    val chargeColumns = allChargeColumns.filter { c ->
+        realEstate || report.rows.any { r ->
+            when (c.key) {
+                "service_charge" -> r.serviceCharge > 0
+                "transportation" -> r.transportation > 0
+                else -> r.tdsVat > 0
+            }
+        }
+    }
 
     val columns = buildList {
-        add(ReportColumn<TradeLedgerRow>("SL. NO", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
+        add(KeyedColumn("sl_number", ReportColumn<TradeLedgerRow>("SL. NO", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
             cellText(r.slNumber.toString())
-        })
-        add(ReportColumn<TradeLedgerRow>("CHAL. NO. & DATE", ReportColWidth.Fixed(COL_CHALLAN)) { r, _ ->
+        }, null))
+        add(KeyedColumn("challan_no", ReportColumn<TradeLedgerRow>("CHAL. NO. & DATE", ReportColWidth.Fixed(COL_CHALLAN)) { r, _ ->
             ReportTableCell.Slot {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
                     // Sales and Purchase open the voucher on a tap of its number,
@@ -719,8 +861,8 @@ private fun TradeLedgerTable(
                     }
                 }
             }
-        })
-        add(ReportColumn<TradeLedgerRow>("PRODUCT & DETAILS", ReportColWidth.Fixed(COL_PRODUCT)) { r, _ ->
+        }, null))
+        add(KeyedColumn("product_name", ReportColumn<TradeLedgerRow>("PRODUCT & DETAILS", ReportColWidth.Fixed(COL_PRODUCT)) { r, _ ->
             val note = noteOf(r)
             ReportTableCell.Slot {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
@@ -753,6 +895,15 @@ private fun TradeLedgerTable(
                             }
                         }
                     }
+                    // The vehicle, where the saved paper prints it in this cell.
+                    if (vehicleInDetails && r.vehicleNo.isNotBlank()) {
+                        Text(
+                            text = "Vehicle No: ${r.vehicleNo}",
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (note.isNotBlank()) {
                         // The voucher's note, boxed in a highlight rule's colour
                         // when one matches — as on the web.
@@ -766,8 +917,8 @@ private fun TradeLedgerTable(
                     }
                 }
             }
-        })
-        add(ReportColumn<TradeLedgerRow>(if (state.kind.isReturn) "VEHICLE" else "VEHICLE & ORDER", ReportColWidth.Fixed(COL_VEHICLE)) { r, _ ->
+        }, null))
+        add(KeyedColumn("vehicle_no", ReportColumn<TradeLedgerRow>(if (state.kind.isReturn) "VEHICLE" else "VEHICLE & ORDER", ReportColWidth.Fixed(COL_VEHICLE)) { r, _ ->
             if (r.vehicleNo.isBlank() && r.orderNumber.isBlank() && r.deliveryLocation.isBlank()) {
                 ReportTableCell.Empty
             } else {
@@ -785,19 +936,19 @@ private fun TradeLedgerTable(
                     }
                 }
             }
-        })
-        add(ReportColumn<TradeLedgerRow>("QUANTITY", ReportColWidth.Fixed(COL_QTY), TextAlign.End) { r, _ ->
+        }, null))
+        add(KeyedColumn("quantity", ReportColumn<TradeLedgerRow>("QUANTITY", ReportColWidth.Fixed(COL_QTY), TextAlign.End) { r, _ ->
             if (!showLines) cellText("-") else stackedCell(r) { line ->
                 lineText("${money(line.quantity)} ${line.unitName}".trim())
             }
-        })
-        add(ReportColumn<TradeLedgerRow>("RATE", ReportColWidth.Fixed(COL_RATE), TextAlign.End) { r, _ ->
+        }, qtyFooter))
+        add(KeyedColumn("rate", ReportColumn<TradeLedgerRow>("RATE", ReportColWidth.Fixed(COL_RATE), TextAlign.End) { r, _ ->
             if (!showLines) cellText("-") else stackedCell(r) { line ->
                 // A rate-and-total pair both at zero reads red, as on the web.
                 lineText(money(line.rate), color = if (line.rate == 0.0 && line.total == 0.0) red else null)
             }
-        })
-        add(ReportColumn<TradeLedgerRow>("TOTAL", ReportColWidth.Fixed(COL_TOTAL), TextAlign.End) { r, _ ->
+        }, ReportTableCell.Empty))
+        add(KeyedColumn("total", ReportColumn<TradeLedgerRow>("TOTAL", ReportColWidth.Fixed(COL_TOTAL), TextAlign.End) { r, _ ->
             // One summary line per invoice reads the bill's own total (charges
             // included) for a purchase; the stacked per-line view stays the
             // lines themselves (web b8321400).
@@ -806,22 +957,23 @@ private fun TradeLedgerTable(
             } else stackedCell(r) { line ->
                 lineText(money(line.total), color = if (line.rate == 0.0 && line.total == 0.0) red else null)
             }
-        })
-        add(ReportColumn<TradeLedgerRow>("DISCOUNT", ReportColWidth.Fixed(COL_DISCOUNT), TextAlign.End) { r, _ ->
+        }, totalFooter))
+        addAll(chargeColumns)
+        add(KeyedColumn("discount", ReportColumn<TradeLedgerRow>("DISCOUNT", ReportColWidth.Fixed(COL_DISCOUNT), TextAlign.End) { r, _ ->
             // Purchase leaves an absent discount blank; Sales dashes a zero.
             when {
                 r.discount == null -> ReportTableCell.Empty
                 else -> cellText(money(r.discount!!))
             }
-        })
-        add(ReportColumn<TradeLedgerRow>(state.paymentHeader, ReportColWidth.Fixed(COL_PAYMENT), TextAlign.End) { r, _ ->
+        }, discountFooter))
+        add(KeyedColumn("received", ReportColumn<TradeLedgerRow>(state.paymentHeader, ReportColWidth.Fixed(COL_PAYMENT), TextAlign.End) { r, _ ->
             cellText(money(r.payment))
-        })
-        add(ReportColumn<TradeLedgerRow>("BALANCE", ReportColWidth.Fixed(COL_BALANCE), TextAlign.End) { r, _ ->
+        }, paymentFooter))
+        add(KeyedColumn("balance", ReportColumn<TradeLedgerRow>("BALANCE", ReportColWidth.Fixed(COL_BALANCE), TextAlign.End) { r, _ ->
             cellText(money(r.balance))
-        })
+        }, balanceFooter))
         if (showVoucher) {
-            add(ReportColumn<TradeLedgerRow>("VOUCHER", ReportColWidth.Fixed(COL_VOUCHER), TextAlign.Center) { r, _ ->
+            add(KeyedColumn("voucher_image", ReportColumn<TradeLedgerRow>("VOUCHER", ReportColWidth.Fixed(COL_VOUCHER), TextAlign.Center) { r, _ ->
                 val attachments = VoucherImages.attachments(
                     raw = r.voucherImage,
                     branchPad = r.branchId.padStart(4, '0').takeIf { r.branchId.isNotBlank() },
@@ -837,10 +989,10 @@ private fun TradeLedgerTable(
                         )
                     }
                 }
-            })
+            }, ReportTableCell.Empty))
         }
         if (state.showActionColumn) {
-            add(ReportColumn<TradeLedgerRow>("ACTION", ReportColWidth.Fixed(COL_ACTION), TextAlign.Center) { r, _ ->
+            add(KeyedColumn("action", ReportColumn<TradeLedgerRow>("ACTION", ReportColWidth.Fixed(COL_ACTION), TextAlign.Center) { r, _ ->
                 if (r.challanNo.isBlank() || r.voucherId <= 0L) {
                     ReportTableCell.Empty
                 } else {
@@ -858,25 +1010,28 @@ private fun TradeLedgerTable(
                         )
                     }
                 }
-            })
+            }, ReportTableCell.Empty))
         }
     }
 
-    val totals = report.totals
+    // The paper's order and headings, when the branch saved one.
+    val shown = applyPaperColumns(columns, columns + allChargeColumns, paper)
+
+    // The label spans the leading columns that carry no figure; every other
+    // column writes its own total (or nothing) under itself.
     val footer = buildList {
-        add(ReportFooterCell(cellText(if (state.kind.isReturn) "Grand Total" else "Total", bold = true), colSpan = 4))
-        add(ReportFooterCell(cellText(money(totals.quantity), bold = true, align = TextAlign.End)))
-        add(ReportFooterCell(ReportTableCell.Empty))
-        add(ReportFooterCell(cellText(money(totals.total), bold = true, align = TextAlign.End)))
-        add(ReportFooterCell(cellText(money(totals.discount), bold = true, align = TextAlign.End)))
-        add(ReportFooterCell(cellText(money(totals.payment), bold = true, align = TextAlign.End)))
-        add(ReportFooterCell(cellText(money(totals.balance), bold = true, align = TextAlign.End)))
-        if (showVoucher) add(ReportFooterCell(ReportTableCell.Empty))
-        if (state.showActionColumn) add(ReportFooterCell(ReportTableCell.Empty))
+        val lead = shown.takeWhile { it.footer == null }.size
+        val label = cellText(if (state.kind.isReturn) "Grand Total" else "Total", bold = true)
+        if (lead > 0) add(ReportFooterCell(label, colSpan = lead))
+        shown.drop(lead).forEachIndexed { index, c ->
+            // A paper that opens on a figure still names the row, in its first cell.
+            val cell = if (lead == 0 && index == 0) label else c.footer ?: ReportTableCell.Empty
+            add(ReportFooterCell(cell))
+        }
     }
 
     ReportTable(
-        columns = columns,
+        columns = shown.map { it.column },
         data = report.rows,
         footerRows = if (report.rows.isEmpty()) emptyList() else listOf(footer),
         // A return with nothing in the range is a fact, not a failure.

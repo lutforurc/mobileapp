@@ -241,7 +241,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.DAILY_ACCOUNT_BOOK) {
-        PermissionGate(anyOf = listOf("cashbook.view")) {
+        PermissionGate(anyOf = listOf("daily.accounts.book")) {
             com.example.cashbookbd.ui.reports.DailyAccountBookScreen(navController, backToLogin)
         }
     }
@@ -254,7 +254,8 @@ fun NavGraphBuilder.parityGraph(
         route = ParityRoutes.deliveryReportPattern,
         arguments = listOf(optionalString("from"), optionalString("to")),
     ) { entry ->
-        PermissionGate(module = "invoice", anyOf = listOf("delivery.view")) {
+        // The web route guard: delivery.report.view (App.tsx), as the Reports entry.
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.report.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryReportScreen(
                 navController = navController,
                 onLogout = backToLogin,
@@ -265,7 +266,7 @@ fun NavGraphBuilder.parityGraph(
     }
     // The Reports menu opens the report with no window: the web's blank boxes.
     composable(ParityRoutes.DELIVERY_REPORT) {
-        PermissionGate(module = "invoice", anyOf = listOf("delivery.view")) {
+        PermissionGate(module = "invoice", anyOf = listOf("delivery.report.view")) {
             com.example.cashbookbd.ui.delivery.DeliveryReportScreen(navController, backToLogin)
         }
     }
@@ -306,12 +307,12 @@ fun NavGraphBuilder.parityGraph(
 
     // ---- Admin: the Approval Center and its audit ----
     composable(ParityRoutes.APPROVAL_CENTER) {
-        PermissionGate(anyOf = listOf("voucher.approval", "attendance.view", "approval.center")) {
+        PermissionGate(anyOf = listOf("approval.center")) {
             com.example.cashbookbd.ui.admin.ApprovalCenterScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.APPROVAL_AUDIT) {
-        PermissionGate(anyOf = listOf("voucher.approval", "attendance.view")) {
+        PermissionGate(anyOf = listOf("approval.center")) {
             com.example.cashbookbd.ui.admin.ApprovalAuditScreen(navController, backToLogin)
         }
     }
@@ -322,7 +323,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.WEBSITE_TEMPLATES) {
-        PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+        PermissionGate(anyOf = listOf("website.templates.manage")) {
             com.example.cashbookbd.ui.admin.WebsiteTemplatesScreen(navController, backToLogin)
         }
     }
@@ -336,7 +337,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.RESELLER_ADMIN) {
-        PermissionGate(anyOf = listOf("reseller.view", "subscription.view", "all.user.view")) {
+        PermissionGate(anyOf = listOf("reseller.view")) {
             com.example.cashbookbd.ui.admin.ResellerAdminScreen(navController, backToLogin)
         }
     }
@@ -379,7 +380,7 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.TILES_SALES_RETURN) {
-        PermissionGate(module = "invoice", anyOf = listOf("sales.return")) {
+        PermissionGate(module = "invoice", anyOf = listOf("sales.return", "sales.return.create", "sales.return.view", "sales.return.edit")) {
             com.example.cashbookbd.ui.invoice.TilesInvoiceScreen(navController, backToLogin, com.example.cashbookbd.ui.invoice.TilesInvoiceKind.SALES_RETURN)
         }
     }
@@ -441,12 +442,12 @@ fun NavGraphBuilder.parityGraph(
         }
     }
     composable(ParityRoutes.PURCHASE_IMPORT) {
-        PermissionGate(module = "invoice", anyOf = listOf("purchase.create", "purchase.import")) {
+        PermissionGate(module = "invoice", anyOf = listOf("purchase.import")) {
             com.example.cashbookbd.ui.imports.TradingImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.TradingImportKind.PURCHASE)
         }
     }
     composable(ParityRoutes.SALES_IMPORT) {
-        PermissionGate(module = "invoice", anyOf = listOf("sales.create", "sales.import")) {
+        PermissionGate(module = "invoice", anyOf = listOf("sales.import")) {
             com.example.cashbookbd.ui.imports.TradingImportScreen(navController, backToLogin, com.example.cashbookbd.ui.imports.TradingImportKind.SALES)
         }
     }
@@ -485,7 +486,14 @@ fun NavGraphBuilder.parityGraph(
             ParityRoutes.attendanceException(type)
         }
         composable(route) {
-            PermissionGate(module = "hrm", anyOf = listOf("attendance.view", "employee.view")) {
+            // The web route guards (App.tsx): Daily on hrm.attendance.report.view,
+            // the Alerts trio on hrm.attendance.exception.view.
+            val gate = if (type == com.example.cashbookbd.ui.hrm.AttendanceReportType.DAILY) {
+                "hrm.attendance.report.view"
+            } else {
+                "hrm.attendance.exception.view"
+            }
+            PermissionGate(module = "hrm", anyOf = listOf(gate)) {
                 com.example.cashbookbd.ui.hrm.AttendanceReportScreen(navController, backToLogin, type)
             }
         }

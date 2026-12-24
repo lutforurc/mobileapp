@@ -1,6 +1,7 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +39,11 @@ import com.example.cashbookbd.ui.theme.appColors
  * (VoucherPrintRegistry). The web hands it to the print preview; here it is
  * read on screen and closed.
  *
+ * The voucher is drawn as the web's paper (VoucherPaperView) -- the branch's
+ * saved Paper Layout, or the default -- whenever the web has one for its type
+ * (owner, 2026-12-24: the popup matches the Paper Layout module). Anything the
+ * paper cannot draw, or a paper that fails, keeps the app's own list view.
+ *
  * A material issue (MI- or 7-) has no voucher paper on the web either: its
  * challan lives on the Material Issue screen, and the popup says so instead of
  * fetching a purchase that shares the number's prefix.
@@ -48,14 +55,33 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
     val materialIssue = isMaterialIssue(voucherNo)
     var voucher by remember(voucherNo) { mutableStateOf<VoucherView?>(null) }
     var problem by remember(voucherNo) { mutableStateOf<String?>(null) }
+    var paperSettings by remember(voucherNo) { mutableStateOf<String?>(null) }
+    var paperDrawn by remember(voucherNo) { mutableStateOf(false) }
+    var paperFailed by remember(voucherNo) { mutableStateOf(false) }
+    val language = remember {
+        com.example.cashbookbd.core.LanguagePreference.get(context).tag
+            .ifBlank { java.util.Locale.getDefault().language }
+    }
+    val paperHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
 
     LaunchedEffect(voucherNo) {
         if (materialIssue) return@LaunchedEffect
         when (val result = repository.load(voucherNo)) {
-            is Resource.Success -> voucher = result.data
+            is Resource.Success -> {
+                if (result.data.paperKind != null) paperSettings = repository.paperSettings()
+                voucher = result.data
+            }
             is Resource.Error -> problem = result.message
             Resource.Loading -> Unit
         }
+    }
+
+    // A paper that never reports back (a script error before it draws)
+    // falls back to the app's own view rather than a blank page.
+    LaunchedEffect(voucher, paperSettings) {
+        if (voucher?.paperKind == null || paperSettings == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(10_000)
+        if (!paperDrawn) paperFailed = true
     }
 
     AppDialogFrame(
@@ -67,6 +93,20 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
             materialIssue -> FormMessage(stringResource(R.string.voucher_view_material_issue, voucherNo), isError = false)
             problem != null -> FormMessage(problem, isError = true)
             voucher == null -> LoadingState(Modifier.height(160.dp))
+            voucher!!.paperKind != null && !paperFailed && paperSettings != null -> Box(
+                Modifier.fillMaxWidth().height(paperHeight),
+            ) {
+                VoucherPaperView(
+                    kind = voucher!!.paperKind!!,
+                    dataJson = voucher!!.paperJson,
+                    settingsJson = paperSettings!!,
+                    language = language,
+                    modifier = Modifier.fillMaxWidth().height(paperHeight),
+                    onRendered = { paperDrawn = true },
+                    onFailed = { paperFailed = true },
+                )
+                if (!paperDrawn) LoadingState(Modifier.fillMaxWidth().height(160.dp))
+            }
             else -> VoucherBody(voucher!!)
         }
     }

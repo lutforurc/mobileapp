@@ -56,6 +56,11 @@ data class ProjectExpenseVoucher(
     val orderId: String,
     val orderText: String,
     val rows: List<ProjectExpenseLine>,
+    /** The cash discount the party let off (branch "Cash Payment Discount?"); 0 = none. */
+    val discount: Double = 0.0,
+    /** The site the discount is tagged to, so the project cost report nets it. */
+    val discountProjectId: Int? = null,
+    val discountBuildingId: Int? = null,
 )
 
 /**
@@ -444,7 +449,27 @@ class ProjectCostRepository(
                                 } == true,
                         )
                     }.orEmpty(),
+                discount = data.dbl("discount"),
+                discountProjectId = data.intOr("discount_project_id"),
+                discountBuildingId = data.intOr("discount_building_id"),
             )
+        }
+    }
+
+    /**
+     * The party's balance before this voucher, signed as the ledger signs it
+     * (a party we owe reads negative) — `allow_negative=1`, as the web asks.
+     */
+    suspend fun partyPreviousBalance(account: Int): Resource<Double> = withContext(ioDispatcher) {
+        request {
+            api.get(
+                "trading/cash/received/previous-balance",
+                mapOf("account" to account.toString(), "allow_negative" to "1"),
+            )
+        }.map { json ->
+            val outer = json.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+            val inner = outer?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject ?: outer
+            inner?.dbl("balance") ?: 0.0
         }
     }
 
@@ -460,10 +485,20 @@ class ProjectCostRepository(
         orderId: String,
         rows: List<ProjectExpenseLine>,
         mtmId: String?,
+        /** Voucher-level cash discount; the server refuses it unless the branch has it on. */
+        discount: Double = 0.0,
+        /** The site the discount is tagged to (the form's project / building). */
+        discountProjectId: Int? = null,
+        discountBuildingId: Int? = null,
     ): Resource<String> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             addProperty("note", note)
             if (paidFrom != null) addProperty("paid_from", paidFrom) else add("paid_from", JsonNull.INSTANCE)
+            addProperty("discount", discount)
+            if (discountProjectId != null) addProperty("discount_project_id", discountProjectId)
+            else add("discount_project_id", JsonNull.INSTANCE)
+            if (discountBuildingId != null) addProperty("discount_building_id", discountBuildingId)
+            else add("discount_building_id", JsonNull.INSTANCE)
             orderId.toIntOrNull()
                 ?.let { addProperty("purchaseOrderNumber", it) }
                 ?: add("purchaseOrderNumber", JsonNull.INSTANCE)

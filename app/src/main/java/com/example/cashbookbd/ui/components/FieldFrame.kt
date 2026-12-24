@@ -213,10 +213,24 @@ fun RowScope.FieldTextInput(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     /** Null keeps the field's own start alignment; End right-aligns a number box. */
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    /**
+     * A numeric field (Decimal or Number keyboard) refuses an edit that would
+     * make it negative -- the app-wide rule in NonNegative.kt. True only for a
+     * party/money opening balance, which may be a credit.
+     */
+    allowNegative: Boolean = false,
 ) {
+    val refusesNegative = !allowNegative && keyboardOptions.keyboardType.isNumericEntry()
     BasicTextField(
         value = value,
-        onValueChange = onValueChange,
+        // A refused edit is simply not passed on, so the box keeps what it had.
+        // A value that was already negative (a loaded record) still takes
+        // edits, so it can be corrected; AppTextField rings it red meanwhile.
+        onValueChange = if (refusesNegative) {
+            { text -> if (!startsNegative(text) || startsNegative(value)) onValueChange(text) }
+        } else {
+            onValueChange
+        },
         enabled = enabled,
         singleLine = singleLine,
         keyboardOptions = keyboardOptions,

@@ -18,8 +18,6 @@ data class RealEstateItem(
 /** The Real Estate menu registry and its permission rules. */
 object RealEstateMenu {
 
-    /** The web sidebar shows the whole section on this single permission. */
-
     /** Branches of this business type get the section (web sidebar condition). */
     const val BUSINESS_TYPE_ID = 9
 
@@ -95,8 +93,8 @@ object RealEstateMenu {
      * True when the user can see the Real Estate parent section at all — any
      * child permission suffices (the web's menuPermissions real_estate union,
      * fac73c8a), so a role granted only one screen still gets the menu it
-     * lives in. real.estate.view stays in the union: it is what opened the
-     * whole module before the screens had permissions of their own.
+     * lives in. real.estate.view is no longer part of it: the web dropped it
+     * from the union because it gates no entry (menuPermissions.ts real_estate).
      */
     // The web rule: a menu opens exactly when one of its entries does.
     fun hasParentAccess(permissions: List<Permission>?): Boolean =

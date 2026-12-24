@@ -40,6 +40,15 @@ data class ProjectExpenseUiState(
 
     /** Voucher-level note. */
     val note: String = "",
+    /**
+     * Branch Setup "Cash Payment Discount?": the form shows the chosen party's
+     * Previous Balance and a Discount (Tk.) box in place of the voucher note.
+     */
+    val showPartyBalance: Boolean = false,
+    /** The picked account's balance, signed as the ledger signs it; 0 = hidden. */
+    val previousBalance: Double = 0.0,
+    /** Voucher-level cash discount the party let off, as typed. */
+    val discount: String = "",
     /** The order this voucher is against, if any (the web's optional picker). */
     val order: SelectorOption? = null,
     val rows: List<ProjectExpenseLine> = emptyList(),
@@ -85,9 +94,11 @@ class ProjectExpenseViewModel(
     /** The Bank Expense tab: same form, paid out of a bank picked at the top. */
     val bank: Boolean = false,
     private val bankAccounts: (suspend () -> Resource<List<SelectorOption>>)? = null,
+    /** The branch's "Cash Payment Discount?" setting. */
+    cashPaymentDiscount: Boolean = false,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProjectExpenseUiState())
+    private val _uiState = MutableStateFlow(ProjectExpenseUiState(showPartyBalance = cashPaymentDiscount))
     val uiState: StateFlow<ProjectExpenseUiState> = _uiState.asStateFlow()
 
     private var lineCounter = 0
@@ -202,7 +213,19 @@ class ProjectExpenseViewModel(
                 account = option.id,
                 accountName = option.label,
                 isExpenseAccount = isExpense,
+                previousBalance = 0.0,
             )
+        }
+        if (_uiState.value.showPartyBalance) loadPreviousBalance(option.id)
+    }
+
+    /** The party's Previous Balance, for the branch that has cash discounts on. */
+    private fun loadPreviousBalance(accountId: String) {
+        val account = accountId.toIntOrNull() ?: return
+        viewModelScope.launch {
+            val balance = (repository.partyPreviousBalance(account) as? Resource.Success)?.data ?: 0.0
+            // Only if the same account is still picked when the reply lands.
+            _uiState.update { if (it.account == accountId) it.copy(previousBalance = balance) else it }
         }
     }
 
@@ -217,6 +240,9 @@ class ProjectExpenseViewModel(
     fun onRemarks(value: String) = _uiState.update { it.copy(remarks = value) }
     fun onAmount(value: String) = _uiState.update { it.copy(amount = value) }
     fun onNote(value: String) = _uiState.update { it.copy(note = value) }
+    fun onDiscount(value: String) = _uiState.update {
+        it.copy(discount = value.filterIndexed { i, c -> c.isDigit() || (c == '.' && !value.take(i).contains('.')) })
+    }
     fun onSearchQuery(value: String) = _uiState.update { it.copy(searchQuery = value) }
 
     /** Adds the form as a new line, or writes it back over the line under edit. */
@@ -329,6 +355,10 @@ class ProjectExpenseViewModel(
                 orderId = state.order?.id.orEmpty(),
                 rows = state.rows,
                 mtmId = state.editingMtmId,
+                // Tagged to the site picked on the form, as the web does.
+                discount = if (state.showPartyBalance) state.discount.toDoubleOrNull() ?: 0.0 else 0.0,
+                discountProjectId = state.projectId.toIntOrNull(),
+                discountBuildingId = state.buildingId.toIntOrNull(),
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -338,6 +368,8 @@ class ProjectExpenseViewModel(
                         actionMessage = result.data,
                         rows = emptyList(),
                         note = "",
+                        discount = "",
+                        previousBalance = 0.0,
                         order = null,
                         editingVrNo = null,
                         editingMtmId = null,
@@ -398,6 +430,10 @@ class ProjectExpenseViewModel(
                                 )
                             },
                             note = voucher.note,
+                            discount = voucher.discount.takeIf { d -> d > 0 }
+                                ?.let { d -> if (d % 1.0 == 0.0) d.toLong().toString() else d.toString() }
+                                .orEmpty(),
+                            previousBalance = 0.0,
                             order = voucher.orderId.takeIf { id -> id.isNotBlank() }?.let { id ->
                                 SelectorOption(id = id, label = voucher.orderText.ifBlank { id })
                             },
@@ -449,6 +485,8 @@ class ProjectExpenseViewModel(
                     initialVrNo = initialVrNo,
                     bank = bank,
                     bankAccounts = ServiceLocator.provideUnitSalePaymentRepository(appContext)::getBankAccounts,
+                    cashPaymentDiscount = ServiceLocator.provideSessionManager(appContext)
+                        .state.value.settings?.cashPaymentDiscount == true,
                 )
             }
         }

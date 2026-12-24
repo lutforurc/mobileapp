@@ -13,6 +13,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -89,6 +91,16 @@ private val COLOUR_MODES = listOf(
 
 /** Above this many, the pips stop being countable and a number reads better. */
 private const val MAX_PIPS = 8
+
+// Rooms to a line: as many as the phone's width holds, never more than seven
+// (the web's Layout tab is seven equal columns). Every floor of a building has
+// the same width, so the count is the same on each and the tiles line up into
+// columns across the floors. A hall floor shares the line out among fewer,
+// wider tiles, because its tile carries words, not pips.
+private const val MAX_PER_LINE = 7
+private val ROOM_TILE_MIN = 76.dp
+private val HALL_TILE_MIN = 140.dp
+private val TILE_GAP = 4.dp
 
 /** "5th Floor" is too wide for the gutter; "5F" is not. Ground is G, a basement B1. */
 internal fun shortFloor(floorNo: Int?): String = when {
@@ -558,14 +570,28 @@ private fun FloorRow(
             color = MaterialTheme.appColors.text,
             modifier = Modifier.width(36.dp),
         )
-        Row(
-            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        // A floor with more rooms than a line holds folds onto more lines rather
+        // than scrolling sideways: a room out of sight past the edge is a room
+        // nobody sells.
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
             if (rooms.isEmpty()) {
                 Text("no rooms", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, modifier = Modifier.padding(vertical = 8.dp))
+            } else {
+                val hallFloor = rooms.all { it.isHall }
+                val minTile = if (hallFloor) HALL_TILE_MIN else ROOM_TILE_MIN
+                val perLine = ((maxWidth + TILE_GAP) / (minTile + TILE_GAP)).toInt().coerceIn(1, MAX_PER_LINE)
+                Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+                    rooms.chunked(perLine).forEach { line ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+                            line.forEach { room ->
+                                RoomTile(room = room, look = lookOf(room), onSelect = onSelect, modifier = Modifier.weight(1f))
+                            }
+                            // A short last line keeps the column width.
+                            repeat(perLine - line.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
             }
-            rooms.forEach { room -> RoomTile(room = room, look = lookOf(room), onSelect = onSelect) }
         }
     }
 }
@@ -575,12 +601,11 @@ private fun FloorRow(
  * things and no more — the panel that opens on a tap is where detail belongs.
  */
 @Composable
-private fun RoomTile(room: LayoutRoom, look: TileLook, onSelect: (LayoutRoom) -> Unit) {
+private fun RoomTile(room: LayoutRoom, look: TileLook, onSelect: (LayoutRoom) -> Unit, modifier: Modifier = Modifier) {
     val shape = AppShape
     val ink = MaterialTheme.appColors.text
     Column(
-        modifier = Modifier
-            .width(88.dp)
+        modifier = modifier
             .clip(shape)
             .background(look.colour.asTint())
             .border(1.dp, look.colour, shape)

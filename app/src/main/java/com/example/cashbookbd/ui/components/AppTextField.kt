@@ -44,7 +44,16 @@ fun AppTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     isError: Boolean = false,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
+    /**
+     * Numeric fields (Decimal/Number keyboard) refuse a negative value -- see
+     * NonNegative.kt. Pass true only for a party/money opening balance.
+     */
+    allowNegative: Boolean = false,
 ) {
+    // A negative figure that arrived from elsewhere (a loaded record) is shown
+    // against the field, as the web's red ring; typing one is refused below.
+    val negativeShown = enabled && !allowNegative && keyboardType.isNumericEntry() &&
+        isNegativeNumeric(value)
     // A field with no caption of its own wears its name as the small label
     // inside the box, exactly like the dropdowns and date fields beside it —
     // so the name stays visible once something is typed, and it is never
@@ -74,7 +83,7 @@ fun AppTextField(
                 )
             }
         },
-        isError = isError,
+        isError = isError || negativeShown,
     ) {
         FieldTextInput(
             value = value,
@@ -103,6 +112,7 @@ fun AppTextField(
             },
             visualTransformation = visualTransformation,
             textAlign = textAlign,
+            allowNegative = allowNegative,
         )
     }
 }

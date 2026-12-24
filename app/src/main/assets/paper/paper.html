@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="paper.css">
+<style>
+  /* The papers are drawn A4-wide; the popup shows them scaled to the phone. */
+  html, body { margin: 0; background: #fff; }
+  #paper { width: 794px; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="paper"></div>
+<script src="paper.js"></script>
+<script>
+  // Fit the A4-wide paper to the WebView's width; the user can still pinch-zoom.
+  function fitPaper() {
+    var el = document.getElementById('paper');
+    var scale = Math.min(1, window.innerWidth / 794);
+    el.style.transform = 'scale(' + scale + ')';
+    document.body.style.height = (el.scrollHeight * scale) + 'px';
+  }
+  new ResizeObserver(fitPaper).observe(document.getElementById('paper'));
+  window.addEventListener('resize', fitPaper);
+  // The app passes the paper in once the page has loaded.
+  if (window.CashbookPaperHost && window.CashbookPaperHost.ready) window.CashbookPaperHost.ready();
+</script>
+</body>
+</html>

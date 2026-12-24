@@ -532,6 +532,7 @@ private fun EditDialog(
                     onValueChange = viewModel::onEditOpening,
                     label = "Enter opening balance",
                     keyboardType = KeyboardType.Number,
+                    allowNegative = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 // Re-saving rewrites this voucher in place, so its number —

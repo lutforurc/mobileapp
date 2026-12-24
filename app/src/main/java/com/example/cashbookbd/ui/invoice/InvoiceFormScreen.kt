@@ -151,6 +151,17 @@ fun InvoiceFormScreen(
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
+                // Forms Setup "Both": this is the Order Management form; the row
+                // swaps to the Tiles one. Returns and the order-raised sale have none.
+                if (invoiceKey == "sales" || invoiceKey == "purchase") {
+                    InvoiceWorkflowSwitchRow(
+                        sales = invoiceKey == "sales",
+                        current = InvoiceWorkflow.ORDER,
+                        hidden = state.editingVrNo != null || state.editLoading ||
+                            orderId.isNotBlank() || state.order != null,
+                        navController = navController,
+                    )
+                }
                 if (state.editLoading) {
                     com.example.cashbookbd.ui.components.FieldHint(text = "Loading the voucher…")
                 }
@@ -660,6 +671,87 @@ private fun LinesList(lines: List<InvoiceLine>, onRemove: (Int) -> Unit, total: 
                 Text(AmountFormat.format(total), fontWeight = AppFontWeight.Bold)
             }
         }
+    }
+}
+
+/**
+ * The web's InvoiceWorkflowSwitch, at the top of Sales / Purchase Invoice when
+ * Branch Setup -> Forms Setup is "Both — choose per invoice" for that side:
+ * Order Management (this form) or Tiles & Sanitary (TilesInvoiceScreen), the
+ * current one lit. Picking the other opens that screen in this one's place, as
+ * a fresh invoice. Shown on new invoices only ([hidden] while editing): the
+ * server refuses an update sent from the other form.
+ */
+@Composable
+internal fun InvoiceWorkflowSwitchRow(
+    sales: Boolean,
+    current: String,
+    hidden: Boolean,
+    navController: NavHostController,
+) {
+    val context = LocalContext.current
+    val api = remember { com.example.cashbookbd.di.ServiceLocator.provideWebApi(context.applicationContext) }
+    val session by remember {
+        com.example.cashbookbd.di.ServiceLocator.provideSessionManager(context.applicationContext)
+    }.state.collectAsStateWithLifecycle()
+    var variants by remember { mutableStateOf(InvoiceVariantCache.value) }
+    LaunchedEffect(session.settings?.branchId) {
+        variants = InvoiceVariantCache.load(api, session.settings?.branchId)
+    }
+    val both = if (sales) variants?.salesBoth == true else variants?.purchaseBoth == true
+    if (hidden || !both) return
+
+    val tilesRoute = if (sales) {
+        com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES
+    } else {
+        com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE
+    }
+    // The pattern the current screen is registered under, for popUpTo.
+    val currentRoute = if (current == InvoiceWorkflow.TILES) tilesRoute else Routes.INVOICE_VIEW
+    fun routeOf(workflow: String): String =
+        if (workflow == InvoiceWorkflow.TILES) tilesRoute else Routes.invoiceView(if (sales) "sales" else "purchase")
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = "Invoice Form",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = AppFontWeight.SemiBold,
+            color = MaterialTheme.appColors.textMuted,
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(InvoiceWorkflow.ORDER, InvoiceWorkflow.TILES).forEach { workflow ->
+                com.example.cashbookbd.ui.components.FilterChip(
+                    selected = workflow == current,
+                    onClick = {
+                        if (workflow != current) {
+                            navController.navigate(routeOf(workflow)) {
+                                popUpTo(currentRoute) { inclusive = true }
+                            }
+                        }
+                    },
+                    label = {
+                        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                            Text(
+                                text = InvoiceWorkflow.label(workflow),
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = InvoiceWorkflow.variantLabel(workflow),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                            )
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            text = "Switching starts a new invoice. Edit an existing one from its report.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textMuted,
+        )
     }
 }
 

@@ -414,5 +414,6 @@ private fun GeneralLedgerTableRow.editRow(): VoucherEditRow? {
         vrNo = voucherNo,
         isBankVoucher = isBankVoucher,
         isApproved = isApproved,
+        invoiceWorkflow = invoiceWorkflow,
     )
 }

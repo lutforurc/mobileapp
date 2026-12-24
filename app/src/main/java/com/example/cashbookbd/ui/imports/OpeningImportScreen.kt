@@ -495,6 +495,8 @@ fun OpeningImportScreen(
                     AppTextField(
                         values[f.key].orEmpty(), { values[f.key] = it }, label = f.header, caption = f.header,
                         keyboardType = if (f.numeric) KeyboardType.Decimal else KeyboardType.Text,
+                        // Only a customer opening is signed (web SIGNED_OPENING).
+                        allowNegative = kind == OpeningImportKind.CUSTOMER && f.key == "opening",
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

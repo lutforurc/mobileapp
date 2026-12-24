@@ -22,7 +22,10 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.VoucherEdit
 import com.example.cashbookbd.navigation.VoucherEditRow
+import com.example.cashbookbd.navigation.VoucherEditTarget
 import com.example.cashbookbd.ui.invoice.CurrentBranchCache
+import com.example.cashbookbd.ui.invoice.InvoiceVariantCache
+import com.example.cashbookbd.ui.invoice.InvoiceWorkflow
 import com.example.cashbookbd.ui.invoice.TilesBranch
 
 /** Who may edit which report row, and what Edit does — the web's Action column. */
@@ -43,15 +46,38 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
     val session by sessionManager.state.collectAsStateWithLifecycle()
     val branchApi = remember { ServiceLocator.provideWebApi(context.applicationContext) }
     var branchInfo by remember { mutableStateOf(CurrentBranchCache.value) }
+    var variants by remember { mutableStateOf(InvoiceVariantCache.value) }
     LaunchedEffect(session.settings?.branchId) {
         branchInfo = CurrentBranchCache.load(branchApi)
+        variants = InvoiceVariantCache.load(branchApi, session.settings?.branchId)
     }
-    return remember(session.permissions, session.settings, branchInfo) {
+    return remember(session.permissions, session.settings, branchInfo, variants) {
         VoucherRowEditor(
             canEdit = { row -> VoucherEdit.canEdit(session.permissions, row, session.settings, branchInfo?.isRealEstate == true) },
             onEdit = { row ->
                 val isTiles = TilesBranch.isTiles(session.settings, branchInfo)
-                VoucherEdit.open(navController, row, isTiles, branchInfo?.isRealEstate == true)?.let {
+                // Sales/Purchase reopen on the form the voucher was written on
+                // (invoice_workflow), as the web's report Edit links do.
+                val workflow = row.invoiceWorkflow.trim().lowercase()
+                val tilesFor: (VoucherEditTarget) -> Boolean = { target ->
+                    val preferred = when (target) {
+                        VoucherEditTarget.SALES -> variants?.sales
+                        VoucherEditTarget.PURCHASE -> variants?.purchase
+                        else -> null
+                    }
+                    if (preferred == null) {
+                        isTiles
+                    } else {
+                        InvoiceWorkflow.useTiles(
+                            preferred = preferred,
+                            isTiles = isTiles,
+                            inventorySystemId = session.settings?.inventorySystemId,
+                            requested = workflow.ifBlank { null },
+                            legacyEdit = !InvoiceWorkflow.isWorkflow(workflow),
+                        )
+                    }
+                }
+                VoucherEdit.open(navController, row, isTiles, branchInfo?.isRealEstate == true, tilesFor)?.let {
                     Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                 }
             },

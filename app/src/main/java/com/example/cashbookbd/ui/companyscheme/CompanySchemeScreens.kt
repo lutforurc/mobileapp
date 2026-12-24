@@ -175,6 +175,8 @@ data class SchemeReceivableUiState(
     val bank: SelectorOption? = null,
     val remarks: String = "",
     val isReceiving: Boolean = false,
+    /** The receipt the last Receive on this screen wrote, for its view button; cleared when the next Receive starts. */
+    val lastReceiptVrNo: String? = null,
     val markDate: SimpleDate = SimpleDate.today(),
     val isMarking: Boolean = false,
     val resetKey: Int = 0,
@@ -363,7 +365,7 @@ class SchemeReceivableViewModel(
             _uiState.update { it.copy(message = error) }
             return
         }
-        _uiState.update { it.copy(isReceiving = true) }
+        _uiState.update { it.copy(isReceiving = true, lastReceiptVrNo = null) }
         viewModelScope.launch {
             val body = JsonObject().apply {
                 addProperty("party_coa4_id", party!!.id)
@@ -385,6 +387,7 @@ class SchemeReceivableViewModel(
                     _uiState.update {
                         it.copy(
                             isReceiving = false, remarks = "", fillAmount = "",
+                            lastReceiptVrNo = vr.ifBlank { null },
                             message = r.data.jStr("message").ifBlank { "Received." } + if (vr.isNotBlank()) " ($vr)" else "",
                         )
                     }
@@ -610,7 +613,7 @@ fun CompanySchemeReceivableScreen(
                             )
                         }
                         if (state.showPick) {
-                            item { ReceivePanel(state, viewModel) }
+                            item { ReceivePanel(state, viewModel, onOpenVoucher = { openVoucher = it }) }
                         }
                     }
                 }
@@ -622,7 +625,11 @@ fun CompanySchemeReceivableScreen(
 }
 
 @Composable
-private fun ReceivePanel(state: SchemeReceivableUiState, viewModel: SchemeReceivableViewModel) {
+private fun ReceivePanel(
+    state: SchemeReceivableUiState,
+    viewModel: SchemeReceivableViewModel,
+    onOpenVoucher: (String) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // A lump sum: fill the ticks oldest-due first, then correct by hand.
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
@@ -646,6 +653,14 @@ private fun ReceivePanel(state: SchemeReceivableUiState, viewModel: SchemeReceiv
             isLoading = state.isReceiving,
             modifier = Modifier.fillMaxWidth(),
         )
+        // The receipt just written, shown in the voucher popup (the web prints it here).
+        state.lastReceiptVrNo?.let { vrNo ->
+            SecondaryButton(
+                text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} $vrNo",
+                onClick = { onOpenVoucher(vrNo) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         // Extend the ticked rows' due dates without editing the invoice.
         if (state.canMark) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {

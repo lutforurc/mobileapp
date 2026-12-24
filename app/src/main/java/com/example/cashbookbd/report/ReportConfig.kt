@@ -664,7 +664,7 @@ object ReportMenu {
             routeName = "ReportCashBankBook",
             webPath = "/reports/cash-book-two-column",
             // Web 8724f001: the same money as Cashbook, arranged with a bank
-            // column beside the cash one — deliberately the same permission.
+            // column beside the cash one. Its own key since web 588f649c.
             anyOf = listOf("bankbook.view"),
             endpointKey = "cashBankBook",
             method = ReportMethod.GET,
