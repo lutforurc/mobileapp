@@ -135,7 +135,7 @@
   "hotel-asset-purchase": {
     "title": "অ্যাসেট ও ইনভেন্টরি ক্রয়",
     "module": "Hotel",
-    "updated": "14/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "হোটেলের ফার্নিচার বা খরচের মাল এক ভাউচারে কেনা হয়, সাথে টাকা পরিশোধ।",
@@ -143,33 +143,33 @@
       { "heading": "ক্রয় লেখা", "menu": "Transaction → Asset & Inventory Purchase", "steps": ["Accounts Head, Select Item, Quantity ও Rate দিয়ে Add Item চাপুন।", "Payment Details-এ Cash, Bank বা Credit নির্বাচন করুন; Bank হলে Bank Account ও Cheque No দিন।", "Supplier ও Payment Amount দিন; Notes লিখুন।", "Save Transaction চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
       { "heading": "হিসাব", "steps": ["Cash/Bank হলে পরিশোধের ভাউচার ক্যাশ বা ব্যাংক বইয়ে যায়।", "Credit হলে পুরো বিল সরবরাহকারীর কাছে বাকি থাকে।", "Print দিয়ে ভাউচার ছাপা হয়।"] },
       { "heading": "কর্মচারীর অগ্রিম থেকে কেনা", "steps": ["কর্মচারী আগে নেওয়া অগ্রিমের টাকায় কিনে মেমো দিলে Payment Details-এ Advance নির্বাচন করুন।", "Employee-তে যিনি কিনেছেন তাঁকে নির্বাচন করুন; নামের পাশে তাঁর হাতে কত টাকা আছে দেখায়। Bought from-এ দোকানের নাম লিখতে পারেন।", "বিলের পুরো টাকা তাঁর অগ্রিম থেকে কমে; এই দিন ক্যাশ বা ব্যাংক থেকে কিছু যায় না।", "এই বিলের ছাপা কাগজে শিরোনাম Purchase from Employee Advance, সাথে কে কিনেছেন আর কোন দোকান থেকে।", "বিল অগ্রিমের চেয়ে বেশি হলেও Save হয়; বাড়তি টাকা তাঁর পাওনা থাকে, যা Transaction → Purchase Advance থেকে দেওয়া হয়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.accounts.transaction.create permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hotel.accounts.transaction.create permission থাকলে।", "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Payment Amount-এ আংশিক পরিশোধ এখনো চলে না — Cash/Bank হলে পুরো টাকা, Credit হলে শূন্য।" }
     ]
   },
   "hotel-payment-entry": {
     "title": "একাধিক খাতে পরিশোধ",
     "module": "Hotel",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক ভাউচারে একাধিক হিসাবের টাকা পরিশোধ করা হয়।",
     "sections": [
       { "heading": "পরিশোধ লেখা", "menu": "Transaction → Payment Entry", "steps": ["Account Heads-এ Account Head, Amount (Tk.) ও Notes দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Voucher No ও Notes লিখুন।", "Total Debit, Total Credit ও Total Payment মিলিয়ে Save Payment চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ payment.entry.create permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ payment.entry.create permission থাকলে।", "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "মোট debit ও credit সমান না হলে ভাউচার লেখা যাবে না।" }
     ]
   },
   "hotel-received-entry": {
     "title": "একাধিক খাতে আদায়",
     "module": "Hotel",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক ভাউচারে একাধিক হিসাবের টাকা গ্রহণ করা হয়।",
     "sections": [
       { "heading": "আদায় লেখা", "menu": "Transaction → Received Entry", "steps": ["Account Heads-এ Account Head, Received Amount (Tk.) ও Received From দিয়ে Add Row করুন।", "Cash বা Bank নির্বাচন করুন; Bank হলে Bank Account দিন।", "Notes লিখুন।", "Received Summary মিলিয়ে Save Received চাপুন।", "Print চাপলে এইমাত্র সেভ করা ভাউচার প্রিন্ট হয়। List চাপলে মাস অনুযায়ী এই ধরনের ভাউচারের তালিকা আসে; সারির Print আইকনে পুরনো ভাউচার আবার প্রিন্ট করা যায়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ received.entry.create permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ received.entry.create permission থাকলে।", "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Total Debit, Total Credit ও Total Received না মিললে ভাউচার লেখা যাবে না।" }
     ]
   }

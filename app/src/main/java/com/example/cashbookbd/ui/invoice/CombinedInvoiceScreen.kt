@@ -27,6 +27,7 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -134,6 +135,9 @@ data class CombinedInvoiceUiState(
     val message: String? = null,
     val isError: Boolean = false,
     val sessionExpired: Boolean = false,
+    /** The last save's two vouchers, each opened in the voucher popup (blank = none). */
+    val savedPurchaseVrNo: String = "",
+    val savedSalesVrNo: String = "",
 ) {
     val purchaseTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.purchaseTotal })
     val salesTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.salesTotal })
@@ -450,7 +454,7 @@ class CombinedInvoiceViewModel(
     fun submit() {
         val state = _uiState.value
         if (!state.canSubmit) return
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false) }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedPurchaseVrNo = "", savedSalesVrNo = "") }
         viewModelScope.launch {
             val result = invoiceRepository.submitCombined(
                 supplier = state.supplier!!,
@@ -478,8 +482,10 @@ class CombinedInvoiceViewModel(
                         customer = it.customer,
                         // Their product lists go with them; the pick does not.
                         trackedProducts = it.trackedProducts,
-                        message = result.data,
+                        message = result.data.message,
                         isError = false,
+                        savedPurchaseVrNo = result.data.purchaseVrNo,
+                        savedSalesVrNo = result.data.salesVrNo,
                     )
                 }
                 is Resource.Error -> _uiState.update {
@@ -696,6 +702,22 @@ fun CombinedInvoiceScreen(
                 isError = state.isError,
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
+
+            // The saved vouchers, each in the voucher popup (web: the numbers in
+            // the saved message). One button per voucher, its number beside it.
+            var openVoucher by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+            listOf(state.savedPurchaseVrNo, state.savedSalesVrNo).filter { it.isNotBlank() }.forEach { vrNo ->
+                SecondaryButton(
+                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open) + " " + vrNo,
+                    onClick = { openVoucher = vrNo },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenGutter, vertical = 4.dp),
+                )
+            }
+            openVoucher?.let {
+                com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null })
+            }
 
             FormBottomBar(
                 summary = {

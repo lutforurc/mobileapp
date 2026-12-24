@@ -28,7 +28,8 @@ import java.io.InterruptedIOException
  * the same two-step the branch transfer's guard uses.
  */
 sealed interface InvoiceOutcome {
-    data class Saved(val message: String) : InvoiceOutcome
+    /** [vrNo]: the saved voucher's number, blank when the reply named none. */
+    data class Saved(val message: String, val vrNo: String = "") : InvoiceOutcome
     data class StockShortage(val warning: StockShortageWarning) : InvoiceOutcome
 }
 
@@ -269,7 +270,7 @@ class InvoiceRepository(
                     "You do not have permission for this action."
                 )
             }
-            parseResult(response.answer())
+            parseResult(response.answer(), editedVrNo = edit?.vrNo.orEmpty())
         } catch (e: InterruptedIOException) {
             Resource.Error(SAVE_TIMED_OUT, isAmbiguous = true)
         } catch (e: IOException) {
@@ -311,7 +312,7 @@ class InvoiceRepository(
         combinedNumber: String? = null,
         /** A "separate" entry's own two notes, sent back as loaded. */
         legNotes: Pair<String, String>? = null,
-    ): Resource<String> = withContext(ioDispatcher) {
+    ): Resource<CombinedSaved> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             combinedNumber?.let { addProperty("combined_number", it) }
             legNotes?.let { (purchase, sales) ->
@@ -419,7 +420,7 @@ class InvoiceRepository(
     }
 
     /** Success carries both voucher numbers at `data.data`; surface them together. */
-    private fun parseCombinedResult(root: JsonElement?): Resource<String> {
+    private fun parseCombinedResult(root: JsonElement?): Resource<CombinedSaved> {
         val obj = root?.takeIf { it.isJsonObject }?.asJsonObject
             ?: return Resource.Error("Invalid response from server.")
         val success = obj.get("success")?.takeUnless { it.isJsonNull }?.asBoolean
@@ -436,7 +437,13 @@ class InvoiceRepository(
             purchaseVr?.let { "Purchase Vr: $it" },
             salesVr?.let { "Sales Vr: $it" },
         ).joinToString("  •  ")
-        return Resource.Success(vouchers.ifBlank { message ?: "Combined invoice saved successfully." })
+        return Resource.Success(
+            CombinedSaved(
+                message = vouchers.ifBlank { message ?: "Combined invoice saved successfully." },
+                purchaseVrNo = purchaseVr?.trim().orEmpty(),
+                salesVrNo = salesVr?.trim().orEmpty(),
+            ),
+        )
     }
 
     /** Normal Sales/Purchase invoice body (`products` array). */
@@ -627,7 +634,12 @@ class InvoiceRepository(
     }
 
     /** Reads a voucher/success message; a false `success` (or error message) fails. */
-    private fun parseResult(root: JsonElement?): Resource<InvoiceOutcome> {
+    /**
+     * [editedVrNo] is the number an update was opened by: the updates answer
+     * `foundData([])` with no number, so the saved voucher is that one — unless
+     * the reply names a new number (a paid-off credit voucher is renumbered).
+     */
+    private fun parseResult(root: JsonElement?, editedVrNo: String = ""): Resource<InvoiceOutcome> {
         val obj = root?.takeIf { it.isJsonObject }?.asJsonObject
             ?: return Resource.Error("Invalid response from server.")
 
@@ -654,7 +666,8 @@ class InvoiceRepository(
                     !vrNo.isNullOrBlank() -> "Voucher No.: $vrNo"
                     message != null -> message
                     else -> "Invoice saved successfully."
-                }
+                },
+                vrNo = vrNo?.trim()?.ifBlank { null } ?: editedVrNo.trim(),
             )
         )
     }
@@ -665,3 +678,10 @@ class InvoiceRepository(
         return el.asString.trim().ifBlank { null }
     }
 }
+
+/** A saved combined invoice: the banner text and its two voucher numbers (blank when not sent). */
+data class CombinedSaved(
+    val message: String,
+    val purchaseVrNo: String = "",
+    val salesVrNo: String = "",
+)

@@ -842,6 +842,7 @@
     <string name="voucher_view_credit">Credit</string>
     <string name="voucher_view_prepared_by">Prepared by</string>
     <string name="voucher_view_approved_by">Approved by</string>
+    <string name="voucher_view_open">View voucher</string>
     <string name="voucher_view_free">Free</string>
     <string name="voucher_view_material_issue">%1$s is a material issue. Open Inventory → Material Issue to see its challan.</string>
 </resources>

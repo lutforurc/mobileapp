@@ -95,7 +95,7 @@ class TransactionFormViewModel(
 
     /** Loads [vrNo] into the form; Save then rewrites it in place. */
     private suspend fun loadForEdit(vrNo: String) {
-        _uiState.update { it.copy(editLoading = true) }
+        _uiState.update { it.copy(editLoading = true, savedVoucherNo = null) }
         if (spec?.kind == com.example.cashbookbd.transaction.TxnKind.EMPLOYEE_LOAN) {
             when (val r = transactionRepository.loadEmployeeLoan(vrNo)) {
                 is Resource.Success -> {
@@ -317,7 +317,7 @@ class TransactionFormViewModel(
         val state = _uiState.value
         if (!state.canSubmit) return
 
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false) }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVoucherNo = null) }
         viewModelScope.launch {
             val loan = loanEdit
             val result = if (state.isBankBatch) {
@@ -363,6 +363,10 @@ class TransactionFormViewModel(
                         isSubmitting = false,
                         message = result.data,
                         isError = false,
+                        // The voucher just written, for the View voucher popup.
+                        // An Employee Loan is not a voucher the popup reads.
+                        savedVoucherNo = if (currentSpec.kind == com.example.cashbookbd.transaction.TxnKind.EMPLOYEE_LOAN) null
+                        else com.example.cashbookbd.data.repository.savedVoucherNo(result.data),
                         selections = if (it.isBankBatch) {
                             it.selections.filterKeys { k -> k == "bank" }
                         } else {

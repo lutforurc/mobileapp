@@ -59,6 +59,12 @@ data class TransactionFormUiState(
     /** Transient result banner; [isError] chooses success vs error styling. */
     val message: String? = null,
     val isError: Boolean = false,
+    /**
+     * The voucher the last save wrote (read from the save's answer), for the
+     * "View voucher" popup; null until a save, and cleared when the next save
+     * or an edit starts.
+     */
+    val savedVoucherNo: String? = null,
 
     val sessionExpired: Boolean = false,
 ) {

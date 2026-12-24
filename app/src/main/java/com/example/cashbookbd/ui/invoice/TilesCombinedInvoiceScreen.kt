@@ -19,9 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -32,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jBool
@@ -61,6 +66,7 @@ import com.example.cashbookbd.ui.components.FormHeroFigure
 import com.example.cashbookbd.ui.components.FormMessage
 import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
+import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
@@ -159,6 +165,9 @@ data class TilesCombinedUiState(
     val redirect: Pair<VoucherEditTarget, String>? = null,
 
     val shortage: StockShortageWarning? = null,
+    /** The two vouchers the last Save wrote: each offers "View voucher" until the next entry starts. */
+    val savedPurchaseVrNo: String? = null,
+    val savedSalesVrNo: String? = null,
     val isSubmitting: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
@@ -411,6 +420,8 @@ class TilesCombinedInvoiceViewModel(
                 editingLine = null,
                 qty = "",
                 message = null,
+                savedPurchaseVrNo = null,
+                savedSalesVrNo = null,
             )
         }
     }
@@ -499,6 +510,8 @@ class TilesCombinedInvoiceViewModel(
                         }
                         else -> {
                             val d = res.jPayload()
+                            val purchaseVr = d.jStr("purchase_vr_no").ifBlank { null }
+                            val salesVr = d.jStr("sales_vr_no").ifBlank { null }
                             val vrs = listOfNotNull(
                                 d.jStr("purchase_vr_no").takeIf { it.isNotBlank() }?.let { "Purchase: $it" },
                                 d.jStr("sales_vr_no").takeIf { it.isNotBlank() }?.let { "Sales: $it" },
@@ -512,6 +525,8 @@ class TilesCombinedInvoiceViewModel(
                                     notesApplyTo = it.notesApplyTo,
                                     product = it.product, purchaseRate = it.purchaseRate, salesRate = it.salesRate,
                                     message = vrs.ifBlank { WebApi.messageOf(res).ifBlank { "Saved successfully." } },
+                                    savedPurchaseVrNo = purchaseVr,
+                                    savedSalesVrNo = salesVr,
                                 )
                             }
                             // The bill just saved now sits inside both running balances.
@@ -530,6 +545,7 @@ class TilesCombinedInvoiceViewModel(
 
     fun dismissShortage() = _uiState.update { it.copy(shortage = null) }
     fun confirmShortage() = submit(allowNegative = true)
+    fun dismissSavedVouchers() = _uiState.update { it.copy(savedPurchaseVrNo = null, savedSalesVrNo = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     private fun JsonObject.text(key: String, value: String?) {
@@ -581,6 +597,11 @@ fun TilesCombinedInvoiceScreen(
     }
 
     UnsavedChangesGuard(dirty = !state.isSubmitting && state.lines.isNotEmpty())
+
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = voucherNo, onDismiss = { openVoucher = null })
+    }
 
     state.shortage?.let {
         StockShortageDialog(warning = it, action = "sell", onCancel = viewModel::dismissShortage, onContinue = viewModel::confirmShortage)
@@ -740,6 +761,25 @@ fun TilesCombinedInvoiceScreen(
                 isError = state.isError,
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
+            // One button per voucher the save wrote, each opening its own.
+            if (state.savedPurchaseVrNo != null || state.savedSalesVrNo != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOfNotNull(state.savedPurchaseVrNo, state.savedSalesVrNo).forEach { vrNo ->
+                            SecondaryButton(
+                                text = "${stringResource(R.string.voucher_view_open)} $vrNo",
+                                onClick = { openVoucher = vrNo },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    LinkButton(text = stringResource(R.string.common_close), onClick = viewModel::dismissSavedVouchers)
+                }
+            }
             FormBottomBar(
                 summary = { FormBarFigure(label = "Purchase Tk.", value = AmountFormat.format(state.purchaseTotal)) },
             ) {

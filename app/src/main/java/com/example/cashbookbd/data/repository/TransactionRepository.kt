@@ -30,6 +30,16 @@ internal const val SAVE_TIMED_OUT =
     "The server took too long to answer, so it is not known whether this was saved. Check the list before trying again."
 
 /**
+ * The voucher number inside a save's success text (web extractVoucherNo).
+ * The voucher stores answer with a sentence, not a field, and in several
+ * wordings: "Voucher No. 2-260200001", "Received Vr. No. …", "Journal
+ * Completed. Vr. No. …", "… Updated Successfully". The number itself is
+ * matched, not the wording. Null when the text names no voucher.
+ */
+fun savedVoucherNo(text: String?): String? =
+    text?.let { Regex("""\b\d+-\d+\b""").find(it)?.value }
+
+/**
  * The answer's JSON the way [WebApi.postEnvelope] reads it: body(), else a
  * non-2xx errorBody(). A refusal that is not itself `success: false` (Laravel's
  * 422 `{message, errors}`, a 500) becomes one carrying the server's own words,

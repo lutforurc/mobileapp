@@ -29,11 +29,50 @@ class VoucherViewRepository(private val api: WebApi) {
         val body = JsonObject().apply { addProperty("voucher_no", voucherNo) }
         return when (val result = api.post(PATH, body)) {
             is Resource.Success -> {
-                Resource.Success(parse(result.data.jPayload()))
+                val data = result.data.jPayload()
+                val view = parse(data)
+                Resource.Success(if (view.lines.isEmpty()) withStockSlipLines(view, data) else view)
             }
             is Resource.Error -> result
             Resource.Loading -> Resource.Loading
         }
+    }
+
+    /**
+     * Product In (25-) and Product Out (26-) keep their lines in their own
+     * tables, which invoice-print never loads. The web prints their slips from
+     * `product-in/details/{id}?by=trx` / `product-out/details/{id}?by=trx`
+     * (VoucherPrintRegistry.printStockSlip), the id being the voucher's own,
+     * which invoice-print has just handed back. A failure there leaves the
+     * popup with the accounting entries alone, as before.
+     */
+    private suspend fun withStockSlipLines(view: VoucherView, data: JsonObject): VoucherView {
+        val prefix = view.number.substringBefore('-').trim().toIntOrNull()
+        val path = when (prefix) {
+            25 -> "product-in/details"
+            26 -> "product-out/details"
+            else -> return view
+        }
+        val id = data.jStr("id").takeIf { it.isNotBlank() } ?: return view
+        val result = api.get("$path/$id", mapOf("by" to "trx"))
+        val details = (result as? Resource.Success)?.data?.jPayload()?.jObjs("details").orEmpty()
+        if (details.isEmpty()) return view
+        val lines = details.map { line ->
+            val quantity = line.jNum("quantity")
+            // Product In names its rate and line value; Product Out only the
+            // line's cost, which FIFO decided when it was posted.
+            val amount = line.jNumOrNull("value") ?: line.jNum("cost")
+            val price = line.jNumOrNull("rate") ?: if (quantity != 0.0) amount / quantity else 0.0
+            VoucherLine(
+                name = line.jStr("product_name"),
+                unit = line.jStr("unit_name"),
+                quantity = quantity,
+                price = price,
+                amount = amount,
+                serial = line.jStr("note"),
+            )
+        }
+        return view.copy(lines = lines, total = lines.sumOf { it.amount })
     }
 
     private fun parse(d: JsonObject): VoucherView {

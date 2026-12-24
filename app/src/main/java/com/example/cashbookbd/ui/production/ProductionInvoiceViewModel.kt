@@ -64,6 +64,8 @@ data class ProductionInvoiceUiState(
     val sessionExpired: Boolean = false,
     val canWrite: Boolean = false,
     val shortage: ProductionShortage? = null,
+    /** The voucher just saved (or updated), for "View voucher"; kept across Reset. */
+    val lastSavedVrNo: String = "",
 ) {
     val total: Double
         get() = lines.sumOf { (it.qty.toDoubleOrNull() ?: 0.0) * (it.price.toDoubleOrNull() ?: 0.0) }
@@ -315,9 +317,11 @@ class ProductionInvoiceViewModel(
                         ProductionInvoiceMode.SALE -> "Sale saved"
                         ProductionInvoiceMode.SALES_RETURN -> "Return saved"
                     }
+                    val savedNo = vrNo.ifBlank { state.editingVrNo }
                     _uiState.update {
                         it.copy(
                             isSaving = false,
+                            lastSavedVrNo = savedNo,
                             message = body.str("message").ifBlank {
                                 if (vrNo.isBlank()) saved else "$saved — $vrNo"
                             },
@@ -380,6 +384,7 @@ class ProductionInvoiceViewModel(
                             },
                             editingMtmId = found.mtmId,
                             editingVrNo = found.vrNo.ifBlank { no },
+                            lastSavedVrNo = "",
                             message = "Editing ${found.vrNo.ifBlank { no }}",
                             error = null,
                         )

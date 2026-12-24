@@ -842,6 +842,7 @@
     <string name="voucher_view_credit">ক্রেডিট</string>
     <string name="voucher_view_prepared_by">প্রস্তুতকারী</string>
     <string name="voucher_view_approved_by">অনুমোদনকারী</string>
+    <string name="voucher_view_open">ভাউচার দেখুন</string>
     <string name="voucher_view_free">ফ্রি</string>
     <string name="voucher_view_material_issue">%1$s একটি ম্যাটেরিয়াল ইস্যু। এর চালান দেখতে Inventory → Material Issue খুলুন।</string>
 </resources>

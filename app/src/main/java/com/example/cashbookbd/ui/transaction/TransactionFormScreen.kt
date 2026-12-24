@@ -87,6 +87,10 @@ fun TransactionFormScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { vrNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = vrNo, onDismiss = { openVoucher = null })
+    }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -273,6 +277,18 @@ fun TransactionFormScreen(
                 isError = state.isError,
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
+
+            // The web prints the voucher it just saved; here the saved voucher
+            // opens in a popup, until the next save or edit starts.
+            state.savedVoucherNo?.let { vrNo ->
+                SecondaryButton(
+                    text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} — $vrNo",
+                    onClick = { openVoucher = vrNo },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenGutter),
+                )
+            }
 
             // While Save is off, the bar names what it is waiting for.
             val missing = state.saveBlocker()

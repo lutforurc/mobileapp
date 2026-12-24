@@ -22,7 +22,9 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -297,6 +299,7 @@ fun HotelAssetPurchaseScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
@@ -317,16 +320,26 @@ fun HotelAssetPurchaseScreen(
                             Modifier.fillMaxWidth().border(1.dp, MaterialTheme.appColors.success, MaterialTheme.shapes.small).padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                "Saved — voucher ${state.savedVoucher}. " + when (state.savedMode) {
-                                    "credit" -> "It is owed to the supplier — see the Supplier Ledger."
-                                    "bank" -> "It is in the bank book and the ledger like any other payment."
-                                    else -> "It is in the cash book and the ledger like any other payment."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.textOnScreen,
-                                modifier = Modifier.weight(1f),
-                            )
+                            androidx.compose.foundation.layout.Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    "Saved — voucher ${state.savedVoucher}. " + when (state.savedMode) {
+                                        "credit" -> "It is owed to the supplier — see the Supplier Ledger."
+                                        "bank" -> "It is in the bank book and the ledger like any other payment."
+                                        else -> "It is in the cash book and the ledger like any other payment."
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.appColors.textOnScreen,
+                                )
+                                // The web's "Print <no>": here the voucher opens in a popup.
+                                com.example.cashbookbd.ui.components.SecondaryButton(
+                                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open),
+                                    onClick = { openVoucher = state.savedVoucher },
+                                    compact = true,
+                                )
+                            }
                             LinkButton(text = "✕", onClick = viewModel::dismissSaved)
                         }
                     }
@@ -447,6 +460,13 @@ fun HotelAssetPurchaseScreen(
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
     }
 }
 

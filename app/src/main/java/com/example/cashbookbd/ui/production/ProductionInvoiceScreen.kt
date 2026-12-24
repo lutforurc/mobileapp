@@ -28,7 +28,9 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +81,7 @@ fun ProductionInvoiceScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val invoiceRepository = remember { ServiceLocator.provideInvoiceRepository(context) }
 
@@ -399,6 +402,15 @@ fun ProductionInvoiceScreen(
                             onClick = viewModel::reset,
                         )
                     }
+                    // The web's Print for the invoice just saved; here it opens
+                    // the voucher in a popup.
+                    if (state.lastSavedVrNo.isNotBlank()) {
+                        SecondaryButton(
+                            text = stringResource(R.string.voucher_view_open),
+                            onClick = { openVoucher = state.lastSavedVrNo },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     if (!state.canWrite) {
                         Text(
                             text = "You can read this screen but not save the permission is not granted.",
@@ -428,6 +440,13 @@ fun ProductionInvoiceScreen(
                 }
             },
             dismissButton = { LinkButton(text = "Cancel", onClick = viewModel::dismissShortage) },
+        )
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
         )
     }
 }

@@ -34,6 +34,12 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
+import com.example.cashbookbd.ui.components.SecondaryButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -100,6 +106,14 @@ fun InvoiceFormScreen(
             action = "sell",
             onCancel = viewModel::dismissShortage,
             onContinue = viewModel::confirmShortage,
+        )
+    }
+
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
         )
     }
 
@@ -296,6 +310,17 @@ fun InvoiceFormScreen(
                 isError = state.isError,
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
+
+            // The voucher just saved, shown in the popup until the next entry starts.
+            state.savedVrNo?.let { vrNo ->
+                SecondaryButton(
+                    text = stringResource(R.string.voucher_view_open),
+                    onClick = { openVoucher = vrNo },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenGutter, vertical = 4.dp),
+                )
+            }
 
             FormBottomBar(
                 summary = {

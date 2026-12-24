@@ -21,6 +21,10 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +71,8 @@ fun OrderWithTransactionScreen(
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // The web prints a voucher from its Chal. No.; here it opens in a popup.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(uiState.sessionExpired) {
         if (uiState.sessionExpired) {
@@ -93,11 +99,18 @@ fun OrderWithTransactionScreen(
             )
             HorizontalDivider(color = MaterialTheme.appColors.divider)
             Box(modifier = Modifier.weight(1f)) {
-                Results(state = uiState, onRetry = viewModel::apply)
+                Results(state = uiState, onRetry = viewModel::apply, onOpenVoucher = { openVoucher = it })
                 // Over the result, not in it: the last one stays put while it reloads.
                 LoadingOverlay(uiState.isReportLoading && uiState.report != null)
             }
         }
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
     }
 }
 
@@ -159,7 +172,11 @@ private fun FilterCard(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun Results(state: OrderWithTransactionUiState, onRetry: () -> Unit) {
+private fun Results(
+    state: OrderWithTransactionUiState,
+    onRetry: () -> Unit,
+    onOpenVoucher: (String) -> Unit,
+) {
     when {
         state.isReportLoading && state.report == null -> CenterBox {
             LoadingState()
@@ -185,17 +202,17 @@ private fun Results(state: OrderWithTransactionUiState, onRetry: () -> Unit) {
             )
         }
 
-        else -> ReportContent(report = state.report)
+        else -> ReportContent(report = state.report, onOpenVoucher = onOpenVoucher)
     }
 }
 
 @Composable
-private fun ReportContent(report: OrderTransactionReport) {
+private fun ReportContent(report: OrderTransactionReport, onOpenVoucher: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         OrderSummaryTiles(report = report)
         Spacer(Modifier.height(12.dp))
         Box(modifier = Modifier.weight(1f)) {
-            TransactionTable(report = report)
+            TransactionTable(report = report, onOpenVoucher = onOpenVoucher)
         }
     }
 }
@@ -267,12 +284,12 @@ private val COL_DISCOUNT = 104.dp
 private val COL_PAYMENT = 110.dp
 private val COL_BALANCE = 120.dp
 
-private fun orderColumns(paymentHeader: String) = listOf(
+private fun orderColumns(paymentHeader: String, onOpenVoucher: (String) -> Unit) = listOf(
     ReportColumn<OrderTransactionRow>("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { _, i ->
         cellText((i + 1).toString(), align = TextAlign.Center)
     },
     ReportColumn<OrderTransactionRow>("CHAL. NO. & DATE", ReportColWidth.Fixed(COL_CHALLAN)) { r, _ ->
-        ReportTableCell.Slot { ChallanCell(r) }
+        ReportTableCell.Slot { ChallanCell(r, onOpenVoucher) }
     },
     ReportColumn<OrderTransactionRow>("PRODUCT & DETAILS", ReportColWidth.Fixed(COL_PRODUCT)) { r, _ ->
         ReportTableCell.Slot { ProductCell(r) }
@@ -298,9 +315,9 @@ private fun orderColumns(paymentHeader: String) = listOf(
 )
 
 @Composable
-private fun TransactionTable(report: OrderTransactionReport) {
+private fun TransactionTable(report: OrderTransactionReport, onOpenVoucher: (String) -> Unit) {
     ReportTable(
-        columns = orderColumns(report.paymentHeader),
+        columns = orderColumns(report.paymentHeader, onOpenVoucher),
         data = report.rows,
         footerRows = footerRows(report),
         noDataMessage = "No order transaction data found.",
@@ -326,13 +343,19 @@ private fun footerRows(report: OrderTransactionReport): List<List<ReportFooterCe
 
 /** Chal no over its date, the two-line cell of the web table. */
 @Composable
-private fun ChallanCell(row: OrderTransactionRow) {
+private fun ChallanCell(row: OrderTransactionRow, onOpenVoucher: (String) -> Unit) {
     val onScreen = MaterialTheme.colorScheme.onBackground
-    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+    // A real voucher number opens the voucher; "-" (none) stays plain text.
+    val tappable = row.challanNo.isNotBlank() && row.challanNo != "-"
+    Column(
+        modifier = Modifier
+            .then(if (tappable) Modifier.clickable { onOpenVoucher(row.challanNo) } else Modifier)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+    ) {
         Text(
             text = row.challanNo,
             style = MaterialTheme.typography.bodySmall,
-            color = onScreen,
+            color = if (tappable) MaterialTheme.colorScheme.primary else onScreen,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

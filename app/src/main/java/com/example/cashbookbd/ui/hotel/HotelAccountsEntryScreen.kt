@@ -21,7 +21,11 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -135,6 +139,8 @@ data class HotelEntryUiState(
     val resetKey: Int = 0,
     val message: String? = null,
     val sessionExpired: Boolean = false,
+    /** The voucher just written, for "View voucher" (the web's Print). */
+    val lastVrNo: String = "",
 ) {
     val isCash: Boolean get() = mode.id == "cash"
     val total: Double get() = rows.sumOf { it.amount.toDoubleOrNull() ?: 0.0 }
@@ -227,7 +233,7 @@ class HotelEntryViewModel(
                 is Resource.Success -> {
                     val vr = r.data.jPayload().jStr("vr_no")
                     reset()
-                    _uiState.update { it.copy(isSaving = false, message = "Voucher $vr saved") }
+                    _uiState.update { it.copy(isSaving = false, message = "Voucher $vr saved", lastVrNo = vr) }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(isSaving = false, message = r.message.ifBlank { "Could not save" }, sessionExpired = r.isUnauthorized)
@@ -261,6 +267,7 @@ fun HotelAccountsEntryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
@@ -351,9 +358,26 @@ fun HotelAccountsEntryScreen(
                         )
                     }
                 }
+                // The web's "Print <no>" for the voucher just saved: here a popup.
+                if (state.lastVrNo.isNotBlank()) {
+                    item {
+                        SecondaryButton(
+                            text = stringResource(R.string.voucher_view_open),
+                            onClick = { openVoucher = state.lastVrNo },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
     }
 }
 

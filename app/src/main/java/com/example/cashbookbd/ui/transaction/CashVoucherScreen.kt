@@ -29,6 +29,9 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -231,6 +234,11 @@ data class CashVoucherUiState(
     val isSubmitting: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
+    /**
+     * The voucher the last save wrote (read from the save's answer), for the
+     * "View voucher" popup; cleared when the next save or a search starts.
+     */
+    val savedVoucherNo: String? = null,
     val sessionExpired: Boolean = false,
 ) {
     val total: Double get() = lines.sumOf { it.amount }
@@ -530,7 +538,7 @@ class CashVoucherViewModel(
             _uiState.update { it.copy(message = "Please enter a search value.", isError = true) }
             return
         }
-        _uiState.update { it.copy(isSearching = true) }
+        _uiState.update { it.copy(isSearching = true, savedVoucherNo = null) }
         viewModelScope.launch {
             val endpoint = if (variant == CashVoucherVariant.HEAD_OFFICE) {
                 spec.headOfficeEditEndpoint
@@ -648,7 +656,7 @@ class CashVoucherViewModel(
     fun submit() {
         val state = _uiState.value
         if (!state.canSave) return
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false) }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVoucherNo = null) }
         viewModelScope.launch {
             val result = when (state.variant) {
                 CashVoucherVariant.HEAD_OFFICE -> {
@@ -688,6 +696,8 @@ class CashVoucherViewModel(
                         isSubmitting = false,
                         message = result.data,
                         isError = false,
+                        // The voucher just written, for the View voucher popup.
+                        savedVoucherNo = com.example.cashbookbd.data.repository.savedVoucherNo(result.data),
                         lines = emptyList(),
                         account = null,
                         order = null,
@@ -777,6 +787,10 @@ fun CashVoucherScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { vrNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = vrNo, onDismiss = { openVoucher = null })
+    }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -962,6 +976,18 @@ fun CashVoucherScreen(
                 isError = state.isError,
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
+
+            // The web prints the voucher it just saved; here the saved voucher
+            // opens in a popup, until the next save or voucher search starts.
+            state.savedVoucherNo?.let { vrNo ->
+                SecondaryButton(
+                    text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} — $vrNo",
+                    onClick = { openVoucher = vrNo },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = ScreenGutter),
+                )
+            }
 
             FormBottomBar(
                 summary = {

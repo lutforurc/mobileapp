@@ -104,6 +104,11 @@ data class InvoiceFormUiState(
     val message: String? = null,
     val isError: Boolean = false,
     /**
+     * The voucher the last save stored (or the update rewrote): non-null shows
+     * "View voucher", until the next entry starts.
+     */
+    val savedVrNo: String? = null,
+    /**
      * Non-null shows the stock-shortage question: which products are short and
      * by how much, with Continue re-posting the held invoice (allow_negative)
      * unless the branch blocks such a sale outright.
