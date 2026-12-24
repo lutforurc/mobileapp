@@ -136,12 +136,22 @@ fun AddCoaL3Screen(
                         caption = "Name",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    // AddCoaL3.tsx:247-258 (BilingualInput): the Bangla box shows only with a local language.
+                    if (state.localLanguageEnabled) {
+                        AppTextField(
+                            value = state.nameLocal,
+                            onValueChange = viewModel::onNameLocal,
+                            label = "Enter name",
+                            caption = "Name (Bangla)",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                     if (!state.canSave && !state.isSaving) {
                         Text(
                             text = if (state.sources.isEmpty()) {
-                                "CoA Level 2 and Name are required."
+                                if (state.localLanguageEnabled) "CoA Level 2, Name and Name (Bangla) are required." else "CoA Level 2 and Name are required."
                             } else {
-                                "CoA Level 2, Source and Name are required."
+                                if (state.localLanguageEnabled) "CoA Level 2, Source, Name and Name (Bangla) are required." else "CoA Level 2, Source and Name are required."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.appColors.textOnScreenMuted,

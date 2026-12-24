@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.lpg
 
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -656,6 +658,11 @@ fun LpgVoucherListScreen(navController: NavHostController, onLogout: () -> Unit)
     var rows by remember { mutableStateOf<List<JsonObject>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // The row Delete (web LpgVoucherList.tsx:78-90, 185-187).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val session by remember { ServiceLocator.provideSessionManager(context) }.state.collectAsStateWithLifecycle()
+    var toDelete by remember { mutableStateOf<JsonObject?>(null) }
+    var deleting by remember { mutableStateOf(false) }
 
     fun load(next: Int = page) {
         loading = true
@@ -685,18 +692,70 @@ fun LpgVoucherListScreen(navController: NavHostController, onLogout: () -> Unit)
     ReloadOnResume { load() }
 
     val typeWords = (1..7).associateWith { stringResource(lpgTypeLabel(it)) }
+    val kindWords = listOf("refill", "package", "cylinder_only", "empty_in", "empty_out", "full_in", "full_out", "item", "damaged")
+        .associateWith { kindLabel(it) }
+    val openingWord = stringResource(R.string.lpg_opening_row)
+    val editWord = stringResource(R.string.lpg_edit)
+    val deleteWord = stringResource(R.string.lpg_delete)
+    // Openings (no mtm_id) and the owed opening (type 7) change only on the
+    // Opening screens; the rest behind their type's permission (web :157).
+    fun canChange(r: JsonObject): Boolean {
+        val type = r.jInt("type") ?: 0
+        return r.jLong("mtm_id") != null && type != 7 && Permissions.has(session.permissions, LpgMenu.typePermission(type))
+    }
     val end = TextAlign.End
     val columns = listOf(
         ReportColumn<JsonObject>(stringResource(R.string.lpg_vr_no).uppercase(), ReportColWidth.Fixed(130.dp)) { r, _ ->
-            ReportTableCell.Slot { LinkButton(text = r.jStr("vr_no").ifBlank { "#" + r.jStr("id") }, onClick = { r.jLong("id")?.let { navController.navigate(LpgMenu.view(it)) } }) }
+            // A row with no voucher of its own is an opening (web :164).
+            val label = r.jStr("vr_no").ifBlank { if (r.jLong("mtm_id") != null) "#" + r.jStr("id") else openingWord }
+            ReportTableCell.Slot { LinkButton(text = label, onClick = { r.jLong("id")?.let { navController.navigate(LpgMenu.view(it)) } }) }
         },
         ReportColumn<JsonObject>(stringResource(R.string.lpg_date).uppercase(), ReportColWidth.Fixed(95.dp)) { r, _ -> cellText(r.jStr("vr_date")) },
         ReportColumn<JsonObject>(stringResource(R.string.lpg_type).uppercase(), ReportColWidth.Fixed(120.dp)) { r, _ -> cellText(typeWords[r.jInt("type") ?: 0] ?: r.jStr("type_label")) },
         ReportColumn<JsonObject>(stringResource(R.string.lpg_party).uppercase(), ReportColWidth.Fixed(160.dp)) { r, _ ->
-            cellText(r.jStr("party_name").ifBlank { r.jStr("customer_name") }.ifBlank { "-" })
+            cellText(r.jStr("customer_name").ifBlank { r.jStr("party_name") }.ifBlank { "-" })
         },
-        ReportColumn<JsonObject>(stringResource(R.string.lpg_total).uppercase(), ReportColWidth.Fixed(100.dp), end) { r, _ -> cellText(lpgMoney(r.jNum("total")), bold = true) },
-        ReportColumn<JsonObject>(stringResource(R.string.lpg_paid).uppercase(), ReportColWidth.Fixed(100.dp), end) { r, _ -> cellText(lpgMoney(r.jNum("paid"))) },
+        // What moved, line by line (web :167-175): brand, size, kind × qty.
+        ReportColumn<JsonObject>(stringResource(R.string.lpg_cylinders_heading).uppercase(), ReportColWidth.Fixed(220.dp)) { r, _ ->
+            val text = r.jObjs("lines").joinToString(", ") { l ->
+                val kind = l.jStr("kind")
+                if (kind == "item") "${l.jStr("product_name")} ×${lpgQty(l.jNum("qty"), dash = false)}"
+                else listOf(l.jStr("brand_name"), l.jStr("size_name"), kindWords[kind] ?: kind)
+                    .filter { it.isNotBlank() }.joinToString(" ") + " ×" + lpgQty(l.jNum("qty"), dash = false)
+            }.ifBlank { "-" }
+            cellText(text, maxLines = 3)
+        },
+        ReportColumn<JsonObject>(stringResource(R.string.lpg_total).uppercase(), ReportColWidth.Fixed(100.dp), end) { r, _ ->
+            cellText(if (r.jNum("total") != 0.0) lpgMoney(r.jNum("total")) else "-", bold = true)
+        },
+        ReportColumn<JsonObject>(stringResource(R.string.lpg_actions).uppercase(), ReportColWidth.Fixed(96.dp), TextAlign.Center) { r, _ ->
+            val id = r.jLong("id")
+            val edit = id?.let { LpgMenu.editRoute(r.jInt("type") ?: 0, it, r.jLong("mtm_id") != null) }
+            if (id == null || !canChange(r)) {
+                ReportTableCell.Empty
+            } else {
+                ReportTableCell.Slot {
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (edit != null) {
+                            androidx.compose.material3.IconButton(onClick = { navController.navigate(edit) }) {
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.material.icons.Icons.Filled.Edit,
+                                    contentDescription = editWord,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                        androidx.compose.material3.IconButton(onClick = { toDelete = r }) {
+                            androidx.compose.material3.Icon(
+                                androidx.compose.material.icons.Icons.Filled.Delete,
+                                contentDescription = deleteWord,
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
+        },
     )
 
     LpgShell(stringResource(R.string.lpg_list_title), navController, onLogout, ui) {
@@ -737,6 +796,31 @@ fun LpgVoucherListScreen(navController: NavHostController, onLogout: () -> Unit)
                         Text(stringResource(R.string.lpg_page_of, page, lastPage, total), style = MaterialTheme.typography.labelMedium)
                         LinkButton(text = stringResource(R.string.lpg_next), enabled = page < lastPage && !loading, onClick = { load(page + 1) })
                     }
+                }
+            },
+        )
+    }
+
+    toDelete?.let { row ->
+        val deletedText = stringResource(R.string.lpg_deleted)
+        AppAlertDialog(
+            title = stringResource(R.string.lpg_delete_title),
+            message = stringResource(R.string.lpg_delete_message, row.jStr("vr_no").ifBlank { "#" + row.jStr("id") }),
+            confirmText = stringResource(R.string.lpg_delete),
+            dismissText = stringResource(R.string.lpg_cancel),
+            destructive = true,
+            isLoading = deleting,
+            onDismiss = { if (!deleting) toDelete = null },
+            onConfirm = {
+                val id = row.jLong("id") ?: return@AppAlertDialog
+                deleting = true
+                scope.launch {
+                    when (val r = api.post("lpg/vouchers/$id/delete")) {
+                        is Resource.Success -> { ui.message = deletedText; toDelete = null; load(page) }
+                        is Resource.Error -> { ui.fail(r); toDelete = null }
+                        Resource.Loading -> Unit
+                    }
+                    deleting = false
                 }
             },
         )

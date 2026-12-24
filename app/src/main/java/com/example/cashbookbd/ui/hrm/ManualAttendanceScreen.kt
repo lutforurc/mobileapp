@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -58,7 +59,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.data.repository.HrmAttendanceRepository
 import com.example.cashbookbd.data.repository.HrmRepository
+import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -170,8 +173,21 @@ data class ManualAttendanceUiState(
     val showRangeApproveConfirm: Boolean = false,
     val isRangeApproving: Boolean = false,
 
+    /** hrm.attendance.approve: approving is its own permission (web AttendanceEntries.tsx:216). */
+    val canApprove: Boolean = false,
+    /** The web's Fill Range: the entry form's Date is the first day, this the last. */
+    val fillTo: SimpleDate = SimpleDate.today(),
+    val showFillConfirm: Boolean = false,
+    val isFilling: Boolean = false,
+    /** A rejected row's delete, asked first (web AttendanceEntries.tsx:887-920). */
+    val deleteTarget: AttendanceEntry? = null,
+
     val sessionExpired: Boolean = false,
 ) {
+    /** Days the fill covers, both ends included (web rangeDayCount). */
+    val fillDayCount: Int
+        get() = if (fillTo.toApi() < date.toApi()) 0 else attendanceRangeDays(date, fillTo).size
+
     val canSave: Boolean
         get() = selectedBranch != null && employee != null && !isSaving && !isBulkSaving
 
@@ -194,9 +210,11 @@ class ManualAttendanceViewModel(
     private val hrmRepository: HrmRepository,
     private val reportRepository: ReportRepository,
     private val selectorRepository: SelectorRepository,
+    private val attendanceRepository: HrmAttendanceRepository,
+    canApprove: Boolean,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ManualAttendanceUiState())
+    private val _uiState = MutableStateFlow(ManualAttendanceUiState(canApprove = canApprove))
     val uiState: StateFlow<ManualAttendanceUiState> = _uiState.asStateFlow()
 
     init {
@@ -218,6 +236,7 @@ class ManualAttendanceViewModel(
                             selectedBranch = it.selectedBranch ?: firstBranch,
                             listBranch = it.listBranch ?: firstBranch,
                             date = today,
+                            fillTo = today,
                             listFrom = today,
                             listTo = today,
                         )
@@ -546,11 +565,75 @@ class ManualAttendanceViewModel(
         }
     }
 
-    fun approve(entryId: String, approve: Boolean) {
-        if (_uiState.value.actingId != null) return
-        _uiState.update { it.copy(actingId = entryId, saveError = null) }
+    fun onFillTo(date: SimpleDate) = _uiState.update { it.copy(fillTo = date) }
+
+    /** Fill Range asks first: which days and how many (web AttendanceEntries.tsx:1474-1494). */
+    fun onFillClick() {
+        val state = _uiState.value
+        when {
+            state.fillTo.toApi() < state.date.toApi() ->
+                _uiState.update { it.copy(saveError = "The last day cannot be before the first", saveMessage = null) }
+            else -> _uiState.update { it.copy(showFillConfirm = true) }
+        }
+    }
+
+    fun onFillDismiss() = _uiState.update { it.copy(showFillConfirm = false) }
+
+    /**
+     * The web's Fill Range (AttendanceEntries.tsx:665-700): the same payload as
+     * the day's Bulk Entry, with `date_to`; days already on file keep their entry.
+     */
+    fun fillRange() {
+        val state = _uiState.value
+        val branch = state.selectedBranch ?: return
+        if (state.isFilling) return
+        _uiState.update { it.copy(showFillConfirm = false, isFilling = true, saveError = null, saveMessage = null) }
         viewModelScope.launch {
-            val result = hrmRepository.approveAttendance(entryId, approve, remarks = null)
+            val result = attendanceRepository.fillRange(
+                branchId = branch.id,
+                shiftId = state.selectedShift?.id,
+                employmentType = state.employmentType.id,
+                dateFrom = state.date.toApi(),
+                dateTo = state.fillTo.toApi(),
+                inTime = state.inTime,
+                outTime = state.outTime,
+                status = state.status.id,
+                remarks = state.remarks,
+            )
+            when (result) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isFilling = false, saveMessage = result.data) }
+                    loadEntries()
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isFilling = false,
+                        saveError = result.message.ifBlank { "Range fill failed" },
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun onDeleteClick(entry: AttendanceEntry) = _uiState.update { it.copy(deleteTarget = entry) }
+    fun onDeleteDismiss() = _uiState.update { it.copy(deleteTarget = null) }
+    fun onDeleteConfirm() {
+        val entry = _uiState.value.deleteTarget ?: return
+        _uiState.update { it.copy(deleteTarget = null) }
+        delete(entry.id)
+    }
+
+    /**
+     * One row's approval with the web's remark (AttendanceEntries.tsx:866-885,
+     * 1114-1141): approve, reject, cancel an approval, or restore a rejected day.
+     */
+    fun setApproval(entryId: String, status: String, remarks: String) {
+        if (_uiState.value.actingId != null || !_uiState.value.canApprove) return
+        _uiState.update { it.copy(actingId = entryId, saveError = null, saveMessage = null) }
+        viewModelScope.launch {
+            val result = attendanceRepository.approveAttendance(entryId, status, remarks)
             when (result) {
                 is Resource.Success -> {
                     _uiState.update { it.copy(actingId = null, saveMessage = result.data) }
@@ -594,14 +677,14 @@ class ManualAttendanceViewModel(
      *  rejected) in the list. */
     fun bulkApprove() {
         val approvable = _uiState.value.entries.filter { !it.isApproved }
-        if (approvable.isEmpty() || _uiState.value.isBulkApproving) return
+        if (approvable.isEmpty() || _uiState.value.isBulkApproving || !_uiState.value.canApprove) return
 
         _uiState.update { it.copy(isBulkApproving = true, saveError = null, saveMessage = null) }
         viewModelScope.launch {
             var approved = 0
             var failed = 0
             approvable.forEach { entry ->
-                when (hrmRepository.approveAttendance(entry.id, approve = true, remarks = null)) {
+                when (attendanceRepository.approveAttendance(entry.id, "approved", "Bulk approved from attendance list")) {
                     is Resource.Success -> approved++
                     else -> failed++
                 }
@@ -633,7 +716,7 @@ class ManualAttendanceViewModel(
     fun approveRange() {
         val state = _uiState.value
         val branch = state.listBranch ?: state.selectedBranch ?: return
-        if (state.isRangeApproving) return
+        if (state.isRangeApproving || !state.canApprove) return
         val from = state.listFrom
         val to = state.listTo
         if (to.toApi() < from.toApi()) {
@@ -682,7 +765,7 @@ class ManualAttendanceViewModel(
             var firstMessage = ""
             for (chunk in approvableEntries.chunked(10)) {
                 for (entry in chunk) {
-                    when (val result = hrmRepository.approveAttendance(entry.id, approve = true, remarks = null)) {
+                    when (val result = attendanceRepository.approveAttendance(entry.id, "approved", "Bulk approved from attendance list")) {
                         is Resource.Success -> {
                             accepted++
                             if (firstMessage.isBlank()) firstMessage = result.data
@@ -777,6 +860,11 @@ class ManualAttendanceViewModel(
                     hrmRepository = ServiceLocator.provideHrmRepository(appContext),
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
                     selectorRepository = ServiceLocator.provideSelectorRepository(appContext),
+                    attendanceRepository = HrmAttendanceRepository(ServiceLocator.provideWebApi(appContext)),
+                    canApprove = Permissions.has(
+                        ServiceLocator.provideSessionManager(appContext).state.value.settings?.permissions,
+                        "hrm.attendance.approve",
+                    ),
                 )
             }
         }
@@ -890,6 +978,34 @@ fun ManualAttendanceScreen(
             onConfirm = viewModel::approveRange,
             onDismiss = viewModel::onRangeApproveDismiss,
             dismissText = "Cancel",
+        )
+    }
+
+    // A range writes many rows, so it says which days and how many first (web :1474-1494).
+    if (state.showFillConfirm) {
+        AppAlertDialog(
+            title = "Confirm Range Fill",
+            message = "Fill attendance for\n" +
+                "${state.date.toDisplay()} to ${state.fillTo.toDisplay()} — ${state.fillDayCount} days\n\n" +
+                "Days the holiday calendar or the weekly policy keeps off are written as holidays, " +
+                "and a day that already has an entry is left exactly as it is.",
+            confirmText = "Fill Range",
+            onConfirm = viewModel::fillRange,
+            onDismiss = viewModel::onFillDismiss,
+            dismissText = "Cancel",
+        )
+    }
+
+    state.deleteTarget?.let { entry ->
+        AppAlertDialog(
+            title = "Confirm Deletion",
+            message = "Delete attendance for\n${entry.employeeName}, " +
+                (SimpleDate.fromApi(entry.date)?.toDisplay() ?: entry.date),
+            confirmText = "Confirm",
+            onConfirm = viewModel::onDeleteConfirm,
+            onDismiss = viewModel::onDeleteDismiss,
+            dismissText = "Cancel",
+            destructive = true,
         )
     }
 
@@ -1072,6 +1188,47 @@ fun ManualAttendanceScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
+                    // The web's Advanced > Fill Date Range (AttendanceEntries.tsx:1282-1335):
+                    // the Date above is the first day; type, shift, times and
+                    // status come from the entry fields above.
+                    Spacer(Modifier.height(16.dp))
+                    SectionTitle("Fill Date Range")
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.field),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        HrmDateField(
+                            label = "Fill From",
+                            value = state.date,
+                            context = context,
+                            onSelected = viewModel::onDateSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        HrmDateField(
+                            label = "Fill To",
+                            value = state.fillTo,
+                            context = context,
+                            onSelected = viewModel::onFillTo,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    PrimaryButton(
+                        text = "Fill Range",
+                        onClick = viewModel::onFillClick,
+                        enabled = state.canBulk && !state.isFilling,
+                        isLoading = state.isFilling,
+                        icon = Icons.Filled.Check,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Every day from the first to the last, at most 31 days and never past today. " +
+                            "Holidays are written as holidays, and a day that already has an entry keeps it. " +
+                            "Employee type, shift, times and status come from the Attendance Entry fields above.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                    )
                     if (state.isBulkSaving) {
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1136,30 +1293,36 @@ fun ManualAttendanceScreen(
                             icon = Icons.Filled.Search,
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                        // The web's Approve Range sits beside the Load: it reads each
-                        // day of the Fill From/To range and approves what is still
-                        // pending (web d236bd59).
-                        PrimaryButton(
-                            text = "Approve Range",
-                            onClick = viewModel::onRangeApproveClick,
-                            enabled = !state.isRangeApproving && state.listTo.toApi() >= state.listFrom.toApi(),
-                            isLoading = state.isRangeApproving,
-                            icon = Icons.Filled.Check,
-                            modifier = Modifier.weight(1f),
-                        )
+                    // Approve Range and Bulk Approve only for hrm.attendance.approve
+                    // (web AttendanceEntries.tsx:1319, 1397).
+                    if (state.canApprove) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                            // The web's Approve Range sits beside the Load: it reads each
+                            // day of the Fill From/To range and approves what is still
+                            // pending (web d236bd59).
+                            PrimaryButton(
+                                text = "Approve Range",
+                                onClick = viewModel::onRangeApproveClick,
+                                enabled = !state.isRangeApproving && state.listTo.toApi() >= state.listFrom.toApi(),
+                                isLoading = state.isRangeApproving,
+                                icon = Icons.Filled.Check,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                        PrimaryButton(
-                            text = "Bulk Approve",
-                            onClick = viewModel::bulkApprove,
-                            enabled = state.approvableCount > 0 && !state.isBulkApproving,
-                            isLoading = state.isBulkApproving,
-                            icon = Icons.Filled.Check,
-                            modifier = Modifier.weight(1f),
-                        )
+                        if (state.canApprove) {
+                            PrimaryButton(
+                                text = "Bulk Approve",
+                                onClick = viewModel::bulkApprove,
+                                enabled = state.approvableCount > 0 && !state.isBulkApproving,
+                                isLoading = state.isBulkApproving,
+                                icon = Icons.Filled.Check,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                         SecondaryButton(
                             text = "Bulk Clear",
                             onClick = viewModel::onClearClick,
@@ -1197,7 +1360,14 @@ fun ManualAttendanceScreen(
                     // horizontal scroll so their columns stay aligned, and the outer
                     // LazyColumn keeps handling the vertical scroll.
                     else -> item {
-                        AttendanceTable(entries = state.entries, onEdit = viewModel::startEdit)
+                        AttendanceTable(
+                            entries = state.entries,
+                            onEdit = viewModel::startEdit,
+                            canApprove = state.canApprove,
+                            actingId = state.actingId,
+                            onApproval = viewModel::setApproval,
+                            onDelete = viewModel::onDeleteClick,
+                        )
                     }
                 }
             }
@@ -1322,7 +1492,14 @@ private fun AttendanceListHeader(count: Int) {
  * scroll. Not lazy -- the page's own list keeps the vertical scroll.
  */
 @Composable
-private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceEntry) -> Unit) {
+private fun AttendanceTable(
+    entries: List<AttendanceEntry>,
+    onEdit: (AttendanceEntry) -> Unit,
+    canApprove: Boolean,
+    actingId: String?,
+    onApproval: (entryId: String, status: String, remarks: String) -> Unit,
+    onDelete: (AttendanceEntry) -> Unit,
+) {
     val columns = listOf<ReportColumn<AttendanceEntry>>(
         ReportColumn("#", ReportColWidth.Fixed(36.dp), TextAlign.Center) { _, index -> cellText("${index + 1}", align = TextAlign.Center) },
         // dd/MM/yy -- the row carries the yyyy-MM-dd wire date.
@@ -1361,10 +1538,60 @@ private fun AttendanceTable(entries: List<AttendanceEntry>, onEdit: (AttendanceE
                 )
             }
         },
-        ReportColumn("Action", ReportColWidth.Fixed(60.dp), TextAlign.Center) { e, _ ->
+        // The web's row actions (AttendanceEntries.tsx:1093-1150): a leave day
+        // shows its remark; otherwise Edit, then -- with hrm.attendance.approve --
+        // restore a rejected day, approve, reject or cancel an approval, and
+        // delete once rejected.
+        ReportColumn("Action", ReportColWidth.Fixed(176.dp), TextAlign.Center) { e, _ ->
             ReportTableCell.Slot {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val approval = e.approvalStatus.lowercase()
+                val busy = actingId == e.id
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (e.isLeaveDay) {
+                        Text(
+                            e.remarks.ifBlank { "Approved leave" },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        return@Row
+                    }
                     RowIconButton(Icons.Rounded.Edit, "Edit ${e.employeeName}") { onEdit(e) }
+                    if (canApprove && e.id.isNotBlank() && e.status.equals("rejected", ignoreCase = true)) {
+                        RowIconButton(Icons.Filled.Refresh, "Cancel rejected", enabled = actingId == null) {
+                            onApproval(e.id, "approved", "Rejected attendance restored")
+                        }
+                    }
+                    if (canApprove && e.id.isNotBlank() && approval != "approved" && !e.status.equals("rejected", ignoreCase = true)) {
+                        RowIconButton(
+                            Icons.Filled.Check, "Approve",
+                            tone = MaterialTheme.appColors.success,
+                            enabled = actingId == null, isLoading = busy,
+                        ) { onApproval(e.id, "approved", "Approved from attendance list") }
+                    }
+                    if (canApprove && e.id.isNotBlank() && approval != "rejected") {
+                        RowIconButton(
+                            Icons.Filled.Close,
+                            if (approval == "approved") "Cancel approval" else "Reject",
+                            tone = MaterialTheme.colorScheme.error,
+                            enabled = actingId == null,
+                        ) {
+                            onApproval(
+                                e.id, "rejected",
+                                if (approval == "approved") "Attendance approval cancelled" else "Attendance rejected from list",
+                            )
+                        }
+                    }
+                    if (e.id.isNotBlank() && approval == "rejected") {
+                        RowIconButton(
+                            Icons.Filled.Delete, "Delete attendance",
+                            tone = MaterialTheme.colorScheme.error,
+                            enabled = actingId == null, isLoading = busy,
+                        ) { onDelete(e) }
+                    }
                 }
             }
         },

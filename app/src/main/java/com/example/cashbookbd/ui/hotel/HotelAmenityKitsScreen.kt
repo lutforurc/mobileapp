@@ -45,9 +45,8 @@ import com.example.cashbookbd.data.repository.HotelAmenityKitItem
 import com.example.cashbookbd.data.repository.HotelAmenityKitsView
 import com.example.cashbookbd.data.repository.HotelAmenityRoomType
 import com.example.cashbookbd.data.repository.HotelSetupRepository
-import com.example.cashbookbd.data.repository.InventoryMovementRepository
+import com.example.cashbookbd.data.repository.HotelStockItem
 import com.example.cashbookbd.data.repository.InventoryProduct
-import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
@@ -57,6 +56,7 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.reports.model.SelectorOption
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.appColors
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,6 +84,8 @@ data class AmenityKitDraft(
     val status: Boolean = true,
     val items: List<AmenityKitDraftItem> = emptyList(),
     val existingId: Long? = null,
+    /** Lines still on an old shop product: not listed, and gone on save (web AmenityKitsTab.tsx:170-183, 462-466). */
+    val dropped: Int = 0,
 )
 
 data class HotelAmenityKitsUiState(
@@ -104,14 +106,19 @@ data class HotelAmenityKitsUiState(
  */
 class HotelAmenityKitsViewModel(
     private val repository: HotelSetupRepository,
-    private val inventoryRepository: InventoryMovementRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HotelAmenityKitsUiState())
     val uiState: StateFlow<HotelAmenityKitsUiState> = _uiState.asStateFlow()
 
+    /** The expense items a kit may name — loaded once, searched as typed (web AmenityKitsTab.tsx:96-105). */
+    private var expenseItems: List<HotelStockItem> = emptyList()
+
     init {
         load()
+        viewModelScope.launch {
+            (repository.fetchStockItems(SimpleDate.today().toApi()) as? Resource.Success)?.let { expenseItems = it.data }
+        }
     }
 
     fun load() {
@@ -140,7 +147,8 @@ class HotelAmenityKitsViewModel(
                     name = existing?.name ?: "${roomType.name} kit",
                     notes = existing?.notes.orEmpty(),
                     status = existing?.status ?: true,
-                    items = existing?.items.orEmpty().map { i ->
+                    dropped = existing?.items.orEmpty().count { i -> i.productId <= 0L },
+                    items = existing?.items.orEmpty().filter { i -> i.productId > 0L }.map { i ->
                         AmenityKitDraftItem(
                             product = InventoryProduct(i.productId.toString(), i.productName, i.unitName, null),
                             quantity = if (i.quantity == i.quantity.toLong().toDouble()) i.quantity.toLong().toString() else i.quantity.toString(),
@@ -162,7 +170,7 @@ class HotelAmenityKitsViewModel(
     fun addItem(product: InventoryProduct) = _uiState.update {
         val draft = it.editing ?: return@update it
         if (draft.items.any { line -> line.product.id == product.id }) {
-            return@update it.copy(message = "${product.name} is on the kit already.")
+            return@update it.copy(message = "That item is already on this kit")
         }
         it.copy(editing = draft.copy(items = draft.items + AmenityKitDraftItem(product, "1")))
     }
@@ -188,23 +196,26 @@ class HotelAmenityKitsViewModel(
         it.copy(editing = draft.copy(items = draft.items.filterIndexed { i, _ -> i != index }))
     }
 
-    /** The last search's results, so a picked option can be turned back into a product. */
-    private var lastProducts: List<InventoryProduct> = emptyList()
-
-    suspend fun searchProducts(query: String): Resource<List<SelectorOption>> =
-        when (val result = inventoryRepository.searchProducts(query)) {
-            is Resource.Success -> {
-                lastProducts = result.data
-                Resource.Success(result.data.map { SelectorOption(it.id, it.label, it.unit.takeIf { u -> u.isNotBlank() }) })
+    /** Searched over the expense items held here, every word matched (name, code, head). */
+    suspend fun searchProducts(query: String): Resource<List<SelectorOption>> {
+        val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return Resource.Success(
+            expenseItems.filter { item ->
+                val hay = listOf(item.name, item.code, item.headName).joinToString(" ").lowercase()
+                words.all { it in hay }
+            }.map { item ->
+                SelectorOption(
+                    item.id.toString(),
+                    item.name,
+                    listOf(item.headName, item.unitName).filter { s -> s.isNotBlank() }.joinToString(" · ").ifBlank { null },
+                )
             }
-            is Resource.Error -> result
-            Resource.Loading -> Resource.Loading
-        }
+        )
+    }
 
     fun onProductPicked(option: SelectorOption) {
-        val product = lastProducts.firstOrNull { it.id == option.id }
-            ?: InventoryProduct(option.id, option.label, option.sublabel.orEmpty(), null)
-        addItem(product)
+        val item = expenseItems.firstOrNull { it.id.toString() == option.id }
+        addItem(InventoryProduct(option.id, item?.name ?: option.label, item?.unitName.orEmpty(), null))
     }
 
     fun save() {
@@ -277,7 +288,6 @@ class HotelAmenityKitsViewModel(
                 val appContext = context.applicationContext
                 HotelAmenityKitsViewModel(
                     repository = HotelSetupRepository.get(appContext),
-                    inventoryRepository = ServiceLocator.provideInventoryMovementRepository(appContext),
                 )
             }
         }
@@ -435,14 +445,32 @@ private fun AmenityKitEditDialog(
                         }
                     }
                 }
+                if (draft.dropped > 0) {
+                    Text(
+                        if (draft.dropped == 1) {
+                            "1 line of this kit is on an old product and is not listed below. Saving removes it — pick the item again first, or close the form to keep the kit as it is."
+                        } else {
+                            "${draft.dropped} lines of this kit are on an old product and are not listed below. Saving removes them — pick the item again first, or close the form to keep the kit as it is."
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.appColors.warning,
+                    )
+                }
+                // An expense item from Fixed Assets → Items (web AmenityKitsTab.tsx:390-417, ExpenseItemSelect).
                 SearchableSelectDropdown(
                     selected = null,
                     onSelected = viewModel::onProductPicked,
                     search = viewModel::searchProducts,
                     modifier = Modifier.fillMaxWidth(),
-                    label = "Add a product",
-                    placeholder = "Type a product name…",
-                    emptyText = "No product by that name",
+                    label = "Item",
+                    placeholder = "Select item",
+                    emptyText = "No item by that name",
+                    minSearchChars = 1,
+                )
+                Text(
+                    "An expense item from Fixed Assets → Items. Only the items a kit names are measured by the variance report — anything else that leaves the store is somebody else's material.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.textMuted,
                 )
             }
         },

@@ -160,7 +160,7 @@ fun GenericReportScreen(
             // One lazy list: the filters (and the loading / empty / error
             // state, and the summary tiles) are the table's `above` slot, the
             // rows compose on demand.
-            ReportRowList(uiState, editor, onLink = { navController.navigate(it) }) {
+            ReportRowList(uiState, editor, onLink = { navController.navigate(it) }, onReload = viewModel::apply) {
                 CompactFields {
                     FilterCard(
                         state = uiState,
@@ -597,6 +597,7 @@ private fun ReportRowList(
     state: GenericReportUiState,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     onLink: (String) -> Unit = {},
+    onReload: () -> Unit = {},
     above: @Composable () -> Unit,
 ) {
     val result = state.result?.takeIf { state.showsResult }
@@ -656,6 +657,7 @@ private fun ReportRowList(
         table = table,
         editor = editor,
         onLink = onLink,
+        onReload = onReload,
         ledgerFooterLine = ledgerFooter,
         showTable = result != null && table.columns.isNotEmpty(),
         reloading = state.isReportLoading && state.result != null,
@@ -813,6 +815,8 @@ private fun GenericReportTable(
     table: TableModel,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     onLink: (String) -> Unit = {},
+    /** Re-runs the report after an approve / remove approval. */
+    onReload: () -> Unit = {},
     /** The Ledger Details one-line footer (Opening … Closing); null elsewhere. */
     ledgerFooterLine: String? = null,
     showTable: Boolean = true,
@@ -847,9 +851,13 @@ private fun GenericReportTable(
         }
     }
 
-    // The ACTION column shows only when some row can actually be edited.
-    val editable = editor?.takeIf { ed -> table.edits.any { it != null && ed.canEdit(it) } }
-    val columns = remember(table, rowHighlights, showVouchers, isLocalEnv, editable) {
+    // The web approve pair (LedgerWithProduct.tsx:217-220), on the reports
+    // that offer Edit (Ledger Details): cashbook.approved / remove.approval.
+    val actions = rememberVoucherRowActions(onChanged = onReload)
+    val approvable = editor != null && actions.anyAction && table.voucherIds.any { it > 0 }
+    // The ACTION column shows only when some row can actually be edited or approved.
+    val editable = editor?.takeIf { ed -> approvable || table.edits.any { it != null && ed.canEdit(it) } }
+    val columns = remember(table, rowHighlights, showVouchers, isLocalEnv, editable, approvable) {
         buildGenericColumns(
             table = table,
             rowHighlights = rowHighlights,
@@ -859,6 +867,7 @@ private fun GenericReportTable(
                 null
             },
             editor = editable,
+            actions = if (approvable) actions else null,
             onLink = onLink,
             onOpenVoucher = { openVoucher = it },
         )
@@ -910,6 +919,8 @@ private fun GenericReportTable(
         reloading = reloading,
     )
 
+    VoucherApprovalDialogs(actions)
+
     viewing?.let { attachment ->
         VoucherImageViewerDialog(
             attachment = attachment,
@@ -938,6 +949,7 @@ private fun buildGenericColumns(
     rowHighlights: List<Color?>,
     voucherColumn: VoucherColumn? = null,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    actions: VoucherRowActions? = null,
     onLink: (String) -> Unit = {},
     onOpenVoucher: (String) -> Unit = {},
 ): List<ReportColumn<List<String>>> = buildList {
@@ -1029,7 +1041,29 @@ private fun buildGenericColumns(
             },
         )
     }
-    if (editor != null) {
+    if (editor != null && actions != null) {
+        // The web ACTION column (LedgerWithProduct.tsx:1150-1178): approve,
+        // remove approval and Edit; the row's own edit right decides the pencil.
+        add(
+            ReportColumn("Action", ReportColWidth.Fixed(VOUCHER_ACTION_COLUMN_WIDTH), TextAlign.Center) { _, index ->
+                val edit = table.edits.getOrNull(index)
+                if (edit == null || table.summaryRows.getOrNull(index) == true) {
+                    ReportTableCell.Empty
+                } else {
+                    val mayEdit = editor.canEdit(edit.copy(isApproved = false))
+                    ReportTableCell.Slot {
+                        VoucherActionIcons(
+                            row = VoucherActionRow(table.voucherIds.getOrNull(index) ?: 0L, edit.vrNo, edit.isApproved, edit),
+                            actions = actions,
+                            canEditVoucher = mayEdit,
+                            showEdit = mayEdit && !edit.isApproved,
+                            onEdit = editor.onEdit,
+                        )
+                    }
+                }
+            },
+        )
+    } else if (editor != null) {
         // An approved voucher, a kind with no update endpoint, or one the user
         // may not edit gets no pencil (web canShowEditAction).
         add(
@@ -1084,6 +1118,8 @@ private data class TableModel(
     val serials: List<String> = emptyList(),
     /** Per row, its voucher for the ACTION column (null = none). */
     val edits: List<com.example.cashbookbd.navigation.VoucherEditRow?> = emptyList(),
+    /** Per row, its main_trx_master id for the approve pair (0 = none). */
+    val voucherIds: List<Long> = emptyList(),
     /** Per column, a width the report asked for; null = the default by type. */
     val widths: List<Dp?> = emptyList(),
     /** Per row, per column: the route the cell opens (null = plain text); empty = no links. */
@@ -1199,6 +1235,7 @@ private fun buildTable(
         highlightCol = highlightLabel?.let { columns.indexOf(it) } ?: -1,
         attachments = rows.map { it.voucherAttachments },
         edits = rows.map { it.voucherEdit },
+        voucherIds = rows.map { it.voucherId },
         footer = footer,
         footerLabel = totalRowLabel,
         summaryRows = rows.map { it.isSummary },

@@ -54,4 +54,10 @@ data class BankBookRowDto(
     @SerializedName("mtm_id") val mtmId: Long? = null,
     @SerializedName("is_approved") val isApproved: String? = null,
     @SerializedName("combined_number") val combinedNumber: String? = null,
+    // What the row's Edit reads (web BankBook.tsx:312-339).
+    /** False only for cash banked or drawn — typed on a cash screen. Only a real `true` counts. */
+    @SerializedName("is_bank_voucher") val isBankVoucher: com.google.gson.JsonElement? = null,
+    @SerializedName("edit_vr_no") val editVrNo: String? = null,
+    @SerializedName("edit_screen") val editScreen: String? = null,
+    @SerializedName("invoice_workflow") val invoiceWorkflow: String? = null,
 )

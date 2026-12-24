@@ -32,6 +32,8 @@ data class ReportRow(
     val isSummary: Boolean = false,
     /** The row's voucher, for reports that offer Edit ([ReportConfig.voucherEdit]). */
     val voucherEdit: com.example.cashbookbd.navigation.VoucherEditRow? = null,
+    /** The row's main_trx_master id, for the approve pair (web getVoucherId); 0 = none. */
+    val voucherId: Long = 0L,
 )
 
 /**

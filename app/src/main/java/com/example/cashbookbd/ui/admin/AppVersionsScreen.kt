@@ -19,7 +19,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,6 +46,7 @@ import com.example.cashbookbd.ui.components.AppDialog
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.Card
+import com.example.cashbookbd.ui.components.FilterChip
 import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -261,6 +265,13 @@ fun AppVersionsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    var tab by rememberSaveable { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
+    val needle = search.trim().lowercase()
+    val shown = state.rows.filter { r ->
+        (tab.isEmpty() || r.platform == tab) &&
+            (needle.isEmpty() || "${r.versionName} ${r.versionCode}".lowercase().contains(needle))
+    }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -301,6 +312,27 @@ fun AppVersionsScreen(
                 item(key = "new") {
                     PrimaryButton(text = "New Version", onClick = viewModel::openNew, modifier = Modifier.fillMaxWidth())
                 }
+                // The platform pills ('' = All) and the search box (web AppVersions.tsx:135-137, 252-256, 388-417).
+                item(key = "filters") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = if (tab.isEmpty()) "Mobile app versions" else "${labelOf(PLATFORMS, tab)} versions",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = AppFontWeight.SemiBold,
+                        )
+                        AppTextField(
+                            value = search,
+                            onValueChange = { search = it },
+                            label = "Search versions",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (listOf(SelectorOption("", "All")) + PLATFORMS).forEach { p ->
+                                FilterChip(selected = tab == p.id, onClick = { tab = p.id }, label = { Text(p.label) })
+                            }
+                        }
+                    }
+                }
                 when {
                     state.isLoading && state.rows.isEmpty() -> item(key = "loading") {
                         LoadingState()
@@ -314,7 +346,10 @@ fun AppVersionsScreen(
                     state.rows.isEmpty() -> item(key = "empty") {
                         Text("No versions yet.", color = MaterialTheme.appColors.textMuted, modifier = Modifier.padding(16.dp))
                     }
-                    else -> items(state.rows, key = { it.id }) { row ->
+                    shown.isEmpty() -> item(key = "nomatch") {
+                        Text("No version matches.", color = MaterialTheme.appColors.textMuted, modifier = Modifier.padding(16.dp))
+                    }
+                    else -> items(shown, key = { it.id }) { row ->
                         VersionCard(row = row, onEdit = { viewModel.openEdit(row) }, onCopy = { viewModel.openCopy(row) })
                     }
                 }

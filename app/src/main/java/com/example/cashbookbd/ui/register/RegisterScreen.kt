@@ -20,6 +20,8 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,29 +92,29 @@ fun RegisterScreen(
         modifier = modifier,
         hero = {
             when {
-                state.mode == RegisterMode.CHECKING -> AuthTitle(title = "Registration", subtitle = "Loading...")
+                state.mode == RegisterMode.CHECKING -> AuthTitle(title = stringResource(R.string.register_title), subtitle = stringResource(R.string.register_loading))
 
                 state.mode == RegisterMode.SIGNUP -> when (state.step) {
                     RegisterStep.FORM -> AuthTitle(
-                        title = "Create your account",
-                        subtitle = "Sign up with your mobile number. We will send a code by SMS.",
+                        title = stringResource(R.string.register_create),
+                        subtitle = stringResource(R.string.register_create_sub),
                     )
 
                     RegisterStep.OTP -> AuthTitle(
-                        title = "Verify your number",
-                        subtitle = "Enter the 6-digit code we sent by SMS.",
+                        title = stringResource(R.string.register_verify_title),
+                        subtitle = stringResource(R.string.register_verify_sub),
                     )
                 }
 
                 else -> when (state.step) {
                 RegisterStep.FORM -> AuthTitle(
-                    title = "Register your company",
-                    subtitle = "Create an account to start using CashBook.",
+                    title = stringResource(R.string.register_company_title),
+                    subtitle = stringResource(R.string.register_company_sub),
                 )
 
                 RegisterStep.OTP -> AuthTitle(
-                    title = "Verify OTP",
-                    subtitle = "OTP sent to ${maskMobile(state.mobile)}. Enter it to complete registration.",
+                    title = stringResource(R.string.register_verify),
+                    subtitle = stringResource(R.string.register_otp_sent, maskMobile(state.mobile)),
                 )
                 }
             }
@@ -132,7 +134,7 @@ fun RegisterScreen(
             state.mode == RegisterMode.SIGNUP -> {
                 // "Code sent to: *******1636" -- the label is translated, the number kept.
                 Text(
-                    text = "Code sent to: ${maskMobile(state.mobileDigits)}",
+                    text = stringResource(R.string.register_code_sent_to, maskMobile(state.mobileDigits)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -145,13 +147,13 @@ fun RegisterScreen(
                     canVerify = state.canVerifyCode,
                     onVerify = viewModel::verifySignupCode,
                     resendText = if (wait > 0) {
-                        NavigationLabels.of("Send again in {n} s").replace("{n}", wait.toString())
+                        stringResource(R.string.register_resend_in, wait)
                     } else {
-                        "Resend OTP"
+                        stringResource(R.string.register_resend)
                     },
                     resendEnabled = wait == 0,
                     onResend = viewModel::sendSignupCode,
-                    backText = "Change number",
+                    backText = stringResource(R.string.register_change_number),
                     onBack = viewModel::backToForm,
                 )
             }
@@ -168,10 +170,10 @@ fun RegisterScreen(
                 onOtp = viewModel::onOtp,
                 canVerify = state.canVerify,
                 onVerify = viewModel::verifyOtp,
-                resendText = "Resend OTP",
+                resendText = stringResource(R.string.register_resend),
                 resendEnabled = true,
                 onResend = viewModel::resendOtp,
-                backText = "Wrong information? Back to registration",
+                backText = stringResource(R.string.register_back),
                 onBack = viewModel::backToForm,
             )
         }
@@ -190,29 +192,29 @@ private fun SignupForm(
     val keyboard = LocalSoftwareKeyboardController.current
 
     Field(
-        label = "Mobile Number",
+        label = stringResource(R.string.register_mobile),
         value = state.mobile,
         onChange = viewModel::onMobile,
         enabled = !state.isSubmitting,
         keyboardType = KeyboardType.Phone,
         placeholder = "01XXXXXXXXX",
-        error = if (state.mobileInvalid) "Enter a valid mobile number." else null,
+        error = if (state.mobileInvalid) stringResource(R.string.register_err_mobile) else null,
     )
     PasswordField(
-        label = "Password (min 8 characters)",
+        label = stringResource(R.string.register_password_min),
         value = state.password,
         onChange = viewModel::onPassword,
         visible = state.isPasswordVisible,
         onToggle = viewModel::togglePasswordVisibility,
         enabled = !state.isSubmitting,
-        error = if (state.passwordTooShort) "At least 8 characters." else null,
+        error = if (state.passwordTooShort) stringResource(R.string.register_min8) else null,
         imeAction = ImeAction.Done,
     )
 
     Spacer(Modifier.height(20.dp))
 
     PrimaryButton(
-        text = "Send Code",
+        text = stringResource(R.string.register_send_code),
         onClick = {
             keyboard?.hide()
             viewModel.sendSignupCode()
@@ -257,28 +259,28 @@ private fun RegistrationForm(
     Spacer(Modifier.height(8.dp))
 
     Field(
-        label = "Company Name",
+        label = stringResource(R.string.register_company),
         value = state.companyName,
         onChange = viewModel::onCompanyName,
         enabled = !state.isSubmitting,
-        placeholder = "ABC Traders Ltd",
+        placeholder = stringResource(R.string.register_company_hint),
     )
     Field(
-        label = "User Name",
+        label = stringResource(R.string.register_user),
         value = state.userName,
         onChange = viewModel::onUserName,
         enabled = !state.isSubmitting,
-        placeholder = "John Doe",
+        placeholder = stringResource(R.string.register_user_hint),
     )
     Field(
-        label = "Contact Person",
+        label = stringResource(R.string.register_contact),
         value = state.contactPerson,
         onChange = viewModel::onContactPerson,
         enabled = !state.isSubmitting,
-        placeholder = "John Doe",
+        placeholder = stringResource(R.string.register_user_hint),
     )
     Field(
-        label = "Mobile",
+        label = stringResource(R.string.register_mobile_short),
         value = state.mobile,
         onChange = viewModel::onMobile,
         enabled = !state.isSubmitting,
@@ -286,44 +288,44 @@ private fun RegistrationForm(
         placeholder = "0171x-xxxxxx",
     )
     Field(
-        label = "Email",
+        label = stringResource(R.string.register_email),
         value = state.email,
         onChange = viewModel::onEmail,
         enabled = !state.isSubmitting,
         keyboardType = KeyboardType.Email,
-        placeholder = "abc@example.com",
+        placeholder = stringResource(R.string.register_email_hint),
     )
     Field(
-        label = "Address",
+        label = stringResource(R.string.register_address),
         value = state.address,
         onChange = viewModel::onAddress,
         enabled = !state.isSubmitting,
-        placeholder = "H # 123, Road # 45, Gulshan, Dhaka.",
+        placeholder = stringResource(R.string.register_address_hint),
     )
     PasswordField(
-        label = "Password (min 8 characters)",
+        label = stringResource(R.string.register_password_min),
         value = state.password,
         onChange = viewModel::onPassword,
         visible = state.isPasswordVisible,
         onToggle = viewModel::togglePasswordVisibility,
         enabled = !state.isSubmitting,
-        error = if (state.passwordTooShort) "At least 8 characters." else null,
+        error = if (state.passwordTooShort) stringResource(R.string.register_min8) else null,
     )
     PasswordField(
-        label = "Confirm Password",
+        label = stringResource(R.string.register_confirm),
         value = state.confirmPassword,
         onChange = viewModel::onConfirmPassword,
         visible = state.isConfirmPasswordVisible,
         onToggle = viewModel::toggleConfirmPasswordVisibility,
         enabled = !state.isSubmitting,
-        error = if (state.passwordMismatch) "Passwords do not match." else null,
+        error = if (state.passwordMismatch) stringResource(R.string.register_err_mismatch) else null,
         imeAction = ImeAction.Done,
     )
 
     Spacer(Modifier.height(20.dp))
 
     PrimaryButton(
-        text = "Request OTP",
+        text = stringResource(R.string.register_request_otp),
         onClick = {
             keyboard?.hide()
             viewModel.requestOtp()
@@ -347,11 +349,11 @@ private fun SignInLink(enabled: Boolean, onBackToLogin: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Already have an account?",
+            text = stringResource(R.string.register_have_account),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        LinkButton(text = "Sign In", onClick = onBackToLogin, enabled = enabled)
+        LinkButton(text = stringResource(R.string.register_sign_in), onClick = onBackToLogin, enabled = enabled)
     }
 }
 
@@ -372,7 +374,7 @@ internal fun OtpStep(
     val keyboard = LocalSoftwareKeyboardController.current
 
     Text(
-        text = "OTP Code",
+        text = stringResource(R.string.register_otp_code),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -390,7 +392,7 @@ internal fun OtpStep(
     Spacer(Modifier.height(20.dp))
 
     PrimaryButton(
-        text = "Verify OTP",
+        text = stringResource(R.string.register_verify),
         onClick = {
             keyboard?.hide()
             onVerify()
@@ -513,7 +515,7 @@ private fun Field(
     AppTextField(
         value = value,
         onValueChange = onChange,
-        label = placeholder ?: "Enter ${label.lowercase()}",
+        label = placeholder ?: stringResource(R.string.register_enter_field, label.lowercase()),
         caption = label,
         enabled = enabled,
         keyboardType = keyboardType,
@@ -545,7 +547,7 @@ private fun PasswordField(
     AppTextField(
         value = value,
         onValueChange = onChange,
-        label = "Enter password",
+        label = stringResource(R.string.register_enter_password),
         caption = label,
         enabled = enabled,
         // The shared eye toggle, the same as the login screen's.

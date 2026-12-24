@@ -51,6 +51,9 @@ fun reportsMenuItems(
         .filterNot { it.key == "closingStock" }
         // The web's REPORT_INSTALLMENT_TABS: these two only on business type 4.
         .filter { it.key !in BUSINESS_TYPE_4_REPORTS || businessTypeId == 4 }
+        // The web tab's deliveryStock flag (tabGroups.ts:231): Delivery Report
+        // only where the branch deducts stock on delivery.
+        .filter { it.key != "deliveryReport" || settings?.deductStockOnDelivery == true }
 
 private val BUSINESS_TYPE_4_REPORTS = setOf("dueInstallments", "employeeInstallments")
 
@@ -120,7 +123,7 @@ private fun ReportRowItem(report: ReportConfig, onClick: () -> Unit) {
 }
 
 /** Routes a tapped report to its native screen, or the generic report flow. */
-private fun NavHostController.openReport(report: ReportConfig) {
+internal fun NavHostController.openReport(report: ReportConfig) {
     val route = when (report.key) {
         "ageing" -> com.example.cashbookbd.accounts.AccountsMenu.ROUTE_AGEING
         "cashbook" -> Routes.CASHBOOK

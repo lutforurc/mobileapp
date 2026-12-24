@@ -87,6 +87,16 @@ fun AddUserScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
+        state.userQuotaFull?.let { (limit, used) ->
+            com.example.cashbookbd.ui.branch.PlanLimitReached(
+                message = "Your subscription user limit has been reached. Upgrade the plan or reduce users to add a new one.",
+                limit = limit,
+                used = used,
+                onMyPlan = { navController.navigate(Routes.SUBSCRIPTION_MY_PLAN) },
+                onSubmitPayment = { navController.navigate(Routes.PAYMENT_SUBMIT) },
+            )
+            return@AuthenticatedShell
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier

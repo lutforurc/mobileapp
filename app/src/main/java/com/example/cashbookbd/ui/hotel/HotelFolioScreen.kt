@@ -314,6 +314,9 @@ class HotelFolioViewModel(
 
     fun billNights() = write { repository.billNights(bookingId) }
 
+    /** Reopen a settled bill (web FolioScreen.tsx:963-970): no confirm, the server's sentence back. */
+    fun reopen() = write { repository.reopenFolio(bookingId) }
+
     fun saveCharge() {
         val d = _uiState.value.charge
         val quantity = d.quantity.trim().toDoubleOrNull()
@@ -566,6 +569,7 @@ fun HotelFolioScreen(
                         isFetchingPaper = webPaper.isFetching,
                         onCheckOut = { navController.navigate(HotelMenu.checkOut(bookingId)) },
                         onMoveRoom = { navController.navigate(HotelMenu.moveRoom(bookingId)) },
+                        onReopen = viewModel::reopen,
                     )
                 }
             }
@@ -594,8 +598,11 @@ private fun FolioBody(
     isFetchingPaper: Boolean,
     onCheckOut: () -> Unit,
     onMoveRoom: () -> Unit,
+    onReopen: () -> Unit,
 ) {
     val booking = folio.booking
+    // Checked out and nothing owed: only Print is left (web FolioScreen.tsx:1305-1320).
+    val settled = folio.settled
     val totals = folio.totals
     val chartReady = folio.chartMissing.isEmpty()
     val closed = booking.status == "checked_out" || booking.status == "cancelled"
@@ -701,6 +708,25 @@ private fun FolioBody(
             }
         }
 
+        if (settled) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HotelBanner(
+                        text = "This bill is settled and closed. Only Print is allowed.",
+                        color = MaterialTheme.appColors.success,
+                    )
+                    if (folio.canReopen) {
+                        SecondaryButton(
+                            text = "Reopen bill",
+                            onClick = onReopen,
+                            enabled = !isWorking,
+                            compact = true,
+                        )
+                    }
+                }
+            }
+        }
+
         item { WorkingLine(folio) }
 
         item {
@@ -708,7 +734,7 @@ private fun FolioBody(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (canBill && !booking.isWalkIn) {
+                if (canBill && !booking.isWalkIn && !settled) {
                     PrimaryButton(
                         text = if (folio.unbilledNights > 0) "Generate Bill" else "Bill Generated",
                         onClick = { onOpen(FolioDialog.BILL_NIGHTS) },
@@ -716,7 +742,7 @@ private fun FolioBody(
                         compact = true,
                     )
                 }
-                if (canBill) {
+                if (canBill && !settled) {
                     SecondaryButton(
                         text = "Add a charge",
                         onClick = { onOpen(FolioDialog.CHARGE) },
@@ -766,7 +792,7 @@ private fun FolioBody(
                     )
                 }
                 // The server's answer: checked out, still the guest's, owing, and permitted.
-                if (folio.canWriteOff) {
+                if (folio.canWriteOff && !settled) {
                     SecondaryButton(
                         text = "Write off balance",
                         onClick = { onOpen(FolioDialog.WRITE_OFF) },
@@ -774,7 +800,7 @@ private fun FolioBody(
                         compact = true,
                     )
                 }
-                if (canBill) {
+                if (canBill && !settled) {
                     SecondaryButton(
                         text = if (booking.billName.isBlank()) "Name on the bill…" else "Name: ${booking.billName}",
                         onClick = { onOpen(FolioDialog.BILL_NAME) },

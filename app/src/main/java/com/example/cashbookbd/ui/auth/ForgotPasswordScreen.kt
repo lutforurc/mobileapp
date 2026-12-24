@@ -22,7 +22,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.ui.res.stringResource
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.withAppLanguage
 import com.example.cashbookbd.data.remote.ReportApiService
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.components.AppTextField
@@ -66,6 +69,8 @@ data class ForgotPasswordUiState(
 
 class ForgotPasswordViewModel(
     private val api: ReportApiService,
+    /** The app's own strings, in the language the app is drawn in (resources stay out of the view model). */
+    private val str: (Int) -> String = { "" },
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ForgotPasswordUiState())
@@ -93,7 +98,7 @@ class ForgotPasswordViewModel(
     fun requestOtp() {
         val state = _uiState.value
         if (state.mobile.isBlank()) {
-            _uiState.update { it.copy(message = "Please enter your mobile number.") }
+            _uiState.update { it.copy(message = str(R.string.forgot_err_mobile)) }
             return
         }
         if (state.isBusy) return
@@ -113,7 +118,7 @@ class ForgotPasswordViewModel(
                         otp = "",
                         otpSessionId = result.data.getAsJsonObject("data")
                             ?.get("otp_session_id")?.takeUnless { e -> e.isJsonNull }?.asString.orEmpty(),
-                        message = result.data.msg() ?: "If this number is registered, an OTP has been sent.",
+                        message = result.data.msg() ?: str(R.string.forgot_otp_sent_generic),
                     )
                     }
                 }
@@ -127,11 +132,11 @@ class ForgotPasswordViewModel(
     fun verifyOtp() {
         val state = _uiState.value
         if (state.otp.isBlank()) {
-            _uiState.update { it.copy(message = "Please enter OTP.") }
+            _uiState.update { it.copy(message = str(R.string.forgot_err_otp)) }
             return
         }
         if (state.otpSessionId.isBlank()) {
-            _uiState.update { it.copy(message = "OTP session not found. Please request OTP again.", step = ResetStep.REQUEST) }
+            _uiState.update { it.copy(message = str(R.string.forgot_err_session), step = ResetStep.REQUEST) }
             return
         }
         if (state.isBusy) return
@@ -151,7 +156,7 @@ class ForgotPasswordViewModel(
                         ?.get("reset_token")?.takeUnless { e -> e.isJsonNull }?.asString.orEmpty()
                     _uiState.update {
                         if (token.isBlank()) {
-                            it.copy(isBusy = false, message = "Reset token was not received. Please try again.")
+                            it.copy(isBusy = false, message = str(R.string.forgot_err_token))
                         } else {
                             it.copy(isBusy = false, step = ResetStep.RESET, resetToken = token)
                         }
@@ -167,11 +172,11 @@ class ForgotPasswordViewModel(
     fun resetPassword() {
         val state = _uiState.value
         if (state.password.isBlank() || state.passwordConfirm.isBlank()) {
-            _uiState.update { it.copy(message = "Please enter the new password in both boxes.") }
+            _uiState.update { it.copy(message = str(R.string.forgot_err_both)) }
             return
         }
         if (state.password != state.passwordConfirm) {
-            _uiState.update { it.copy(message = "Password and confirmation do not match.") }
+            _uiState.update { it.copy(message = str(R.string.forgot_err_mismatch)) }
             return
         }
         if (state.isBusy) return
@@ -188,7 +193,7 @@ class ForgotPasswordViewModel(
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(isBusy = false, done = true, message = result.data.msg() ?: "Password updated successfully.")
+                    it.copy(isBusy = false, done = true, message = result.data.msg() ?: str(R.string.forgot_done))
                 }
                 is Resource.Error -> _uiState.update { it.copy(isBusy = false, message = result.message) }
                 Resource.Loading -> Unit
@@ -214,7 +219,7 @@ class ForgotPasswordViewModel(
                     ?: response.errorBody()?.string()
                         ?.let { runCatching { com.google.gson.JsonParser.parseString(it) }.getOrNull() }
                         ?.takeIf { it.isJsonObject }?.asJsonObject
-                    ?: return@withContext Resource.Error("Server error (${response.code()}). Please try again later.")
+                    ?: return@withContext Resource.Error(str(R.string.forgot_err_server).replace("%1\$d", response.code().toString()))
                 val success = json.get("success")?.takeUnless { it.isJsonNull }?.asBoolean
                 if (success == true) return@withContext Resource.Success(json)
                 // The web's extraction order: message → error.message → errors.
@@ -224,19 +229,21 @@ class ForgotPasswordViewModel(
                     ?: json.getAsJsonObject("errors")?.entrySet()
                         ?.flatMap { (_, v) -> if (v.isJsonArray) v.asJsonArray.map { it.asString } else emptyList() }
                         ?.joinToString(" | ")?.ifBlank { null }
-                Resource.Error(message ?: "Request failed. Please try again.")
+                Resource.Error(message ?: str(R.string.forgot_err_generic))
             } catch (e: java.io.IOException) {
-                Resource.Error("No internet connection. Please check your network and try again.")
+                Resource.Error(str(R.string.forgot_err_network))
             } catch (e: Exception) {
-                Resource.Error("Something went wrong. Please try again.")
+                Resource.Error(str(R.string.forgot_err_unknown))
             }
         }
 
     companion object {
         fun provideFactory(context: Context) = viewModelFactory {
             initializer {
+                val appContext = context.applicationContext
                 ForgotPasswordViewModel(
-                    api = ServiceLocator.provideReportApiService(context.applicationContext),
+                    api = ServiceLocator.provideReportApiService(appContext),
+                    str = { id -> appContext.withAppLanguage().getString(id) },
                 )
             }
         }
@@ -273,11 +280,11 @@ fun ForgotPasswordScreen(
         modifier = modifier,
         hero = {
             AuthTitle(
-                title = "Forgot Password",
+                title = stringResource(R.string.forgot_title),
                 subtitle = when (state.step) {
-                    ResetStep.REQUEST -> "The registered mobile number gets a one-time code."
-                    ResetStep.VERIFY -> "OTP sent to ${maskMobile(state.mobile)} — five tries, five minutes."
-                    ResetStep.RESET -> "Minimum 8 characters"
+                    ResetStep.REQUEST -> stringResource(R.string.forgot_subtitle)
+                    ResetStep.VERIFY -> stringResource(R.string.forgot_otp_sent, maskMobile(state.mobile))
+                    ResetStep.RESET -> stringResource(R.string.forgot_min8)
                 },
             )
         },
@@ -289,14 +296,14 @@ fun ForgotPasswordScreen(
                         value = state.mobile,
                         onValueChange = viewModel::onMobile,
                         label = "017********",
-                        caption = "Mobile Number",
+                        caption = stringResource(R.string.forgot_mobile),
                         keyboardType = KeyboardType.Phone,
                         imeAction = ImeAction.Done,
                         keyboardActions = KeyboardActions(onDone = { viewModel.requestOtp() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
-                        text = if (state.isBusy) "Sending OTP..." else "Send OTP",
+                        text = if (state.isBusy) stringResource(R.string.forgot_sending) else stringResource(R.string.forgot_send),
                         onClick = viewModel::requestOtp,
                         isLoading = state.isBusy,
                         modifier = Modifier.fillMaxWidth(),
@@ -306,32 +313,32 @@ fun ForgotPasswordScreen(
                     AppTextField(
                         value = state.otp,
                         onValueChange = viewModel::onOtp,
-                        label = "Enter OTP",
-                        caption = "OTP",
+                        label = stringResource(R.string.forgot_enter_otp),
+                        caption = stringResource(R.string.forgot_otp),
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Done,
                         keyboardActions = KeyboardActions(onDone = { viewModel.verifyOtp() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
-                        text = if (state.isBusy) "Verifying..." else "Verify OTP",
+                        text = if (state.isBusy) stringResource(R.string.forgot_verifying) else stringResource(R.string.forgot_verify),
                         onClick = viewModel::verifyOtp,
                         isLoading = state.isBusy,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     LinkButton(
-                        text = if (state.resendIn > 0) "Resend OTP (${state.resendIn}s)" else "Resend OTP",
+                        text = if (state.resendIn > 0) stringResource(R.string.forgot_resend_in, state.resendIn) else stringResource(R.string.forgot_resend),
                         onClick = viewModel::requestOtp,
                         enabled = !state.isBusy && state.resendIn == 0,
                     )
-                    LinkButton(text = "Change Mobile", onClick = viewModel::changeMobile, enabled = !state.isBusy)
+                    LinkButton(text = stringResource(R.string.forgot_change_mobile), onClick = viewModel::changeMobile, enabled = !state.isBusy)
                 }
                 ResetStep.RESET -> {
                     AppTextField(
                         value = state.password,
                         onValueChange = viewModel::onPassword,
-                        label = "Minimum 8 characters",
-                        caption = "New Password",
+                        label = stringResource(R.string.forgot_min8),
+                        caption = stringResource(R.string.forgot_new_password),
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Next,
                         modifier = Modifier.fillMaxWidth(),
@@ -339,22 +346,22 @@ fun ForgotPasswordScreen(
                     AppTextField(
                         value = state.passwordConfirm,
                         onValueChange = viewModel::onPasswordConfirm,
-                        label = "Type it again",
-                        caption = "Confirm Password",
+                        label = stringResource(R.string.forgot_type_again),
+                        caption = stringResource(R.string.forgot_confirm),
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done,
                         keyboardActions = KeyboardActions(onDone = { viewModel.resetPassword() }),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PrimaryButton(
-                        text = if (state.isBusy) "Updating Password..." else "Update Password",
+                        text = if (state.isBusy) stringResource(R.string.forgot_updating) else stringResource(R.string.forgot_update),
                         onClick = viewModel::resetPassword,
                         isLoading = state.isBusy,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
-            LinkButton(text = "Back to sign in", onClick = onBackToLogin, enabled = !state.isBusy)
+            LinkButton(text = stringResource(R.string.forgot_back), onClick = onBackToLogin, enabled = !state.isBusy)
         }
     }
 }

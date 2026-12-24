@@ -250,6 +250,104 @@ class AppListRepository(
             }
         }
 
+    /**
+     * A row action's POST ([com.example.cashbookbd.applist.ListConfirmAction]):
+     * [body] goes as JSON with its numbers and lists intact. A refusal — at an
+     * error status or as `success: false` — comes back with the server's own
+     * reason. On success the whole response object is returned, so the caller
+     * can read its message or a result field from it.
+     */
+    suspend fun postAction(endpoint: String, body: Map<String, Any>): Resource<JsonObject> =
+        withContext(ioDispatcher) {
+            try {
+                val response = api.postAny(endpoint, body)
+                when (response.code()) {
+                    HTTP_UNAUTHORIZED -> return@withContext Resource.Error(
+                        "Your session has expired. Please log in again.", isUnauthorized = true,
+                    )
+                    HTTP_FORBIDDEN -> return@withContext Resource.Error(
+                        errorMessage(response) ?: "You do not have permission to do this."
+                    )
+                }
+                if (!response.isSuccessful && response.code() != 201) {
+                    errorMessage(response)?.let { return@withContext Resource.Error(it) }
+                    return@withContext Resource.Error("Server error (${response.code()}). Please try again later.")
+                }
+                val json = response.body()?.takeIf { it.isJsonObject }?.asJsonObject ?: JsonObject()
+                val success = json.get("success")?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asBoolean
+                if (success == false) {
+                    return@withContext Resource.Error(messageOf(json) ?: "The server refused this.")
+                }
+                Resource.Success(json)
+            } catch (e: IOException) {
+                Resource.Error("No internet connection. Please check your network and try again.")
+            } catch (e: HttpException) {
+                if (e.code() == HTTP_UNAUTHORIZED) {
+                    Resource.Error("Your session has expired. Please log in again.", isUnauthorized = true)
+                } else {
+                    Resource.Error("Server error (${e.code()}). Please try again later.")
+                }
+            } catch (e: Exception) {
+                Resource.Error("Something went wrong. Please try again.")
+            }
+        }
+
+    /** A response's `message` (or `error.message`), when it has one. */
+    fun messageOf(json: JsonObject): String? {
+        fun str(e: JsonElement?) = e?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() }
+        return str(json.get("message"))
+            ?: str(json.get("error")?.takeIf { it.isJsonObject }?.asJsonObject?.get("message"))
+    }
+
+    /** A value at a dot path of a response, as text (a result field such as a temporary password). */
+    fun textAt(json: JsonObject, path: String): String? =
+        dotGet(json, path)?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() }
+
+    /** GETs an endpoint whose answer a filter's options are read from. An empty (404) answer is no options. */
+    suspend fun fetchJson(endpoint: String, params: Map<String, String>): Resource<JsonElement> =
+        withContext(ioDispatcher) {
+            try {
+                val response = api.get(endpoint, params)
+                when {
+                    response.code() == HTTP_UNAUTHORIZED -> Resource.Error(
+                        "Your session has expired. Please log in again.", isUnauthorized = true,
+                    )
+                    response.code() == 404 || response.code() == 201 -> Resource.Success(JsonArray())
+                    !response.isSuccessful -> Resource.Error("Server error (${response.code()}). Please try again later.")
+                    else -> Resource.Success(response.body() ?: JsonArray())
+                }
+            } catch (e: IOException) {
+                Resource.Error("No internet connection. Please check your network and try again.")
+            } catch (e: Exception) {
+                Resource.Error("Something went wrong. Please try again.")
+            }
+        }
+
+    /**
+     * The options in [root] as [remote] describes them: the array at its path
+     * inside the unwrapped payload (or found the way list rows are), one
+     * option per object with an id.
+     */
+    fun options(
+        root: JsonElement,
+        remote: com.example.cashbookbd.applist.ListRemoteOptions,
+    ): List<com.example.cashbookbd.ui.reports.model.SelectorOption> {
+        val payload = unwrap(root)
+        val array = if (remote.arrayPath.isBlank()) {
+            locateRows(payload)
+        } else {
+            payload.takeIf { it.isJsonObject }?.asJsonObject
+                ?.let { dotGet(it, remote.arrayPath) }?.takeIf { it.isJsonArray }?.asJsonArray
+        } ?: return emptyList()
+        return array.mapNotNull { el ->
+            val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+            val id = dotGet(obj, remote.idKey)?.takeIf { it.isJsonPrimitive }?.asString
+                ?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val label = dotGet(obj, remote.labelKey)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+            com.example.cashbookbd.ui.reports.model.SelectorOption(id, label.ifBlank { id })
+        }
+    }
+
     /** The `message` inside a non-2xx error body, when the server sent one. */
     private fun errorMessage(response: Response<JsonElement>): String? = try {
         response.errorBody()?.string()?.takeIf { it.isNotBlank() }?.let { raw ->
@@ -302,7 +400,13 @@ class AppListRepository(
             val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
             AppListRow(
                 cells = spec.columns.map { col ->
-                    val primary = if (col.format == CellFormat.ORDER_OUTSTANDING) {
+                    val primary = if (col.fixedText != null) {
+                        col.fixedText
+                    } else if (col.format == CellFormat.PRODUCT) {
+                        formatProduct(obj, col)
+                    } else if (col.format == CellFormat.ITEM_LIST) {
+                        formatItemList(obj, col)
+                    } else if (col.format == CellFormat.ORDER_OUTSTANDING) {
                         formatOrderOutstanding(obj, col.key)
                     } else if (col.format == CellFormat.SESSION_END) {
                         formatSessionEnd(obj, col.key)
@@ -314,6 +418,9 @@ class AppListRepository(
                             ?.takeIf { it.isJsonPrimitive }?.asString
                         if (code.isNullOrBlank() || shown.isBlank() || shown == "-") shown
                         else com.example.cashbookbd.core.ProductLabel.shown(code, shown)
+                    }.let { shown ->
+                        // An empty cell that means something ("Hotel Other Income").
+                        if (col.emptyText != null && (shown.isBlank() || shown == "-")) col.emptyText else shown
                     }
                     val subline = col.sublineKey
                         ?.let { format(dotGet(obj, it), numeric = false) }
@@ -327,13 +434,13 @@ class AppListRepository(
                 },
                 id = toggle?.let { dotGet(obj, it.idKey)?.asString },
                 statusOn = toggle?.let { isOn(dotGet(obj, it.statusKey)) } ?: false,
-                editId = edit?.let { dotGet(obj, it.idKey)?.asString },
+                editId = edit?.takeIf { it.showIf?.invoke(obj) != false }?.let { dotGet(obj, it.idKey)?.asString },
                 deleteId = delete?.let { dotGet(obj, it.idKey)?.asString },
                 historyId = history?.let { dotGet(obj, it.idKey)?.asString },
                 opening = if (spec.openingStock) obj.toOpeningStockRow() else null,
                 linkId = spec.cellLink?.let { dotGet(obj, it.idKey)?.asString },
                 linkLabel = spec.cellLink?.let { dotGet(obj, it.labelKey)?.asString },
-                raw = if (spec.paymentView || spec.rowActions.isNotEmpty()) obj else null,
+                raw = if (spec.paymentView || spec.rowActions.isNotEmpty() || spec.confirmActions.isNotEmpty()) obj else null,
             )
         }
         return if (paginator != null) {
@@ -464,6 +571,9 @@ class AppListRepository(
         cellFormat == CellFormat.DATE_DMY -> formatDayMonthYear(element)
         cellFormat == CellFormat.DAY_SPAN -> formatDaySpan(element)
         cellFormat == CellFormat.LOGIN_DURATION -> formatLoginDuration(element)
+        cellFormat == CellFormat.PERCENT ->
+            element.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.toDoubleOrNull()
+                ?.let { "${java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}%" } ?: "0%"
         cellFormat == CellFormat.MINUTE_SPAN ->
             element.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
                 ?.let { com.example.cashbookbd.core.MinutesSpan.format(it.toLong()) } ?: "-"
@@ -484,6 +594,41 @@ class AppListRepository(
         }
         element.isJsonArray -> "${element.asJsonArray.size()} item(s)"
         else -> "…"
+    }
+
+    /**
+     * [CellFormat.PRODUCT]: the column's number times its factor's — the RE
+     * Units "Total Price" (size × rate). Either missing reads as a dash, like
+     * the web's NaN.
+     */
+    private fun formatProduct(obj: JsonObject, col: com.example.cashbookbd.applist.AppListColumn): String {
+        fun num(key: String?) = key?.let { dotGet(obj, it) }?.takeIf { it.isJsonPrimitive }
+            ?.asString?.replace(",", "")?.toDoubleOrNull()
+        val a = num(col.key) ?: return "-"
+        val b = num(col.factorKey) ?: return "-"
+        val total = a * b
+        return if (total == 0.0) "-" else AmountFormat.format(total)
+    }
+
+    /**
+     * [CellFormat.ITEM_LIST]: one "label: value" line per item of the array
+     * (Warehouse Difference's warehouses); an empty or missing array shows the
+     * row's [com.example.cashbookbd.applist.AppListColumn.fallbackKey].
+     */
+    private fun formatItemList(obj: JsonObject, col: com.example.cashbookbd.applist.AppListColumn): String {
+        val items = dotGet(obj, col.key)?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+            .orEmpty()
+        if (items.isEmpty()) {
+            return col.fallbackKey?.let { dotGet(obj, it) }?.takeIf { it.isJsonPrimitive }?.asString
+                ?.takeIf { it.isNotBlank() } ?: "-"
+        }
+        return items.joinToString("\n") { item ->
+            val label = col.itemLabelKey?.let { dotGet(item, it) }?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+            val raw = col.itemValueKey?.let { dotGet(item, it) }?.takeIf { it.isJsonPrimitive }?.asString
+            val value = raw?.replace(",", "")?.toDoubleOrNull()?.let { AmountFormat.format(it) } ?: raw ?: "0"
+            "${label.ifBlank { "-" }}: $value"
+        }
     }
 
     /**

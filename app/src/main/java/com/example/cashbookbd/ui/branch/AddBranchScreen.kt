@@ -135,6 +135,16 @@ fun AddBranchScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
+        state.branchQuotaFull?.let { (limit, used) ->
+            PlanLimitReached(
+                message = "Your subscription branch limit has been reached. Upgrade the plan or disable a branch to add a new one.",
+                limit = limit,
+                used = used,
+                onMyPlan = { navController.navigate(Routes.SUBSCRIPTION_MY_PLAN) },
+                onSubmitPayment = { navController.navigate(Routes.PAYMENT_SUBMIT) },
+            )
+            return@AuthenticatedShell
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 AppStepBar(
@@ -232,6 +242,11 @@ fun AddBranchScreen(
                                     onSelected = { viewModel.onValue(field.key, it.id) },
                                     description = field.description,
                                 )
+                                if (field.key == "hotel_income_mode" && !state.hotelGuestReceivableReady) {
+                                    FieldDescription(
+                                        "Income at Settlement needs a Guest Receivable head, which this company does not have yet.",
+                                    )
+                                }
                             }
 
                             is BranchField.Toggle -> ToggleField(
@@ -763,6 +778,26 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.appColors.textOnScreenMuted,
         )
+        // Web AddBranch.tsx:3910-3934: attendance entered ahead of today.
+        val advanceOptions = listOf(
+            SelectorOption("1", "Yes — up to the end of this month"),
+            SelectorOption("0", "No — only up to today"),
+        )
+        AppSelectDropdown(
+            label = "Enter attendance ahead of the day",
+            options = advanceOptions,
+            selected = advanceOptions.first { it.id == if (face.allowAdvance) "1" else "0" },
+            onSelected = { viewModel.onFaceAllowAdvance(it.id == "1") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "For a branch that pays salary before the month ends. On: days after today, up to " +
+                "this month's last day, can be entered by hand or filled as a range. Fill every employee, " +
+                "or the ones left out are counted absent for those days. Once the salary sheet is made the " +
+                "month is locked and a day entered by mistake can no longer be corrected.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
         face.error?.let { message ->
             Text(
                 text = message,
@@ -788,3 +823,39 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
 }
 
 private val StepMarkerSize = 24.dp
+
+/**
+ * Every seat on the plan is taken: the web sends this case to its no-access
+ * page (RequireBranchQuota / RequireUserQuota, reason subscription_quota)
+ * before the form opens. Add User draws it too, with its own [message].
+ */
+@Composable
+internal fun PlanLimitReached(message: String, limit: Int, used: Int, onMyPlan: () -> Unit, onSubmitPayment: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = "Plan Limit Reached",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "Usage: $used / $limit",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+            LinkButton(text = "My Subscription", onClick = onMyPlan)
+            LinkButton(text = "Submit Payment", onClick = onSubmitPayment)
+        }
+    }
+}

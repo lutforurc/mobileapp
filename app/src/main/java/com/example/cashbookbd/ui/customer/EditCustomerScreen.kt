@@ -111,6 +111,16 @@ data class EditCustomerUiState(
 
     val areas: List<CustomerArea> = emptyList(),
 
+    /** Language Setup runs a local language: the Bangla boxes show (web BilingualInput). */
+    val localLanguageEnabled: Boolean = false,
+    /** The local copies, prefilled from the detail and sent back whole. */
+    val locals: Map<String, String> = emptyMap(),
+    /** Branch meta need_customer_handle_by_employee. */
+    val handleByEmployeeOn: Boolean = false,
+    val employees: List<com.example.cashbookbd.ui.reports.model.SelectorOption> = emptyList(),
+    /** "" = nobody. */
+    val handleByEmployeeId: String = "",
+
     val isSaving: Boolean = false,
     val isSavingPassword: Boolean = false,
     val error: String? = null,
@@ -122,7 +132,10 @@ data class EditCustomerUiState(
     /** The web's client-side requireds: type, name, mobile, present address. */
     val canSave: Boolean
         get() = !isSaving && detail != null && typeId.isNotBlank() &&
-            name.isNotBlank() && mobile.isNotBlank() && presentAddress.isNotBlank()
+            name.isNotBlank() && mobile.isNotBlank() && presentAddress.isNotBlank() &&
+            customerLocalsComplete(localLanguageEnabled, locals)
+
+    val showHandleByEmployee: Boolean get() = handleByEmployeeShown(handleByEmployeeOn, typeId)
 
     /** Min 8 like the server; blank is allowed — it revokes portal access. */
     val canSavePassword: Boolean
@@ -136,13 +149,28 @@ class EditCustomerViewModel(
     val settings: Settings?,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EditCustomerUiState())
+    private val _uiState = MutableStateFlow(
+        EditCustomerUiState(
+            localLanguageEnabled = settings?.companyLocalLanguage != null,
+            handleByEmployeeOn = settings?.needCustomerHandleByEmployee == true,
+        )
+    )
     val uiState: StateFlow<EditCustomerUiState> = _uiState.asStateFlow()
 
     init {
         load()
         if (settings?.needCustomerArea == true) loadAreas()
+        if (settings?.needCustomerHandleByEmployee == true) {
+            viewModelScope.launch {
+                val employees = repository.fetchEmployees(settings.branchId)
+                _uiState.update { it.copy(employees = employees) }
+            }
+        }
     }
+
+    fun onLocal(key: String, value: String) = _uiState.update { it.copy(locals = it.locals + (key to value)) }
+    fun onHandleByEmployee(option: com.example.cashbookbd.ui.reports.model.SelectorOption) =
+        _uiState.update { it.copy(handleByEmployeeId = option.id) }
 
     private fun load() {
         _uiState.update { it.copy(isLoading = true, loadError = null) }
@@ -176,6 +204,8 @@ class EditCustomerViewModel(
                             customerLogin = d.customerLogin,
                             guarantors = d.guarantorsRaw.toGuarantorRows(),
                             nominees = d.nomineesRaw.toNomineeRows(),
+                            locals = d.locals,
+                            handleByEmployeeId = d.handleByEmployeeId,
                         )
                     }
                 }
@@ -314,6 +344,16 @@ class EditCustomerViewModel(
                     idfrCode = state.idfrCode,
                     ledgerPage = state.ledgerPage,
                     customerLogin = state.customerLogin,
+                    // Only with a local language; the stored copies ride back whole, so
+                    // a hidden box never clears what was written (web EditCustomerSupplier).
+                    locals = if (state.localLanguageEnabled) {
+                        com.example.cashbookbd.data.repository.CUSTOMER_LOCAL_KEYS
+                            .associateWith { k -> state.locals[k].orEmpty() }
+                    } else {
+                        null
+                    },
+                    // Sent only where the picker shows; the server keeps the stored one otherwise.
+                    handleByEmployeeId = if (state.showHandleByEmployee) state.handleByEmployeeId else null,
                 ),
                 echo = detail,
                 photo = if (settings?.needCustomerPhoto == true) state.photoAction else null,
@@ -520,12 +560,16 @@ private fun EditCustomerForm(
             )
         }
         PartyTypeTabs(state.typeId, viewModel::onType)
+        if (state.showHandleByEmployee) {
+            HandleByEmployeeField(state.employees, state.handleByEmployeeId, viewModel::onHandleByEmployee)
+        }
         AppTextField(
             value = state.name,
             onValueChange = viewModel::onName,
             label = "Name *",
             modifier = Modifier.fillMaxWidth(),
         )
+        CustomerLocalBox("name_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         if (settings?.useBangla == true) {
             AppTextField(
                 value = state.bangla,
@@ -548,6 +592,7 @@ private fun EditCustomerForm(
                 label = "Relation's Name",
                 modifier = Modifier.fillMaxWidth(),
             )
+            CustomerLocalBox("father_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         }
         if (settings?.needCustomerMotherName == true) {
             AppTextField(
@@ -556,6 +601,7 @@ private fun EditCustomerForm(
                 label = "Mother's Name",
                 modifier = Modifier.fillMaxWidth(),
             )
+            CustomerLocalBox("mother_name_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         }
         if (settings?.needCustomerSex == true) {
             AppSelectDropdown(
@@ -593,6 +639,7 @@ private fun EditCustomerForm(
                 label = "Occupation",
                 modifier = Modifier.fillMaxWidth(),
             )
+            CustomerLocalBox("occupation_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         }
         if (settings?.needCustomerContactPerson == true) {
             AppTextField(
@@ -601,6 +648,7 @@ private fun EditCustomerForm(
                 label = "Contact Person",
                 modifier = Modifier.fillMaxWidth(),
             )
+            CustomerLocalBox("contact_person_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
             AppTextField(
                 value = state.contactNumber,
                 onValueChange = viewModel::onContactNumber,
@@ -633,6 +681,7 @@ private fun EditCustomerForm(
             label = "Present Address *",
             modifier = Modifier.fillMaxWidth(),
         )
+        CustomerLocalBox("address_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         if (settings?.needCustomerPermanentAddress == true) {
             AppTextField(
                 value = state.permanentAddress,
@@ -640,6 +689,7 @@ private fun EditCustomerForm(
                 label = "Permanent Address",
                 modifier = Modifier.fillMaxWidth(),
             )
+            CustomerLocalBox("permanent_address_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
         }
         AppTextField(
             value = state.ledgerPage,

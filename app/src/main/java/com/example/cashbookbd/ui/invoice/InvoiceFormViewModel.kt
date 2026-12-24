@@ -49,6 +49,8 @@ class InvoiceFormViewModel(
     /** Set when opened from the Orders list: the sales order's id and its number. */
     private val orderId: String = "",
     private val orderNo: String = "",
+    /** Reads Forms Setup off get-settings and the current branch (null in tests). */
+    private val webApi: com.example.cashbookbd.data.remote.WebApi? = null,
 ) : ViewModel() {
 
     private val spec = InvoiceForms.byKey(invoiceKey)
@@ -66,17 +68,51 @@ class InvoiceFormViewModel(
      * electronics endpoint — adds a per-line serial number (both kinds) and the
      * installment plan (sales only).
      */
-    private var isElectronics: Boolean =
-        spec?.electronicsEndpoint != null && inventorySystemId == ELECTRONICS_INVENTORY_SYSTEM_ID
+    private var isElectronics: Boolean = false
 
     /**
      * True for a Trading-branch (inventory system 4) form — adds vehicle/order
      * pickers and per-line warehouse/bag/variance. Sales (returns included)
      * keeps the shared endpoint; a purchase posts to [InvoiceSpec.tradingEndpoint].
      */
-    private var isTrading: Boolean =
-        inventorySystemId == TRADING_INVENTORY_SYSTEM_ID &&
+    private var isTrading: Boolean = false
+
+    /**
+     * Branch Setup -> Forms Setup's form for this Sales / Purchase visit (web
+     * SalesIndex.tsx:128-148, PurchaseIndex.tsx:121-144): Smart draws the
+     * Electronics extras, Essential the Trading ones, Standard / Classic
+     * neither. Null for a return, and until the branch's choice is known: the
+     * inventory system decides then, as before.
+     */
+    private var formKind: InvoiceFormKind? = resolveFormKind(inventorySystemId, editing = false)
+
+    /** Picks the form for [inv] from the cached Forms Setup choice; null keeps the trade's rule. */
+    private fun resolveFormKind(inv: Int?, editing: Boolean): InvoiceFormKind? {
+        val s = spec ?: return null
+        if (s.isReturn) return null
+        val variants = InvoiceVariantCache.value ?: return null
+        val sales = s.kind == InvoiceKind.SALES
+        return InvoiceFormVariant.forOwnForm(
+            sales = sales,
+            preferred = if (sales) variants.sales else variants.purchase,
+            isTiles = TilesBranch.isTiles(sessionManager.state.value.settings, CurrentBranchCache.value),
+            inventorySystemId = inv,
+            companyScheme = variants.companyScheme,
+            editing = editing,
+        )
+    }
+
+    /** The Electronics / Trading flags for [inv] and [kind] (the trade's own rule when [kind] is null). */
+    private fun applyFlags(inv: Int?, kind: InvoiceFormKind?) {
+        isElectronics = spec?.electronicsEndpoint != null &&
+            (if (kind != null) kind == InvoiceFormKind.SMART else inv == ELECTRONICS_INVENTORY_SYSTEM_ID)
+        isTrading = (if (kind != null) kind == InvoiceFormKind.ESSENTIAL else inv == TRADING_INVENTORY_SYSTEM_ID) &&
             (spec?.kind == InvoiceKind.SALES || spec?.tradingEndpoint != null)
+    }
+
+    init {
+        applyFlags(inventorySystemId, formKind)
+    }
 
     /** Last product search results, so a picked option maps back to its unit/price. */
     private var productCache: Map<String, com.example.cashbookbd.ui.invoice.model.InvoiceProduct> = emptyMap()
@@ -120,10 +156,6 @@ class InvoiceFormViewModel(
         // re-derive the variant flags when they land.
         viewModelScope.launch {
             refreshVariant()
-            if (orderId.isNotBlank()) {
-                loadOrder()
-                return@launch
-            }
             // Opened from a report's Edit: load that invoice once the variant
             // (and so its edit endpoint) is settled.
             val target = when {
@@ -133,7 +165,21 @@ class InvoiceFormViewModel(
                 spec.kind == InvoiceKind.SALES -> VoucherEditTarget.SALES
                 else -> VoucherEditTarget.PURCHASE
             }
-            val vrNo = target?.let { VoucherEdit.take(it) } ?: return@launch
+            // An order-raised sale leaves any pending edit where it is, as before.
+            val pendingVrNo = if (orderId.isBlank()) target?.let { VoucherEdit.take(it) } else null
+            // Forms Setup's form for this branch, read off get-settings.
+            applyFormKind(editing = pendingVrNo != null)
+            if (_uiState.value.redirectRoute != null) {
+                // Partner: the Company Scheme sale screen takes this visit, and the
+                // voucher waiting for an edit goes on to it.
+                if (target != null && pendingVrNo != null) VoucherEdit.handOff(target, pendingVrNo)
+                return@launch
+            }
+            if (orderId.isNotBlank()) {
+                loadOrder()
+                return@launch
+            }
+            val vrNo = pendingVrNo ?: return@launch
             if (spec?.isReturn == true) {
                 // The web edits a return on the Tiles screens only; this one
                 // opens empty there too, so say why rather than stay silent.
@@ -246,6 +292,9 @@ class InvoiceFormViewModel(
                     )
                 }
                 if (isTrading && currentSpec.isReturn != true) loadTrackedProducts(coa4Id = party.id)
+                // Who wrote it and who approved it, under the form (web VoucherAudit).
+                _uiState.update { it.copy(audit = invoiceRepository.lastEditAudit) }
+                refreshPreviousBalance()
             }
             is Resource.Error -> _uiState.update {
                 it.copy(editLoading = false, message = r.message, isError = true, sessionExpired = r.isUnauthorized)
@@ -271,10 +320,39 @@ class InvoiceFormViewModel(
         val fresh = sessionManager.state.value.settings?.inventorySystemId
         if (fresh == inventorySystemId) return
         inventorySystemId = fresh
-        isElectronics = spec?.electronicsEndpoint != null &&
-            fresh == ELECTRONICS_INVENTORY_SYSTEM_ID
-        isTrading = fresh == TRADING_INVENTORY_SYSTEM_ID &&
-            (spec?.kind == InvoiceKind.SALES || spec?.tradingEndpoint != null)
+        publishFlags()
+    }
+
+    /**
+     * Reads Branch Setup -> Forms Setup (and the Tiles flag) and settles the
+     * form: the Electronics / Trading extras follow the branch's chosen form,
+     * not the inventory system alone. Partner sends the visit to the Company
+     * Scheme sale screen. Also switches the Balance Summary on (web
+     * SalesBalanceSummary: Branch Edit's switch, Sales and Purchase only).
+     */
+    private suspend fun applyFormKind(editing: Boolean) {
+        webApi?.let { api ->
+            CurrentBranchCache.load(api)
+            InvoiceVariantCache.load(api, sessionManager.state.value.settings?.branchId)
+        }
+        val wasTrading = isTrading
+        formKind = resolveFormKind(inventorySystemId, editing)
+        publishFlags()
+        val summary = InvoiceVariantCache.value?.showBalanceSummary == true && spec != null && !spec.isReturn
+        _uiState.update {
+            it.copy(
+                showBalanceSummary = summary,
+                redirectRoute = if (formKind == InvoiceFormKind.PARTNER && orderId.isBlank()) COMPANY_SCHEME_SALE_ROUTE else null,
+            )
+        }
+        // A form that became Essential here carries the tracked product too.
+        if (isTrading && !wasTrading && spec?.isReturn != true) loadTrackedProducts(coa4Id = _uiState.value.party?.id)
+        refreshPreviousBalance()
+    }
+
+    /** Re-derives the flags from [inventorySystemId] and [formKind] and shows them. */
+    private fun publishFlags() {
+        applyFlags(inventorySystemId, formKind)
         _uiState.update {
             it.copy(
                 isElectronics = isElectronics,
@@ -357,7 +435,33 @@ class InvoiceFormViewModel(
             _uiState.update { it.copy(trackedProduct = null) }
             loadTrackedProducts(coa4Id = party.id)
         }
+        if (partyChanged) refreshPreviousBalance()
     }
+
+    private var balanceJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * The Balance Summary's Previous Balance (web usePreviousBalance): the
+     * party's balance without the bill being edited. Nought for no party or
+     * the cash head, and nothing is asked while the summary is off.
+     */
+    private fun refreshPreviousBalance() {
+        val s = _uiState.value
+        if (!s.showBalanceSummary) return
+        val account = s.party?.id.orEmpty()
+        balanceJob?.cancel()
+        if (account.isBlank() || account == CASH_ACCOUNT_ID) {
+            _uiState.update { it.copy(previousBalance = 0.0) }
+            return
+        }
+        val exclude = editRef?.mtmId.orEmpty()
+        balanceJob = viewModelScope.launch {
+            val balance = invoiceRepository.fetchPreviousBalance(account, exclude)
+            _uiState.update { if (it.party?.id == account) it.copy(previousBalance = balance) else it }
+        }
+    }
+
+    fun onRedirectHandled() = _uiState.update { it.copy(redirectRoute = null) }
 
     /**
      * The party-scoped tracked products a Trading invoice may be counted
@@ -558,6 +662,7 @@ class InvoiceFormViewModel(
                     ?.data?.firstOrNull()
                     ?.let { c -> _uiState.update { it.copy(party = TxnSelection(c.id.toString(), c.name)) } }
             }
+            refreshPreviousBalance()
             if (order.productName.isNotBlank()) {
                 (invoiceRepository.searchProducts(order.productName) as? Resource.Success)
                     ?.data?.firstOrNull()
@@ -766,6 +871,8 @@ class InvoiceFormViewModel(
                             transportationAmt = "",
                             amountLocked = false,
                             trackedProduct = null,
+                            previousBalance = 0.0,
+                            audit = null,
                         )
                     }
                 }
@@ -800,6 +907,7 @@ class InvoiceFormViewModel(
                     transactionRepository = ServiceLocator.provideTransactionRepository(appContext),
                     orderId = orderId,
                     orderNo = orderNo,
+                    webApi = ServiceLocator.provideWebApi(appContext),
                 )
             }
         }

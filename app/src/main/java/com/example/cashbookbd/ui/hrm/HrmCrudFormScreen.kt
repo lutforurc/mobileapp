@@ -430,6 +430,16 @@ fun HrmCrudFormScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    // Web AddGrade.tsx:151-195: shown once the grade has an id and
+                    // the form has a salary structure picked.
+                    val structureId = state.fields.firstOrNull { it.field.key == "structure_id" }?.value.orEmpty()
+                    if (crudKey == "hrmGrades" && state.crudId != null && structureId.isNotBlank()) {
+                        Spacer(Modifier.height(16.dp))
+                        com.example.cashbookbd.ui.hrm.payroll.GradeApplyStructurePanel(
+                            gradeId = state.crudId.orEmpty(),
+                            onSessionExpired = onLogout,
+                        )
+                    }
                 }
             }
         }

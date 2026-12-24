@@ -66,6 +66,7 @@ import com.example.cashbookbd.data.repository.DueAging
 import com.example.cashbookbd.data.repository.LowStock
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.session.allowsCard
 import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.KpiTile
 import com.example.cashbookbd.ui.components.LoadingOverlay
@@ -211,6 +212,11 @@ fun DashboardScreen(
                                 onReceive = viewModel::onReceive,
                                 allows = allows,
                                 navController = navController,
+                                cardsKey = uiState.cardsKey,
+                                extras = uiState.extras,
+                                declared = viewModel.declaredFor(uiState).filter { it != "kpi-row" },
+                                onRange = viewModel::setRange,
+                                allowsWeb = { id -> sessionSettings.allowsCard(uiState.cardsKey, id) },
                             )
                     }
                 },
@@ -363,14 +369,21 @@ private fun DashboardContent(
     /** Roles → Dashboard Cards, by the app's card id (see [DashboardCardIds]). */
     allows: (String) -> Boolean = { true },
     navController: NavHostController? = null,
-) {
-    // The user's saved order over the widgets this dashboard has; the web's
-    // Compact density tightens the gaps.
-    val declared = if (isConstruction) {
+    /** "normal", "construction", "trading" or "real-estate" (the web's DashboardIndex choice). */
+    cardsKey: String = if (isConstruction) "construction" else "normal",
+    extras: DashboardExtras = DashboardExtras(),
+    /** The widget ids in the web's order (DashboardViewModel.declaredFor), the KPI band aside. */
+    declared: List<String> = if (isConstruction) {
         listOf("summary", "top-purchase", "receive-details")
     } else {
         listOf("summary", "due-aging", "low-stock", "top-sales", "top-purchase")
-    }
+    },
+    onRange: (DashboardRange) -> Unit = {},
+    /** Roles -> Dashboard Cards by the web's own id, for the cards the app names as the web does. */
+    allowsWeb: (String) -> Boolean = { true },
+) {
+    // The user's saved order over the widgets this dashboard has; the web's
+    // Compact density tightens the gaps.
     val ordered = com.example.cashbookbd.data.repository.applyMenuOrder(
         declared, prefs.order.filter { it != "kpi-row" },
     )
@@ -388,15 +401,76 @@ private fun DashboardContent(
         // The web's QuickActions strip, above everything else.
         if (navController != null) item { QuickActions(navController) }
 
+        // The page's date range: what the Cash Book (Range) card and the
+        // Trading / Real Estate bands read over (web DashboardRangeBar).
+        item { DashboardRangeBar(extras.range, onRange) }
+
         // The web's KPI row sits above the widget grid — only its hidden flag
-        // counts, its saved order position is ignored.
-        if (summary != null && "kpi-row" !in prefs.hidden) {
-            item { KpiStrip(summary, isConstruction = isConstruction, allows = allows) }
+        // counts, its saved order position is ignored. Real Estate has none;
+        // Trading shows today's sales, purchase, received and payment.
+        if (summary != null && "kpi-row" !in prefs.hidden && cardsKey != "real-estate") {
+            item { KpiStrip(summary, isConstruction = isConstruction, allows = allows, trading = cardsKey == "trading") }
         }
 
+        val isTrading = cardsKey == "trading"
+        val isRealEstate = cardsKey == "real-estate"
         ordered.forEach { id ->
-            if (id in prefs.hidden || !allows(id)) return@forEach
+            if (id in prefs.hidden) return@forEach
+            // The cards every dashboard shares, fed by their own endpoints.
             when (id) {
+                "all-branches" -> {
+                    extras.branches?.takeIf { allowsWeb(id) }?.let { item { BranchRollCallSection(it) } }
+                    return@forEach
+                }
+                "summary-range", "dues-balance-range", "balance-range" -> {
+                    extras.cash?.takeIf { allowsWeb(id) }?.let { item { RangeCashSection(it) } }
+                    return@forEach
+                }
+                "inter-branch-transfers" -> {
+                    extras.interBranch?.takeIf { allowsWeb(id) }?.let {
+                        val now = java.util.Calendar.getInstance()
+                        val label = monthLabel(now.get(java.util.Calendar.MONTH) + 1, now.get(java.util.Calendar.YEAR))
+                        item { InterBranchSection(it, label) }
+                    }
+                    return@forEach
+                }
+                // The Balance Summary card under its Trading and Real Estate ids.
+                "dues-balance", "balance" -> {
+                    if (allowsWeb(id)) item { SummarySection(dashboard, summary) }
+                    return@forEach
+                }
+            }
+            if (isTrading || isRealEstate) {
+                if (!allowsWeb(id)) return@forEach
+                val content = if (isTrading) {
+                    tradingWidget(id, extras.trading)
+                } else {
+                    realEstateWidget(
+                        id, extras.realEstate,
+                        onSalesSummary = navController?.let { nav -> { nav.navigate(Routes.SALES_SUMMARY) } },
+                        onDueList = navController?.let { nav -> { nav.navigate(Routes.DUE_INSTALLMENTS) } },
+                    )
+                }
+                content?.let { item(key = id) { it() } }
+                return@forEach
+            }
+            if (!allows(id)) return@forEach
+            when (id) {
+                "payable-aging" -> summary?.payableAging?.let {
+                    item { DueAgingSection(it, title = "Payable Ageing", advanceLabel = "Advance paid") }
+                }
+
+                "stock-value" -> summary?.stock?.let { item { StockValueSection(it) } }
+
+                "installments" -> summary?.installments?.let {
+                    item {
+                        InstallmentsDueSection(
+                            it,
+                            onDueList = navController?.let { nav -> { nav.navigate(Routes.DUE_INSTALLMENTS) } },
+                        )
+                    }
+                }
+
                 "summary" -> item { SummarySection(dashboard, summary) }
 
                 "due-aging" -> summary?.dueAging?.let { item { DueAgingSection(it) } }
@@ -439,6 +513,18 @@ private fun DashboardContent(
                 }
             }
         }
+
+        // Said once at the foot rather than as an error on every band (web).
+        if (isTrading && extras.settled) {
+            if (extras.trading == null) {
+                item { Text(TRADING_NOTHING_READ, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted) }
+            } else if (extras.trading.has("profit")) {
+                item { Text(TRADING_PROFIT_NOTE, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted) }
+            }
+        }
+        if (isRealEstate && extras.settled && extras.realEstate == null) {
+            item { Text(REAL_ESTATE_NOTHING_READ, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted) }
+        }
     }
 }
 
@@ -452,7 +538,7 @@ private fun widgetTitle(id: String): String = when (id) {
     "top-sales" -> stringResource(R.string.dashboard_widget_top_sales)
     "top-purchase" -> stringResource(R.string.dashboard_widget_top_purchase)
     "receive-details" -> stringResource(R.string.dashboard_widget_receive_details)
-    else -> id
+    else -> DashboardExtraWidgets.title(id) ?: id
 }
 
 /** The top-product badge: "Today", "7 Days", or "Last 7 Days" on Construction. */
@@ -556,7 +642,7 @@ private fun CustomizeDialog(
 
 /** A section's heading on the sheet, with an optional muted note at the end. */
 @Composable
-private fun SectionTitle(title: String, trailing: String? = null) {
+internal fun SectionTitle(title: String, trailing: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -578,7 +664,7 @@ private fun SectionTitle(title: String, trailing: String? = null) {
 }
 
 @Composable
-private fun Hairline() = HorizontalDivider(color = MaterialTheme.appColors.divider)
+internal fun Hairline() = HorizontalDivider(color = MaterialTheme.appColors.divider)
 
 /**
  * Today's received and payment, each with its 14-day curve, and the "last
@@ -639,11 +725,20 @@ private fun KpiStrip(
     summary: DashboardSummary,
     isConstruction: Boolean = false,
     allows: (String) -> Boolean = { true },
+    /** Web TRADING_TILES: today's sales, purchase, received and payment. */
+    trading: Boolean = false,
 ) {
     // A construction site buys and pays; it does not sell, and it registers no
     // customers of its own — those two figures would print a permanent zero
     // (web 863f16b).
-    val specs = if (isConstruction) {
+    val specs = if (trading) {
+        listOf(
+            KpiSpec(stringResource(R.string.dashboard_today_sales), "sales", money = true),
+            KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
+            KpiSpec(stringResource(R.string.dashboard_today_received), "received", money = true),
+            KpiSpec(stringResource(R.string.dashboard_today_payment), "payment", money = true),
+        )
+    } else if (isConstruction) {
         listOf(
             KpiSpec(stringResource(R.string.dashboard_today_purchase), "purchase", money = true),
             KpiSpec(stringResource(R.string.dashboard_today_vouchers), "vouchers", money = false),
@@ -717,7 +812,7 @@ private fun kpiValue(value: Double, money: Boolean): String {
 }
 
 /** Ageing/stock money: rounded, lakh-grouped, zero as "-" (the web's rule). */
-private fun dashMoney(value: Double): String {
+internal fun dashMoney(value: Double): String {
     val rounded = Math.round(value)
     return if (rounded == 0L) "-" else formatMoney(rounded.toDouble())
 }
@@ -727,13 +822,18 @@ private fun dashMoney(value: Double): String {
  * row per bucket, and the advance line.
  */
 @Composable
-private fun DueAgingSection(aging: DueAging) {
+internal fun DueAgingSection(
+    aging: DueAging,
+    /** The payable twin's own words (web DueAgingCard title / advanceLabel). */
+    title: String? = null,
+    advanceLabel: String? = null,
+) {
     // The ageing ramp: navy, teal, orange, red -- see BrandPalette.ageing.
     val ramp = MaterialTheme.brand.ageing
     val owed = aging.buckets.sumOf { it.amount.coerceAtLeast(0.0) }
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionTitle(
-            title = stringResource(R.string.dashboard_receivable_ageing),
+            title = title ?: stringResource(R.string.dashboard_receivable_ageing),
             trailing = dashMoney(aging.total),
         )
         Text(
@@ -800,7 +900,7 @@ private fun DueAgingSection(aging: DueAging) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.dashboard_advance_received),
+                    text = advanceLabel ?: stringResource(R.string.dashboard_advance_received),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),

@@ -79,11 +79,23 @@ data class AddCustomerUiState(
     val nominees: List<com.example.cashbookbd.data.repository.NomineeRow> = emptyList(),
     val showNomineePhoto: Boolean = false,
 
+    /** Language Setup runs a local language: the Bangla boxes show (web BilingualInput). */
+    val localLanguageEnabled: Boolean = false,
+    /** The local copies, keyed as CUSTOMER_LOCAL_KEYS. */
+    val locals: Map<String, String> = emptyMap(),
+    /** Branch meta need_customer_handle_by_employee. */
+    val handleByEmployeeOn: Boolean = false,
+    val employees: List<SelectorOption> = emptyList(),
+    /** "" = nobody. */
+    val handleByEmployeeId: String = "",
+
     val isSaving: Boolean = false,
     val error: String? = null,
     val savedMessage: String? = null,
     val sessionExpired: Boolean = false,
 ) {
+    val showHandleByEmployee: Boolean get() = handleByEmployeeShown(handleByEmployeeOn, type?.id)
+
     /** The web requires type, name, address and mobile; the rest are optional. */
     val canSave: Boolean
         get() = !isSaving &&
@@ -91,6 +103,7 @@ data class AddCustomerUiState(
             name.isNotBlank() &&
             address.isNotBlank() &&
             mobile.isNotBlank() &&
+            customerLocalsComplete(localLanguageEnabled, locals) &&
             // The server wants min 8 when a portal password rides along.
             (!customerLogin || password.isBlank() || password.length >= 8)
 }

@@ -90,6 +90,11 @@ class AddBranchViewModel(
             "hotel_vat_mode" to "exclusive",
             "hotel_due_mode" to "customer",
             "hotel_income_mode" to "bill",
+            // Web AddBranch.tsx:918-919, 977: on for a new branch.
+            "daily_book_show_bank_balance" to "1",
+            "daily_book_show_mobile_balance" to "1",
+            "self_signup_enabled" to "1",
+            "google_client_id" to "",
             // Forms Setup: Automatic for every category, as the web starts.
             "invoice_variant_purchase" to "",
             "invoice_variant_sales" to "",
@@ -127,7 +132,16 @@ class AddBranchViewModel(
     fun load() {
         _uiState.update { it.copy(isLoadingOptions = true, optionsError = null) }
         viewModelScope.launch {
-            if (branchId != null) loadForEdit(branchId) else loadOptions()
+            if (branchId != null) {
+                loadForEdit(branchId)
+            } else {
+                // The plan's seats first, as the web's route guard: a full plan never opens the form.
+                repository.branchQuotaFull()?.let { full ->
+                    _uiState.update { it.copy(isLoadingOptions = false, branchQuotaFull = full) }
+                    return@launch
+                }
+                loadOptions()
+            }
         }
     }
 
@@ -281,6 +295,7 @@ class AddBranchViewModel(
                             isLoading = false,
                             autoApprove = result.data.autoApprove,
                             retentionDays = result.data.retentionDays.toString(),
+                            allowAdvance = result.data.allowAdvance,
                         ),
                     )
                 }
@@ -364,6 +379,10 @@ class AddBranchViewModel(
         it.copy(faceAttendance = it.faceAttendance.copy(autoApprove = value, error = null))
     }
 
+    fun onFaceAllowAdvance(value: Boolean) = _uiState.update {
+        it.copy(faceAttendance = it.faceAttendance.copy(allowAdvance = value, error = null))
+    }
+
     fun onFaceRetention(value: String) = _uiState.update {
         it.copy(
             faceAttendance = it.faceAttendance.copy(
@@ -392,6 +411,7 @@ class AddBranchViewModel(
                 branchId = id,
                 autoApprove = state.faceAttendance.autoApprove,
                 retentionDays = state.faceAttendance.retentionDays.toIntOrNull() ?: 0,
+                allowAdvance = state.faceAttendance.allowAdvance,
             )) {
                 is Resource.Success -> _uiState.update {
                     it.copy(

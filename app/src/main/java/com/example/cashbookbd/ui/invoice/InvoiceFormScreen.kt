@@ -117,6 +117,15 @@ fun InvoiceFormScreen(
         )
     }
 
+    // Forms Setup's Partner: this visit belongs to the Company Scheme sale form.
+    LaunchedEffect(state.redirectRoute) {
+        val route = state.redirectRoute ?: return@LaunchedEffect
+        viewModel.onRedirectHandled()
+        navController.navigate(route) {
+            popUpTo(Routes.INVOICE_VIEW) { inclusive = true }
+        }
+    }
+
     UnsavedChangesGuard(dirty = !state.isSubmitting && (state.lines.isNotEmpty() || state.notes.isNotBlank()))
 
     AuthenticatedShell(
@@ -172,24 +181,52 @@ fun InvoiceFormScreen(
                 state.order?.let { SalesOrderBanner(it) }
 
                 // ---- Who and when ----
-                SearchableLedgerDropdown(
-                    selectedLedger = state.party?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                    onLedgerSelected = { viewModel.onPartySelected(TxnSelection(it.id.toString(), it.name)) },
-                    searchLedgers = viewModel::searchAccounts,
-                    label = state.partyLabel,
-                    // The customer belongs to the order that brought them in.
-                    enabled = state.order == null,
-                )
+                val sales = InvoiceForms.byKey(invoiceKey)?.kind == com.example.cashbookbd.invoice.InvoiceKind.SALES
+                val suggestPath = if (sales) {
+                    com.example.cashbookbd.data.repository.SUGGESTIONS_SALES
+                } else {
+                    com.example.cashbookbd.data.repository.SUGGESTIONS_PURCHASE
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.party?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                            onLedgerSelected = { viewModel.onPartySelected(TxnSelection(it.id.toString(), it.name)) },
+                            searchLedgers = viewModel::searchAccounts,
+                            label = state.partyLabel,
+                            // The customer belongs to the order that brought them in.
+                            enabled = state.order == null,
+                        )
+                    }
+                    // Web QuickCustomerModal: a new customer / supplier, picked at once.
+                    QuickAddPartyButton(
+                        supplier = !sales,
+                        onSaved = viewModel::onPartySelected,
+                        enabled = state.order == null,
+                    )
+                }
 
                 // Every variant but Electronics sales takes a vehicle number (web).
+                // Essential (Trading) offers the numbers typed before (web datalist).
                 if (state.showVehicleNumber) {
-                    AppTextField(
-                        value = state.vehicleNumber,
-                        onValueChange = viewModel::onVehicleNumberChange,
-                        label = "Vehicle Number",
-                        imeAction = ImeAction.Next,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (state.isTrading) {
+                        SuggestTextField(
+                            value = state.vehicleNumber,
+                            onValueChange = viewModel::onVehicleNumberChange,
+                            label = "Vehicle Number",
+                            path = suggestPath,
+                            field = "vehicle_no",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        AppTextField(
+                            value = state.vehicleNumber,
+                            onValueChange = viewModel::onVehicleNumberChange,
+                            label = "Vehicle Number",
+                            imeAction = ImeAction.Next,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
 
                 if (state.isTrading) {
@@ -287,13 +324,30 @@ fun InvoiceFormScreen(
                     )
                 }
 
-                AppTextField(
+                // Every variant offers the notes written before (web datalist).
+                SuggestTextField(
                     value = state.notes,
                     onValueChange = viewModel::onNotesChange,
                     label = "Notes",
+                    path = suggestPath,
+                    field = "notes",
                     imeAction = ImeAction.Done,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                // Web SalesBalanceSummary, behind Branch Edit's switch: the party's
+                // balance before this bill, and where it stands after it.
+                if (state.showBalanceSummary) {
+                    TilesTotalPanel(
+                        terms = listOf(
+                            "Previous Balance" to state.previousBalance,
+                            "Current Invoice" to state.billAmount,
+                            "Discount" to (state.discount.toDoubleOrNull() ?: 0.0),
+                            (if (sales) "Received Amount" else "Payment Amount") to (state.amount.toDoubleOrNull() ?: 0.0),
+                        ),
+                        total = state.balanceTotal(sales),
+                    )
+                }
 
                 // Trading's invoice-level tracked product: which product this
                 // invoice counts against. Hidden for the cash customer and when
@@ -312,6 +366,11 @@ fun InvoiceFormScreen(
 
                 if (state.showInstallment) {
                     InstallmentSection(state = state, viewModel = viewModel)
+                }
+
+                // Who wrote the loaded invoice, and who approved it (web VoucherAudit).
+                if (state.editingVrNo != null) {
+                    VoucherAuditFooter(audit = state.audit)
                 }
             }
 

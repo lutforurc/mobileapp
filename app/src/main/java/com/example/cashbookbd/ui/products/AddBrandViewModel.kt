@@ -18,10 +18,41 @@ import kotlinx.coroutines.launch
 /** Backs the Add Brand form: collects the fields and saves them. */
 class AddBrandViewModel(
     private val repository: ProductRepository,
+    /** Non-null for the edit route: loads that brand and Save updates it. */
+    editId: String? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddBrandUiState())
+    private val _uiState = MutableStateFlow(AddBrandUiState(editId = editId, isLoading = editId != null))
     val uiState: StateFlow<AddBrandUiState> = _uiState.asStateFlow()
+
+    init {
+        editId?.let { load(it) }
+    }
+
+    private fun load(id: String) {
+        viewModelScope.launch {
+            when (val result = repository.fetchBrand(id)) {
+                is Resource.Success -> _uiState.update {
+                    val record = result.data
+                    it.copy(
+                        isLoading = false,
+                        name = record.name,
+                        address = record.address,
+                        contacts = record.contacts,
+                        email = record.email,
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
 
     fun onName(value: String) = _uiState.update { it.copy(name = value) }
     fun onAddress(value: String) = _uiState.update { it.copy(address = value) }
@@ -33,14 +64,14 @@ class AddBrandViewModel(
         if (!state.canSave) return
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
-            val result = repository.storeBrand(
-                NewBrand(
-                    name = state.name,
-                    address = state.address,
-                    contacts = state.contacts,
-                    email = state.email,
-                )
+            val record = NewBrand(
+                name = state.name,
+                address = state.address,
+                contacts = state.contacts,
+                email = state.email,
             )
+            val result = state.editId?.let { repository.updateBrand(it, record) }
+                ?: repository.storeBrand(record)
             when (result) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isSaving = false, savedMessage = result.data)
@@ -61,9 +92,12 @@ class AddBrandViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, editId: String? = null) = viewModelFactory {
             initializer {
-                AddBrandViewModel(ServiceLocator.provideProductRepository(context.applicationContext))
+                AddBrandViewModel(
+                    ServiceLocator.provideProductRepository(context.applicationContext),
+                    editId = editId?.takeIf { it.isNotBlank() },
+                )
             }
         }
     }

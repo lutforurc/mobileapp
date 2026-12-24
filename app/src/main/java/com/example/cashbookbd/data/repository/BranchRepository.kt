@@ -52,6 +52,8 @@ data class BranchLanguageSettings(
 data class BranchFaceSettings(
     val autoApprove: Boolean,
     val retentionDays: Int,
+    /** Attendance may be entered ahead of today, up to the month's end (web AddBranch.tsx:3911-3927). */
+    val allowAdvance: Boolean = false,
 )
 
 /**
@@ -95,6 +97,35 @@ class BranchRepository(
                 ?: "Branch saved successfully"
         }
     }.also { com.example.cashbookbd.data.repository.ReportRepository.clearBranchCache() }
+
+    /**
+     * The plan's branch seats: (limit, used) when the plan caps branches and
+     * every seat is taken, else null. The web's RequireBranchQuota: `max_branches`
+     * from `subscription/current` (null or 0 = unlimited), the count from
+     * `branch/branch-list`'s total. A failed read lets the form open; the
+     * server's own check still refuses the save.
+     */
+    suspend fun branchQuotaFull(): Pair<Int, Int>? = quotaFull("max_branches", "branch/branch-list")
+
+    /**
+     * The plan's user seats, as [branchQuotaFull]: the web's RequireUserQuota,
+     * `max_users` against `user/user-list`'s total.
+     */
+    suspend fun userQuotaFull(): Pair<Int, Int>? = quotaFull("max_users", "user/user-list")
+
+    private suspend fun quotaFull(limitKey: String, listPath: String): Pair<Int, Int>? = withContext(ioDispatcher) {
+        fun JsonElement?.obj() = this?.takeIf { it.isJsonObject }?.asJsonObject
+        fun JsonObject?.num(key: String) = this?.get(key)?.takeUnless { it.isJsonNull }
+            ?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()?.toInt()
+        runCatching {
+            val sub = api.get("subscription/current", emptyMap()).body().obj()?.get("data").obj()
+            val limit = sub.num(limitKey)?.takeIf { it > 0 } ?: return@runCatching null
+            val list = api.get(listPath, mapOf("page" to "1", "per_page" to "1", "search" to "")).body().obj()
+            val data = list?.get("data").obj()
+            val total = data?.get("data").obj().num("total") ?: data.num("total") ?: list.num("total") ?: 0
+            if (total >= limit) limit to total else null
+        }.getOrNull()
+    }
 
     /** Loads one branch's current values plus the two pickers, for editing. */
     suspend fun loadForEdit(branchId: String): Resource<BranchEditData> = withContext(ioDispatcher) {
@@ -241,6 +272,7 @@ class BranchRepository(
                     autoApprove = payload?.get("auto_approve")?.let(::truthy) == true,
                     retentionDays = payload?.get("retention_days")?.takeUnless { it.isJsonNull }
                         ?.asString?.toIntOrNull() ?: 0,
+                    allowAdvance = payload?.get("allow_advance")?.let(::truthy) == true,
                 )
             }
         }
@@ -250,11 +282,13 @@ class BranchRepository(
         branchId: String,
         autoApprove: Boolean,
         retentionDays: Int,
+        allowAdvance: Boolean,
     ): Resource<String> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             addNumberOrText("branch_id", branchId)
             addProperty("auto_approve", if (autoApprove) 1 else 0)
             addProperty("retention_days", retentionDays)
+            addProperty("allow_advance", if (allowAdvance) 1 else 0)
         }
         postJson("hrms/attendance/devices/settings", body) { responseBody ->
             responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString

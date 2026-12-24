@@ -22,6 +22,8 @@ data class AddUserUiState(
     val error: String? = null,
     val savedMessage: String? = null,
     val sessionExpired: Boolean = false,
+    /** (limit, used) when every user seat on the plan is taken (web RequireUserQuota); the form does not open. */
+    val userQuotaFull: Pair<Int, Int>? = null,
 ) {
     /** The server takes either an email or a phone, but needs at least one. */
     val hasContact: Boolean get() = email.isNotBlank() || phone.isNotBlank()

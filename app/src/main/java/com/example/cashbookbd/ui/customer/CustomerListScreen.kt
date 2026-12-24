@@ -14,13 +14,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FamilyRestroom
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
@@ -92,6 +99,13 @@ fun CustomerListScreen(
     val canDeleteVoucher = Permissions.hasAny(sessionState.permissions, listOf("voucher.delete"))
     // The full Edit Customer form rides cs.edit, like the web's edit button.
     val canEditCustomer = Permissions.hasAny(sessionState.permissions, listOf("cs.edit"))
+    // web CustomerSupplier.tsx:242, 258-259: Delete rides cs.delete; Recent
+    // transactions opens the Ledger, so it asks the Ledger's own pair.
+    val canDeleteCustomer = Permissions.hasAny(sessionState.permissions, listOf("cs.delete"))
+    val canViewLedger = Permissions.hasAny(sessionState.permissions, listOf("ledger.view", "ledger.customer"))
+    // web CustomerSupplier.tsx:238-239: the Employee column, never under the Supplier filter.
+    val handleByEmployeeOn = sessionState.settings?.needCustomerHandleByEmployee == true &&
+        state.partyType.id != "2"
     // Head office takes money from branches on its own screen.
     val canReceive = Permissions.hasAny(sessionState.permissions, listOf("customer.receive")) &&
         sessionState.settings?.businessTypeId != 1
@@ -266,6 +280,12 @@ fun CustomerListScreen(
                             },
                             onDeleteOpening = viewModel::askDeleteOpening,
                             onHistory = viewModel::showHistory,
+                            handleByEmployeeOn = handleByEmployeeOn,
+                            canDeleteCustomer = canDeleteCustomer,
+                            canViewLedger = canViewLedger,
+                            onDeleteCustomer = viewModel::askDeleteCustomer,
+                            onGuarantors = viewModel::showGuarantors,
+                            onNominees = viewModel::showNominees,
                         ),
                         data = state.rows,
                         noDataMessage = "No customers found.",
@@ -298,6 +318,66 @@ fun CustomerListScreen(
         DeleteOpeningDialog(state = state, row = row, viewModel = viewModel)
     }
 
+    state.customerDeleteRow?.let { row ->
+        AppDialog(
+            title = "Confirm Deletion",
+            confirmText = stringResource(R.string.common_delete),
+            onConfirm = viewModel::confirmDeleteCustomer,
+            onDismiss = viewModel::cancelDeleteCustomer,
+            destructive = true,
+            isLoading = state.isDeletingCustomer,
+        ) {
+            Column {
+                Text("Are you sure you want to delete this customer?")
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "${row.name.ifBlank { "this customer" }} ?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                )
+            }
+        }
+    }
+
+    state.guarantorsRow?.let { row ->
+        PartyPeopleDialog(
+            title = "Guarantor Details",
+            emptyText = "No guarantor found",
+            entries = row.guarantors.map { g ->
+                listOf(
+                    "Name" to g.name,
+                    "Father" to g.fatherName,
+                    "Mobile" to com.example.cashbookbd.core.MobileFormat.format(
+                        g.mobile, sessionState.settings?.mobileNumberFormat.orEmpty(),
+                    ),
+                    "Address" to g.address,
+                    "National ID" to g.nationalId,
+                )
+            },
+            onDismiss = viewModel::dismissPartyPeople,
+        )
+    }
+
+    state.nomineesRow?.let { row ->
+        PartyPeopleDialog(
+            title = "Nominee Details",
+            emptyText = "No nominee found",
+            entries = row.nominees.map { n ->
+                listOf(
+                    "Name" to n.name,
+                    "Relation" to n.relation,
+                    "Mobile" to n.mobile,
+                    "Share %" to n.sharePercentage,
+                    "Priority" to n.priorityOrder,
+                    "Minor" to if (n.isMinor) "Yes" else "No",
+                    "Guardian" to n.guardianName,
+                    "Status" to if (n.isActive) "Active" else "Inactive",
+                )
+            },
+            onDismiss = viewModel::dismissPartyPeople,
+        )
+    }
+
     state.historyRow?.let { row ->
         com.example.cashbookbd.ui.components.ChangeLogDialog(
             title = "History — ${row.name}",
@@ -326,6 +406,12 @@ private fun customerColumns(
     onHistory: (CustomerRow) -> Unit,
     canReceive: Boolean,
     onReceive: (CustomerRow) -> Unit,
+    handleByEmployeeOn: Boolean = false,
+    canDeleteCustomer: Boolean = false,
+    canViewLedger: Boolean = false,
+    onDeleteCustomer: (CustomerRow) -> Unit = {},
+    onGuarantors: (CustomerRow) -> Unit = {},
+    onNominees: (CustomerRow) -> Unit = {},
 ): List<ReportColumn<CustomerRow>> {
     val onScreen = MaterialTheme.colorScheme.onBackground
     // "All" answers one page, so there is no offset to add.
@@ -378,6 +464,13 @@ private fun customerColumns(
         ReportColumn("Address", ReportColWidth.Fixed(150.dp)) { row, _ ->
             cellText(row.address.ifBlank { "-" }, color = onScreen, maxLines = 2)
         },
+    ) + listOfNotNull(
+        // Who looks after the customer, beside the address (web CustomerSupplier.tsx:1180-1200):
+        // the server's own name, so an employee made inactive still prints.
+        if (!handleByEmployeeOn) null else ReportColumn<CustomerRow>("Employee", ReportColWidth.Fixed(130.dp)) { row, _ ->
+            cellText(row.handleByEmployeeName.ifBlank { "-" }, color = onScreen, maxLines = 2)
+        },
+    ) + listOf<ReportColumn<CustomerRow>>(
         ReportColumn("Ledger Page", ReportColWidth.Fixed(110.dp)) { row, _ ->
             cellText(row.ledgerPage.ifBlank { "-" }, color = onScreen, maxLines = 2)
         },
@@ -409,13 +502,42 @@ private fun customerColumns(
                 cellText(com.example.cashbookbd.core.AmountFormat.formatOrDash(row.balance), align = TextAlign.End, color = onScreen)
             }
         },
-        ReportColumn("Action", ReportColWidth.Fixed(168.dp), TextAlign.Center) { row, _ ->
+        ReportColumn("Action", ReportColWidth.Fixed(320.dp), TextAlign.Center) { row, _ ->
             ReportTableCell.Slot {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    // web CustomerSupplier.tsx:1531-1560: only when the row has any.
+                    if (row.guarantors.isNotEmpty()) {
+                        IconButton(onClick = { onGuarantors(row) }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.Filled.People,
+                                contentDescription = "View guarantors",
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
+                    if (row.nominees.isNotEmpty()) {
+                        IconButton(onClick = { onNominees(row) }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.Filled.FamilyRestroom,
+                                contentDescription = "View nominees",
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
+                    // Recent transactions: the party's ledger (web 1590-1600).
+                    if (canViewLedger && row.coa4Id.isNotBlank()) {
+                        IconButton(onClick = { onOpenLedger(row) }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.List,
+                                contentDescription = "Recent transactions",
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
                     // The full Edit Customer form (every field, photo, panels) —
                     // the web's row edit, behind the same cs.edit.
                     if (canEditCustomer) {
@@ -453,6 +575,16 @@ private fun customerColumns(
                             Icon(
                                 imageVector = Icons.Filled.Delete,
                                 contentDescription = "Delete opening balance of ${row.name}",
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                    // Delete the customer itself (web CustomerSupplier.tsx:1620-1634, cs.delete).
+                    if (canDeleteCustomer) {
+                        IconButton(onClick = { onDeleteCustomer(row) }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.Filled.PersonRemove,
+                                contentDescription = "Delete",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -497,6 +629,57 @@ private fun DeleteOpeningDialog(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/**
+ * The Guarantor Details / Nominee Details popup: one block per person, each
+ * line a label and its value (the web's table, read on a phone).
+ */
+@Composable
+private fun PartyPeopleDialog(
+    title: String,
+    emptyText: String,
+    entries: List<List<Pair<String, String>>>,
+    onDismiss: () -> Unit,
+) {
+    AppDialog(
+        title = title,
+        confirmText = "Close",
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        showDismiss = false,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 420.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (entries.isEmpty()) {
+                Text(emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            entries.forEachIndexed { index, lines ->
+                if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.appColors.divider)
+                lines.forEach { (label, value) ->
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = AppFontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(0.4f),
+                        )
+                        Text(
+                            text = value.ifBlank { "-" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(0.6f),
+                        )
+                    }
+                }
+            }
         }
     }
 }

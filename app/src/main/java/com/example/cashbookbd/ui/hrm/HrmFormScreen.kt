@@ -58,6 +58,8 @@ fun HrmFormScreen(
         "leaveApplications" -> LeaveApplicationsScreen(navController, onLogout, modifier)
         "hrmUnmatchedPunches" -> UnmatchedPunchesScreen(navController, onLogout, modifier)
         "attendanceSetup" -> AttendanceSetupScreen(navController, onLogout, modifier)
+        // Reached at Routes.hrmView("hrmAttendanceDevices"); the menu still opens the plain list.
+        "hrmAttendanceDevices" -> com.example.cashbookbd.ui.hrm.attendance.AttendanceDevicesScreen(navController, onLogout, modifier)
         "hrmMonthlyAttendance" -> MonthlyAttendanceScreen(navController, onLogout, modifier)
         "hrmOvertimeReport" -> OvertimeMatrixScreen(navController, onLogout, modifier)
         "hrmHolidayCalendar" -> HolidayCalendarScreen(navController, onLogout, modifier)
@@ -82,6 +84,9 @@ fun HrmFormScreen(
     }
 }
 
+/** The Setup entry that opens the OT & Pay Rules form in place. */
+private const val RULES_ENTRY = "attendanceRules"
+
 /** One entry of the Attendance Setup submenu: the setup list it opens. */
 private data class SetupEntry(val listKey: String, val title: String, val subtitle: String)
 
@@ -102,15 +107,24 @@ fun AttendanceSetupScreen(
         SetupEntry("hrmWeeklyHolidays", "Weekly Holidays", "Weekly off-day policies"),
         SetupEntry("hrmHolidaysList", "Holidays", "Holiday calendar entries"),
         SetupEntry("hrmLeaveTypes", "Leave Types", "Leave categories and quotas"),
+        // The web's seventh tab (AttendanceSetup.tsx:48, 725-760): a form, not a
+        // list, so it opens here rather than in the list engine.
+        SetupEntry(RULES_ENTRY, "OT & Pay Rules", "Overtime counting and pay deductions"),
     )
+    var showRules by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = showRules) { showRules = false }
 
     AuthenticatedShell(
-        title = "Attendance Setup",
+        title = if (showRules) "OT & Pay Rules" else "Attendance Setup",
         currentRoute = Routes.HRM,
         navController = navController,
         onLogout = onLogout,
         modifier = modifier,
     ) {
+        if (showRules) {
+            com.example.cashbookbd.ui.hrm.attendance.AttendanceRulesContent(onLogout = onLogout)
+            return@AuthenticatedShell
+        }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -120,7 +134,10 @@ fun AttendanceSetupScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { navController.navigate(Routes.appListView(entry.listKey)) },
+                        .clickable {
+                            if (entry.listKey == RULES_ENTRY) showRules = true
+                            else navController.navigate(Routes.appListView(entry.listKey))
+                        },
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),

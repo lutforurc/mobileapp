@@ -88,6 +88,65 @@ data class TransferChallan(
     val issueVrNo: String = "",
     /** On a receive: what arrived does not agree with what was sent. */
     val isMismatch: Boolean = false,
+    /** Sending branch id (`from_branch`); 0 when absent. */
+    val fromBranchId: Long = 0,
+    /** Destination branch id (`to_branch`); 0 when absent. */
+    val toBranchId: Long = 0,
+)
+
+/** One product line of a saved transfer (`warehouse/transfer/details/{id}`). */
+data class TransferDetailLine(
+    val productId: String,
+    val productName: String,
+    /** `issued_qty`, falling back to `stock_out` (web WarehouseTransfer.tsx:230). */
+    val issuedQty: Double,
+    val damagedQty: Double,
+    val shortQty: Double,
+    /** The cost the goods stand on; null when several rates or none. */
+    val rate: Double?,
+)
+
+/** A saved transfer's header and lines, as the edit and receive forms read it. */
+data class TransferDetails(
+    val id: Long,
+    /** 1 = issue, 2 = receive. */
+    val transferType: Int,
+    val vrNo: String,
+    val fromBranchId: String,
+    val toBranchId: String,
+    val challanNumber: String,
+    /** yyyy-MM-dd or blank. */
+    val challanDate: String,
+    val receiverName: String,
+    val receiverMobile: String,
+    val driverName: String,
+    val driverMobile: String,
+    val note: String,
+    val lines: List<TransferDetailLine>,
+)
+
+/** One line of a saved Material Issue (`material-issue/details/{id}`). */
+data class MaterialIssueDetailLine(
+    val productId: String,
+    val productName: String,
+    val unit: String,
+    val quantity: Double,
+    val building: String,
+    val workItem: String,
+    val note: String,
+)
+
+/** A saved Material Issue, read back into the form for editing. */
+data class MaterialIssueDetails(
+    val id: Long,
+    val issueNo: String,
+    /** yyyy-MM-dd or blank. */
+    val issueDate: String,
+    val warehouseId: String,
+    val projectId: String,
+    val receivedBy: String,
+    val note: String,
+    val lines: List<MaterialIssueDetailLine>,
 )
 
 /** One price a consignment's goods stand on: [qty] units at [rate]. */
@@ -233,11 +292,149 @@ class InventoryMovementRepository(
                             status = o.str("transfer_status")?.toDoubleOrNull()?.toInt() ?: 0,
                             issueVrNo = o.str("issue_vr_no").orEmpty(),
                             isMismatch = o.get("is_mismatch")?.takeUnless { it.isJsonNull }?.asBoolean == true,
+                            fromBranchId = (o.str("from_branch") ?: o.str("from_branch_id"))
+                                ?.toDoubleOrNull()?.toLong() ?: 0L,
+                            toBranchId = (o.str("to_branch") ?: o.str("to_branch_id"))
+                                ?.toDoubleOrNull()?.toLong() ?: 0L,
                         )
                     }
                 )
             }
         }
+
+    /**
+     * `GET warehouse/transfer/details/{id}` — one challan's header and lines,
+     * as the web's getBranchTransferDetails reads them
+     * (warehouseTransferSlice.tsx:113-125). Feeds the Branch Issue edit
+     * (WarehouseTransfer.tsx:190-249) and the receive-against-an-issue prefill
+     * (WarehouseReceived.tsx:117-152).
+     */
+    suspend fun fetchTransferDetails(id: Long): Resource<TransferDetails> = withContext(ioDispatcher) {
+        safeCall {
+            val response = reportApi.get("warehouse/transfer/details/$id", emptyMap())
+            response.unauthorizedOrNull()?.let { return@safeCall it }
+            if (!response.isSuccessful) {
+                return@safeCall Resource.Error("Server error (${response.code()}). Please try again later.")
+            }
+            val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+            if (root?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+                return@safeCall Resource.Error(errorMessageOf(root) ?: "The transfer could not be loaded.")
+            }
+            val payload = unwrap(root)?.takeIf { it.isJsonObject }?.asJsonObject
+            val master = payload?.get("master")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: return@safeCall Resource.Error("The transfer could not be loaded.")
+            val lines = payload.get("details")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?.mapNotNull { el ->
+                    val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    val productId = o.str("product_id") ?: return@mapNotNull null
+                    TransferDetailLine(
+                        productId = productId,
+                        productName = o.str("product_name").orEmpty(),
+                        issuedQty = (o.str("issued_qty") ?: o.str("stock_out"))?.toDoubleOrNull() ?: 0.0,
+                        damagedQty = o.str("damaged_qty")?.toDoubleOrNull() ?: 0.0,
+                        shortQty = o.str("short_qty")?.toDoubleOrNull() ?: 0.0,
+                        rate = o.str("rate")?.toDoubleOrNull(),
+                    )
+                }.orEmpty()
+            Resource.Success(
+                TransferDetails(
+                    id = master.str("id")?.toLongOrNull() ?: id,
+                    transferType = master.str("transfer_type")?.toDoubleOrNull()?.toInt() ?: 0,
+                    vrNo = master.str("vr_no").orEmpty(),
+                    fromBranchId = master.str("from_branch").orEmpty(),
+                    toBranchId = master.str("to_branch").orEmpty(),
+                    challanNumber = master.str("challan_number").orEmpty(),
+                    challanDate = master.str("challan_date").orEmpty().take(10),
+                    receiverName = master.str("receiver_name").orEmpty(),
+                    receiverMobile = master.str("receiver_mobile_number").orEmpty(),
+                    // A challan raised before the driver split kept it in `reference`.
+                    driverName = master.str("driver_name") ?: master.str("reference").orEmpty(),
+                    driverMobile = master.str("driver_mobile").orEmpty(),
+                    note = master.str("notes").orEmpty(),
+                    lines = lines,
+                )
+            )
+        }
+    }
+
+    /**
+     * `POST warehouse/transfer/destroy/{id}` — the Transfer List's Delete
+     * (web TransferList.tsx:117-145). The server refuses one already received
+     * or another branch's voucher, and its reason is returned as the error.
+     *
+     * ⚠️ Deletes a REAL voucher — only after the user confirms.
+     */
+    suspend fun destroyTransfer(id: Long): Resource<String> = withContext(ioDispatcher) {
+        safeCall {
+            val response = transactionApi.postObject("warehouse/transfer/destroy/$id", JsonObject())
+            response.unauthorizedOrNull()?.let { return@safeCall it }
+            if (response.code() == HTTP_FORBIDDEN) {
+                return@safeCall Resource.Error("You do not have permission for this action.")
+            }
+            // A refusal may ride a non-2xx status with the envelope in the error body.
+            val root = response.body() ?: runCatching {
+                response.errorBody()?.string()?.let(com.google.gson.JsonParser::parseString)
+            }.getOrNull()
+            val obj = root?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: return@safeCall Resource.Error("Server error (${response.code()}). Please try again later.")
+            if (obj.get("success")?.takeUnless { it.isJsonNull }?.asBoolean != true) {
+                return@safeCall Resource.Error(errorMessageOf(obj) ?: "The transfer could not be deleted.")
+            }
+            Resource.Success(errorMessageOf(obj) ?: "Transfer deleted.")
+        }
+    }
+
+    /**
+     * `GET material-issue/details/{id}` — one issue read back into the form
+     * for editing (web materialIssueSlice.tsx:121-128, MaterialIssue.tsx:114-153).
+     */
+    suspend fun fetchMaterialIssueDetails(id: Long): Resource<MaterialIssueDetails> = withContext(ioDispatcher) {
+        safeCall {
+            val response = reportApi.get("material-issue/details/$id", emptyMap())
+            response.unauthorizedOrNull()?.let { return@safeCall it }
+            if (!response.isSuccessful) {
+                return@safeCall Resource.Error("Server error (${response.code()}). Please try again later.")
+            }
+            val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+            if (root?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+                return@safeCall Resource.Error(errorMessageOf(root) ?: "The material issue could not be loaded.")
+            }
+            val payload = unwrap(root)?.takeIf { it.isJsonObject }?.asJsonObject
+            val master = payload?.get("master")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: return@safeCall Resource.Error("The material issue could not be loaded.")
+            val lines = payload.get("details")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?.mapNotNull { el ->
+                    val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    val productId = o.str("product_id") ?: return@mapNotNull null
+                    MaterialIssueDetailLine(
+                        productId = productId,
+                        productName = o.str("product_name").orEmpty(),
+                        unit = o.str("unit_name").orEmpty(),
+                        quantity = o.str("quantity")?.toDoubleOrNull() ?: 0.0,
+                        building = o.str("building").orEmpty(),
+                        workItem = o.str("work_item").orEmpty(),
+                        note = o.str("note").orEmpty(),
+                    )
+                }.orEmpty()
+            Resource.Success(
+                MaterialIssueDetails(
+                    id = master.str("id")?.toLongOrNull() ?: id,
+                    issueNo = master.str("issue_no").orEmpty(),
+                    issueDate = master.str("issue_date").orEmpty().take(10),
+                    warehouseId = (master.str("from_warehouse_id") ?: master.str("warehouse_id")).orEmpty(),
+                    projectId = master.str("project_id").orEmpty(),
+                    receivedBy = master.str("received_by").orEmpty(),
+                    note = master.str("note").orEmpty(),
+                    lines = lines,
+                )
+            )
+        }
+    }
+
+    /** The envelope's own words: `message`, else `error.message`. */
+    private fun errorMessageOf(obj: JsonObject): String? =
+        obj.str("message")
+            ?: obj.get("error")?.takeIf { it.isJsonObject }?.asJsonObject?.str("message")
 
     /**
      * `GET warehouse/transfer/comparison/{id}` — what was sent against what
@@ -399,6 +596,12 @@ class InventoryMovementRepository(
         header: BranchTransferHeader,
         lines: List<BranchTransferLine>,
         allowNegative: Boolean = false,
+        /**
+         * A receive made against an issue (web WarehouseReceived.tsx:425-429):
+         * the server checks it against the issued quantities and marks the
+         * issue received.
+         */
+        sourceTransferId: Long? = null,
     ): Resource<BranchTransferOutcome> = withContext(ioDispatcher) {
         safeCall {
             val body = JsonObject().apply {
@@ -425,6 +628,7 @@ class InventoryMovementRepository(
                     }
                 })
                 if (allowNegative) addProperty("allow_negative", true)
+                sourceTransferId?.let { addProperty("source_transfer_id", it) }
             }
 
             val response = transactionApi.postObject(endpoint, body)

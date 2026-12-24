@@ -18,10 +18,40 @@ import kotlinx.coroutines.launch
 /** Backs the Add Unit form: collects the fields and saves them. */
 class AddUnitViewModel(
     private val repository: ProductRepository,
+    /** Non-null for the edit route: loads that unit and Save updates it. */
+    editId: String? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddUnitUiState())
+    private val _uiState = MutableStateFlow(AddUnitUiState(editId = editId, isLoading = editId != null))
     val uiState: StateFlow<AddUnitUiState> = _uiState.asStateFlow()
+
+    init {
+        editId?.let { load(it) }
+    }
+
+    private fun load(id: String) {
+        viewModelScope.launch {
+            when (val result = repository.fetchUnit(id)) {
+                is Resource.Success -> _uiState.update {
+                    val record = result.data
+                    it.copy(
+                        isLoading = false,
+                        name = record.name,
+                        shortName = record.shortName,
+                        description = record.description,
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
 
     fun onName(value: String) = _uiState.update { it.copy(name = value) }
     fun onShortName(value: String) = _uiState.update { it.copy(shortName = value) }
@@ -32,13 +62,13 @@ class AddUnitViewModel(
         if (!state.canSave) return
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
-            val result = repository.storeUnit(
-                NewUnit(
-                    name = state.name,
-                    shortName = state.shortName,
-                    description = state.description,
-                )
+            val record = NewUnit(
+                name = state.name,
+                shortName = state.shortName,
+                description = state.description,
             )
+            val result = state.editId?.let { repository.updateUnit(it, record) }
+                ?: repository.storeUnit(record)
             when (result) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isSaving = false, savedMessage = result.data)
@@ -59,9 +89,12 @@ class AddUnitViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, editId: String? = null) = viewModelFactory {
             initializer {
-                AddUnitViewModel(ServiceLocator.provideProductRepository(context.applicationContext))
+                AddUnitViewModel(
+                    ServiceLocator.provideProductRepository(context.applicationContext),
+                    editId = editId?.takeIf { it.isNotBlank() },
+                )
             }
         }
     }

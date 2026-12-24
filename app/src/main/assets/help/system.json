@@ -123,13 +123,30 @@
   "dashboard": {
     "title": "ড্যাশবোর্ড",
     "module": "Dashboard",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "শাখার ধরন অনুযায়ী নিজের ব্যবসার সারসংক্ষেপ — বিক্রি, ক্রয়, নগদ, স্টক ও বকেয়া।",
     "sections": [
+        {
+          "heading": "দ্রুত কাজের বোতাম",
+          "menu": "Dashboard",
+          "steps": [
+            "ড্যাশবোর্ডের উপরের বোতাম থেকে সরাসরি Cash Received, Cash Payment, Sales, Purchase বা New Customer স্ক্রিন খুলুন।",
+            "যে কাজের অনুমতি আপনার নেই, তার বোতাম দেখা যাবে না।",
+            "This Month's Sales ও This Month's Purchase কার্ডে এই মাসের ১ তারিখ থেকে Transaction Date পর্যন্ত মোট, আর গত মাসের একই দিন পর্যন্ত মোটের সাথে তুলনা দেখা যায়।"
+          ]
+        },
       { "heading": "সারসংক্ষেপ", "menu": "Dashboard", "steps": ["This month, Last month বা Custom বেছে From ও To দিন।", "শীর্ষ কার্ডে All Branches, Today Sales, Today Purchase, New Customers, Today Vouchers ও Balance Summary দেখা যায়।", "Cash Book (Range), Inter-Branch Transfers, Receivable/Payable Ageing, Low Stock, Stock on Hand, Installments Due, Top Sales/Purchase Products ও চার্টগুলো দেখুন।"] },
-      { "heading": "অন্য ধরনের ব্যবসা", "steps": ["Trading শাখায় Stock value, Quantity on hand, Lines in stock, Money Asleep, Sales, Cost of goods, Purchase variance, Gross profit, Margin ও Net position দেখা যায়।", "Hotel শাখায় In the building, Arriving, Leaving, Free tonight, Occupancy, ADR ও RevPAR।", "Real Estate শাখায় Booked value, Received, Outstanding, Units left/sold, Parking ও Installments দেখা যায়। হস্তান্তর পদ্ধতির খাত থাকলে আরও তিনটি: নির্মাণাধীন খরচ (WIP), অগ্রিম এখনো আয় নয়, আর হস্তান্তরিত ফ্ল্যাটের সংখ্যা (আয়, লাভ ও জমির মালিকের হস্তান্তরসহ)।"] },
+      { "heading": "অন্য ধরনের ব্যবসা", "steps": ["Trading শাখায় Stock value, Quantity on hand, Lines in stock, Money Asleep, Sales, Cost of goods, Purchase variance, Gross profit, Margin ও Net position দেখা যায়।", "Hotel শাখায় In the building, Arriving, Leaving, Free tonight, Occupancy, ADR ও RevPAR।", "Real Estate শাখায় Booked value, Received, Outstanding, Units left/sold, Parking ও Installments দেখা যায়। হস্তান্তর পদ্ধতির খাত থাকলে আরও তিনটি: নির্মাণাধীন খরচ (WIP), অগ্রিম এখনো আয় নয়, আর হস্তান্তরিত ফ্ল্যাটের সংখ্যা (আয়, লাভ ও জমির মালিকের হস্তান্তরসহ)।", "Trading ও Real Estate শাখা নিজের ড্যাশবোর্ড পায়। উপরের তারিখের সারিতে This month, Last month বা Custom (From/To) বাছলে Cash Book (Range) কার্ড আর Trading / Real Estate-এর অঙ্কগুলো সেই সময় ধরে আসে।", "Trading ড্যাশবোর্ডের উপরে Today Sales, Today Purchase, Today Received ও Today Payment; নিচে Stock value, What Made the Money, Not Sold Lately ইত্যাদি। Real Estate-এ Booked Value, Received, Outstanding, Units Left/Sold, Parking Left/Sold, Being Built (Construction WIP), Advance, Not Yet Income, Handed Over ও Project by Project।", "এই দুই ড্যাশবোর্ডে কার্ড সাজানোর ক্রম আলাদা করে সেভ থাকে।"] },
+      { "heading": "নতুন কার্ড", "steps": ["Payable Ageing — সরবরাহকারীদের কাছে কত দিনের কত বাকি, ধাপে ধাপে; নিচে Advance paid (আগাম দেওয়া)। Receivable Ageing-এর পাশে থাকে।", "Stock on Hand — গুদামে থাকা মালের দাম, পরিমাণ ও কয়টি লাইন; কতদিন বিক্রি হয়নি (Not sold in … days) এমন মাল আর তার দাম, সবচেয়ে খারাপগুলো আলাদা তালিকায়।", "Installments Due — Overdue, Due Today আর সামনের কয়েক দিনের কিস্তি, সংখ্যা ও টাকাসহ; Due list → চাপলে তালিকা খোলে।", "Inter-Branch Transfers — এই মাসে শাখার মধ্যে পাঠানো ও পাওয়া টাকা, Incoming / Outgoing Pending ও Net Sent।", "Top Sales / Top Purchase — পরিমাণ ও মূল্য অনুযায়ী সেরা পণ্য।", "কোন কার্ড কে দেখবেন তা Admin → Roles & Permissions → Roles → Dashboard Cards-এ ঠিক হয়; যে কার্ডের তথ্য আনা যায় না সেটি দেখায় না।"] },
+      {
+        "heading": "তারিখের তৈরি সময়সীমা (সব স্ক্রিনে)",
+        "steps": [
+          "যে স্ক্রিনে Start Date ও End Date আছে, তারিখের ঘরে চাপলে খোলা ক্যালেন্ডারে Today, Yesterday, This month বা Last month চাপলে দুটি তারিখই বসে যায়।",
+          "তারিখগুলো Transaction Date থেকে গোনা হয়।"
+        ]
+      },
       { "heading": "সতর্কতা", "warning": "কার্ডের সংখ্যা চলতি তথ্য অনুযায়ী বদলায়; তারিখ-সীমা বদলালে আগের সংখ্যার সাথে মিলবে না।" }
     ]
   },
@@ -168,7 +185,7 @@
     "intro": "উপস্থিতি ও ভাউচার এক জায়গায় দেখে দল বেঁধে অনুমোদন বা বাতিল করা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
-      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Reject ও Clear শুধু Attendance-এ কাজ করে, ভাউচারে নয়। অনুমোদনের আগে তারিখ ও শাখা মিলিয়ে নিন।" }
     ]
   },
@@ -194,7 +211,7 @@
     "intro": "ব্র্যান্ডভিত্তিক স্কিমে কোন আইএমইআই-এর কত পাওনা, কত এসেছে ও কত বাকি — তা দেখা ও গ্রহণ করা হয়।",
     "sections": [
       { "heading": "পাওনা", "menu": "Reports → Company Scheme Receivable", "steps": ["Company (scheme account), Select Branch, Status ও IMEI / Mobile / Invoice দিন; Apply চাপুন।", "Invoice, Product / IMEI, Buyer, Company, Sale Price, Receivable, Received, Balance ও Due Date দেখা যায়।", "Fill oldest first দিয়ে অঙ্ক ভরুন, তারিখ দিন, তারপর Receive চাপুন।", "রিসিভ সেভ হলে View voucher বোতাম চাপলে নতুন ভাউচারটি পপআপে খোলে।"] },
-      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "কোম্পানি না বেছে Apply চাপলে তালিকা আসবে না। Receive করলে ভাউচার তৈরি হয় — Print {voucher} দিয়ে তা ছাপা যায়।" }
     ]
   },
@@ -207,7 +224,7 @@
     "intro": "ব্র্যান্ড থেকে স্কিমে যে টাকা এসেছে তার রিসিভ তালিকা।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.scheme.receipts.view permission থাকলে।"] },
-      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "তারিখ-সীমা না দিলে তালিকা আসে না; কোনো রিসিভ না থাকলে No receipt in this range দেখায়।" }
     ]
   },
@@ -227,13 +244,14 @@
   "user-form": {
     "title": "ব্যবহারকারী তৈরি ও সম্পাদনা",
     "module": "Users",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নতুন ব্যবহারকারী যোগ বা পুরনো ব্যবহারকারীর পদ, শাখা ও পাসওয়ার্ড বদলানোর ফর্ম।",
     "sections": [
       { "heading": "নতুন ব্যবহারকারী", "menu": "Users → Add User", "steps": ["User Name, Email Address ও Mobile Number দিন।", "Select Role, Language ও Select Branch নির্বাচন করুন।", "Password ও Confirm Password দিন; Sidebar Menu ও Use Filter Parameter ঠিক করুন।", "Save চাপুন।"] },
       { "heading": "সম্পাদনা", "steps": ["Edit User-এ Email Address, Select Role ও Select Branch বদলান।", "Sidebar Menu ও Use Filter Parameter সুইচ ঠিক রেখে Update চাপুন।"] },
+      { "heading": "প্ল্যানের সীমা", "steps": ["প্ল্যানের ব্যবহারকারীর সীমা ভরে গেলে Add User খুললে বার্তা আসে: Your subscription user limit has been reached. Upgrade the plan or reduce users to add a new one. প্ল্যান বড় করুন বা কোনো ব্যবহারকারী কমান।"] },
       { "heading": "সতর্কতা", "warning": "একই ইমেইল বা মোবাইল আগে থাকলে সেভ হবে না। ভুল পদ দিলে ব্যবহারকারী অপ্রয়োজনীয় স্ক্রিন দেখতে পাবেন।" }
     ]
   },
@@ -343,7 +361,7 @@
   "branch-form": {
     "title": "শাখা তৈরি ও সম্পাদনা",
     "module": "Company",
-    "updated": "23/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি শাখার ধরন, ছাপা, ফর্ম, গ্রাহক, পণ্য ও ফেস টার্মিনালের নিয়ম ধাপে ধাপে ঠিক করা হয়।",
@@ -354,10 +372,179 @@
       { "heading": "Invoice Setup: Reference সুইচ", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Invoice Setup", "steps": ["“Show Reference in Sales Invoice?” চালু থাকলে (ডিফল্ট) টাইলস বিক্রয় ইনভয়েসে গ্রাহকের পাশে Reference সুইচ দেখা যায়।", "বন্ধ করে Update চাপলে সুইচটি আর দেখা যায় না; আগে সেভ করা রেফারেন্স ইনভয়েস ও রিপোর্টে থেকে যায়।"] },
       { "heading": "Invoice Setup: খরচের নিচে বিক্রয়", "menu": "Admin → Company & Branch → Branch Settings → Add/Edit Branch → Invoice Setup → Pricing", "steps": ["“Block Sales Below Purchase Price?” চালু থাকলে (ডিফল্ট) টাইলস বিক্রয় ইনভয়েসে পণ্যের ক্রয়মূল্যের চেয়ে কম দরে লাইন যোগ করা যায় না; “Sales price cannot be below the purchase price” মেসেজ আসে।", "বন্ধ করলে লোকসানে বিক্রয়ও অন্য লাইনের মতোই লেখা যায় — ক্লিয়ারেন্স বা বাজারদর কমে যাওয়া স্টকের জন্য। তুলনার ক্রয়মূল্য হলো প্রোডাক্ট সার্চে দেখানো Purchase Price, যা আসে Product → Edit Product-এর Purchase Price থেকে।", "সুইচটি শুধু টাইলস বিক্রয় ইনভয়েস পড়ে; ট্রেডিং ও ইলেকট্রনিক্স বিক্রয় স্ক্রিনে এই চেক নেই। বদলানোর পর Update চাপুন — পরের ইনভয়েস থেকে নতুন নিয়ম, পুরনো ইনভয়েস অপরিবর্তিত থাকে।"] },
       { "heading": "SaaS Setup: নতুন রেজিস্ট্রেশন", "menu": "Admin → Company & Branch → Branch Settings → Edit → SaaS Setup", "steps": ["এই ধাপ শুধু প্ল্যাটফর্ম পরিচালকের শাখায় দেখা যায়।", "Open new registration? চালু করলে Register পাতায় মোবাইল নম্বর ও পাসওয়ার্ড চায়, নম্বরে একটি কোড যায়, তারপর কোম্পানির ফর্ম আসে। বন্ধ রাখলে আগের লম্বা ফর্মই থাকে।", "Google Client ID ঘরে Google Cloud Console থেকে পাওয়া Client ID বসালে লগইন ও Register পাতায় Google বোতাম আসে। ঘর খালি রাখলে বোতাম দেখায় না।", "Update চাপুন।"] },
+      { "heading": "Forms Setup: কোন ফর্ম খোলে", "menu": "Admin → Company & Branch → Branch Settings → Edit → Forms Setup", "steps": ["Invoice Forms অংশে Purchase Invoice, Sales Invoice, Purchase Return, Sales Return ও Combined Invoice — প্রতিটির জন্য শাখা কোন ফর্ম খুলবে তা বাছুন: Automatic (ব্যবসার ধরন দেখে), Elegant (Tiles), Smart (Electronics), Classic (Construction, শুধু ক্রয়), Partner (Company Scheme, শুধু বিক্রয়), Essential (Trading) বা Standard (General)। Sales ও Purchase Invoice-এ Both — choose per invoice বাছলে ইনভয়েসের উপরে দুই ফর্মের বোতাম আসে; Combined-এ Not Applicable দিলে মেনুতে থাকে না।", "Received Forms অংশে Received Mode: Automatic, Received Entry Form (এক ফর্ম) বা Separate Cash & Bank Forms; আর Cash Received ও Bank Received কোন ধরনের ফর্ম খুলবে (Elegant, Essential বা Standard)।", "Payment Forms অংশে Payment Mode ও Cash/Bank Payment-এর জন্য একইভাবে বাছুন।", "Update চাপলে পরের বার মেনু থেকে খুললে নতুন ফর্ম আসে। পুরোনো ভাউচার Edit করলে যে ফর্মে লেখা হয়েছিল সেটিই খোলে।"] },
+      { "heading": "নতুন সুইচ", "steps": ["Invoice Setup → Show Balance Summary in Sales & Purchase Invoice: চালু করলে বিক্রয় ও ক্রয় ইনভয়েসে Previous Balance, Current Invoice, Discount, Received/Payment Amount ও Total Tk. দেখায়।", "Feature Controls → Show Closing Bank Balance? ও Show Mobile Bank Balance?: চালু করলে Daily Account Book-এ ব্যাংকের ও মোবাইল ব্যাংকের শেষ ব্যালেন্সের টেবিল দেখায়।", "Modules → Invoice Module? (Invoice মেনু: ক্রয়, বিক্রয়, ফেরত, ডেলিভারি, লেবার ও কম্বাইন্ড ইনভয়েস) ও Reseller Dashboard Module? (রিসেলারের নিজের গ্রাহক, পেমেন্ট ও কমিশন)।", "SaaS Setup → Open new registration? (শুরুতে চালু: Register পাতায় মোবাইল ও পাসওয়ার্ড, একটি কোড, তারপর কোম্পানির ফর্ম; বন্ধ করলে পুরোনো লম্বা ফর্ম আর Google দিয়ে নতুন কেউ ঢুকতে পারে না) ও Google Client ID (খালি রাখলে Continue with Google বোতাম দেখায় না)।", "হাজিরার অংশে Enter attendance ahead of the day: Yes — up to the end of this month দিলে আজকের পরের দিনগুলোর হাজিরাও (মাসের শেষ দিন পর্যন্ত) হাতে লেখা বা Fill Range করা যায় — মাস শেষের আগে বেতন দেওয়া শাখার জন্য। No — only up to today দিলে শুধু আজ পর্যন্ত।", "Payroll-এর Salary from Pay Heads? (salary.engine.manage অনুমতিতে) চালু করলে Salary Generate বেতনের খাত অনুযায়ী হিসাব করে; সাথে সাথেই সেভ হয়।"], "warning": "Enter attendance ahead of the day চালু থাকলে সবার হাজিরা ভরুন — বাদ পড়া কর্মচারী সেই দিনগুলোতে অনুপস্থিত ধরা হন। বেতন শিট হয়ে গেলে মাস বন্ধ হয়, ভুল দিন আর ঠিক করা যায় না।" },
+      { "heading": "প্ল্যানের সীমা", "steps": ["সাবস্ক্রিপশনের প্ল্যানে যত শাখা চলে তা ভরে গেলে Add Branch খুললে Plan Limit Reached বার্তা আসে, সাথে Usage: ব্যবহৃত / সীমা। প্ল্যান বড় করতে My Subscription, টাকা জমা দিতে Submit Payment চাপুন; নইলে কোনো শাখা বন্ধ করুন।"] },
       { "heading": "সতর্কতা", "warning": "Stock With Zero, Multiple Warehouse, Opening ongoing ও Block Negative Stock Sale-এর মতো সুইচ পরে বদলালে পুরনো লেনদেনে প্রভাব পড়তে পারে। Block Sales Below Purchase Price বন্ধ করলে ইনভয়েস ক্রয়মূল্যের নিচে লেখা যাবে, ফলে ওই বিক্রয়ে প্রফিট রিপোর্টে ক্ষতি দেখাবে। SMS Service বন্ধ থাকলে এসএমএস যাবে না। Feature Controls → SMS Services-এর Hotel Booking SMS চালু থাকলে হোটেল বুকিং সেভ হওয়ার সাথে সাথে বুকারকে এসএমএস যায়; এটি বদলাতে Sales SMS-এর permission লাগে।" },
       { "heading": "Language Settings (বাংলা চালু)", "menu": "Admin → Company & Branch → Branch Settings → Edit → Language Settings", "steps": ["ধাপটি দেখা যায় শুধু Roles-এ language.settings permission থাকলে, আর শাখা সেভ হওয়ার পরে (Edit-এ)।", "“Enable Bangla” চালু করলে পুরো কোম্পানির জন্য বাংলা চালু হয়; হেডারে English | বাংলা বোতাম আসে, প্রতিটি ইউজার নিজের ভাষা বদলাতে পারে। বন্ধ থাকলে সব ইংরেজিতে।", "চালু থাকলে এই শাখার সফটওয়্যারের ডিফল্ট ভাষা, প্রিন্টের ডিফল্ট ভাষা ও অঙ্ক নির্বাচন করুন। নিজে কিছু না বাছা ইউজার এই ডিফল্ট পায়।", "এই ধাপের আলাদা Save বাটন নেই — অন্য সব ধাপের মতো শাখার Update চাপলেই ভাষার সেটিংও সেভ হয়। শুধু “Enable Bangla” বন্ধ করলে নিশ্চিতকরণ চেয়ে সাথে সাথে সেভ হয়।"] },
       { "heading": "বাংলা বন্ধ করা", "warning": "বাংলা বন্ধ করলেও কোনো ডাটা বা শাখার ভাষার সেটিং মোছে না। আবার চালু করলে আগের বাছাই ফিরে আসে।" },
       { "heading": "হোটেলের Income Setup", "steps": ["Hotel Setup ধাপে Income Setup থেকে ঠিক করুন আয় কখন হিসাবে উঠবে।", "Income at Bill: বিল হলেই Income ও VAT ওঠে। এটি ডিফল্ট।", "Income at Settlement: সেটেলের টাকা রিসিট ভাউচারে আগে পুরো VAT-এ, বাকিটা Income-এ ওঠে। অ্যাডভান্সের অংশ আলাদা জার্নালে সমন্বয় হয়। বাকি থাকলে টাকা Guest Receivable হেডে যায়।", "Income at Settlement বাছতে Guest Receivable হেড থাকতে হবে।", "সেটিং বদলালে শুধু নতুন বিলে প্রভাব পড়ে। Guest Receivable-এ আগের বাকি ওই হেড থেকেই আদায় হয়।"] }
+    ]
+  },
+  "somity-employee-collection": {
+    "title": "কর্মীভিত্তিক আদায় (Employwise Coll.)",
+    "module": "Reports",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "প্রতিটি মাঠকর্মীর (যে কর্মীকে গ্রাহকের এরিয়া দেওয়া আছে) নির্দিষ্ট সময়ের আদায়, বিক্রয়, ডাউন পেমেন্ট ও শেষ তারিখের বকেয়া — সঙ্গে আদায় ও বিক্রয়ের গ্রেড।",
+    "sections": [
+      {
+        "heading": "রিপোর্ট",
+        "menu": "Reports → Installment & Somity → Employwise Coll.",
+        "steps": [
+          "Select Project থেকে প্রকল্প নির্বাচন করুন, তারপর Start Date ও End Date দিন।",
+          "Apply চাপুন। যে কর্মীর আদায়, বিক্রয়, ডাউন পেমেন্ট বা বকেয়া আছে শুধু তাঁরাই আসেন; নিচে Total লাইনে যোগফল।",
+          "Reset চাপলে প্রকল্প ও তারিখ আগের অবস্থায় ফিরে যায়।"
+        ]
+      },
+      {
+        "heading": "কলামগুলো কী দেখায়",
+        "steps": [
+          "Collection: তারিখের সীমার মধ্যে ওই কর্মীর গ্রাহকদের কাছ থেকে নগদ আদায়।",
+          "Coll (%): আদায় ÷ বকেয়া × ১০০। বকেয়া না থাকলে \"-\" দেখায়।",
+          "Coll Grade: ১৩%-এর বেশি হলে A, ৭%-এর বেশি হলে B, বাকিগুলো C।",
+          "Sales: সময়ের মধ্যে ওই কর্মীর গ্রাহকদের কাছে বিক্রয়। Sal. Grade: ৪,০০,০০০-এর বেশি A, ২,০০,০০০ বা তার বেশি B, বাকিগুলো C।",
+          "D. Payment: বিক্রয়ের সময় নেওয়া ডাউন পেমেন্ট।",
+          "Outstanding: End Date পর্যন্ত ওই কর্মীর গ্রাহকদের মোট বকেয়া।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "কর্মী ধরা হয় গ্রাহকের এরিয়ার Assign Officer থেকে। এরিয়ায় কর্মী দেওয়া না থাকলে সেই গ্রাহকের হিসাব কোনো কর্মীর নামে আসে না।"
+      }
+    ]
+  },
+  "business-insights": {
+    "title": "ব্যবসার চিত্র",
+    "module": "Dashboard",
+    "updated": "11/12/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "এক পাতায় শুধু গ্রাফ: বিক্রি ও লাভ, খরচ, নগদ, পাওনা-দেনা, স্টক আর শাখার তুলনা — পুরো ব্যবসার চিত্র।",
+    "sections": [
+      { "heading": "চালু করা", "steps": ["Branch Settings → Modules-এ Business Insights সুইচ চালু করুন; ডিফল্টে এটি বন্ধ থাকে।", "Roles-এ business.insights.view permission থাকতে হবে।"] },
+      { "heading": "দেখা", "menu": "Dashboard → Business Insights", "steps": ["উপরে গত ৩, ৬ বা ১২ মাস নির্বাচন করুন, অথবা Custom দিয়ে From ও To দিন (সর্বোচ্চ ১২ মাস)।", "Head Office শাখা নির্বাচন করে যেকোনো শাখার চিত্র দেখতে পারে।", "গ্রাফের শিরোনামে চাপলে সেই হিসাবের রিপোর্ট খোলে।", "Refresh দিয়ে নতুন হিসাব আনুন।"] },
+      { "heading": "ছয়টি ভাগ", "steps": ["ব্যবসা কি বাড়ছে: মাসে মাসে নিট বিক্রি, মোট লাভ, নিট লাভ; গত বছরের একই মাসের সাথে তুলনা; মাসে মাসে নতুন গ্রাহক (সরবরাহকারী গোনা হয় না); মাসে মাসে বিক্রির ইনভয়েসের সংখ্যা ও গড় বিল; মাসে মাসে নগদ ও বাকিতে বিক্রি এবং পুরো সময়ে দুটোর ভাগ (নগদ = বিক্রির ভাউচারেই নগদ বা ব্যাংকে আসা টাকা); মোট লাভের হার।", "টাকা কোথায় যাচ্ছে: খাত অনুযায়ী খরচ; আয় বনাম খরচ।", "হাতে টাকা আছে তো: মাস শেষে নগদ ও ব্যাংক; টাকা আসা ও যাওয়া।", "কে কত টাকা দেবে: বয়স অনুযায়ী পাওনা ও দেনা; সবচেয়ে বেশি পাওনা ও দেনার ১০ জন।", "মাল কেমন চলছে: বিক্রি, পরিমাণ ও লাভে সেরা ১০ পণ্য; মাস শেষে স্টকের মূল্য; ৯০ দিন বিক্রি হয়নি এমন মাল।", "কে ভালো করছে: সপ্তাহের দিন অনুযায়ী বিক্রি; রেফারার অনুযায়ী বিক্রি। পেজে একবারে একটি শাখার তথ্যই দেখায়; নিষ্ক্রিয় শাখা দেখায় না। যে গ্রাফে এই সময়ের কোনো তথ্য নেই, সেটি দেখায় না।"] },
+      { "heading": "সতর্কতা", "warning": "বিক্রি ও লাভের সংখ্যা Profit & Loss রিপোর্ট থেকেই আসে, তাই রিপোর্টের সাথে মিলবে। প্রতি মাসের জন্য আলাদা হিসাব হয়, তাই ১২ মাস দিলে প্রথম গ্রাফ আসতে কিছুটা সময় লাগে।" }
+    ]
+  },
+  "role-dashboard-cards": {
+    "title": "ড্যাশবোর্ড কার্ড (পদ অনুযায়ী)",
+    "module": "Users",
+    "updated": "04/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "কোন পদ ড্যাশবোর্ডে কোন কার্ডগুলো দেখবে তা এখানে ঠিক করা হয়। ড্যাশবোর্ড পেজ সবার জন্য থাকে; শুধু কার্ডগুলো কমে।",
+    "sections": [
+      {
+        "heading": "কে ঠিক করতে পারেন",
+        "steps": [
+          "কোম্পানির মালিক (Owner)।",
+          "ওই কোম্পানির Super Administrator বা Administrator।",
+          "অন্যরা Roles স্ক্রিনে Dashboard Cards বাটন দেখতে পান না।"
+        ]
+      },
+      {
+        "heading": "কার্ড ঠিক করা",
+        "menu": "Admin → Roles & Permissions → Roles → Dashboard Cards",
+        "steps": [
+          "Roles ড্রপডাউনে পদ নির্বাচন করুন, তারপর Dashboard Cards চাপুন।",
+          "প্রতিটি ড্যাশবোর্ডের নিচে যে কার্ডগুলো এই পদ দেখবে সেগুলো চালু রাখুন, বাকিগুলো বন্ধ করুন।",
+          "Select all দিয়ে সব কার্ড, Clear all দিয়ে একটাও না।",
+          "Save চাপুন। Back to Roles দিয়ে পদের তালিকায় ফিরুন।"
+        ]
+      },
+      {
+        "heading": "মনে রাখুন",
+        "steps": [
+          "যে ড্যাশবোর্ড কখনো সংরক্ষণ করা হয়নি, সেখানে এই পদ সব কার্ড দেখে।",
+          "নিয়মটি কোম্পানির সব শাখায় একই।",
+          "ব্যবহারকারী নিজের Customize দিয়ে শুধু অনুমোদিত কার্ডগুলোর মধ্যেই লুকাতে বা সাজাতে পারেন।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "এটা শুধু কার্ড লুকায়, রিপোর্ট বা মেনুর অনুমতি বদলায় না — অনুমতি বদলাতে Roles স্ক্রিন ব্যবহার করুন।"
+      }
+    ]
+  },
+  "why-failed": {
+    "title": "কেন হলো না? — কাজ আটকে গেলে",
+    "module": "Users, SMS and Others",
+    "updated": "15/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "কোনো কাজ করতে গিয়ে সফটওয়্যার না বললে ডান নিচের কোণের লাল বার্তায় \"কেন হলো না?\" লেখা একটি বোতাম আসে। এটি চেপে কারণ ও করণীয় জানা যায়।",
+    "sections": [
+      {
+        "heading": "কোথায় আসে",
+        "steps": [
+          "যেকোনো স্ক্রিনে সংরক্ষণ, মোছা বা সম্পাদনা করতে গিয়ে লাল বার্তা এলে সেই বার্তার নিচে \"কেন হলো না?\" বোতাম থাকে।",
+          "বোতাম চাপলে ছোট একটি জানালা খোলে; আপনার ফর্ম যেমন ছিল তেমনই থাকে।"
+        ]
+      },
+      {
+        "heading": "জানালায় কী দেখায়",
+        "steps": [
+          "\"সিস্টেম বলেছে\" — সিস্টেমের আসল বার্তাটি।",
+          "\"কারণ\" — সহজ ভাষায় কেন হলো না।",
+          "\"আপনি যা করতে পারেন\" — নিজে কী করলে কাজটি হবে, অথবা কাকে জানাতে হবে।",
+          "কারণ জানা না থাকলে জানালা তা স্পষ্ট বলে দেয় এবং মালিককে জানানোর ঘর খুলে দেয়।"
+        ]
+      },
+      {
+        "heading": "মালিককে জানান",
+        "steps": [
+          "কারণ জানা থাকলেও নিচে \"মালিককে জানান\" চাপলে নোটের ঘর খোলে; চাইলে \"আপনি কী করছিলেন?\" ঘরে দু-এক কথা লিখুন।",
+          "এরপর আবার \"মালিককে জানান\" চাপলে রিপোর্ট চলে যায়; সফল হলে \"ধন্যবাদ\" বার্তা আসে। না গেলে লাল বার্তা দেখায় — আবার চেষ্টা করুন।",
+          "রিপোর্টে যায় শুধু বার্তাটি, আপনি কোন স্ক্রিনে ছিলেন, ভাউচার নম্বর (থাকলে) ও আপনার লেখা নোট। কোনো টাকার অঙ্ক যায় না।"
+        ]
+      },
+      {
+        "heading": "মালিকের উত্তর দেখা",
+        "steps": [
+          "রিপোর্ট পাঠানোর পর \"আমার রিপোর্ট দেখুন\" চাপলে আপনার পাঠানো রিপোর্ট, তাদের অবস্থা ও মালিকের উত্তর (থাকলে) দেখা যায়।",
+          "মালিক উত্তর দিলে তা নোটিফিকেশন তালিকাতেও আসে; সেটি পড়ে বন্ধ করে দিলেও \"আমার রিপোর্ট দেখুন\"-এ উত্তর থেকে যায়।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "এই জানালা শুধু ব্যাখ্যা দেয়; কিছুই বদলায় না বা মোছে না। করণীয় লেখা ধাপগুলো আপনাকেই নিজে করতে হবে।"
+      }
+    ]
+  },
+  "global-search": {
+    "title": "গ্লোবাল সার্চ",
+    "module": "Users, SMS and Others",
+    "updated": "25/12/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "উপরের বারের সার্চ আইকন থেকে যেকোনো স্ক্রিন নাম লিখে খুলুন, বা ভাউচার নম্বর দিয়ে ভাউচার খুলুন।",
+    "sections": [
+      {
+        "heading": "খোঁজা",
+        "menu": "উপরের বারের সার্চ আইকন",
+        "steps": [
+          "যেকোনো স্ক্রিনে উপরের বারের সার্চ (ম্যাগনিফাইং গ্লাস) আইকনে চাপুন; Search or quick action ঘর খোলে।",
+          "কিছু না লিখলে Quick actions আসে: New Sale, New Purchase, Cash Receive, Cash Payment, New Customer, New Product ইত্যাদি — চাপলে সেই স্ক্রিন খোলে।",
+          "স্ক্রিনের নাম বা তার কোনো শব্দ লিখুন (যেমন ledger, stock); Screens তালিকায় মিলে যাওয়া স্ক্রিন দল (Transaction, Invoice, Reports, Products...) অনুযায়ী আসে। চাপলে খোলে।",
+          "ভাউচার নম্বর লিখলে (যেমন 2-1234) Open voucher 2-1234 আসে; চাপলে ভাউচারটি পপআপে খোলে।",
+          "কিছু না মিললে No match found. দেখায়।"
+        ]
+      },
+      {
+        "heading": "যা মনে রাখবেন",
+        "steps": [
+          "যে স্ক্রিন আপনার মেনুতে দেখায় না (অনুমতি বা মডিউল বন্ধ), সার্চেও সেটি আসে না।"
+        ]
+      }
     ]
   }
 }

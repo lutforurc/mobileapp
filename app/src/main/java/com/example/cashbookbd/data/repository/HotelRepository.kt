@@ -283,9 +283,12 @@ class HotelRepository(
         dateFrom: String? = null,
         dateTo: String? = null,
         kind: String = "stay",
+        /** The property (web BookingsScreen.tsx:631): absent, the server uses the user's own. */
+        branchId: Long? = null,
     ): Resource<HotelBookingPage> = withContext(ioDispatcher) {
         try {
             val params = buildMap {
+                branchId?.let { put("branch_id", it.toString()) }
                 put("page", page.toString())
                 put("per_page", perPage.toString())
                 status?.takeIf { it.isNotBlank() }?.let { put("status", it) }
@@ -345,11 +348,20 @@ class HotelRepository(
     suspend fun fetchAvailability(
         checkIn: String,
         checkOut: String,
+        /** The property (web BookingFormScreen.tsx:690). */
+        branchId: Long? = null,
+        /** On an edit: this booking's own nights read as free. */
+        bookingId: Long? = null,
     ): Resource<HotelAvailability> = withContext(ioDispatcher) {
         try {
             val response = api.get(
                 "hotel-setup/bookings/availability",
-                mapOf("check_in_date" to checkIn, "check_out_date" to checkOut),
+                buildMap {
+                    put("check_in_date", checkIn)
+                    put("check_out_date", checkOut)
+                    branchId?.let { put("branch_id", it.toString()) }
+                    bookingId?.let { put("booking_id", it.toString()) }
+                },
             )
             if (response.code() == 401) {
                 return@withContext Resource.Error(
@@ -441,10 +453,31 @@ class HotelRepository(
         advanceMethod: String = "cash",
         advanceTillId: Long? = null,
         advanceReference: String = "",
+        /** The property (web BookingFormScreen.tsx:1112). */
+        branchId: Long? = null,
+        /** Hall sittings in the same booking (web BookingFormScreen.tsx:1116-1123). */
+        sittings: List<HallSittingPick> = emptyList(),
     ): Resource<String> = withContext(ioDispatcher) {
         try {
             val body = JsonObject().apply {
+                branchId?.let { addProperty("branch_id", it) }
                 add("room_ids", JsonArray().apply { roomIds.forEach { add(it) } })
+                if (sittings.isNotEmpty()) {
+                    add(
+                        "sittings",
+                        JsonArray().apply {
+                            sittings.forEach { s ->
+                                add(
+                                    JsonObject().apply {
+                                        addProperty("resource_id", s.resourceId)
+                                        addProperty("slot_id", s.slotId)
+                                        addProperty("date", s.date)
+                                    }
+                                )
+                            }
+                        },
+                    )
+                }
                 add("seat_ids", JsonArray().apply { seatIds.forEach { add(it) } })
                 addProperty("check_in_date", checkIn)
                 addProperty("check_out_date", checkOut)
@@ -493,10 +526,16 @@ class HotelRepository(
      * because a guest who came on a company account usually is again — but it
      * is the clerk who says so.
      */
-    suspend fun findReturningGuest(mobile: String): Resource<HotelReturningGuest> =
+    suspend fun findReturningGuest(mobile: String, branchId: Long? = null): Resource<HotelReturningGuest> =
         withContext(ioDispatcher) {
             try {
-                val response = api.get("hotel-setup/bookings/guest", mapOf("mobile" to mobile.trim()))
+                val response = api.get(
+                    "hotel-setup/bookings/guest",
+                    buildMap {
+                        put("mobile", mobile.trim())
+                        branchId?.let { put("branch_id", it.toString()) }
+                    },
+                )
                 if (response.code() == 401) {
                     return@withContext Resource.Error(
                         "Your session has expired. Please log in again.", isUnauthorized = true,

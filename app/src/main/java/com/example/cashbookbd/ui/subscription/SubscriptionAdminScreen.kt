@@ -55,7 +55,10 @@ import com.example.cashbookbd.data.repository.TenantSubscriptionRow
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppDateField
 import com.example.cashbookbd.ui.components.AppSelectDropdown
+import com.example.cashbookbd.ui.components.SearchableSelectDropdown
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -96,9 +99,42 @@ data class SubscriptionAdminUiState(
     val pendingDecision: PendingDecision? = null,
     val adminNote: String = "",
     val isDeciding: Boolean = false,
+    /** The Assign Subscription form's pickers and draft. */
+    val companies: List<SelectorOption> = emptyList(),
+    val plans: List<SelectorOption> = emptyList(),
+    val assign: AssignDraft = AssignDraft(),
+    val isAssigning: Boolean = false,
     /** Snackbar confirmations / transient failures. */
     val message: String? = null,
     val sessionExpired: Boolean = false,
+)
+
+/** The web's Assign Subscription form (SubscriptionAdmin.tsx:41-50); dates are yyyy-MM-dd or "". */
+data class AssignDraft(
+    val companyId: String = "",
+    val planId: String = "",
+    val status: String = "active",
+    val accessStatus: String = "full",
+    val startDate: String = SimpleDate.today().toApi(),
+    val endDate: String = "",
+    val trialEndAt: String = "",
+    val notes: String = "",
+)
+
+/** Web SubscriptionAdmin.tsx:121-135. */
+private val AssignStatuses = listOf(
+    SelectorOption("active", "Active"),
+    SelectorOption("trialing", "Trialing"),
+    SelectorOption("pending_payment", "Pending Payment"),
+    SelectorOption("expired", "Expired"),
+    SelectorOption("suspended", "Suspended"),
+    SelectorOption("cancelled", "Cancelled"),
+)
+private val AssignAccess = listOf(
+    SelectorOption("full", "Full Access"),
+    SelectorOption("limited", "Limited Access"),
+    SelectorOption("billing_only", "Billing Only"),
+    SelectorOption("blocked", "Blocked"),
 )
 
 class SubscriptionAdminViewModel(
@@ -138,6 +174,57 @@ class SubscriptionAdminViewModel(
                     payments = (payments as Resource.Success).data,
                     tenants = (tenants as Resource.Success).data,
                 )
+            }
+            loadAssignPickers()
+        }
+    }
+
+    /** The Assign form's company and plan pickers; a failure only leaves them empty. */
+    private suspend fun loadAssignPickers() {
+        (repository.getCompanies() as? Resource.Success)?.let { r ->
+            _uiState.update { s -> s.copy(companies = r.data.map { SelectorOption(it.first, it.second) }) }
+        }
+        (repository.getAssignPlans() as? Resource.Success)?.let { r ->
+            _uiState.update { s -> s.copy(plans = r.data.map { SelectorOption(it.first, it.second) }) }
+        }
+    }
+
+    fun editAssign(transform: (AssignDraft) -> AssignDraft) =
+        _uiState.update { it.copy(assign = transform(it.assign)) }
+
+    /** Web handleAssign (SubscriptionAdmin.tsx:87-101), then the same refreshes as its success effect. */
+    fun submitAssign() {
+        val draft = _uiState.value.assign
+        if (_uiState.value.isAssigning) return
+        val companyId = draft.companyId.toIntOrNull()
+            ?: return _uiState.update { it.copy(message = "Please select a company.") }
+        val planId = draft.planId.toIntOrNull()
+            ?: return _uiState.update { it.copy(message = "Please select a plan.") }
+        _uiState.update { it.copy(isAssigning = true) }
+        viewModelScope.launch {
+            val result = repository.assignSubscription(
+                companyId = companyId,
+                planId = planId,
+                status = draft.status,
+                accessStatus = draft.accessStatus,
+                startDate = draft.startDate,
+                endDate = draft.endDate,
+                trialEndAt = draft.trialEndAt,
+                notes = draft.notes.trim(),
+            )
+            when (result) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isAssigning = false, message = result.data) }
+                    refreshPayments(alsoOverview = true)
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isAssigning = false,
+                        message = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
             }
         }
     }
@@ -246,7 +333,7 @@ class SubscriptionAdminViewModel(
  * Overview counters, the manual-payment requests (approve/reject with a confirm
  * dialog and optional admin note), and every tenant's subscription. The server
  * additionally restricts these endpoints to the platform company; its 403 is
- * shown as a plain message. The web's Assign Subscription form is not ported yet.
+ * shown as a plain message. Last, the web's Assign Subscription form.
  */
 @Composable
 fun SubscriptionAdminScreen(
@@ -375,11 +462,88 @@ private fun AdminContent(state: SubscriptionAdminUiState, viewModel: Subscriptio
         item(key = "tenantsHeader") { SectionTitle("Tenant Subscriptions") }
         item(key = "tenantsTable") { TenantTable(state.tenants) }
 
-        item(key = "assignNote") {
+        item(key = "assignForm") { AssignForm(state = state, viewModel = viewModel) }
+    }
+}
+
+/** The web's Assign Subscription section (SubscriptionAdmin.tsx:169-314). */
+@Composable
+private fun AssignForm(state: SubscriptionAdminUiState, viewModel: SubscriptionAdminViewModel) {
+    val draft = state.assign
+    fun String.toDate(): SimpleDate? = split('-').takeIf { it.size == 3 }
+        ?.let { (y, m, d) -> SimpleDate(y.toInt(), m.toInt(), d.toInt()) }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            SectionTitle("Assign Subscription")
             Text(
-                text = "Assigning a subscription directly to a company is only available from the web for now.",
+                text = "Select a company and a plan here to assign or renew a plan directly, without a payment.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.appColors.textOnScreenMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SearchableSelectDropdown(
+                selected = state.companies.firstOrNull { it.id == draft.companyId },
+                onSelected = { o -> viewModel.editAssign { it.copy(companyId = o.id) } },
+                search = { q ->
+                    Resource.Success(state.companies.filter { it.label.contains(q.trim(), ignoreCase = true) })
+                },
+                label = "Company",
+                placeholder = "Select company",
+                minSearchChars = 1,
+                onCleared = { viewModel.editAssign { it.copy(companyId = "") } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppSelectDropdown(
+                label = "Plan",
+                options = state.plans,
+                selected = state.plans.firstOrNull { it.id == draft.planId },
+                onSelected = { o -> viewModel.editAssign { it.copy(planId = o.id) } },
+                placeholder = "Select plan",
+            )
+            AppSelectDropdown(
+                label = "Status",
+                options = AssignStatuses,
+                selected = AssignStatuses.firstOrNull { it.id == draft.status },
+                onSelected = { o -> viewModel.editAssign { it.copy(status = o.id) } },
+            )
+            AppSelectDropdown(
+                label = "Access Status",
+                options = AssignAccess,
+                selected = AssignAccess.firstOrNull { it.id == draft.accessStatus },
+                onSelected = { o -> viewModel.editAssign { it.copy(accessStatus = o.id) } },
+            )
+            AppDateField(
+                label = "Start Date",
+                date = draft.startDate.toDate(),
+                onPicked = { d -> viewModel.editAssign { it.copy(startDate = d.toApi()) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppDateField(
+                label = "End Date",
+                date = draft.endDate.toDate(),
+                onPicked = { d -> viewModel.editAssign { it.copy(endDate = d.toApi()) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppDateField(
+                label = "Trial End",
+                date = draft.trialEndAt.toDate(),
+                onPicked = { d -> viewModel.editAssign { it.copy(trialEndAt = d.toApi()) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AppTextField(
+                value = draft.notes,
+                onValueChange = { v -> viewModel.editAssign { it.copy(notes = v) } },
+                label = "Optional admin note",
+                caption = "Short Note",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PrimaryButton(
+                text = if (state.isAssigning) "Saving..." else "Assign Subscription",
+                onClick = viewModel::submitAssign,
+                enabled = !state.isAssigning,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

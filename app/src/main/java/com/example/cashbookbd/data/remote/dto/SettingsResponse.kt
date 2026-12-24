@@ -73,6 +73,11 @@ data class SettingsPayload(
     @SerializedName("dashboard_cards") val dashboardCards: com.google.gson.JsonElement? = null,
     /** Owner or administrator: Roles shows the Dashboard Cards button. true/1, either. */
     @SerializedName("can_manage_dashboard_cards") val canManageDashboardCards: com.google.gson.JsonElement? = null,
+    /** Branch switch: warn once the calendar passes trx_dt. true/1, either. */
+    @SerializedName("day_close_reminder") val dayCloseReminder: com.google.gson.JsonElement? = null,
+    /** The server's clock (epoch ms) and its UTC offset (minutes). */
+    @SerializedName("server_time") val serverTime: com.google.gson.JsonElement? = null,
+    @SerializedName("server_tz_offset") val serverTzOffset: com.google.gson.JsonElement? = null,
 )
 
 /** `settings.data.company`: the financial year's first month (spec §41). */
@@ -187,6 +192,11 @@ data class SettingsBranchDto(
     /** Branch Setup -> Forms Setup: "" Automatic, "unified" or "separate". */
     @SerializedName("received_entry_mode") val receivedEntryMode: String? = null,
     @SerializedName("payment_entry_mode") val paymentEntryMode: String? = null,
+    /** Branch Setup -> Forms Setup, per screen: "" Automatic, "tiles", "trading" or "general". */
+    @SerializedName("form_variant_cash_received") val formVariantCashReceived: String? = null,
+    @SerializedName("form_variant_cash_payment") val formVariantCashPayment: String? = null,
+    @SerializedName("form_variant_bank_received") val formVariantBankReceived: String? = null,
+    @SerializedName("form_variant_bank_payment") val formVariantBankPayment: String? = null,
     /**
      * Read as a string, not an Int: it comes from `meta()`, which returns "" for
      * a branch that never set it, and an empty string coerced to Int would fail
@@ -225,6 +235,8 @@ data class SettingsBranchDto(
     @SerializedName("need_customer_area") val needCustomerArea: String? = null,
     /** Customer form shows the Sex field. */
     @SerializedName("need_customer_sex") val needCustomerSex: String? = null,
+    /** A meta() string: "1" shows Handle By Employee on the customer forms and list. */
+    @SerializedName("need_customer_handle_by_employee") val needCustomerHandleByEmployee: String? = null,
     /** Customer form shows Date of Birth. */
     @SerializedName("need_customer_date_of_birth") val needCustomerDateOfBirth: String? = null,
     /** Customer form shows Occupation. */

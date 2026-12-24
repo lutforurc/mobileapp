@@ -115,7 +115,39 @@ data class InvoiceFormUiState(
      */
     val stockShortage: StockShortageWarning? = null,
     val sessionExpired: Boolean = false,
+
+    /**
+     * Branch Edit -> "Show Balance Summary in Sales & Purchase Invoice" (web
+     * SalesBalanceSummary): the party's balance before this bill, with the sum.
+     * Sales and Purchase only; returns have none.
+     */
+    val showBalanceSummary: Boolean = false,
+    val previousBalance: Double = 0.0,
+
+    /** Who wrote and approved the invoice loaded for edit (web VoucherAudit footer). */
+    val audit: com.example.cashbookbd.data.repository.VoucherAuditInfo? = null,
+
+    /**
+     * Set when this visit belongs on another screen (Forms Setup's Partner: the
+     * Company Scheme sale form). The screen navigates there in this one's place.
+     */
+    val redirectRoute: String? = null,
 ) {
+    /** Current Invoice in the balance summary: the bill with Electronics sales' charges. */
+    val billAmount: Double get() = total + extraChargesTotal
+
+    /**
+     * Web SalesBalanceSummary:
+     * Sales:    Previous Balance + Current Invoice − Discount − Received Amount
+     * Purchase: Previous Balance − Current Invoice + Discount + Payment Amount
+     */
+    fun balanceTotal(sales: Boolean): Double {
+        val discountAmt = discount.toDoubleOrNull() ?: 0.0
+        val paid = amount.toDoubleOrNull() ?: 0.0
+        return if (sales) previousBalance + billAmount - discountAmt - paid
+        else previousBalance - billAmount + discountAmt + paid
+    }
+
     /** The server rounds sales and purchase totals, not returns. */
     val total: Double
         get() = lines.sumOf { it.amount }.let { if (isReturn) it else AmountFormat.branchMoney(it) }

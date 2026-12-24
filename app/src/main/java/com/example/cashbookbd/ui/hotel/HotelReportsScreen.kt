@@ -87,13 +87,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-private val TABS = listOf("Register", "Money taken", "Performance", "Due", "VAT by rate")
+private val TABS = listOf("Register", "Money taken", "Performance", "Due", "VAT by rate", "Amenity & issues")
 
 /** The tab index of "Booking-wise due" (bill-wise due). */
 private const val TAB_DUE = 3
 
 /** The tab index of VAT by rate (the VAT return's own question). */
 private const val TAB_VAT = 4
+
+/** The tab index of the kits against the issues (web HotelReports.tsx:782, tab 'amenity'). */
+private const val TAB_AMENITY = 5
 
 /** The three questions the register answers, in the order the morning asks them. */
 private val MODES = listOf(
@@ -150,6 +153,12 @@ data class HotelReportsUiState(
     val vat: HotelVatSummary? = null,
     val vatLoading: Boolean = false,
     val vatError: String? = null,
+    // Amenity & issues
+    val amenityFrom: SimpleDate = HotelOpsDates.monthStart(SimpleDate.today()),
+    val amenityTo: SimpleDate = SimpleDate.today(),
+    val amenity: com.example.cashbookbd.data.repository.HotelAmenityVariance? = null,
+    val amenityLoading: Boolean = false,
+    val amenityError: String? = null,
     val sessionExpired: Boolean = false,
 )
 
@@ -185,6 +194,7 @@ class HotelReportsViewModel(
             1 -> if (force || state.collection == null) loadCollection()
             TAB_DUE -> if (force || state.due == null) loadDue()
             TAB_VAT -> if (force || state.vat == null) loadVat()
+            TAB_AMENITY -> if (force || state.amenity == null) loadAmenity()
             else -> if (force || (state.performance == null && state.notLodging == null)) loadPerformance()
         }
     }
@@ -203,6 +213,7 @@ class HotelReportsViewModel(
                 performance = null, performanceError = null, notLodging = null,
                 due = null, dueError = null,
                 vat = null, vatError = null,
+                amenity = null, amenityError = null,
             )
             // The tab on screen keeps its last answer (dimmed) while the new
             // branch loads; the hidden tabs are dropped, to read when opened.
@@ -211,6 +222,7 @@ class HotelReportsViewModel(
                 1 -> cleared.copy(collection = it.collection)
                 TAB_DUE -> cleared.copy(due = it.due)
                 TAB_VAT -> cleared.copy(vat = it.vat)
+                TAB_AMENITY -> cleared.copy(amenity = it.amenity)
                 else -> cleared.copy(performance = it.performance)
             }
         }
@@ -411,6 +423,30 @@ class HotelReportsViewModel(
         }
     }
 
+    // ---- Amenity & issues ----
+
+    fun onAmenityFrom(date: SimpleDate) { _uiState.update { it.copy(amenityFrom = date) }; loadAmenity() }
+    fun onAmenityTo(date: SimpleDate) { _uiState.update { it.copy(amenityTo = date) }; loadAmenity() }
+
+    fun loadAmenity() {
+        val state = _uiState.value
+        _uiState.update { it.copy(amenityLoading = true, amenityError = null) }
+        viewModelScope.launch {
+            when (val result = repository.fetchAmenityVariance(state.amenityFrom.toApi(), state.amenityTo.toApi(), state.branch?.id)) {
+                is Resource.Success -> _uiState.update { it.copy(amenityLoading = false, amenity = result.data) }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        amenityLoading = false,
+                        amenity = null,
+                        amenityError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -532,6 +568,12 @@ fun HotelReportsScreen(
                         onFrom = { hotelOpsPickDate(context, state.vatFrom, viewModel::onVatFrom) },
                         onTo = { hotelOpsPickDate(context, state.vatTo, viewModel::onVatTo) },
                         onRetry = viewModel::loadVat,
+                    )
+                    TAB_AMENITY -> AmenityTab(
+                        state = state,
+                        onFrom = { hotelOpsPickDate(context, state.amenityFrom, viewModel::onAmenityFrom) },
+                        onTo = { hotelOpsPickDate(context, state.amenityTo, viewModel::onAmenityTo) },
+                        onRetry = viewModel::loadAmenity,
                     )
                     else -> PerformanceTab(
                         state = state,
@@ -832,6 +874,144 @@ private fun VatBody(summary: HotelVatSummary, dimmed: Boolean) {
         if (summary.note.isNotBlank()) HotelOpsNote(text = summary.note)
     }
 }
+
+/** Expected against issued, and what each event ate (web HotelReports.tsx:894-977). */
+@Composable
+private fun AmenityTab(
+    state: HotelReportsUiState,
+    onFrom: () -> Unit,
+    onTo: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PickerField(
+            label = "From",
+            value = state.amenityFrom.toDisplay(),
+            trailingIcon = Icons.Filled.DateRange,
+            modifier = Modifier.weight(1f),
+            onClick = onFrom,
+        )
+        PickerField(
+            label = "To",
+            value = state.amenityTo.toDisplay(),
+            trailingIcon = Icons.Filled.DateRange,
+            modifier = Modifier.weight(1f),
+            onClick = onTo,
+        )
+    }
+    val a = state.amenity
+    when {
+        state.amenityError != null && a == null -> HotelOpsProblem(text = state.amenityError, onRetry = onRetry)
+        state.amenityLoading && a == null -> HotelOpsLoading()
+        a != null -> Column(
+            modifier = Modifier.alpha(if (state.amenityLoading) 0.6f else 1f),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            HotelOpsFigureRow {
+                HotelOpsFigure(
+                    label = "Room-nights",
+                    value = a.roomNights.toString(),
+                    working = "${a.guestNights} guest-nights, over ${a.days} night(s)",
+                    modifier = Modifier.weight(1f),
+                )
+                HotelOpsFigure(
+                    label = "Kits",
+                    value = a.kits.toString(),
+                    working = "room types with a standard",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            HotelOpsFigureRow {
+                HotelOpsFigure(
+                    label = "Issued this range",
+                    value = hotelOpsMoney(a.issuesValue),
+                    working = "${a.issuesCount} issue(s), at the average price paid",
+                    modifier = Modifier.weight(1f),
+                )
+                HotelOpsFigure(
+                    label = "Tagged to an event",
+                    value = "${hotelRate(a.taggedPct)}%",
+                    working = "${hotelOpsMoney(a.taggedValue)} of ${hotelOpsMoney(a.issuesValue)}",
+                    lead = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            a.caveats.forEach { HotelOpsNote(text = it, color = MaterialTheme.appColors.warning) }
+            Text("Expected against issued", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
+            ReportTable(
+                columns = amenityColumns(),
+                data = a.rows,
+                noDataMessage = "No kits are set up for this property yet — there is nothing to measure the issues against. " +
+                    "Hotel Setup → Amenity Kits.",
+                scrollable = false,
+            )
+            HotelOpsNote(
+                text = "Expected is per night: per-room lines once for each room-night, per-guest lines for every person in the room " +
+                    "that night — from the guest register where the desk has filled it in, and from the beds held where it has not. " +
+                    "Issued is every Amenity Issue of those items from this property in the range, whoever it went to. Amenities are " +
+                    "issued in batches, so a month issued on the 1st reads over on the 1st and under afterwards — only the range as a " +
+                    "whole means anything. An item on no kit is not counted here at all.",
+            )
+            Text("What each event ate", style = MaterialTheme.typography.titleSmall, fontWeight = AppFontWeight.SemiBold)
+            ReportTable(
+                columns = amenityEventColumns(),
+                data = a.byBooking,
+                noDataMessage = "No issue in this range names a booking. Nothing is wrong — staff meals and general use have none — " +
+                    "but per-event cost cannot be worked out for the ones that do.",
+                scrollable = false,
+            )
+            if (a.issuesNote.isNotBlank()) HotelOpsNote(text = a.issuesNote)
+        }
+    }
+}
+
+private fun amenityQty(v: Double): String =
+    if (v == v.toLong().toDouble()) v.toLong().toString() else (Math.round(v * 1000.0) / 1000.0).toString()
+
+@Composable
+private fun amenityColumns(): List<ReportColumn<com.example.cashbookbd.data.repository.HotelAmenityVarianceRow>> {
+    val over = MaterialTheme.appColors.warning
+    return listOf(
+    ReportColumn("Item", ReportColWidth.Weight(1.4f)) { row, _ ->
+        cellText(row.itemName + when (row.basis) {
+            "guest" -> " · per guest"
+            "room" -> " · per room"
+            else -> ""
+        })
+    },
+    ReportColumn("Expected", ReportColWidth.Weight(1f), TextAlign.End) { row, _ ->
+        cellText("${amenityQty(row.expected)} ${row.unitName}".trim(), align = TextAlign.End)
+    },
+    ReportColumn("Issued", ReportColWidth.Weight(1f), TextAlign.End) { row, _ ->
+        cellText("${amenityQty(row.issued)} ${row.unitName}".trim(), align = TextAlign.End)
+    },
+    // Over is amber (worth asking about); under is plain: a batch not yet out looks the same.
+    ReportColumn("Gap", ReportColWidth.Weight(1f), TextAlign.End) { row, _ ->
+        val sign = if (row.variance > 0) "+" else ""
+        cellText(
+            sign + amenityQty(row.variance) + (row.variancePct?.let { " ($sign${hotelRate(it)}%)" } ?: ""),
+            align = TextAlign.End,
+            color = if (row.variance > 0) over else androidx.compose.ui.graphics.Color.Unspecified,
+        )
+    },
+    )
+}
+
+@Composable
+private fun amenityEventColumns(): List<ReportColumn<com.example.cashbookbd.data.repository.HotelAmenityEventRow>> = listOf(
+    ReportColumn("Booking", ReportColWidth.Weight(1f)) { row, _ ->
+        cellText(row.bookingNo + if (row.bookerName.isNotBlank()) "\n${row.bookerName}" else "", maxLines = 2)
+    },
+    ReportColumn("From", ReportColWidth.Weight(1f)) { row, _ ->
+        cellText(if (row.date.isNotBlank()) hotelDate(row.date) else "—")
+    },
+    ReportColumn("Issues", ReportColWidth.Weight(0.7f), TextAlign.End) { row, _ ->
+        cellText(row.issues.toString(), align = TextAlign.End)
+    },
+    ReportColumn("Material cost", ReportColWidth.Weight(1f), TextAlign.End) { row, _ ->
+        cellText(hotelOpsMoney(row.value), align = TextAlign.End)
+    },
+)
 
 @Composable
 private fun vatColumns(): List<ReportColumn<HotelVatBandAmount>> = listOf(

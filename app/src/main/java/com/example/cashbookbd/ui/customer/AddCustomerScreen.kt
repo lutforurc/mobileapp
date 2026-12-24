@@ -99,6 +99,10 @@ fun AddCustomerScreen(
                     )
                 }
                 PartyTypeTabs(state.type?.id) { id -> CUSTOMER_TYPES.firstOrNull { it.id == id }?.let(viewModel::onType) }
+                // Drawn after the type, which decides whether it belongs here at all.
+                if (state.showHandleByEmployee) {
+                    HandleByEmployeeField(state.employees, state.handleByEmployeeId, viewModel::onHandleByEmployee)
+                }
                 AppTextField(
                     value = state.name,
                     onValueChange = viewModel::onName,
@@ -106,6 +110,7 @@ fun AddCustomerScreen(
                     caption = "Name",
                     modifier = Modifier.fillMaxWidth(),
                 )
+                CustomerLocalBox("name_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 // The branch keeps its ledgers in Bangla, so the name is written
                 // twice — the English one for the software, this one for what is
                 // read out at the counter.
@@ -134,6 +139,7 @@ fun AddCustomerScreen(
                         caption = "Relation's Name",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    CustomerLocalBox("father_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 }
                 if (state.showMotherName) {
                     AppTextField(
@@ -143,6 +149,7 @@ fun AddCustomerScreen(
                         caption = "Mother's Name",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    CustomerLocalBox("mother_name_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 }
                 // Shown only when the branch collects customer sex.
                 if (state.showSex) {
@@ -184,6 +191,7 @@ fun AddCustomerScreen(
                         caption = "Occupation",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    CustomerLocalBox("occupation_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 }
                 if (state.showContactPerson) {
                     AppTextField(
@@ -193,6 +201,7 @@ fun AddCustomerScreen(
                         caption = "Contact Person",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    CustomerLocalBox("contact_person_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                     AppTextField(
                         value = state.contactNumber,
                         onValueChange = viewModel::onContactNumber,
@@ -229,6 +238,7 @@ fun AddCustomerScreen(
                     caption = "Present Address",
                     modifier = Modifier.fillMaxWidth(),
                 )
+                CustomerLocalBox("address_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 if (state.showPermanentAddress) {
                     AppTextField(
                         value = state.permanentAddress,
@@ -237,6 +247,7 @@ fun AddCustomerScreen(
                         caption = "Permanent Address",
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    CustomerLocalBox("permanent_address_local", state.localLanguageEnabled, state.locals, viewModel::onLocal)
                 }
                 AppTextField(
                     value = state.ledgerPage,

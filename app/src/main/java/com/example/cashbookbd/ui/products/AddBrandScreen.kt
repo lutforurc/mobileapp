@@ -42,8 +42,11 @@ fun AddBrandScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set for `products/brand/edit/{id}`: the same form opens on that brand. */
+    brandId: String? = null,
     viewModel: AddBrandViewModel = viewModel(
-        factory = AddBrandViewModel.provideFactory(LocalContext.current)
+        key = "brand-${brandId ?: "new"}",
+        factory = AddBrandViewModel.provideFactory(LocalContext.current, brandId)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,7 +71,7 @@ fun AddBrandScreen(
     }
 
     AuthenticatedShell(
-        title = "Add Brand",
+        title = if (state.isEditMode) "Edit Brand" else "Add Brand",
         currentRoute = Routes.PRODUCTS,
         navController = navController,
         onLogout = onLogout,
@@ -112,7 +115,7 @@ fun AddBrandScreen(
                     caption = "Address (Optional)",
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!state.canSave && !state.isSaving) {
+                if (!state.canSave && !state.isSaving && !state.isLoading) {
                     Text(
                         text = if (state.emailInvalid) "Please enter a valid email." else "Please enter brand name.",
                         style = MaterialTheme.typography.bodySmall,
@@ -120,7 +123,7 @@ fun AddBrandScreen(
                     )
                 }
                 PrimaryButton(
-                    text = "Save Brand",
+                    text = if (state.isEditMode) "Update Brand" else "Save Brand",
                     onClick = viewModel::save,
                     enabled = state.canSave,
                     isLoading = state.isSaving,

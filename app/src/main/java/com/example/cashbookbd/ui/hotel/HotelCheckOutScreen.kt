@@ -337,6 +337,12 @@ fun HotelCheckOutScreen(
                         if (plan.rooms.size > 1 && chosenRooms.isNotEmpty()) {
                             append(" Rooms: ").append(chosenRooms.joinToString(", ") { it.room }).append(".")
                         }
+                        // The web's same-day line in the confirm (CheckOutScreen.tsx:757-763).
+                        if (plan.sameDay) {
+                            append(" They arrived and leave on the same day, so no night was slept — the night of ")
+                                .append(hotelDate(plan.lastNightBilled))
+                                .append(" is charged anyway, because the room was taken for it.")
+                        }
                         if (plan.nightsToBill > 0) {
                             append(" ${plan.nightsToBill} night${if (plan.nightsToBill == 1) "" else "s"} go on the bill.")
                         }
@@ -411,7 +417,19 @@ private fun CheckOutBody(
                 onClick = { pickMoneyDate(context, state.departure, viewModel::onDeparture) },
             )
         }
-        if (plan.leavingEarly) {
+        // A same-day departure: the night taken is charged (web CheckOutScreen.tsx:537-544).
+        if (plan.sameDay) {
+            item {
+                Text(
+                    text = "They are leaving on the day they arrived. The night of ${hotelDate(plan.lastNightBilled)} " +
+                        "is still charged — the room was taken for it and could not be sold to anybody else. " +
+                        "Cancel the booking instead if the room was never really used.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.warning,
+                )
+            }
+        }
+        if (plan.leavingEarly && !plan.sameDay) {
             item {
                 Text(
                     text = "Leaving early — booked out on ${hotelDate(plan.bookedOutOn)}; " +
@@ -444,7 +462,18 @@ private fun CheckOutBody(
                 )
             }
         }
-        if (plan.nightsToBill > 0) {
+        // Same day: the web says this instead of the nights count (CheckOutScreen.tsx:401-408).
+        if (plan.sameDay) {
+            item {
+                Text(
+                    text = "They arrived and are leaving on the same day, so no night was slept — but the night of " +
+                        "${hotelDate(plan.lastNightBilled)} was taken and is charged. Everything after it goes back on the market.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                )
+            }
+        }
+        if (plan.nightsToBill > 0 && !plan.sameDay) {
             item {
                 Text(
                     text = "This counts the ${plan.nightsToBill} night${if (plan.nightsToBill == 1) "" else "s"} still to be billed. " +

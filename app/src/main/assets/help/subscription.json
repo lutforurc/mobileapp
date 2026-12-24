@@ -2,12 +2,12 @@
   "subscription-admin": {
     "title": "সাবস্ক্রিপশন প্রশাসন",
     "module": "Subscription",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্ল্যাটফর্ম চালকের সাবস্ক্রিপশন তালিকা, ম্যানুয়াল পেমেন্ট ও চালু অবস্থা দেখা ও সামলানোর জায়গা।",
     "sections": [
-      { "heading": "সাবস্ক্রিপশন দেওয়া", "menu": "Subscription → Subscription Admin", "steps": ["Company, Plan, Status (Active/Trialing/Pending Payment/Expired/Suspended/Cancelled) নির্বাচন করুন।", "Access Status, Start Date, End Date, Trial End ও Short Note দিন।", "Assign Subscription চাপুন।"] },
+      { "heading": "সাবস্ক্রিপশন দেওয়া", "menu": "Subscription → Subscription Admin", "steps": ["Assign Subscription অংশে টাকা ছাড়াই সরাসরি কোনো কোম্পানিকে প্ল্যান দেওয়া বা নবায়ন করা যায়।", "Select company থেকে Company আর Select plan থেকে Plan বাছুন (না বাছলে Please select a company. / Please select a plan. দেখায়)।", "Status (Active, Trialing, Pending Payment, Expired, Suspended বা Cancelled) আর Access Status (Full Access, Limited Access, Billing Only বা Blocked) বাছুন।", "Start Date, End Date ও Trial End দিন; Short Note-এ চাইলে নোট (Optional admin note)।", "Assign Subscription চাপুন — চলার সময় Saving... দেখায়।"] },
       { "heading": "তালিকা ও পেমেন্ট", "steps": ["তালিকায় Company, Plan, Status, Access ও Ends দেখা যায়।", "Payment Requests-এ company, plan, method, transaction id, Amount, Months, Sender ও Paid At দেখে Approve বা Reject করুন।"] },
       { "heading": "সতর্কতা", "warning": "Reject করলে টাকা ফেরে না — ব্যবহারকারীকে জানান। মেয়াদ শেষ হলে Access নিজে থেকে বদলাতে পারে, তাই End Date মিলিয়ে রাখুন।" }
     ]

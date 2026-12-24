@@ -112,6 +112,12 @@ data class FlatLayoutUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val selectedUnit: BuildingUnit? = null,
+    /** A sold unit's Paid / Due, from its sale's summary (web loadUnitPaymentSummary). */
+    val unitPaymentLoading: Boolean = false,
+    val unitPaid: Double? = null,
+    val unitDue: Double? = null,
+    /** The sale found for the selected unit; Payment Entry opens on it. */
+    val unitSaleId: Long? = null,
     val viewMode: LayoutViewMode = LayoutViewMode.BUILDING,
     /** The floor tab strip's pick; null = All Floors. */
     val selectedFloor: Int? = null,
@@ -142,6 +148,7 @@ data class FlatLayoutUiState(
 
 class FlatLayoutViewModel(
     private val repository: UnitSaleRepository,
+    private val salesRepository: com.example.cashbookbd.data.repository.RealEstateSalesRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FlatLayoutUiState())
@@ -193,8 +200,53 @@ class FlatLayoutViewModel(
         }
     }
 
-    fun onUnitClicked(unit: BuildingUnit) = _uiState.update { it.copy(selectedUnit = unit) }
-    fun onUnitDialogDismissed() = _uiState.update { it.copy(selectedUnit = null) }
+    fun onUnitClicked(unit: BuildingUnit) {
+        _uiState.update {
+            it.copy(
+                selectedUnit = unit,
+                unitPaid = unit.paidAmount,
+                unitDue = unit.dueAmount,
+                unitSaleId = unit.saleId,
+                unitPaymentLoading = false,
+            )
+        }
+        loadUnitPaymentSummary(unit)
+    }
+
+    /**
+     * A sold unit's Paid / Due (web FlatLayout.tsx:411-433): find its sale,
+     * then read the sale's summary. Only for status 4; a miss leaves the
+     * layout's own figures (or "-").
+     */
+    private fun loadUnitPaymentSummary(unit: BuildingUnit) {
+        val repo = salesRepository ?: return
+        if (unit.status != 4) return
+        _uiState.update { it.copy(unitPaymentLoading = true) }
+        viewModelScope.launch {
+            val saleId = repo.findSaleIdForUnit(
+                knownSaleId = unit.saleId,
+                unitId = unit.id,
+                unitNo = unit.unitNo,
+                isParking = unit.isParking,
+                searchText = unit.customerMobile?.takeIf { it.isNotBlank() }
+                    ?: unit.customerName?.takeIf { it.isNotBlank() }
+                    ?: unit.unitNo,
+            )
+            val (paid, due) = if (saleId != null) repo.fetchPaidDue(saleId) else null to null
+            _uiState.update {
+                if (it.selectedUnit?.id != unit.id) it else it.copy(
+                    unitPaymentLoading = false,
+                    unitSaleId = saleId ?: it.unitSaleId,
+                    unitPaid = paid ?: it.unitPaid,
+                    unitDue = due ?: it.unitDue,
+                )
+            }
+        }
+    }
+
+    fun onUnitDialogDismissed() = _uiState.update {
+        it.copy(selectedUnit = null, unitPaid = null, unitDue = null, unitSaleId = null, unitPaymentLoading = false)
+    }
     fun onViewModeChange(mode: LayoutViewMode) = _uiState.update { it.copy(viewMode = mode) }
     fun onFloorSelected(floorNo: Int?) = _uiState.update { it.copy(selectedFloor = floorNo) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
@@ -205,6 +257,7 @@ class FlatLayoutViewModel(
                 val appContext = context.applicationContext
                 FlatLayoutViewModel(
                     repository = ServiceLocator.provideUnitSaleRepository(appContext),
+                    salesRepository = ServiceLocator.provideRealEstateSalesRepository(appContext),
                 )
             }
         }
@@ -301,7 +354,37 @@ fun FlatLayoutScreen(
     }
 
     state.selectedUnit?.let { unit ->
-        UnitDetailsDialog(unit = unit, onDismiss = viewModel::onUnitDialogDismissed)
+        UnitDetailsDialog(
+            unit = unit,
+            paid = state.unitPaid,
+            due = state.unitDue,
+            paymentLoading = state.unitPaymentLoading,
+            onDismiss = viewModel::onUnitDialogDismissed,
+            // The web popup's four buttons (FlatLayout.tsx:1071-1111).
+            onSale = {
+                viewModel.onUnitDialogDismissed()
+                // The unit rides along, so the form opens on it (web FlatLayout.tsx:469-474).
+                navController.navigate(
+                    Routes.UNIT_SALE + "?unitId=" + unit.id + "&unitNo=" + android.net.Uri.encode(unit.unitNo),
+                )
+            },
+            onPaymentEntry = {
+                // The sale the popup resolved, preselected (web FlatLayout.tsx:476-495).
+                val saleId = state.unitSaleId ?: unit.saleId
+                viewModel.onUnitDialogDismissed()
+                navController.navigate(
+                    if (saleId != null) Routes.UNIT_PAYMENT_ADD + "?saleId=" + saleId else Routes.UNIT_PAYMENT_ADD,
+                )
+            },
+            onEditUnit = {
+                viewModel.onUnitDialogDismissed()
+                navController.navigate(Routes.reCrudEditBase("reUnits") + "/" + unit.id)
+            },
+            onUnitList = {
+                viewModel.onUnitDialogDismissed()
+                navController.navigate(Routes.appListView("reUnits"))
+            },
+        )
     }
 }
 
@@ -744,9 +827,23 @@ private fun UnitChip(unit: BuildingUnit, onClick: (BuildingUnit) -> Unit) {
     }
 }
 
-/** Read-only unit details — the web's modal without the Sale/Payment actions. */
+/**
+ * The web's Unit Details modal: the unit, its customer, Paid / Due from the
+ * sale's summary, and the four actions — Sale / Booking on an available unit,
+ * Payment Entry on a sold one, Edit Unit and Unit List always.
+ */
 @Composable
-private fun UnitDetailsDialog(unit: BuildingUnit, onDismiss: () -> Unit) {
+private fun UnitDetailsDialog(
+    unit: BuildingUnit,
+    paid: Double?,
+    due: Double?,
+    paymentLoading: Boolean,
+    onDismiss: () -> Unit,
+    onSale: () -> Unit,
+    onPaymentEntry: () -> Unit,
+    onEditUnit: () -> Unit,
+    onUnitList: () -> Unit,
+) {
     AppDialog(
         title = unit.unitNo,
         confirmText = "Close",
@@ -783,6 +880,35 @@ private fun UnitDetailsDialog(unit: BuildingUnit, onDismiss: () -> Unit) {
                             ?: "-",
                     )
                 }
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                DetailRow("Paid", if (paymentLoading) "Loading…" else paid?.let { AmountFormat.format(it) } ?: "-")
+                DetailRow("Due", if (paymentLoading) "Loading…" else due?.let { AmountFormat.format(it) } ?: "-")
+                Spacer(Modifier.size(4.dp))
+                // Full-width buttons, one per line (phone layout rules).
+                if (unit.status == 1) {
+                    com.example.cashbookbd.ui.components.PrimaryButton(
+                        text = "Sale / Booking",
+                        onClick = onSale,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (unit.status == 4) {
+                    com.example.cashbookbd.ui.components.PrimaryButton(
+                        text = "Payment Entry",
+                        onClick = onPaymentEntry,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                com.example.cashbookbd.ui.components.SecondaryButton(
+                    text = "Edit Unit",
+                    onClick = onEditUnit,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                com.example.cashbookbd.ui.components.SecondaryButton(
+                    text = "Unit List",
+                    onClick = onUnitList,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     )

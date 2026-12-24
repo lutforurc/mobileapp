@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -502,6 +503,12 @@ fun AuthenticatedShell(
                         modifier = Modifier.weight(1f),
                     )
                     actions()
+                    // Global search (web Header GlobalSearch): screens, and a voucher number.
+                    if (currentRoute != com.example.cashbookbd.ui.search.ROUTE_GLOBAL_SEARCH) {
+                        IconButton(onClick = { navigateTo(com.example.cashbookbd.ui.search.ROUTE_GLOBAL_SEARCH) }) {
+                            Icon(Icons.Filled.Search, contentDescription = "Search")
+                        }
+                    }
                     // The in-app notification center (web's DropdownNotification),
                     // to the left of the account menu.
                     NotificationBell(
@@ -627,6 +634,8 @@ fun AuthenticatedShell(
                                     if (currentRoute == Routes.HOME) com.example.cashbookbd.ui.subscription.SubscriptionDaysLeft()
                                     // The money forms, as the web's /accounts pages: a voucher belongs to the working branch.
                                     if (currentRoute == Routes.TRANSACTIONS) away?.takeIf { it.usual.isNotBlank() }?.let { AwayBranchBar(it) }
+                                    // Day Close falling behind, on every page as the web shows it.
+                                    com.example.cashbookbd.ui.dayclose.DayCloseReminder(onOpenDayClose = { navigateTo(Routes.adminView("dayClose")) })
                                     content()
                                 }
                             }

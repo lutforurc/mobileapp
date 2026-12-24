@@ -65,7 +65,10 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
                         VoucherEditTarget.PURCHASE -> variants?.purchase
                         else -> null
                     }
-                    if (preferred == null) {
+                    if (target == VoucherEditTarget.SALES_RETURN || target == VoucherEditTarget.PURCHASE_RETURN) {
+                        // Forms Setup's return choice wins over the Tiles flag (TilesCommon returnOnTiles).
+                        variants?.returnOnTiles(target == VoucherEditTarget.SALES_RETURN, isTiles) ?: isTiles
+                    } else if (preferred == null) {
                         isTiles
                     } else {
                         InvoiceWorkflow.useTiles(
@@ -74,6 +77,7 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
                             inventorySystemId = session.settings?.inventorySystemId,
                             requested = workflow.ifBlank { null },
                             legacyEdit = !InvoiceWorkflow.isWorkflow(workflow),
+                            companyScheme = variants?.companyScheme == true,
                         )
                     }
                 }

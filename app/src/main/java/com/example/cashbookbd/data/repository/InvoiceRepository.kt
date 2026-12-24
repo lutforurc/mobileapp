@@ -161,6 +161,14 @@ class InvoiceRepository(
      * own edit endpoint — the web's searchInvoice. A credit sale (10-) or
      * credit purchase (9-) was booked as a journal and is looked up as one.
      */
+    /**
+     * Who wrote and approved the invoice the last [loadForEdit] read (web
+     * VoucherAudit footer); null before a load, or when the reply named nobody.
+     */
+    @Volatile
+    var lastEditAudit: VoucherAuditInfo? = null
+        private set
+
     suspend fun loadForEdit(
         spec: InvoiceSpec,
         vrNo: String,
@@ -168,6 +176,7 @@ class InvoiceRepository(
         trading: Boolean,
     ): Resource<InvoiceEdit> = withContext(ioDispatcher) {
         val sales = spec.kind == InvoiceKind.SALES
+        lastEditAudit = null
         val endpoint = when {
             sales && electronics -> "electronics/sales/edit"
             sales -> "trading/sales/api-edit"
@@ -190,11 +199,57 @@ class InvoiceRepository(
             }
             val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
                 ?: return@withContext Resource.Error("Server error (${response.code()}). Please try again later.")
+            lastEditAudit = parseVoucherAudit(root)
             parseInvoiceEdit(root, sales)
         } catch (e: IOException) {
             Resource.Error("No internet connection. Please check your network and try again.")
         } catch (e: Exception) {
             Resource.Error("Something went wrong. Please try again.")
+        }
+    }
+
+    /**
+     * The party's signed balance before the bill being written (web
+     * usePreviousBalance, SalesBalanceSummary.tsx:26-61): `trading/cash/received/
+     * previous-balance`, with [excludeMtmId] keeping a bill under edit from
+     * counting itself. The cash head (17) and an empty party carry nothing; a
+     * figure that cannot be read is nought, as on the web.
+     */
+    suspend fun fetchPreviousBalance(account: String, excludeMtmId: String = ""): Double = withContext(ioDispatcher) {
+        if (account.isBlank() || account == "17") return@withContext 0.0
+        try {
+            val response = reportApi.get(
+                "trading/cash/received/previous-balance",
+                mapOf("account" to account, "exclude_mtm_id" to excludeMtmId, "allow_negative" to "1"),
+            )
+            val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject ?: return@withContext 0.0
+            val data = root.get("data").jAsObj()
+            val payload = data?.get("data").jAsObj() ?: data ?: root
+            payload.get("balance")?.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.trim()?.toDoubleOrNull() ?: 0.0
+        } catch (e: Exception) {
+            0.0
+        }
+    }
+
+    /**
+     * What was typed before in this box (the web's datalists): `field` is
+     * `vehicle_no` or `notes`, [path] one of [SUGGESTIONS_SALES],
+     * [SUGGESTIONS_PURCHASE], [SUGGESTIONS_COMBINED]. Decorative: a failure is
+     * an empty list. Trimmed, blanks and repeats dropped (web normalizeSuggestionItems).
+     */
+    suspend fun fetchSuggestions(path: String, field: String, query: String): List<String> = withContext(ioDispatcher) {
+        val q = query.trim()
+        if (q.isEmpty()) return@withContext emptyList()
+        try {
+            val response = reportApi.get(path, mapOf("field" to field, "q" to q))
+            val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject ?: return@withContext emptyList()
+            val array = root.get("data").jAsObj()?.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return@withContext emptyList()
+            array.mapNotNull { el ->
+                el.takeIf { it.isJsonPrimitive }?.asString?.trim()?.ifBlank { null }
+            }.distinct()
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 
@@ -692,3 +747,41 @@ data class CombinedSaved(
     val purchaseVrNo: String = "",
     val salesVrNo: String = "",
 )
+
+/** The three suggestion lists the invoice forms read (web apiRoutes.tsx:751,755,773). */
+const val SUGGESTIONS_SALES = "trading/sales/suggestions"
+const val SUGGESTIONS_PURCHASE = "trading/purchase/suggestions"
+const val SUGGESTIONS_COMBINED = "trading/combined/suggestions"
+
+/**
+ * Who wrote and approved a loaded invoice (web VoucherAudit "footer"): the
+ * author's name, the creation time as the server sent it, and the approver.
+ */
+data class VoucherAuditInfo(
+    val createdBy: String,
+    val createdAt: String,
+    val approvedBy: String,
+) {
+    val isEmpty: Boolean get() = createdBy.isBlank() && createdAt.isBlank() && approvedBy.isBlank()
+}
+
+/**
+ * Reads [VoucherAuditInfo] off an edit reply's `data.data.transaction` (else
+ * `data.data`), the fields the web's createdByOf / createdAtOf and the invoice
+ * forms' approver line look at, in the same order.
+ */
+fun parseVoucherAudit(root: JsonObject): VoucherAuditInfo? {
+    val data = root.get("data").jAsObj()?.get("data").jAsObj() ?: return null
+    val row = data.get("transaction").jAsObj() ?: data
+    fun text(el: JsonElement?): String =
+        el?.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
+    fun nameOf(key: String): String = text(row.get(key).jAsObj()?.get("name"))
+    val createdBy = text(row.get("created_by_name")).ifBlank { nameOf("created_by") }
+        .ifBlank { nameOf("user") }.ifBlank { nameOf("createdBy") }
+        .ifBlank { text(row.get("entry_by_name")) }.ifBlank { nameOf("entry_by") }
+    val createdAt = text(row.get("created_at")).ifBlank { text(row.get("createdAt")) }
+        .ifBlank { text(row.get("entry_at")) }
+    // An unapproved voucher may carry approved_by = 0: nobody, not a name.
+    val approvedBy = nameOf("approved_user").ifBlank { text(row.get("approved_by")).takeUnless { it == "0" }.orEmpty() }
+    return VoucherAuditInfo(createdBy, createdAt, approvedBy).takeUnless { it.isEmpty }
+}

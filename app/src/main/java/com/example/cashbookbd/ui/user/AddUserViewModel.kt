@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 class AddUserViewModel(
     private val userRepository: UserRepository,
     private val reportRepository: ReportRepository,
+    private val branchRepository: com.example.cashbookbd.data.repository.BranchRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddUserUiState())
@@ -35,6 +36,11 @@ class AddUserViewModel(
     fun loadOptions() {
         _uiState.update { it.copy(isLoadingOptions = true, optionsError = null) }
         viewModelScope.launch {
+            // The plan's user seats first: a full plan never opens the form (web RequireUserQuota).
+            branchRepository?.userQuotaFull()?.let { full ->
+                _uiState.update { it.copy(isLoadingOptions = false, userQuotaFull = full) }
+                return@launch
+            }
             // The two pickers come from different endpoints; fetch them together.
             val branchesResult = async { reportRepository.getBranches() }
             val rolesResult = async { userRepository.loadRoles() }
@@ -115,6 +121,7 @@ class AddUserViewModel(
                 AddUserViewModel(
                     userRepository = ServiceLocator.provideUserRepository(app),
                     reportRepository = ServiceLocator.provideReportRepository(app),
+                    branchRepository = ServiceLocator.provideBranchRepository(app),
                 )
             }
         }

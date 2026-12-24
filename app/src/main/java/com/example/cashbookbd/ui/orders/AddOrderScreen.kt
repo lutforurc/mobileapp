@@ -59,14 +59,19 @@ import com.example.cashbookbd.ui.reports.model.SimpleDate
  *
  * On success the backend's confirmation goes to the Orders list via
  * [Routes.CREATED_MESSAGE] and the form pops back.
+ *
+ * With [orderId] (route `orders/edit/{id}`) the same form opens in edit mode,
+ * like the web's AddOrder under /orders/edit/:id: the order loads from
+ * invoice/order/edit/{id} and Save becomes Update.
  */
 @Composable
 fun AddOrderScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    orderId: String? = null,
     viewModel: AddOrderViewModel = viewModel(
-        factory = AddOrderViewModel.provideFactory(LocalContext.current)
+        factory = AddOrderViewModel.provideFactory(LocalContext.current, orderId)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,7 +91,7 @@ fun AddOrderScreen(
     }
 
     AuthenticatedShell(
-        title = "Create Order",
+        title = if (state.isEditMode) "Edit Order" else "Create Order",
         // The Orders list lives in the Admin section of the drawer.
         currentRoute = Routes.ADMIN,
         navController = navController,
@@ -100,6 +105,17 @@ fun AddOrderScreen(
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
+            if (state.isLoadingOrder) {
+                Text(
+                    text = "Loading order…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.textOnScreenMuted,
+                )
+            }
+            state.loadError?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
             OrderHeaderFields(state, viewModel, context)
 
             if (state.isMultiProduct) {
@@ -119,7 +135,7 @@ fun AddOrderScreen(
                     )
                 }
                 PrimaryButton(
-                    text = "Save",
+                    text = if (state.isEditMode) "Update" else "Save",
                     onClick = viewModel::submit,
                     enabled = state.canSave,
                     isLoading = state.isSubmitting,
@@ -147,6 +163,7 @@ fun AddOrderScreen(
             if (state.isMultiProduct && state.lines.isNotEmpty()) {
                 OrderLinesList(
                     lines = state.lines,
+                    delivered = state.deliveredByProduct,
                     totalQty = state.totalLineQty,
                     totalAmount = state.totalLineAmount,
                     onEdit = viewModel::editLine,
@@ -240,6 +257,16 @@ private fun OrderHeaderFields(
         onValueChange = viewModel::onNotesChange,
         label = "Enter note",
         caption = "Note (optional)",
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    // Typed by hand, a note for whoever raises the voucher against this order
+    // later (web AddOrder.tsx:937-962). Optional.
+    AppTextField(
+        value = state.transactionAccount,
+        onValueChange = viewModel::onTransactionAccountChange,
+        label = "Transaction Account",
+        caption = "Transaction Account (optional)",
         modifier = Modifier.fillMaxWidth(),
     )
 
@@ -354,6 +381,7 @@ private fun MultiProductEntry(
 @Composable
 private fun OrderLinesList(
     lines: List<OrderProductLine>,
+    delivered: Map<String, Double>,
     totalQty: Double,
     totalAmount: Double,
     onEdit: (Int) -> Unit,
@@ -388,8 +416,19 @@ private fun OrderLinesList(
                     IconButton(onClick = { onEdit(index) }) {
                         Icon(Icons.Filled.Edit, contentDescription = "Edit line", tint = MaterialTheme.colorScheme.primary)
                     }
-                    IconButton(onClick = { onRemove(index) }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Remove line", tint = MaterialTheme.colorScheme.error)
+                    // A line already delivered against may be edited, not removed
+                    // (web OrderItemsGrid.tsx:203-212 shows "sent" instead).
+                    if ((delivered[line.productId] ?: 0.0) > 0.0) {
+                        Text(
+                            text = "sent",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.appColors.textOnScreenMuted,
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    } else {
+                        IconButton(onClick = { onRemove(index) }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Remove line", tint = MaterialTheme.colorScheme.error)
+                        }
                     }
                 }
             }

@@ -445,6 +445,12 @@ fun HotelAllotmentScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                             }
+                            // The web's Child tick (AllotmentScreen.tsx:666-676): is_child.
+                            com.example.cashbookbd.ui.account.CheckRow(
+                                label = "Child",
+                                checked = guest.isChild,
+                                onChange = { v -> viewModel.editGuest(index) { it.copy(isChild = v) } },
+                            )
                         }
                     }
                     item {

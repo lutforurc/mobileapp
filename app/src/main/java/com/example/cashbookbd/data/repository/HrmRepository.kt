@@ -73,8 +73,27 @@ class HrmRepository(
      * A CRUD form's generic DDL — whatever GET path the field names (labour
      * categories, product units); rows carry id/name like every other ddl.
      */
-    suspend fun getDdlOptions(path: String): Resource<List<HrmOption>> =
-        fetchOptions(path, emptyMap())
+    suspend fun getDdlOptions(path: String): Resource<List<HrmOption>> {
+        // "path#key": the options are an array under `key` of a list response
+        // (the hotel charge types' income `heads`, named "name — group" as on
+        // the web ChargeTypesTab.tsx:81).
+        val hash = path.indexOf('#')
+        if (hash < 0) return fetchOptions(path, emptyMap())
+        val key = path.substring(hash + 1)
+        return request {
+            val response = api.get(path.substring(0, hash), emptyMap())
+            parseEnvelope(response) { payload ->
+                (payload.asObjectOrNull()?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray?.toList()
+                    ?: emptyList()).mapNotNull { row ->
+                    val obj = row.asObjectOrNull() ?: return@mapNotNull null
+                    val id = obj.text("id") ?: return@mapNotNull null
+                    val group = obj.text("group_name").orEmpty()
+                    val name = obj.text("name").orEmpty()
+                    HrmOption(id = id, name = if (group.isBlank()) name else "$name — $group")
+                }
+            }
+        }
+    }
 
     // ---- Generic CRUD (the config-driven HRM add/edit forms) ----
 
@@ -658,6 +677,8 @@ class HrmRepository(
         branchId: Long,
         monthId: String,
         sheetType: String,
+        levelIds: List<String> = emptyList(),
+        departmentId: String = "",
     ): Resource<List<SalaryViewEmployee>> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
@@ -668,7 +689,9 @@ class HrmRepository(
             } else {
                 addProperty("overtime_eligible", 1)
             }
-            add("level_ids", JsonArray())
+            // Web SalarySheetGenerate.tsx:505-511.
+            add("level_ids", levelIdArray(levelIds))
+            addProperty("department_id", departmentId)
         }
         val response = api.post("hrms/salary-view", body)
         parseEnvelope(response) { payload ->
@@ -978,12 +1001,14 @@ class HrmRepository(
         monthId: String,
         sheetType: String,
         employees: JsonArray,
+        levelIds: List<String> = emptyList(),
     ): Resource<String> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
             addProperty("month_id", monthId)
             addProperty("salary_sheet_type", sheetType)
-            add("level_ids", JsonArray())
+            // Web SalarySheetGenerate.tsx:945-952 (no department on generate).
+            add("level_ids", levelIdArray(levelIds))
             add("employees", employees)
         }
         val response = api.post("hrms/salary-generate", body)
@@ -1199,12 +1224,16 @@ class HrmRepository(
         branchId: Long,
         monthId: String,
         bonusTitle: String,
+        levelIds: List<String> = emptyList(),
+        departmentId: String = "",
     ): Resource<List<BonusEmployee>> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
             addProperty("month_id", monthId)
             addProperty("bonus_title", bonusTitle)
-            add("level_ids", JsonArray())
+            // Web FestivalBonusGenerate.tsx:150-155.
+            add("level_ids", levelIdArray(levelIds))
+            addProperty("department_id", departmentId)
         }
         val response = api.post("hrms/festival-bonus-view", body)
         parseEnvelope(response) { payload ->
@@ -1227,17 +1256,245 @@ class HrmRepository(
         bonusTitle: String,
         bonusPercent: Double,
         employees: JsonArray,
+        levelIds: List<String> = emptyList(),
+        departmentId: String = "",
     ): Resource<String> = request {
         val body = JsonObject().apply {
             addProperty("branch_id", branchId)
             addProperty("month_id", monthId)
             addProperty("bonus_title", bonusTitle)
             addProperty("bonus_percent", bonusPercent)
-            add("level_ids", JsonArray())
+            // Web FestivalBonusGenerate.tsx:235-240.
+            add("level_ids", levelIdArray(levelIds))
+            addProperty("department_id", departmentId)
             add("employees", employees)
         }
         val response = api.post("hrms/festival-bonus-generate", body)
         parseMessage(response, fallback = "Festival bonus generated successfully")
+    }
+
+    // ---- Payroll: filters, component engine, sheet edit/pay, mismatch ----
+
+    private fun levelIdArray(ids: List<String>): JsonArray = JsonArray().apply {
+        ids.forEach { id -> id.toLongOrNull()?.let { add(it) } ?: add(id) }
+    }
+
+    /** Department + designation-level choices from `hrms/employee/settings`. */
+    suspend fun payrollFilterOptions(): Resource<com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions> = request {
+        val response = api.get("hrms/employee/settings", emptyMap())
+        parseEnvelope(response) { payload ->
+            val obj = payload.asObjectOrNull()
+            fun options(key: String) =
+                (obj?.get(key)?.takeIf { it.isJsonArray }?.asJsonArray?.toList() ?: emptyList())
+                    .mapNotNull { row ->
+                        val item = row.asObjectOrNull() ?: return@mapNotNull null
+                        val id = item.text("id") ?: return@mapNotNull null
+                        com.example.cashbookbd.ui.reports.model.SelectorOption(id, item.text("name").orEmpty())
+                    }
+            com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions(
+                departments = options("departments"),
+                levels = options("designationLevels"),
+            )
+        }
+    }
+
+    /**
+     * Which pay engine the branch runs (`hrms/salary/engine`): "components" or
+     * "legacy". Any failure answers "legacy", the path that is always safe
+     * (web payrollSlice.tsx:84-105).
+     */
+    suspend fun payrollEngine(branchId: Long): String = try {
+        withContext(ioDispatcher) {
+            val response = api.get("hrms/salary/engine", mapOf("branch_id" to branchId.toString()))
+            val payload = response.body()?.let { unwrap(it) }?.asObjectOrNull()
+            if (response.isSuccessful && payload?.text("engine") == "components") "components" else "legacy"
+        }
+    } catch (e: Exception) {
+        "legacy"
+    }
+
+    /** The component engine's priced sheet (`hrms/salary/preview`). */
+    suspend fun payrollPreview(body: JsonObject): Resource<List<com.example.cashbookbd.ui.hrm.payroll.ComponentPreviewRow>> = request {
+        val response = api.post("hrms/salary/preview", body)
+        checkHttp(response)?.let { httpError ->
+            val message = bodyOf(response)?.asObjectOrNull()?.text("message")
+            return@request if (!message.isNullOrBlank()) Resource.Error(message) else httpError
+        }
+        val root = response.body() ?: return@request Resource.Error("Invalid response from server.")
+        val rootObj = root.asObjectOrNull()
+        if (rootObj?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+            return@request Resource.Error(rootObj.text("message") ?: "Could not price the salary sheet.")
+        }
+        val rows = unwrap(root).asObjectOrNull()?.get("rows")?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.toList().orEmpty()
+        Resource.Success(
+            rows.mapNotNull { element ->
+                val obj = element.asObjectOrNull() ?: return@mapNotNull null
+                val id = obj.text("employee_id")?.toLongOrNull() ?: return@mapNotNull null
+                com.example.cashbookbd.ui.hrm.payroll.ComponentPreviewRow(
+                    employeeId = id,
+                    name = obj.text("employee_name").orEmpty(),
+                    designation = obj.text("designation_name").orEmpty(),
+                    cardNo = obj.text("card_no").orEmpty(),
+                    monthDays = obj.number("month_days"),
+                    payableDays = obj.number("payable_days"),
+                    isDailyLabour = obj.boolean("is_daily_labour"),
+                    gross = obj.number("gross"),
+                    attendanceDeduction = obj.number("attendance_deduction"),
+                    loanDeduction = obj.number("loan_deduction"),
+                    othersDeduction = obj.number("others_deduction"),
+                    totalDeduction = obj.number("total_deduction"),
+                    attendanceBonusNote = obj.text("attendance_bonus_note").orEmpty(),
+                    components = (obj.get("components")?.takeIf { it.isJsonArray }?.asJsonArray?.toList().orEmpty())
+                        .mapNotNull { line ->
+                            val l = line.asObjectOrNull() ?: return@mapNotNull null
+                            com.example.cashbookbd.ui.hrm.payroll.ComponentLine(
+                                code = l.text("component_code").orEmpty(),
+                                name = l.text("component_name").orEmpty(),
+                                type = l.text("component_type").orEmpty(),
+                                amount = l.number("amount"),
+                                quantity = l.number("quantity"),
+                                rate = l.number("rate"),
+                                calculationType = l.text("calculation_type").orEmpty(),
+                            )
+                        },
+                )
+            },
+        )
+    }
+
+    /** Generates the month on the component engine (`hrms/salary/generate-v2`). */
+    suspend fun payrollGenerate(body: JsonObject): Resource<String> = request {
+        parseMessage(api.post("hrms/salary/generate-v2", body), fallback = "Salary generated successfully.")
+    }
+
+    /**
+     * A generated sheet's raw lines: [path] is `hrms/salary-sheet-print` or
+     * `hrms/festival-bonus-sheet-print`, both answering `{data, meta, vr_no,
+     * vr_date}` with no envelope; [row] is the list row, sent whole.
+     */
+    suspend fun sheetLines(path: String, row: JsonObject): Resource<com.example.cashbookbd.ui.hrm.payroll.SheetLines> = request {
+        val response = api.post(path, row)
+        checkHttp(response)?.let { httpError ->
+            val message = bodyOf(response)?.asObjectOrNull()?.let { it.text("error") ?: it.text("message") }
+            return@request if (!message.isNullOrBlank()) Resource.Error(message) else httpError
+        }
+        val root = response.body()?.asObjectOrNull()
+            ?: return@request Resource.Error("Invalid response from server.")
+        root.text("error")?.let { return@request Resource.Error(it) }
+        val meta = root.get("meta")?.takeUnless { it.isJsonNull }?.let { element ->
+            when {
+                element.isJsonObject -> element.asJsonObject
+                element.isJsonPrimitive -> runCatching {
+                    com.google.gson.JsonParser.parseString(
+                        element.asString.trim().replace(Regex("^meta\\s*", RegexOption.IGNORE_CASE), ""),
+                    ).asJsonObject
+                }.getOrNull()
+                else -> null
+            }
+        }
+        Resource.Success(
+            com.example.cashbookbd.ui.hrm.payroll.SheetLines(
+                lines = root.get("data")?.takeIf { it.isJsonArray }?.asJsonArray?.toList().orEmpty()
+                    .mapNotNull { it.asObjectOrNull() },
+                vrNo = root.text("vr_no").orEmpty(),
+                vrDate = root.text("vr_date").orEmpty(),
+                meta = meta,
+            ),
+        )
+    }
+
+    /**
+     * Pays the chosen lines of a sheet, each its own amount: the list row goes
+     * back whole under `data` with `<idsKey>` and `payment_rows` [{id,
+     * pay_amount}] — `salary_payment_ids` on `hrms/salary-payment-full` (web
+     * SalarySheet.tsx:497-527), `bonus_payment_ids` + `pay_amount` on
+     * `hrms/festival-bonus-payment` (web FestivalBonus.tsx:189-216).
+     */
+    suspend fun payLines(
+        path: String,
+        idsKey: String,
+        row: JsonObject,
+        payments: List<Pair<Long, Double>>,
+        sendTotal: Boolean,
+    ): Resource<String> = request {
+        val data = row.deepCopy().apply {
+            add(idsKey, JsonArray().apply { payments.forEach { add(it.first) } })
+            add(
+                "payment_rows",
+                JsonArray().apply {
+                    payments.forEach { (id, amount) ->
+                        add(JsonObject().apply { addProperty("id", id); addProperty("pay_amount", amount) })
+                    }
+                },
+            )
+            if (sendTotal) addProperty("pay_amount", payments.sumOf { it.second })
+        }
+        val body = JsonObject().apply { add("data", data) }
+        parseMessage(api.post(path, body), fallback = "Payment completed successfully")
+    }
+
+    /**
+     * Rewrites a generated sheet (`hrms/salary-sheet-update` /
+     * `hrms/festival-bonus-sheet-update`): {row, employees[, salary_sheet_type]}.
+     * A refusal is `{error}` at 422.
+     */
+    suspend fun updateSheet(path: String, body: JsonObject): Resource<String> = request {
+        parseMessage(api.post(path, body), fallback = "Sheet updated successfully")
+    }
+
+    /** Deletes one unpaid line of a salary sheet (`hrms/salary-sheet-row-delete`). */
+    suspend fun salarySheetRowDelete(row: JsonObject, salaryPaymentId: Long): Resource<String> = request {
+        val body = JsonObject().apply {
+            add("row", row)
+            addProperty("salary_payment_id", salaryPaymentId)
+        }
+        parseMessage(api.post("hrms/salary-sheet-row-delete", body), fallback = "Salary row deleted successfully")
+    }
+
+    /** The bonus sheet list for a branch and year (`hrms/festival-bonus-sheet`). */
+    suspend fun bonusSheetRows(branchId: Long, yearId: Int): Resource<List<JsonObject>> = request {
+        val body = JsonObject().apply {
+            addProperty("branch_id", branchId)
+            addProperty("year_id", yearId.toString())
+        }
+        parseEnvelope(api.post("hrms/festival-bonus-sheet", body)) { payload ->
+            rowsOf(payload).mapNotNull { it.asObjectOrNull() }
+        }
+    }
+
+    /** Salary Mismatch rows (`reports/hrm-mismatch-payment/data`); dates optional. */
+    suspend fun mismatchRows(branchId: Long, startDate: String?, endDate: String?): Resource<List<JsonObject>> = request {
+        val params = buildMap {
+            put("branch_id", branchId.toString())
+            startDate?.let { put("start_date", it) }
+            endDate?.let { put("end_date", it) }
+        }
+        parseEnvelope(api.get("reports/hrm-mismatch-payment/data", params)) { payload ->
+            rowsOf(payload).mapNotNull { it.asObjectOrNull() }
+        }
+    }
+
+    /**
+     * Keeps one loan deduction and removes the duplicates for a mismatch row
+     * (`reports/hrm-mismatch-payment/delete`; web HrmMismatchPayment.tsx).
+     */
+    suspend fun mismatchClear(row: JsonObject): Resource<String> = request {
+        val body = JsonObject().apply {
+            row.get("main_trx_id")?.let { add("main_trx_id", it) }
+            row.get("emp_id")?.let { add("emp_id", it) }
+            row.get("remarks")?.let { add("remarks", it) }
+        }
+        parseMessage(api.post("reports/hrm-mismatch-payment/delete", body), fallback = "Duplicate deductions removed")
+    }
+
+    /**
+     * Puts every active employee of a grade on its salary structure from the
+     * 1st of a month (`hrms/grades/{id}/apply-structure`; web AddGrade.tsx:170-185).
+     */
+    suspend fun gradeApplyStructure(gradeId: String, effectiveFrom: String): Resource<String> = request {
+        val body = JsonObject().apply { addProperty("effective_from", effectiveFrom) }
+        parseMessage(api.post("hrms/grades/$gradeId/apply-structure", body), fallback = "Structure applied")
     }
 
     // ---- Shared plumbing ----

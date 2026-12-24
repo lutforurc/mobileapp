@@ -27,6 +27,20 @@ val ORDER_STATUS_OPTIONS = listOf(
 data class AddOrderUiState(
     val isMultiProduct: Boolean = false,
 
+    /**
+     * Set when the form opened as `orders/edit/{id}` (web AddOrder.tsx:66-67,
+     * `isEditMode = Boolean(id)`): the order loads from invoice/order/edit and
+     * Save becomes Update.
+     */
+    val orderId: String? = null,
+    val isLoadingOrder: Boolean = false,
+    val loadError: String? = null,
+    /**
+     * Quantity already delivered per product id, from the saved lines. Such a
+     * line may be edited but not removed (web OrderItemsGrid.tsx:203-212).
+     */
+    val deliveredByProduct: Map<String, Double> = emptyMap(),
+
     // Branch dropdown (the user's protected branches; first = own branch).
     val branches: List<SelectorOption> = emptyList(),
     val selectedBranch: SelectorOption? = null,
@@ -44,6 +58,8 @@ data class AddOrderUiState(
     val lastDeliveryTouched: Boolean = false,
     val referenceOrder: SelectorOption? = null,
     val notes: String = "",
+    /** Free-text Transaction Account (web AddOrder.tsx:944-962); optional. */
+    val transactionAccount: String = "",
     val status: SelectorOption = ORDER_STATUS_OPTIONS.first(),
 
     // Single-product mode fields (sent flat, exactly like the original form).
@@ -67,6 +83,8 @@ data class AddOrderUiState(
     val savedMessage: String? = null,
     val sessionExpired: Boolean = false,
 ) {
+    val isEditMode: Boolean get() = orderId != null
+
     /**
      * A reference order must be the opposite type: a purchase references a
      * sales order and vice versa; a stock order ("3") references nothing.
@@ -93,6 +111,8 @@ data class AddOrderUiState(
 
     val canSave: Boolean
         get() = !isSubmitting &&
+            !isLoadingOrder &&
+            loadError == null &&
             selectedBranch != null &&
             orderNumber.isNotBlank() &&
             (!needsOrderFor || orderFor != null) &&
@@ -101,7 +121,8 @@ data class AddOrderUiState(
     /** Why Save is disabled — one requirement at a time, like the web's toasts. */
     val saveHint: String?
         get() = when {
-            isSubmitting || canSave -> null
+            isSubmitting || isLoadingOrder || canSave -> null
+            loadError != null -> null
             selectedBranch == null -> "Select a branch."
             orderNumber.isBlank() -> "Order Number is required."
             needsOrderFor && orderFor == null -> "Select a customer/supplier in Order For."

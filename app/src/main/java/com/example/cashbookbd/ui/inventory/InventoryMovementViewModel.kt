@@ -11,7 +11,9 @@ import com.example.cashbookbd.data.repository.BranchTransferLine
 import com.example.cashbookbd.data.repository.BranchTransferOutcome
 import com.example.cashbookbd.data.repository.InventoryMovementRepository
 import com.example.cashbookbd.data.repository.InventoryProduct
+import com.example.cashbookbd.data.repository.MaterialIssueDetails
 import com.example.cashbookbd.data.repository.MaterialIssueLine
+import com.example.cashbookbd.data.repository.TransferDetails
 import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -40,6 +42,10 @@ class InventoryMovementViewModel(
     private val selectorRepository: SelectorRepository,
     /** The signed-in user's branch: Branch Issue starts from it (web 2026-12-21). */
     private val userBranchId: String? = null,
+    /** Branch Issue / Material Issue: the saved voucher to load and update. */
+    private val editId: Long? = null,
+    /** Branch Receive: the issue being received against. */
+    private val sourceTransferId: Long? = null,
 ) : ViewModel() {
 
     private val spec = InventoryForms.byKey(formKey)
@@ -50,6 +56,13 @@ class InventoryMovementViewModel(
     /** The in-flight available-stock read; cancelled when the pick moves on. */
     private var stockJob: Job? = null
 
+    // A loaded record's picks, applied whichever load (record or picker list)
+    // lands last.
+    private var pendingFromId: String? = null
+    private var pendingToId: String? = null
+    private var pendingWarehouseId: String? = null
+    private var pendingProjectId: String? = null
+
     private val _uiState = MutableStateFlow(
         InventoryMovementUiState(
             title = spec?.title ?: "Inventory",
@@ -58,6 +71,12 @@ class InventoryMovementViewModel(
             dateLabel = spec?.dateLabel ?: "Date",
             fromLabel = spec?.fromLabel?.ifBlank { null } ?: "From Branch",
             toLabel = spec?.toLabel?.ifBlank { null } ?: "To Branch",
+            // Edit applies to Branch Issue and Material Issue; the source id
+            // only to Branch Receive (web TransferList.tsx:383-428).
+            editId = editId.takeIf {
+                spec?.kind == InventoryFormKind.BRANCH_ISSUE || spec?.kind == InventoryFormKind.MATERIAL_ISSUE
+            },
+            sourceTransferId = sourceTransferId.takeIf { spec?.kind == InventoryFormKind.BRANCH_RECEIVE },
         )
     )
     val uiState: StateFlow<InventoryMovementUiState> = _uiState.asStateFlow()
@@ -70,6 +89,126 @@ class InventoryMovementViewModel(
                 loadProjects()
             }
             null -> Unit
+        }
+        val state = _uiState.value
+        when {
+            state.editId != null && state.isMaterial -> loadMaterialIssue(state.editId)
+            state.editId != null -> loadTransfer(state.editId, asReceive = false)
+            state.sourceTransferId != null -> loadTransfer(state.sourceTransferId, asReceive = true)
+        }
+    }
+
+    /**
+     * Reads a saved transfer into the form: the issue being edited (web
+     * WarehouseTransfer.tsx:190-249), or the issue a receive is made against
+     * (web WarehouseReceived.tsx:117-152 — quantities default to what was
+     * issued, damage and shortage start at 0).
+     */
+    private fun loadTransfer(id: Long, asReceive: Boolean) {
+        _uiState.update { it.copy(isLoadingRecord = true, recordError = null) }
+        viewModelScope.launch {
+            when (val result = inventoryMovementRepository.fetchTransferDetails(id)) {
+                is Resource.Success -> applyTransfer(result.data, asReceive)
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoadingRecord = false,
+                        recordError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    private fun applyTransfer(details: TransferDetails, asReceive: Boolean) {
+        // A receive is corrected from its own screen; this one edits issues.
+        if (!asReceive && details.transferType != 1) {
+            _uiState.update {
+                it.copy(isLoadingRecord = false, recordError = "Only an issue can be edited here.")
+            }
+            return
+        }
+        pendingFromId = details.fromBranchId.ifBlank { null }
+        pendingToId = details.toBranchId.ifBlank { null }
+        val lines = details.lines.map { line ->
+            BranchTransferLine(
+                product = InventoryProduct(
+                    id = line.productId,
+                    name = line.productName,
+                    unit = "",
+                    purchasePrice = if (asReceive) null else line.rate,
+                ),
+                qty = line.issuedQty,
+                damagedQty = if (asReceive) 0.0 else line.damagedQty,
+                shortQty = if (asReceive) 0.0 else line.shortQty,
+            )
+        }
+        _uiState.update { state ->
+            state.copy(
+                isLoadingRecord = false,
+                editNo = details.vrNo,
+                date = if (asReceive) state.date else SimpleDate.fromApi(details.challanDate) ?: state.date,
+                fromBranch = state.fromOptions.firstOrNull { it.id == pendingFromId } ?: state.fromBranch,
+                toBranch = state.toOptions.firstOrNull { it.id == pendingToId } ?: state.toBranch,
+                challanNumber = details.challanNumber,
+                receiverName = details.receiverName,
+                receiverMobile = details.receiverMobile.filter(Char::isDigit).take(32),
+                driverName = details.driverName,
+                driverMobile = details.driverMobile,
+                note = details.note,
+                transferLines = lines,
+            )
+        }
+    }
+
+    /** Reads a saved Material Issue into the form (web MaterialIssue.tsx:114-153). */
+    private fun loadMaterialIssue(id: Long) {
+        _uiState.update { it.copy(isLoadingRecord = true, recordError = null) }
+        viewModelScope.launch {
+            when (val result = inventoryMovementRepository.fetchMaterialIssueDetails(id)) {
+                is Resource.Success -> applyMaterialIssue(result.data)
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoadingRecord = false,
+                        recordError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    private fun applyMaterialIssue(details: MaterialIssueDetails) {
+        pendingWarehouseId = details.warehouseId
+        pendingProjectId = details.projectId.ifBlank { null }
+        _uiState.update { state ->
+            state.copy(
+                isLoadingRecord = false,
+                editNo = details.issueNo,
+                date = SimpleDate.fromApi(details.issueDate) ?: state.date,
+                selectedWarehouse = state.warehouses.firstOrNull { it.id == pendingWarehouseId }
+                    ?: state.selectedWarehouse,
+                selectedProject = state.projects.firstOrNull { it.id == pendingProjectId }
+                    ?: state.selectedProject,
+                receivedBy = details.receivedBy,
+                note = details.note,
+                materialLines = details.lines.map { line ->
+                    MaterialIssueLine(
+                        product = InventoryProduct(
+                            id = line.productId,
+                            name = line.productName,
+                            unit = line.unit,
+                            purchasePrice = null,
+                        ),
+                        qty = line.quantity,
+                        building = line.building,
+                        workItem = line.workItem,
+                        note = line.note,
+                    )
+                },
+            )
         }
     }
 
@@ -122,14 +261,17 @@ class InventoryMovementViewModel(
                             isBranchesLoading = false,
                             fromOptions = fromOptions,
                             toOptions = protectedOptions,
-                            fromBranch = state.fromBranch ?: fromOptions.firstOrNull(),
-                            toBranch = state.toBranch ?: protectedOptions.firstOrNull(),
+                            fromBranch = fromOptions.firstOrNull { it.id == pendingFromId }
+                                ?: state.fromBranch ?: fromOptions.firstOrNull(),
+                            toBranch = protectedOptions.firstOrNull { it.id == pendingToId }
+                                ?: state.toBranch ?: protectedOptions.firstOrNull(),
                         )
                     }
                     else -> {
                         // Issue: From = protected; To = every branch, defaulting to
                         // the first that isn't the From side.
-                        val from = state.fromBranch
+                        val from = protectedOptions.firstOrNull { it.id == pendingFromId }
+                            ?: state.fromBranch
                             ?: protectedOptions.firstOrNull { it.id == userBranchId }
                             ?: protectedOptions.firstOrNull()
                         state.copy(
@@ -137,12 +279,15 @@ class InventoryMovementViewModel(
                             fromOptions = protectedOptions,
                             toOptions = allOptions,
                             fromBranch = from,
-                            toBranch = state.toBranch
+                            toBranch = allOptions.firstOrNull { it.id == pendingToId }
+                                ?: state.toBranch
                                 ?: allOptions.firstOrNull { it.id != from?.id }
                                 ?: allOptions.firstOrNull(),
                             // The backend's current business date is the default
                             // Challan Date, like the web form.
-                            date = branchList.transactionDate ?: state.date,
+                            // An issue being edited keeps its own challan date.
+                            date = if (state.isEditMode) state.date
+                            else branchList.transactionDate ?: state.date,
                         )
                     }
                 }
@@ -157,7 +302,13 @@ class InventoryMovementViewModel(
                 // Prepend "Not Applicable" (empty id) so the optional warehouse
                 // can stay/become unset, as on the web.
                 val options = listOf(SelectorOption(id = "", label = "Not Applicable")) + result.data
-                _uiState.update { it.copy(warehouses = options) }
+                _uiState.update {
+                    it.copy(
+                        warehouses = options,
+                        selectedWarehouse = options.firstOrNull { o -> o.id == pendingWarehouseId }
+                            ?: it.selectedWarehouse,
+                    )
+                }
             }
         }
     }
@@ -165,7 +316,13 @@ class InventoryMovementViewModel(
     private fun loadProjects() {
         viewModelScope.launch {
             when (val result = inventoryMovementRepository.getProjects()) {
-                is Resource.Success -> _uiState.update { it.copy(projects = result.data) }
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        projects = result.data,
+                        selectedProject = result.data.firstOrNull { o -> o.id == pendingProjectId }
+                            ?: it.selectedProject,
+                    )
+                }
                 is Resource.Error -> _uiState.update {
                     it.copy(
                         message = result.message,
@@ -183,6 +340,9 @@ class InventoryMovementViewModel(
     fun onDateChange(date: SimpleDate) = _uiState.update { it.copy(date = date) }
 
     fun onFromBranchSelected(option: SelectorOption) {
+        // Fixed once the issue exists: it lives in the sending branch's book
+        // (web WarehouseTransfer.tsx:626-636 disables the box).
+        if (_uiState.value.isEditMode) return
         _uiState.update { it.copy(fromBranch = option) }
         refreshAvailableStock()
     }
@@ -366,10 +526,17 @@ class InventoryMovementViewModel(
         if (!state.canSave) return
         _uiState.update { it.copy(isSubmitting = true, message = null, isError = false) }
         viewModelScope.launch {
+            // An edit posts to the update URL (web warehouseTransferSlice.tsx:145-147,
+            // materialIssueSlice.tsx:156-158); a new voucher to the store.
+            val endpoint = when {
+                state.editId == null -> currentSpec.endpoint
+                state.isMaterial -> "material-issue/update/${state.editId}"
+                else -> "warehouse/transfer/update/${state.editId}"
+            }
             if (state.isMaterial) {
-                submitMaterialIssue(currentSpec.endpoint, state)
+                submitMaterialIssue(endpoint, state)
             } else {
-                submitBranchTransfer(currentSpec.endpoint, state, allowNegative)
+                submitBranchTransfer(endpoint, state, allowNegative)
             }
         }
     }
@@ -400,6 +567,7 @@ class InventoryMovementViewModel(
             ),
             lines = state.transferLines,
             allowNegative = allowNegative,
+            sourceTransferId = state.sourceTransferId,
         )
         when (result) {
             is Resource.Success -> when (val outcome = result.data) {
@@ -417,6 +585,9 @@ class InventoryMovementViewModel(
                         qty = "",
                         damagedQty = "",
                         shortQty = "",
+                        // A receive is made against one issue only; the next is a fresh one.
+                        sourceTransferId = null,
+                        closeAfterSave = it.isEditMode,
                     )
                 }
                 is BranchTransferOutcome.StockShortage -> _uiState.update {
@@ -462,6 +633,7 @@ class InventoryMovementViewModel(
                     building = "",
                     workItem = "",
                     lineNote = "",
+                    closeAfterSave = it.isEditMode,
                 )
             }
             is Resource.Error -> _uiState.update {
@@ -486,7 +658,12 @@ class InventoryMovementViewModel(
         if (this % 1.0 == 0.0) toLong().toString() else toString()
 
     companion object {
-        fun provideFactory(context: Context, formKey: String) = viewModelFactory {
+        fun provideFactory(
+            context: Context,
+            formKey: String,
+            editId: Long? = null,
+            sourceTransferId: Long? = null,
+        ) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 InventoryMovementViewModel(
@@ -496,6 +673,8 @@ class InventoryMovementViewModel(
                     selectorRepository = ServiceLocator.provideSelectorRepository(appContext),
                     userBranchId = ServiceLocator.provideSessionManager(appContext)
                         .state.value.settings?.branchId?.toString(),
+                    editId = editId,
+                    sourceTransferId = sourceTransferId,
                 )
             }
         }

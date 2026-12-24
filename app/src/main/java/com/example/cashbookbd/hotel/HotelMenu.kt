@@ -63,8 +63,11 @@ object HotelMenu {
         HotelItem(BOOKINGS_KEY, "Bookings", listOf("hotel.booking.view")),
         // Checked out with nothing owed — a tab beside Bookings on the web.
         HotelItem(SETTLED_BOOKINGS_KEY, "Settled Booking List", listOf("hotel.booking.view")),
-        // Hall Booking (HALL_BOOKINGS_KEY) has no row: the web comments its
-        // sidebar entry out. The screen stays wired at ROUTE_HALL_BOOKING.
+        // Hall Booking: the web comments its sidebar entry out but keeps the
+        // screen reachable from the header search (globalSearchItems.ts:342,
+        // hotel.booking.view). The app has no such search, so it is a row here;
+        // halls are also picked inside New Booking and Change Booking.
+        HotelItem(HALL_BOOKINGS_KEY, "Hall Booking", listOf("hotel.booking.view")),
         // What next week looks like — the question the bookings list cannot
         // answer.
         HotelItem(CALENDAR_KEY, "Calendar", listOf("hotel.calendar.view")),

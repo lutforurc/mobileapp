@@ -268,6 +268,7 @@ fun HotelAccountsEntryScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var openVoucher by remember { mutableStateOf<String?>(null) }
+    var listOpen by remember { mutableStateOf(false) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
@@ -276,6 +277,25 @@ fun HotelAccountsEntryScreen(
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item { Text(kind.subheading, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted) }
+                // The month's vouchers, on the screen above the form (web HotelPaymentEntry.tsx:192-219,
+                // HotelReceivedEntry.tsx:210).
+                item {
+                    SecondaryButton(
+                        text = if (listOpen) "Hide list" else "List",
+                        onClick = { listOpen = !listOpen },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (listOpen) {
+                    item {
+                        HotelVoucherListPanel(
+                            kind = if (kind == HotelEntryKind.PAYMENT) HotelVoucherKind.PAYMENT else HotelVoucherKind.RECEIVED,
+                            onClose = { listOpen = false },
+                            onOpen = { openVoucher = it },
+                            onUnauthorized = onLogout,
+                        )
+                    }
+                }
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("Account Heads", fontWeight = AppFontWeight.SemiBold, color = MaterialTheme.appColors.textOnScreen, modifier = Modifier.weight(1f))

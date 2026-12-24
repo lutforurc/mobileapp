@@ -12,6 +12,8 @@ enum class VoucherEditTarget {
     SALES, PURCHASE, SALES_RETURN, PURCHASE_RETURN, COMBINED,
     /** A Real Estate branch's purchase (4-/9-), written on Project Purchase. */
     PROJECT_PURCHASE,
+    /** A journal (5-), rewritten on the Journal form (web voucherEditNavigation.ts:42). */
+    JOURNAL,
 }
 
 /** What a report row knows about its voucher — the facts the web's Edit reads. */
@@ -30,6 +32,12 @@ data class VoucherEditRow(
      * blank for a voucher that predates the column, or any other screen.
      */
     val invoiceWorkflow: String = "",
+    /**
+     * The voucher's own id (`mtm_id`), when the row carries it. A journal is
+     * edited by id (accounts/journal/edit/{id}): two vouchers can share a
+     * number. 0 = unknown; the Journal form then looks the id up by number.
+     */
+    val mtmId: Long = 0,
 )
 
 /**
@@ -41,8 +49,13 @@ data class VoucherEditRow(
  */
 object VoucherEdit {
 
-    /** Kinds with an update endpoint. A journal (5-) has none, so no button. */
-    private val EDITABLE_PREFIXES = setOf("1", "2", "3", "4", "9", "10", "12", "13")
+    /**
+     * Kinds with an update endpoint (web voucherEditPermission.ts:53). A
+     * journal (5-) is editable through accounts/journal/update/{id}; the server
+     * still refuses one another screen wrote, or one that is not one debit and
+     * one credit line.
+     */
+    private val EDITABLE_PREFIXES = setOf("1", "2", "3", "4", "5", "9", "10", "12", "13")
 
     fun prefix(vrNo: String): String = vrNo.trim().substringBefore('-').trim()
 
@@ -99,6 +112,7 @@ object VoucherEdit {
         // A credit sale (10-) / credit purchase (9-) is edited on the ordinary screen.
         "3", "10" -> VoucherEditTarget.SALES
         "4", "9" -> VoucherEditTarget.PURCHASE
+        "5" -> VoucherEditTarget.JOURNAL
         "12" -> VoucherEditTarget.PURCHASE_RETURN
         "13" -> VoucherEditTarget.SALES_RETURN
         else -> null
@@ -126,6 +140,11 @@ object VoucherEdit {
     /** The number left for [target], consumed — a second screen gets nothing. */
     fun take(target: VoucherEditTarget): String? = synchronized(pending) { pending.remove(target) }
 
+    private val pendingIds = mutableMapOf<VoucherEditTarget, Long>()
+
+    /** The voucher id left with the number (journals edit by id); consumed like [take]. */
+    fun takeId(target: VoucherEditTarget): Long? = synchronized(pending) { pendingIds.remove(target) }
+
     /**
      * Opens the row's voucher on its own screen. [isTiles] picks the Tiles and
      * Sanitary invoice screens, as the Invoice menu does; [isRealEstate] sends a
@@ -149,6 +168,9 @@ object VoucherEdit {
         val number = if (target == VoucherEditTarget.COMBINED) row.combinedNumber else editableNo(row)
         if (number.isBlank()) return "Edit route not found for this voucher."
         handOff(target, number)
+        synchronized(pending) {
+            if (row.mtmId > 0) pendingIds[target] = row.mtmId else pendingIds.remove(target)
+        }
         navController.navigate(route(target, tilesFor?.invoke(target) ?: isTiles))
         return null
     }
@@ -165,5 +187,6 @@ object VoucherEdit {
         VoucherEditTarget.PURCHASE_RETURN -> if (isTiles) ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView("purchaseReturn")
         VoucherEditTarget.COMBINED -> if (isTiles) ParityRoutes.TILES_COMBINED else Routes.COMBINED_INVOICE
         VoucherEditTarget.PROJECT_PURCHASE -> Routes.PROJECT_PURCHASE
+        VoucherEditTarget.JOURNAL -> Routes.txnView("journal")
     }
 }

@@ -105,6 +105,12 @@ data class TradeLedgerRow(
     val isCreditNote: Boolean = false,
     val creditNoteInvoiceNo: String = "",
     val creditNoteReason: String = "",
+    // What the row's Edit reads (web voucherEditNavigation): a combined
+    // invoice opens by its combined number, an invoice on the form that
+    // wrote it, a tiles discount journal on its receipt.
+    val combinedNumber: String = "",
+    val invoiceWorkflow: String = "",
+    val editVrNo: String = "",
 )
 
 /** The bold summary strip under the table (the web calculators' figures). */
@@ -544,6 +550,9 @@ class TradeLedgerRepository(
             isCreditNote = long("is_credit_note") == 1L,
             creditNoteInvoiceNo = text("credit_note_invoice_no"),
             creditNoteReason = text("credit_note_reason"),
+            combinedNumber = text("combined_number").ifBlank { master?.text("combined_number").orEmpty() },
+            invoiceWorkflow = text("invoice_workflow").ifBlank { master?.text("invoice_workflow").orEmpty() },
+            editVrNo = text("edit_vr_no"),
         )
     }
 
@@ -602,6 +611,7 @@ class TradeLedgerRepository(
             voucherId = long("mtmid") ?: long("smtm_id") ?: long("mtm_id") ?: 0L,
             isApproved = long("is_approved") == 1L,
             refInvoiceNo = text("ref_invoice_no"),
+            editVrNo = text("edit_vr_no"),
         )
     }
 

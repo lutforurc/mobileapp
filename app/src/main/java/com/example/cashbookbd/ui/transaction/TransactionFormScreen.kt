@@ -154,6 +154,19 @@ fun TransactionFormScreen(
                     com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(vrNo))
                 }
                 state.fields.forEach { field ->
+                    // Bank on a Trading branch: the voucher's order, above the
+                    // transaction account it fills (web BankReceived.tsx:685-708).
+                    if (field.key == "account" && state.showOrder) {
+                        SearchableSelectDropdown(
+                            selected = state.order?.let { SelectorOption(it.id, it.orderNumber, it.customerName) },
+                            onSelected = viewModel::onOrderSelected,
+                            search = viewModel::searchOrders,
+                            label = "Select Order (Optional)",
+                            placeholder = "Type 3+ chars to search…",
+                            emptyText = "No order found",
+                            onCleared = viewModel::onOrderCleared,
+                        )
+                    }
                     AccountField(
                         field = field,
                         state = state,
@@ -161,6 +174,11 @@ fun TransactionFormScreen(
                         searchLedgers = viewModel::searchLedgers,
                         searchEmployees = viewModel::searchEmployees,
                     )
+                    if (field.key == "account" && state.accountLockedByOrder) {
+                        com.example.cashbookbd.ui.components.FieldHint(
+                            text = "The order sets the account. Clear the order to change it.",
+                        )
+                    }
                     // The web's TrackedProductField rides under the transaction
                     // account and hides itself when the branch tracks nothing.
                     if (field.key == "account" && state.trackedProducts.isNotEmpty()) {
@@ -338,6 +356,7 @@ private fun AccountField(
             onLedgerSelected = { onSelected(field.key, TxnSelection(it.id.toString(), it.name)) },
             searchLedgers = searchLedgers,
             label = field.label,
+            enabled = !(field.key == "account" && state.accountLockedByOrder),
         )
 
         TxnPicker.EMPLOYEE -> SearchableSelectDropdown(

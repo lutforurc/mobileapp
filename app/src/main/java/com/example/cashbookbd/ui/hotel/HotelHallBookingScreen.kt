@@ -413,13 +413,29 @@ fun HotelHallBookingScreen(
     }
 }
 
-/** One hall on the date: its name and rate, then a cell per sitting. */
+/**
+ * One hall on the date: its name and rate, then a cell per sitting.
+ *
+ * Shared with the booking form and the booking edit, which read a RUN of days
+ * ([showDate] names the day on each card) and, on an edit, let the booking's
+ * own sittings ([ours], "hall|slot|date" keys) be released.
+ */
 @Composable
-private fun HallCard(hall: HallRow, chosen: Set<String>, onToggle: (HallRow, HallSitting) -> Unit) {
+internal fun HallCard(
+    hall: HallRow,
+    chosen: Set<String>,
+    onToggle: (HallRow, HallSitting) -> Unit,
+    showDate: Boolean = false,
+    ours: Set<String> = emptySet(),
+) {
     val muted = MaterialTheme.appColors.textMuted
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(hall.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (showDate && hall.date.isNotBlank()) "${hall.displayName} · ${onTheDay(hall.date)}" else hall.displayName,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
             // The rent on a hall is the price of ONE sitting, never of a night
             // — labelled, because the room screen means the other thing by it.
             Text(
@@ -438,9 +454,11 @@ private fun HallCard(hall: HallRow, chosen: Set<String>, onToggle: (HallRow, Hal
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 hall.sittings.forEach { cell ->
+                    val key = "${hall.id}|${cell.slotId}|${hall.date}"
                     SittingCell(
                         cell = cell,
-                        isChosen = "${hall.id}|${cell.slotId}|${hall.date}" in chosen,
+                        isChosen = key in chosen,
+                        isOurs = key in ours,
                         onClick = { onToggle(hall, cell) },
                     )
                 }
@@ -450,7 +468,7 @@ private fun HallCard(hall: HallRow, chosen: Set<String>, onToggle: (HallRow, Hal
 }
 
 @Composable
-private fun SittingCell(cell: HallSitting, isChosen: Boolean, onClick: () -> Unit) {
+private fun SittingCell(cell: HallSitting, isChosen: Boolean, onClick: () -> Unit, isOurs: Boolean = false) {
     val shape = AppShape
     val edge = when {
         isChosen -> MaterialTheme.colorScheme.primary
@@ -468,7 +486,7 @@ private fun SittingCell(cell: HallSitting, isChosen: Boolean, onClick: () -> Uni
             .clip(shape)
             .background(fill)
             .border(1.dp, edge, shape)
-            .clickable(enabled = cell.isFree) { onClick() }
+            .clickable(enabled = cell.isFree || isChosen || isOurs) { onClick() }
             .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -476,6 +494,7 @@ private fun SittingCell(cell: HallSitting, isChosen: Boolean, onClick: () -> Uni
         Text(
             when {
                 isChosen -> "✓ Taking it"
+                isOurs -> "Released"
                 cell.isFree -> "Free"
                 cell.state == "closed" -> "Not for sale"
                 else -> "Booked"

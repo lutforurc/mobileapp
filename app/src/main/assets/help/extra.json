@@ -40,12 +40,12 @@
   "employee-loan": {
     "title": "কর্মচারীকে ঋণ",
     "module": "Accounts",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কর্মচারীকে দেওয়া ঋণ লেখা বা বদলানোর এন্ট্রি।",
     "sections": [
-      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।", "সেভ হলে View voucher বোতাম চাপলে ভাউচারটি পপআপে খোলে।"] },
+      { "heading": "ঋণ", "menu": "Accounts → Employee Loan", "steps": ["Select Employee নির্বাচন করুন; Enter Remarks ও Amount (Tk.) দিন।", "Monthly Installment (Tk.) ঐচ্ছিক: বেতন শিটে প্রতি মাসে এই অঙ্ক কাটা হবে। খালি রাখলে আগের মতো পুরো বাকি একবারে কাটা হবে। কিস্তি ঋণের অঙ্কের বেশি দেওয়া যায় না।", "Manual Voucher Number লাগলে দিন।", "Save / Update চাপুন; Home দিয়ে ফিরুন।", "সেভ হলে View voucher বোতাম চাপলে ভাউচারটি পপআপে খোলে।", "অনুমোদনের আগে ঋণ এডিট করে কিস্তি বসানো, বদলানো বা খালি করা যায়।"] },
       { "heading": "সতর্কতা", "warning": "অনুমোদিত ঋণ বদলানো যায় না। কর্মচারী বা অঙ্ক না দিলে সেভ হবে না।" }
     ]
   },
@@ -70,25 +70,25 @@
   "loan-balance": {
     "title": "ঋণের ব্যালেন্স",
     "module": "Accounts",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি কর্মচারীর মোট ঋণ, পরিশোধ ও বাকি — শাখা ধরে দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ employee.loan.balance.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "HRM → Loan → Loan Balance", "steps": ["Select All Branch নির্বাচন করুন, Search করুন।", "#, Employee Name, Designation, Total Senction, Total Payment ও Balance দেখা যায়।", "নিচে Total Balance মোট বাকি দেখায়।"] },
+      { "heading": "তালিকা", "menu": "HRM → Loan → Loan Balance", "steps": ["Select All Branch নির্বাচন করুন, Search করুন।", "#, Employee Name, Designation, Total Senction, Total Payment, Installment ও Balance দেখা যায়। Installment হলো চালু ঋণগুলোর মাসিক কিস্তির যোগফল; খালি থাকলে বেতন শিটে পুরো বাকি কাটা হবে।", "নিচে Total Balance মোট বাকি দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "এখানে ঋণ বদলানো যায় না; নতুন ঋণ বা পরিশোধ Employee Loan পাতায় লিখুন।" }
     ]
   },
   "loan-ledger": {
     "title": "ঋণের লেজার",
     "module": "Accounts",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একজন কর্মচারীর ঋণের লেনদেন নির্দিষ্ট সময়ে দেখা ও ছাপা হয়।",
     "sections": [
-      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "Sl. No, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে।"] },
+      { "heading": "লেজার", "menu": "HRM → Loan → Loan Ledger", "steps": ["Select Branch, Select Employee, Start Date ও End Date দিন।", "Rows ও Font ঠিক করে Run চাপুন।", "Sl. No, VR No & Date, Remarks, Received, Payment ও Voucher দেখা যায়; প্রিন্ট আইকনে ছাপে। কিস্তি দেওয়া ঋণের কিস্তি Installment কলামে থাকে।"] },
       { "heading": "সতর্কতা", "warning": "কর্মচারী না বাছলে রিপোর্ট আসে না; তারিখের বাইরের লেনদেন বাদ পড়বে।" }
     ]
   },
@@ -146,13 +146,13 @@
   "labour-invoice": {
     "title": "শ্রমিক বিল",
     "module": "Invoices",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "সরবরাহকারীর শ্রমিকের কাজের বিল — আইটেম, পরিমাণ, দর, পেমেন্ট ও ডিসকাউন্ট।",
     "sections": [
       { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "Payment Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
+      { "heading": "সতর্কতা", "warning": "Payment Amount ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে।" }
     ]
   },
   "purchase-import": {
@@ -197,38 +197,42 @@
   "trading-combined": {
     "title": "ট্রেডিং সম্মিলিত চালান",
     "module": "Invoices",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একই ফর্মে ট্রেডিং ব্যবসার ক্রয় ও বিক্রি; প্রতি পণ্যে ক্রয়-বিক্রয়ের দর।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ trading.combined.create permission থাকলে।"] },
-      { "heading": "চালান", "menu": "Invoices → Trading Combined", "steps": ["Select Supplier, Select Customer ও Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Both বা Sales) ও Discount Amount দিন।", "Select Product, Bag Number, Weight Variance, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update Item করুন।", "Purchase Tk., Sales Tk., Profit / Loss মিলিয়ে Save করুন।", "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "চালান", "menu": "Invoices → Trading Combined", "steps": ["Select Supplier, Select Customer ও Vehicle Number দিন।", "Select Purchase Order / Sales Order, Amount Tk. (Both বা Sales) ও Discount Amount দিন।", "Select Product, Bag Number, Weight Variance, Quantity, Purchase Rate ও Sales Rate দিয়ে Add New / Update Item করুন।", "Purchase Tk., Sales Tk., Profit / Loss মিলিয়ে Save করুন।", "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।", "Select Supplier ও Select Customer-এর পাশের মানুষের আইকনে নতুন সরবরাহকারী বা গ্রাহক এখান থেকেই যোগ করা যায়; সেভ হলে সাথে সাথে বসে যায়।", "Vehicle Number ও Notes ঘরে আগে লেখা কথা পরামর্শ হিসেবে আসে।"] },
+      { "heading": "আলাদা নোট (Separate)", "steps": ["শাখার সেটিং-এ Show combined invoice note চালু থাকলে লাইনের নিচে Notes apply to বাক্স আসে: Both (দুই ভাউচারেই একই নোট), Purchase, Sales বা Separate।", "Separate বাছলে Separate Notes পপআপ খোলে — Purchase Note-এ ক্রয় ভাউচারের, Sales Note-এ বিক্রয় ভাউচারের নোট লিখুন; দুই ঘরেই আগে লেখা নোটের পরামর্শ আসে। Save চাপুন।", "Cancel চাপলে আগের বাছাই ফিরে আসে। পুরোনো ইনভয়েস Edit-এ খুললে Separate নোট দুটোই বসানো থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Amount Tk. ও Discount Amount ফাঁকা রাখলে 0 ধরে সেভ হয়। দুই দিকের দর না দিলে লাভ-ক্ষতি ভুল দেখাবে। একই পণ্য দুইবার যোগ করলে পরিমাণ দ্বিগুণ হবে।" }
     ]
   },
   "order-list": {
     "title": "অর্ডার তালিকা",
     "module": "Orders",
-    "updated": "23/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
+      { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["উপরের ফিল্টারে Order Type (All Order Types / Purchase / Sales / Stock), Order Status (শুরুতে Active, চাইলে Inactive), Account, Product, Order Start Date ও Order End Date দিন; Search বক্সে লিখেও খোঁজা যায়।", "Order No, Date, Order For, Product, Rate, Order Qty, Trx Qty ও Bal. Amt (PO / DO / Net) দেখা যায়।", "Order No-তে চাপলে সেই অর্ডারের ডেলিভারির ইতিহাস খোলে।", "Create Order দিয়ে নতুন অর্ডার।"] },
       { "heading": "বিক্রয় অর্ডার থেকে চালান", "menu": "Admin → Orders → Orders", "steps": ["বিক্রয় অর্ডারের কিছু পরিমাণ বাকি থাকলে Action ঘরের Create Invoice বোতামে চাপলে বিক্রয় চালানের ফর্ম খোলে, অর্ডারের গ্রাহক ও বাকি পণ্য সহ।", "বোতামটি টাইলস ও স্যানিটারি এবং ট্রেডিং শাখায় দেখা যায়।"] },
+      { "heading": "Edit, Close ও Reopen", "menu": "Admin → Orders → Orders", "steps": ["সারির পেন্সিল আইকনে অর্ডারটি Edit Order ফর্মে খোলে।", "চালু (Active) অর্ডারে তালার আইকন Close: Confirm Action প্রশ্নে Close চাপলে অর্ডার বন্ধ (Inactive) হয় — Order inactivated successfully. দেখায়।", "বন্ধ অর্ডার দেখতে Order Status-এ Inactive বাছুন; খোলা তালার আইকন Reopen চেপে নিশ্চিত করলে অর্ডার আবার Active হয়।"], "warning": "বন্ধ অর্ডার নতুন লেনদেনে বাছাইয়ের তালিকায় আসে না; দরকার হলে Reopen করুন।" },
       { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
     ]
   },
   "order-form": {
     "title": "অর্ডার তৈরি ও সম্পাদনা",
     "module": "Orders",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি পক্ষের জন্য এক বা একাধিক পণ্যের অর্ডার তৈরি বা বদলানো হয়।",
     "sections": [
-      { "heading": "অর্ডার", "menu": "Admin → Orders → Orders → New Order", "steps": ["Select Branch, Order For, Order Number, Delivery Location ও Order Date দিন।", "Select Product, Order Qty, Order Rate, Contract Order Qty ও Order Type দিন।", "একাধিক পণ্যে Add Product দিয়ে Products গ্রিডে যোগ করুন।", "Note, Transaction Account, Reference Order ও Order Status ঠিক করে Save / Update করুন।"] },
+      { "heading": "অর্ডার", "menu": "Admin → Orders → Orders → New Order", "steps": ["Select Branch, Order Type, Order For, Order Number, Delivery Location ও Order Date দিন।", "Select Product, Order Qty, Order Rate ও Contract Qty দিয়ে Add Product চাপুন; একাধিক পণ্য যোগ করা যায়, লাইনের আইকনে Edit line বা Remove line।", "Purchase বা Sales অর্ডারে Reference Order (optional) বাছা যায়; Stock অর্ডারে এই ঘর থাকে না।", "Note (optional) ও Order Status ঠিক করে Save চাপুন।"] },
+      { "heading": "Transaction Account", "steps": ["Transaction Account (optional) ঘরে হাতে লিখে রাখুন কোন খাতে এই অর্ডারের লেনদেন হবে — পরে যিনি এই অর্ডারের ভাউচার করবেন তার জন্য নোট। না লিখলেও চলে।"] },
+      { "heading": "অর্ডার বদলানো", "menu": "Admin → Orders → Orders → পেন্সিল আইকন", "steps": ["Orders তালিকায় সারির পেন্সিল চাপলে এই ফর্ম Edit Order শিরোনামে খোলে, অর্ডারের সব ঘর ও পণ্য বসানো থাকে।", "যা বদলানোর বদলে Update চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "Contract Order Qty অর্ডারের সীমা; Delivery Location ও Last Delivery Date পরে লেনদেনের সময় কাজে লাগে।" }
     ]
   },
@@ -260,12 +264,13 @@
   "profile": {
     "title": "প্রোফাইল",
     "module": "Users",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নিজের কভার ছবি ও প্রোফাইল ছবি দেখা ও বদলানো হয়।",
     "sections": [
       { "heading": "ছবি", "menu": "Profile", "steps": ["কভার ছবির Edit চেপে নতুন ছবি নির্বাচন করুন।", "ক্যামেরা বোতামে (Change photo) প্রোফাইল ছবি বদলান।", "আপলোড শেষ হলে ছবি সাথে সাথে দেখা যায়।"] },
+      { "heading": "নাম, ইমেইল ও ফোন বদলানো", "menu": "Profile → Edit", "steps": ["Profile পাতায় User Name, Email ও Phone দেখা যায়। Edit চাপলে ঘরগুলো লেখা যায়।", "Name বদলে Save চাপুন — Profile updated দেখায়। নাম খালি রাখা যায় না।", "Email বদলালে Current Password ঘর আসে — নিজের বর্তমান পাসওয়ার্ড দিয়ে তবেই Save হয়।", "Phone বদলালে বোতাম Send OTP হয়ে যায়: চাপলে নতুন নম্বরে কোড যায় (OTP sent to …)। OTP Code-এ কোডটি লিখে Save চাপুন; কোড না এলে Resend OTP।", "Cancel চাপলে কিছু না বদলে আগের অবস্থায় ফেরে।"] },
       { "heading": "সতর্কতা", "warning": "শুধু ছবি ফাইল নেওয়া হয়; কভার সর্বোচ্চ ৪MB, প্রোফাইল ছবি ২MB। বড় ফাইল হলে আপলোড হবে না।" }
     ]
   },
@@ -342,6 +347,41 @@
       { "heading": "পাসওয়ার্ড", "menu": "Profile → Change Password", "steps": ["বর্তমান পাসওয়ার্ড, নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিন।", "সংরক্ষণ করুন; পরেরবার নতুন পাসওয়ার্ডেই ঢুকবেন।"] },
       { "heading": "প্রথমবার পাসওয়ার্ড দেওয়া", "menu": "Profile → Change Password", "steps": ["যিনি মোবাইল কোড দিয়ে অ্যাকাউন্ট খুলেছেন, তাঁর কোনো পাসওয়ার্ড থাকে না। তখন এই পাতায় বর্তমান পাসওয়ার্ডের ঘর আসে না, শিরোনাম হয় Set a Password।", "নতুন পাসওয়ার্ড ও নিশ্চিতকরণ দিয়ে সংরক্ষণ করুন।", "এরপর মোবাইল কোড আর পাসওয়ার্ড — দুইভাবেই লগইন করা যাবে।"] },
       { "heading": "সতর্কতা", "warning": "নতুন পাসওয়ার্ড দুই ঘরে একই লিখতে হবে এবং যথেষ্ট শক্ত হতে হবে; বর্তমান পাসওয়ার্ড ভুল হলে বদলাবে না।" }
+    ]
+  },
+  "order-undelivery": {
+    "title": "বাকি ডেলিভারি (Pending Deliveries)",
+    "module": "Orders",
+    "updated": "25/12/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "প্রতিটি অর্ডারের প্রতিটি পণ্য-লাইনে কত দেওয়া হয়েছে আর কত বাকি, তা এক তালিকায়।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "মেনুটি দেখা যায় Roles-এ order.view permission থাকলে।"
+        ]
+      },
+      {
+        "heading": "রিপোর্ট দেখা",
+        "menu": "Admin → Orders → Pending Deliveries",
+        "steps": [
+          "Order Type (All Types / Purchase / Sales / Stock) ও Order Status (Active / Inactive) বাছুন।",
+          "Order Start Date ও Order End Date দিলে শুধু সেই সময়ের মধ্যে করা অর্ডারের লাইন আসে; খালি রাখলে সব তারিখ।",
+          "Show-তে Pending Only রাখলে শুধু বাকি থাকা লাইন, All Lines দিলে পুরো দেওয়া লাইনও আসে।",
+          "Search বক্সে অর্ডার নম্বর, গ্রাহক বা পণ্য লিখুন, তারপর Apply চাপুন। Reset বাছাই আগের অবস্থায় ফেরায়।"
+        ]
+      },
+      {
+        "heading": "ফল পড়া",
+        "steps": [
+          "উপরে Lines, Order Qty, Delivered ও Remaining-এর মোট বাক্স।",
+          "টেবিলে Order No., Order Date, Order For, Product, Order Qty, Contract Qty, Delivered Qty, Remaining Qty, Rate ও Remaining Amt দেখা যায়।",
+          "নিচে Total সারি, আর যেখানে অঙ্ক আছে সেখানে বিক্রয়, ক্রয় ও স্টক অর্ডারের আলাদা মোট।"
+        ],
+        "warning": "অ্যাপে ছাপা নেই। সব লাইন পুরো দেওয়া হলে Every ordered product has been delivered. দেখায়।"
+      }
     ]
   }
 }

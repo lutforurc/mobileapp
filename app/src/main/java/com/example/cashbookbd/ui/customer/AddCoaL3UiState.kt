@@ -17,6 +17,10 @@ data class AddCoaL3UiState(
     val selectedL2: SelectorOption? = null,
     val selectedSource: SelectorOption? = null,
     val name: String = "",
+    /** The Bangla name (`name_local`), prefilled on edit and always sent back. */
+    val nameLocal: String = "",
+    /** Language Setup runs a local language: the Bangla box shows and is required. */
+    val localLanguageEnabled: Boolean = false,
     val isSaving: Boolean = false,
     val error: String? = null,
     val savedMessage: String? = null,
@@ -27,5 +31,7 @@ data class AddCoaL3UiState(
         get() = !isSaving && !isFormLoading &&
             selectedL2 != null &&
             (sources.isEmpty() || selectedSource != null) &&
-            name.isNotBlank()
+            name.isNotBlank() &&
+            // AddCoaL3.tsx:152-155: with a local language the Bangla name is required.
+            (!localLanguageEnabled || nameLocal.isNotBlank())
 }

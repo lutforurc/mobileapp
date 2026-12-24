@@ -29,10 +29,37 @@ data class CustomerRow(
     val openingVrNo: String = "",
     /** The party's ledger, signed (web 0a0d3591): plain owes us, negative we owe. */
     val balance: Double = 0.0,
+    /** The row's guarantors, eager-loaded by `contact/details` (web View guarantors). */
+    val guarantors: List<CustomerGuarantorRow> = emptyList(),
+    /** The row's nominees (web View nominees). */
+    val nominees: List<CustomerNomineeRow> = emptyList(),
+    /** Who looks after this customer (`handle_by_employee_name`, left-joined server-side). */
+    val handleByEmployeeName: String = "",
 ) {
     /** True once a non-zero opening is stored (used only to pre-fill the edit). */
     val isOpeningSet: Boolean get() = (opening.toDoubleOrNull() ?: 0.0) != 0.0
 }
+
+/** One guarantor as the list's Guarantor Details popup shows it (web CustomerSupplier.tsx:1859-1866). */
+data class CustomerGuarantorRow(
+    val name: String,
+    val fatherName: String,
+    val mobile: String,
+    val address: String,
+    val nationalId: String,
+)
+
+/** One nominee as the list's Nominee Details popup shows it (web CustomerSupplier.tsx:1940-1980). */
+data class CustomerNomineeRow(
+    val name: String,
+    val relation: String,
+    val mobile: String,
+    val sharePercentage: String,
+    val priorityOrder: String,
+    val isMinor: Boolean,
+    val guardianName: String,
+    val isActive: Boolean,
+)
 
 /** A page of [CustomerRow]s plus the paginator meta. */
 data class CustomerPage(
@@ -87,6 +114,24 @@ data class NewCustomer(
     /** Branch-gated panels; empty lists leave the keys out of the body. */
     val guarantors: List<GuarantorRow> = emptyList(),
     val nominees: List<NomineeRow> = emptyList(),
+    /**
+     * The local-language copies (`name_local`, `address_local`, ... see
+     * [CUSTOMER_LOCAL_KEYS]). Null where the company has no local language:
+     * the keys stay out, so a blank never clears a stored Bangla name (web
+     * AddCustomerSupplier.tsx:288-315).
+     */
+    val locals: Map<String, String>? = null,
+    /** Handle By Employee id ("" = nobody); null = the branch does not ask, key left out. */
+    val handleByEmployeeId: String? = null,
+)
+
+/**
+ * The customer's local-language columns, in the form's order (web
+ * AddCustomerSupplier.tsx:249-267; API PartyInfo::LOCAL_PROFILE_FIELDS).
+ */
+val CUSTOMER_LOCAL_KEYS = listOf(
+    "name_local", "address_local", "father_local", "mother_name_local",
+    "occupation_local", "contact_person_local", "permanent_address_local",
 )
 
 /** One customer area from `area/ddl-list` — the Select Area options. */
@@ -130,6 +175,10 @@ data class CustomerDetail(
     val customerLogin: Boolean,
     val guarantorsRaw: JsonArray,
     val nomineesRaw: JsonArray,
+    /** The stored local-language copies, keyed as [CUSTOMER_LOCAL_KEYS]. */
+    val locals: Map<String, String> = emptyMap(),
+    /** `handle_by_employee_id`, or blank for nobody. */
+    val handleByEmployeeId: String = "",
 ) {
     /** The web's rule: any non-zero stored opening locks the field. */
     val openingLocked: Boolean get() = openingBalance.isNotBlank()
@@ -156,6 +205,10 @@ data class CustomerForm(
     val idfrCode: String,
     val ledgerPage: String,
     val customerLogin: Boolean,
+    /** Local copies; null leaves the keys out (no local language). */
+    val locals: Map<String, String>? = null,
+    /** Handle By Employee id ("" = nobody); null leaves the key out. */
+    val handleByEmployeeId: String? = null,
 )
 
 /** The duplicate-mobile warning (`contact/mobile-check`). */
@@ -432,6 +485,8 @@ class CustomerRepository(
             if (customer.nominees.isNotEmpty()) {
                 add("nominees", customer.nominees.toNomineesJson())
             }
+            customer.locals?.forEach { (key, value) -> addProperty(key, value.trim()) }
+            customer.handleByEmployeeId?.let { addProperty("handle_by_employee_id", it) }
         }
         try {
             val response = api.postObjectRaw("contact/store", jsonBody)
@@ -531,6 +586,61 @@ class CustomerRepository(
     }
 
     /**
+     * The Handle By Employee choices: the branch's employees
+     * (`hrms/employee/ddl-list`, web getEmployeesDDL). Best-effort: empty on failure.
+     */
+    suspend fun fetchEmployees(branchId: Long?): List<com.example.cashbookbd.ui.reports.model.SelectorOption> =
+        withContext(ioDispatcher) {
+            runCatching {
+                val response = api.post(
+                    "hrms/employee/ddl-list",
+                    mapOf("branchId" to (branchId?.toString() ?: "")),
+                )
+                val data = response.jsonBody()?.get("data")
+                val rows = when {
+                    data == null -> null
+                    data.isJsonArray -> data.asJsonArray
+                    data.isJsonObject -> data.asJsonObject.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                    else -> null
+                }
+                rows?.mapNotNull { e ->
+                    val o = e.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    val id = o.str("id") ?: return@mapNotNull null
+                    com.example.cashbookbd.ui.reports.model.SelectorOption(
+                        id,
+                        com.example.cashbookbd.core.KnownLabels.localOr(o.str("name") ?: id, o.str("name_local")),
+                    )
+                }.orEmpty()
+            }.getOrDefault(emptyList())
+        }
+
+    /**
+     * Deletes a customer (`contact/delete/{id}`, web customerSlice deleteCustomer).
+     * The server refuses one with transactions, saying so in `message`.
+     */
+    suspend fun deleteCustomer(id: String): Resource<String> = withContext(ioDispatcher) {
+        try {
+            val response = api.post("contact/delete/$id", emptyMap())
+            if (response.code() == HTTP_UNAUTHORIZED) {
+                return@withContext Resource.Error(SESSION_EXPIRED, isUnauthorized = true)
+            }
+            val json = response.jsonBody()
+            val rejected = json?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false ||
+                (!response.isSuccessful && response.code() != 201)
+            if (rejected) {
+                return@withContext Resource.Error(json?.message() ?: "Customer could not be deleted.")
+            }
+            Resource.Success(json?.message()?.takeIf { it.isNotBlank() } ?: "Customer deleted successfully")
+        } catch (e: IOException) {
+            Resource.Error(NO_NETWORK)
+        } catch (e: HttpException) {
+            Resource.Error("Server error (${e.code()}). Please try again later.")
+        } catch (e: Exception) {
+            Resource.Error("Something went wrong. Please try again.")
+        }
+    }
+
+    /**
      * The full customer for editing (`GET contact/edit/{id}`, raw numeric id):
      * every form field plus the guarantor/nominee arrays kept RAW so the
      * update can echo them back verbatim — the server delete-and-recreates
@@ -581,6 +691,8 @@ class CustomerRepository(
                         ?: JsonArray(),
                     nomineesRaw = party.get("nominees")?.takeIf { it.isJsonArray }?.asJsonArray
                         ?: JsonArray(),
+                    locals = CUSTOMER_LOCAL_KEYS.associateWith { key -> party.str(key).orEmpty() },
+                    handleByEmployeeId = party.str("handle_by_employee_id").orEmpty(),
                 )
             )
         } catch (e: IOException) {
@@ -637,6 +749,10 @@ class CustomerRepository(
             // arrays verbatim otherwise (update delete-and-recreates).
             add("guarantors", guarantors?.toGuarantorsJson() ?: echo.guarantorsRaw)
             add("nominees", nominees?.toNomineesJson() ?: echo.nomineesRaw)
+            // Present only where the form shows them: the server changes a
+            // column only when its key arrives (PartyController update).
+            form.locals?.forEach { (key, value) -> addProperty(key, value.trim()) }
+            form.handleByEmployeeId?.let { addProperty("handle_by_employee_id", it) }
         }
         try {
             val response = api.postObjectRaw("contact/update/$id", body)
@@ -815,8 +931,35 @@ class CustomerRepository(
             // Joined on status = 1 server-side, so a trashed voucher shows blank.
             openingVrNo = str("opening_vr_no").orEmpty(),
             balance = str("balance")?.replace(",", "")?.toDoubleOrNull() ?: 0.0,
+            guarantors = objects("guarantors").map { g ->
+                CustomerGuarantorRow(
+                    name = g.str("name").orEmpty(),
+                    fatherName = g.str("father_name").orEmpty(),
+                    mobile = g.str("mobile").orEmpty(),
+                    address = g.str("address").orEmpty(),
+                    // The web prints a stored 0 as blank.
+                    nationalId = g.str("national_id")?.takeUnless { it == "0" }.orEmpty(),
+                )
+            },
+            nominees = objects("nominees").map { n ->
+                CustomerNomineeRow(
+                    name = n.str("name").orEmpty(),
+                    relation = n.str("relation").orEmpty().uppercase(),
+                    mobile = n.str("mobile").orEmpty(),
+                    sharePercentage = n.str("share_percentage").orEmpty(),
+                    priorityOrder = n.str("priority_order").orEmpty(),
+                    isMinor = n.str("is_minor")?.toDoubleOrNull() == 1.0,
+                    guardianName = n.str("guardian_name").orEmpty(),
+                    isActive = n.str("status") != "inactive",
+                )
+            },
+            handleByEmployeeName = str("handle_by_employee_name").orEmpty(),
         )
     }
+
+    private fun JsonObject.objects(key: String): List<JsonObject> =
+        get(key)?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }.orEmpty()
 
     private fun JsonObject.str(key: String): String? =
         get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() }

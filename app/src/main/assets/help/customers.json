@@ -2,27 +2,28 @@
   "customer-supplier-list": {
     "title": "গ্রাহক ও সরবরাহকারী তালিকা",
     "module": "Customers",
-    "updated": "11/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "গ্রাহক, সরবরাহকারী ও অ্যাডভান্স পার্টির তালিকা — সাথে ব্যালেন্স, guarantor/nominee, opening balance ও প্রতিটি সারির কাজ।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Customers → Customers", "steps": ["Client Type (All Types/Customer/Supplier/Supplier & Customer/Advance) ও Employee নির্বাচন করুন।", "Search বক্সে নাম, মোবাইল বা ব্যালেন্সের শর্ত লিখুন; Search চাপুন।", "Sl. No., Name, National ID, Address, Employee, Ledger Page, Mobile, Balance ও Opening দেখা যায়।", "কোম্পানিতে বাংলা চালু থাকলে Name ও Address ঘরে বাংলা নাম/ঠিকানা দেখায়; যার বাংলা নাম নেই সে ইংরেজি নামেই আসে।"] },
-      { "heading": "সারির কাজ", "steps": ["চোখের আইকনে Actions খুলে View guarantors, View nominees, Print profile (PDF), Change log, Recent transactions, Edit বা Delete করুন।", "Opening ঘরে শুরুর ব্যালেন্স লিখে Save/Cancel; ভাউচার নম্বরে চাপলে লেজার খোলে।", "Print দিয়ে ফিল্টার করা পুরো তালিকা ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "শাখার opening চলাকালে কিছু কলাম লুকানো থাকে। Opening Balance একবার দেওয়ার পর সরাসরি বদলানো যায় না — শাখার opening খুলে ঠিক করতে হয়।" }
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Customers → Customers", "steps": ["Client Type (All Types/Customer/Supplier/Supplier & Customer/Advance) ও Employee নির্বাচন করুন।", "Search বক্সে নাম, মোবাইল বা ব্যালেন্সের শর্ত লিখুন; Search চাপুন।", "Sl. No., Name, National ID, Address, Employee, Ledger Page, Mobile, Balance ও Opening দেখা যায়।", "কোম্পানিতে বাংলা চালু থাকলে Name ও Address ঘরে বাংলা নাম/ঠিকানা দেখায়; যার বাংলা নাম নেই সে ইংরেজি নামেই আসে।", "শাখার সেটিং-এ Customer Handle By Employee? চালু থাকলে Employee ঘর দেখায় (Supplier বাছলে দেখায় না)।"] },
+      { "heading": "সারির কাজ", "steps": ["Action ঘরের আইকনগুলো: মানুষের আইকনে View guarantors আর পরিবারের আইকনে View nominees — যার guarantor বা nominee আছে শুধু তার সারিতে দেখায়; চাপলে Guarantor Details বা Nominee Details পপআপে একেকজনের তথ্য আসে, Close চাপলে বন্ধ হয়।", "তালিকার আইকন (Recent transactions) চাপলে সেই গ্রাহকের লেজার খোলে; Ledger দেখার অনুমতি থাকলে দেখায়।", "ব্যক্তির আইকনে পুরো Edit Customer ফর্ম খোলে (cs.edit অনুমতি লাগে)। পেন্সিল আইকনে ছোট পপআপে Opening Balance ও Ledger Page লিখে Save করুন। Info আইকনে সেই গ্রাহকের পরিবর্তনের ইতিহাস দেখায়।", "লাল Delete আইকনে (cs.delete অনুমতি লাগে) Confirm Deletion পপআপ আসে; Delete চাপলে গ্রাহক মোছা হয়।", "শাখায় Opening ongoing চালু থাকলে, যে সারিতে শুরুর ব্যালেন্সের ভাউচার আছে সেখানে লাল মোছার আইকন দেখায়; পপআপে টাকা ও ভাউচার নম্বর দেখে Delete চাপুন — ভাউচার Recycle Bin-এ যায়, গ্রাহক মোছে না।"] },
+      { "heading": "তালিকা থেকে টাকা আদায়", "steps": ["যার বকেয়া আছে, তার Balance-এর পাশে Receive বোতাম থাকে।", "বোতাম চেপে Amount লিখুন, চাইলে Notes দিন, তারপর Receive চাপুন। Cash Received-এর মতোই একটি রসিদ ভাউচার তৈরি হয় এবং Balance বদলে যায়।", "বকেয়ার চেয়ে বেশি নিলে বাড়তি টাকা অগ্রিম থাকে।", "customer.receive অনুমতি না থাকলে বা শাখায় Opening ongoing চালু থাকলে বোতাম দেখা যায় না।"] },
+      { "heading": "সতর্কতা", "warning": "শাখার opening বন্ধ থাকলে Opening ঘর দেখায় না। Opening Balance একবার দেওয়ার পর সরাসরি বদলানো যায় না — শাখার opening খুলে ঠিক করতে হয়। এখানে ছাপা নেই।" }
     ]
   },
   "customer-supplier-form": {
     "title": "গ্রাহক/সরবরাহকারী তৈরি",
     "module": "Customers",
-    "updated": "06/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নতুন গ্রাহক বা সরবরাহকারীর তথ্য, guarantor, nominee ও portal login এই ফর্মে লেখা হয়। Edit স্ক্রিনে একই ঘর, শুধু কিছু ঘর লক থাকে।",
     "sections": [
-      { "heading": "ঘরগুলো", "menu": "Customer & Supplier → Customers → Add Customer / Edit Customer", "steps": ["Select Area, Select Type ও Handle By Employee নির্বাচন করুন।", "Name লিখুন; কোম্পানিতে বাংলা চালু থাকলে ঘরের ভেতরে ডানের ENG | বাংলা সুইচে বাংলা নাম লিখুন — বাংলা চালু থাকায় এটাও আবশ্যক; লেখা থাকলে সুইচে একটি বিন্দু দেখায়। বাংলা বন্ধ থাকলে শাখার Use Bangla চালু থাকলে আগের মতো Name (Bangla) ঘরটি দেখায়।", "Relation, Relation's Name ও Mother's Name লিখুন।", "Sex, Date of Birth, Occupation, Contact Person, Contact Number, National ID ও Mobile Number দিন।", "Present Address লিখুন; বাংলা চালু থাকলে ঘরের ভেতরের ENG | বাংলা সুইচে বাংলা ঠিকানা — এটাও আবশ্যক। Same as Present সুইচ চালু করলে Permanent Address (বাংলাসহ) একই হবে। Relation's Name, Mother's Name, Occupation, Contact Person ও Permanent Address ঘরেও ENG | বাংলা সুইচে বাংলা লেখা যায় — ঐচ্ছিক।", "Ledger Page, Opening Balance ও Customer Number দিন।", "Portal login দিতে Access Customer Login = Yes করে Portal Password দিন; Photo যোগ করুন।"] },
-      { "heading": "Guarantor ও Nominee", "steps": ["Guarantor Details-এ Name, Father Name, Mobile, National ID ও Address দিয়ে Add Guarantor করুন।", "Nominee Details-এ Name, Relation, Share Percentage, Priority Order, Guardian ও Status দিয়ে Add Nominee করুন।", "শেষে Save (Ctrl + S) চাপুন; পুরোনো গ্রাহক বদলাতে Edit স্ক্রিনে Update (Ctrl + U) চাপুন।"] },
+      { "heading": "ঘরগুলো", "menu": "Customer & Supplier → Customers → Add Customer / Edit Customer", "steps": ["Select Area ও Select Type নির্বাচন করুন।", "Handle By Employee: শাখার সেটিং-এ Customer Handle By Employee? চালু থাকলে, আর Select Type-এ Customer বা Supplier & Customer বাছলে এই ঘর আসে; গ্রাহকটি কোন কর্মচারী দেখাশোনা করবেন তা Select Employee থেকে নির্বাচন করুন। Customer List-এর Employee ঘরে এই নাম দেখায়।", "Name লিখুন। কোম্পানিতে বাংলা ভাষা চালু থাকলে English ঘরের ঠিক নিচে Name (Bangla) বক্স আসে — বাংলা চালু থাকায় এটি আবশ্যক। বাংলা বন্ধ থাকলে শাখার Use Bangla চালু থাকলে Name (Bangla) ঘরটি দেখায়।", "Relation, Relation's Name ও Mother's Name লিখুন।", "Sex, Date of Birth, Occupation, Contact Person, Contact Number, National ID ও Mobile Number দিন।", "Present Address লিখুন; বাংলা চালু থাকলে নিচের Address (Bangla) বক্সও আবশ্যক। Relation's Name, Mother's Name, Occupation, Contact Person ও Permanent Address-এর নিচেও নিজের (Bangla) বক্স আসে — সেগুলো ঐচ্ছিক। Same as Present চালু করলে Permanent Address একই হয়।", "Ledger Page, Opening Balance ও Customer Number দিন।", "Portal login দিতে Access Customer Login = Yes করে Portal Password দিন; Photo যোগ করুন।"] },
+      { "heading": "Guarantor ও Nominee", "steps": ["Guarantor Details-এ Name, Father Name, Mobile, National ID ও Address দিয়ে Add Guarantor করুন।", "Nominee Details-এ Name, Relation, Share Percentage, Priority Order, Guardian ও Status দিয়ে Add Nominee করুন।", "শেষে Save চাপুন; পুরোনো গ্রাহক বদলাতে Edit স্ক্রিনে Update চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "একই মোবাইল নম্বর আগে থাকলে Confirm করে তবেই সেভ হবে। Opening Balance একবার দেওয়ার পর বদলানো যায় না; nominee-দের share মোট ১০০% হওয়া উচিত।" }
     ]
   },
@@ -53,5 +54,35 @@
       { "heading": "কিস্তির রিমাইন্ডার", "menu": "Customer portal → Installments", "steps": ["কিস্তি বাকি থাকলে অ্যাপ নোটিফিকেশনের অনুমতি চায়; Allow চাপুন।", "কিস্তির ৩ দিন আগে, আগের দিন ও সেই দিন ফোনে নোটিফিকেশন আসে। তাতে চাপলে কিস্তির তালিকা খোলে।", "টাকা জমা হয়ে গেলে সেই কিস্তির রিমাইন্ডার আর আসে না। Sign out করলেও বন্ধ থাকে।"] },
       { "heading": "সতর্কতা", "warning": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে এবং দুই ঘরে একই লিখতে হবে। মোবাইল নম্বর বা জন্মতারিখ পাসওয়ার্ড হিসেবে দেবেন না।" }
     ]
-  }
+  },
+  "due-collection": {
+    "title": "বকেয়া আদায়",
+    "module": "Customers",
+    "updated": "13/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "বকেয়া আছে এমন সবার তালিকায় যে যত টাকা দিলেন বসিয়ে একবারে সেভ করুন।",
+    "sections": [
+      {
+        "heading": "আদায় সেভ করা",
+        "menu": "Transaction → Due Collection",
+        "steps": [
+          "যিনি টাকা দিয়েছেন তাঁর Receive ঘরে অঙ্ক লিখুন, Enter চাপলে পরের সারিতে যায়। চাইলে Notes লিখুন।",
+          "নাম বা মোবাইল লিখে Enter বা Search চাপুন। তালিকা পেজে পেজে ভাগ করা; অন্য পেজ বা আগের খোঁজে লেখা অঙ্কও থেকে যায় এবং একসাথে সেভ হয়। পেজ রিলোড করলে বা অন্য মেনুতে গেলে সেভ না করা অঙ্ক হারিয়ে যায়।",
+          "উপরে কতজন ও মোট কত টাকা দেখে Save চাপুন, তারপর নিশ্চিত করুন।",
+          "due.collection অনুমতি থাকলে এই স্ক্রিন দেখা যায়। প্রতিজনের আলাদা রসিদ ভাউচার হয়, Cash Received স্ক্রিনের মতো। রসিদ আপনার লগইন করা শাখায় পোস্ট হয়।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "কোনো রসিদ সেভ না হলে তার অঙ্ক ঘরে থেকে যায়। আবার Save চাপলে শুধু বাকিগুলো সেভ হবে। ইন্টারনেট কেটে গেলে আবার চাপার আগে লেজার দেখে নিন।"
+      }
+    ]
+  },
+  "area-information": {"title":"এলাকার তথ্য (সমিতি)","module":"Customers","updated":"10/12/2026","businessTypes":["all"],"video":"","intro":"প্রতিটি এলাকা বা সমিতির নাম, নম্বর, মাঠ কর্মকর্তা, উপজেলা ও মাসিক আদায়ের তারিখ এখানে রাখা হয়; সাথে সদস্য সংখ্যা ও মোট ডেবিট/ক্রেডিট দেখা যায়।","sections":[{"heading": "মডিউল চালু করুন", "menu": "Admin → Company & Branch → Branch Settings → Modules", "steps": ["Somity / Area চালু থাকলেই এই ট্যাব দেখা যায়; বন্ধ থাকলে ট্যাবটি সরে যায় এবং সরাসরি ঠিকানায় গেলে মডিউল বন্ধ লেখা আসে।"]}, {"heading":"কে দেখতে পায়","steps":["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"]},{"heading":"তালিকা","menu":"Customer & Supplier → Customers → Area Information","steps":["প্রতিটি সারিতে সমিতির নাম (নিচে বাংলা নাম), সমিতি নং, আদায়ের তারিখ (মাসের কোন দিন), মাঠ কর্মকর্তা, উপজেলা, সদস্য সংখ্যা এবং ডেবিট ও ক্রেডিট ব্যালেন্স দেখায়।","Search বক্সে সমিতির নাম, নম্বর, অফিসার বা উপজেলা লিখলে তালিকা সাথে সাথে ছোট হয়।"]},{"heading":"নতুন এলাকা বা সম্পাদনা","steps":["“এলাকা যোগ করুন” চাপুন, অথবা সারির পেন্সিল চিহ্নে চাপুন।","প্রথমে বিভাগ, তারপর জেলা, তারপর উপজেলা নির্বাচন করুন — আগেরটি নির্বাচন করলে পরেরটির তালিকা খোলে।","সমিতি কোড, ইংরেজি নাম, বাংলা নাম ও আদায়ের তারিখ (১ থেকে ২৮) লিখুন; লাল তারকা চিহ্নের ঘর বাধ্যতামূলক।","মাঠ কর্মকর্তা ঐচ্ছিক।","Save চাপুন।"]},{"heading":"মুছে ফেলা","steps":["সারির ডাস্টবিন চিহ্নে চাপুন এবং নিশ্চিত করুন।","যে এলাকায় সদস্য বা লেনদেন আছে, সেটি মোছা না-ও যেতে পারে।"]}]},
+  "area-balance": {"title":"এলাকাভিত্তিক ব্যালেন্স","module":"Customers","updated":"10/12/2026","businessTypes":["all"],"video":"","intro":"প্রতিটি এলাকা বা সমিতির সদস্যদের মোট ডেবিট ও ক্রেডিট ব্যালেন্স এক তালিকায়, নিচে সর্বমোট।","sections":[{"heading": "মডিউল চালু করুন", "menu": "Admin → Company & Branch → Branch Settings → Modules", "steps": ["Somity / Area চালু থাকলেই এই ট্যাব দেখা যায়; বন্ধ থাকলে ট্যাবটি সরে যায় এবং সরাসরি ঠিকানায় গেলে মডিউল বন্ধ লেখা আসে।"]}, {"heading":"কে দেখতে পায়","steps":["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"]},{"heading":"রিপোর্ট","menu":"Customer & Supplier → Customers → Area-wise Balance","steps":["উপরে As of ঘরে তারিখ নির্বাচন করুন (শুরুতে আজকের তারিখ), তারপর Run চাপুন; সেই তারিখ পর্যন্ত লেনদেন ধরে ব্যালেন্স দেখায়।","প্রতিটি সারিতে সমিতির নাম, বাংলা নাম, সদস্য সংখ্যা, সমিতি নং, ডেবিট ও ক্রেডিট দেখায়; নিচের সারিতে মোট।","ডেবিট মানে সদস্যদের কাছে পাওনা, ক্রেডিট মানে সদস্যদের অগ্রিম বা আমাদের দেনা।","কোনো সারিতে চাপলে সেই এলাকার সদস্যদের নাম, মোবাইল, ডেবিট ও ক্রেডিট আলাদা ঘরে খোলে।"]}]},
+  "area-collection": {"title": "সমিতিভিত্তিক আদায়", "module": "Customers", "updated": "24/12/2026", "businessTypes": ["all"], "video": "", "intro": "নির্দিষ্ট সময়ে প্রতিটি সমিতির সদস্যদের কাছ থেকে কত টাকা আদায় হয়েছে এবং কত টাকা দেওয়া হয়েছে, এক তালিকায়।", "sections": [{"heading": "মডিউল চালু করুন", "menu": "Admin → Company & Branch → Branch Settings → Modules", "steps": ["Somity / Area চালু থাকলেই এই ট্যাব দেখা যায়; বন্ধ থাকলে ট্যাবটি সরে যায় এবং সরাসরি ঠিকানায় গেলে মডিউল বন্ধ লেখা আসে।"]}, {"heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"]}, {"heading": "রিপোর্ট", "menu": "Customer & Supplier → Customers → Somity-wise Collection", "steps": ["From ও To ঘরে তারিখ নির্বাচন করুন (শুরুতে চলতি মাস), তারপর Run চাপুন।", "প্রতিটি সারিতে সমিতির নাম, বাংলা নাম, সমিতি নং, সদস্য সংখ্যা, আদায় (Received) ও প্রদান (Paid) দেখায়; নিচের সারিতে মোট।", "আদায় মানে সদস্যদের কাছ থেকে নেওয়া টাকা, প্রদান মানে সদস্যদের দেওয়া টাকা।"]}]},
+  "area-collection-date": {"title": "আদায়ের তারিখ", "module": "Customers", "updated": "24/12/2026", "businessTypes": ["all"], "video": "", "intro": "একটি মাসে কোন সমিতির আদায় কবে, কত বকেয়া, কত আদায় করতে হবে আর কত আদায় হয়েছে, এক তালিকায়।", "sections": [{"heading": "মডিউল চালু করুন", "menu": "Admin → Company & Branch → Branch Settings → Modules", "steps": ["Somity / Area চালু থাকলেই এই ট্যাব দেখা যায়; বন্ধ থাকলে ট্যাবটি সরে যায় এবং সরাসরি ঠিকানায় গেলে মডিউল বন্ধ লেখা আসে।"]}, {"heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"]}, {"heading": "রিপোর্ট", "menu": "Customer & Supplier → Customers → Collection Date", "steps": ["Month ঘরে মাস নির্বাচন করুন (শুরুতে চলতি মাস), তারপর Run চাপুন।", "প্রতিটি সারিতে সমিতির নাম, বাংলা নাম, সমিতি নং, আদায়ের তারিখ, বকেয়া (Due), আদায় করতে হবে (To Collect) ও আদায় (Received) দেখায়; নিচের সারিতে মোট।", "সারির রং: সবুজ ও হালকা মানে আদায় হয়ে গেছে, হলুদ মানে আজ আদায়ের দিন, সাধারণ মানে এখনো বাকি। উপরে রঙের ব্যাখ্যা দেওয়া আছে।"]}]}
 }

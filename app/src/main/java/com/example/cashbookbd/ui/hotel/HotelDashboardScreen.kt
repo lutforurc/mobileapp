@@ -82,6 +82,8 @@ data class HotelDashboardUiState(
     val run: HotelPerformance? = null,
     /** Money taken this month — null when the report cannot be read. */
     val takings: HotelCollection? = null,
+    /** The branch cash-book card (web 'balance') — null when it cannot be read. */
+    val cash: com.example.cashbookbd.data.repository.HotelBranchCash? = null,
     val sessionExpired: Boolean = false,
 )
 
@@ -139,6 +141,10 @@ class HotelDashboardViewModel(
             jobs += viewModelScope.launch {
                 settle(repository.fetchCollection(monthStart.toApi(), today.toApi(), branchId)) { copy(takings = it) }
             }
+        }
+        // The web reads the cash card on every hotel dashboard (HotelDashboard.tsx:243).
+        jobs += viewModelScope.launch {
+            settle(repository.fetchBranchCash(branchId)) { copy(cash = it) }
         }
         if (canHousekeeping) {
             jobs += viewModelScope.launch {
@@ -330,6 +336,8 @@ fun HotelDashboardScreen(
                 }
 
                 if (allows("takings")) state.takings?.let { MoneyTaken(takings = it) }
+
+                if (allows("balance")) state.cash?.let { BranchCash(cash = it) }
 
                 if (!state.isLoading && state.counts == null && state.rooms == null && run == null && state.takings == null) {
                     HotelOpsProblem(
@@ -572,6 +580,46 @@ private fun MoneyTaken(takings: HotelCollection) {
             } else {
                 Text(
                     text = "${totals.count} receipts, every one of them posted.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.appColors.textMuted,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The web's branch cash card (HotelDashboard.tsx:636-689): trx date, today in and out, the book balance. */
+@Composable
+private fun BranchCash(cash: com.example.cashbookbd.data.repository.HotelBranchCash) {
+    HotelOpsSection(title = cash.branchName.ifBlank { "Cash Book" }) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Trx Date",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.appColors.textMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = cash.trxDate.ifBlank { "—" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.Bold,
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
+            MoneyRow(label = "Today received", value = hotelOpsMoney(cash.todayReceived), tone = MaterialTheme.appColors.success)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
+            MoneyRow(label = "Today payment", value = hotelOpsMoney(cash.todayPayment), tone = MaterialTheme.appColors.danger)
+            HorizontalDivider(color = MaterialTheme.appColors.divider)
+            MoneyRow(label = "Balance", value = hotelOpsMoney(cash.balance), tone = MaterialTheme.colorScheme.primary, lead = true)
+            if (cash.lastUpdate.isNotBlank()) {
+                HorizontalDivider(color = MaterialTheme.appColors.divider)
+                Text(
+                    text = "Last updated: ${cash.lastUpdate}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.appColors.textMuted,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),

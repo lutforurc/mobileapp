@@ -119,6 +119,8 @@ fun CashBookScreen(
                 rows = if (uiState.showsTable) uiState.report?.rows.orEmpty() else emptyList(),
                 showTable = uiState.showsTable,
                 reloading = uiState.isReportLoading && uiState.report != null,
+                navController = navController,
+                onReload = viewModel::apply,
             ) {
                 CompactFields {
                     FilterCard(
@@ -261,6 +263,7 @@ private fun cashBookColumns(
     rules: List<HighlightRule>,
     summaryColor: Color,
     voucherColumn: CashBookVoucherColumn? = null,
+    actionColumn: CashBookActionColumn? = null,
     onOpenVoucher: (String) -> Unit = {},
 ) = listOf(
     ReportColumn<CashBookRow>("Date", ReportColWidth.Fixed(96.dp)) { r, _ ->
@@ -305,6 +308,32 @@ private fun cashBookColumns(
             }
         }
     },
+    // The web ACTION column (CashBook.tsx:566-592): approve, remove approval
+    // and Edit, each behind its own permission.
+    actionColumn?.let { ac ->
+        ReportColumn<CashBookRow>("Action", ReportColWidth.Fixed(VOUCHER_ACTION_COLUMN_WIDTH), TextAlign.Center) { r, _ ->
+            if (r.isSummary || r.voucherNo.isBlank()) {
+                ReportTableCell.Empty
+            } else {
+                ReportTableCell.Slot {
+                    VoucherActionIcons(
+                        row = VoucherActionRow(r.voucherId, r.voucherNo, r.isApproved, r.edit),
+                        actions = ac.actions,
+                        canEditVoucher = ac.canEditVoucher,
+                        showEdit = ac.canEditVoucher && !r.isApproved,
+                        onEdit = ac.onEdit,
+                    )
+                }
+            }
+        }
+    },
+)
+
+/** The ACTION column's context, captured outside the render lambdas. */
+private data class CashBookActionColumn(
+    val actions: VoucherRowActions,
+    val canEditVoucher: Boolean,
+    val onEdit: (com.example.cashbookbd.navigation.VoucherEditRow) -> Unit,
 )
 
 /** A real voucher's number, not a total/balance row or a blank, dash or opening line. */
@@ -356,9 +385,16 @@ private fun CashBookTable(
     rows: List<CashBookRow>,
     showTable: Boolean,
     reloading: Boolean,
+    navController: NavHostController,
+    onReload: () -> Unit,
     above: @Composable () -> Unit,
 ) {
     val rules = rememberHighlightRules()
+    // The web row actions: approve pair + Edit (CashBook.tsx:120-127).
+    val actions = rememberVoucherRowActions(onChanged = onReload)
+    val canEditVoucher = rememberHasAnyPermission(BOOK_EDIT_PERMISSIONS)
+    val editor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
+    val showActions = actions.anyAction || canEditVoucher
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
 
@@ -370,10 +406,15 @@ private fun CashBookTable(
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
     var openVoucher by remember { mutableStateOf<String?>(null) }
 
-    val columns = remember(rules, summaryInk, showVouchers, isLocalEnv) {
+    val columns = remember(rules, summaryInk, showVouchers, isLocalEnv, showActions, editor) {
         cashBookColumns(
             rules = rules,
             summaryColor = summaryInk,
+            actionColumn = if (showActions) {
+                CashBookActionColumn(actions, canEditVoucher, editor.onEdit)
+            } else {
+                null
+            },
             onOpenVoucher = { openVoucher = it },
             voucherColumn = if (showVouchers) {
                 CashBookVoucherColumn(isLocalEnv = isLocalEnv) { attachment ->
@@ -396,6 +437,8 @@ private fun CashBookTable(
         showTable = showTable,
         reloading = reloading,
     )
+
+    VoucherApprovalDialogs(actions)
 
     viewing?.let { attachment ->
         VoucherImageViewerDialog(

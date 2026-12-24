@@ -41,6 +41,13 @@ data class TransactionFormUiState(
     val trackedProduct: SelectorOption? = null,
 
     /**
+     * Bank forms on a Trading branch: the voucher-level "Select Order
+     * (Optional)" box (web useOrderFieldEnabled) and the order picked.
+     */
+    val showOrder: Boolean = false,
+    val order: com.example.cashbookbd.ui.invoice.model.OrderOption? = null,
+
+    /**
      * Bank forms only: the web's multi-row batch — "Add New" collects rows
      * here and Save posts them as one voucher. Other forms leave it empty.
      */
@@ -89,4 +96,8 @@ data class TransactionFormUiState(
         get() = selections["account"] != null && (amount.toDoubleOrNull() ?: 0.0) > 0.0
 
     val linesTotal: Double get() = lines.sumOf { it.amount }
+
+    /** While an order is chosen, the account is the order's party (web isAccountLockedByOrder). */
+    val accountLockedByOrder: Boolean
+        get() = showOrder && order != null && selections["account"] != null
 }

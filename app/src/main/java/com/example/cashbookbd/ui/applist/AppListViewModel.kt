@@ -7,6 +7,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.applist.AppListColumn
 import com.example.cashbookbd.applist.AppLists
+import com.example.cashbookbd.applist.ListFilterKind
+import com.example.cashbookbd.applist.ListRemoteOptions
+import com.example.cashbookbd.applist.ListSelectorFilter
+import com.example.cashbookbd.ui.reports.model.SelectorOption
+import kotlinx.coroutines.async
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.AppListRepository
 import com.example.cashbookbd.data.repository.AppListRow
@@ -33,6 +38,8 @@ class AppListViewModel(
     private val permissions: List<com.example.cashbookbd.session.Permission>? = null,
     /** Fills the spec's selector filters (brand / category / group …). */
     private val selectorRepository: com.example.cashbookbd.data.repository.SelectorRepository? = null,
+    /** Searches accounts for a [ListFilterKind.LEDGER] filter (the Orders list's Account). */
+    private val ledgerRepository: com.example.cashbookbd.data.repository.LedgerRepository? = null,
 ) : ViewModel() {
 
     /** An action with an empty anyOf is ungated; otherwise any one suffices. */
@@ -92,6 +99,35 @@ class AppListViewModel(
         )
     }
 
+    /**
+     * The filters this company sees: a "name missing" tick only where a local
+     * language is kept, labelled with that language as the web labels it.
+     */
+    private val filters: List<ListSelectorFilter> = spec?.selectorFilters.orEmpty()
+        .filter { !it.needsLocalLanguage || !settings?.companyLocalLanguage.isNullOrBlank() }
+        .map { f ->
+            if (!f.needsLocalLanguage) f
+            else f.copy(label = "${localLanguageName(settings?.companyLocalLanguage)} name missing")
+        }
+
+    /** The value a filter opens on (and Reset goes back to). */
+    private fun defaultValue(f: ListSelectorFilter): String =
+        if (f.defaultToBranch) settings?.branchId?.toString().orEmpty() else f.defaultValue
+
+    /** The filter's "all" option, when it has one on this branch. */
+    private fun allOption(f: ListSelectorFilter): List<SelectorOption> {
+        val label = f.allLabel ?: return emptyList()
+        if (f.allOnlyForHeadOffice && settings?.branchTypesId != 1) return emptyList()
+        return listOf(SelectorOption("", label))
+    }
+
+    /** The options a dropdown filter starts with: "all", then its fixed list. */
+    private fun startOptions(f: ListSelectorFilter): List<SelectorOption> = allOption(f) + f.options
+
+    /** One fetch per endpoint and params — the Employees filters all read one settings call.
+     * Declared ahead of init: the first fetch starts from there. */
+    private val jsonCache = mutableMapOf<String, kotlinx.coroutines.Deferred<Resource<com.google.gson.JsonElement>>>()
+
     private val _uiState = MutableStateFlow(
         AppListUiState(
             title = spec?.title ?: "List",
@@ -126,10 +162,13 @@ class AppListViewModel(
             filterLabel = spec?.filterLabel.orEmpty(),
             filterOptions = spec?.filterOptions.orEmpty(),
             searchable = spec?.searchable == true,
-            selectorFilters = spec?.selectorFilters.orEmpty(),
+            selectorFilters = filters,
             cellLink = spec?.cellLink,
-            selectorOptions = spec?.selectorFilters.orEmpty().associate {
-                it.paramKey to listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", it.allLabel))
+            selectorOptions = filters.associate { it.paramKey to startOptions(it) },
+            selectorValues = filters.associate { it.paramKey to defaultValue(it) },
+            filterDrafts = filters.filter { it.kind == ListFilterKind.NUMBER }.associate { it.paramKey to defaultValue(it) },
+            confirmActions = spec?.confirmActions.orEmpty().filter {
+                allowed(it.anyOf) && (!it.superAdminOnly || settings?.userId == 1L)
             },
         )
     )
@@ -137,18 +176,7 @@ class AppListViewModel(
 
     init {
         if (spec != null) load(1)
-        spec?.selectorFilters.orEmpty().forEach { filter ->
-            viewModelScope.launch {
-                val r = selectorRepository?.fetch(filter.source) as? Resource.Success ?: return@launch
-                _uiState.update {
-                    it.copy(
-                        selectorOptions = it.selectorOptions + (
-                            filter.paramKey to listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", filter.allLabel)) + r.data
-                            ),
-                    )
-                }
-            }
-        }
+        filters.forEach { filter -> loadFilterOptions(filter) }
         if (measureEnabled) {
             viewModelScope.launch {
                 // The same authorized unit list the product form's Unit uses.
@@ -236,6 +264,215 @@ class AppListViewModel(
         }
     }
 
+    /** The language's English name for the "name missing" tick ("Bangla name missing"). */
+    private fun localLanguageName(code: String?): String = when (code?.lowercase()) {
+        "bn" -> "Bangla"
+        "hi" -> "Hindi"
+        "ar" -> "Arabic"
+        "ur" -> "Urdu"
+        null, "" -> "Local"
+        else -> code.uppercase()
+    }
+
+    private suspend fun remoteOptions(remote: ListRemoteOptions, extra: Map<String, String> = emptyMap()): List<SelectorOption>? {
+        val params = remote.params + extra
+        val cacheKey = remote.endpoint + "?" + params.entries.sortedBy { it.key }.joinToString("&")
+        val deferred = jsonCache.getOrPut(cacheKey) {
+            viewModelScope.async { repository.fetchJson(remote.endpoint, params) }
+        }
+        return when (val r = deferred.await()) {
+            is Resource.Success -> repository.options(r.data, remote)
+            is Resource.Error -> {
+                jsonCache.remove(cacheKey)
+                if (r.isUnauthorized) _uiState.update { it.copy(sessionExpired = true) }
+                null
+            }
+            Resource.Loading -> null
+        }
+    }
+
+    /**
+     * Fills a dropdown filter's options: from its selector source, or its
+     * endpoint (a dependent one only once its parent has a value — until then
+     * it offers "all" alone).
+     */
+    private fun loadFilterOptions(filter: ListSelectorFilter) {
+        if (filter.kind != ListFilterKind.SELECT) return
+        val remote = filter.remote
+        val source = filter.source
+        if (remote == null && source == null) return
+        val parentValue = remote?.dependsOn?.let { _uiState.value.selectorValues[it].orEmpty() }
+        if (remote?.dependsOn != null && parentValue.isNullOrBlank()) {
+            _uiState.update { it.copy(selectorOptions = it.selectorOptions + (filter.paramKey to startOptions(filter))) }
+            return
+        }
+        viewModelScope.launch {
+            val fetched = if (remote != null) {
+                remoteOptions(remote, remote.dependsOn?.let { mapOf(it to parentValue.orEmpty()) }.orEmpty())
+            } else {
+                (selectorRepository?.fetch(source!!) as? Resource.Success)?.data
+            } ?: return@launch
+            _uiState.update {
+                // A parent changed again while this was on its way: its own fetch decides.
+                if (remote?.dependsOn != null && it.selectorValues[remote.dependsOn].orEmpty() != parentValue) return@update it
+                it.copy(selectorOptions = it.selectorOptions + (filter.paramKey to startOptions(filter) + fetched))
+            }
+        }
+    }
+
+    /** What the filters send: each value under its key, blanks left out where the filter says. */
+    private fun filterParams(): Map<String, String> {
+        val values = _uiState.value.selectorValues
+        val out = LinkedHashMap<String, String>()
+        filters.forEach { f ->
+            var v = values[f.paramKey].orEmpty().trim()
+            if (f.blankValue != null && (v.isBlank() || (f.kind == ListFilterKind.NUMBER && (v.toDoubleOrNull() ?: 0.0) == 0.0))) {
+                v = f.blankValue
+            }
+            val omit = v.isBlank() && (f.omitBlank || f.kind == ListFilterKind.DATE || f.kind == ListFilterKind.CHECK)
+            if (!omit) out[f.paramKey] = v
+        }
+        return out
+    }
+
+    /** A type-to-search filter's lookup: products from their source, accounts from the ledger search. */
+    suspend fun searchFilter(paramKey: String, query: String): Resource<List<SelectorOption>> {
+        val f = filters.firstOrNull { it.paramKey == paramKey } ?: return Resource.Success(emptyList())
+        return when (f.kind) {
+            ListFilterKind.LEDGER -> when (val r = ledgerRepository?.searchLedgers(query)) {
+                is Resource.Success -> Resource.Success(r.data.map { SelectorOption(it.id.toString(), it.title, it.mobile?.takeIf { m -> m.isNotBlank() }) })
+                is Resource.Error -> r
+                else -> Resource.Success(emptyList())
+            }
+            else -> f.source?.let { selectorRepository?.fetch(it, query) } ?: Resource.Success(emptyList())
+        }
+    }
+
+    /** A type-to-search filter's pick (null = cleared). */
+    fun onSearchPick(paramKey: String, option: SelectorOption?) {
+        _uiState.update {
+            it.copy(
+                selectorValues = it.selectorValues + (paramKey to option?.id.orEmpty()),
+                selectorPicked = if (option == null) it.selectorPicked - paramKey else it.selectorPicked + (paramKey to option),
+            )
+        }
+        load(page = 1)
+    }
+
+    /** A number filter's text as typed; applied on the done key. */
+    fun onFilterDraft(paramKey: String, text: String) =
+        _uiState.update { it.copy(filterDrafts = it.filterDrafts + (paramKey to text.filter { c -> c.isDigit() })) }
+
+    fun applyFilterDraft(paramKey: String) {
+        _uiState.update { it.copy(selectorValues = it.selectorValues + (paramKey to it.filterDrafts[paramKey].orEmpty())) }
+        load(page = 1)
+    }
+
+    /** Back to the opening filters and no search (the web's Reset), from page 1. */
+    fun resetFilters() {
+        _uiState.update {
+            it.copy(
+                searchText = "",
+                appliedSearch = "",
+                selectorValues = filters.associate { f -> f.paramKey to defaultValue(f) },
+                filterDrafts = filters.filter { f -> f.kind == ListFilterKind.NUMBER }.associate { f -> f.paramKey to defaultValue(f) },
+                selectorPicked = emptyMap(),
+            )
+        }
+        filters.filter { it.remote?.dependsOn != null }.forEach(::loadFilterOptions)
+        load(page = 1)
+    }
+
+    // ---- Row actions that post (Restore, Close/Reopen, Reset, …) ----
+
+    /** Fills `{key}` placeholders in an action's endpoint from the row. */
+    private fun fillEndpoint(endpoint: String, row: com.google.gson.JsonObject): String =
+        Regex("\\{([^}]+)\\}").replace(endpoint) { m ->
+            row.get(m.groupValues[1])?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+        }
+
+    /** Opens the action's dialog — or, with no confirm and no input, runs it straight away. */
+    fun requestAction(index: Int, row: AppListRow) {
+        val action = _uiState.value.confirmActions.getOrNull(index) ?: return
+        val raw = row.raw ?: return
+        if (action.body(raw) == null || _uiState.value.isActionRunning) return
+        val input = action.input
+        if (action.confirmTitle == null && input == null) {
+            runAction(index, raw, "")
+            return
+        }
+        val initial = input?.initialKey?.let { raw.get(it)?.takeIf { e -> e.isJsonPrimitive }?.asString }.orEmpty()
+        val none = input?.noneOption
+        val startOptions = listOfNotNull(none)
+        _uiState.update {
+            it.copy(
+                pendingAction = PendingRowAction(
+                    actionIndex = index,
+                    row = raw,
+                    input = if (none != null && (initial.isBlank() || initial == "0")) none.id else initial,
+                    inputOptions = startOptions,
+                ),
+            )
+        }
+        input?.options?.let { remote ->
+            viewModelScope.launch {
+                val fetched = remoteOptions(remote) ?: return@launch
+                _uiState.update { s ->
+                    val p = s.pendingAction ?: return@update s
+                    if (p.actionIndex != index) s else s.copy(pendingAction = p.copy(inputOptions = startOptions + fetched))
+                }
+            }
+        }
+    }
+
+    fun onActionInput(value: String) = _uiState.update { s ->
+        val p = s.pendingAction ?: return@update s
+        val numeric = s.confirmActions.getOrNull(p.actionIndex)?.input?.numeric == true
+        s.copy(pendingAction = p.copy(input = if (numeric) value.filter { it.isDigit() } else value))
+    }
+
+    fun cancelAction() = _uiState.update { if (it.isActionRunning) it else it.copy(pendingAction = null) }
+
+    fun confirmAction() {
+        val p = _uiState.value.pendingAction ?: return
+        runAction(p.actionIndex, p.row, p.input)
+    }
+
+    private fun runAction(index: Int, row: com.google.gson.JsonObject, inputValue: String) {
+        val action = _uiState.value.confirmActions.getOrNull(index) ?: return
+        if (_uiState.value.isActionRunning) return
+        val base = action.body(row) ?: return
+        val body = action.input?.let { base + (it.key to inputValue.trim()) } ?: base
+        _uiState.update { it.copy(isActionRunning = true) }
+        viewModelScope.launch {
+            when (val result = repository.postAction(fillEndpoint(action.endpoint, row), body)) {
+                is Resource.Success -> {
+                    val value = action.resultPath?.let { repository.textAt(result.data, it) }
+                    _uiState.update {
+                        it.copy(
+                            isActionRunning = false,
+                            pendingAction = null,
+                            actionMessage = repository.messageOf(result.data) ?: action.successMessage,
+                            actionResult = value?.let { v -> action.resultTitle to v },
+                        )
+                    }
+                    load(_uiState.value.currentPage, silent = true)
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isActionRunning = false,
+                        pendingAction = null,
+                        actionMessage = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun dismissActionResult() = _uiState.update { it.copy(actionResult = null) }
+
     /** Refreshes the current page without the spinner — the on-resume reload. */
     fun reloadCurrent() = load(page = _uiState.value.currentPage, silent = true)
 
@@ -255,8 +492,8 @@ class AppListViewModel(
         // selector is sent empty, which the server reads as "all".
         val currentSpec = filtered.copy(
             params = filtered.params +
-                (if (filtered.searchable) mapOf("search" to _uiState.value.appliedSearch) else emptyMap()) +
-                filtered.selectorFilters.associate { it.paramKey to (_uiState.value.selectorValues[it.paramKey] ?: "") } +
+                (if (filtered.searchable) mapOf(filtered.searchParam to _uiState.value.appliedSearch) else emptyMap()) +
+                filterParams() +
                 sortParams(filtered),
         )
         // With rows already on screen this is a page turn: the table stays put
@@ -354,7 +591,12 @@ class AppListViewModel(
 
     fun onSelectorFilter(paramKey: String, id: String) {
         if (_uiState.value.selectorValues[paramKey].orEmpty() == id) return
-        _uiState.update { it.copy(selectorValues = it.selectorValues + (paramKey to id)) }
+        // A filter that hangs off this one starts again from "all" under the new parent.
+        val children = filters.filter { it.remote?.dependsOn == paramKey }
+        _uiState.update {
+            it.copy(selectorValues = it.selectorValues + (paramKey to id) + children.associate { c -> c.paramKey to "" })
+        }
+        children.forEach(::loadFilterOptions)
         load(page = 1)
     }
 
@@ -670,6 +912,7 @@ class AppListViewModel(
                         .hasAny(sessionState.permissions, listOf("voucher.delete")),
                     permissions = sessionState.permissions,
                     selectorRepository = ServiceLocator.provideSelectorRepository(context.applicationContext),
+                    ledgerRepository = ServiceLocator.provideLedgerRepository(context.applicationContext),
                 )
             }
         }

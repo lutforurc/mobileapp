@@ -52,6 +52,13 @@ data class CustomerListUiState(
     /** True while a confirmed opening delete is in flight. */
     val isDeletingOpening: Boolean = false,
 
+    /** The customer whose delete is awaiting confirmation (web Confirm Deletion). */
+    val customerDeleteRow: CustomerRow? = null,
+    val isDeletingCustomer: Boolean = false,
+    /** The row whose Guarantor Details / Nominee Details popup is open. */
+    val guarantorsRow: CustomerRow? = null,
+    val nomineesRow: CustomerRow? = null,
+
     /** One-shot snackbar text (save outcome / info). */
     val actionMessage: String? = null,
     val sessionExpired: Boolean = false,

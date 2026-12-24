@@ -125,12 +125,35 @@ data class BuildingUnit(
     val status: Int,
     val customerName: String?,
     val customerMobile: String?,
+    /** The sale on a sold unit when the layout names it (web getKnownSaleId); null = look it up. */
+    val saleId: Long? = null,
+    /** Paid / Due the layout itself carries, the popup's last fallback. */
+    val paidAmount: Double? = null,
+    val dueAmount: Double? = null,
 ) {
     val isParking: Boolean get() = unitType.equals("parking", ignoreCase = true)
 
     /** size × per-sqft rate, or null when either side is unknown. */
     val totalPrice: Double? get() = if (sizeSqft > 0 && salePrice > 0) sizeSqft * salePrice else null
 }
+
+/** One person on the buyer's nominee list, as the customer screen saved them. */
+data class CustomerNominee(
+    val id: Long,
+    val name: String,
+    val relation: String,
+    val mobile: String,
+    /** The buyer's own default share, offered when ticked; "" = none. */
+    val share: String,
+)
+
+/** What this sale says about one nominee (web pickedNominees). */
+data class NomineeBookingPick(
+    val nomineeId: Long,
+    /** Null: a nomination whose division is left to law. */
+    val share: Double?,
+    val priority: Int,
+)
 
 data class LayoutFlat(val flatName: String, val units: List<BuildingUnit>)
 
@@ -260,6 +283,8 @@ class UnitSaleRepository(
         items: List<UnitSaleLine>,
         total: Double,
         due: Double,
+        /** Who the flat is left to, named at booking (web UnitSalePage.tsx:612). */
+        nominees: List<NomineeBookingPick> = emptyList(),
     ): Resource<String> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             add("customer", JsonObject().apply {
@@ -280,6 +305,16 @@ class UnitSaleRepository(
             add("items", JsonArray().apply { items.forEach { add(lineJson(it)) } })
             addProperty("total", total)
             addProperty("due", due)
+            add("nominees", JsonArray().apply {
+                nominees.forEach { n ->
+                    add(JsonObject().apply {
+                        addProperty("nominee_id", n.nomineeId)
+                        if (n.share == null) add("share_percentage", JsonNull.INSTANCE)
+                        else addProperty("share_percentage", n.share)
+                        addProperty("priority_order", n.priority)
+                    })
+                }
+            })
         }
         try {
             val response = transactionApi.postObject("real-estate/unit/sales", body)
@@ -302,6 +337,35 @@ class UnitSaleRepository(
             }
         } catch (e: Exception) {
             Resource.Error("Something went wrong. Please try again.")
+        }
+    }
+
+    /**
+     * The buyer's nominee list (`GET real-estate/unit-sale/customer/{coa4}/nominees`,
+     * web UnitSalePage.tsx:284-296), at `data.data.available`. A customer with
+     * none answers 404, as does a branch that never captures them — both read
+     * as an empty list, never an error.
+     */
+    suspend fun fetchCustomerNominees(coa4Id: Int): List<CustomerNominee> = withContext(ioDispatcher) {
+        try {
+            val response = reportApi.get("real-estate/unit-sale/customer/$coa4Id/nominees", emptyMap())
+            if (!response.isSuccessful) return@withContext emptyList()
+            val root = response.body()?.takeIf { it.isJsonObject }?.asJsonObject ?: return@withContext emptyList()
+            val payload = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                ?.let { d -> d.get("data")?.takeIf { it.isJsonObject }?.asJsonObject ?: d }
+            payload?.get("available")?.takeIf { it.isJsonArray }?.asJsonArray.orEmpty()
+                .mapNotNull { el ->
+                    val o = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    CustomerNominee(
+                        id = o.str("id")?.toDoubleOrNull()?.toLong() ?: return@mapNotNull null,
+                        name = o.str("name").orEmpty(),
+                        relation = o.str("relation").orEmpty(),
+                        mobile = o.str("mobile").orEmpty(),
+                        share = o.str("share_percentage").orEmpty(),
+                    )
+                }
+        } catch (e: Exception) {
+            emptyList()
         }
     }
 
@@ -538,6 +602,13 @@ class UnitSaleRepository(
             status = u.int("status") ?: 0,
             customerName = customer?.str("name"),
             customerMobile = customer?.str("mobile"),
+            saleId = listOf("booking_id", "unit_sale_id", "sale_id")
+                .firstNotNullOfOrNull { k -> u.str(k)?.toDoubleOrNull()?.toLong() }
+                ?: u.get("booking")?.takeIf { it.isJsonObject }?.asJsonObject?.let { b ->
+                    (b.str("id") ?: b.str("booking_id"))?.toDoubleOrNull()?.toLong()
+                },
+            paidAmount = u.str("paid_amount")?.toDoubleOrNull(),
+            dueAmount = u.str("due_amount")?.toDoubleOrNull(),
         )
     }
 

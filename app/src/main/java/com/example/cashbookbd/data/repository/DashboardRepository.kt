@@ -55,6 +55,12 @@ data class DashboardSummary(
     val kpis: Map<String, DashboardKpi>,
     val dueAging: DueAging?,
     val lowStock: LowStock?,
+    /** The payable twin of [dueAging] (web ComputerAccessories 'payable-aging'). */
+    val payableAging: DueAging? = null,
+    /** Stock on Hand: value, qty, items, dead_days, dead_value, dead_items, dead[] (web StockValueCard). */
+    val stock: JsonObject? = null,
+    /** Installments Due: days, overdue/today/upcoming {count, amount} (web InstallmentDueCard). */
+    val installments: JsonObject? = null,
 )
 
 /**
@@ -187,7 +193,7 @@ class DashboardRepository(
             }
             .toMap()
 
-        val aging = p.get("dueAging")?.takeIf { it.isJsonObject }?.asJsonObject?.let { a ->
+        fun agingOf(key: String) = p.get(key)?.takeIf { it.isJsonObject }?.asJsonObject?.let { a ->
             DueAging(
                 total = a.num("total"),
                 parties = a.num("parties").toInt(),
@@ -204,6 +210,7 @@ class DashboardRepository(
                     .orEmpty(),
             )
         }
+        val aging = agingOf("dueAging")
 
         val lowStock = p.get("lowStock")?.takeIf { it.isJsonObject }?.asJsonObject?.let { l ->
             LowStock(
@@ -228,6 +235,9 @@ class DashboardRepository(
             kpis = kpis,
             dueAging = aging,
             lowStock = lowStock,
+            payableAging = agingOf("payableAging"),
+            stock = p.get("stock")?.takeIf { it.isJsonObject }?.asJsonObject,
+            installments = p.get("installments")?.takeIf { it.isJsonObject }?.asJsonObject,
         )
     }
 

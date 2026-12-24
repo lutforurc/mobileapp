@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
@@ -218,6 +220,11 @@ data class TradeLedgerUiState(
      * then the printed paper (web 3f0ed2f2, behind the same `ledger.details`).
      */
     val canChallan: Boolean = false,
+    /**
+     * The row pencil, behind each ledger's own gate (SalesLedger.tsx:198-202,
+     * PurchaseLedger.tsx:195-200, ReturnLedger.tsx:107,123): any one opens it.
+     */
+    val canEdit: Boolean = false,
     /** The row awaiting a confirm: the voucher and which action. */
     val pendingApprove: TradeLedgerRow? = null,
     val pendingRemoveApproval: TradeLedgerRow? = null,
@@ -231,7 +238,14 @@ data class TradeLedgerUiState(
 
     val sessionExpired: Boolean = false,
 ) {
-    val showActionColumn: Boolean get() = canApprove || canRemoveApproval || canChallan
+    val showActionColumn: Boolean get() = canApprove || canRemoveApproval || canChallan || canEdit
+
+    /**
+     * Web canShowEditAction: the permission, an unapproved voucher, and on the
+     * Sales Ledger not a Credit Note (SalesLedger.tsx:1183).
+     */
+    fun showsEdit(row: TradeLedgerRow): Boolean =
+        canEdit && !row.isApproved && !(kind == TradeLedgerKind.SALES && row.isCreditNote)
 
     val title: String
         get() = when (kind) {
@@ -277,6 +291,15 @@ class TradeLedgerViewModel(
                 com.example.cashbookbd.session.Permissions.has(
                     settings?.permissions, "ledger.details",
                 ),
+            canEdit = com.example.cashbookbd.session.Permissions.hasAny(
+                settings?.permissions,
+                when (kind) {
+                    TradeLedgerKind.SALES -> listOf("sales.edit", "cash.received.edit", "cash.payment.edit")
+                    TradeLedgerKind.PURCHASE -> listOf("purchase.edit", "sales.edit", "cash.received.edit", "cash.payment.edit")
+                    TradeLedgerKind.PURCHASE_RETURN -> listOf("purchase.create", "purchase.return.view")
+                    TradeLedgerKind.SALES_RETURN -> listOf("sales.create", "sales.return")
+                },
+            ),
         )
     )
     val uiState: StateFlow<TradeLedgerUiState> = _uiState.asStateFlow()
@@ -533,6 +556,8 @@ fun TradeLedgerScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val settings = viewModel.settings
+    // Edit opens the voucher on its own screen, as the web row pencil does.
+    val editor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
 
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
 
@@ -648,6 +673,7 @@ fun TradeLedgerScreen(
                         onApprove = viewModel::requestApprove,
                         onRemoveApproval = viewModel::requestRemoveApproval,
                         onChallan = viewModel::requestChallan,
+                        onEdit = { row -> editor.onEdit(row.editRow()) },
                     )
                 }
             }
@@ -769,6 +795,7 @@ private fun TradeLedgerTable(
     onApprove: (TradeLedgerRow) -> Unit,
     onRemoveApproval: (TradeLedgerRow) -> Unit,
     onChallan: (TradeLedgerRow) -> Unit,
+    onEdit: (TradeLedgerRow) -> Unit,
 ) {
     val rules = rememberHighlightRules()
     // Branch → Invoice Setup → "Show Product Information in Ledger Details";
@@ -993,7 +1020,7 @@ private fun TradeLedgerTable(
         }
         if (state.showActionColumn) {
             add(KeyedColumn("action", ReportColumn<TradeLedgerRow>("ACTION", ReportColWidth.Fixed(COL_ACTION), TextAlign.Center) { r, _ ->
-                if (r.challanNo.isBlank() || r.voucherId <= 0L) {
+                if (r.challanNo.isBlank() || (r.voucherId <= 0L && !state.showsEdit(r))) {
                     ReportTableCell.Empty
                 } else {
                     ReportTableCell.Slot {
@@ -1004,9 +1031,12 @@ private fun TradeLedgerTable(
                             // A Credit Note delivers nothing: no challan for it.
                             canChallan = state.canChallan && !r.isCreditNote,
                             isBusy = state.busyVoucherId == r.voucherId,
+                            canEdit = state.canEdit,
+                            showEdit = state.showsEdit(r),
                             onApprove = onApprove,
                             onRemoveApproval = onRemoveApproval,
                             onChallan = onChallan,
+                            onEdit = onEdit,
                         )
                     }
                 }
@@ -1048,10 +1078,11 @@ private fun TradeLedgerTable(
 }
 
 /**
- * The web ACTION column's two live actions: approve (red tick, green circle
- * once approved) and remove-approval (amber ✕, only on approved rows). The
- * web's print and edit icons lead into the voucher print/edit flows, which
- * this app does not carry — they stay on the web.
+ * The web ACTION column: approve (red tick, green circle once approved),
+ * remove-approval (amber ✕, only on approved rows), the challan, and Edit
+ * (pencil) — or, on an approved row the user could otherwise edit, the amber
+ * lock in place of the green circle (web VoucherActionButtons showApprovedLock).
+ * The web's print icon stays on the web.
  */
 @Composable
 private fun ActionIcons(
@@ -1060,10 +1091,14 @@ private fun ActionIcons(
     canRemoveApproval: Boolean,
     canChallan: Boolean,
     isBusy: Boolean,
+    canEdit: Boolean,
+    showEdit: Boolean,
     onApprove: (TradeLedgerRow) -> Unit,
     onRemoveApproval: (TradeLedgerRow) -> Unit,
     onChallan: (TradeLedgerRow) -> Unit,
+    onEdit: (TradeLedgerRow) -> Unit,
 ) {
+    val showApprovedLock = canEdit && row.isApproved && !showEdit
     Row(
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1075,7 +1110,7 @@ private fun ActionIcons(
             )
             return@Row
         }
-        if (canApprove) {
+        if (canApprove && row.voucherId > 0L && !showApprovedLock) {
             if (row.isApproved) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
@@ -1094,7 +1129,7 @@ private fun ActionIcons(
                 )
             }
         }
-        if (canRemoveApproval && row.isApproved) {
+        if (canRemoveApproval && row.isApproved && row.voucherId > 0L) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = "Remove approval",
@@ -1115,8 +1150,35 @@ private fun ActionIcons(
                     .clickable { onChallan(row) },
             )
         }
+        if (showEdit) {
+            Icon(
+                imageVector = Icons.Filled.Edit,
+                contentDescription = "Edit",
+                tint = MaterialTheme.accents.blue,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable { onEdit(row) },
+            )
+        }
+        if (showApprovedLock) {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = "Approved — locked for editing",
+                tint = MaterialTheme.accents.amber,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
+
+/** What Edit needs to find the row's voucher screen (web buildVoucherActionRow). */
+private fun TradeLedgerRow.editRow() = com.example.cashbookbd.navigation.VoucherEditRow(
+    vrNo = challanNo.trim(),
+    editVrNo = editVrNo,
+    isApproved = isApproved,
+    combinedNumber = combinedNumber,
+    invoiceWorkflow = invoiceWorkflow,
+)
 
 /** A stacked numeric cell: one line per product detail, end-aligned. */
 private fun stackedCell(

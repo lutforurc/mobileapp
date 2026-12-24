@@ -29,6 +29,11 @@ data class BankBookRow(
     val isOpening: Boolean,
     /** The three rows the backend appends: range total, Total, Balance. */
     val isTotal: Boolean,
+    /** main_trx_master id the approve pair keys on; 0 on opening/summary rows. */
+    val voucherId: Long = 0L,
+    val isApproved: Boolean = false,
+    /** What the row's Edit needs; null on rows with no voucher. */
+    val edit: com.example.cashbookbd.navigation.VoucherEditRow? = null,
 ) {
     /** Opening and totals are both styled apart from the transactions. */
     val isSummary: Boolean get() = isOpening || isTotal
@@ -99,5 +104,19 @@ fun BankBookRowDto.toBankBookRow(): BankBookRow {
         payment = debit.toAmount(),
         isOpening = isOpening,
         isTotal = isTotal,
+        voucherId = mtmId ?: 0L,
+        isApproved = isApproved?.trim() in setOf("1", "true"),
+        edit = vrNo?.trim()?.takeIf { it.isNotBlank() }?.let { vr ->
+            com.example.cashbookbd.navigation.VoucherEditRow(
+                vrNo = vr,
+                editVrNo = editVrNo?.trim().orEmpty(),
+                // The bank screens only on a real `true` (web BankBook.tsx:329).
+                isBankVoucher = isBankVoucher?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean == true,
+                isApproved = isApproved?.trim() in setOf("1", "true"),
+                combinedNumber = combinedNumber?.trim().orEmpty(),
+                editScreen = editScreen?.trim().orEmpty(),
+                invoiceWorkflow = invoiceWorkflow?.trim().orEmpty(),
+            )
+        },
     )
 }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.CustomerRepository
 import com.example.cashbookbd.data.repository.NewCustomer
+import com.example.cashbookbd.data.repository.CUSTOMER_LOCAL_KEYS
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,8 +41,11 @@ class AddCustomerViewModel(
             showGuarantors = settings?.haveIsGuaranter == true,
             showNominees = settings?.haveCustomerNominee == true,
             showNomineePhoto = settings?.needNomineePhoto == true,
+            localLanguageEnabled = settings?.companyLocalLanguage != null,
+            handleByEmployeeOn = settings?.needCustomerHandleByEmployee == true,
         )
     )
+    private val branchId: Long? = settings?.branchId
     val uiState: StateFlow<AddCustomerUiState> = _uiState.asStateFlow()
 
     private var mobileCheckJob: kotlinx.coroutines.Job? = null
@@ -49,7 +53,16 @@ class AddCustomerViewModel(
     init {
         if (_uiState.value.showArea) loadAreas()
         if (_uiState.value.showIdfrCode) loadNextCustomerNumber()
+        if (_uiState.value.handleByEmployeeOn) {
+            viewModelScope.launch {
+                val employees = repository.fetchEmployees(branchId)
+                _uiState.update { it.copy(employees = employees) }
+            }
+        }
     }
+
+    fun onLocal(key: String, value: String) = _uiState.update { it.copy(locals = it.locals + (key to value)) }
+    fun onHandleByEmployee(option: SelectorOption) = _uiState.update { it.copy(handleByEmployeeId = option.id) }
 
     /** Fills Customer Number with the next free one, unless the user typed first. */
     private fun loadNextCustomerNumber() {
@@ -237,6 +250,13 @@ class AddCustomerViewModel(
                     } else {
                         emptyList()
                     },
+                    // Only with a local language (web AddCustomerSupplier.tsx:303-315).
+                    locals = if (state.localLanguageEnabled) {
+                        CUSTOMER_LOCAL_KEYS.associateWith { k -> state.locals[k].orEmpty() }
+                    } else {
+                        null
+                    },
+                    handleByEmployeeId = if (state.showHandleByEmployee) state.handleByEmployeeId else null,
                 )
             )
             when (result) {

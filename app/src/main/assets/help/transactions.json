@@ -2,7 +2,7 @@
   "journal-voucher": {
     "title": "জার্নাল ভাউচার",
     "module": "Transaction",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এই স্ক্রিনে এক খাত থেকে টাকা অন্য খাতে সরানোর হিসাব লেখা হয়, যেখানে নগদ বা ব্যাংক সরাসরি জড়িত নয়। যেমন মালিকের ইনভেস্টমেন্ট, বাকি মজুরি বা সমন্বয়।",
@@ -23,6 +23,16 @@
           "Amount-এ টাকার অঙ্ক লিখুন।",
           "Save চাপুন।"
         ]
+      },
+      {
+        "heading": "জার্নাল এডিট",
+        "menu": "Reports → Ledger → Edit",
+        "steps": [
+          "Ledger, Cash Book, Bank Book বা Cash & Bank Book-এ জার্নাল ভাউচারের (5-) সারিতে পেন্সিল (Edit) চাপুন; এই Journal ফর্মটি Edit মোডে খোলে। প্রথমে Loading the voucher… দেখায়, তারপর উপরে লেখা থাকে Editing voucher 5-… — Save is now Update.",
+          "দুই খাত, Note বা Amount বদলে Update চাপুন। ভাউচার নম্বর ও তারিখ বদলায় না, আগের অঙ্ক ইতিহাসে থাকে।",
+          "Edit দেখা যায় শুধু Roles-এ journal.edit অনুমতি থাকলে।"
+        ],
+        "warning": "Approve করা জার্নাল, বন্ধ বছরের জার্নাল, অন্য স্ক্রিনে তৈরি জার্নাল (যেমন Opening Balance) আর দুইয়ের বেশি লাইনের জার্নাল এখানে এডিট হয় না; বার্তায় কারণ দেখায়।"
       },
       {
         "heading": "যা মনে রাখবেন",

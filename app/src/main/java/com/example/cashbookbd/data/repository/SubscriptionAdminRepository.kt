@@ -181,6 +181,60 @@ class SubscriptionAdminRepository(
         }) { reportApi.get("admin/subscription/tenant-subscriptions", emptyMap()) }
     }
 
+    // ---- Assign Subscription (web SubscriptionAdmin.tsx:87-101) ----
+
+    /** Every company, for the Assign form's picker (`admin/subscription/companies`: id, name). */
+    suspend fun getCompanies(): Resource<List<Pair<String, String>>> = withContext(ioDispatcher) {
+        request({ json ->
+            json.dataArray().mapNotNull { row ->
+                val id = row.int("id")?.toString() ?: return@mapNotNull null
+                id to row.str("name").orEmpty()
+            }
+        }) { reportApi.get("admin/subscription/companies", emptyMap()) }
+    }
+
+    /**
+     * The active plans for the Assign form (`subscription/plans`, the list the
+     * web's picker reads), labelled "Name - BDT 500" as the web does.
+     */
+    suspend fun getAssignPlans(): Resource<List<Pair<String, String>>> = withContext(ioDispatcher) {
+        request({ json ->
+            json.dataArray().mapNotNull { row ->
+                val id = row.int("id")?.toString() ?: return@mapNotNull null
+                val price = row.str("price")?.toDoubleOrNull() ?: 0.0
+                val label = row.str("name").orEmpty() +
+                    if (price != 0.0) " - ${row.str("currency") ?: "BDT"} ${"%.0f".format(java.util.Locale.US, price)}" else ""
+                id to label
+            }
+        }) { reportApi.get("subscription/plans", emptyMap()) }
+    }
+
+    /** Assigns or renews a company's plan directly, without a payment (`admin/subscription/assign`). */
+    suspend fun assignSubscription(
+        companyId: Int,
+        planId: Int,
+        status: String,
+        accessStatus: String,
+        startDate: String?,
+        endDate: String?,
+        trialEndAt: String?,
+        notes: String?,
+    ): Resource<String> = withContext(ioDispatcher) {
+        val body = JsonObject().apply {
+            addProperty("company_id", companyId)
+            addProperty("plan_id", planId)
+            addProperty("status", status)
+            addProperty("access_status", accessStatus)
+            startDate?.takeIf { it.isNotBlank() }?.let { addProperty("start_date", it) }
+            endDate?.takeIf { it.isNotBlank() }?.let { addProperty("end_date", it) }
+            trialEndAt?.takeIf { it.isNotBlank() }?.let { addProperty("trial_end_at", it) }
+            notes?.takeIf { it.isNotBlank() }?.let { addProperty("notes", it) }
+        }
+        request({ json ->
+            json.message() ?: "Subscription assigned successfully."
+        }) { transactionApi.postObject("admin/subscription/assign", body) }
+    }
+
     // ---- Transport ----
 
     /**

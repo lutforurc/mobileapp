@@ -201,6 +201,67 @@ data class HotelCollectionRow(
 
 data class HotelNamedAmount(val name: String, val amount: Double)
 
+/** One item of the amenity report: what the kits expected against what was issued. */
+data class HotelAmenityVarianceRow(
+    val itemName: String,
+    /** room / guest. */
+    val basis: String,
+    val unitName: String,
+    val expected: Double,
+    val issued: Double,
+    val variance: Double,
+    /** Null where nothing was expected. */
+    val variancePct: Double?,
+)
+
+/** One event's material cost (issues tagged to a booking). */
+data class HotelAmenityEventRow(
+    val bookingNo: String,
+    val bookerName: String,
+    val date: String,
+    val issues: Int,
+    val value: Double,
+)
+
+/** The Amenity tab of Hotel Reports (`reports/amenity-variance`, web HotelReports.tsx:894-977). */
+data class HotelAmenityVariance(
+    val days: Int,
+    val roomNights: Int,
+    val guestNights: Int,
+    val kits: Int,
+    val issuesValue: Double,
+    val issuesCount: Int,
+    val taggedPct: Double,
+    val taggedValue: Double,
+    val caveats: List<String>,
+    val rows: List<HotelAmenityVarianceRow>,
+    val byBooking: List<HotelAmenityEventRow>,
+    val issuesNote: String,
+)
+
+/** One row of a hotel money screen's month voucher list (web HotelVoucherList.tsx:19-26). */
+data class HotelVoucherListRow(
+    val mainTrxId: Long,
+    val vrNo: String,
+    val vrDate: String,
+    val manualVoucherNo: String,
+    val particulars: String,
+    val amount: Double,
+)
+
+data class HotelVoucherList(val rows: List<HotelVoucherListRow>, val total: Double)
+
+/** The branch cash-book card of the web hotel dashboard ('balance'): dashboard/data on one branch. */
+data class HotelBranchCash(
+    val branchName: String,
+    val trxDate: String,
+    val todayReceived: Double,
+    val todayPayment: Double,
+    /** Total debit less total credit, up to the transaction date. */
+    val balance: Double,
+    val lastUpdate: String,
+)
+
 data class HotelCollectionTotals(
     val received: Double,
     val refunded: Double,
@@ -749,6 +810,123 @@ class HotelOpsRepository(
                             revpar = o.num("revpar") ?: 0.0,
                         )
                     },
+                )
+            )
+        }
+    }
+
+    /**
+     * The branch cash card (web HotelDashboard.tsx:636-689): GET dashboard/data
+     * with branch_id, as the web's getDashboard(branchId) (dashboardSlice.tsx:25-34).
+     */
+    suspend fun fetchBranchCash(branchId: Long?): Resource<HotelBranchCash> = withContext(ioDispatcher) {
+        guarded {
+            val payload = read(
+                path = "dashboard/data",
+                params = branchParams(branchId),
+                denied = "You do not have permission to see the cash book.",
+                fallback = "The cash book could not be read.",
+            ).let { if (it is Resource.Error) return@guarded it else (it as Resource.Success).data }
+            val today = payload.obj("todayReceived")
+            val total = payload.obj("totalTransaction")
+            val branch = payload.obj("branch")
+            Resource.Success(
+                HotelBranchCash(
+                    branchName = branch?.text("name").orEmpty().trim(),
+                    trxDate = payload.text("trDate"),
+                    todayReceived = today?.num("debit") ?: 0.0,
+                    todayPayment = today?.num("credit") ?: 0.0,
+                    balance = (total?.num("debit") ?: 0.0) - (total?.num("credit") ?: 0.0),
+                    lastUpdate = payload.text("last_update"),
+                )
+            )
+        }
+    }
+
+    /**
+     * One month's vouchers of a hotel money screen, newest first
+     * (`hotel-setup/vouchers/{kind}?month=YYYY-MM`, web HotelVoucherList.tsx:57-90).
+     * [kind] is payment, received or asset. A failed read is an error, never an
+     * empty list.
+     */
+    suspend fun fetchVoucherList(kind: String, month: String): Resource<HotelVoucherList> = withContext(ioDispatcher) {
+        guarded {
+            val payload = read(
+                path = "hotel-setup/vouchers/$kind",
+                params = mapOf("month" to month),
+                denied = "You do not have permission to see these vouchers.",
+                fallback = "Could not read the vouchers.",
+            ).let { if (it is Resource.Error) return@guarded it else (it as Resource.Success).data }
+            Resource.Success(
+                HotelVoucherList(
+                    rows = payload.arr("rows").map { o ->
+                        HotelVoucherListRow(
+                            mainTrxId = o.long("main_trx_id") ?: 0L,
+                            vrNo = o.text("vr_no"),
+                            vrDate = o.text("vr_date").take(10),
+                            manualVoucherNo = o.text("manual_voucher_no"),
+                            particulars = o.text("particulars"),
+                            amount = o.num("amount") ?: 0.0,
+                        )
+                    },
+                    total = payload.num("total") ?: 0.0,
+                )
+            )
+        }
+    }
+
+    /**
+     * The kits against the issues over a range (`reports/amenity-variance`), as
+     * the web's amenityRead (reportSlice.tsx:97-108). Not refused on a property
+     * that lets no rooms: the tagging half still answers.
+     */
+    suspend fun fetchAmenityVariance(
+        from: String,
+        to: String,
+        branchId: Long?,
+    ): Resource<HotelAmenityVariance> = withContext(ioDispatcher) {
+        guarded {
+            val payload = read(
+                path = "hotel-setup/reports/amenity-variance",
+                params = branchParams(branchId) + mapOf("from" to from, "to" to to),
+                denied = "You do not have permission to see hotel reports.",
+                fallback = "The amenity report could not be read.",
+            ).let { if (it is Resource.Error) return@guarded it else (it as Resource.Success).data }
+            val coverage = payload.obj("coverage")
+            val issues = payload.obj("issues")
+            Resource.Success(
+                HotelAmenityVariance(
+                    days = payload.int("days") ?: 0,
+                    roomNights = coverage?.int("room_nights") ?: 0,
+                    guestNights = coverage?.int("guest_nights") ?: 0,
+                    kits = coverage?.int("kits") ?: 0,
+                    issuesValue = issues?.num("value") ?: 0.0,
+                    issuesCount = issues?.int("count") ?: 0,
+                    taggedPct = issues?.num("tagged_pct") ?: 0.0,
+                    taggedValue = issues?.num("tagged_value") ?: 0.0,
+                    caveats = payload.get("caveats")?.takeIf { it.isJsonArray }?.asJsonArray
+                        ?.mapNotNull { it.takeIf { e -> e.isJsonPrimitive }?.asString }.orEmpty(),
+                    rows = payload.arr("rows").map { o ->
+                        HotelAmenityVarianceRow(
+                            itemName = o.text("item_name"),
+                            basis = o.text("basis"),
+                            unitName = o.text("unit_name"),
+                            expected = o.num("expected") ?: 0.0,
+                            issued = o.num("issued") ?: 0.0,
+                            variance = o.num("variance") ?: 0.0,
+                            variancePct = o.num("variance_pct"),
+                        )
+                    },
+                    byBooking = issues?.arr("by_booking").orEmpty().map { o ->
+                        HotelAmenityEventRow(
+                            bookingNo = o.text("booking_no"),
+                            bookerName = o.text("booker_name"),
+                            date = o.text("date").take(10),
+                            issues = o.int("issues") ?: 0,
+                            value = o.num("value") ?: 0.0,
+                        )
+                    },
+                    issuesNote = issues?.text("note").orEmpty(),
                 )
             )
         }

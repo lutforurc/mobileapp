@@ -41,8 +41,11 @@ fun AddCategoryScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set for `products/category/edit/{id}`: the same form opens on that category. */
+    categoryId: String? = null,
     viewModel: AddCategoryViewModel = viewModel(
-        factory = AddCategoryViewModel.provideFactory(LocalContext.current)
+        key = "category-${categoryId ?: "new"}",
+        factory = AddCategoryViewModel.provideFactory(LocalContext.current, categoryId)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,7 +70,7 @@ fun AddCategoryScreen(
     }
 
     AuthenticatedShell(
-        title = "Add Category",
+        title = if (state.isEditMode) "Edit Category" else "Add Category",
         currentRoute = Routes.PRODUCTS,
         navController = navController,
         onLogout = onLogout,
@@ -95,7 +98,7 @@ fun AddCategoryScreen(
                     caption = "Category Description",
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!state.canSave) {
+                if (!state.canSave && !state.isSaving && !state.isLoading) {
                     Text(
                         text = "Category Name and Description are required.",
                         style = MaterialTheme.typography.bodySmall,
@@ -103,7 +106,7 @@ fun AddCategoryScreen(
                     )
                 }
                 PrimaryButton(
-                    text = "Save Category",
+                    text = if (state.isEditMode) "Update Category" else "Save Category",
                     onClick = viewModel::save,
                     enabled = state.canSave,
                     isLoading = state.isSaving,

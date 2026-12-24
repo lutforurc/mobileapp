@@ -831,6 +831,14 @@ object BranchForm {
                     description = "Real-estate Cash Payment shows the party's Previous Balance and a Discount field. Off, the screen keeps its Voucher Note.",
                 ),
                 BranchField.Toggle(
+                    "daily_book_show_bank_balance", "Show Closing Bank Balance?",
+                    description = "Shows the Closing Bank Balance table on the Daily Account Book, on screen and on paper.",
+                ),
+                BranchField.Toggle(
+                    "daily_book_show_mobile_balance", "Show Mobile Bank Balance?",
+                    description = "Shows the Mobile Bank Balance table on the Daily Account Book, on screen and on paper.",
+                ),
+                BranchField.Toggle(
                     "need_demo_tutorial", "Need Demo Tutorial?",
                     description = "Offers the guided walkthrough to users of this branch. Turn off once the staff know their way around.",
                 ),
@@ -929,6 +937,10 @@ object BranchForm {
             adminOnly = true,
             fields = listOf(
                 BranchField.Toggle(
+                    "invoice_module", "Invoice Module?",
+                    description = "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice.",
+                ),
+                BranchField.Toggle(
                     "import_module", "Import Module?",
                     description = "Shows the Import menu: import files from PI and LC to clearing, with landed cost.",
                 ),
@@ -985,6 +997,10 @@ object BranchForm {
                     description = "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
                 ),
                 BranchField.Toggle(
+                    "reseller_dashboard_module", "Reseller Dashboard Module?",
+                    description = "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission.",
+                ),
+                BranchField.Toggle(
                     "business_insights_module", "Business Insights Module?",
                     description = "Shows the Business Insights page under Dashboard: graphs of sales, profit, cash, dues and stock.",
                 ),
@@ -1024,6 +1040,15 @@ object BranchForm {
                 BranchField.Text(
                     "registration_alert_mobile", "Alert Mobile Number(s)", KeyboardType.Phone,
                     description = "Separate several with commas. Left empty, no SMS is sent however the switch is set.",
+                ),
+                // Web AddBranch.tsx:4432-4460.
+                BranchField.Toggle(
+                    "self_signup_enabled", "Open new registration?",
+                    description = "On by default. On: the Register page asks for a mobile number and password, sends one code, then the company form. Off (switched off here): the old long form runs, and nobody new can come in through Google.",
+                ),
+                BranchField.Text(
+                    "google_client_id", "Google Client ID",
+                    description = "From Google Cloud Console (type: Web application). Left empty, the Continue with Google button is not shown.",
                 ),
             ),
         ),
@@ -1247,6 +1272,7 @@ object BranchForm {
     val onWhenUnset = listOf(
         "branch_transfer_module", "labour_module", "hrm_module",
         "requisition_module", "asset_module", "help_module",
+        "reseller_dashboard_module", "invoice_module",
         "ledger_show_product_details", "block_below_cost_sale", "show_sales_reference",
     )
 }

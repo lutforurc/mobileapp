@@ -49,6 +49,11 @@ import com.example.cashbookbd.data.repository.HotelEditSummary
 import com.example.cashbookbd.data.repository.HotelFolioRepository
 import com.example.cashbookbd.data.repository.HotelRepository
 import com.example.cashbookbd.data.repository.HotelRoom
+import com.example.cashbookbd.data.repository.HallAvailability
+import com.example.cashbookbd.data.repository.HallRow
+import com.example.cashbookbd.data.repository.HallSitting
+import com.example.cashbookbd.data.repository.HotelSetupRepository
+import com.example.cashbookbd.data.repository.HotelSitting
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
@@ -78,6 +83,10 @@ data class HotelBookingEditUiState(
     val roomsError: String? = null,
     val pickedRooms: Set<Long> = emptySet(),
     val pickedSeats: Set<Long> = emptySet(),
+    /** The halls inside the stay's dates (web BookingFormScreen.tsx:747-770); null = none on the property. */
+    val halls: HallAvailability? = null,
+    /** The sittings the edit keeps or adds; one left out is a sitting dropped. */
+    val pickedSittings: List<HotelSitting> = emptyList(),
     val bookerName: String = "",
     val bookerMobile: String = "",
     val adults: String = "",
@@ -99,6 +108,7 @@ class HotelBookingEditViewModel(
     private val repository: HotelFolioRepository,
     private val hotelRepository: HotelRepository,
     private val bookingId: Long,
+    private val hallRepository: HotelSetupRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HotelBookingEditUiState())
@@ -128,6 +138,7 @@ class HotelBookingEditViewModel(
                             checkOut = simpleDateOf(d.booking.checkOutDate),
                             pickedRooms = d.roomIds.toSet(),
                             pickedSeats = d.seatIds.toSet(),
+                            pickedSittings = d.sittings,
                             bookerName = d.booking.bookerName,
                             bookerMobile = d.booking.bookerMobile,
                             adults = d.statedAdults.toString(),
@@ -154,13 +165,23 @@ class HotelBookingEditViewModel(
         val s = _uiState.value
         val checkIn = s.checkIn ?: return
         val checkOut = s.checkOut ?: return
+        // The halls are read Arrival to Departure both included, whatever the rooms say.
+        loadHalls(checkIn.toApi(), checkOut.toApi())
         if (checkOut.toApi() <= checkIn.toApi()) {
             _uiState.update { it.copy(roomsError = "Check-out has to be after check-in.", availability = null) }
             return
         }
         _uiState.update { it.copy(isLoadingRooms = true, roomsError = null) }
         viewModelScope.launch {
-            when (val result = hotelRepository.fetchAvailability(checkIn.toApi(), checkOut.toApi())) {
+            when (
+                val result = hotelRepository.fetchAvailability(
+                    checkIn.toApi(),
+                    checkOut.toApi(),
+                    branchId = s.detail?.branchId,
+                    // Its own nights read as free, so its rooms can be kept (web BookingFormScreen.tsx:694-696).
+                    bookingId = bookingId,
+                )
+            ) {
                 is Resource.Success -> _uiState.update { it.copy(isLoadingRooms = false, availability = result.data) }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -170,6 +191,48 @@ class HotelBookingEditViewModel(
                     )
                 }
                 Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /** Quiet on failure: a property with no halls simply shows no hall section. */
+    private fun loadHalls(from: String, to: String) {
+        val repo = hallRepository ?: return
+        val branchId = _uiState.value.detail?.branchId
+        viewModelScope.launch {
+            when (val r = repo.fetchHalls(branchId = branchId, date = from, dateTo = to)) {
+                is Resource.Success -> _uiState.update { it.copy(halls = r.data) }
+                is Resource.Error -> _uiState.update {
+                    it.copy(halls = null, sessionExpired = it.sessionExpired || r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /**
+     * Add or drop one sitting: free, or one this booking holds or has ticked
+     * (web BookingFormScreen.tsx:886-910).
+     */
+    fun toggleSitting(hall: HallRow, cell: HallSitting) {
+        val own = _uiState.value.detail?.sittings.orEmpty().map { sittingKey(it) }.toSet()
+        _uiState.update { s ->
+            val key = "${hall.id}|${cell.slotId}|${hall.date}"
+            val chosen = s.pickedSittings.map { sittingKey(it) }.toSet()
+            when {
+                key in chosen -> s.copy(pickedSittings = s.pickedSittings.filterNot { sittingKey(it) == key }, summary = null)
+                cell.isFree || key in own -> s.copy(
+                    pickedSittings = s.pickedSittings + HotelSitting(
+                        resourceId = hall.id,
+                        slotId = cell.slotId,
+                        date = hall.date,
+                        hall = hall.displayName,
+                        sitting = cell.slot,
+                        rent = hall.rent ?: 0.0,
+                    ),
+                    summary = null,
+                )
+                else -> s
             }
         }
     }
@@ -227,9 +290,9 @@ class HotelBookingEditViewModel(
         return HotelBookingEdit(
             roomIds = s.pickedRooms.toList(),
             seatIds = s.pickedSeats.toList(),
-            // Echoed back untouched: the lists are the whole wanted shape, and a
-            // hall left out of them would be a hall dropped.
-            sittings = d.sittings,
+            // The lists are the whole wanted shape: a sitting left out is a
+            // sitting dropped, one added is held (web BookingFormScreen.tsx:998-1002).
+            sittings = s.pickedSittings,
             checkIn = s.checkIn?.toApi().orEmpty(),
             checkOut = s.checkOut?.toApi().orEmpty(),
             bookerName = s.bookerName,
@@ -246,7 +309,7 @@ class HotelBookingEditViewModel(
         val s = _uiState.value
         val d = s.detail ?: return "The booking has not loaded."
         if (s.bookerName.isBlank()) return "Whose booking is it? A name is needed."
-        if (!d.booking.isWalkIn && s.pickedRooms.isEmpty() && s.pickedSeats.isEmpty() && d.sittings.isEmpty()) {
+        if (!d.booking.isWalkIn && s.pickedRooms.isEmpty() && s.pickedSeats.isEmpty() && s.pickedSittings.isEmpty()) {
             return "A booking cannot be emptied. Cancel it instead — that gives the nights back and settles the money."
         }
         return null
@@ -310,6 +373,7 @@ class HotelBookingEditViewModel(
                     repository = HotelFolioRepository.get(context.applicationContext),
                     hotelRepository = ServiceLocator.provideHotelRepository(context.applicationContext),
                     bookingId = bookingId,
+                    hallRepository = HotelSetupRepository.get(context.applicationContext),
                 )
             }
         }
@@ -500,7 +564,7 @@ private fun EditBody(
                         }
                         if (detail.sittings.isNotEmpty()) {
                             if (isNotEmpty()) append(" ")
-                            append("Halls, kept as they are: ")
+                            append("Halls: ")
                             append(
                                 detail.sittings.joinToString(", ") { s ->
                                     listOf(s.hall, s.sitting, hotelDate(s.date)).filter { it.isNotBlank() }.joinToString(" ")
@@ -569,6 +633,31 @@ private fun EditBody(
                         onToggleSeat = { seatId -> viewModel.toggleSeat(room, seatId) },
                     )
                 }
+            }
+        }
+
+        // The halls inside the stay: add a sitting, or untick one to drop it
+        // (web BookingFormScreen.tsx:1633-1676).
+        val hallRows = state.halls?.halls.orEmpty()
+        if (hallRows.isNotEmpty()) {
+            item { HotelSectionTitle("Halls and function spaces", modifier = Modifier.padding(top = 6.dp)) }
+            item {
+                Text(
+                    text = "sold by the sitting, not by the night",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                )
+            }
+            val chosen = state.pickedSittings.map { sittingKey(it) }.toSet()
+            val ours = detail.sittings.map { sittingKey(it) }.toSet()
+            items(hallRows.size, key = { i -> "hall-${hallRows[i].id}-${hallRows[i].date}" }) { i ->
+                HallCard(
+                    hall = hallRows[i],
+                    chosen = chosen,
+                    onToggle = viewModel::toggleSitting,
+                    showDate = true,
+                    ours = ours,
+                )
             }
         }
 
@@ -770,3 +859,6 @@ private fun RoomPickRow(
         }
     }
 }
+
+/** One hall, one sitting, one day: the identity of a sitting (web sittingKey). */
+private fun sittingKey(s: HotelSitting): String = "${s.resourceId}|${s.slotId}|${s.date}"

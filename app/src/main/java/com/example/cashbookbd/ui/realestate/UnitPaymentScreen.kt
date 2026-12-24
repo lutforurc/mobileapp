@@ -161,6 +161,8 @@ class UnitPaymentViewModel(
     private val paymentId: String?,
     private val repository: UnitSalePaymentRepository,
     private val reportRepository: ReportRepository,
+    /** A sale to start on — reached from the layout popup's Payment Entry. */
+    private val preselectSaleId: Long? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UnitPaymentUiState(paymentId = paymentId))
@@ -198,6 +200,7 @@ class UnitPaymentViewModel(
                         paymentDate = it.paymentDate.ifBlank { defaultDate },
                     )
                 }
+                preselectSaleId?.takeIf { _uiState.value.selectedSale == null }?.let { preselectSale(it) }
                 return@launch
             }
 
@@ -239,6 +242,34 @@ class UnitPaymentViewModel(
     )
 
     // ---- Unit Sale picker (ADD mode) ----
+
+    /**
+     * Picks the sale the layout popup was opened on (web
+     * UnitSalePaymentEntry.tsx:145-280): its summary gives the picker its
+     * label, and the due fills the amount, as a hand pick would.
+     */
+    private suspend fun preselectSale(saleId: Long) {
+        when (val result = repository.getSummary(saleId)) {
+            is Resource.Success -> {
+                val s = result.data
+                val label = listOf(s.unitLabel, s.customerName).filter { it.isNotBlank() }
+                    .joinToString(" - ").ifBlank { "Sale #$saleId" }
+                onSaleSelected(
+                    UnitSaleOption(
+                        id = saleId,
+                        label = label,
+                        customerName = s.customerName,
+                        customerMobile = s.customerMobile,
+                        dueAmount = s.dueAmount,
+                    ),
+                )
+            }
+            is Resource.Error -> _uiState.update {
+                it.copy(sessionExpired = it.sessionExpired || result.isUnauthorized)
+            }
+            Resource.Loading -> Unit
+        }
+    }
 
     fun onSaleQueryChanged(query: String) = _uiState.update { it.copy(saleQuery = query) }
 
@@ -417,13 +448,14 @@ class UnitPaymentViewModel(
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
-        fun provideFactory(context: Context, paymentId: String?) = viewModelFactory {
+        fun provideFactory(context: Context, paymentId: String?, saleId: Long? = null) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 UnitPaymentViewModel(
                     paymentId = paymentId,
                     repository = ServiceLocator.provideUnitSalePaymentRepository(appContext),
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
+                    preselectSaleId = saleId,
                 )
             }
         }
@@ -444,11 +476,13 @@ fun UnitPaymentScreen(
     onLogout: () -> Unit,
     paymentId: String? = null,
     modifier: Modifier = Modifier,
+    /** From the layout popup: the sale to take the payment against (add only). */
+    saleId: Long? = null,
 ) {
     val context = LocalContext.current
     val viewModel: UnitPaymentViewModel = viewModel(
-        key = paymentId ?: "add",
-        factory = UnitPaymentViewModel.provideFactory(context, paymentId),
+        key = paymentId ?: ("add" + (saleId?.let { "-$it" } ?: "")),
+        factory = UnitPaymentViewModel.provideFactory(context, paymentId, saleId?.takeIf { paymentId == null }),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

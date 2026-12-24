@@ -42,11 +42,26 @@ class DashboardViewModel(
     private val dashboardKey: String = if (isConstruction) "construction" else "normal"
     private val branchId: Long? = sessionManager.state.value.settings?.branchId
 
+    /**
+     * The layout record in use: the web saves Trading and Real Estate under
+     * their own keys, so it moves there once current-branch says which it is.
+     */
+    private var prefsKey: String = dashboardKey
+
     /** The user's layout: widget order, hidden ids, density. */
     val widgetPrefs = prefsRepository?.state
 
     private val _uiState = MutableStateFlow(
-        DashboardUiState(isConstruction = isConstruction, cardsKey = dashboardKey),
+        DashboardUiState(
+            isConstruction = isConstruction,
+            cardsKey = dashboardKey,
+            extras = DashboardExtras(
+                canSeeInterBranch = com.example.cashbookbd.session.Permissions.hasAll(
+                    sessionManager.state.value.settings?.permissions,
+                    listOf("interbranch.transfer.view", "interbranch.transfer.dashboard"),
+                ),
+            ),
+        ),
     )
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
@@ -112,18 +127,93 @@ class DashboardViewModel(
                 else -> dashboardKey
             }
             _uiState.update {
-                it.copy(heading = english, headingLocal = local, isLodging = lodging, cardsKey = cardsKey)
+                it.copy(
+                    heading = english, headingLocal = local, isLodging = lodging, cardsKey = cardsKey,
+                    extras = it.extras.copy(isHeadOffice = branch.jStr("branch_types_id").toDoubleOrNull()?.toInt() == 1),
+                )
+            }
+            if (cardsKey != prefsKey && (cardsKey == "trading" || cardsKey == "real-estate")) {
+                prefsKey = cardsKey
+                prefsRepository?.load(prefsKey, branchId)
+            }
+            if (!lodging) loadExtras()
+        }
+    }
+
+    /** Picks the page's date range (web DashboardRangeBar) and re-reads what it ranges. */
+    fun setRange(range: DashboardRange) {
+        _uiState.update { it.copy(extras = it.extras.copy(range = range)) }
+        loadExtras()
+    }
+
+    private var extrasJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * The cards fed by their own endpoints, each failure leaving its card out
+     * (the web's rule). Same parameters as the web: branch_id, from/to for
+     * the ranged ones, month/year for the inter-branch card.
+     */
+    private fun loadExtras() {
+        val api = webApi ?: return
+        val branch = branchId?.toString() ?: return
+        extrasJob?.cancel()
+        extrasJob = viewModelScope.launch {
+            val state = _uiState.value
+            val ex = state.extras
+            val ranged = mapOf("from" to ex.range.from, "to" to ex.range.to, "branch_id" to branch)
+            suspend fun read(path: String, params: Map<String, String>) =
+                (api.get(path, params) as? Resource.Success)?.data?.jPayload()
+            when (state.cardsKey) {
+                "trading" -> {
+                    val p = read("trading/reports/dashboard", ranged)
+                    _uiState.update { it.copy(extras = it.extras.copy(trading = p, settled = true)) }
+                }
+                "real-estate" -> {
+                    val p = read("real-estate/reports/dashboard", ranged)
+                    _uiState.update { it.copy(extras = it.extras.copy(realEstate = p, settled = true)) }
+                }
+            }
+            val cash = read("dashboard/cash-book", ranged)
+            _uiState.update { it.copy(extras = it.extras.copy(cash = cash)) }
+            if (ex.isHeadOffice) {
+                val branches = read("dashboard/branches", emptyMap())
+                _uiState.update { it.copy(extras = it.extras.copy(branches = branches)) }
+            }
+            if (ex.canSeeInterBranch) {
+                val now = java.util.Calendar.getInstance()
+                val inter = read(
+                    "dashboard/inter-branch-transfers",
+                    mapOf(
+                        "branch_id" to branch,
+                        "month" to (now.get(java.util.Calendar.MONTH) + 1).toString(),
+                        "year" to now.get(java.util.Calendar.YEAR).toString(),
+                    ),
+                )
+                _uiState.update { it.copy(extras = it.extras.copy(interBranch = inter)) }
             }
         }
     }
 
     /** The widget ids this dashboard can arrange (mobile has no chart cards). */
-    fun declaredWidgets(): List<String> = if (isConstruction) {
-        // The KPI band is arrangeable here too now that construction has its
-        // own two tiles — the web put it at the head of its list (863f16b).
-        listOf("kpi-row", "summary", "top-purchase", "receive-details")
-    } else {
-        listOf("kpi-row", "summary", "due-aging", "low-stock", "top-sales", "top-purchase")
+    fun declaredWidgets(): List<String> = declaredFor(_uiState.value)
+
+    /** The web's widget lists per dashboard, less what this user cannot be shown. */
+    internal fun declaredFor(state: DashboardUiState): List<String> {
+        val all = when {
+            state.cardsKey == "trading" -> DashboardExtraWidgets.trading
+            state.cardsKey == "real-estate" -> DashboardExtraWidgets.realEstate
+            // The KPI band is arrangeable here too now that construction has its
+            // own two tiles — the web put it at the head of its list (863f16b).
+            isConstruction -> listOf("all-branches", "kpi-row", "summary", "summary-range", "inter-branch-transfers", "top-purchase", "receive-details")
+            else -> listOf(
+                "all-branches", "kpi-row", "summary", "summary-range", "inter-branch-transfers", "due-aging",
+                "payable-aging", "low-stock", "stock-value", "installments", "top-sales", "top-purchase",
+            )
+        }
+        return all.filter {
+            (it != "all-branches" || state.extras.isHeadOffice) &&
+                (it != "inter-branch-transfers" || state.extras.canSeeInterBranch)
+        }
     }
 
     private fun currentPrefs() =
@@ -132,7 +222,7 @@ class DashboardViewModel(
     fun toggleWidget(id: String) {
         val current = currentPrefs()
         val hidden = if (id in current.hidden) current.hidden - id else current.hidden + id
-        prefsRepository?.update(dashboardKey, branchId, current.copy(hidden = hidden))
+        prefsRepository?.update(prefsKey, branchId, current.copy(hidden = hidden))
     }
 
     fun moveWidget(id: String, up: Boolean) {
@@ -143,13 +233,13 @@ class DashboardViewModel(
         val to = if (up) from - 1 else from + 1
         if (from < 0 || to < 0 || to >= ids.size) return
         ids[from] = ids[to].also { ids[to] = ids[from] }
-        prefsRepository?.update(dashboardKey, branchId, current.copy(order = ids))
+        prefsRepository?.update(prefsKey, branchId, current.copy(order = ids))
     }
 
     fun setDensity(compact: Boolean) {
         val current = currentPrefs()
         prefsRepository?.update(
-            dashboardKey, branchId,
+            prefsKey, branchId,
             current.copy(
                 density = if (compact) {
                     com.example.cashbookbd.data.repository.DashboardPrefs.DENSITY_COMPACT
@@ -161,7 +251,7 @@ class DashboardViewModel(
     }
 
     fun resetLayout() = prefsRepository?.update(
-        dashboardKey, branchId, com.example.cashbookbd.data.repository.DashboardPrefs(),
+        prefsKey, branchId, com.example.cashbookbd.data.repository.DashboardPrefs(),
     ) ?: Unit
 
     /** Folds the month's top sold/purchased products into the loaded dashboard. */
@@ -200,7 +290,7 @@ class DashboardViewModel(
     /** Pull-to-refresh: keep the current content visible while re-fetching. */
     fun refresh() {
         fetch(isRefresh = true)
-        if (headingMissing) loadHeading()
+        if (headingMissing) loadHeading() else loadExtras()
     }
 
     private fun fetch(isRefresh: Boolean) {

@@ -2,6 +2,7 @@ package com.example.cashbookbd.ui.inventory
 
 import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,7 @@ import com.example.cashbookbd.data.repository.TransferComparison
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.LinkButton
@@ -74,6 +76,13 @@ private const val STATUS_MISMATCH = 2
 private const val KEY_IN_TRANSIT = "inTransit"
 private const val KEY_MISMATCH = "mismatch"
 private const val KEY_RECEIVED = "received"
+
+/**
+ * The routes the row actions open (wired in AppNavigation): the Branch Issue
+ * form in edit mode, and the Branch Receive form against an issue.
+ */
+const val BRANCH_ISSUE_EDIT_ROUTE = "branch-transfer/edit"
+const val BRANCH_RECEIVE_AGAINST_ROUTE = "branch-transfer/receive"
 
 /** The status dropdown, named as the web names it. Receives have no in-transit. */
 private fun statusOptions(received: Boolean): List<SelectorOption> = buildList {
@@ -102,15 +111,40 @@ data class TransferListUiState(
     val comparingId: Long? = null,
     val comparison: TransferComparison? = null,
 
+    /** The signed-in user's branch: decides who may edit, delete or receive. */
+    val myBranchId: Long? = null,
+    /** Non-null shows the delete confirmation for that challan. */
+    val pendingDelete: TransferChallan? = null,
+    val deletingId: Long? = null,
+    /** A one-off toast (delete done / refused). */
+    val notice: String? = null,
+
     val sessionExpired: Boolean = false,
-)
+) {
+    /**
+     * The voucher belongs to the branch that raised it — on the issue list,
+     * the sending branch (web TransferList.tsx:372-377).
+     */
+    fun isOwnVoucher(challan: TransferChallan): Boolean =
+        tab == 0 && myBranchId != null && challan.fromBranchId == myBranchId
+
+    /** Edit only while nothing has been received (web TransferList.tsx:379-383). */
+    fun canEdit(challan: TransferChallan): Boolean =
+        isOwnVoucher(challan) && challan.status == STATUS_IN_TRANSIT
+
+    /** Only the destination branch receives, and only in transit (web TransferList.tsx:365-370). */
+    fun canReceive(challan: TransferChallan): Boolean =
+        tab == 0 && myBranchId != null && challan.toBranchId == myBranchId &&
+            challan.status == STATUS_IN_TRANSIT
+}
 
 class TransferListViewModel(
     private val repository: InventoryMovementRepository,
     initialTab: Int = 0,
+    myBranchId: Long? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(TransferListUiState(tab = initialTab))
+    private val _uiState = MutableStateFlow(TransferListUiState(tab = initialTab, myBranchId = myBranchId))
     val uiState: StateFlow<TransferListUiState> = _uiState.asStateFlow()
 
     init {
@@ -192,6 +226,37 @@ class TransferListViewModel(
         }
     }
 
+    fun askDelete(challan: TransferChallan) = _uiState.update { it.copy(pendingDelete = challan) }
+
+    fun cancelDelete() = _uiState.update { it.copy(pendingDelete = null) }
+
+    /**
+     * Deletes the confirmed challan (`warehouse/transfer/destroy/{id}`, web
+     * TransferList.tsx:117-145) and reloads. A refusal shows the server's reason.
+     */
+    fun confirmDelete() {
+        val challan = _uiState.value.pendingDelete ?: return
+        _uiState.update { it.copy(pendingDelete = null, deletingId = challan.id) }
+        viewModelScope.launch {
+            when (val result = repository.destroyTransfer(challan.id)) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(deletingId = null, notice = result.data) }
+                    load()
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        deletingId = null,
+                        notice = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun onNoticeShown() = _uiState.update { it.copy(notice = null) }
+
     fun onErrorShown() = _uiState.update { it.copy(error = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
@@ -203,6 +268,8 @@ class TransferListViewModel(
                         context.applicationContext,
                     ),
                     initialTab = initialTab,
+                    myBranchId = ServiceLocator.provideSessionManager(context.applicationContext)
+                        .state.value.settings?.branchId?.toLong(),
                 )
             }
         }
@@ -234,12 +301,40 @@ fun TransferListScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
             viewModel.onSessionExpiredHandled()
             onLogout()
         }
+    }
+    LaunchedEffect(state.notice) {
+        state.notice?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            viewModel.onNoticeShown()
+        }
+    }
+    // Back from an edit or a receive: the list reloads, so the change shows.
+    val returnedMessage = navController.currentBackStackEntry?.savedStateHandle
+        ?.getStateFlow<String?>(Routes.CREATED_MESSAGE, null)
+        ?.collectAsStateWithLifecycle()
+    LaunchedEffect(returnedMessage?.value) {
+        val message = returnedMessage?.value ?: return@LaunchedEffect
+        navController.currentBackStackEntry?.savedStateHandle?.set(Routes.CREATED_MESSAGE, null)
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        viewModel.load()
+    }
+
+    state.pendingDelete?.let { challan ->
+        AppAlertDialog(
+            title = "Delete this transfer?",
+            message = if (challan.vrNo.isNotBlank()) "Delete voucher ${challan.vrNo}?" else "Delete this transfer?",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::cancelDelete,
+            destructive = true,
+        )
     }
 
     AuthenticatedShell(
@@ -332,6 +427,13 @@ fun TransferListScreen(
                                 isComparing = state.comparingId == challan.id,
                                 comparison = state.comparison.takeIf { state.comparedId == challan.id },
                                 onToggle = { viewModel.toggleComparison(challan) },
+                                canEdit = state.canEdit(challan),
+                                canDelete = state.isOwnVoucher(challan),
+                                canReceive = state.canReceive(challan),
+                                isDeleting = state.deletingId == challan.id,
+                                onEdit = { navController.navigate("$BRANCH_ISSUE_EDIT_ROUTE/${challan.id}") },
+                                onDelete = { viewModel.askDelete(challan) },
+                                onReceive = { navController.navigate("$BRANCH_RECEIVE_AGAINST_ROUTE/${challan.id}") },
                             )
                         }
                     }
@@ -350,6 +452,13 @@ private fun ChallanCard(
     isComparing: Boolean,
     comparison: TransferComparison?,
     onToggle: () -> Unit,
+    canEdit: Boolean = false,
+    canDelete: Boolean = false,
+    canReceive: Boolean = false,
+    isDeleting: Boolean = false,
+    onEdit: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onReceive: () -> Unit = {},
 ) {
     val onScreen = MaterialTheme.colorScheme.onBackground
 
@@ -401,6 +510,19 @@ private fun ChallanCard(
                 onClick = onToggle,
                 enabled = !isComparing,
             )
+            // The sending branch edits (in transit only) and deletes its own
+            // voucher; the destination receives it (web TransferList.tsx:385-430).
+            if (canEdit || canDelete || canReceive) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (canEdit) LinkButton(text = "Edit", onClick = onEdit)
+                    if (canDelete) LinkButton(
+                        text = if (isDeleting) "Deleting…" else "Delete",
+                        onClick = onDelete,
+                        enabled = !isDeleting,
+                    )
+                    if (canReceive) LinkButton(text = "Receive", onClick = onReceive)
+                }
+            }
             if (isOpen && comparison != null) {
                 ComparisonTable(comparison)
             }

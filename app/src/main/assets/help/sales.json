@@ -2,7 +2,7 @@
   "sales-invoice": {
     "title": "বিক্রির ইনভয়েস তৈরি",
     "module": "Sales",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এই স্ক্রিনে পণ্য বিক্রির ইনভয়েস তৈরি হয়। ক্রেতা, পণ্য, পরিমাণ ও দাম দিয়ে লাইন যোগ করে Save চাপলে বিক্রি ও স্টক একসাথে লেখা হয়।",
@@ -10,7 +10,7 @@
       {
         "heading": "কী কী আগে থাকতে হবে",
         "steps": [
-          "Customer তালিকায় ক্রেতা থাকতে হবে। না থাকলে Select Customer-এর তালিকা থেকে “+ Add New Customer” দিয়ে যোগ করুন।",
+          "Customer তালিকায় ক্রেতা থাকতে হবে। না থাকলে Select Customer-এর পাশের মানুষের আইকন দিয়ে এখান থেকেই যোগ করুন (নিচে দেখুন)।",
           "Product তালিকায় পণ্য, তার দাম ও Warehouse থাকতে হবে।"
         ]
       },
@@ -39,14 +39,52 @@
         ]
       },
       {
+        "heading": "কোন ফর্ম খোলে (Forms Setup)",
+        "menu": "Admin → Company & Branch → Branch Settings → Edit → Forms Setup",
+        "steps": [
+          "Sales Invoice-এ Automatic, Both — choose per invoice, Elegant (Tiles), Smart (Electronics), Partner (Company Scheme), Essential (Trading) বা Standard (General) বাছা যায়।",
+          "Automatic রাখলে শাখার ব্যবসার ধরন ও Inventory System দেখে ফর্ম ঠিক হয়।",
+          "Smart, Essential আর Standard এই একই স্ক্রিনে নিজের ঘরগুলো নিয়ে খোলে; Elegant খোলে Tiles ফর্মে। Partner বাছলে Invoice → Sales চাপলে Company Scheme-এর বিক্রয় ফর্ম খোলে।",
+          "Sales Return ও Purchase Return-এর জন্যও আলাদা ঘর আছে (Automatic, Elegant বা Standard)।"
+        ]
+      },
+      {
         "heading": "বাটনগুলো",
         "steps": [
           "Add New — বর্তমান পণ্যের লাইনটি তালিকায় যোগ করে।",
           "Update — আগের লাইন বদলে লেখে।",
           "Save — পুরো ইনভয়েস লেখে।",
           "Reset — ফর্ম খালি করে নতুন ইনভয়েসের জন্য প্রস্তুত করে।",
-          "Print — ইনভয়েসের কাগজ বের করে।",
           "Home — ড্যাশবোর্ডে ফিরে যায়।"
+        ]
+      },
+      {
+        "heading": "নতুন গ্রাহক এখান থেকেই",
+        "steps": [
+          "Select Customer ঘরের পাশের মানুষের আইকন (Add New Customer) চাপুন।",
+          "পপআপে Customer Type, Name, Mobile Number, Select Area ও Address দিন (শাখার সেটিং-এ চাইলে Handle By Employee-ও)। Name, Mobile Number, Address ও Type আবশ্যক।",
+          "Save Customer চাপলে নতুন পার্টি সেভ হয় এবং সাথে সাথে এই ইনভয়েসে বসে যায়।"
+        ]
+      },
+      {
+        "heading": "Balance Summary",
+        "menu": "Admin → Company & Branch → Branch Settings → Edit → Show Balance Summary in Sales & Purchase Invoice",
+        "steps": [
+          "শাখার এই সুইচ চালু থাকলে ফর্মে একটি হিসাবের ঘর আসে: Previous Balance (পার্টির আগের ব্যালেন্স), Current Invoice, Discount ও Received Amount।",
+          "নিচে Total Tk.-এ এই বিলের পর পার্টির ব্যালেন্স কত দাঁড়াবে তা দেখায়। Save-এর আগে মিলিয়ে নিন।"
+        ]
+      },
+      {
+        "heading": "আগে লেখা কথা ফিরে পাওয়া",
+        "steps": [
+          "Notes ঘরে লিখতে শুরু করলে একটু পরে আগে লেখা মিলে যাওয়া নোট (৫টি পর্যন্ত) ঘরের নিচে আসে; চাপলে ঘরে বসে যায়।",
+          "Essential (Trading) ফর্মে Vehicle Number ঘরেও আগে লেখা গাড়ির নম্বর একইভাবে আসে।"
+        ]
+      },
+      {
+        "heading": "কে লিখেছেন, কে অনুমোদন করেছেন",
+        "steps": [
+          "পুরোনো ইনভয়েস Edit-এ খুললে ফর্মের নিচে Created: লেখকের নাম ও তারিখ-সময়, আর অনুমোদিত হলে Approved: অনুমোদনকারীর নাম দেখায়।"
         ]
       },
       {

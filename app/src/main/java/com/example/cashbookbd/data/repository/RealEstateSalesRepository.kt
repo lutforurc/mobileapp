@@ -617,6 +617,82 @@ class RealEstateSalesRepository(
         }
     }
 
+    // ---- Layout popup: a sold unit's Paid / Due ----------------------------
+
+    /**
+     * The sale behind a sold unit on the Layout (web FlatLayout.tsx:386-409):
+     * the unit's own sale id when the layout carries one, else the unit-sale
+     * picker searched by the customer's mobile / name / unit no and matched on
+     * the unit (or parking) id, then on the unit number in the sale's labels.
+     * Null when nothing matches.
+     */
+    suspend fun findSaleIdForUnit(
+        knownSaleId: Long?,
+        unitId: Int,
+        unitNo: String,
+        isParking: Boolean,
+        searchText: String,
+    ): Long? = withContext(ioDispatcher) {
+        if (knownSaleId != null && knownSaleId > 0) return@withContext knownSaleId
+        if (searchText.isBlank()) return@withContext null
+        try {
+            val response = reportApi.get(
+                "real-estate/unit-sale/ddl",
+                mapOf("q" to searchText.trim(), "page" to "1", "perPage" to "50", "per_page" to "50"),
+            )
+            val rows = response.jsonBody()?.obj("data")?.obj("data")?.arr("data")
+                ?.mapNotNull { it.objOrNull() }
+                .orEmpty()
+            val target = unitNo.trim().lowercase()
+            val match = rows.firstOrNull { row ->
+                val booking = row.obj("booking")
+                val payload = booking?.obj("payload")
+                val rowUnitId = if (isParking) {
+                    row.str("parking_id") ?: booking?.str("parking_id")
+                        ?: payload?.obj("parking")?.str("value") ?: row.obj("parking")?.str("id")
+                } else {
+                    row.str("unit_id") ?: booking?.str("unit_id")
+                        ?: payload?.obj("unit")?.str("value") ?: row.obj("unit")?.str("id")
+                }
+                val unitText = listOfNotNull(
+                    row.str("unit_label"), row.str("parking_label"),
+                    booking?.str("unit_label"), booking?.str("parking_label"), booking?.str("flat_label"),
+                    payload?.obj("unit")?.str("label"), payload?.obj("parking")?.str("label"),
+                ).joinToString(" ").lowercase()
+                (rowUnitId != null && rowUnitId.toDoubleOrNull()?.toLong() == unitId.toLong()) ||
+                    (target.isNotEmpty() && unitText.contains(target))
+            } ?: return@withContext null
+            match.long("id") ?: match.long("booking_id") ?: match.long("unit_sale_id") ?: match.long("sale_id")
+                ?: match.obj("booking")?.let { it.long("id") ?: it.long("booking_id") }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Paid and Due of one sale, read the way the web popup reads the summary
+     * (FlatLayout.tsx:441-467): the first key present under `amounts` (or at
+     * the top), Paid falling back to total − due. Nulls when unknown.
+     */
+    suspend fun fetchPaidDue(saleId: Long): Pair<Double?, Double?> = withContext(ioDispatcher) {
+        try {
+            val response = reportApi.get("real-estate/unit-sale/summary/$saleId", emptyMap())
+            val d = response.jsonBody()?.obj("data") ?: return@withContext null to null
+            val amounts = d.obj("amounts")
+            fun pick(keys: List<String>): Double? = keys.firstNotNullOfOrNull { k ->
+                (amounts?.get(k) ?: d.get(k))?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }
+                    ?.asString?.replace(",", "")?.trim()?.toDoubleOrNull()
+            }
+            val due = pick(listOf("due_amount", "balance_amount", "due"))
+            val paid = pick(listOf("paid_amount", "total_paid", "received_amount", "payment_amount", "paid"))
+                ?: pick(listOf("total_amount", "grand_total", "sale_amount"))
+                    ?.let { total -> due?.let { maxOf(total - it, 0.0) } }
+            paid to due
+        } catch (e: Exception) {
+            null to null
+        }
+    }
+
     // ---- Schedule create / saved schedule / update ------------------------
 
     /** `POST real-estate/unit-sale/installment-create` — writes installment rows only. */

@@ -35,7 +35,7 @@
   "bank-payment": {
     "title": "ব্যাংক পরিশোধ",
     "module": "Payment",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এই স্ক্রিনে ব্যাংক থেকে টাকা দেওয়া হলে সেটি লেখা হয়। ব্যাংক হিসাব আর যে খাতে টাকা গেল, দুটো আলাদা করে বাছতে হয়।",
@@ -48,7 +48,8 @@
           "Bank Payment Account থেকে ব্যাংক হিসাব নির্বাচন করুন।",
           "Select Transaction Account থেকে যে খাতে টাকা যাচ্ছে সেটি নির্বাচন করুন।",
           "Enter Remarks ও Amount (Tk.) পূরণ করুন।",
-          "Add New চেপে তালিকায় যোগ করুন, তারপর Save চাপুন।"
+          "Add New চেপে তালিকায় যোগ করুন, তারপর Save চাপুন।",
+          "Select Order (Optional) ঘর আসে শুধু Trading শাখায় (Tiles শাখায় নয়)। অন্তত ৩টি অক্ষর লিখলে অর্ডার খোঁজে; অর্ডার নম্বর ও গ্রাহকের নাম দেখায়। অর্ডার বাছলে Select Transaction Account নিজে থেকেই সেই অর্ডারের খাতে বসে ও লক হয় — নিচে লেখা থাকে The order sets the account. Clear the order to change it. খাত বদলাতে অর্ডারটি মুছে দিন।"
         ]
       },
       {

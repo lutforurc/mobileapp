@@ -502,9 +502,6 @@ data class ReportConfig(
     }
 }
 
-/** Any of these opens the HRM attendance pages, mirroring the web sidebar. */
-private val HRM_ATTENDANCE_PERMISSIONS = listOf("attendance.view", "employee.view")
-
 /** Attendance status filter shared by the HRM attendance reports. */
 private val HRM_STATUS_CHOICES = listOf(
     ReportChoice("All Status", ""),
@@ -2187,7 +2184,7 @@ object ReportMenu {
             title = "Attendance Report",
             routeName = "HrmAttendanceReport",
             webPath = "/hrms/attendance/report",
-            anyOf = HRM_ATTENDANCE_PERMISSIONS,
+            anyOf = listOf("hrm.attendance.report.view"),
             endpointKey = "hrmAttendanceReport",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -2211,7 +2208,7 @@ object ReportMenu {
             title = "Audit History",
             routeName = "HrmAuditHistory",
             webPath = "/hrms/attendance/audit-history",
-            anyOf = HRM_ATTENDANCE_PERMISSIONS,
+            anyOf = listOf("hrm.attendance.audit.view"),
             endpointKey = "hrmAuditHistory",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -2262,7 +2259,7 @@ object ReportMenu {
             title = "Attendance Alerts",
             routeName = "HrmAttendanceAlerts",
             webPath = "/hrms/attendance/exception-reports",
-            anyOf = HRM_ATTENDANCE_PERMISSIONS,
+            anyOf = listOf("hrm.attendance.exception.view"),
             endpointKey = "hrmAttendanceReport",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -2287,7 +2284,7 @@ object ReportMenu {
             title = "Employee Attendance",
             routeName = "HrmEmployeeAttendance",
             webPath = "/hrms/attendance/employee-report",
-            anyOf = HRM_ATTENDANCE_PERMISSIONS,
+            anyOf = listOf("hrm.attendance.employee.view"),
             endpointKey = "hrmAttendanceReport",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -2320,7 +2317,7 @@ object ReportMenu {
             title = "Loan Balance",
             routeName = "HrmLoanBalance",
             webPath = "/accounts/employee-loan/balance",
-            anyOf = listOf("hrm.loan.create"),
+            anyOf = listOf("employee.loan.balance.view"),
             endpointKey = "hrmLoanBalance",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_ONLY,
@@ -2396,7 +2393,7 @@ object ReportMenu {
             title = "Salary Mismatch",
             routeName = "HrmSalaryMismatch",
             webPath = "/reports/hrm-mismatch-payment",
-            anyOf = listOf("salary.sheet.view"),
+            anyOf = listOf("hrm.mismatch.payment.view"),
             endpointKey = "hrmMismatchPayment",
             method = ReportMethod.GET,
             filterType = ReportFilterType.BRANCH_DATE_RANGE,
@@ -2419,15 +2416,15 @@ object ReportMenu {
             ),
             // vr_no and the comma-joined amounts are labels, not amounts.
             textColumns = listOf("vr_no", "amounts", "remarks"),
-            // The web's per-row "Clear" (delete duplicate deduction) is a
-            // destructive admin action and stays web-only for now.
+            // Web route gate App.tsx:2097. The web's per-row "Clear" needs a row
+            // action the generic engine lacks (HrmRepository.mismatchClear is ready).
         ),
         ReportConfig(
             key = "hrmBonusReports",
             title = "Bonus Reports",
             routeName = "HrmBonusReports",
             webPath = "/hrms/festival-bonus",
-            anyOf = listOf("salary.generate", "salary.sheet.view"),
+            anyOf = listOf("festival.bonus.view"),
             endpointKey = "hrmBonusSheet",
             method = ReportMethod.POST,
             filterType = ReportFilterType.BRANCH_YEAR,
@@ -2437,13 +2434,14 @@ object ReportMenu {
             section = ReportConfig.SECTION_HRM,
             // main_trx is a nested relation object; payment_year duplicates the
             // year filter; serial_no is appended last server-side (the engine's
-            // own # column numbers). The Update/Payment actions stay web-only.
+            // own # column numbers). Web route gate App.tsx:2094. The Update and
+            // Payment row actions need a native screen (HrmRepository has the calls).
             hiddenColumns = listOf("main_trx_id", "main_trx", "payment_year", "serial_no"),
             monthColumns = listOf("payment_month"),
             // The web's order: title before month.
             columnOrder = listOf(
                 "bonus_title", "payment_month", "total_employee",
-                "bonus_amount", "payment_amount",
+                "bonus_amount", "payment_amount", "due",
             ),
             columnLabels = mapOf(
                 "bonus_title" to "Bonus Title",
@@ -2451,7 +2449,10 @@ object ReportMenu {
                 "total_employee" to "Employees",
                 "bonus_amount" to "Bonus Amount",
                 "payment_amount" to "Paid",
+                "due" to "Due",
             ),
+            // The web's Due column (FestivalBonus.tsx:262-274): bonus minus paid.
+            rowAugment = ::augmentBonusDueRow,
         ),
         // The web's LeaveBalance (Attendance tab): per employee per leave type,
         // the year's quota, taken and remaining. GET year/branch_id/employee_id,
@@ -2857,6 +2858,14 @@ object ReportMenu {
  * outstanding, "-" when nothing is outstanding. Collection over 13% is grade A,
  * over 7% B, else C; sales over 4,00,000 A, from 2,00,000 B, else C.
  */
+/** Web FestivalBonus.tsx:262-274: Due = bonus_amount - payment_amount, "-" when none. */
+internal fun augmentBonusDueRow(row: com.google.gson.JsonObject) {
+    fun num(key: String): Double =
+        row.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.toDoubleOrNull() ?: 0.0
+    val due = num("bonus_amount") - num("payment_amount")
+    if (due > 0) row.addProperty("due", due) else row.addProperty("due", "-")
+}
+
 internal fun augmentEmployeeCollectionRow(row: com.google.gson.JsonObject) {
     fun num(key: String): Double =
         row.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.replace(",", "")?.toDoubleOrNull() ?: 0.0

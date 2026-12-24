@@ -95,4 +95,7 @@ data class ApiLedgerRowDto(
     @SerializedName("edit_screen") val editScreen: String? = null,
     /** The invoice form that wrote the voucher ("order" / "tiles"); null on older vouchers. */
     @SerializedName("invoice_workflow") val invoiceWorkflow: String? = null,
+    /** main_trx_master id (ReportsController ledgerApi) — the approve pair keys on it. */
+    @SerializedName("mtm_id") val mtmId: Long? = null,
+    @SerializedName("mid") val mid: Long? = null,
 )

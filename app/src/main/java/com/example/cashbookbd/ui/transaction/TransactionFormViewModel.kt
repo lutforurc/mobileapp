@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jNum
+import com.example.cashbookbd.core.jPayload
+import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.SelectorRepository
 import com.example.cashbookbd.data.repository.TransactionRepository
@@ -37,6 +40,8 @@ class TransactionFormViewModel(
     private val webApi: com.example.cashbookbd.data.remote.WebApi? = null,
     /** The session settings — read for the branch's Tiles trade signal. */
     private val settings: com.example.cashbookbd.session.Settings? = null,
+    /** The order search for the bank forms' "Select Order (Optional)". */
+    private val invoiceRepository: com.example.cashbookbd.data.repository.InvoiceRepository? = null,
 ) : ViewModel() {
 
     private val spec = TransactionForms.byKey(txnKey)
@@ -71,11 +76,23 @@ class TransactionFormViewModel(
         // and Payment now (web 2e55deb1; the corner reads the current branch's flag).
         val api = webApi
         viewModelScope.launch {
-            if (trackedContext != null && api != null) {
+            // Branch Setup -> Forms Setup first: Elegant is the tiles screen,
+            // Standard the generic one; Automatic asks the branch (web
+            // BankReceivedIndex.tsx:30-44, BankPaymentIndex.tsx:33-41).
+            val preferred = bankPreferredVariant()
+            if (trackedContext != null && preferred == "tiles") {
+                _uiState.update { it.copy(isTiles = true) }
+            } else if (trackedContext != null && preferred.isEmpty() && api != null) {
                 val branch = com.example.cashbookbd.ui.invoice.CurrentBranchCache.load(api)
                 if (com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(settings, branch)) {
                     _uiState.update { it.copy(isTiles = true) }
                 }
+            }
+            // The order box: the generic bank screen on a Trading branch only
+            // (web useOrderFieldEnabled.ts branchUsesOrderField); the tiles
+            // screens have none.
+            if (trackedContext != null && !_uiState.value.isTiles && branchUsesOrderField()) {
+                _uiState.update { it.copy(showOrder = true) }
             }
             // Opened from a report's Edit (after the Tiles question, which
             // decides whether the voucher's discount shows).
@@ -83,9 +100,141 @@ class TransactionFormViewModel(
                 com.example.cashbookbd.transaction.TxnKind.BANK_RECEIVED -> VoucherEditTarget.BANK_RECEIVED
                 com.example.cashbookbd.transaction.TxnKind.BANK_PAYMENT -> VoucherEditTarget.BANK_PAYMENT
                 com.example.cashbookbd.transaction.TxnKind.EMPLOYEE_LOAN -> VoucherEditTarget.EMPLOYEE_LOAN
+                com.example.cashbookbd.transaction.TxnKind.JOURNAL -> VoucherEditTarget.JOURNAL
                 else -> null
             }
-            target?.let { VoucherEdit.take(it) }?.let { loadForEdit(it) }
+            if (target == VoucherEditTarget.JOURNAL) {
+                // A journal edits by its id (web Journal.tsx:58-63), handed over with the number.
+                val handedId = VoucherEdit.takeId(target)
+                VoucherEdit.take(target)?.let { loadJournalForEdit(it, handedId) }
+            } else {
+                target?.let { VoucherEdit.take(it) }?.let { loadForEdit(it) }
+            }
+        }
+    }
+
+    /** The Forms Setup choice for this bank screen: "tiles", "general" or "" (Automatic). */
+    private fun bankPreferredVariant(): String {
+        val received = when (spec?.kind) {
+            com.example.cashbookbd.transaction.TxnKind.BANK_RECEIVED -> true
+            com.example.cashbookbd.transaction.TxnKind.BANK_PAYMENT -> false
+            else -> return ""
+        }
+        val mode = if (received) settings?.receivedEntryMode else settings?.paymentEntryMode
+        if (mode == "unified") return ""
+        val choice = if (received) settings?.formVariantBankReceived else settings?.formVariantBankPayment
+        return choice.orEmpty().takeIf { it == "tiles" || it == "general" }.orEmpty()
+    }
+
+    /**
+     * web branchUsesOrderField: not head office (business type 1 or branch
+     * type 1), not a real-estate project branch (business type 9), and a
+     * Trading inventory system (4).
+     */
+    private fun branchUsesOrderField(): Boolean {
+        val s = settings ?: return false
+        if (s.businessTypeId == 1 || s.branchTypesId == 1 || s.businessTypeId == 9) return false
+        return s.inventorySystemId == 4
+    }
+
+    // ---- Bank "Select Order (Optional)" (web BankReceived.tsx:185-230) ----
+
+    /** Last order search results, so a picked option maps back to its full row. */
+    private var orderCache: Map<String, com.example.cashbookbd.ui.invoice.model.OrderOption> = emptyMap()
+
+    /**
+     * Received answers to a sale order (2), payment to a purchase (1) or stock
+     * (3) order (web BankReceived.tsx:690, BankPayment.tsx:675).
+     */
+    suspend fun searchOrders(query: String): Resource<List<SelectorOption>> {
+        val repo = invoiceRepository ?: return Resource.Success(emptyList())
+        return when (
+            val result = repo.searchOrders(query, orderType = if (trackedContext == "received") "2" else "1,3")
+        ) {
+            is Resource.Success -> {
+                orderCache = result.data.associateBy { it.id }
+                Resource.Success(
+                    result.data.map { SelectorOption(id = it.id, label = it.orderNumber, sublabel = it.customerName) }
+                )
+            }
+            is Resource.Error -> result
+            Resource.Loading -> Resource.Loading
+        }
+    }
+
+    /**
+     * Picking an order also says who the money is for: the account fills with
+     * the order's party, by id, or by an exact name match (web resolveOrderParty).
+     */
+    fun onOrderSelected(option: SelectorOption) {
+        val order = orderCache[option.id] ?: return
+        _uiState.update { it.copy(order = order) }
+        val partyId = order.partyId.trim()
+        if (partyId.isNotBlank()) {
+            onFieldSelected("account", TxnSelection(partyId, order.customerName))
+            return
+        }
+        val wanted = order.customerName.trim()
+        if (wanted.isEmpty()) return
+        viewModelScope.launch {
+            val result = ledgerRepository.searchLedgers(wanted)
+            if (result is Resource.Success) {
+                result.data.firstOrNull { it.name.trim().equals(wanted, ignoreCase = true) }
+                    ?.let { onFieldSelected("account", TxnSelection(it.id.toString(), it.name)) }
+            }
+        }
+    }
+
+    /** Clearing the order leaves the account alone: it may have been chosen on purpose. */
+    fun onOrderCleared() = _uiState.update { it.copy(order = null) }
+
+    /**
+     * A fresh bank voucher that answers to an order: the repository's body
+     * plus the voucher-level `purchaseOrderNumber` (web BankReceived.tsx:526-535),
+     * read back the same way (the voucher text at data.data).
+     */
+    private suspend fun postNewBankVoucherWithOrder(
+        received: Boolean,
+        endpoint: String,
+        bank: TxnSelection,
+        lines: List<com.example.cashbookbd.data.repository.CashVoucherLine>,
+        orderId: String,
+    ): Resource<String> {
+        val api = webApi ?: return Resource.Error("Something went wrong. Please try again.")
+        val tempId = System.currentTimeMillis()
+        val body = com.google.gson.JsonObject().apply {
+            addProperty("mtmId", "")
+            addProperty(if (received) "bankReceivedAccount" else "bankPaymentAccount", bank.id)
+            addProperty(if (received) "bankReceivedAccountName" else "bankPaymentAccountName", bank.name)
+            add("transactions", com.google.gson.JsonArray().apply {
+                lines.forEachIndexed { index, line ->
+                    add(com.google.gson.JsonObject().apply {
+                        addProperty("id", tempId + index)
+                        addProperty("mtmId", "")
+                        addProperty("account", line.account.id)
+                        addProperty("accountName", line.account.name)
+                        addProperty("remarks", line.remarks)
+                        addProperty("amount", line.amount)
+                        line.trackedProductId.toLongOrNull()?.let { addProperty("trackedProductId", it) }
+                    })
+                }
+            })
+            addProperty("purchaseOrderNumber", orderId)
+        }
+        return when (val r = api.post(endpoint, body)) {
+            is Resource.Success -> {
+                val voucher = r.data.get("data")?.takeIf { it.isJsonObject }?.asJsonObject?.get("data")?.let { d ->
+                    when {
+                        d.isJsonPrimitive -> d.asString
+                        d.isJsonArray && d.asJsonArray.size() > 0 -> d.asJsonArray[0].takeIf { it.isJsonPrimitive }?.asString
+                        else -> null
+                    }
+                }
+                val message = r.data.jStr("message").takeIf { it.isNotBlank() && it.toDoubleOrNull() == null }
+                Resource.Success(voucher ?: message ?: "Transaction saved successfully.")
+            }
+            is Resource.Error -> r
+            Resource.Loading -> Resource.Error("Something went wrong. Please try again.")
         }
     }
 
@@ -131,6 +280,13 @@ class TransactionFormViewModel(
                         editingVrNo = vrNo,
                         selections = v.bank?.let { b -> mapOf("bank" to b) } ?: it.selections,
                         lines = v.lines,
+                        // The order it answers to stays on it (web BankReceived.tsx:323-324).
+                        order = v.orderNumber.takeIf { o -> it.showOrder && o.isNotBlank() }?.let { o ->
+                            com.example.cashbookbd.ui.invoice.model.OrderOption(
+                                id = o, orderNumber = o, customerName = "",
+                                productName = "", rate = null, remainingQty = null,
+                            )
+                        },
                         discount = if (it.isTiles && v.discount > 0) v.discount.plain() else "",
                         instrumentNo = if (it.isTiles) v.manualVoucherNo else "",
                     )
@@ -140,6 +296,76 @@ class TransactionFormViewModel(
                 it.copy(editLoading = false, message = r.message, isError = true, sessionExpired = r.isUnauthorized)
             }
             Resource.Loading -> Unit
+        }
+    }
+
+    /** The journal being rewritten (its `main_trx_master` id); null on a fresh entry. */
+    private var journalEditId: Long? = null
+
+    /**
+     * Loads a journal for edit (web Journal.tsx:66-101): by the id the report
+     * row handed over, else the id the voucher lookup names for [vrNo].
+     */
+    private suspend fun loadJournalForEdit(vrNo: String, handedId: Long?) {
+        val api = webApi ?: return
+        _uiState.update { it.copy(editLoading = true, savedVoucherNo = null) }
+        val id = handedId?.takeIf { it > 0 } ?: run {
+            val body = com.google.gson.JsonObject().apply { addProperty("voucher_no", vrNo) }
+            (api.post("electronics/sales/invoice-print", body) as? Resource.Success)
+                ?.data?.jPayload()?.jStr("id")?.toLongOrNull()
+        }
+        if (id == null || id <= 0) {
+            _uiState.update {
+                it.copy(editLoading = false, message = "Open this journal from the Ledger to edit it.", isError = true)
+            }
+            return
+        }
+        when (val r = api.get("accounts/journal/edit/$id")) {
+            is Resource.Success -> {
+                val d = r.data.jPayload()
+                val payer = d.jStr("payer_code")
+                val receiver = d.jStr("receiver_code")
+                if (payer.isBlank() || receiver.isBlank()) {
+                    _uiState.update { it.copy(editLoading = false, message = "Could not load the journal.", isError = true) }
+                    return
+                }
+                journalEditId = id
+                val amount = d.jNum("amount")
+                _uiState.update {
+                    it.copy(
+                        editLoading = false,
+                        editingVrNo = d.jStr("vr_no").ifBlank { vrNo },
+                        selections = mapOf(
+                            "payer" to TxnSelection(payer, d.jStr("payer_label").ifBlank { payer }),
+                            "receiver" to TxnSelection(receiver, d.jStr("receiver_label").ifBlank { receiver }),
+                        ),
+                        amount = amount.plain(),
+                        remarks = d.jStr("note"),
+                    )
+                }
+            }
+            is Resource.Error -> _uiState.update {
+                it.copy(editLoading = false, message = r.message, isError = true, sessionExpired = r.isUnauthorized)
+            }
+            Resource.Loading -> Unit
+        }
+    }
+
+    /** accounts/journal/update/{id}: the web's payload (Journal.tsx:180-195). */
+    private suspend fun updateJournal(id: Long, state: TransactionFormUiState): Resource<String> {
+        val api = webApi ?: return Resource.Error("Something went wrong. Please try again.")
+        val body = com.google.gson.JsonObject().apply {
+            addProperty("payer_code", state.selections.getValue("payer").id)
+            addProperty("receiver_code", state.selections.getValue("receiver").id)
+            addProperty("amount", state.amount.toDoubleOrNull() ?: 0.0)
+            addProperty("note", state.remarks.trim())
+        }
+        return when (val r = api.post("accounts/journal/update/$id", body)) {
+            is Resource.Success -> Resource.Success(
+                r.data.jStr("message").ifBlank { "Journal updated successfully." }
+            )
+            is Resource.Error -> r
+            Resource.Loading -> Resource.Error("Something went wrong. Please try again.")
         }
     }
 
@@ -320,15 +546,32 @@ class TransactionFormViewModel(
         _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVoucherNo = null) }
         viewModelScope.launch {
             val loan = loanEdit
-            val result = if (state.isBankBatch) {
-                transactionRepository.submitBankVoucher(
-                    spec = currentSpec,
-                    bank = state.selections.getValue("bank"),
-                    lines = state.lines,
-                    tilesDiscount = if (state.isTiles) state.discount.toDoubleOrNull() ?: 0.0 else null,
-                    tilesInstrumentNo = if (state.isTiles) state.instrumentNo else null,
-                    edit = bankEdit,
-                )
+            val journalId = journalEditId
+            val result = if (journalId != null) {
+                updateJournal(journalId, state)
+            } else if (state.isBankBatch) {
+                // The order box's value, sent on every save from it, empty included:
+                // an absent order is how an update takes one off (web BankReceived.tsx:606-609).
+                val orderId = if (state.showOrder) state.order?.id.orEmpty() else null
+                val edit = bankEdit
+                if (edit == null && !orderId.isNullOrBlank()) {
+                    postNewBankVoucherWithOrder(
+                        received = currentSpec.kind == com.example.cashbookbd.transaction.TxnKind.BANK_RECEIVED,
+                        endpoint = currentSpec.endpoint,
+                        bank = state.selections.getValue("bank"),
+                        lines = state.lines,
+                        orderId = orderId,
+                    )
+                } else {
+                    transactionRepository.submitBankVoucher(
+                        spec = currentSpec,
+                        bank = state.selections.getValue("bank"),
+                        lines = state.lines,
+                        tilesDiscount = if (state.isTiles) state.discount.toDoubleOrNull() ?: 0.0 else null,
+                        tilesInstrumentNo = if (state.isTiles) state.instrumentNo else null,
+                        edit = if (orderId != null) edit?.copy(orderNumber = orderId) else edit,
+                    )
+                }
             } else if (loan != null) {
                 transactionRepository.updateEmployeeLoan(
                     loan = loan,
@@ -353,6 +596,7 @@ class TransactionFormViewModel(
                 // An update ends the edit; the next save is a fresh voucher.
                 bankEdit = null
                 loanEdit = null
+                journalEditId = null
             }
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -379,6 +623,7 @@ class TransactionFormViewModel(
                         discount = "",
                         instrumentNo = "",
                         trackedProduct = null,
+                        order = null,
                         lines = emptyList(),
                     )
                 }
@@ -414,6 +659,7 @@ class TransactionFormViewModel(
                     selectorRepository = ServiceLocator.provideSelectorRepository(appContext),
                     webApi = ServiceLocator.provideWebApi(appContext),
                     settings = ServiceLocator.provideSessionManager(appContext).state.value.settings,
+                    invoiceRepository = ServiceLocator.provideInvoiceRepository(appContext),
                 )
             }
         }

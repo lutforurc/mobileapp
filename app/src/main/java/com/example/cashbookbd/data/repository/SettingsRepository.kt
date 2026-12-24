@@ -86,6 +86,17 @@ class SettingsRepository(
                         ?.takeUnless { it == "false" }.orEmpty(),
                     receivedEntryMode = payload?.branch?.receivedEntryMode?.trim().orEmpty(),
                     paymentEntryMode = payload?.branch?.paymentEntryMode?.trim().orEmpty(),
+                    // meta() strings; a never-written one can arrive as "false".
+                    formVariantCashReceived = payload?.branch?.formVariantCashReceived.formVariant(),
+                    formVariantCashPayment = payload?.branch?.formVariantCashPayment.formVariant(),
+                    formVariantBankReceived = payload?.branch?.formVariantBankReceived.formVariant(),
+                    formVariantBankPayment = payload?.branch?.formVariantBankPayment.formVariant(),
+                    needCustomerHandleByEmployee = payload?.branch?.needCustomerHandleByEmployee?.trim() == "1",
+                    dayCloseReminder = payload?.dayCloseReminder?.takeIf { it.isJsonPrimitive }?.asString.isOnFlag(),
+                    serverTimeMs = payload?.serverTime?.takeIf { it.isJsonPrimitive }?.asString?.trim()
+                        ?.toDoubleOrNull()?.toLong(),
+                    serverTzOffsetMinutes = payload?.serverTzOffset?.takeIf { it.isJsonPrimitive }?.asString?.trim()
+                        ?.toDoubleOrNull()?.toInt(),
                     // Web: Number(company.year_closing_enabled) === 1.
                     yearClosingEnabled = payload?.company?.yearClosingEnabled?.trim()?.toDoubleOrNull() == 1.0,
                     userName = payload?.user?.name?.takeIf { it.isNotBlank() },
@@ -258,6 +269,10 @@ private fun resolveServerLanguage(
     val local = companyLocal?.trim()
     return if (!local.isNullOrEmpty() && !local.equals("en", ignoreCase = true)) local else "en"
 }
+
+/** A Forms Setup choice: "" (Automatic) for blank or a stray "false". */
+private fun String?.formVariant(): String =
+    this?.trim()?.lowercase()?.takeUnless { it == "false" || it == "0" }.orEmpty()
 
 /** The web's toBooleanFlag: true / "true" / 1 / "1" are on; anything else is off. */
 private fun String?.isOnFlag(): Boolean {

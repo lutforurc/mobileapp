@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.data.repository.HrmAttendanceRepository
 import com.example.cashbookbd.data.repository.HrmRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -81,6 +82,9 @@ private val YES_NO_OPTIONS = listOf(
     SelectorOption("1", "Yes"),
 )
 
+/** The web's blood groups, with no group as the first choice (web EmployeePhotoField.tsx:11-17). */
+private val BLOOD_GROUPS = listOf("A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-").map { SelectorOption(it, it) }
+
 /** The web form's three steps; each one is saved on its own (owner, 4 Dec 2026). */
 private val EMPLOYEE_STEPS = listOf("Personal Information", "Employment & Attendance", "Salary & Payroll")
 
@@ -104,6 +108,14 @@ data class EmployeeFormUiState(
     val qualification: String = "",
     val presentAddress: String = "",
     val permanentAddress: String = "",
+    val cardNo: String = "",
+    val selectedBloodGroup: SelectorOption? = null,
+    /** The photo on file (served path), and one just picked to upload on save. */
+    val photoPath: String = "",
+    val photoUri: android.net.Uri? = null,
+    val photoName: String? = null,
+    /** False only while editing and the extra fields above could not be read. */
+    val extrasLoaded: Boolean = employeeId == null,
 
     // Job
     val selectedBranch: SelectorOption? = null,
@@ -112,6 +124,13 @@ data class EmployeeFormUiState(
     val joiningDate: String = "",
     val selectedStatus: SelectorOption = STATUS_OPTIONS.first(),
     val selectedEmploymentType: SelectorOption = EMPLOYMENT_TYPES.first(),
+    // Optional: an employee may sit in no department and no grade (web EmployeeEdit.tsx:445-476).
+    val departments: List<HrmOption> = emptyList(),
+    val grades: List<HrmOption> = emptyList(),
+    val selectedDepartment: SelectorOption? = null,
+    val selectedGrade: SelectorOption? = null,
+    /** "Show in Attendance Register" (web manual_attendance, default Yes). */
+    val selectedManualAttendance: SelectorOption = YES_NO_OPTIONS.last(),
 
     // Salary
     val basicSalary: String = "",
@@ -155,6 +174,8 @@ data class EmployeeFormUiState(
 class EmployeeFormViewModel(
     private val employeeId: String?,
     private val hrmRepository: HrmRepository,
+    private val attendanceRepository: HrmAttendanceRepository,
+    private val appContext: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -183,8 +204,16 @@ class EmployeeFormViewModel(
             val bundle = (settings as Resource.Success).data
             val shifts = (hrmRepository.getShiftOptions() as? Resource.Success)?.data.orEmpty()
             val policies = (hrmRepository.getPolicyOptions() as? Resource.Success)?.data.orEmpty()
+            val (departments, grades) = (attendanceRepository.departmentsAndGrades() as? Resource.Success)?.data
+                ?: (emptyList<com.example.cashbookbd.data.repository.IdName>() to emptyList())
             _uiState.update {
-                it.copy(settings = bundle, shifts = shifts, policies = policies)
+                it.copy(
+                    settings = bundle,
+                    shifts = shifts,
+                    policies = policies,
+                    departments = departments.map { d -> HrmOption(d.id, d.name) },
+                    grades = grades.map { g -> HrmOption(g.id, g.name) },
+                )
             }
 
             if (employeeId == null) {
@@ -205,6 +234,10 @@ class EmployeeFormViewModel(
                 return@launch
             }
 
+            // Card, blood group, department, grade, register and photo (web
+            // EmployeeEdit.tsx:170-200), read before the form opens. If they
+            // cannot be read the save leaves them out, so nothing on file is blanked.
+            val extras = (attendanceRepository.employeeExtras(employeeId) as? Resource.Success)?.data
             when (val employee = hrmRepository.getEmployee(employeeId)) {
                 is Resource.Success -> {
                     val detail = employee.data
@@ -255,6 +288,22 @@ class EmployeeFormViewModel(
                             otRate = detail.otRate,
                             standardWorkMinutes = detail.standardWorkMinutes.ifBlank { "480" },
                         )
+                    }
+                    extras?.let { x ->
+                        _uiState.update {
+                            it.copy(
+                                extrasLoaded = true,
+                                cardNo = x.cardNo,
+                                selectedBloodGroup = BLOOD_GROUPS.firstOrNull { b -> b.id == x.bloodGroup },
+                                selectedDepartment = it.departments.firstOrNull { d -> d.id == x.departmentId }
+                                    ?.let { d -> SelectorOption(d.id, d.name) },
+                                selectedGrade = it.grades.firstOrNull { g -> g.id == x.gradeId }
+                                    ?.let { g -> SelectorOption(g.id, g.name) },
+                                selectedManualAttendance = YES_NO_OPTIONS.firstOrNull { o -> o.id == x.manualAttendance }
+                                    ?: YES_NO_OPTIONS.last(),
+                                photoPath = x.photoPath,
+                            )
+                        }
                     }
                 }
                 is Resource.Error -> _uiState.update {
@@ -375,6 +424,19 @@ class EmployeeFormViewModel(
                 addProperty("ot_rate", state.otRate.orZero())
                 addProperty("standard_work_minutes", state.standardWorkMinutes.trim().ifBlank { "480" })
                 addProperty("employee_serial", state.employeeSerial.orZero())
+                // Card No, Blood Group, Department, Grade and "Show in Attendance
+                // Register" (web EmployeeCreate.tsx:213-241, EmployeeEdit.tsx:264-274);
+                // a blank goes as null. Left out of an edit whose values were never read.
+                if (state.extrasLoaded) {
+                    fun nullable(key: String, value: String?) {
+                        if (value.isNullOrBlank()) add(key, JsonNull.INSTANCE) else addProperty(key, value.trim())
+                    }
+                    nullable("card_no", state.cardNo)
+                    nullable("blood_group", state.selectedBloodGroup?.id)
+                    nullable("department_id", state.selectedDepartment?.id)
+                    nullable("grade_id", state.selectedGrade?.id)
+                    addProperty("manual_attendance", state.selectedManualAttendance.id.toIntOrNull() ?: 1)
+                }
             }
 
             val result: Resource<String> = when (val id = state.savedId) {
@@ -389,12 +451,32 @@ class EmployeeFormViewModel(
                 else -> hrmRepository.saveEmployee(payload, id)
             }
 
+            // The photo goes up once the employee exists (web EmployeeEdit.tsx:280-287);
+            // a failed upload is said, and the saved employee stays saved.
+            var photoProblem: String? = null
+            val photoUri = state.photoUri
+            val photoOwner = _uiState.value.savedId
+            if (result is Resource.Success && photoUri != null && photoOwner != null) {
+                val part = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.example.cashbookbd.core.UriParts.part(appContext, photoUri, "photo")
+                }
+                val uploaded = part?.let { attendanceRepository.uploadEmployeePhoto(photoOwner, it) }
+                if (uploaded is Resource.Success) {
+                    _uiState.update { it.copy(photoUri = null, photoName = null, photoPath = uploaded.data.ifBlank { it.photoPath }) }
+                } else {
+                    photoProblem = (uploaded as? Resource.Error)?.message?.takeIf { it.isNotBlank() }
+                        ?.let { "Employee saved, but the photo could not be uploaded. $it" }
+                        ?: "Employee saved, but the photo could not be uploaded."
+                }
+            }
+
             when (result) {
                 is Resource.Success -> _uiState.update {
-                    if (it.isLastStep) {
-                        it.copy(isSaving = false, savedMessage = result.data)
-                    } else {
-                        it.copy(isSaving = false, currentStep = it.currentStep + 1, stepNotice = "Saved. Next step.")
+                    when {
+                        // Stay on the form so the photo can be tried again.
+                        photoProblem != null -> it.copy(isSaving = false, saveError = photoProblem)
+                        it.isLastStep -> it.copy(isSaving = false, savedMessage = result.data)
+                        else -> it.copy(isSaving = false, currentStep = it.currentStep + 1, stepNotice = "Saved. Next step.")
                     }
                 }
                 is Resource.Error -> _uiState.update {
@@ -409,14 +491,37 @@ class EmployeeFormViewModel(
         }
     }
 
+    /** A picked photo: JPG, PNG or WEBP of 3 MB or less (web EmployeePhotoField.tsx:19-20, 57-64). */
+    fun onPhotoPicked(uri: android.net.Uri) {
+        val resolver = appContext.contentResolver
+        val type = resolver.getType(uri).orEmpty()
+        val size = runCatching {
+            resolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
+        }.getOrNull() ?: -1L
+        if (type !in listOf("image/jpeg", "image/png", "image/webp") || size > 3L * 1024 * 1024) {
+            _uiState.update { it.copy(saveError = "Photo must be a JPG, PNG or WEBP image of 3 MB or less.", stepNotice = null) }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                photoUri = uri,
+                photoName = com.example.cashbookbd.core.UriParts.displayName(appContext, uri, "photo"),
+                saveError = null,
+            )
+        }
+    }
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
         fun provideFactory(context: Context, employeeId: String?) = viewModelFactory {
             initializer {
+                val app = context.applicationContext
                 EmployeeFormViewModel(
                     employeeId = employeeId,
-                    hrmRepository = ServiceLocator.provideHrmRepository(context.applicationContext),
+                    hrmRepository = ServiceLocator.provideHrmRepository(app),
+                    attendanceRepository = HrmAttendanceRepository(ServiceLocator.provideWebApi(app)),
+                    appContext = app,
                 )
             }
         }
@@ -522,6 +627,28 @@ private fun PersonalStep(state: EmployeeFormUiState, viewModel: EmployeeFormView
             }
         }
     }
+    // Card No and Blood Group beside each other, then the photo (web EmployeeEdit.tsx:347-365).
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            TextRow("Card No", state.cardNo, placeholder = "Enter card no") { value ->
+                viewModel.set { it.copy(cardNo = value) }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            StaticDropdownRow(
+                "Blood Group",
+                listOf(SelectorOption("", "Select blood group")) + BLOOD_GROUPS,
+                state.selectedBloodGroup,
+            ) { option -> viewModel.set { it.copy(selectedBloodGroup = option.takeIf { o -> o.id.isNotBlank() }) } }
+        }
+    }
+    com.example.cashbookbd.ui.hrm.employee.EmployeePhotoField(
+        photoPath = state.photoPath,
+        pickedUri = state.photoUri,
+        pickedName = state.photoName,
+        onPicked = viewModel::onPhotoPicked,
+    )
+    Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         OptionalDateField(
             label = "Date of Birth",
@@ -573,6 +700,24 @@ private fun EmploymentStep(state: EmployeeFormUiState, viewModel: EmployeeFormVi
         selected = state.selectedDesignation,
     ) { option -> viewModel.set { it.copy(selectedDesignation = option) } }
     Spacer(Modifier.height(12.dp))
+    // Optional, so each list starts with its "none" choice (web EmployeeEdit.tsx:445-476).
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+        Column(Modifier.weight(1f)) {
+            DropdownRow(
+                label = "Department (optional)",
+                options = listOf(HrmOption("", "No department")) + state.departments,
+                selected = state.selectedDepartment ?: SelectorOption("", "No department"),
+            ) { option -> viewModel.set { it.copy(selectedDepartment = option.takeIf { o -> o.id.isNotBlank() }) } }
+        }
+        Column(Modifier.weight(1f)) {
+            DropdownRow(
+                label = "Grade (optional)",
+                options = listOf(HrmOption("", "No grade")) + state.grades,
+                selected = state.selectedGrade ?: SelectorOption("", "No grade"),
+            ) { option -> viewModel.set { it.copy(selectedGrade = option.takeIf { o -> o.id.isNotBlank() }) } }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(Modifier.weight(1f)) {
             StaticDropdownRow("Status", STATUS_OPTIONS, state.selectedStatus) { option ->
@@ -597,6 +742,11 @@ private fun EmploymentStep(state: EmployeeFormUiState, viewModel: EmployeeFormVi
         options = state.shifts,
         selected = state.selectedShift,
     ) { option -> viewModel.set { it.copy(selectedShift = option) } }
+    Spacer(Modifier.height(12.dp))
+    // Off: the employee is left out of the Attendance Register's lists (web EmployeeEdit.tsx:527-535).
+    StaticDropdownRow(
+        "Show in Attendance Register", YES_NO_OPTIONS, state.selectedManualAttendance,
+    ) { option -> viewModel.set { it.copy(selectedManualAttendance = option) } }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(Modifier.weight(1f)) {
@@ -673,6 +823,14 @@ private fun SalaryStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewMo
     Spacer(Modifier.height(12.dp))
     TextRow("Salary Sl No", state.employeeSerial, spaced = false) { value ->
         viewModel.set { it.copy(employeeSerial = value) }
+    }
+    // The component-based salary, effective dated -- on the edit form only,
+    // as on the web (EmployeeEdit.tsx:653-656).
+    if (state.isEdit) {
+        state.savedId?.let { id ->
+            Spacer(Modifier.height(16.dp))
+            com.example.cashbookbd.ui.hrm.employee.EmployeeSalaryTab(employeeId = id)
+        }
     }
 }
 

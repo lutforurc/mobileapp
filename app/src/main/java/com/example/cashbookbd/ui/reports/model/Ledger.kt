@@ -59,6 +59,9 @@ data class LedgerRow(
     val attachments: List<VoucherAttachment> = emptyList(),
     /** What the row's Edit needs to find the voucher's screen. */
     val edit: com.example.cashbookbd.navigation.VoucherEditRow? = null,
+    /** main_trx_master id the approve pair keys on (web getVoucherId: mtm_id ?? mid). */
+    val voucherId: Long = 0L,
+    val isApproved: Boolean = false,
 )
 
 /** 1, "1", true, "true", "yes", "approved" are on (web isApprovedValue). */
@@ -132,8 +135,12 @@ fun ApiLedgerStatementDto.toLedgerStatement(): LedgerStatement {
                     combinedNumber = dto.combinedNumber?.trim().orEmpty(),
                     editScreen = dto.editScreen?.trim().orEmpty(),
                     invoiceWorkflow = dto.invoiceWorkflow?.trim().orEmpty(),
+                    // The voucher's own id, so a Journal (5-) edit opens without a lookup.
+                    mtmId = dto.mtmId ?: dto.mid ?: 0L,
                 )
             },
+            voucherId = dto.mtmId ?: dto.mid ?: 0L,
+            isApproved = dto.isApproved.isOn(),
         )
     }
 

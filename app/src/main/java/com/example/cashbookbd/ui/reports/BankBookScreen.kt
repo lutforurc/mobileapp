@@ -100,6 +100,8 @@ fun BankBookScreen(
                 rows = if (uiState.showsTable) uiState.report?.rows.orEmpty() else emptyList(),
                 showTable = uiState.showsTable,
                 reloading = uiState.isReportLoading && uiState.report != null,
+                navController = navController,
+                onReload = viewModel::apply,
             ) {
                 CompactFields {
                     FilterCard(
@@ -239,6 +241,7 @@ private val COL_AMOUNT = 124.dp
 private fun bankBookColumns(
     summaryColor: Color,
     onOpenVoucher: (String) -> Unit = {},
+    actionColumn: BankBookActionColumn? = null,
 ) = listOf(
     ReportColumn<BankBookRow>("Sl. No.", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
         // The opening row's serial is 0 and the summary rows have none; both
@@ -268,6 +271,33 @@ private fun bankBookColumns(
     ReportColumn<BankBookRow>("Payment", ReportColWidth.Fixed(COL_AMOUNT), TextAlign.End) { r, _ ->
         cellText(amountOrDash(r.payment), align = TextAlign.End, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
+) + listOfNotNull(
+    // The web ACTION column (BankBook.tsx:524-553): approve, remove approval
+    // and Edit, each behind its own permission.
+    actionColumn?.let { ac ->
+        ReportColumn<BankBookRow>("Action", ReportColWidth.Fixed(VOUCHER_ACTION_COLUMN_WIDTH), TextAlign.Center) { r, _ ->
+            if (r.isSummary || r.voucherNo.isBlank()) {
+                ReportTableCell.Empty
+            } else {
+                ReportTableCell.Slot {
+                    VoucherActionIcons(
+                        row = VoucherActionRow(r.voucherId, r.voucherNo, r.isApproved, r.edit),
+                        actions = ac.actions,
+                        canEditVoucher = ac.canEditVoucher,
+                        showEdit = ac.canEditVoucher && !r.isApproved,
+                        onEdit = ac.onEdit,
+                    )
+                }
+            }
+        }
+    },
+)
+
+/** The ACTION column's context, captured outside the render lambdas. */
+private data class BankBookActionColumn(
+    val actions: VoucherRowActions,
+    val canEditVoucher: Boolean,
+    val onEdit: (com.example.cashbookbd.navigation.VoucherEditRow) -> Unit,
 )
 
 /** A real voucher's number, not the opening/total rows or a blank, dash or opening line. */
@@ -338,16 +368,27 @@ private fun BankBookTable(
     rows: List<BankBookRow>,
     showTable: Boolean,
     reloading: Boolean,
+    navController: NavHostController,
+    onReload: () -> Unit,
     above: @Composable () -> Unit,
 ) {
+    // The web row actions: approve pair + Edit (BankBook.tsx:122-128).
+    val actions = rememberVoucherRowActions(onChanged = onReload)
+    val canEditVoucher = rememberHasAnyPermission(BOOK_EDIT_PERMISSIONS)
+    val editor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
+    val showActions = actions.anyAction || canEditVoucher
     // The opening balance and the three appended totals are the server's own
     // rows — never recomputed here — and are tinted so they read apart from the
     // transactions between them.
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
     var openVoucher by remember { mutableStateOf<String?>(null) }
-    val columns = remember(summaryInk) {
-        bankBookColumns(summaryInk, onOpenVoucher = { openVoucher = it })
+    val columns = remember(summaryInk, showActions, editor) {
+        bankBookColumns(
+            summaryInk,
+            onOpenVoucher = { openVoucher = it },
+            actionColumn = if (showActions) BankBookActionColumn(actions, canEditVoucher, editor.onEdit) else null,
+        )
     }
     ReportTable(
         columns = columns,
@@ -358,6 +399,8 @@ private fun BankBookTable(
         showTable = showTable,
         reloading = reloading,
     )
+
+    VoucherApprovalDialogs(actions)
 
     openVoucher?.let { voucherNo ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(

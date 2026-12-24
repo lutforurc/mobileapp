@@ -121,8 +121,28 @@ data class AppListUiState(
     val sortDir: String = "",
     /** When set, that column's cell is a link opening another screen for the row. */
     val cellLink: com.example.cashbookbd.applist.ListCellLink? = null,
+    /** The picked option of a type-to-search filter, so its box can show the name. */
+    val selectorPicked: Map<String, SelectorOption> = emptyMap(),
+    /** A number filter's text while typed, before the keyboard's done key applies it. */
+    val filterDrafts: Map<String, String> = emptyMap(),
+    /** The row actions this user may use (see [com.example.cashbookbd.applist.ListConfirmAction]). */
+    val confirmActions: List<com.example.cashbookbd.applist.ListConfirmAction> = emptyList(),
+    /** The row action whose confirm (or input) dialog is open; null when none is. */
+    val pendingAction: PendingRowAction? = null,
+    /** True while a row action's request is in flight. */
+    val isActionRunning: Boolean = false,
+    /** A row action's result to show in a dialog (title, value) — the temporary password. */
+    val actionResult: Pair<String, String>? = null,
 ) {
     val canPrev: Boolean get() = isPaginated && currentPage > 1 && !isLoading && !isPageLoading
     val canNext: Boolean get() = isPaginated && currentPage < lastPage && !isLoading && !isPageLoading
     val showPagination: Boolean get() = isPaginated && lastPage > 1
 }
+
+/** A row action awaiting its confirm: which one, on which row, and its one input. */
+data class PendingRowAction(
+    val actionIndex: Int,
+    val row: com.google.gson.JsonObject,
+    val input: String = "",
+    val inputOptions: List<SelectorOption> = emptyList(),
+)

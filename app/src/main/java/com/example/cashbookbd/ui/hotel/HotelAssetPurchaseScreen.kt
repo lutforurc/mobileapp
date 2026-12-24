@@ -38,7 +38,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jNum
+import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.jStr
@@ -94,7 +96,13 @@ data class HotelPurchaseLine(
 
 private fun round2(v: Double) = (v * 100).roundToLong() / 100.0
 
-private val PAY_MODES = listOf(SelectorOption("cash", "Cash"), SelectorOption("bank", "Bank"), SelectorOption("credit", "Credit"))
+// Advance (web HotelAssetPurchase.tsx:74-84, 752-755): bought by an employee out of his purchase advance.
+private val PAY_MODES = listOf(
+    SelectorOption("cash", "Cash"), SelectorOption("bank", "Bank"), SelectorOption("credit", "Credit"), SelectorOption("advance", "Advance"),
+)
+
+/** One employee holding a purchase advance (purchase-advance/list, web HotelAssetPurchase.tsx:160-175). */
+data class HotelAdvanceHolder(val id: Long, val name: String, val balance: Double)
 
 data class HotelPurchaseUiState(
     val heads: List<SelectorOption> = emptyList(),
@@ -111,6 +119,9 @@ data class HotelPurchaseUiState(
     val bank: SelectorOption? = null,
     val chequeNo: String = "",
     val supplier: LedgerDropdownItem? = null,
+    val advanceStaff: List<HotelAdvanceHolder> = emptyList(),
+    val advanceEmployee: HotelAdvanceHolder? = null,
+    val boughtFrom: String = "",
     val notes: String = "",
     val isSaving: Boolean = false,
     val savedVoucher: String = "",
@@ -183,7 +194,33 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
 
     fun onQty(v: String) = _uiState.update { it.copy(lineQty = v.filter { c -> c.isDigit() || c == '.' }) }
     fun onRate(v: String) = _uiState.update { it.copy(lineRate = v.filter { c -> c.isDigit() || c == '.' }) }
-    fun onMode(o: SelectorOption) = _uiState.update { it.copy(mode = o) }
+    fun onMode(o: SelectorOption) {
+        _uiState.update { it.copy(mode = o) }
+        if (o.id == "advance") loadAdvanceStaff()
+    }
+
+    /** Asked when Advance is chosen, and again after a save: the bill changed what he holds. */
+    private fun loadAdvanceStaff() {
+        viewModelScope.launch {
+            when (val r = api.get("purchase-advance/list")) {
+                is Resource.Success -> {
+                    val staff = r.data.jPayload().jObjs("employees").map {
+                        HotelAdvanceHolder(it.jLong("id") ?: 0L, it.jStr("name"), it.jNum("balance"))
+                    }
+                    _uiState.update { s ->
+                        s.copy(advanceStaff = staff, advanceEmployee = s.advanceEmployee?.let { e -> staff.firstOrNull { it.id == e.id } })
+                    }
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(message = r.message.ifBlank { "Could not read the purchase advances." }, sessionExpired = it.sessionExpired || r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun onAdvanceEmployee(o: SelectorOption) = _uiState.update { s -> s.copy(advanceEmployee = s.advanceStaff.firstOrNull { it.id.toString() == o.id }) }
+    fun onBoughtFrom(v: String) = _uiState.update { it.copy(boughtFrom = v) }
     fun onBank(o: SelectorOption) = _uiState.update { it.copy(bank = o) }
     fun onCheque(v: String) = _uiState.update { it.copy(chequeNo = v) }
     fun onSupplier(l: LedgerDropdownItem?) = _uiState.update { it.copy(supplier = l) }
@@ -226,7 +263,7 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
     fun reset() = _uiState.update {
         it.copy(
             rows = emptyList(), lineItem = null, lineQty = "", lineRate = "", editingKey = null, notes = "",
-            head = null, items = emptyList(), supplier = null, chequeNo = "", savedVoucher = "", resetKey = it.resetKey + 1,
+            head = null, items = emptyList(), supplier = null, chequeNo = "", boughtFrom = "", savedVoucher = "", resetKey = it.resetKey + 1,
         )
     }
 
@@ -238,6 +275,7 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
             s.editingKey != null -> "Finish the line you are correcting first — Save item, or cancel."
             s.mode.id == "bank" && s.bank == null -> "Which bank account was it paid from?"
             s.mode.id == "credit" && s.supplier == null -> "Bought on credit from whom? Choose the supplier."
+            s.mode.id == "advance" && s.advanceEmployee == null -> "Bought by which employee? Choose who was given the advance."
             else -> null
         }
         if (error != null) {
@@ -254,6 +292,9 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
                 val cheque = s.chequeNo.trim().takeIf { s.mode.id == "bank" && it.isNotEmpty() }
                 if (cheque != null) addProperty("cheque_no", cheque) else add("cheque_no", JsonNull.INSTANCE)
                 if (s.mode.id == "credit") addProperty("supplier", s.supplier!!.id) else add("supplier", JsonNull.INSTANCE)
+                if (s.mode.id == "advance") addProperty("employee", s.advanceEmployee!!.id) else add("employee", JsonNull.INSTANCE)
+                val from = s.boughtFrom.trim().takeIf { s.mode.id == "advance" && it.isNotEmpty() }
+                if (from != null) addProperty("bought_from", from) else add("bought_from", JsonNull.INSTANCE)
                 add("rows", JsonArray().apply {
                     s.rows.forEach { r ->
                         add(JsonObject().apply {
@@ -266,9 +307,18 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
             }
             when (val r = api.post("hotel-setup/asset-purchases/store", body)) {
                 is Resource.Success -> {
-                    val vr = r.data.jPayload().jStr("vr_no")
+                    val saved = r.data.jPayload()
+                    val vr = saved.jStr("vr_no")
                     reset()
-                    _uiState.update { it.copy(isSaving = false, savedVoucher = vr, savedMode = s.mode.id, message = "Voucher $vr saved") }
+                    // Below zero the bill ran past the advance: the company owes him (web :452-458).
+                    val left = saved.jNum("advance_balance")
+                    val note = if (s.mode.id == "advance" && left < 0) {
+                        "The bill ran ${kitMoney(kotlin.math.abs(left))} over the advance — pay it from Purchase Advance."
+                    } else {
+                        "Voucher $vr saved"
+                    }
+                    _uiState.update { it.copy(isSaving = false, savedVoucher = vr, savedMode = s.mode.id, message = note) }
+                    if (s.mode.id == "advance") loadAdvanceStaff()
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(isSaving = false, message = r.message.ifBlank { "Could not save" }, sessionExpired = r.isUnauthorized)
@@ -300,6 +350,7 @@ fun HotelAssetPurchaseScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var openVoucher by remember { mutableStateOf<String?>(null) }
+    var listOpen by remember { mutableStateOf(false) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
@@ -314,6 +365,24 @@ fun HotelAssetPurchaseScreen(
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.field)) {
                 item { Text("Asset & Inventory", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted) }
+                // The month's vouchers, on the screen above the form (web HotelAssetPurchase.tsx:507).
+                item {
+                    SecondaryButton(
+                        text = if (listOpen) "Hide list" else "List",
+                        onClick = { listOpen = !listOpen },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (listOpen) {
+                    item {
+                        HotelVoucherListPanel(
+                            kind = HotelVoucherKind.ASSET,
+                            onClose = { listOpen = false },
+                            onOpen = { openVoucher = it },
+                            onUnauthorized = onLogout,
+                        )
+                    }
+                }
                 if (state.savedVoucher.isNotBlank()) {
                     item {
                         Row(
@@ -326,6 +395,7 @@ fun HotelAssetPurchaseScreen(
                             ) {
                                 Text(
                                     "Saved — voucher ${state.savedVoucher}. " + when (state.savedMode) {
+                                        "advance" -> "It came off the employee's advance — see Purchase Advance."
                                         "credit" -> "It is owed to the supplier — see the Supplier Ledger."
                                         "bank" -> "It is in the bank book and the ledger like any other payment."
                                         else -> "It is in the cash book and the ledger like any other payment."
@@ -403,6 +473,7 @@ fun HotelAssetPurchaseScreen(
                 item {
                     Text(
                         when (state.mode.id) {
+                            "advance" -> "Bought by an employee out of his purchase advance. Nothing leaves the till now; the bill comes off what he holds."
                             "credit" -> "Nothing paid now — the whole bill is owed to the supplier and is settled later from the payment screens."
                             "bank" -> "Paid in full from the bank account below."
                             else -> "Paid out of cash, in full."
@@ -428,6 +499,28 @@ fun HotelAssetPurchaseScreen(
                         }
                     }
                 }
+                if (state.mode.id == "advance") {
+                    item {
+                        val options = state.advanceStaff.map { SelectorOption(it.id.toString(), "${it.name} — holds ${kitMoney(it.balance)}") }
+                        AppSelectDropdown(
+                            "Employee *", options,
+                            state.advanceEmployee?.let { e -> options.firstOrNull { it.id == e.id.toString() } },
+                            viewModel::onAdvanceEmployee, placeholder = "Select the employee",
+                        )
+                    }
+                    val held = state.advanceEmployee?.balance
+                    if (held != null && round2(state.subtotal) > held) {
+                        item {
+                            Text(
+                                "This bill is ${kitMoney(round2(round2(state.subtotal) - held))} more than he holds; the difference will be owed to him.",
+                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.warning,
+                            )
+                        }
+                    }
+                    item {
+                        AppTextField(state.boughtFrom, viewModel::onBoughtFrom, label = "Shop name", caption = "Bought from", modifier = Modifier.fillMaxWidth())
+                    }
+                }
                 item { AppTextField(state.notes, viewModel::onNotes, label = "Optional note for the whole voucher", caption = "Notes", multiline = true, modifier = Modifier.fillMaxWidth()) }
                 item {
                     Card(Modifier.fillMaxWidth()) {
@@ -440,7 +533,11 @@ fun HotelAssetPurchaseScreen(
                             TotalsLine("Net Total (Tk.)", kitMoney(round2(state.subtotal)), bold = true)
                             TotalsLine(
                                 "Paid Amount (Tk.)",
-                                kitMoney(state.paid) + if (state.mode.id == "credit") " (nothing now)" else " (the whole of it)",
+                                kitMoney(state.paid) + when (state.mode.id) {
+                                    "credit" -> " (nothing now)"
+                                    "advance" -> " (the whole of it, out of the employee's advance)"
+                                    else -> " (the whole of it)"
+                                },
                             )
                             TotalsLine("Due Amount (Tk.)", kitMoney(state.due), color = MaterialTheme.appColors.warning)
                             Text("Part payment is not built yet.", style = MaterialTheme.typography.labelSmall, color = muted)

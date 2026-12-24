@@ -66,6 +66,15 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
 
     LaunchedEffect(voucherNo) {
         if (materialIssue) return@LaunchedEffect
+        // An LPG voucher on an LPG branch opens on its LPG view, as on the web.
+        val settings = ServiceLocator.provideSessionManager(context).state.value.settings
+        if (settings != null && com.example.cashbookbd.session.MenuPermissions.isModuleOn(settings, "lpg")) {
+            repository.lpgVoucherId(voucherNo)?.let { id ->
+                onDismiss()
+                com.example.cashbookbd.core.AppNavigator.open(com.example.cashbookbd.lpg.LpgMenu.view(id))
+                return@LaunchedEffect
+            }
+        }
         when (val result = repository.load(voucherNo)) {
             is Resource.Success -> {
                 if (result.data.paperKind != null) paperSettings = repository.paperSettings()

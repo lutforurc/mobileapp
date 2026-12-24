@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.R
@@ -58,6 +59,8 @@ import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.ChargeTypeOption
+import com.example.cashbookbd.data.repository.CustomerNominee
+import com.example.cashbookbd.data.repository.NomineeBookingPick
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.RealEstateOption
 import com.example.cashbookbd.data.repository.SaleEditGuards
@@ -113,6 +116,101 @@ private val PAYMENT_MODES = listOf(
     SelectorOption("OTHERS", "Others"),
 )
 
+/** Why the shares stop a booking (the server's own two rules, said first). */
+enum class NomineeShareProblem { OVER_100, NOT_100 }
+
+/**
+ * The buyer's nominees as ticks, each ticked one with its share for this
+ * property. The list itself is kept on the customer screen.
+ */
+@Composable
+private fun NomineePicker(
+    state: UnitSaleUiState,
+    onToggle: (CustomerNominee) -> Unit,
+    onShare: (Long, String) -> Unit,
+) {
+    val muted = MaterialTheme.appColors.textMuted
+    val picked = state.pickedNominees
+    val total = state.nomineeShareTotal
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.unit_sale_nominee_title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = AppFontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            if (picked.isNotEmpty()) {
+                val totalText = if (total > 0) " · " + com.example.cashbookbd.core.AmountFormat.format(total, 0) + "%" else ""
+                Text(
+                    text = stringResource(R.string.unit_sale_nominee_selected, picked.size) + totalText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (total > 100.0) MaterialTheme.appColors.danger else muted,
+                )
+            }
+        }
+        when {
+            state.nomineesLoading -> Text(
+                text = stringResource(R.string.unit_sale_nominee_loading),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+            state.customerNominees.isEmpty() -> Text(
+                text = stringResource(R.string.unit_sale_nominee_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+        }
+        if (!state.nomineesLoading) {
+            state.customerNominees.forEach { nominee ->
+                val share = state.nomineePicks[nominee.id]
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(
+                        checked = share != null,
+                        onCheckedChange = { onToggle(nominee) },
+                    )
+                    Text(
+                        text = nominee.name + if (nominee.relation.isNotBlank()) " (" + nominee.relation.replaceFirstChar { it.uppercase() } + ")" else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Only for the ticked ones: a share against somebody who
+                    // is not a nominee of this flat means nothing.
+                    if (share != null) {
+                        AppTextField(
+                            value = share,
+                            onValueChange = { v -> onShare(nominee.id, v.filter { it.isDigit() || it == '.' }) },
+                            label = "%",
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+                            modifier = Modifier.width(96.dp),
+                        )
+                    }
+                }
+            }
+        }
+        if (picked.size > 1 && total == 0.0) {
+            Text(
+                text = stringResource(R.string.unit_sale_nominee_joint),
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+            )
+        }
+        state.nomineeShareProblem?.let { problem ->
+            val n = com.example.cashbookbd.core.AmountFormat.format(total, 0)
+            Text(
+                text = when (problem) {
+                    NomineeShareProblem.OVER_100 -> stringResource(R.string.unit_sale_nominee_over, n)
+                    NomineeShareProblem.NOT_100 -> stringResource(R.string.unit_sale_nominee_not_100, n)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.danger,
+            )
+        }
+    }
+}
+
 data class UnitSaleUiState(
     val customer: LedgerDropdownItem? = null,
     val unit: RealEstateOption? = null,
@@ -152,6 +250,15 @@ data class UnitSaleUiState(
     val isSubmitting: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
+
+    // ---- Nominees named at booking (web UnitSalePage.tsx:196-355) ----
+    /** The buyer's nominee list; nothing is ticked to begin with. */
+    val customerNominees: List<CustomerNominee> = emptyList(),
+    val nomineesLoading: Boolean = false,
+    /** Ticked nominee id → the share typed for this property ("" = left to law). */
+    val nomineePicks: Map<Long, String> = emptyMap(),
+    /** Set when Save is refused over the shares; the total they came to. */
+    val nomineeShareProblem: NomineeShareProblem? = null,
     val sessionExpired: Boolean = false,
 ) {
     /** Σ(effect "-" subtracts) — the web's calculateTotal. */
@@ -188,6 +295,22 @@ data class UnitSaleUiState(
     val totalBelowReceived: Boolean
         get() = isEdit && received > 0 && lines.isNotEmpty() && total < received
 
+    /** The ticked nominees in list order — the order they print in (web pickedNominees). */
+    val pickedNominees: List<NomineeBookingPick>
+        get() = customerNominees
+            .filter { nomineePicks.containsKey(it.id) }
+            .mapIndexed { index, n ->
+                NomineeBookingPick(
+                    nomineeId = n.id,
+                    share = nomineePicks[n.id]?.trim()?.takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+                    priority = index + 1,
+                )
+            }
+
+    /** Only the shares actually filled in; a blank is a nomination, not a zero. */
+    val nomineeShareTotal: Double
+        get() = pickedNominees.sumOf { it.share ?: 0.0 }
+
     val canSubmit: Boolean
         get() = if (isEdit) {
             lines.isNotEmpty() && !totalBelowReceived && !isSubmitting && !isLoadingSale
@@ -206,6 +329,9 @@ class UnitSaleViewModel(
     private val ledgerRepository: LedgerRepository,
     /** A sale id puts the screen into edit mode — reached from Sold Units. */
     private val editSaleId: Long? = null,
+    /** A unit to start on — reached from the layout popup's Sale / Booking. */
+    private val preselectUnitId: Int? = null,
+    private val preselectUnitNo: String? = null,
 ) : ViewModel() {
 
     private var unitCache: Map<String, RealEstateOption> = emptyMap()
@@ -217,6 +343,22 @@ class UnitSaleViewModel(
     init {
         loadChargeTypes()
         if (editSaleId != null) loadSale(editSaleId)
+        else if (preselectUnitId != null) preselectUnit(preselectUnitId, preselectUnitNo.orEmpty())
+    }
+
+    /**
+     * Looks the unit up by its number and selects the full option, since the
+     * price line needs its size and rate (web UnitSalePage.tsx:410-445). Not
+     * found: the picker stays empty and the unit is picked by hand.
+     */
+    private fun preselectUnit(unitId: Int, unitNo: String) {
+        viewModelScope.launch {
+            val found = (unitSaleRepository.searchUnits(unitNo) as? Resource.Success)?.data.orEmpty()
+            val match = found.firstOrNull { it.id == unitId } ?: found.firstOrNull { it.label == unitNo }
+                ?: return@launch
+            unitCache = unitCache + (match.id.toString() to match)
+            onUnitSelected(match.toSelectorOption())
+        }
     }
 
     // ---- Edit mode: load the sale being corrected --------------------------
@@ -284,8 +426,44 @@ class UnitSaleViewModel(
     suspend fun searchCustomers(query: String): Resource<List<LedgerDropdownItem>> =
         ledgerRepository.searchLedgers(query, acType = "")
 
-    fun onCustomerSelected(customer: LedgerDropdownItem) =
+    fun onCustomerSelected(customer: LedgerDropdownItem) {
+        val changed = _uiState.value.customer?.id != customer.id
         _uiState.update { it.copy(customer = customer) }
+        if (changed) loadCustomerNominees(customer.id)
+    }
+
+    // ---- Nominees ------------------------------------------------------------
+
+    private var nomineeJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * The buyer's nominee list, whenever the buyer changes (not in an edit:
+     * nominees are named against the property from Sold Units afterwards).
+     * The ticks start empty — the list is an address book, not a decision.
+     */
+    private fun loadCustomerNominees(coa4Id: Int) {
+        if (editSaleId != null) return
+        nomineeJob?.cancel()
+        _uiState.update {
+            it.copy(customerNominees = emptyList(), nomineePicks = emptyMap(), nomineesLoading = true, nomineeShareProblem = null)
+        }
+        nomineeJob = viewModelScope.launch {
+            val list = unitSaleRepository.fetchCustomerNominees(coa4Id)
+            _uiState.update { it.copy(customerNominees = list, nomineesLoading = false) }
+        }
+    }
+
+    /** Ticking starts from the buyer's own default share; unticking drops it. */
+    fun onNomineeToggled(nominee: CustomerNominee) = _uiState.update {
+        val picks = it.nomineePicks.toMutableMap()
+        if (picks.containsKey(nominee.id)) picks.remove(nominee.id) else picks[nominee.id] = nominee.share
+        it.copy(nomineePicks = picks, nomineeShareProblem = null)
+    }
+
+    fun onNomineeShareChanged(nomineeId: Long, share: String) = _uiState.update {
+        if (!it.nomineePicks.containsKey(nomineeId)) it
+        else it.copy(nomineePicks = it.nomineePicks + (nomineeId to share), nomineeShareProblem = null)
+    }
 
     // ---- Unit --------------------------------------------------------------
 
@@ -491,7 +669,20 @@ class UnitSaleViewModel(
             submitEdit(state)
             return
         }
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false) }
+        // The server's two share rules, said before the voucher is attempted
+        // (web UnitSalePage.tsx:705-719). A blank share is allowed.
+        val picks = state.pickedNominees
+        val shared = picks.filter { it.share != null }
+        val shareTotal = state.nomineeShareTotal
+        if (shared.isNotEmpty() && shareTotal > 100.0) {
+            _uiState.update { it.copy(nomineeShareProblem = NomineeShareProblem.OVER_100) }
+            return
+        }
+        if (shared.isNotEmpty() && shared.size == picks.size && kotlin.math.abs(shareTotal - 100.0) > 0.01) {
+            _uiState.update { it.copy(nomineeShareProblem = NomineeShareProblem.NOT_100) }
+            return
+        }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, nomineeShareProblem = null) }
         viewModelScope.launch {
             val result = unitSaleRepository.submitSale(
                 customer = state.customer!!,
@@ -506,6 +697,7 @@ class UnitSaleViewModel(
                 items = state.lines,
                 total = state.total,
                 due = state.due,
+                nominees = picks,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -584,13 +776,20 @@ class UnitSaleViewModel(
         filterIndexed { i, c -> c.isDigit() || (c == '.' && !take(i).contains('.')) }
 
     companion object {
-        fun provideFactory(context: Context, editSaleId: Long? = null) = viewModelFactory {
+        fun provideFactory(
+            context: Context,
+            editSaleId: Long? = null,
+            preselectUnitId: Int? = null,
+            preselectUnitNo: String? = null,
+        ) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 UnitSaleViewModel(
                     unitSaleRepository = ServiceLocator.provideUnitSaleRepository(appContext),
                     ledgerRepository = ServiceLocator.provideLedgerRepository(appContext),
                     editSaleId = editSaleId,
+                    preselectUnitId = preselectUnitId,
+                    preselectUnitNo = preselectUnitNo,
                 )
             }
         }
@@ -603,8 +802,11 @@ fun UnitSaleScreen(
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     editSaleId: Long? = null,
+    /** From the layout popup: the unit to start the booking on. */
+    unitId: Int? = null,
+    unitNo: String? = null,
     viewModel: UnitSaleViewModel = viewModel(
-        factory = UnitSaleViewModel.provideFactory(LocalContext.current, editSaleId)
+        factory = UnitSaleViewModel.provideFactory(LocalContext.current, editSaleId, unitId, unitNo)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -721,6 +923,16 @@ fun UnitSaleScreen(
                     emptyText = stringResource(R.string.unit_sale_no_parking),
                     minSearchChars = UnitSaleRepository.DDL_MIN_CHARS,
                 )
+                // Who the flat is left to, named at booking (web
+                // UnitSalePage.tsx:1036-1121). Not in an edit: that is done from
+                // Sold Units, where it is changed afterwards too.
+                if (!state.isEdit && state.customer != null) {
+                    NomineePicker(
+                        state = state,
+                        onToggle = viewModel::onNomineeToggled,
+                        onShare = viewModel::onNomineeShareChanged,
+                    )
+                }
             }
 
             StepCard(

@@ -167,6 +167,10 @@ fun CashBankBookScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var openVoucher by remember { mutableStateOf<String?>(null) }
+    // The web row actions: approve pair + Edit (CashBookTwoColumn.tsx:163-170).
+    val actions = rememberVoucherRowActions(onChanged = viewModel::apply)
+    val canEditVoucher = rememberHasAnyPermission(BOOK_EDIT_PERMISSIONS)
+    val editor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -287,7 +291,13 @@ fun CashBankBookScreen(
                         }
                     }
                     items(report.rows.size, key = { report.rows[it].rowKey }) { index ->
-                        CashBankVoucherRow(report.rows[index], onOpenVoucher = { openVoucher = it })
+                        CashBankVoucherRow(
+                            report.rows[index],
+                            onOpenVoucher = { openVoucher = it },
+                            actions = actions.takeIf { it.anyAction || canEditVoucher },
+                            canEditVoucher = canEditVoucher,
+                            onEdit = editor.onEdit,
+                        )
                     }
                     item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.appColors.borderStrong) }
                     item {
@@ -315,6 +325,8 @@ fun CashBankBookScreen(
         }
     }
 
+    VoucherApprovalDialogs(actions)
+
     openVoucher?.let { voucherNo ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
             voucherNo = voucherNo,
@@ -323,8 +335,33 @@ fun CashBankBookScreen(
     }
 }
 
+/** The row as the ACTION icons read it (web getVoucherId / VoucherActionButtons). */
+private fun CashBankRow.actionRow() = VoucherActionRow(
+    voucherId = mtmId,
+    vrNo = vrNo.trim(),
+    isApproved = isApproved,
+    edit = vrNo.trim().takeIf { it.isNotBlank() }?.let { vr ->
+        com.example.cashbookbd.navigation.VoucherEditRow(
+            vrNo = vr,
+            editVrNo = editVrNo,
+            isBankVoucher = isBankVoucher,
+            isApproved = isApproved,
+            combinedNumber = combinedNumber,
+            editScreen = editScreen,
+            invoiceWorkflow = invoiceWorkflow,
+        )
+    },
+)
+
 @Composable
-private fun CashBankVoucherRow(row: CashBankRow, onOpenVoucher: (String) -> Unit) {
+private fun CashBankVoucherRow(
+    row: CashBankRow,
+    onOpenVoucher: (String) -> Unit,
+    /** Null: the session can neither approve nor edit — no icons. */
+    actions: VoucherRowActions? = null,
+    canEditVoucher: Boolean = false,
+    onEdit: (com.example.cashbookbd.navigation.VoucherEditRow) -> Unit = {},
+) {
     val muted = MaterialTheme.appColors.textMuted
     // A ruled row on the sheet, not a card (design C: no card lists).
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -364,6 +401,15 @@ private fun CashBankVoucherRow(row: CashBankRow, onOpenVoucher: (String) -> Unit
                 Text(row.note, style = MaterialTheme.typography.bodySmall, color = muted)
             }
             CashBankMoneyLine(row.debitCash, row.debitBank, row.creditCash, row.creditBank)
+            if (actions != null) {
+                VoucherActionIcons(
+                    row = row.actionRow(),
+                    actions = actions,
+                    canEditVoucher = canEditVoucher,
+                    showEdit = canEditVoucher && !row.isApproved,
+                    onEdit = onEdit,
+                )
+            }
         }
         HorizontalDivider(color = MaterialTheme.appColors.divider)
     }

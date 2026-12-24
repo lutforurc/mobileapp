@@ -112,6 +112,11 @@ data class CashBookRow(
     val isSummary: Boolean,
     /** The voucher's photo/document attachments — the flag-gated Voucher column. */
     val attachments: List<VoucherAttachment> = emptyList(),
+    /** main_trx_master id the approve pair keys on; 0 on opening/summary rows. */
+    val voucherId: Long = 0L,
+    val isApproved: Boolean = false,
+    /** What the row's Edit needs; null on rows with no voucher. */
+    val edit: com.example.cashbookbd.navigation.VoucherEditRow? = null,
 )
 
 data class CashBookReport(
@@ -172,5 +177,17 @@ fun CashBookRowDto.toCashBookRow(): CashBookRow {
         balance = balance?.trim()?.toDoubleOrNull(),
         isSummary = isSummary,
         attachments = VoucherImages.attachments(voucherImage, branchPad),
+        voucherId = mtmId ?: 0L,
+        isApproved = isApproved.isOn(),
+        edit = vrNo?.trim()?.takeIf { it.isNotBlank() }?.let { vr ->
+            com.example.cashbookbd.navigation.VoucherEditRow(
+                vrNo = vr,
+                editVrNo = editVrNo?.trim().orEmpty(),
+                isApproved = isApproved.isOn(),
+                combinedNumber = combinedNumber?.trim().orEmpty(),
+                editScreen = editScreen?.trim().orEmpty(),
+                invoiceWorkflow = invoiceWorkflow?.trim().orEmpty(),
+            )
+        },
     )
 }

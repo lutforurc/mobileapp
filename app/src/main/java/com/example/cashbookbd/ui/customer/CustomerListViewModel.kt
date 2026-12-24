@@ -215,6 +215,48 @@ class CustomerListViewModel(
         }
     }
 
+    // ---- Customer delete (web CustomerSupplier.tsx:1002-1020) ----
+
+    fun askDeleteCustomer(row: CustomerRow) = _uiState.update { it.copy(customerDeleteRow = row) }
+
+    fun cancelDeleteCustomer() {
+        if (_uiState.value.isDeletingCustomer) return
+        _uiState.update { it.copy(customerDeleteRow = null) }
+    }
+
+    /** The server refuses a customer with transactions; its reason is shown as-is. */
+    fun confirmDeleteCustomer() {
+        val state = _uiState.value
+        val row = state.customerDeleteRow ?: return
+        if (state.isDeletingCustomer) return
+        _uiState.update { it.copy(isDeletingCustomer = true) }
+        viewModelScope.launch {
+            when (val result = repository.deleteCustomer(row.id)) {
+                is Resource.Success -> {
+                    _uiState.update {
+                        it.copy(isDeletingCustomer = false, customerDeleteRow = null, actionMessage = result.data)
+                    }
+                    load(_uiState.value.currentPage)
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isDeletingCustomer = false,
+                        customerDeleteRow = null,
+                        actionMessage = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    // ---- Guarantor / nominee popups (the row already carries them) ----
+
+    fun showGuarantors(row: CustomerRow) = _uiState.update { it.copy(guarantorsRow = row) }
+    fun showNominees(row: CustomerRow) = _uiState.update { it.copy(nomineesRow = row) }
+    fun dismissPartyPeople() = _uiState.update { it.copy(guarantorsRow = null, nomineesRow = null) }
+
     // ---- Balance ranges (the ▾ beside the search box) ----
 
     /** A picked range: its expression into the box, searched at once. */

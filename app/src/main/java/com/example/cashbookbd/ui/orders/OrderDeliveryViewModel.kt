@@ -12,6 +12,7 @@ import com.example.cashbookbd.data.repository.OrderReportsRepository
 import com.example.cashbookbd.data.repository.UndeliveryLine
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.reports.model.SelectorOption
+import com.example.cashbookbd.ui.reports.model.SimpleDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,12 @@ data class OrderDeliveryUiState(
     val orderType: String = "",
     val status: String = "1",
     val search: String = "",
+    /**
+     * Order Start / End Date (web OrdersUndelivery.tsx:198-199, 417-447):
+     * blank by default, so every date is read; sent as start_date / end_date.
+     */
+    val startDate: SimpleDate? = null,
+    val endDate: SimpleDate? = null,
     /** False lists every line, delivered ones included; true is the report's default. */
     val onlyUndelivered: Boolean = true,
 
@@ -79,6 +86,14 @@ class OrderDeliveryViewModel(
 
     fun onSearch(value: String) = _uiState.update { it.copy(search = value) }
 
+    fun onStartDate(value: SimpleDate) = _uiState.update { it.copy(startDate = value) }
+
+    fun onEndDate(value: SimpleDate) = _uiState.update { it.copy(endDate = value) }
+
+    /** The start field's calendar can pick a whole range, like the web's onRange. */
+    fun onDateRange(start: SimpleDate, end: SimpleDate) =
+        _uiState.update { it.copy(startDate = start, endDate = end) }
+
     /**
      * Switches between "only undelivered" and "every line". It re-reads, since
      * the undelivered filter is applied while the answer is being parsed —
@@ -98,6 +113,8 @@ class OrderDeliveryViewModel(
             when (val result = repository.fetchUndelivered(
                 orderType = state.orderType,
                 status = state.status,
+                startDate = state.startDate?.toApi().orEmpty(),
+                endDate = state.endDate?.toApi().orEmpty(),
                 search = state.search,
                 onlyUndelivered = state.onlyUndelivered,
             )) {
@@ -120,7 +137,7 @@ class OrderDeliveryViewModel(
     }
 
     fun resetUndelivery() {
-        _uiState.update { it.copy(orderType = "", status = "1", search = "", onlyUndelivered = true) }
+        _uiState.update { it.copy(orderType = "", status = "1", search = "", startDate = null, endDate = null, onlyUndelivered = true) }
         loadUndelivered()
     }
 

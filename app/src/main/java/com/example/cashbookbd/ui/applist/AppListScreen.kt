@@ -184,19 +184,42 @@ fun AppListScreen(
                             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { viewModel.applySearch() }),
                         )
                     }
-                    state.selectorFilters.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            pair.forEach { f ->
-                                val options = state.selectorOptions[f.paramKey].orEmpty()
-                                com.example.cashbookbd.ui.components.AppSelectDropdown(
-                                    label = f.label,
-                                    options = options,
-                                    selected = options.firstOrNull { it.id == state.selectorValues[f.paramKey].orEmpty() },
-                                    onSelected = { viewModel.onSelectorFilter(f.paramKey, it.id) },
+                    // Type-to-search boxes need the whole width; the rest go two to a line.
+                    val wide = setOf(
+                        com.example.cashbookbd.applist.ListFilterKind.LEDGER,
+                        com.example.cashbookbd.applist.ListFilterKind.SEARCH_SELECT,
+                    )
+                    val lines = buildList<List<com.example.cashbookbd.applist.ListSelectorFilter>> {
+                        var pending = mutableListOf<com.example.cashbookbd.applist.ListSelectorFilter>()
+                        state.selectorFilters.forEach { f ->
+                            if (f.kind in wide) {
+                                if (pending.isNotEmpty()) { add(pending); pending = mutableListOf() }
+                                add(listOf(f))
+                            } else {
+                                pending.add(f)
+                                if (pending.size == 2) { add(pending); pending = mutableListOf() }
+                            }
+                        }
+                        if (pending.isNotEmpty()) add(pending)
+                    }
+                    lines.forEach { line ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            line.forEach { f ->
+                                ListFilterField(
+                                    filter = f,
+                                    state = state,
+                                    viewModel = viewModel,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
                         }
+                    }
+                    if (state.selectorFilters.isNotEmpty()) {
+                        // The web's Reset: the opening filters and no search.
+                        LinkButton(text = "Reset", onClick = viewModel::resetFilters)
                     }
                 }
             }
@@ -210,7 +233,10 @@ fun AppListScreen(
                         val id = row.editId ?: return@ListBody
                         // Encoded: a hashed id (the product list's) is base64
                         // and can carry "/" or "+" that would split the route.
-                        navController.navigate("${edit.route}/${android.net.Uri.encode(id)}")
+                        val encoded = android.net.Uri.encode(id)
+                        navController.navigate(
+                            if ("{id}" in edit.route) edit.route.replace("{id}", encoded) else "${edit.route}/$encoded"
+                        )
                     },
                     onDelete = viewModel::requestDelete,
                     onOpeningEdit = viewModel::startOpeningEdit,
@@ -220,6 +246,7 @@ fun AppListScreen(
                     onView = { viewRow = it.raw },
                     onSort = viewModel::onSort,
                     onRowAction = { route -> navController.navigate(route) },
+                    onConfirmAction = viewModel::requestAction,
                     onCellLink = { row, routePrefix ->
                         val id = row.linkId ?: return@ListBody
                         if (routePrefix == com.example.cashbookbd.applist.ListCellLink.VOUCHER_POPUP) {
@@ -318,6 +345,31 @@ fun AppListScreen(
         )
     }
 
+    state.pendingAction?.let { pending ->
+        val action = state.confirmActions.getOrNull(pending.actionIndex)
+        if (action != null) {
+            RowActionDialog(state = state, pending = pending, action = action, viewModel = viewModel)
+        }
+    }
+
+    state.actionResult?.let { (title, value) ->
+        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+        AppDialog(
+            title = title.ifBlank { null },
+            confirmText = "Close",
+            onConfirm = viewModel::dismissActionResult,
+            onDismiss = viewModel::dismissActionResult,
+            showDismiss = false,
+            neutralText = "Copy",
+            onNeutral = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(value)) },
+            content = {
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
+                }
+            },
+        )
+    }
+
     if (state.pendingDelete != null) {
         AppDialog(
             title = "Delete this record?",
@@ -337,6 +389,124 @@ fun AppListScreen(
             },
         )
     }
+}
+
+/** One toolbar filter, drawn by its kind. */
+@Composable
+private fun ListFilterField(
+    filter: com.example.cashbookbd.applist.ListSelectorFilter,
+    state: AppListUiState,
+    viewModel: AppListViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val value = state.selectorValues[filter.paramKey].orEmpty()
+    when (filter.kind) {
+        com.example.cashbookbd.applist.ListFilterKind.SELECT -> {
+            val options = state.selectorOptions[filter.paramKey].orEmpty()
+            com.example.cashbookbd.ui.components.AppSelectDropdown(
+                label = filter.label,
+                options = options,
+                selected = options.firstOrNull { it.id == value },
+                onSelected = { viewModel.onSelectorFilter(filter.paramKey, it.id) },
+                modifier = modifier,
+                // A dependent filter waits for its parent (CoA L2 under an L1).
+                enabled = options.size > 1 || filter.allLabel == null,
+            )
+        }
+        com.example.cashbookbd.applist.ListFilterKind.SEARCH_SELECT,
+        com.example.cashbookbd.applist.ListFilterKind.LEDGER -> {
+            com.example.cashbookbd.ui.components.SearchableSelectDropdown(
+                selected = state.selectorPicked[filter.paramKey],
+                onSelected = { viewModel.onSearchPick(filter.paramKey, it) },
+                search = { q -> viewModel.searchFilter(filter.paramKey, q) },
+                modifier = modifier,
+                label = filter.label,
+                onCleared = { viewModel.onSearchPick(filter.paramKey, null) },
+            )
+        }
+        com.example.cashbookbd.applist.ListFilterKind.DATE -> {
+            com.example.cashbookbd.ui.components.AppDateField(
+                label = filter.label,
+                date = com.example.cashbookbd.ui.reports.model.SimpleDate.fromApi(value),
+                onPicked = { viewModel.onSelectorFilter(filter.paramKey, it.toApi()) },
+                modifier = modifier,
+            )
+        }
+        com.example.cashbookbd.applist.ListFilterKind.NUMBER -> {
+            AppTextField(
+                value = state.filterDrafts[filter.paramKey].orEmpty(),
+                onValueChange = { viewModel.onFilterDraft(filter.paramKey, it) },
+                label = filter.label,
+                keyboardType = KeyboardType.Number,
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                    onDone = { viewModel.applyFilterDraft(filter.paramKey) },
+                ),
+                modifier = modifier,
+            )
+        }
+        com.example.cashbookbd.applist.ListFilterKind.CHECK -> {
+            Row(
+                modifier = modifier
+                    .clickable { viewModel.onSelectorFilter(filter.paramKey, if (value == "1") "" else "1") }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.Checkbox(
+                    checked = value == "1",
+                    onCheckedChange = { viewModel.onSelectorFilter(filter.paramKey, if (it) "1" else "") },
+                )
+                Text(filter.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
+            }
+        }
+    }
+}
+
+/**
+ * A posting row action's dialog: its confirm sentence, and its one input
+ * when it asks for one (a text box, or a select of its options).
+ */
+@Composable
+private fun RowActionDialog(
+    state: AppListUiState,
+    pending: PendingRowAction,
+    action: com.example.cashbookbd.applist.ListConfirmAction,
+    viewModel: AppListViewModel,
+) {
+    val input = action.input
+    AppDialog(
+        title = action.confirmTitle ?: action.label,
+        confirmText = action.confirmText,
+        onConfirm = viewModel::confirmAction,
+        onDismiss = viewModel::cancelAction,
+        destructive = action.destructive,
+        isLoading = state.isActionRunning,
+        dismissEnabled = !state.isActionRunning,
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val message = action.confirmMessage(pending.row)
+                if (message.isNotBlank()) Text(message)
+                if (input != null) {
+                    if (input.options != null || input.noneOption != null) {
+                        com.example.cashbookbd.ui.components.AppSelectDropdown(
+                            label = input.label,
+                            options = pending.inputOptions,
+                            selected = pending.inputOptions.firstOrNull { it.id == pending.input },
+                            onSelected = { viewModel.onActionInput(it.id) },
+                        )
+                    } else {
+                        AppTextField(
+                            value = pending.input,
+                            onValueChange = viewModel::onActionInput,
+                            label = input.label,
+                            keyboardType = if (input.numeric) KeyboardType.Number else KeyboardType.Text,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        },
+    )
 }
 
 /**
@@ -584,6 +754,7 @@ private fun ListBody(
     onSort: (com.example.cashbookbd.ui.reports.TableSortChoice?) -> Unit = {},
     onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
     onRowAction: (String) -> Unit = {},
+    onConfirmAction: (Int, AppListRow) -> Unit = { _, _ -> },
 ) {
     when {
         // First load only: a reload keeps the rows up under the overlay.
@@ -612,8 +783,9 @@ private fun ListBody(
                 // The serial column bakes in the page offset, so a page turn
                 // (or page-size change) must rebuild the columns.
                 state.currentPage, state.perPage, state.cellLink, state.paymentView, state.rowActions,
+                state.confirmActions, state.isActionRunning,
             ) {
-                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView, onRowAction)
+                buildColumns(state, onToggleStatus, onEdit, onDelete, onOpeningEdit, onHistory, onDeepDelete, onMeasureEdit, onCellLink, onView, onRowAction, onConfirmAction)
             }
             Column(modifier = Modifier.fillMaxSize()) {
                 if (state.summary.isNotEmpty()) {
@@ -699,6 +871,7 @@ private fun buildColumns(
     onCellLink: (AppListRow, String) -> Unit = { _, _ -> },
     onView: (AppListRow) -> Unit = {},
     onRowAction: (String) -> Unit = {},
+    onConfirmAction: (Int, AppListRow) -> Unit = { _, _ -> },
 ): List<ReportColumn<AppListRow>> = buildList {
     // Serials continue across pages, as on the web: page 2 of 10 starts at 11.
     // Unpaginated lists sit on page 1, so their offset is zero.
@@ -718,7 +891,12 @@ private fun buildColumns(
                 sortKey = col.sortKey,
             ) { row, _ ->
                 // The three-line money cell needs its three lines.
-                val lines = if (col.format == com.example.cashbookbd.applist.CellFormat.ORDER_OUTSTANDING) 3 else 2
+                val lines = when (col.format) {
+                    com.example.cashbookbd.applist.CellFormat.ORDER_OUTSTANDING -> 3
+                    // One line per warehouse.
+                    com.example.cashbookbd.applist.CellFormat.ITEM_LIST -> 8
+                    else -> 2
+                }
                 val text = row.cells.getOrNull(ci).orEmpty()
                 // A column the spec makes a link (the web's clickable Order No.)
                 // draws underlined and hands the tap to the screen's navigator.
@@ -737,11 +915,12 @@ private fun buildColumns(
     val hasDeepDelete = state.deepDeleteAction != null
     val hasView = state.paymentView
     val rowActions = state.rowActions
-    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView || rowActions.isNotEmpty()) {
+    val confirmActions = state.confirmActions
+    if (state.hasStatusToggle || hasEdit || hasDelete || hasHistory || state.openingEnabled || state.measureEnabled || hasView || rowActions.isNotEmpty() || confirmActions.isNotEmpty()) {
         // Two icon buttons (or a button plus the toggle) need the wide column;
         // three or more (Edit + History + Delete) need it wider still.
         val actionCount = listOf(hasView, hasEdit, hasDelete, hasHistory, state.hasStatusToggle, state.openingEnabled, hasDeepDelete, state.measureEnabled, rowActions.isNotEmpty())
-            .count { it }
+            .count { it } + confirmActions.size
         val width = when {
             actionCount > 2 -> COL_ACTION_WIDE
             actionCount > 1 -> COL_ACTION_WITH_EDIT
@@ -760,7 +939,8 @@ private fun buildColumns(
                         if (hasView) {
                             RowIconButton(Icons.Rounded.Visibility, androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.unit_payment_view), enabled = row.raw != null) { onView(row) }
                         }
-                        if (hasEdit) {
+                        // A pencil the spec withholds from some rows (CoA L4's shared heads) is not drawn there.
+                        if (hasEdit && (row.editId != null || state.editAction?.showIf == null)) {
                             RowIconButton(Icons.Rounded.Edit, "Edit", enabled = row.editId != null) { onEdit(row) }
                         }
                         if (state.measureEnabled) {
@@ -777,6 +957,18 @@ private fun buildColumns(
                         rowActions.forEach { rowAction ->
                             row.raw?.let(rowAction.route)?.let { route ->
                                 RowIconButton(rowAction.icon, rowAction.label) { onRowAction(route) }
+                            }
+                        }
+                        // Posting actions: each only on the rows its body allows.
+                        confirmActions.forEachIndexed { i, action ->
+                            val raw = row.raw
+                            if (raw != null && action.body(raw) != null) {
+                                RowIconButton(
+                                    action.icon,
+                                    action.label,
+                                    if (action.destructive) MaterialTheme.appColors.danger else MaterialTheme.appColors.action,
+                                    enabled = !state.isActionRunning,
+                                ) { onConfirmAction(i, row) }
                             }
                         }
                         if (hasHistory) {

@@ -17,6 +17,11 @@ data class AddBranchUiState(
      * edits merged over it, so settings the form does not show survive.
      */
     val existingFields: Map<String, String> = emptyMap(),
+    /**
+     * Add Branch only: (plan limit, branches used) once every branch seat is
+     * taken -- the web's RequireBranchQuota, which keeps the form shut.
+     */
+    val branchQuotaFull: Pair<Int, Int>? = null,
     /** Current form values, keyed by API name. */
     val values: Map<String, String> = emptyMap(),
     val currentStep: Int = 0,
@@ -108,6 +113,14 @@ data class AddBranchUiState(
 
     val isLastStep: Boolean get() = currentStep == steps.lastIndex
 
+    /**
+     * False when the company has no Guest Receivable head, so Income at
+     * Settlement cannot be chosen (web AddBranch.tsx:1269, 1599). Unknown
+     * (a new branch) counts as ready, as the web's `!== false`.
+     */
+    val hotelGuestReceivableReady: Boolean
+        get() = existingFields["hotel_guest_receivable_ready"].let { it != "false" && it != "0" }
+
     fun text(key: String): String = values[key].orEmpty()
 
     fun flag(key: String): Boolean = values[key].isOn()
@@ -129,7 +142,10 @@ data class AddBranchUiState(
         BranchOptions.DDL_LINES -> BranchForm.ddlLineOptions
         BranchOptions.HOTEL_VAT_MODE -> BranchForm.hotelVatModeOptions
         BranchOptions.HOTEL_DUE_MODE -> BranchForm.hotelDueModeOptions
-        BranchOptions.HOTEL_INCOME_MODE -> BranchForm.hotelIncomeModeOptions
+        // Settlement leaves the list while it cannot be chosen, unless it is already saved.
+        BranchOptions.HOTEL_INCOME_MODE -> BranchForm.hotelIncomeModeOptions.filter {
+            it.id != "settlement" || hotelGuestReceivableReady || text("hotel_income_mode") == "settlement"
+        }
         BranchOptions.INVOICE_VARIANT_PURCHASE -> BranchForm.invoiceVariantPurchaseOptions
         BranchOptions.INVOICE_VARIANT_SALES -> BranchForm.invoiceVariantSalesOptions
         BranchOptions.INVOICE_VARIANT_PURCHASE_RETURN -> BranchForm.invoiceVariantPurchaseReturnOptions
@@ -203,6 +219,7 @@ data class BranchFaceUiState(
     val isLoading: Boolean = false,
     val autoApprove: Boolean = false,
     val retentionDays: String = "0",
+    val allowAdvance: Boolean = false,
     val isSaving: Boolean = false,
     val error: String? = null,
     val message: String? = null,

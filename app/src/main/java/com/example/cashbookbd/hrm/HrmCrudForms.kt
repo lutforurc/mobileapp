@@ -163,6 +163,10 @@ object HrmCrudForms {
                 CrudField("half_day_minutes", "Half Day Minutes", CrudFieldKind.NUMBER, default = "240"),
                 CrudField("early_out_minutes", "Early Out Minutes", CrudFieldKind.NUMBER, default = "60"),
                 CrudField("is_night_shift", "Night Shift", CrudFieldKind.CHOICE, default = "0", choices = YES_NO),
+                // Web AttendanceSetup.tsx:573-575 (blank cut-off = off).
+                CrudField("night_cutoff_minutes", "After-midnight Cut-off (min)", CrudFieldKind.NUMBER),
+                CrudField("break_start", "Break Start (lunch)", CrudFieldKind.TIME),
+                CrudField("break_end", "Break End", CrudFieldKind.TIME),
             ),
             hiddenDefaults = mapOf(
                 "minimum_work_minutes" to "240",
@@ -283,6 +287,9 @@ object HrmCrudForms {
                         SelectorOption("project", "Project"),
                         SelectorOption("weekly", "Weekly"),
                         SelectorOption("other", "Other"),
+                        // Not a day off: the office closed early (web
+                        // AttendanceSetup.tsx:70-72).
+                        SelectorOption("half_day", "Declared Half Day (working day)"),
                     ),
                 ),
                 CrudField("is_paid", "Paid", CrudFieldKind.CHOICE, default = "1", choices = YES_NO),
@@ -342,7 +349,8 @@ object HrmCrudForms {
             ),
         ),
         // The web form's "apply structure to this grade's employees" panel
-        // (POST hrms/grades/{id}/apply-structure) stays web-only.
+        // (POST hrms/grades/{id}/apply-structure) is drawn by HrmCrudFormScreen
+        // (ui/hrm/payroll/GradeApplyStructurePanel) on edit with a structure set.
         HrmCrudSpec(
             key = "hrmGrades",
             title = "Grade",
@@ -374,7 +382,9 @@ object HrmCrudForms {
         // name/code, a system pay head's code/type) are success:false with the
         // reason. The web swaps Percent Of/Percentage in for the amount when
         // Calculation is "percent"; this engine shows all three — the server
-        // keeps percent_base only on a percent pay head. Bangla name stays web-only.
+        // keeps percent_base only on a percent pay head. The Bangla name is the
+        // web's BilingualInput name_local (SalaryComponentForm.tsx:205,258-267);
+        // prefilled on edit, so a save round-trips it.
         HrmCrudSpec(
             key = "hrmSalaryComponents",
             title = "Salary Component",
@@ -387,6 +397,7 @@ object HrmCrudForms {
             editPath = "hrms/salary/components/edit",
             fields = listOf(
                 CrudField("name", "Pay Head Name", CrudFieldKind.TEXT, required = true),
+                CrudField("name_local", "Pay Head Name (Bangla)", CrudFieldKind.TEXT),
                 CrudField("short_name", "Short Name", CrudFieldKind.TEXT),
                 CrudField("code", "Code", CrudFieldKind.TEXT, required = true, lockedOnEdit = true),
                 CrudField(
@@ -638,6 +649,10 @@ object HrmCrudForms {
                 CrudField("default_seat_count", "Seats Per Room", CrudFieldKind.NUMBER),
                 CrudField("default_whole_rent", "Whole Room Rent", CrudFieldKind.NUMBER),
                 CrudField("default_seat_rent", "Per Seat Rent", CrudFieldKind.NUMBER),
+                // Read at billing time. update() writes `vat_rate ?? 0`, so a
+                // form without it zeroes the rate on every save (web
+                // RoomTypesTab.tsx:306-318).
+                CrudField("vat_rate", "VAT %", CrudFieldKind.NUMBER),
                 CrudField("description", "Description", CrudFieldKind.TEXT),
                 CrudField("sort_order", "Sort Order", CrudFieldKind.NUMBER, default = "1"),
                 CrudField("status", "Status", CrudFieldKind.CHOICE, default = "1", choices = ACTIVE_INACTIVE),
@@ -720,17 +735,18 @@ object HrmCrudForms {
                 // Normalised server-side into a slug, because this string is
                 // what a folio line and a tax rate are matched on.
                 CrudField("code", "Code", CrudFieldKind.TEXT, required = true),
+                // The income head it earns into. store() writes `coa4_id ?: null`
+                // and `vat_rate ?? 0` on every save, so leaving either off the
+                // form wiped them. The heads ride inside the charge-type list
+                // response as `heads` ("#heads" = read that key, see
+                // HrmRepository.getDdlOptions); blank = Hotel Other Income.
+                // Web ChargeTypesTab.tsx:77-98, 289-324.
+                CrudField(
+                    "coa4_id", "Earns into", CrudFieldKind.DDL,
+                    sourcePath = "hotel-setup/charge-types#heads",
+                ),
                 CrudField("default_rate", "Default Rate", CrudFieldKind.NUMBER),
-                // The income head a charge earns into is deliberately NOT
-                // offered here. The server accepts only this company's income
-                // heads, and the list of them rides inside the charge-type
-                // response rather than a dropdown endpoint of its own — so a
-                // picker here would have to offer every level-4 account and let
-                // the server refuse most of them. It is an accounts decision
-                // made once, on the web, where the heads are shown under their
-                // groups. Left unset, a charge earns into Hotel Other Income,
-                // which is what every install does today. An edit from here
-                // keeps whatever the web nominated: the key is simply not sent.
+                CrudField("vat_rate", "VAT %", CrudFieldKind.NUMBER),
                 CrudField(
                     "by_hand", "Can Be Added By Hand", CrudFieldKind.CHOICE, default = "1",
                     choices = YES_NO,

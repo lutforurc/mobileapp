@@ -46,7 +46,12 @@ data class HotelDdlOption(
     val defaultSeatRent: String? = null,
 )
 
-/** One line of what a room type is made up with — a soap, a towel, per room or per guest. */
+/**
+ * One line of what a room type is made up with — a soap, a towel, per room or per guest.
+ * [productId]/[productName] carry the EXPENSE ITEM (asset_items, kind expense; API
+ * item_id / item_name, AmenityKitController.php:146-149). 0 = a line still on an old
+ * shop product, which cannot be saved back (web AmenityKitsTab.tsx:173-183).
+ */
 data class HotelAmenityKitItem(
     val id: Long,
     val productId: Long,
@@ -105,6 +110,97 @@ data class HotelAmenityDue(
     val rows: List<HotelAmenityDueRow>,
     val settled: List<HotelAmenityDueSettled>,
     val note: String,
+)
+
+// ---- The store of expense items (`hotel-setup/item-stock/*`) --------------
+// Assets → Items of kind Expense (meat, soap, shampoo), bought on the Asset
+// Purchase screen. Everything here is QUANTITY; nothing posts.
+
+/** One expense item, with what is on hand on the entry's date (`item-stock/items`). */
+data class HotelStockItem(
+    val id: Long,
+    val name: String,
+    val code: String,
+    val headName: String,
+    val unitName: String,
+    val onHand: Double,
+)
+
+/** One entry of the store: an issue, an opening or a count adjustment (`item-stock/moves`). */
+data class HotelStockMove(
+    val id: Long,
+    /** issue / opening / adjust. */
+    val kind: String,
+    val moveNo: String,
+    val moveDate: String,
+    val buildingName: String,
+    val bookingNo: String,
+    val receivedBy: String,
+    val itemCount: Int,
+    val totalQty: Double,
+)
+
+data class HotelStockMovesPage(val rows: List<HotelStockMove>, val currentPage: Int, val lastPage: Int)
+
+/** One line of an entry (`item-stock/moves/{id}`): issue stored negative; adjust carries the count. */
+data class HotelStockMoveLine(
+    val id: Long,
+    val itemId: Long,
+    val itemName: String,
+    val headName: String,
+    val unitName: String,
+    val quantity: Double,
+    val counted: Double?,
+)
+
+/** One line being saved: quantity for issue / opening, the count for an adjustment. */
+data class HotelStockLineDraft(val itemId: Long, val quantity: Double)
+
+/** One item of the Stock Balance (`item-stock/balance`). */
+data class HotelStockBalanceRow(
+    val itemId: Long,
+    val itemName: String,
+    val unitName: String,
+    val headName: String,
+    val opening: Double,
+    val bought: Double,
+    val adjusted: Double,
+    val issued: Double,
+    val closing: Double,
+    /** Closing at the average price paid — information, never a Balance Sheet figure. */
+    val value: Double,
+)
+
+data class HotelStockBalance(
+    val from: String,
+    val to: String,
+    val rows: List<HotelStockBalanceRow>,
+    val heads: List<HotelDdlOption>,
+    val totalValue: Double,
+    val note: String,
+)
+
+data class HotelStockLedgerRow(
+    val date: String,
+    val ref: String,
+    /** purchase / issue / opening / adjust. */
+    val kind: String,
+    val note: String,
+    val qtyIn: Double,
+    val qtyOut: Double,
+    val balance: Double,
+)
+
+/** One item's ledger (`item-stock/ledger/{itemId}`). */
+data class HotelStockLedger(
+    val itemName: String,
+    val headName: String,
+    val unitName: String,
+    val from: String,
+    val to: String,
+    val opening: Double,
+    val closing: Double,
+    val rows: List<HotelStockLedgerRow>,
 )
 
 /** One row of the rooms list (`hotel-setup/resources`). Seats are not listed — they are reached through their room. */
@@ -407,7 +503,7 @@ class HotelSetupRepository(
                     items.forEach { item ->
                         add(
                             JsonObject().apply {
-                                addProperty("product_id", item.productId)
+                                addProperty("item_id", item.productId)
                                 addProperty("quantity", item.quantity)
                                 addProperty("basis", item.basis)
                                 item.notes.trim().takeIf { it.isNotEmpty() }?.let { addProperty("notes", it) }
@@ -451,10 +547,12 @@ class HotelSetupRepository(
                         to = payload.text("to"),
                         roomNights = payload.obj("coverage")?.int("room_nights") ?: 0,
                         rows = payload.get("rows").rows().mapNotNull { o ->
-                            val productId = o.long("product_id") ?: return@mapNotNull null
+                            // The kits now hold expense items (item_id / item_name,
+                            // AmenityKitController.php:363-380); product_* is the old shape.
+                            val productId = o.long("item_id") ?: o.long("product_id") ?: return@mapNotNull null
                             HotelAmenityDueRow(
                                 productId = productId,
-                                productName = o.text("product_name"),
+                                productName = o.text("item_name").ifBlank { o.text("product_name") },
                                 unitName = o.text("unit_name"),
                                 basis = o.text("basis"),
                                 expected = o.text("expected").toDoubleOrNull() ?: 0.0,
@@ -463,16 +561,225 @@ class HotelSetupRepository(
                             )
                         },
                         settled = payload.get("settled").rows().mapNotNull { o ->
-                            val productId = o.long("product_id") ?: return@mapNotNull null
+                            val productId = o.long("item_id") ?: o.long("product_id") ?: return@mapNotNull null
                             HotelAmenityDueSettled(
                                 productId = productId,
-                                productName = o.text("product_name"),
+                                productName = o.text("item_name").ifBlank { o.text("product_name") },
                                 unitName = o.text("unit_name"),
                                 expected = o.text("expected").toDoubleOrNull() ?: 0.0,
                                 issued = o.text("issued").toDoubleOrNull() ?: 0.0,
                             )
                         },
                         note = payload.text("note"),
+                    )
+                )
+            }
+        }
+    }
+
+    // ---- The store of expense items (web AmenityIssue.tsx / AmenityIssueForm.tsx) ----
+
+    /** The items, with what is on hand on [asOf] (web AmenityIssueForm.tsx:120-133). */
+    suspend fun fetchStockItems(asOf: String): Resource<List<HotelStockItem>> = guard {
+        when (val read = read(api.get("hotel-setup/item-stock/items", mapOf("as_of" to asOf)), STOCK_DENIED)) {
+            is Read.Failed -> read.error
+            is Read.Ok -> Resource.Success(
+                read.payload.rows().mapNotNull { o ->
+                    HotelStockItem(
+                        id = o.long("id") ?: return@mapNotNull null,
+                        name = o.text("name"),
+                        code = o.text("code"),
+                        headName = o.text("head_name"),
+                        unitName = o.text("unit_name"),
+                        onHand = o.text("on_hand").toDoubleOrNull() ?: 0.0,
+                    )
+                }
+            )
+        }
+    }
+
+    /** The entries, ten a page (web AmenityIssue.tsx:133-155). */
+    suspend fun fetchStockMoves(
+        page: Int,
+        kind: String?,
+        from: String,
+        to: String,
+        search: String,
+    ): Resource<HotelStockMovesPage> = guard {
+        val params = buildMap {
+            put("page", page.toString())
+            put("per_page", "10")
+            kind?.takeIf { it.isNotBlank() }?.let { put("kind", it) }
+            put("from", from)
+            put("to", to)
+            search.trim().takeIf { it.isNotEmpty() }?.let { put("search", it) }
+        }
+        when (val read = read(api.get("hotel-setup/item-stock/moves", params), STOCK_DENIED)) {
+            is Read.Failed -> read.error
+            is Read.Ok -> {
+                val p = read.payload?.takeIf { it.isJsonObject }?.asJsonObject
+                Resource.Success(
+                    HotelStockMovesPage(
+                        rows = p?.get("data").rows().mapNotNull { o ->
+                            HotelStockMove(
+                                id = o.long("id") ?: return@mapNotNull null,
+                                kind = o.text("kind"),
+                                moveNo = o.text("move_no"),
+                                moveDate = o.text("move_date").take(10),
+                                buildingName = o.text("building_name"),
+                                bookingNo = o.text("booking_no"),
+                                receivedBy = o.text("received_by"),
+                                itemCount = o.int("item_count") ?: 0,
+                                totalQty = o.text("total_qty").toDoubleOrNull() ?: 0.0,
+                            )
+                        },
+                        currentPage = p?.int("current_page") ?: page,
+                        lastPage = p?.int("last_page") ?: 1,
+                    )
+                )
+            }
+        }
+    }
+
+    /** One entry's lines (web AmenityIssue.tsx:166-179). */
+    suspend fun fetchStockMoveLines(id: Long): Resource<List<HotelStockMoveLine>> = guard {
+        when (val read = read(api.get("hotel-setup/item-stock/moves/$id", emptyMap()), STOCK_DENIED)) {
+            is Read.Failed -> read.error
+            is Read.Ok -> {
+                val p = read.payload?.takeIf { it.isJsonObject }?.asJsonObject
+                Resource.Success(
+                    p?.get("lines").rows().mapNotNull { o ->
+                        HotelStockMoveLine(
+                            id = o.long("id") ?: return@mapNotNull null,
+                            itemId = o.long("item_id") ?: 0L,
+                            itemName = o.text("item_name"),
+                            headName = o.text("head_name"),
+                            unitName = o.text("unit_name"),
+                            quantity = o.text("quantity").toDoubleOrNull() ?: 0.0,
+                            counted = o.text("counted").toDoubleOrNull(),
+                        )
+                    }
+                )
+            }
+        }
+    }
+
+    /**
+     * Saves an issue, an opening or a count adjustment (web AmenityIssueForm.tsx:272-325).
+     * An adjustment sends what the count found (`counted`); the others `quantity`.
+     * The server's sentence comes back, including which items went below nought.
+     */
+    suspend fun storeStockMove(
+        kind: String,
+        moveDate: String,
+        buildingId: Long?,
+        bookingId: Long?,
+        receivedBy: String,
+        note: String,
+        lines: List<HotelStockLineDraft>,
+    ): Resource<String> = guard {
+        val isIssue = kind == "issue"
+        val body = JsonObject().apply {
+            addProperty("kind", kind)
+            addProperty("move_date", moveDate)
+            if (isIssue) {
+                buildingId?.let { addProperty("hotel_building_id", it) }
+                bookingId?.let { addProperty("hotel_booking_id", it) }
+                receivedBy.trim().takeIf { it.isNotEmpty() }?.let { addProperty("received_by", it) }
+            }
+            note.trim().takeIf { it.isNotEmpty() }?.let { addProperty("note", it) }
+            add(
+                "lines",
+                JsonArray().apply {
+                    lines.forEach { line ->
+                        add(
+                            JsonObject().apply {
+                                addProperty("item_id", line.itemId)
+                                addProperty(if (kind == "adjust") "counted" else "quantity", line.quantity)
+                            }
+                        )
+                    }
+                },
+            )
+        }
+        postForMessage("hotel-setup/item-stock/store", body, "Saved")
+    }
+
+    /** Removes one entry (web AmenityIssue.tsx:181-195). */
+    suspend fun deleteStockMove(id: Long): Resource<String> = guard {
+        postForMessage("hotel-setup/item-stock/delete/$id", JsonObject(), "Deleted")
+    }
+
+    /** The Stock Balance over a range, optionally for one head (web AmenityIssue.tsx:377-396). */
+    suspend fun fetchStockBalance(from: String, to: String, headId: Long?): Resource<HotelStockBalance> = guard {
+        val params = buildMap {
+            put("from", from)
+            put("to", to)
+            headId?.let { put("head_id", it.toString()) }
+        }
+        when (val read = read(api.get("hotel-setup/item-stock/balance", params), STOCK_DENIED)) {
+            is Read.Failed -> read.error
+            is Read.Ok -> {
+                val p = read.payload?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?: return@guard Resource.Error("The stock could not be read.")
+                Resource.Success(
+                    HotelStockBalance(
+                        from = p.text("from"),
+                        to = p.text("to"),
+                        rows = p.get("rows").rows().mapNotNull { o ->
+                            HotelStockBalanceRow(
+                                itemId = o.long("item_id") ?: return@mapNotNull null,
+                                itemName = o.text("item_name"),
+                                unitName = o.text("unit_name"),
+                                headName = o.text("head_name"),
+                                opening = o.text("opening").toDoubleOrNull() ?: 0.0,
+                                bought = o.text("bought").toDoubleOrNull() ?: 0.0,
+                                adjusted = o.text("adjusted").toDoubleOrNull() ?: 0.0,
+                                issued = o.text("issued").toDoubleOrNull() ?: 0.0,
+                                closing = o.text("closing").toDoubleOrNull() ?: 0.0,
+                                value = o.text("value").toDoubleOrNull() ?: 0.0,
+                            )
+                        },
+                        heads = p.get("heads").rows().mapNotNull { h ->
+                            HotelDdlOption(value = h.long("id") ?: return@mapNotNull null, label = h.text("name"))
+                        },
+                        totalValue = p.text("total_value").toDoubleOrNull() ?: 0.0,
+                        note = p.text("note"),
+                    )
+                )
+            }
+        }
+    }
+
+    /** One item's ledger over the same range (web AmenityIssue.tsx:402-411). */
+    suspend fun fetchStockLedger(itemId: Long, from: String, to: String): Resource<HotelStockLedger> = guard {
+        val params = mapOf("from" to from, "to" to to)
+        when (val read = read(api.get("hotel-setup/item-stock/ledger/$itemId", params), STOCK_DENIED)) {
+            is Read.Failed -> read.error
+            is Read.Ok -> {
+                val p = read.payload?.takeIf { it.isJsonObject }?.asJsonObject
+                    ?: return@guard Resource.Error("The ledger could not be read.")
+                val item = p.obj("item")
+                Resource.Success(
+                    HotelStockLedger(
+                        itemName = item?.text("name").orEmpty(),
+                        headName = item?.text("head_name").orEmpty(),
+                        unitName = item?.text("unit_name").orEmpty(),
+                        from = p.text("from"),
+                        to = p.text("to"),
+                        opening = p.text("opening").toDoubleOrNull() ?: 0.0,
+                        closing = p.text("closing").toDoubleOrNull() ?: 0.0,
+                        rows = p.get("rows").rows().map { o ->
+                            HotelStockLedgerRow(
+                                date = o.text("date").take(10),
+                                ref = o.text("ref"),
+                                kind = o.text("kind"),
+                                note = o.text("note"),
+                                qtyIn = o.text("in").toDoubleOrNull() ?: 0.0,
+                                qtyOut = o.text("out").toDoubleOrNull() ?: 0.0,
+                                balance = o.text("balance").toDoubleOrNull() ?: 0.0,
+                            )
+                        },
                     )
                 )
             }
@@ -490,8 +797,8 @@ class HotelSetupRepository(
             val id = o.long("id") ?: return@mapNotNull null
             HotelAmenityKitItem(
                 id = id,
-                productId = o.long("product_id") ?: 0L,
-                productName = o.text("product_name"),
+                productId = o.long("item_id") ?: 0L,
+                productName = o.text("item_name"),
                 unitName = o.text("unit_name"),
                 quantity = o.text("quantity").toDoubleOrNull() ?: 0.0,
                 basis = o.text("basis"),
@@ -733,9 +1040,16 @@ class HotelSetupRepository(
      * What is free in the halls on ONE date, sitting by sitting. Advisory, like
      * every availability read: two clerks may both be told the evening is free.
      */
-    suspend fun fetchHalls(branchId: Long?, date: String): Resource<HallAvailability> = guard {
+    suspend fun fetchHalls(branchId: Long?, date: String, dateTo: String? = null): Resource<HallAvailability> = guard {
+        // With [dateTo]: a run of days, as the booking form reads the sittings
+        // inside a stay (web BookingFormScreen.tsx:761-766, date_from/date_to).
         val params = buildMap {
-            put("date", date)
+            if (dateTo == null) {
+                put("date", date)
+            } else {
+                put("date_from", date)
+                put("date_to", dateTo)
+            }
             branchId?.let { put("branch_id", it.toString()) }
         }
         when (val read = read(api.get("hotel-setup/bookings/halls", params), BOOKING_DENIED)) {
@@ -1010,6 +1324,7 @@ class HotelSetupRepository(
         private const val SETUP_DENIED = "You do not have permission to set up rooms."
         private const val CHARGE_DENIED = "You do not have permission to set the service charge."
         private const val BOOKING_DENIED = "You do not have permission to see bookings."
+        private const val STOCK_DENIED = "You do not have permission to see the store."
 
         @Volatile
         private var instance: HotelSetupRepository? = null

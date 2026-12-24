@@ -66,9 +66,19 @@ fun InvoiceHomeScreen(
     LaunchedEffect(sessionState.settings?.branchId) {
         variants = InvoiceVariantCache.load(branchApi, sessionState.settings?.branchId, force = true)
     }
+    // Branch Setup -> Company Scheme, read off get-settings (the session's modules as a fallback).
+    val companyScheme = variants?.companyScheme
+        ?: (sessionState.settings?.modulesOn?.contains("company_scheme") == true)
     fun opensTiles(preferred: String?): Boolean =
         if (preferred == null) isTiles
-        else InvoiceWorkflow.useTiles(preferred, isTiles, sessionState.settings?.inventorySystemId)
+        else InvoiceWorkflow.useTiles(preferred, isTiles, sessionState.settings?.inventorySystemId, companyScheme = companyScheme)
+    // Partner (web SalesIndex.tsx:131,144): Forms Setup's Partner, or an Electronics
+    // branch on Automatic with Company Scheme on, sells on the Company Scheme form.
+    fun salesRoute(): String =
+        if (!opensTiles(variants?.sales) && InvoiceFormVariant.sales(
+                variants?.sales.orEmpty(), isTiles, sessionState.settings?.inventorySystemId, companyScheme,
+            ) == InvoiceFormKind.PARTNER
+        ) COMPANY_SCHEME_SALE_ROUTE else workflowRoute("sales", opensTiles(variants?.sales))
     // The menu key ("sales" / "purchase") waiting on the workflow choice.
     var choosingFor by remember { mutableStateOf<String?>(null) }
 
@@ -126,10 +136,12 @@ fun InvoiceHomeScreen(
                         "purchaseImport" -> com.example.cashbookbd.navigation.ParityRoutes.PURCHASE_IMPORT
                         "salesImport" -> com.example.cashbookbd.navigation.ParityRoutes.SALES_IMPORT
                         // Both: ask which form (null route), else the one form.
-                        "sales" -> if (variants?.salesBoth == true) null else workflowRoute(item.key, opensTiles(variants?.sales))
+                        "sales" -> if (variants?.salesBoth == true) null else salesRoute()
                         "purchase" -> if (variants?.purchaseBoth == true) null else workflowRoute(item.key, opensTiles(variants?.purchase))
-                        "salesReturn" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES_RETURN else Routes.invoiceView(item.key)
-                        "purchaseReturn" -> if (isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView(item.key)
+                        // Forms Setup's Sales / Purchase Return: Elegant, or Automatic on a
+                        // Tiles branch, opens the Tiles return; Standard the general one.
+                        "salesReturn" -> if (variants?.returnOnTiles(sales = true, isTiles) ?: isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_SALES_RETURN else Routes.invoiceView(item.key)
+                        "purchaseReturn" -> if (variants?.returnOnTiles(sales = false, isTiles) ?: isTiles) com.example.cashbookbd.navigation.ParityRoutes.TILES_PURCHASE_RETURN else Routes.invoiceView(item.key)
                         else -> Routes.invoiceView(item.key)
                     }
                     if (route == null) {

@@ -323,7 +323,7 @@ object Routes {
     const val REAL_ESTATE = "realestate/home"
     const val UNIT_SALE = "realestate/unit-sales"
     /** The same screen correcting a sale — reached from the sold-units report. */
-    const val UNIT_SALE_PATTERN = "realestate/unit-sales?saleId={saleId}"
+    const val UNIT_SALE_PATTERN = "realestate/unit-sales?saleId={saleId}&unitId={unitId}&unitNo={unitNo}"
     const val UNIT_SALE_ID_ARG = "saleId"
     /** SavedStateHandle key the edit screen answers the sold-units report through. */
     const val UNIT_SALE_UPDATED_RESULT = "unit_sale_updated"
@@ -653,6 +653,11 @@ object Routes {
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    // Popups shared by every screen (the voucher popup) open routes through this.
+    androidx.compose.runtime.DisposableEffect(navController) {
+        com.example.cashbookbd.core.AppNavigator.navigate = { route -> navController.navigate(route) }
+        onDispose { com.example.cashbookbd.core.AppNavigator.navigate = null }
+    }
     val context = LocalContext.current
     val authRepository = remember { ServiceLocator.provideAuthRepository(context) }
     val sessionRepository = remember { ServiceLocator.provideSessionRepository(context) }
@@ -822,6 +827,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         // The forms and reports of the 2026-10 web parity pass.
         parityGraph(navController = navController, backToLogin = backToLogin)
+        parityBuildGraph(navController = navController, backToLogin = backToLogin)
         importGraph(navController = navController, backToLogin = backToLogin)
         quotationGraph(navController = navController, backToLogin = backToLogin)
         lpgGraph(navController = navController, backToLogin = backToLogin)
@@ -851,6 +857,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             val key = backStackEntry.arguments?.getString(Routes.REPORT_KEY_ARG).orEmpty()
             val report = ReportMenu.byKey(key)
             PermissionGate(modules = listOfNotNull(ReportMenu.MODULE_OF[key]), anyOf = report?.anyOf ?: emptyList()) {
+                // Two HRM reports act on their rows (Update / Payment, Clear), as on the web.
+                when (key) {
+                    "hrmBonusReports" -> {
+                        com.example.cashbookbd.ui.hrm.payroll.BonusReportsScreen(navController = navController, onLogout = backToLogin)
+                        return@PermissionGate
+                    }
+                    "hrmSalaryMismatch" -> {
+                        com.example.cashbookbd.ui.hrm.payroll.SalaryMismatchScreen(navController = navController, onLogout = backToLogin)
+                        return@PermissionGate
+                    }
+                }
                 GenericReportScreen(
                     reportKey = key,
                     navController = navController,
@@ -1265,6 +1282,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     type = NavType.StringType
                     defaultValue = ""
                 },
+                // The layout popup opens a sale on its unit.
+                navArgument("unitId") { type = NavType.StringType; defaultValue = "" },
+                navArgument("unitNo") { type = NavType.StringType; defaultValue = "" },
             ),
         ) { entry ->
             PermissionGate(anyOf = RealEstateMenu.permissionsFor(RealEstateMenu.UNIT_SALES_KEY)) {
@@ -1273,6 +1293,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     onLogout = backToLogin,
                     editSaleId = entry.arguments?.getString(Routes.UNIT_SALE_ID_ARG)
                         ?.toLongOrNull(),
+                    unitId = entry.arguments?.getString("unitId")?.toIntOrNull(),
+                    unitNo = entry.arguments?.getString("unitNo")?.takeIf { it.isNotBlank() },
                 )
             }
         }
@@ -1436,11 +1458,16 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
         }
 
-        composable(Routes.UNIT_PAYMENT_ADD) {
+        composable(
+            route = Routes.UNIT_PAYMENT_ADD + "?saleId={saleId}",
+            arguments = listOf(navArgument("saleId") { type = NavType.StringType; defaultValue = "" }),
+        ) { entry ->
             PermissionGate(anyOf = listOf("check.register.view")) {
                 UnitPaymentScreen(
                     navController = navController,
                     onLogout = backToLogin,
+                    // The layout popup opens a payment on its sale.
+                    saleId = entry.arguments?.getString("saleId")?.toLongOrNull(),
                 )
             }
         }
@@ -2499,6 +2526,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             // An empty anyOf means "no permission required" — pass null, since
             // PermissionGate treats an empty list as an unsatisfiable requirement.
             PermissionGate(anyOf = spec?.anyOf?.takeIf { it.isNotEmpty() }) {
+                // Attendance Devices has its own screen (mapping, punches, analytics), as on the web.
+                if (key == "hrmAttendanceDevices") {
+                    com.example.cashbookbd.ui.hrm.attendance.AttendanceDevicesScreen(navController, backToLogin)
+                    return@PermissionGate
+                }
                 com.example.cashbookbd.ui.applist.AppListScreen(
                     listKey = key,
                     navController = navController,

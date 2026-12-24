@@ -62,6 +62,10 @@ import com.example.cashbookbd.ui.reports.model.SimpleDate
  * Transfer / Warehouse Received / Material Issue pages: a header, a product
  * line editor collecting a pending batch, and one Save that posts the batch as
  * a real voucher.
+ *
+ * [editId] reopens a saved Branch Issue or Material Issue for correction (Save
+ * becomes Update and posts to the update URL); [sourceTransferId] makes a
+ * Branch Receive against that issue, its lines prefilled.
  */
 @Composable
 fun InventoryMovementScreen(
@@ -69,13 +73,31 @@ fun InventoryMovementScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    editId: Long? = null,
+    sourceTransferId: Long? = null,
     viewModel: InventoryMovementViewModel = viewModel(
-        key = formKey,
-        factory = InventoryMovementViewModel.provideFactory(LocalContext.current, formKey)
+        key = "$formKey-${editId ?: ""}-${sourceTransferId ?: ""}",
+        factory = InventoryMovementViewModel.provideFactory(
+            LocalContext.current,
+            formKey,
+            editId = editId,
+            sourceTransferId = sourceTransferId,
+        )
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // A corrected voucher is read back where it was opened from (web
+    // WarehouseTransfer.tsx:481-483, MaterialIssue.tsx:339-342).
+    LaunchedEffect(state.closeAfterSave) {
+        if (state.closeAfterSave) {
+            state.message?.let {
+                navController.previousBackStackEntry?.savedStateHandle?.set(Routes.CREATED_MESSAGE, it)
+            }
+            navController.popBackStack()
+        }
+    }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -98,7 +120,7 @@ fun InventoryMovementScreen(
     }
 
     AuthenticatedShell(
-        title = state.title,
+        title = if (state.isEditMode) "Edit ${state.title}" else state.title,
         // These forms live in the Invoice section of the drawer.
         currentRoute = Routes.INVOICES,
         navController = navController,
@@ -123,6 +145,29 @@ fun InventoryMovementScreen(
                 .padding(horizontal = ScreenGutter, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.field),
         ) {
+            // Says which voucher is on screen — a form that looks blank but saves
+            // over an existing one is how the wrong voucher gets rewritten.
+            if (state.isEditMode) {
+                Text(
+                    text = "Editing ${state.editNo.ifBlank { "#${state.editId}" }}" +
+                        if (state.isLoadingRecord) " — Loading…" else "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else if (state.sourceTransferId != null) {
+                Text(
+                    text = if (state.isLoadingRecord) "Loading the issue…"
+                    else "Receiving against ${state.editNo.ifBlank { "#${state.sourceTransferId}" }}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = AppFontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            state.recordError?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
             FieldButton(
                 text = "${state.dateLabel}: ${state.date.toDisplay()}",
                 onClick = { showDatePicker(context, state.date, viewModel::onDateChange) },
@@ -147,7 +192,7 @@ fun InventoryMovementScreen(
                     modifier = Modifier.weight(1f),
                 )
                 PrimaryButton(
-                    text = "Save",
+                    text = if (state.isEditMode) "Update" else "Save",
                     onClick = viewModel::submit,
                     enabled = state.canSave,
                     isLoading = state.isSubmitting,
@@ -195,6 +240,8 @@ private fun BranchTransferHeaderFields(
         selected = state.fromBranch,
         onSelected = viewModel::onFromBranchSelected,
         modifier = Modifier.fillMaxWidth(),
+        // Fixed once the issue exists (web WarehouseTransfer.tsx:626-636).
+        enabled = !state.isEditMode,
         placeholder = if (state.isBranchesLoading) "Loading branches…" else state.fromLabel,
     )
     AppSelectDropdown(

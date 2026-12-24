@@ -70,6 +70,13 @@ import com.example.cashbookbd.data.repository.HotelReturningGuest
 import com.example.cashbookbd.data.repository.HotelRepository
 import com.example.cashbookbd.data.repository.HotelRoom
 import com.example.cashbookbd.data.repository.HotelSeat
+import com.example.cashbookbd.data.repository.HallAvailability
+import com.example.cashbookbd.data.repository.HallRow
+import com.example.cashbookbd.data.repository.HallSitting
+import com.example.cashbookbd.data.repository.HallSittingPick
+import com.example.cashbookbd.data.repository.HotelSetupRepository
+import com.example.cashbookbd.data.repository.ReportRepository
+import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
@@ -124,6 +131,19 @@ data class HotelNewBookingUiState(
     val checkIn: SimpleDate = SimpleDate.today(),
     val checkOut: SimpleDate = SimpleDate.today().plusDays(1),
 
+    /** The property (branch) the booking is for — web BookingFormScreen.tsx:226-235, 1290-1306. */
+    val branches: List<BranchOption> = emptyList(),
+    val branch: BranchOption? = null,
+
+    /**
+     * The hall sittings inside the stay, Arrival to Departure both included
+     * (web BookingFormScreen.tsx:747-770). Null: the property has no halls or
+     * no sittings — the section is simply not drawn.
+     */
+    val halls: HallAvailability? = null,
+    /** Sittings taken: one hall, one day, one part of it. Never multiplied by the nights. */
+    val pickedSittings: List<HallPick> = emptyList(),
+
     val isLoadingRooms: Boolean = false,
     val roomsError: String? = null,
     val availability: HotelAvailability? = null,
@@ -171,7 +191,13 @@ data class HotelNewBookingUiState(
     val saved: Boolean = false,
     val sessionExpired: Boolean = false,
 ) {
-    val hasPicked: Boolean get() = pickedRooms.isNotEmpty() || pickedSeats.isNotEmpty()
+    val hasPicked: Boolean
+        get() = pickedRooms.isNotEmpty() || pickedSeats.isNotEmpty() || pickedSittings.isNotEmpty()
+
+    /** Arriving and leaving on the same date: a day booking — halls only (web BookingFormScreen.tsx:264-267). */
+    val dayOnly: Boolean get() = checkIn.toApi() == checkOut.toApi()
+
+    val chosenSittings: Set<String> get() = pickedSittings.map { it.key }.toSet()
 
     val isCorporate: Boolean get() = bookingType == "corporate"
 
@@ -215,21 +241,38 @@ class HotelNewBookingViewModel(
     private val canTakeMoney: Boolean = false,
     /** The same till list Folio → Receive reads; null when the caller cannot take money. */
     private val tillRepository: com.example.cashbookbd.data.repository.HotelFolioRepository? = null,
+    private val hallRepository: HotelSetupRepository? = null,
+    private val reportRepository: ReportRepository? = null,
+    private val ownBranchId: Long? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HotelNewBookingUiState(canTakeMoney = canTakeMoney))
     val uiState: StateFlow<HotelNewBookingUiState> = _uiState.asStateFlow()
 
     init {
-        loadAvailability()
+        viewModelScope.launch {
+            // The user's own property, else the only/first one (web BookingFormScreen.tsx:329-335).
+            reportRepository?.let { reports ->
+                val loaded = hotelOpsLoadBranches(reports, ownBranchId)
+                _uiState.update { it.copy(branches = loaded.branches, branch = loaded.selected) }
+            }
+            loadAvailability()
+        }
         loadTills()
+    }
+
+    /** Another property: its rooms and halls are different ones, so the picks go. */
+    fun onBranch(branch: BranchOption) {
+        _uiState.update { it.copy(branch = branch, pickedSittings = emptyList()) }
+        loadAvailability()
     }
 
     fun onCheckIn(date: SimpleDate) {
         _uiState.update { state ->
             // The stay has to be at least one night; pushing arrival past
             // departure moves departure rather than refusing the tap.
-            val out = if (date.toApi() >= state.checkOut.toApi()) date.plusDays(1) else state.checkOut
+            // The same date twice is a day booking (halls only), so equal is kept.
+            val out = if (date.toApi() > state.checkOut.toApi()) date.plusDays(1) else state.checkOut
             state.copy(checkIn = date, checkOut = out)
         }
         loadAvailability()
@@ -237,26 +280,34 @@ class HotelNewBookingViewModel(
 
     fun onCheckOut(date: SimpleDate) {
         _uiState.update { state ->
-            if (date.toApi() <= state.checkIn.toApi()) state else state.copy(checkOut = date)
+            if (date.toApi() < state.checkIn.toApi()) state else state.copy(checkOut = date)
         }
         loadAvailability()
     }
 
     fun loadAvailability() {
         val state = _uiState.value
+        val from = state.checkIn.toApi()
+        val to = state.checkOut.toApi()
         _uiState.update {
             // A new range invalidates what was picked under the old one — a
             // room free last week may be taken this week, and carrying the
             // tick over would post a booking the server has to refuse.
             it.copy(
-                isLoadingRooms = true,
+                isLoadingRooms = !state.dayOnly,
                 roomsError = null,
                 pickedRooms = emptySet(),
                 pickedSeats = emptySet(),
+                // A sitting outside the new dates is no longer part of the stay.
+                pickedSittings = it.pickedSittings.filter { p -> p.date in from..to },
+                availability = if (state.dayOnly) null else it.availability,
             )
         }
+        loadHalls(from, to)
+        // A day booking: a room still needs a night, so the room read is not made.
+        if (state.dayOnly) return
         viewModelScope.launch {
-            val result = repository.fetchAvailability(state.checkIn.toApi(), state.checkOut.toApi())
+            val result = repository.fetchAvailability(from, to, branchId = state.branch?.id)
             when (result) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isLoadingRooms = false, availability = result.data)
@@ -273,6 +324,47 @@ class HotelNewBookingViewModel(
             }
         }
     }
+
+    /**
+     * The halls inside the same dates, in one read. Its failure is not the
+     * room screen's: a property with no hall answers with a sentence, which is
+     * swallowed, and the section is not drawn (web BookingFormScreen.tsx:747-770).
+     */
+    private fun loadHalls(from: String, to: String) {
+        val repo = hallRepository ?: return
+        val branchId = _uiState.value.branch?.id
+        viewModelScope.launch {
+            when (val r = repo.fetchHalls(branchId = branchId, date = from, dateTo = to)) {
+                is Resource.Success -> _uiState.update { it.copy(halls = r.data) }
+                is Resource.Error -> _uiState.update {
+                    it.copy(halls = null, sessionExpired = it.sessionExpired || r.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    /** One sitting on or off: free, or already ticked (web BookingFormScreen.tsx:886-910). */
+    fun toggleSitting(hall: HallRow, cell: HallSitting) {
+        _uiState.update { state ->
+            val pick = HallPick(
+                resourceId = hall.id,
+                slotId = cell.slotId,
+                date = hall.date,
+                hall = hall.displayName,
+                sitting = cell.slot,
+                rent = hall.rent ?: 0.0,
+            )
+            when {
+                pick.key in state.chosenSittings ->
+                    state.copy(pickedSittings = state.pickedSittings.filterNot { it.key == pick.key })
+                cell.isFree -> state.copy(pickedSittings = state.pickedSittings + pick)
+                else -> state
+            }
+        }
+    }
+
+    fun clearSittings() = _uiState.update { it.copy(pickedSittings = emptyList()) }
 
     fun toggleRoom(room: HotelRoom) {
         // Rooms on screen during a reload belong to the previous dates.
@@ -324,7 +416,7 @@ class HotelNewBookingViewModel(
         }
         guestLookup = viewModelScope.launch {
             delay(400)
-            val result = repository.findReturningGuest(v)
+            val result = repository.findReturningGuest(v, _uiState.value.branch?.id)
             if (result is Resource.Success && result.data.found) {
                 _uiState.update { state ->
                     state.copy(
@@ -414,6 +506,8 @@ class HotelNewBookingViewModel(
                 advanceMethod = state.advanceMethod,
                 advanceTillId = state.advanceTill.takeIf { state.advance > 0 },
                 advanceReference = state.advanceReference,
+                branchId = state.branch?.id,
+                sittings = state.pickedSittings.map { HallSittingPick(it.resourceId, it.date, it.slotId) },
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -446,6 +540,10 @@ class HotelNewBookingViewModel(
                     tillRepository = com.example.cashbookbd.data.repository.HotelFolioRepository.get(
                         context.applicationContext,
                     ),
+                    hallRepository = HotelSetupRepository.get(context.applicationContext),
+                    reportRepository = ServiceLocator.provideReportRepository(context.applicationContext),
+                    ownBranchId = ServiceLocator.provideSessionManager(context.applicationContext)
+                        .state.value.settings?.branchId,
                 )
             }
         }
@@ -544,6 +642,17 @@ fun HotelNewBookingScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
+                // Drawn only where there is a choice (web BookingFormScreen.tsx:1290-1306).
+                if (state.branches.size > 1) {
+                    item {
+                        HotelOpsBranchPicker(
+                            branches = state.branches,
+                            selected = state.branch,
+                            onSelected = viewModel::onBranch,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PickerField(
@@ -559,6 +668,17 @@ fun HotelNewBookingScreen(
                             trailingIcon = Icons.Filled.DateRange,
                             modifier = Modifier.weight(1f),
                             onClick = { pickHotelDate(context, state.checkOut, viewModel::onCheckOut) },
+                        )
+                    }
+                }
+
+                if (state.dayOnly) {
+                    item {
+                        Text(
+                            text = "Arriving and leaving on the same date — a day booking. Halls are shown below by shift; " +
+                                "a room needs at least one night, so set Departure to a later date to book one.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.appColors.textOnScreenMuted,
                         )
                     }
                 }
@@ -634,6 +754,53 @@ fun HotelNewBookingScreen(
                                 onRoomTap = { viewModel.toggleRoom(it) },
                                 onSeatTap = { room, seat -> viewModel.toggleSeat(room, seat) },
                             )
+                        }
+                    }
+                }
+
+                // The halls inside the same stay, picked per DAY and per sitting
+                // (web BookingFormScreen.tsx:1633-1676). Drawn only where the
+                // property has halls and sittings.
+                val hallRows = state.halls?.halls.orEmpty()
+                if (hallRows.isNotEmpty()) {
+                    item(key = "halls-head") {
+                        Column(modifier = Modifier.padding(top = 10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "Halls and function spaces",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = AppFontWeight.Bold,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (state.pickedSittings.isNotEmpty()) {
+                                    LinkButton(text = "Clear sittings", onClick = viewModel::clearSittings)
+                                }
+                            }
+                            Text(
+                                text = "sold by the sitting, not by the night",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.appColors.textOnScreenMuted,
+                            )
+                        }
+                    }
+                    items(hallRows.size, key = { i -> "hall-${hallRows[i].id}-${hallRows[i].date}" }) { i ->
+                        HallCard(
+                            hall = hallRows[i],
+                            chosen = state.chosenSittings,
+                            onToggle = viewModel::toggleSitting,
+                            showDate = true,
+                        )
+                    }
+                    if (state.pickedSittings.isNotEmpty()) {
+                        item(key = "halls-picked") {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                state.pickedSittings.forEach { one ->
+                                    Text(
+                                        text = "${one.hall}, ${one.sitting} · ${onTheDay(one.date)} · ${hotelMoney(one.rent)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

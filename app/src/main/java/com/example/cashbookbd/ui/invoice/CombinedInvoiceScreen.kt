@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -102,8 +103,13 @@ data class CombinedInvoiceUiState(
     val onlySalesPosting: Boolean = false,
     val discount: String = "",
     val notes: String = "",
-    /** "both" | "purchase" | "sales" — only meaningful when [showNotesApplyTo]. */
+    /** "both" | "purchase" | "sales" | "separate" — only meaningful when [showNotesApplyTo]. */
     val notesApplyTo: String = "both",
+    /** Separate: each voucher its own note (web TradingCombinedEntry purchaseNotes / salesNotes). */
+    val purchaseNotes: String = "",
+    val salesNotes: String = "",
+    /** The Separate Notes popup is open. */
+    val editingSeparateNotes: Boolean = false,
 
     // Product tracking: which product this entry counts against. Both parties'
     // lists are offered together — tracking is configured per party, and the
@@ -180,8 +186,8 @@ class CombinedInvoiceViewModel(
     )
     val uiState: StateFlow<CombinedInvoiceUiState> = _uiState.asStateFlow()
 
-    /** A "separate" entry's two notes — this form writes one note, so they go back as loaded. */
-    private var editLegNotes: Pair<String, String>? = null
+    /** Where the notes strip stood before Separate was chosen, for a Cancel that leaves both boxes empty. */
+    private var notesModeBeforeSeparate: String = "both"
 
     init {
         com.example.cashbookbd.navigation.VoucherEdit.take(
@@ -220,7 +226,6 @@ class CombinedInvoiceViewModel(
             return
         }
         val notesApplyTo = d.jStr("notesApplyTo").ifBlank { d.jStr("notes_apply_to") }.ifBlank { "both" }
-        editLegNotes = if (notesApplyTo == "separate") d.jStr("purchaseNotes") to d.jStr("salesNotes") else null
         fun order(id: String, text: String) = id.takeIf { it.isNotBlank() }?.let {
             OrderOption(id = it, orderNumber = text, customerName = "", productName = "", rate = null, remainingQty = null)
         }
@@ -240,7 +245,9 @@ class CombinedInvoiceViewModel(
                 discount = d.jStr("salesDiscountAmt"),
                 vehicleNumber = d.jStr("vehicleNumber"),
                 notes = d.jStr("notes"),
-                notesApplyTo = if (notesApplyTo == "separate") "both" else notesApplyTo,
+                notesApplyTo = notesApplyTo,
+                purchaseNotes = if (notesApplyTo == "separate") d.jStr("purchaseNotes") else "",
+                salesNotes = if (notesApplyTo == "separate") d.jStr("salesNotes") else "",
                 trackedProduct = d.jStr("trackedProductId").takeIf { it.isNotBlank() }?.let { SelectorOption(it, "Product $it") },
                 lines = d.jObjs("products").map { l ->
                     CombinedLine(
@@ -380,7 +387,59 @@ class CombinedInvoiceViewModel(
 
     fun onOnlySalesToggle(checked: Boolean) = _uiState.update { it.copy(onlySalesPosting = checked) }
 
-    fun onNotesApplyToSelected(value: String) = _uiState.update { it.copy(notesApplyTo = value) }
+    /**
+     * Web TradingCombinedEntry handleNotesApplyToChange: Separate starts both
+     * boxes from the one note and opens the popup; leaving Separate keeps the
+     * Purchase note (else the Sales one), and says so when a different Sales
+     * note is dropped.
+     */
+    fun onNotesApplyToSelected(value: String) {
+        val s = _uiState.value
+        if (value == "separate") {
+            if (s.notesApplyTo != "separate") notesModeBeforeSeparate = s.notesApplyTo
+            _uiState.update {
+                it.copy(
+                    notesApplyTo = "separate",
+                    purchaseNotes = if (it.notesApplyTo == "separate") it.purchaseNotes else it.notes,
+                    salesNotes = if (it.notesApplyTo == "separate") it.salesNotes else it.notes,
+                    editingSeparateNotes = true,
+                )
+            }
+            return
+        }
+        if (s.notesApplyTo == "separate") {
+            val purchase = s.purchaseNotes.trim()
+            val sales = s.salesNotes.trim()
+            val dropped = purchase.isNotEmpty() && sales.isNotEmpty() && purchase != sales
+            _uiState.update {
+                it.copy(
+                    notesApplyTo = value,
+                    notes = purchase.ifEmpty { sales },
+                    purchaseNotes = "",
+                    salesNotes = "",
+                    message = if (dropped) "Kept the Purchase note; the Sales note (\"$sales\") was dropped." else it.message,
+                    isError = if (dropped) false else it.isError,
+                )
+            }
+            return
+        }
+        _uiState.update { it.copy(notesApplyTo = value) }
+    }
+
+    fun onEditSeparateNotes() = _uiState.update { it.copy(editingSeparateNotes = true) }
+
+    fun onSeparateNotesSaved(purchase: String, sales: String) = _uiState.update {
+        it.copy(purchaseNotes = purchase.trim(), salesNotes = sales.trim(), editingSeparateNotes = false)
+    }
+
+    /** Cancel with nothing written on either leg: Separate was not meant, go back. */
+    fun onSeparateNotesCancelled() = _uiState.update {
+        if (it.purchaseNotes.isBlank() && it.salesNotes.isBlank()) {
+            it.copy(editingSeparateNotes = false, notesApplyTo = notesModeBeforeSeparate)
+        } else {
+            it.copy(editingSeparateNotes = false)
+        }
+    }
 
     // ---- Line entry --------------------------------------------------------
 
@@ -454,6 +513,19 @@ class CombinedInvoiceViewModel(
     fun submit() {
         val state = _uiState.value
         if (!state.canSubmit) return
+        // Web TradingCombinedEntry.tsx:1192-1199: each leg's own note, which is
+        // what the server writes. Without the strip a Separate entry (loaded)
+        // keeps its two notes as they came.
+        val separate = state.notesApplyTo == "separate"
+        val notesApplyTo = when {
+            state.showNotesApplyTo -> state.notesApplyTo
+            else -> "both"
+        }
+        val legNotes = when {
+            separate -> state.purchaseNotes.trim() to state.salesNotes.trim()
+            else -> (if (notesApplyTo != "sales") state.notes.trim() else "") to
+                (if (notesApplyTo != "purchase") state.notes.trim() else "")
+        }
         _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedPurchaseVrNo = "", savedSalesVrNo = "") }
         viewModelScope.launch {
             val result = invoiceRepository.submitCombined(
@@ -466,13 +538,12 @@ class CombinedInvoiceViewModel(
                 salesDiscount = state.discount.toDoubleOrNull() ?: 0.0,
                 vehicleNumber = state.vehicleNumber.trim(),
                 notes = state.notes.trim(),
-                notesApplyTo = if (state.showNotesApplyTo) state.notesApplyTo else "both",
+                notesApplyTo = notesApplyTo,
                 trackedProductId = state.trackedProduct?.id.orEmpty(),
                 lines = state.lines,
                 combinedNumber = state.editingNumber,
-                legNotes = editLegNotes,
+                legNotes = legNotes,
             )
-            if (result is Resource.Success) editLegNotes = null
             when (result) {
                 is Resource.Success -> _uiState.update {
                     CombinedInvoiceUiState(
@@ -579,23 +650,35 @@ fun CombinedInvoiceScreen(
                 state.editingNumber?.let { number ->
                     com.example.cashbookbd.ui.components.FieldHint(text = com.example.cashbookbd.navigation.VoucherEdit.note(number))
                 }
-                SearchableLedgerDropdown(
-                    selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                    onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
-                    searchLedgers = viewModel::searchAccounts,
-                    label = "Select Supplier",
-                )
-                SearchableLedgerDropdown(
-                    selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                    onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
-                    searchLedgers = viewModel::searchAccounts,
-                    label = "Select Customer",
-                )
-                AppTextField(
+                // Each party box adds a new one on the spot (web QuickCustomerModal).
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                            onLedgerSelected = { viewModel.onSupplierSelected(TxnSelection(it.id.toString(), it.name)) },
+                            searchLedgers = viewModel::searchAccounts,
+                            label = "Select Supplier",
+                        )
+                    }
+                    QuickAddPartyButton(supplier = true, onSaved = viewModel::onSupplierSelected)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                            onLedgerSelected = { viewModel.onCustomerSelected(TxnSelection(it.id.toString(), it.name)) },
+                            searchLedgers = viewModel::searchAccounts,
+                            label = "Select Customer",
+                        )
+                    }
+                    QuickAddPartyButton(supplier = false, onSaved = viewModel::onCustomerSelected)
+                }
+                SuggestTextField(
                     value = state.vehicleNumber,
                     onValueChange = viewModel::onVehicleNumberChange,
                     label = "Vehicle Number",
-                    imeAction = ImeAction.Next,
+                    path = com.example.cashbookbd.data.repository.SUGGESTIONS_COMBINED,
+                    field = "vehicle_no",
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SearchableSelectDropdown(
@@ -664,13 +747,33 @@ fun CombinedInvoiceScreen(
                     )
                 }
 
-                AppTextField(
-                    value = state.notes,
-                    onValueChange = viewModel::onNotesChange,
-                    label = "Notes",
-                    imeAction = ImeAction.Done,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                if (state.notesApplyTo == "separate") {
+                    // Both notes in one line, read here and edited in the popup (web).
+                    com.example.cashbookbd.ui.components.FieldButton(
+                        text = "P: ${state.purchaseNotes.ifBlank { "-" }} | S: ${state.salesNotes.ifBlank { "-" }}",
+                        onClick = viewModel::onEditSeparateNotes,
+                        icon = Icons.Filled.Edit,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    SuggestTextField(
+                        value = state.notes,
+                        onValueChange = viewModel::onNotesChange,
+                        label = "Notes",
+                        path = com.example.cashbookbd.data.repository.SUGGESTIONS_COMBINED,
+                        field = "notes",
+                        imeAction = ImeAction.Done,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (state.editingSeparateNotes) {
+                    SeparateNotesDialog(
+                        purchaseNotes = state.purchaseNotes,
+                        salesNotes = state.salesNotes,
+                        onSave = viewModel::onSeparateNotesSaved,
+                        onCancel = viewModel::onSeparateNotesCancelled,
+                    )
+                }
                 if (state.showNotesApplyTo) {
                     AppSelectDropdown(
                         label = "Notes apply to",
@@ -894,9 +997,60 @@ private fun CombinedLinesList(
     }
 }
 
-/** The notes apply-to options, matching the web's Both/Purchase/Sales switch. */
+/** The notes apply-to options, matching the web's Both/Purchase/Sales/Separate strip (NotesApplyToStrip.tsx). */
 private val NOTES_APPLY_OPTIONS = listOf(
     SelectorOption(id = "both", label = "Both"),
     SelectorOption(id = "purchase", label = "Purchase"),
     SelectorOption(id = "sales", label = "Sales"),
+    SelectorOption(id = "separate", label = "Separate"),
 )
+
+/**
+ * Web SeparateNotesModal: one note for the Purchase voucher, another for the
+ * Sales voucher, each with the Notes box's suggestions.
+ */
+@Composable
+private fun SeparateNotesDialog(
+    purchaseNotes: String,
+    salesNotes: String,
+    onSave: (String, String) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var purchase by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(purchaseNotes) }
+    var sales by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(salesNotes) }
+    com.example.cashbookbd.ui.components.AppDialog(
+        title = "Separate Notes",
+        confirmText = "Save",
+        onConfirm = { onSave(purchase, sales) },
+        onDismiss = onCancel,
+        dismissOnOutside = false,
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            Text(
+                text = "One note on the Purchase voucher, another on the Sales voucher.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textMuted,
+            )
+            SuggestTextField(
+                value = purchase,
+                onValueChange = { purchase = it },
+                label = "Purchase Note",
+                path = com.example.cashbookbd.data.repository.SUGGESTIONS_COMBINED,
+                field = "notes",
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SuggestTextField(
+                value = sales,
+                onValueChange = { sales = it },
+                label = "Sales Note",
+                path = com.example.cashbookbd.data.repository.SUGGESTIONS_COMBINED,
+                field = "notes",
+                imeAction = ImeAction.Done,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}

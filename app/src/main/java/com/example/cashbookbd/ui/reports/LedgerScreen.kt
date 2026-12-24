@@ -136,6 +136,8 @@ fun LedgerScreen(
                 showBranchNames = uiState.appliedAllBranches,
                 reloading = uiState.isReportLoading && uiState.statement != null,
                 editor = editor,
+                descending = uiState.descending,
+                onReload = viewModel::apply,
             ) {
                 CompactFields {
                     LedgerFilterForm(
@@ -146,6 +148,7 @@ fun LedgerScreen(
                         onStartDate = viewModel::onStartDateSelected,
                         onEndDate = viewModel::onEndDateSelected,
                         onApply = viewModel::apply,
+                        onDescendingChanged = viewModel::onDescendingChanged,
                     )
                 }
 
@@ -164,6 +167,7 @@ private fun LedgerFilterForm(
     onStartDate: (SimpleDate) -> Unit,
     onEndDate: (SimpleDate) -> Unit,
     onApply: () -> Unit,
+    onDescendingChanged: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -172,6 +176,28 @@ private fun LedgerFilterForm(
             .fillMaxWidth()
             .padding(horizontal = ScreenGutter, vertical = Spacing.md),
     ) {
+        // The layout switch (web Ledger.tsx:838-844, beside the heading there):
+        // newest voucher first. Only the layout changes; nothing is re-asked.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onDescendingChanged(!state.descending) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+        ) {
+            Text(
+                text = "Descending",
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.width(8.dp))
+            androidx.compose.material3.Switch(
+                checked = state.descending,
+                onCheckedChange = onDescendingChanged,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+
         BranchDropdown(
             branches = state.branches,
             selected = state.selectedBranch,
@@ -274,6 +300,7 @@ private fun ledgerColumns(
     voucherColumn: LedgerVoucherColumn? = null,
     showBranchNames: Boolean = false,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    actions: VoucherRowActions? = null,
     onOpenVoucher: (String) -> Unit = {},
 ) = listOf(
     ReportColumn<LedgerDisplayRow>("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
@@ -329,18 +356,35 @@ private fun ledgerColumns(
             }
         }
     },
-    // An approved voucher, a kind with no update endpoint, or a kind the user
-    // may not edit gets no pencil (web canShowEditAction).
-    editor?.let { ed ->
-        ReportColumn<LedgerDisplayRow>("ACTION", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ ->
-            val row = r.edit?.takeIf { ed.canEdit(it) }
-            if (row == null) {
+    // The web ACTION column (Ledger.tsx:578-610): approve, remove approval and
+    // Edit. An approved voucher, a kind with no update endpoint, or a kind the
+    // user may not edit gets no pencil (web canShowEditAction).
+    if (editor == null && actions == null) null else
+        ReportColumn<LedgerDisplayRow>("ACTION", ReportColWidth.Fixed(VOUCHER_ACTION_COLUMN_WIDTH), TextAlign.Center) { r, _ ->
+            val edit = r.edit
+            if (r.isSummary || r.voucherNo.isBlank()) {
                 ReportTableCell.Empty
+            } else if (actions == null) {
+                val row = edit?.takeIf { editor != null && editor.canEdit(it) }
+                if (row == null || editor == null) {
+                    ReportTableCell.Empty
+                } else {
+                    ReportTableCell.Slot { com.example.cashbookbd.ui.components.VoucherEditButton(row, editor) }
+                }
             } else {
-                ReportTableCell.Slot { com.example.cashbookbd.ui.components.VoucherEditButton(row, ed) }
+                // The row's own edit right, approval aside (web mayEditRow).
+                val mayEdit = edit != null && editor != null && editor.canEdit(edit.copy(isApproved = false))
+                ReportTableCell.Slot {
+                    VoucherActionIcons(
+                        row = VoucherActionRow(r.voucherId, r.voucherNo, r.isApproved, edit),
+                        actions = actions,
+                        canEditVoucher = mayEdit,
+                        showEdit = mayEdit && !r.isApproved,
+                        onEdit = { editor?.onEdit?.invoke(it) },
+                    )
+                }
             }
-        }
-    },
+        },
 )
 
 /** Summary rows take the band's on-colour; normal rows keep the default ink. */
@@ -418,16 +462,23 @@ private data class LedgerDisplayRow(
     val attachments: List<VoucherAttachment> = emptyList(),
     /** The facts the ACTION column's Edit reads; null on the opening line. */
     val edit: VoucherEditRow? = null,
+    /** main_trx_master id the approve pair keys on; 0 on the opening/summary lines. */
+    val voucherId: Long = 0L,
+    val isApproved: Boolean = false,
 )
 
 /**
  * Opening line first (netted, as on the web: only one side non-zero, the
  * Balance cell seeded from it), then the transaction rows numbered from 1 with
  * their cumulative running balance.
+ *
+ * [descending] (web generateTableData): the vouchers newest first, numbered in
+ * the order shown, Opening left at the very end. The running balance stays the
+ * balance after each voucher, walked oldest first.
  */
-private fun LedgerStatement.toDisplayRows(): List<LedgerDisplayRow> {
+private fun LedgerStatement.toDisplayRows(descending: Boolean = false): List<LedgerDisplayRow> {
     val list = ArrayList<LedgerDisplayRow>(rows.size + 1)
-    list += LedgerDisplayRow(
+    val opening = LedgerDisplayRow(
         sl = "-",
         date = "",
         voucherNo = "",
@@ -438,7 +489,9 @@ private fun LedgerStatement.toDisplayRows(): List<LedgerDisplayRow> {
         balance = amountOrDash(openingRunning),
         isSummary = true,
     )
-    rows.forEachIndexed { index, r ->
+    if (!descending) list += opening
+    val shown = if (descending) rows.asReversed() else rows
+    shown.forEachIndexed { index, r ->
         list += LedgerDisplayRow(
             sl = (index + 1).toString(),
             date = formatVrDate(r.date),
@@ -452,9 +505,37 @@ private fun LedgerStatement.toDisplayRows(): List<LedgerDisplayRow> {
             branchName = r.branchName,
             attachments = r.attachments,
             edit = r.edit,
+            voucherId = r.voucherId,
+            isApproved = r.isApproved,
         )
     }
+    if (descending) list += opening
     return list
+}
+
+/**
+ * Descending's head: the three summary lines stood on their head with the
+ * rest — Balance first, then Total, then Range Total — above the vouchers
+ * (web generateTableData:199-201). Ascending keeps them in the footer.
+ */
+private fun LedgerStatement.descendingSummaryRows(): List<LedgerDisplayRow> {
+    val net = balance
+    fun line(label: String, debit: Double, credit: Double) = LedgerDisplayRow(
+        sl = "",
+        date = "",
+        voucherNo = "",
+        description = label,
+        remarks = "",
+        debit = amountOrDash(debit),
+        credit = amountOrDash(credit),
+        balance = "-",
+        isSummary = true,
+    )
+    return listOf(
+        line(ledgerBalanceLabel(net), if (net > 0.0) net else 0.0, if (net < 0.0) -net else 0.0),
+        line("Total", totalDebit, totalCredit),
+        line("Range Total", rangeDebit, rangeCredit),
+    )
 }
 
 /** [statement] is null until a report is in: only [above] (filters + state) is drawn then. */
@@ -464,9 +545,13 @@ private fun LedgerTable(
     showBranchNames: Boolean,
     reloading: Boolean,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor,
+    descending: Boolean,
+    onReload: () -> Unit,
     above: @Composable () -> Unit,
 ) {
     val rules = rememberHighlightRules()
+    // The web approve pair (Ledger.tsx:144-145): cashbook.approved / remove.approval.
+    val actions = rememberVoucherRowActions(onChanged = onReload)
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
 
@@ -481,7 +566,8 @@ private fun LedgerTable(
 
     // The column shows only when some row can actually be edited.
     val showEdit = statement?.rows?.any { r -> r.edit?.let(editor.canEdit) == true } == true
-    val columns = remember(rules, summaryInk, showVouchers, isLocalEnv, showBranchNames, showEdit, editor) {
+    val showApproval = actions.anyAction && statement?.rows?.any { it.voucherId > 0 } == true
+    val columns = remember(rules, summaryInk, showVouchers, isLocalEnv, showBranchNames, showEdit, showApproval, editor) {
         ledgerColumns(
             rules = rules,
             summaryColor = summaryInk,
@@ -497,12 +583,22 @@ private fun LedgerTable(
                 null
             },
             showBranchNames = showBranchNames,
-            editor = if (showEdit) editor else null,
+            // With the approve pair on, Edit rides in the same cell (and the
+            // lock shows on an approved row the user could otherwise edit).
+            editor = if (showEdit || showApproval) editor else null,
+            actions = if (showApproval) actions else null,
             onOpenVoucher = { openVoucher = it },
         )
     }
-    val displayRows = remember(statement) { statement?.toDisplayRows().orEmpty() }
-    val footerRows = remember(statement) { statement?.let(::ledgerFooterRows).orEmpty() }
+    val displayRows = remember(statement, descending) {
+        statement?.let { s ->
+            if (descending) s.descendingSummaryRows() + s.toDisplayRows(descending = true) else s.toDisplayRows()
+        }.orEmpty()
+    }
+    // Descending carries its summaries on top, so the foot stays empty.
+    val footerRows = remember(statement, descending) {
+        if (descending) emptyList() else statement?.let(::ledgerFooterRows).orEmpty()
+    }
     ReportTable(
         columns = columns,
         data = displayRows,
@@ -513,6 +609,8 @@ private fun LedgerTable(
         showTable = statement != null,
         reloading = reloading,
     )
+
+    VoucherApprovalDialogs(actions)
 
     viewing?.let { attachment ->
         VoucherImageViewerDialog(

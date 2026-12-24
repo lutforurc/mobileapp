@@ -632,18 +632,30 @@ fun TilesCombinedInvoiceScreen(
                 if (state.editLoading) FieldHint(text = "Loading the voucher…")
                 state.editingNumber?.let { FieldHint(text = VoucherEdit.note(it)) }
 
-                SearchableLedgerDropdown(
-                    selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                    onLedgerSelected = { viewModel.onSupplier(TxnSelection(it.id.toString(), it.name)) },
-                    searchLedgers = viewModel::searchAccounts,
-                    label = "Select Supplier",
-                )
-                SearchableLedgerDropdown(
-                    selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
-                    onLedgerSelected = { viewModel.onCustomer(TxnSelection(it.id.toString(), it.name)) },
-                    searchLedgers = viewModel::searchAccounts,
-                    label = "Select Customer",
-                )
+                // A new party added on the spot (web QuickCustomerModal).
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.supplier?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                            onLedgerSelected = { viewModel.onSupplier(TxnSelection(it.id.toString(), it.name)) },
+                            searchLedgers = viewModel::searchAccounts,
+                            label = "Select Supplier",
+                        )
+                    }
+                    QuickAddPartyButton(supplier = true, onSaved = viewModel::onSupplier)
+                }
+                // A new party added on the spot (web QuickCustomerModal).
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                        SearchableLedgerDropdown(
+                            selectedLedger = state.customer?.let { LedgerDropdownItem(it.id.toIntOrNull() ?: 0, it.name, null) },
+                            onLedgerSelected = { viewModel.onCustomer(TxnSelection(it.id.toString(), it.name)) },
+                            searchLedgers = viewModel::searchAccounts,
+                            label = "Select Customer",
+                        )
+                    }
+                    QuickAddPartyButton(supplier = false, onSaved = viewModel::onCustomer)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     AppTextField(
                         state.paymentAmount, viewModel::onPayment, label = "Payment Tk.",
@@ -674,7 +686,15 @@ fun TilesCombinedInvoiceScreen(
                     AppTextField(state.purchaseNotes, viewModel::onPurchaseNotes, label = "Purchase Notes", modifier = Modifier.fillMaxWidth())
                     AppTextField(state.salesNotes, viewModel::onSalesNotes, label = "Sales Notes", modifier = Modifier.fillMaxWidth())
                 } else {
-                    AppTextField(state.notes, viewModel::onNotes, label = "Notes", modifier = Modifier.fillMaxWidth())
+                    // The notes written before (web TilesCombinedEntry datalist).
+                    SuggestTextField(
+                        value = state.notes,
+                        onValueChange = viewModel::onNotes,
+                        label = "Notes",
+                        path = com.example.cashbookbd.data.repository.SUGGESTIONS_COMBINED,
+                        field = "notes",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
                 Text("Purchase", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.appColors.textMuted)

@@ -25,6 +25,25 @@ data class InventoryMovementUiState(
 
     val date: SimpleDate = SimpleDate.today(),
 
+    /**
+     * Edit mode: the saved voucher this form is correcting — a Branch Issue
+     * (web WarehouseTransfer.tsx:190-249, POST warehouse/transfer/update/{id})
+     * or a Material Issue (web MaterialIssue.tsx:114-153, POST
+     * material-issue/update/{id}). Null raises a new one.
+     */
+    val editId: Long? = null,
+    /** The voucher's own number, for the "Editing …" banner. */
+    val editNo: String = "",
+    /**
+     * Branch Receive against an issue (web WarehouseReceived.tsx:117-152): the
+     * issue's lines prefill the form and its id goes up as source_transfer_id.
+     */
+    val sourceTransferId: Long? = null,
+    val isLoadingRecord: Boolean = false,
+    val recordError: String? = null,
+    /** True once an edit saved: the screen goes back to the list it came from. */
+    val closeAfterSave: Boolean = false,
+
     // Branch Issue / Receive header. On issue "from" is the user's protected
     // branches and "to" is every branch; on receive it's the reverse, with
     // [SELF_BRANCH_OPTION] prepended to "from".
@@ -79,6 +98,8 @@ data class InventoryMovementUiState(
 ) {
     val isMaterial: Boolean get() = kind == InventoryFormKind.MATERIAL_ISSUE
 
+    val isEditMode: Boolean get() = editId != null
+
     /** Batch total (qty × display rate) for the transfer variants. */
     val total: Double get() = transferLines.sumOf { it.amount }
 
@@ -96,7 +117,7 @@ data class InventoryMovementUiState(
         get() = product != null && (qty.toDoubleOrNull() ?: 0.0) > 0.0
 
     val canSave: Boolean
-        get() = !isSubmitting && if (isMaterial) {
+        get() = !isSubmitting && !isLoadingRecord && recordError == null && if (isMaterial) {
             materialLines.isNotEmpty() && selectedProject != null
         } else {
             transferLines.isNotEmpty() && branchesOk && mobileOk

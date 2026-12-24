@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.withAppLanguage
 import com.example.cashbookbd.data.remote.dto.RegisterOtpRequest
 import com.example.cashbookbd.data.repository.RegistrationRepository
 import com.example.cashbookbd.data.repository.SessionRepository
@@ -28,6 +30,8 @@ import kotlinx.coroutines.launch
 class RegistrationViewModel(
     private val repository: RegistrationRepository,
     private val sessionRepository: SessionRepository,
+    /** The app's own strings, in the language the app is drawn in. */
+    private val str: (Int) -> String = { "" },
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegistrationUiState())
@@ -69,7 +73,7 @@ class RegistrationViewModel(
         val state = _uiState.value
         if (!state.canRequestOtp) return
         if (!Patterns.EMAIL_ADDRESS.matcher(state.email.trim()).matches()) {
-            _uiState.update { it.copy(errorMessage = "Enter a valid email address.") }
+            _uiState.update { it.copy(errorMessage = str(R.string.register_err_email)) }
             return
         }
 
@@ -94,7 +98,7 @@ class RegistrationViewModel(
                         step = RegisterStep.OTP,
                         otpSessionId = result.data,
                         otp = "",
-                        infoMessage = "We sent a code to ${state.mobile.trim()}.",
+                        infoMessage = str(R.string.register_code_sent).replace("%1\$s", state.mobile.trim()),
                     )
                 }
                 is Resource.Error -> _uiState.update {
@@ -214,6 +218,7 @@ class RegistrationViewModel(
                 RegistrationViewModel(
                     repository = ServiceLocator.provideRegistrationRepository(appContext),
                     sessionRepository = ServiceLocator.provideSessionRepository(appContext),
+                    str = { id -> appContext.withAppLanguage().getString(id) },
                 )
             }
         }

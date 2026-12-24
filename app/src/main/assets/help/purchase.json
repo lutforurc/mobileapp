@@ -2,7 +2,7 @@
   "purchase-invoice": {
     "title": "ক্রয়ের ইনভয়েস তৈরি",
     "module": "Purchase",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এই স্ক্রিনে সরবরাহকারীর কাছ থেকে মাল কেনার ইনভয়েস লেখা হয়। Save করলে কেনা মাল স্টকে ঢোকে এবং সরবরাহকারীর খাতায় বাকি বা পরিশোধ বসে।",
@@ -10,7 +10,7 @@
       {
         "heading": "কী কী আগে থাকতে হবে",
         "steps": [
-          "Customer & Supplier তালিকায় সরবরাহকারী থাকতে হবে। না থাকলে Select Supplier-এর তালিকা থেকে “+ Add New Supplier” দিয়ে যোগ করুন।",
+          "Customer & Supplier তালিকায় সরবরাহকারী থাকতে হবে। না থাকলে Select Supplier-এর পাশের মানুষের আইকন দিয়ে এখান থেকেই যোগ করুন (নিচে দেখুন)।",
           "Product তালিকায় পণ্য ও Warehouse থাকতে হবে।"
         ]
       },
@@ -40,14 +40,53 @@
         ]
       },
       {
+        "heading": "কোন ফর্ম খোলে (Forms Setup)",
+        "menu": "Admin → Company & Branch → Branch Settings → Edit → Forms Setup",
+        "steps": [
+          "Purchase Invoice-এ Automatic, Both — choose per invoice, Elegant (Tiles), Smart (Electronics), Classic (Construction) বা Essential (Trading) বাছা যায়।",
+          "Automatic রাখলে শাখার ব্যবসার ধরন ও Inventory System দেখে ফর্ম ঠিক হয়।",
+          "Smart, Essential আর Classic এই একই স্ক্রিনে নিজের ঘরগুলো নিয়ে খোলে; Elegant খোলে Tiles ফর্মে।",
+          "Sales Return ও Purchase Return-এর জন্যও আলাদা ঘর আছে (Automatic, Elegant বা Standard)।"
+        ]
+      },
+      {
         "heading": "বাটন ও ব্যালেন্স",
         "steps": [
           "Add New লাইন যোগ করে, Update লাইন বদলায়, Save পুরো ইনভয়েস লেখে।",
-          "Reset ফর্ম খালি করে, Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।",
+          "Reset ফর্ম খালি করে, Home ড্যাশবোর্ডে ফেরে।",
           "নিচে সরবরাহকারীর আগের ব্যালেন্স, এই বিল, Discount ও Payment মিলিয়ে দেখা যায়।",
           "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "Payment Amount ভুল দিলে সরবরাহকারীর বাকি ভুল দেখাবে। টাকা এখনই দেওয়া হচ্ছে না হলে ০ রাখুন।"
+      },
+      {
+        "heading": "নতুন সরবরাহকারী এখান থেকেই",
+        "steps": [
+          "Select Supplier ঘরের পাশের মানুষের আইকন (Add New Supplier) চাপুন।",
+          "পপআপে Customer Type, Name, Mobile Number, Select Area ও Address দিন (শাখার সেটিং-এ চাইলে Handle By Employee-ও)। Name, Mobile Number, Address ও Type আবশ্যক।",
+          "Save Supplier চাপলে নতুন পার্টি সেভ হয় এবং সাথে সাথে এই ইনভয়েসে বসে যায়।"
+        ]
+      },
+      {
+        "heading": "Balance Summary",
+        "menu": "Admin → Company & Branch → Branch Settings → Edit → Show Balance Summary in Sales & Purchase Invoice",
+        "steps": [
+          "শাখার এই সুইচ চালু থাকলে ফর্মে একটি হিসাবের ঘর আসে: Previous Balance (পার্টির আগের ব্যালেন্স), Current Invoice, Discount ও Payment Amount।",
+          "নিচে Total Tk.-এ এই বিলের পর পার্টির ব্যালেন্স কত দাঁড়াবে তা দেখায়। Save-এর আগে মিলিয়ে নিন।"
+        ]
+      },
+      {
+        "heading": "আগে লেখা কথা ফিরে পাওয়া",
+        "steps": [
+          "Notes ঘরে লিখতে শুরু করলে একটু পরে আগে লেখা মিলে যাওয়া নোট (৫টি পর্যন্ত) ঘরের নিচে আসে; চাপলে ঘরে বসে যায়।",
+          "Essential (Trading) ফর্মে Vehicle Number ঘরেও আগে লেখা গাড়ির নম্বর একইভাবে আসে।"
+        ]
+      },
+      {
+        "heading": "কে লিখেছেন, কে অনুমোদন করেছেন",
+        "steps": [
+          "পুরোনো ইনভয়েস Edit-এ খুললে ফর্মের নিচে Created: লেখকের নাম ও তারিখ-সময়, আর অনুমোদিত হলে Approved: অনুমোদনকারীর নাম দেখায়।"
+        ]
       }
     ]
   },

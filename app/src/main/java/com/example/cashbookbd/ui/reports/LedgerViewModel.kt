@@ -25,6 +25,8 @@ class LedgerViewModel(
     private val reportRepository: ReportRepository,
     private val dashboardRepository: DashboardRepository,
     private val sessionManager: SessionManager,
+    /** Where the Descending switch is kept between visits (web saveLedgerFilters). */
+    private val prefs: android.content.SharedPreferences? = null,
 ) : ViewModel() {
 
     companion object {
@@ -35,6 +37,9 @@ class LedgerViewModel(
          */
         val ALL_BRANCHES = BranchOption(id = 0L, name = "Select All Branch")
 
+        private const val PREFS_NAME = "ledger_filters"
+        private const val KEY_DESCENDING = "descending"
+
         fun provideFactory(context: Context) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
@@ -43,12 +48,15 @@ class LedgerViewModel(
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
                     dashboardRepository = ServiceLocator.provideDashboardRepository(appContext),
                     sessionManager = ServiceLocator.provideSessionManager(appContext),
+                    prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
                 )
             }
         }
     }
 
-    private val _uiState = MutableStateFlow(LedgerUiState())
+    private val _uiState = MutableStateFlow(
+        LedgerUiState(descending = prefs?.getBoolean(KEY_DESCENDING, false) == true),
+    )
     val uiState: StateFlow<LedgerUiState> = _uiState.asStateFlow()
 
     /** True once the default date range has been seeded, so later sources don't override it. */
@@ -218,6 +226,12 @@ class LedgerViewModel(
                 Resource.Loading -> Unit
             }
         }
+    }
+
+    /** The Descending switch: kept with the filters, the rows only laid out again. */
+    fun onDescendingChanged(checked: Boolean) {
+        _uiState.update { it.copy(descending = checked) }
+        prefs?.edit()?.putBoolean(KEY_DESCENDING, checked)?.apply()
     }
 
     fun onSessionExpiredHandled() {

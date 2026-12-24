@@ -172,12 +172,30 @@ object CashVoucherForms {
  * applies exactly its own web rule, never both.
  */
 fun cashVoucherVariant(spec: CashVoucherSpec, settings: Settings?): CashVoucherVariant = when {
+    // Branch Setup -> Forms Setup wins over everything below (web
+    // CashReceivedIndex.tsx:32-37, CashPaymentIndex.tsx:28-33). Elegant is the
+    // General screen with the tiles figures, set once the tiles check runs.
+    cashVoucherPreferredVariant(spec, settings) == "trading" -> CashVoucherVariant.TRADING
+    cashVoucherPreferredVariant(spec, settings) in setOf("general", "tiles") -> CashVoucherVariant.GENERAL
     // No Head Office pick on mobile: a voucher always posts to the user's own
     // branch, so the "Select Branch" form is never chosen here.
     // The web indexes pick Trading from the branch's *inventory system* (4);
     // electronics (2) / construction (3) fall through to General.
     settings?.inventorySystemId == TRADING_INVENTORY_SYSTEM_ID -> CashVoucherVariant.TRADING
     else -> CashVoucherVariant.GENERAL
+}
+
+/**
+ * The branch's Forms Setup choice for this cash screen: "tiles", "trading",
+ * "general", or "" for Automatic. Under the unified Received/Payment Entry mode
+ * the saved choice is ignored, as on the web (branchFormVariant).
+ */
+fun cashVoucherPreferredVariant(spec: CashVoucherSpec, settings: Settings?): String {
+    val received = spec.key == CashVoucherForms.received.key
+    val mode = if (received) settings?.receivedEntryMode else settings?.paymentEntryMode
+    if (mode == "unified") return ""
+    val choice = if (received) settings?.formVariantCashReceived else settings?.formVariantCashPayment
+    return choice.orEmpty().takeIf { it in setOf("tiles", "trading", "general") }.orEmpty()
 }
 
 data class CashVoucherUiState(
@@ -328,13 +346,16 @@ class CashVoucherViewModel(
             // index had one, and CashPaymentIndex gained one (web 2e55deb1). A
             // tiles branch runs Trading's id 4 but gets the General screen with
             // its own three figures, so this is asked before the inventory map.
+            // Forms Setup: Elegant opens the tiles screen outright; Essential or
+            // Standard skips the tiles question (web CashReceivedIndex.tsx:32-37).
+            val preferred = cashVoucherPreferredVariant(spec, sessionManager.state.value.settings)
             if ((spec.key == CashVoucherForms.received.key || spec.key == CashVoucherForms.payment.key) &&
-                variant != CashVoucherVariant.HEAD_OFFICE && api != null
+                variant != CashVoucherVariant.HEAD_OFFICE && (preferred == "tiles" || (preferred.isEmpty() && api != null))
             ) {
-                if (com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(
+                if (preferred == "tiles" || (api != null && com.example.cashbookbd.ui.invoice.TilesBranch.isTiles(
                         sessionManager.state.value.settings,
                         com.example.cashbookbd.ui.invoice.CurrentBranchCache.load(api),
-                    )
+                    ))
                 ) {
                     variant = CashVoucherVariant.GENERAL
                     // The tiles screen carries the three figures and no order or

@@ -3,6 +3,14 @@ package com.example.cashbookbd.applist
 import com.example.cashbookbd.navigation.Routes
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.Apartment
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 
 /** HTTP method used to fetch a list. */
 enum class ListMethod { GET, POST }
@@ -52,6 +60,23 @@ enum class CellFormat {
      * it when the row's `out_reason` is not a logout.
      */
     SESSION_END,
+
+    /**
+     * The column's number times the row's [AppListColumn.factorKey] — the web's
+     * RE Units "Total Price" (size × rate), worked out on the page as there.
+     */
+    PRODUCT,
+
+    /** A rate as "15%"; nought reads "0%", not a dash (the web's VAT column). */
+    PERCENT,
+
+    /**
+     * An array of objects, one "label: value" line each — the web's Warehouse
+     * Difference warehouses list ([AppListColumn.itemLabelKey] /
+     * [AppListColumn.itemValueKey]). An empty array falls back to
+     * [AppListColumn.fallbackKey].
+     */
+    ITEM_LIST,
 }
 
 /**
@@ -101,6 +126,16 @@ data class AppListColumn(
      * (the Tiles and Sanitary "CODE - NAME" list the API builds for an order).
      */
     val preferKey: String? = null,
+    /** [CellFormat.PRODUCT]: the row key this column's number is multiplied by. */
+    val factorKey: String? = null,
+    /** Shown instead of a dash when the cell is empty (the web's "Hotel Other Income"). */
+    val emptyText: String? = null,
+    /** Every row reads this, whatever the payload says (Online Users' "Online"). */
+    val fixedText: String? = null,
+    /** [CellFormat.ITEM_LIST]: the keys of each item's label and value, and the row key used when the list is empty. */
+    val itemLabelKey: String? = null,
+    val itemValueKey: String? = null,
+    val fallbackKey: String? = null,
 )
 
 /**
@@ -184,11 +219,92 @@ data class ListStatusToggle(
  * posts the raw one — the same row carries both.
  */
 data class ListEditAction(
+    /** Followed by "/{id}", or with `{id}` in it, filled in place (`coa-l4/form?id={id}`). */
     val route: String,
     val idKey: String,
     /** Permissions gating the pencil (any one) — empty = ungated. */
     val anyOf: List<String> = emptyList(),
+    /** When set, rows it answers false for carry no pencil at all (CoA L4's shared heads). */
+    val showIf: ((com.google.gson.JsonObject) -> Boolean)? = null,
 )
+
+/**
+ * A per-row action that POSTs to the server, behind a confirm (the Recycle
+ * Bin's Restore, the Orders close/reopen) or straight away when [confirmTitle]
+ * is null (the hotel charge type's Reset). [body] builds the request from the
+ * payload row; null hides the button on that row. `{key}` placeholders in
+ * [endpoint] are filled from the row. With an [input] the dialog asks for one
+ * value first, sent under its key.
+ */
+data class ListConfirmAction(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val endpoint: String,
+    val body: (com.google.gson.JsonObject) -> Map<String, Any>?,
+    val confirmTitle: String? = null,
+    val confirmMessage: (com.google.gson.JsonObject) -> String = { "" },
+    val confirmText: String = "Confirm",
+    val destructive: Boolean = false,
+    /** Permissions gating the button (any one) — empty = ungated. */
+    val anyOf: List<String> = emptyList(),
+    /** Offered only to the global super admin (user id 1), like the web's key icon. */
+    val superAdminOnly: Boolean = false,
+    val input: ListActionInput? = null,
+    /** A dot path in the response whose value is shown in a dialog afterwards (a temporary password). */
+    val resultPath: String? = null,
+    val resultTitle: String = "",
+    /** Said when the server sends no message of its own. */
+    val successMessage: String = "Done.",
+)
+
+/** The one value a [ListConfirmAction] asks for: a text box, or a select when [options] is set. */
+data class ListActionInput(
+    val key: String,
+    val label: String,
+    /** The row key that fills the box when the dialog opens. */
+    val initialKey: String? = null,
+    val numeric: Boolean = false,
+    val options: ListRemoteOptions? = null,
+    /** A first option meaning "none", sent as its id (Set Department's "No Department" = 0). */
+    val noneOption: com.example.cashbookbd.ui.reports.model.SelectorOption? = null,
+)
+
+/**
+ * Options read from an endpoint rather than a selector source: [arrayPath]
+ * (a dot path inside the unwrapped payload; blank = the rows found the way the
+ * list finds its own) holding objects with [idKey] / [labelKey]. With
+ * [dependsOn], the named filter's value is sent too, under its own key, and
+ * no options exist until it has one (CoA L2 under the chosen L1).
+ */
+data class ListRemoteOptions(
+    val endpoint: String,
+    val params: Map<String, String> = emptyMap(),
+    val arrayPath: String = "",
+    val idKey: String = "id",
+    val labelKey: String = "name",
+    val dependsOn: String? = null,
+)
+
+/** The control a [ListSelectorFilter] draws. */
+enum class ListFilterKind {
+    /** A dropdown of options from a source, a list or an endpoint. */
+    SELECT,
+
+    /** A type-to-search box over a searchable [ListSelectorFilter.source] (products). */
+    SEARCH_SELECT,
+
+    /** A type-to-search account box (the web's DdlMultiline). */
+    LEDGER,
+
+    /** A date, sent yyyy-MM-dd. */
+    DATE,
+
+    /** A number box, applied on the keyboard's done key. */
+    NUMBER,
+
+    /** A tick box sending "1" while ticked. */
+    CHECK,
+}
 
 /**
  * A per-row delete bin, shown in the trailing "Action" column. Confirming posts
@@ -318,15 +434,87 @@ data class AppListSpec(
     val paymentView: Boolean = false,
     /** A row icon opening another screen (see [ListRowAction]). */
     val rowActions: List<ListRowAction> = emptyList(),
+    /** The name the search box's text is sent under (the Real Estate lists read `q`). */
+    val searchParam: String = "search",
+    /** Row actions that post to the server, each behind its confirm (see [ListConfirmAction]). */
+    val confirmActions: List<ListConfirmAction> = emptyList(),
 )
 
-/** One server-side dropdown filter: `{paramKey: picked id}`, blank = all. */
+/**
+ * One server-side filter: `{paramKey: value}`, blank = all. Its options come
+ * from [source], a fixed [options] list, or an endpoint ([remote]); [kind]
+ * says which control draws it.
+ */
 data class ListSelectorFilter(
     val paramKey: String,
     val label: String,
-    val source: com.example.cashbookbd.report.ReportSelectorSource,
-    val allLabel: String,
+    val source: com.example.cashbookbd.report.ReportSelectorSource? = null,
+    /** The "no filter" option's label; null = the list has no such option (Orders' status). */
+    val allLabel: String? = "All",
+    val kind: ListFilterKind = ListFilterKind.SELECT,
+    val options: List<com.example.cashbookbd.ui.reports.model.SelectorOption> = emptyList(),
+    val remote: ListRemoteOptions? = null,
+    val defaultValue: String = "",
+    /** Opens on the signed-in branch, as the web's Employees list does. */
+    val defaultToBranch: Boolean = false,
+    /** The "all" option only on a head office branch (branch type 1), like the web's project picker. */
+    val allOnlyForHeadOffice: Boolean = false,
+    /** Sent in place of a blank (or nought) value — Slow Moving's days fall back to 90. */
+    val blankValue: String? = null,
+    /** Leave the param out while blank, rather than sending "". */
+    val omitBlank: Boolean = false,
+    /** Offered only while the company keeps a local language (the "name missing" tick). */
+    val needsLocalLanguage: Boolean = false,
 )
+
+/** A row field as text ("" when absent or not a plain value). */
+private fun com.google.gson.JsonObject.text(key: String): String =
+    get(key)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+
+/** A row field as a number, when it is one. */
+private fun com.google.gson.JsonObject.number(key: String): Double? =
+    get(key)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+
+/** Read as true the way the web's `Boolean(...)` / `row.x ?` would (1, "1", true). */
+private fun com.google.gson.JsonObject.truthy(key: String): Boolean {
+    val v = get(key)?.takeIf { it.isJsonPrimitive }?.asString ?: return false
+    return v.equals("true", ignoreCase = true) || (v.toDoubleOrNull()?.let { it != 0.0 } == true)
+}
+
+/**
+ * The CoA lists' filters (web CoaL2/L3/L4.tsx): the level-1 head from the L1
+ * list itself (per_page 500, as the web asks), the level 2 under it, and the
+ * "name missing" tick — each riding on the list call as coal1_id / coal2_id /
+ * missing_local.
+ */
+private val COA_L1_FILTER = ListSelectorFilter(
+    "coal1_id", "CoA L1", allLabel = "All Chart of Accounts L1",
+    remote = ListRemoteOptions(
+        endpoint = "coal1/coal1-list",
+        params = mapOf("page" to "1", "per_page" to "500", "search" to ""),
+    ),
+)
+private val COA_L2_FILTER = ListSelectorFilter(
+    "coal2_id", "CoA L2", allLabel = "All CoA L2",
+    remote = ListRemoteOptions(
+        endpoint = "coal2/coal2-list",
+        params = mapOf("page" to "1", "per_page" to "500", "search" to ""),
+        dependsOn = "coal1_id",
+    ),
+)
+private val MISSING_LOCAL_FILTER = ListSelectorFilter(
+    "missing_local", "Local name missing", kind = ListFilterKind.CHECK, needsLocalLanguage = true,
+)
+
+/** The stock alerts' filters (web StockAlertProducts.tsx 409-470 / LowStockProducts.tsx 106-108). */
+private val STOCK_ALERT_FILTERS = listOf(
+    ListSelectorFilter("category_id", "Category", com.example.cashbookbd.report.ReportSelectorSource.CATEGORY, "All Categories"),
+    ListSelectorFilter("brand_id", "Brand", com.example.cashbookbd.report.ReportSelectorSource.BRAND, "All Brands"),
+)
+
+/** The employee settings payload (`hrms/employee/settings`) the Employees filters read their options from. */
+private fun employeeSettings(arrayPath: String) =
+    ListRemoteOptions(endpoint = "hrms/employee/settings", arrayPath = arrayPath)
 
 /**
  * Registry of the read-only list screens shared by the VR Settings and Admin
@@ -360,6 +548,34 @@ object AppLists {
             ),
             anyOf = listOf("voucher.recycle"),
             paginated = true,
+            // The web row's Restore and Delete (Recyclebin.tsx 257-258), each
+            // behind its confirm; both post `{id}` (a string, as the API
+            // validates it) to voucher-settings.
+            confirmActions = listOf(
+                ListConfirmAction(
+                    label = "Restore",
+                    icon = androidx.compose.material.icons.Icons.Rounded.RestoreFromTrash,
+                    endpoint = "voucher-settings/restore-recyclebin",
+                    body = { row -> row.text("id").takeIf { it.isNotBlank() }?.let { mapOf("id" to it) } },
+                    confirmTitle = "Confirm Restore",
+                    confirmMessage = { row -> "Restore this voucher?\n" + row.text("vr_no").ifBlank { row.text("id") } },
+                    confirmText = "Restore",
+                    anyOf = listOf("voucher.delete"),
+                    successMessage = "Voucher restored successfully",
+                ),
+                ListConfirmAction(
+                    label = "Delete permanently",
+                    icon = androidx.compose.material.icons.Icons.Rounded.DeleteForever,
+                    endpoint = "voucher-settings/remove-recyclebin",
+                    body = { row -> row.text("id").takeIf { it.isNotBlank() }?.let { mapOf("id" to it) } },
+                    confirmTitle = "Confirm Deletion",
+                    confirmMessage = { row -> "Delete this item permanently?\n" + row.text("vr_no").ifBlank { row.text("id") } },
+                    confirmText = "Delete",
+                    destructive = true,
+                    anyOf = listOf("voucher.delete"),
+                    successMessage = "Voucher deleted successfully",
+                ),
+            ),
         ),
         AppListSpec(
             key = "logChanges",
@@ -420,7 +636,8 @@ object AppLists {
             anyOf = listOf("branch.view"),
             paginated = true,
             statusToggle = ListStatusToggle(endpoint = "branch/branch-status"),
-            addAction = ListAddAction(label = "Add Branch", route = Routes.BRANCH_ADD),
+            // The web shows Add Branch only to holders of branch.create.
+            addAction = ListAddAction(label = "Add Branch", route = Routes.BRANCH_ADD, anyOf = listOf("branch.create")),
             editAction = ListEditAction(route = Routes.BRANCH_EDIT, idKey = "branch_id"),
         ),
         
@@ -454,26 +671,53 @@ object AppLists {
                 AppListColumn("email", "Email", sublineKey = "phone"),
                 // Last Transaction Date (web c4fd4cf2; API ce368d2e).
                 AppListColumn("last_transaction_date", "LTD", format = CellFormat.DATE_DMY),
+                // The user's primary role (web CompanyUsers.tsx 440-451).
+                AppListColumn("role_name", "Role"),
             ),
             // Company User is gated on company.user in the web sidebar, matching
             // its Admin menu entry.
             anyOf = listOf("company.user", "user.view"),
             paginated = true,
+            // The row pencil (web CompanyUsers.tsx 462): the user edit screen,
+            // on the hashed user_id. Gated like that screen's own route here.
+            editAction = ListEditAction(
+                route = Routes.USER_EDIT,
+                idKey = "user_id",
+                anyOf = listOf("all.user.view", "user.view"),
+            ),
+            // The key icon (web 464-466): owner list only, which the app reads
+            // as the global super admin (user id 1).
+            confirmActions = listOf(
+                ListConfirmAction(
+                    label = "Generate temporary password",
+                    icon = androidx.compose.material.icons.Icons.Rounded.Key,
+                    endpoint = "user/temporary-password/{user_id}",
+                    body = { row -> if (row.text("user_id").isNotBlank()) emptyMap() else null },
+                    superAdminOnly = true,
+                    resultPath = "data.data.temporary_password",
+                    resultTitle = "Temporary password",
+                    successMessage = "Temporary password generated successfully.",
+                ),
+            ),
         ),
         AppListSpec(
             key = "onlineUsers",
             title = "Online Users",
             endpoint = "user/online-users",
             method = ListMethod.GET,
+            // Web OnlineUsers.tsx 66-100: Status (always Online — the endpoint
+            // lists only who is), then name, branch, email, role, last seen.
             columns = listOf(
+                AppListColumn("status", "Status", fixedText = "Online"),
                 AppListColumn("name", "User Name"),
                 AppListColumn("branch", "Branch"),
                 AppListColumn("email", "Email"),
+                AppListColumn("role", "Role"),
                 AppListColumn("last_seen_at", "Last Seen"),
             ),
-            // Online Users is gated on online.users in the web sidebar, matching
-            // its Admin menu entry.
-            anyOf = listOf("online.users", "user.view"),
+            // Online Users is gated on online.users alone, as the web's route is
+            // (App.tsx 731).
+            anyOf = listOf("online.users"),
         ),
         AppListSpec(
             key = "loginHistory",
@@ -518,7 +762,68 @@ object AppLists {
             title = "Orders",
             endpoint = "invoice/order/list",
             method = ListMethod.GET,
-            params = mapOf("search" to "", "status" to "1"),
+            // The status rides as a filter now (Active by default, as on the web).
+            searchable = true,
+            // Web Orders.tsx 1535-1615 / ordersSlice.tsx 107-109: type, status,
+            // account, product and the two dates, sent under the list's own keys.
+            selectorFilters = listOf(
+                ListSelectorFilter(
+                    "order_type", "Order Type", allLabel = "All Order Types",
+                    options = listOf(
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("1", "Purchase"),
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("2", "Sales"),
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("3", "Stock"),
+                    ),
+                ),
+                ListSelectorFilter(
+                    "status", "Order Status", allLabel = null, defaultValue = "1",
+                    options = listOf(
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("1", "Active"),
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("2", "Inactive"),
+                    ),
+                ),
+                ListSelectorFilter("order_for", "Account", kind = ListFilterKind.LEDGER),
+                ListSelectorFilter(
+                    "product_id", "Product",
+                    source = com.example.cashbookbd.report.ReportSelectorSource.PRODUCT,
+                    kind = ListFilterKind.SEARCH_SELECT,
+                ),
+                ListSelectorFilter("start_date", "Order Start Date", kind = ListFilterKind.DATE),
+                ListSelectorFilter("end_date", "Order End Date", kind = ListFilterKind.DATE),
+            ),
+            // The row pencil (web Orders.tsx 1083) → the order form in edit mode.
+            editAction = ListEditAction(route = "orders/edit/{id}", idKey = "id"),
+            // The web's toggle (Orders.tsx 1127-1170 / 1952-1963): status 1
+            // closes to 2, anything else reopens to 1, each behind its confirm.
+            confirmActions = listOf(
+                ListConfirmAction(
+                    label = "Close",
+                    icon = androidx.compose.material.icons.Icons.Rounded.Lock,
+                    endpoint = "invoice/order/status",
+                    body = { row ->
+                        val id = row.number("id")?.toLong()
+                        if (id != null && row.number("status")?.toInt() == 1) mapOf("id" to id, "status" to 2) else null
+                    },
+                    confirmTitle = "Confirm Action",
+                    confirmMessage = { row -> "Are you sure you want to close the order ${row.text("order_number")}?" },
+                    confirmText = "Close",
+                    destructive = true,
+                    successMessage = "Order inactivated successfully.",
+                ),
+                ListConfirmAction(
+                    label = "Reopen",
+                    icon = androidx.compose.material.icons.Icons.Rounded.LockOpen,
+                    endpoint = "invoice/order/status",
+                    body = { row ->
+                        val id = row.number("id")?.toLong()
+                        if (id != null && row.number("status")?.toInt() != 1) mapOf("id" to id, "status" to 1) else null
+                    },
+                    confirmTitle = "Confirm Action",
+                    confirmMessage = { row -> "Are you sure you want to reopen the order ${row.text("order_number")}?" },
+                    confirmText = "Reopen",
+                    successMessage = "Order activated successfully.",
+                ),
+            ),
             columns = listOf(
                 AppListColumn("order_number", "Order No"),
                 AppListColumn("order_date", "Date"),
@@ -710,6 +1015,8 @@ object AppLists {
             ),
             anyOf = listOf("coa.l2.view"),
             paginated = true,
+            // coal2Sliders.tsx 23: coal1_id and missing_local.
+            selectorFilters = listOf(COA_L1_FILTER, MISSING_LOCAL_FILTER),
         ),
         AppListSpec(
             key = "coaL3",
@@ -725,6 +1032,8 @@ object AppLists {
             ),
             anyOf = listOf("coa.l3.view"),
             paginated = true,
+            // coal3Sliders.tsx 48: coal1_id, coal2_id and missing_local.
+            selectorFilters = listOf(COA_L1_FILTER, COA_L2_FILTER, MISSING_LOCAL_FILTER),
             addAction = ListAddAction(label = "New COA L3", route = Routes.COA_L3_ADD),
             editAction = ListEditAction(route = Routes.COA_L3_EDIT, idKey = "id"),
         ),
@@ -741,6 +1050,17 @@ object AppLists {
             ),
             anyOf = listOf("coa.l4.view"),
             paginated = true,
+            // coal4Sliders.tsx 58: coal1_id, coal2_id and missing_local.
+            selectorFilters = listOf(COA_L1_FILTER, COA_L2_FILTER, MISSING_LOCAL_FILTER),
+            // Web CoaL4.tsx 326 "New Head Entry" and 226 the row pencil — the
+            // one form, blank id for a new head. No pencil on a shared head
+            // (no company on it), as the web hides it there.
+            addAction = ListAddAction(label = "New Head Entry", route = "coa-l4/form?id="),
+            editAction = ListEditAction(
+                route = "coa-l4/form?id={id}",
+                idKey = "id",
+                showIf = { row -> !(if (row.has("is_global")) row.truthy("is_global") else !row.truthy("company_id")) },
+            ),
         ),
 
         // ---- Products (master lists) ----
@@ -759,6 +1079,10 @@ object AppLists {
             anyOf = listOf("brand.list"),
             paginated = true,
             addAction = ListAddAction(label = "New Brand", route = Routes.BRAND_ADD),
+            // Web Brands.tsx 212-213: the pencil (the brand form, built
+            // separately) and the bin, POST product/brand/delete/{id}.
+            editAction = ListEditAction(route = "products/brand/edit/{id}", idKey = "id"),
+            deleteAction = ListDeleteAction(endpointBase = "product/brand/delete"),
         ),
         AppListSpec(
             key = "categoryList",
@@ -774,6 +1098,10 @@ object AppLists {
             anyOf = listOf("category.view"),
             paginated = true,
             addAction = ListAddAction(label = "New Category", route = Routes.CATEGORY_ADD),
+            // Web Category.tsx 191-192: the pencil and the bin, POST
+            // category/delete/{id}; a refusal comes back as the message.
+            editAction = ListEditAction(route = "products/category/edit/{id}", idKey = "id"),
+            deleteAction = ListDeleteAction(endpointBase = "category/delete"),
         ),
         AppListSpec(
             key = "productList",
@@ -880,6 +1208,8 @@ object AppLists {
             anyOf = listOf("product.unit"),
             paginated = true,
             addAction = ListAddAction(label = "New Unit", route = Routes.UNIT_ADD),
+            // Web ProductUnits.tsx 114: the row pencil (no delete there).
+            editAction = ListEditAction(route = "products/unit/edit/{id}", idKey = "id"),
         ),
 
         // ---- Products (stock alert reports; server-scoped to the user's own
@@ -902,6 +1232,8 @@ object AppLists {
             // Web sidebar gates each stock alert on its own permission.
             anyOf = listOf("low.stock"),
             paginated = true,
+            searchable = true,
+            selectorFilters = STOCK_ALERT_FILTERS,
         ),
         AppListSpec(
             key = "negativeStock",
@@ -919,14 +1251,14 @@ object AppLists {
             ),
             anyOf = listOf("negative.stock"),
             paginated = true,
+            searchable = true,
+            selectorFilters = STOCK_ALERT_FILTERS,
         ),
         AppListSpec(
             key = "slowMoving",
             title = "Slow Moving",
             endpoint = "product/slow-moving",
             method = ListMethod.GET,
-            // The web's default idle window (90 days).
-            params = mapOf("days" to "90"),
             columns = listOf(
                 AppListColumn("name", "Product", productCodeKey = "code"),
                 AppListColumn("category", "Category"),
@@ -940,6 +1272,12 @@ object AppLists {
             ),
             anyOf = listOf("slow.moving"),
             paginated = true,
+            searchable = true,
+            // The idle window: 90 by default, and back to 90 when cleared or
+            // nought (web StockAlertProducts.tsx 159 / 436-446).
+            selectorFilters = STOCK_ALERT_FILTERS + ListSelectorFilter(
+                "days", "Days", kind = ListFilterKind.NUMBER, defaultValue = "90", blankValue = "90",
+            ),
         ),
         AppListSpec(
             key = "warehouseDifference",
@@ -951,13 +1289,19 @@ object AppLists {
                 AppListColumn("category", "Category"),
                 AppListColumn("brand", "Brand"),
                 AppListColumn("unit", "Unit"),
-                AppListColumn("warehouse_count", "Warehouses", numeric = true),
+                // Each warehouse with its stock (web StockAlertProducts.tsx 114-133).
+                AppListColumn(
+                    "warehouses", "Warehouses", format = CellFormat.ITEM_LIST,
+                    itemLabelKey = "warehouse_name", itemValueKey = "current_stock", fallbackKey = "warehouse_name",
+                ),
                 AppListColumn("min_stock", "Min", numeric = true),
                 AppListColumn("max_stock", "Max", numeric = true),
                 AppListColumn("stock_difference", "Difference", numeric = true),
             ),
             anyOf = listOf("warehouse.difference"),
             paginated = true,
+            searchable = true,
+            selectorFilters = STOCK_ALERT_FILTERS,
         ),
 
         // ---- Real Estate (master data; every delete is refused server-side
@@ -1049,6 +1393,8 @@ object AppLists {
                 AppListColumn("flat.building.name", "Building"),
                 AppListColumn("size_sqft", "Size (Sft)", numeric = true),
                 AppListColumn("sale_price", "Rate", numeric = true),
+                // Size x rate, worked out on the page as the web does (BuildingUnitsList.tsx 208-217).
+                AppListColumn("size_sqft", "Total Price", numeric = true, format = CellFormat.PRODUCT, factorKey = "sale_price"),
                 AppListColumn(
                     "status", "Status",
                     valueMap = mapOf(
@@ -1087,6 +1433,9 @@ object AppLists {
             ),
             anyOf = listOf("real.estate.view"),
             paginated = true,
+            // The search box, sent as q (web ChargeTypeList.tsx 63).
+            searchable = true,
+            searchParam = "q",
             addAction = ListAddAction(label = "New Charge Type", route = Routes.reCrudAdd("reChargeTypes")),
             editAction = ListEditAction(route = Routes.reCrudEditBase("reChargeTypes"), idKey = "id"),
             // The backend has no charge-type delete endpoint.
@@ -1112,6 +1461,30 @@ object AppLists {
             // This endpoint reads camelCase `perPage` (and ignores per_page).
             perPageParam = "perPage",
             paymentView = true,
+            // Web UnitSalePaymentList.tsx 116-128 / 394-465: payment mode,
+            // cheque status, the q search and the two dates. A blank is left
+            // out: the API validates each against its list of codes.
+            searchable = true,
+            searchParam = "q",
+            selectorFilters = listOf(
+                ListSelectorFilter(
+                    "payment_mode", "Payment Mode", allLabel = "All Payment Modes", omitBlank = true,
+                    options = listOf(
+                        "CASH" to "Cash", "BKASH" to "bKash", "NAGAD" to "Nagad", "ROCKET" to "Rocket",
+                        "UPAY" to "Upay", "BANK_TRANSFER" to "Bank Transfer", "CHEQUE" to "Cheque",
+                        "POS_CARD" to "POS Card", "MOBILE_BANKING" to "Mobile Banking", "OTHERS" to "Others",
+                    ).map { (id, label) -> com.example.cashbookbd.ui.reports.model.SelectorOption(id, label) },
+                ),
+                ListSelectorFilter(
+                    "cheque_collect_status", "Cheque Status", allLabel = "All Cheque Statuses", omitBlank = true,
+                    options = listOf(
+                        "PENDING" to "Pending", "COLLECTED" to "Collected",
+                        "BOUNCED" to "Bounced", "CANCELLED" to "Cancelled",
+                    ).map { (id, label) -> com.example.cashbookbd.ui.reports.model.SelectorOption(id, label) },
+                ),
+                ListSelectorFilter("date_from", "Date From", kind = ListFilterKind.DATE),
+                ListSelectorFilter("date_to", "Date To", kind = ListFilterKind.DATE),
+            ),
             addAction = ListAddAction(label = "Add Payment", route = Routes.UNIT_PAYMENT_ADD),
             editAction = ListEditAction(route = Routes.UNIT_PAYMENT_EDIT, idKey = "id"),
         ),
@@ -1182,12 +1555,60 @@ object AppLists {
             columns = listOf(
                 AppListColumn("name", "Employee Name"),
                 AppListColumn("designation_name", "Designation"),
+                // Web Employees.tsx 339-352.
+                AppListColumn("department_name", "Department"),
+                AppListColumn("grade_name", "Grade"),
                 AppListColumn("mobile", "Mobile"),
                 AppListColumn("branch_name", "Project"),
             ),
             anyOf = listOf("employee.view"),
             paginated = true,
             statusToggle = ListStatusToggle(endpoint = "hrms/employee/status"),
+            // Web Employees.tsx 495-545 / employeeSlice.tsx 184-193: project
+            // (opening on the user's own, "All" only on a head office),
+            // department, designation level and designation. The web's level
+            // box is a multi-pick; here one level, sent as level_ids[].
+            selectorFilters = listOf(
+                ListSelectorFilter(
+                    "branch_id", "Project", allLabel = "All Projects",
+                    remote = ListRemoteOptions(endpoint = "branch/ddl/protected-branch"),
+                    defaultToBranch = true, allOnlyForHeadOffice = true,
+                ),
+                ListSelectorFilter("department_id", "Department", allLabel = "All Department", remote = employeeSettings("departments")),
+                ListSelectorFilter("level_ids[]", "Designation Level", allLabel = "All levels", remote = employeeSettings("designationLevels"), omitBlank = true),
+                ListSelectorFilter("designation_id", "Designation", allLabel = "All Designations", remote = employeeSettings("designation")),
+            ),
+            // The web's inline Sal. Sl No box (Employees.tsx 263-293, saved on
+            // blur to update/ui/{id}) and the Set Department bar (205-230,
+            // assign-department) — here one row at a time, in a dialog.
+            confirmActions = listOf(
+                ListConfirmAction(
+                    label = "Sal. Sl No",
+                    icon = androidx.compose.material.icons.Icons.Rounded.FormatListNumbered,
+                    endpoint = "hrms/employee/update/ui/{id}",
+                    body = { row -> if (row.text("id").isNotBlank()) emptyMap() else null },
+                    confirmTitle = "Sal. Sl No",
+                    confirmMessage = { row -> row.text("name") },
+                    confirmText = "Save",
+                    input = ListActionInput(key = "employee_serial", label = "Sal. Sl No", initialKey = "employee_serial", numeric = true),
+                    successMessage = "Updated",
+                ),
+                ListConfirmAction(
+                    label = "Set Department",
+                    icon = androidx.compose.material.icons.Icons.Rounded.Apartment,
+                    endpoint = "hrms/employee/assign-department",
+                    body = { row -> row.number("id")?.toLong()?.let { mapOf("employee_ids" to listOf(it)) } },
+                    confirmTitle = "Set Department",
+                    confirmMessage = { row -> row.text("name") },
+                    confirmText = "Set Department",
+                    input = ListActionInput(
+                        key = "department_id", label = "Department", initialKey = "department_id",
+                        options = employeeSettings("departments"),
+                        noneOption = com.example.cashbookbd.ui.reports.model.SelectorOption("0", "No Department"),
+                    ),
+                    successMessage = "Updated",
+                ),
+            ),
             addAction = ListAddAction(label = "Add Employee", route = Routes.EMPLOYEE_ADD),
             // The employee edit/update endpoints resolve the RAW id (unlike
             // branches, whose edit route takes the hashed key).
@@ -1356,7 +1777,8 @@ object AppLists {
                 AppListColumn("name", "Level Name"),
                 AppListColumn("description", "Description"),
             ),
-            anyOf = listOf("employee.view"),
+            // The web's route and tab gate (App.tsx 1979, tabGroups.ts 62).
+            anyOf = listOf("hrm.designation.level.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Level", route = Routes.hrmCrudAdd("hrmDesignationLevels")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmDesignationLevels"), idKey = "id"),
@@ -1373,7 +1795,8 @@ object AppLists {
                 AppListColumn("post_sequence", "Sequence"),
                 AppListColumn("description", "Description"),
             ),
-            anyOf = listOf("employee.view"),
+            // The web's route and tab gate (App.tsx 1976, tabGroups.ts 61).
+            anyOf = listOf("hrm.designation.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Designation", route = Routes.hrmCrudAdd("hrmDesignations")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmDesignations"), idKey = "id"),
@@ -1518,6 +1941,8 @@ object AppLists {
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmAttendanceDevices"), idKey = "id"),
         ),
         // ---- HRM: Attendance Setup (read-only views of the web's setup tabs) ----
+        // All six on the Attendance Setup page's one gate (App.tsx 2038,
+        // tabGroups.ts 31).
         AppListSpec(
             key = "hrmShifts",
             title = "Shifts",
@@ -1530,7 +1955,7 @@ object AppLists {
                 AppListColumn("end_time", "End"),
                 AppListColumn("grace_minutes", "Grace Min"),
             ),
-            anyOf = listOf("attendance.view", "employee.view", "shift.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Shift", route = Routes.hrmCrudAdd("hrmShifts")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmShifts"), idKey = "id"),
@@ -1547,7 +1972,7 @@ object AppLists {
                 AppListColumn("standard_work_minutes", "Work Min"),
                 AppListColumn("overtime_enabled", "OT"),
             ),
-            anyOf = listOf("attendance.view", "employee.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Policy", route = Routes.hrmCrudAdd("hrmPolicies")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmPolicies"), idKey = "id"),
@@ -1564,7 +1989,7 @@ object AppLists {
                 AppListColumn("branch_name", "Branch"),
                 AppListColumn("status", "Status"),
             ),
-            anyOf = listOf("attendance.view", "employee.view", "shift.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Roster", route = Routes.hrmCrudAdd("hrmRosters")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmRosters"), idKey = "id"),
@@ -1581,7 +2006,7 @@ object AppLists {
                 AppListColumn("effective_to", "To"),
                 AppListColumn("remarks", "Remarks"),
             ),
-            anyOf = listOf("attendance.view", "employee.view", "holiday.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Weekly Holiday", route = Routes.hrmCrudAdd("hrmWeeklyHolidays")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmWeeklyHolidays"), idKey = "id"),
@@ -1598,7 +2023,7 @@ object AppLists {
                 AppListColumn("is_paid", "Paid"),
                 AppListColumn("remarks", "Remarks"),
             ),
-            anyOf = listOf("attendance.view", "employee.view", "holiday.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Holiday", route = Routes.hrmCrudAdd("hrmHolidaysList")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmHolidaysList"), idKey = "id"),
@@ -1614,7 +2039,7 @@ object AppLists {
                 AppListColumn("yearly_quota", "Quota", numeric = true),
                 AppListColumn("is_paid", "Paid"),
             ),
-            anyOf = listOf("attendance.view", "employee.view", "leave.view"),
+            anyOf = listOf("hrm.attendance.setup.view"),
             paginated = true,
             addAction = ListAddAction(label = "Add Leave Type", route = Routes.hrmCrudAdd("hrmLeaveTypes")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmLeaveTypes"), idKey = "id"),
@@ -1804,7 +2229,11 @@ object AppLists {
             method = ListMethod.GET,
             columns = listOf(
                 AppListColumn("name", "Charge", sublineKey = "code"),
+                // Web ChargeTypesTab.tsx 140-171: the income head (blank = the
+                // working default, named), then the rate and the VAT.
+                AppListColumn("head_name", "Earns into", emptyText = "Hotel Other Income"),
                 AppListColumn("default_rate", "Default Rate", numeric = true),
+                AppListColumn("vat_rate", "VAT", numeric = true, format = CellFormat.PERCENT),
                 AppListColumn(
                     "by_hand", "Added By Hand",
                     valueMap = mapOf("1" to "Yes", "0" to "No", "true" to "Yes", "false" to "No"),
@@ -1823,10 +2252,24 @@ object AppLists {
                 route = Routes.hrmCrudEditBase("hotelChargeTypes"), idKey = "id",
                 anyOf = listOf("hotel.charge.type.view"),
             ),
+            // Reset (web ChargeTypesTab.tsx 112-124 / 222-235): only on a row
+            // this company overrode; deletes its own version, the shipped one
+            // comes back. No confirm, as on the web.
+            confirmActions = listOf(
+                ListConfirmAction(
+                    label = "Put the shipped version back",
+                    icon = androidx.compose.material.icons.Icons.Rounded.SettingsBackupRestore,
+                    endpoint = "hotel-setup/charge-types/delete/{id}",
+                    body = { row -> if (row.truthy("is_overridden") && row.text("id").isNotBlank()) emptyMap() else null },
+                    destructive = true,
+                    anyOf = listOf("hotel.charge.type.view"),
+                    successMessage = "Put back",
+                ),
+            ),
         ),
         // Branch Transfer → Product Out → Issue List (web fee766da): the
         // issued challans on their own, on the list endpoint's permission.
-        // Edit (the form has no correction mode here) and Print stay on the web.
+        // Print stays on the web.
         AppListSpec(
             key = "materialIssueList",
             title = "Issue List",
@@ -1848,6 +2291,13 @@ object AppLists {
             perPageParam = "perPage",
             // Issue No, project, receiver, and the lines' product / work item.
             searchable = true,
+            // The row pencil (web MaterialIssueList.tsx 38 / 168-177), on the
+            // same permission as the bin.
+            editAction = ListEditAction(
+                route = "material-issue/edit/{id}",
+                idKey = "id",
+                anyOf = listOf("material.issue.create"),
+            ),
             // To the recycle bin; a refusal (closed year, another branch) comes back as the message.
             deleteAction = ListDeleteAction(
                 endpointBase = "material-issue/destroy",

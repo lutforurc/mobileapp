@@ -32,6 +32,8 @@ data class DashboardUiState(
      * until it arrives (or on failure); its cards simply don't render then.
      */
     val summary: com.example.cashbookbd.data.repository.DashboardSummary? = null,
+    /** The cards fed by their own endpoints, and the Trading / Real Estate payloads (DashboardExtras.kt). */
+    val extras: DashboardExtras = DashboardExtras(),
     val errorMessage: String? = null,
     val sessionExpired: Boolean = false,
     /** Construction branches get the H/O receive panel and no Top Sales list. */

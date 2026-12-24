@@ -40,6 +40,14 @@ data class CashBankRow(
     val note: String,
     val bankName: String,
     val isContra: Boolean,
+    // The row ACTION column's facts (web CashBookTwoColumn.tsx:579-605).
+    val isApproved: Boolean = false,
+    val combinedNumber: String = "",
+    /** Touched no cash head: typed on a bank screen (TwoColumnCashBook.php:350). */
+    val isBankVoucher: Boolean = false,
+    val invoiceWorkflow: String = "",
+    val editVrNo: String = "",
+    val editScreen: String = "",
 )
 
 data class CashBankMovement(
@@ -194,6 +202,14 @@ class CashBankBookRepository(
             note = text("note"),
             bankName = text("bank_name"),
             isContra = get("is_contra")?.takeUnless { it.isJsonNull }?.asBoolean ?: false,
+            isApproved = long("is_approved") == 1L,
+            combinedNumber = text("combined_number"),
+            // Only a real `true` picks the bank screens (web: === true).
+            isBankVoucher = get("is_bank_voucher")
+                ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean == true,
+            invoiceWorkflow = text("invoice_workflow"),
+            editVrNo = text("edit_vr_no"),
+            editScreen = text("edit_screen"),
         )
     }
 

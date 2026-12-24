@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.cashbookbd.ui.components.AppAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -87,14 +86,23 @@ data class SalarySheetUiState(
     val loaded: Boolean = false,
     val error: String? = null,
 
-    /** Row serial whose Payment confirm dialog is open; null when none. */
-    val confirmingSerial: Int? = null,
-    val payingSerial: Int? = null,
     val message: String? = null,
 
     /** The month the user tapped into (the web's print view); null = the list. */
     val detail: SalarySheetDetail? = null,
+    /** The detail's raw lines, same order — the OT columns of an overtime sheet. */
+    val detailLines: List<com.google.gson.JsonObject> = emptyList(),
     val isDetailLoading: Boolean = false,
+
+    /** The sheet whose payment selection is open (web SalaryPaymentSelectionModal). */
+    val paymentRow: SalarySheetSummary? = null,
+    val payLines: List<com.example.cashbookbd.ui.hrm.payroll.PayLine> = emptyList(),
+    val isPaying: Boolean = false,
+    val paymentMessage: String? = null,
+    val paymentError: String? = null,
+
+    /** The sheet open in the Update page (web SalarySheetUpdate). */
+    val updateRow: SalarySheetSummary? = null,
 
     val sessionExpired: Boolean = false,
 ) {
@@ -165,17 +173,19 @@ class SalarySheetViewModel(
         }
     }
 
-    fun onPaymentClick(serial: Int) = _uiState.update { it.copy(confirmingSerial = serial) }
-    fun onConfirmDismiss() = _uiState.update { it.copy(confirmingSerial = null) }
-
     /** The month link: loads that sheet's per-employee detail. */
     fun openDetail(row: SalarySheetSummary) {
         if (_uiState.value.isDetailLoading) return
         _uiState.update { it.copy(isDetailLoading = true, error = null, message = null) }
         viewModelScope.launch {
+            val lines = hrmRepository.sheetLines("hrms/salary-sheet-print", row.raw)
             when (val result = hrmRepository.salarySheetDetail(row.raw)) {
                 is Resource.Success -> _uiState.update {
-                    it.copy(isDetailLoading = false, detail = result.data)
+                    it.copy(
+                        isDetailLoading = false,
+                        detail = result.data,
+                        detailLines = (lines as? Resource.Success)?.data?.lines.orEmpty(),
+                    )
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -189,22 +199,26 @@ class SalarySheetViewModel(
         }
     }
 
-    fun closeDetail() = _uiState.update { it.copy(detail = null) }
+    fun closeDetail() = _uiState.update { it.copy(detail = null, detailLines = emptyList()) }
 
-    fun pay(row: SalarySheetSummary) {
-        if (_uiState.value.payingSerial != null) return
-        _uiState.update {
-            it.copy(confirmingSerial = null, payingSerial = row.serial, message = null, error = null)
-        }
+    /** Payment: the sheet's lines, each payable in part (web SalarySheet.tsx:224-238). */
+    fun openPayment(row: SalarySheetSummary) {
+        if (_uiState.value.isDetailLoading) return
+        _uiState.update { it.copy(isDetailLoading = true, error = null, message = null) }
         viewModelScope.launch {
-            when (val result = hrmRepository.salaryPaymentFull(row.raw)) {
-                is Resource.Success -> {
-                    _uiState.update { it.copy(payingSerial = null, message = result.data) }
-                    load()
+            when (val result = hrmRepository.sheetLines("hrms/salary-sheet-print", row.raw)) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        isDetailLoading = false,
+                        paymentRow = row,
+                        payLines = result.data.lines.map(::payLineOf),
+                        paymentMessage = null,
+                        paymentError = null,
+                    )
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
-                        payingSerial = null,
+                        isDetailLoading = false,
                         error = result.message,
                         sessionExpired = it.sessionExpired || result.isUnauthorized,
                     )
@@ -213,6 +227,73 @@ class SalarySheetViewModel(
             }
         }
     }
+
+    private fun payLineOf(line: com.google.gson.JsonObject): com.example.cashbookbd.ui.hrm.payroll.PayLine {
+        fun text(o: com.google.gson.JsonObject, key: String) =
+            o.get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+        val history = line.get("history")?.takeUnless { it.isJsonNull }?.let { h ->
+            if (h.isJsonObject) h.asJsonObject
+            else runCatching { com.google.gson.JsonParser.parseString(h.asString).asJsonObject }.getOrNull()
+        } ?: com.google.gson.JsonObject()
+        return com.example.cashbookbd.ui.hrm.payroll.PayLine(
+            id = text(line, "id").toLongOrNull() ?: 0L,
+            serial = text(line, "serial_no"),
+            name = text(history, "name"),
+            designation = text(history, "designation_name"),
+            days = text(history, "working_days"),
+            amount = text(line, "net_salary").toDoubleOrNull() ?: 0.0,
+            paid = text(line, "payment_amount").toDoubleOrNull() ?: 0.0,
+        )
+    }
+
+    fun closePayment() = _uiState.update { it.copy(paymentRow = null, payLines = emptyList()) }
+
+    /** Pays the ticked lines, each its own amount (web SalarySheet.tsx:497-527). */
+    fun paySelected(payments: List<Pair<Long, Double>>) {
+        val row = _uiState.value.paymentRow ?: return
+        if (_uiState.value.isPaying || payments.isEmpty()) return
+        _uiState.update { it.copy(isPaying = true, paymentMessage = null, paymentError = null) }
+        viewModelScope.launch {
+            val result = hrmRepository.payLines(
+                path = "hrms/salary-payment-full",
+                idsKey = "salary_payment_ids",
+                row = row.raw,
+                payments = payments,
+                sendTotal = false,
+            )
+            when (result) {
+                is Resource.Success -> {
+                    // The lines again, so what was just paid shows as paid.
+                    val lines = hrmRepository.sheetLines("hrms/salary-sheet-print", row.raw)
+                    _uiState.update {
+                        it.copy(
+                            isPaying = false,
+                            paymentMessage = result.data,
+                            payLines = (lines as? Resource.Success)?.data?.lines?.map(::payLineOf) ?: it.payLines,
+                        )
+                    }
+                    load()
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isPaying = false,
+                        paymentError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun openUpdate(row: SalarySheetSummary) = _uiState.update { it.copy(updateRow = row, message = null, error = null) }
+
+    fun closeUpdate(message: String?) {
+        _uiState.update { it.copy(updateRow = null, message = message) }
+        if (message != null) load()
+    }
+
+    fun onSessionExpired() = _uiState.update { it.copy(sessionExpired = true) }
 
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
@@ -263,28 +344,15 @@ fun SalarySheetScreen(
         }
     }
 
-    state.confirmingSerial?.let { serial ->
-        val row = state.rows.firstOrNull { it.serial == serial }
-        if (row != null) {
-            AppAlertDialog(
-                title = "Pay salary?",
-                message = androidx.compose.ui.res.stringResource(
-                    com.example.cashbookbd.R.string.hrm_pay_salary_confirm,
-                    AmountFormat.format(row.due),
-                    monthLabel(row.paymentMonth),
-                    row.employees,
-                ),
-                confirmText = "Pay",
-                onConfirm = { viewModel.pay(row) },
-                onDismiss = viewModel::onConfirmDismiss,
-                dismissText = "Cancel",
-            )
+    // In a sub-page (detail, payment, update), system Back returns to the list first.
+    androidx.activity.compose.BackHandler(
+        enabled = state.detail != null || state.paymentRow != null || state.updateRow != null,
+    ) {
+        when {
+            state.updateRow != null -> viewModel.closeUpdate(null)
+            state.paymentRow != null -> viewModel.closePayment()
+            else -> viewModel.closeDetail()
         }
-    }
-
-    // In the detail view, system Back returns to the sheet list first.
-    androidx.activity.compose.BackHandler(enabled = state.detail != null) {
-        viewModel.closeDetail()
     }
 
     AuthenticatedShell(
@@ -294,8 +362,32 @@ fun SalarySheetScreen(
         onLogout = onLogout,
         modifier = modifier,
     ) {
+        state.updateRow?.let { row ->
+            com.example.cashbookbd.ui.hrm.payroll.SalarySheetUpdateView(
+                sourceRow = row.raw,
+                title = monthLabel(row.paymentMonth),
+                onBack = { viewModel.closeUpdate(null) },
+                onDone = { viewModel.closeUpdate(it ?: "Salary sheet updated successfully") },
+                onSessionExpired = viewModel::onSessionExpired,
+            )
+            return@AuthenticatedShell
+        }
+        state.paymentRow?.let { row ->
+            com.example.cashbookbd.ui.hrm.payroll.SheetPaymentView(
+                title = "Salary Payment",
+                subtitle = monthLabel(row.paymentMonth),
+                amountLabel = "Net Salary",
+                lines = state.payLines,
+                isPaying = state.isPaying,
+                message = state.paymentMessage,
+                error = state.paymentError,
+                onBack = viewModel::closePayment,
+                onPay = viewModel::paySelected,
+            )
+            return@AuthenticatedShell
+        }
         state.detail?.let { detail ->
-            SalaryDetailView(detail = detail, onBack = viewModel::closeDetail)
+            SalaryDetailView(detail = detail, lines = state.detailLines, onBack = viewModel::closeDetail)
             return@AuthenticatedShell
         }
 
@@ -423,6 +515,16 @@ fun SalarySheetScreen(
                             width = ReportColWidth.Fixed(108.dp),
                             align = TextAlign.End,
                         ) { row, _ -> cellText(AmountFormat.formatOrDash(row.gross)) },
+                        // Web SalarySheet.tsx:365-371: the sheet's overtime, "-" when none.
+                        ReportColumn(
+                            header = "OT Amount",
+                            width = ReportColWidth.Fixed(100.dp),
+                            align = TextAlign.End,
+                        ) { row, _ ->
+                            val ot = row.raw.get("overtime_amount")?.takeUnless { it.isJsonNull }
+                                ?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull() ?: 0.0
+                            cellText(AmountFormat.formatOrDash(ot))
+                        },
                         ReportColumn(
                             header = "Net Salary",
                             width = ReportColWidth.Fixed(108.dp),
@@ -475,8 +577,8 @@ fun SalarySheetScreen(
                                         PaidBadge()
                                     } else {
                                         ActionSelect(
-                                            isPaying = state.payingSerial == row.serial,
-                                            onPayment = { viewModel.onPaymentClick(row.serial) },
+                                            onUpdate = { viewModel.openUpdate(row) },
+                                            onPayment = { viewModel.openPayment(row) },
                                         )
                                     }
                                 }
@@ -503,8 +605,27 @@ fun SalarySheetScreen(
 @Composable
 private fun SalaryDetailView(
     detail: com.example.cashbookbd.ui.hrm.model.SalarySheetDetail,
+    lines: List<com.google.gson.JsonObject>,
     onBack: () -> Unit,
 ) {
+    // An overtime ("Daily Basis") sheet shows OT Hr. and OT Amount where the
+    // monthly one shows Mobile (web SalarySheet.tsx:291-301, OvertimeSalarySheetPrint).
+    fun lineNumber(index: Int, key: String): Double {
+        val line = lines.getOrNull(index) ?: return 0.0
+        val raw = line.get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
+        if (raw != null) return raw
+        val history = line.get("history")?.takeUnless { it.isJsonNull }?.let { h ->
+            if (h.isJsonObject) h.asJsonObject
+            else runCatching { com.google.gson.JsonParser.parseString(h.asString).asJsonObject }.getOrNull()
+        }
+        return history?.get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull() ?: 0.0
+    }
+    val isOvertime = lines.any { line ->
+        line.get("salary_sheet_type")?.takeIf { it.isJsonPrimitive }?.asString == "overtime" ||
+            line.get("note")?.takeIf { it.isJsonPrimitive }?.asString == "salary_sheet_type:overtime" ||
+            line.get("history")?.takeIf { it.isJsonPrimitive }?.asString?.contains("\"salary_sheet_type\":\"overtime\"") == true
+    }
+    val otRows = detail.rows.indices.associateWith { lineNumber(it, "overtime_minutes") to lineNumber(it, "overtime_amount") }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -571,12 +692,33 @@ private fun SalaryDetailView(
                 width = ReportColWidth.Fixed(94.dp),
                 align = TextAlign.End,
             ) { row, _ -> cellText(AmountFormat.formatOrDash(row.salary), align = TextAlign.End) },
-            ReportColumn(
-                header = "Mobile",
-                width = ReportColWidth.Fixed(80.dp),
-                align = TextAlign.End,
-            ) { row, _ -> cellText(AmountFormat.formatOrDash(row.mobileAllowance), align = TextAlign.End) },
-            ReportColumn(
+        ) + (
+            if (isOvertime) {
+                listOf(
+                    ReportColumn<com.example.cashbookbd.ui.hrm.model.SalaryDetailRow>(
+                        header = "OT Hr.",
+                        width = ReportColWidth.Fixed(70.dp),
+                        align = TextAlign.End,
+                    ) { _, index ->
+                        cellText(com.example.cashbookbd.ui.hrm.payroll.otHours(otRows[index]?.first ?: 0.0), align = TextAlign.End)
+                    },
+                    ReportColumn(
+                        header = "OT Amount",
+                        width = ReportColWidth.Fixed(94.dp),
+                        align = TextAlign.End,
+                    ) { _, index -> cellText(AmountFormat.formatOrDash(otRows[index]?.second ?: 0.0), align = TextAlign.End) },
+                )
+            } else {
+                listOf(
+                    ReportColumn<com.example.cashbookbd.ui.hrm.model.SalaryDetailRow>(
+                        header = "Mobile",
+                        width = ReportColWidth.Fixed(80.dp),
+                        align = TextAlign.End,
+                    ) { row, _ -> cellText(AmountFormat.formatOrDash(row.mobileAllowance), align = TextAlign.End) },
+                )
+            }
+            ) + listOf(
+            ReportColumn<com.example.cashbookbd.ui.hrm.model.SalaryDetailRow>(
                 header = "Total",
                 width = ReportColWidth.Fixed(96.dp),
                 align = TextAlign.End,
@@ -627,7 +769,18 @@ private fun SalaryDetailView(
                 ReportFooterCell(cellText("Total", bold = true), colSpan = 4),
                 ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalMonthlyBasic), bold = true)),
                 ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalSalary), bold = true)),
-                ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalMobile), bold = true)),
+            ) + (
+                if (isOvertime) {
+                    listOf(
+                        ReportFooterCell(
+                            cellText(com.example.cashbookbd.ui.hrm.payroll.otHours(otRows.values.sumOf { it.first }), bold = true),
+                        ),
+                        ReportFooterCell(cellText(AmountFormat.formatOrDash(otRows.values.sumOf { it.second }), bold = true)),
+                    )
+                } else {
+                    listOf(ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalMobile), bold = true)))
+                }
+                ) + listOf(
                 ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalGross), bold = true)),
                 ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalLoan), bold = true)),
                 ReportFooterCell(cellText(AmountFormat.formatOrDash(detail.totalAttendance), bold = true)),
@@ -670,25 +823,26 @@ private fun PaidBadge() {
 }
 
 /**
- * The web's Action "Select" dropdown. Payment works; Update and Excel are the
- * web-only actions for now and show disabled.
+ * The web's Action "Select" dropdown (SalarySheet.tsx:446-460): Update opens
+ * the sheet editor, Payment the per-employee payment. Excel stays web-only.
  */
 @Composable
-private fun ActionSelect(isPaying: Boolean, onPayment: () -> Unit) {
+private fun ActionSelect(onUpdate: () -> Unit, onPayment: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Box {
         SecondaryButton(
-            text = if (isPaying) "Paying…" else "Select ▾",
-            onClick = { if (!isPaying) expanded = true },
-            enabled = !isPaying,
+            text = "Select ▾",
+            onClick = { expanded = true },
             compact = true,
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Update (web only)") },
-                onClick = {},
-                enabled = false,
+                text = { Text("Update") },
+                onClick = {
+                    expanded = false
+                    onUpdate()
+                },
             )
             DropdownMenuItem(
                 text = { Text("Excel (web only)") },

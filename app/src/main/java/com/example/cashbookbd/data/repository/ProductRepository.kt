@@ -258,6 +258,170 @@ class ProductRepository(
         }
     }
 
+    // ---- Edit modes for Brand / Category / Unit (reusing the Add forms) ----
+
+    /** One brand for its edit form (`product/brand/edit/{id}`, web brandSlice.tsx:93-99). */
+    suspend fun fetchBrand(id: String): Resource<NewBrand> = readRecord("product/brand/edit/$id") { o ->
+        NewBrand(
+            name = o.text("name"),
+            address = o.text("address"),
+            contacts = o.text("contacts"),
+            email = o.text("email"),
+        )
+    }
+
+    /**
+     * Saves an edited brand (`product/brand/update` with `id`, web
+     * brandSlice.tsx:104-108 / AddBranding.tsx:140). The local-language name is
+     * not sent, so the server keeps whatever it holds.
+     */
+    suspend fun updateBrand(id: String, brand: NewBrand): Resource<String> =
+        writeRecord(
+            path = "product/brand/update",
+            body = buildMap {
+                put("id", id)
+                put("name", brand.name.trim())
+                put("address", brand.address.trim())
+                put("contacts", brand.contacts.trim())
+                brand.email.trim().takeIf { it.isNotEmpty() }?.let { put("email", it) }
+            },
+            fallback = "Brand updated successfully.",
+        )
+
+    /**
+     * One category for its edit form. The API has no single-category read —
+     * the web edits from the list row (Category.tsx:89-97) — so the row is
+     * found in `category/category-list`.
+     */
+    suspend fun fetchCategory(id: String): Resource<NewCategory> = withContext(ioDispatcher) {
+        try {
+            val response = api.get("category/category-list", mapOf("page" to "1", "per_page" to "5000"))
+            if (response.code() == HTTP_UNAUTHORIZED) {
+                return@withContext Resource.Error(SESSION_EXPIRED, isUnauthorized = true)
+            }
+            val json = response.jsonBody()
+            if (!response.isSuccessful || json?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+                return@withContext Resource.Error(
+                    json?.message() ?: "Server error (${response.code()}). Please try again later."
+                )
+            }
+            val row = json?.let { firstArray(it) }
+                ?.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+                ?.firstOrNull { it.text("id") == id }
+                ?: return@withContext Resource.Error("Category not found.")
+            Resource.Success(NewCategory(name = row.text("name"), description = row.text("description")))
+        } catch (e: IOException) {
+            Resource.Error(NO_NETWORK)
+        } catch (e: HttpException) {
+            Resource.Error("Server error (${e.code()}). Please try again later.")
+        } catch (e: Exception) {
+            Resource.Error("Something went wrong. Please try again.")
+        }
+    }
+
+    /**
+     * Saves an edited category: the web posts the same store URL with `id`
+     * (Category.tsx:131, categorySlice.tsx:94), which the API treats as an update.
+     */
+    suspend fun updateCategory(id: String, category: NewCategory): Resource<String> =
+        writeRecord(
+            path = "category/api-store",
+            body = mapOf(
+                "id" to id,
+                "category_name" to category.name.trim(),
+                "description" to category.description.trim(),
+            ),
+            fallback = "Category updated successfully.",
+        )
+
+    /** One unit for its edit form (`product/unit/edit/{id}`, web unitSlice.tsx:80). */
+    suspend fun fetchUnit(id: String): Resource<NewUnit> = readRecord("product/unit/edit/$id") { o ->
+        // The API answers name = full name, short_name = the code.
+        NewUnit(name = o.text("name"), shortName = o.text("short_name"), description = o.text("description"))
+    }
+
+    /** Saves an edited unit (`product/unit/update` with `id`, web unitSlice.tsx:95). */
+    suspend fun updateUnit(id: String, unit: NewUnit): Resource<String> =
+        writeRecord(
+            path = "product/unit/update",
+            body = mapOf(
+                "id" to id,
+                "name" to unit.name.trim(),
+                "short_name" to unit.shortName.trim(),
+                "description" to unit.description.trim(),
+            ),
+            fallback = "Unit updated successfully.",
+        )
+
+    /** GET one record and map its `data` / `data.data` object. */
+    private suspend fun <T> readRecord(path: String, map: (JsonObject) -> T): Resource<T> =
+        withContext(ioDispatcher) {
+            try {
+                val response = api.get(path, emptyMap())
+                if (response.code() == HTTP_UNAUTHORIZED) {
+                    return@withContext Resource.Error(SESSION_EXPIRED, isUnauthorized = true)
+                }
+                val json = response.jsonBody()
+                if (!response.isSuccessful || json?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false) {
+                    return@withContext Resource.Error(
+                        json?.message() ?: "Server error (${response.code()}). Please try again later."
+                    )
+                }
+                var data: JsonObject? = json?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+                data?.get("data")?.takeIf { it.isJsonObject }?.asJsonObject?.let { data = it }
+                val record = data ?: return@withContext Resource.Error("Invalid response from server.")
+                Resource.Success(map(record))
+            } catch (e: IOException) {
+                Resource.Error(NO_NETWORK)
+            } catch (e: HttpException) {
+                Resource.Error("Server error (${e.code()}). Please try again later.")
+            } catch (e: Exception) {
+                Resource.Error("Something went wrong. Please try again.")
+            }
+        }
+
+    /** POST an update; success:false (often at 201) is a refusal with the server's reason. */
+    private suspend fun writeRecord(path: String, body: Map<String, String>, fallback: String): Resource<String> =
+        withContext(ioDispatcher) {
+            try {
+                val response = api.post(path, body)
+                if (response.code() == HTTP_UNAUTHORIZED) {
+                    return@withContext Resource.Error(SESSION_EXPIRED, isUnauthorized = true)
+                }
+                val json = response.jsonBody()
+                val rejected = json?.get("success")?.takeUnless { it.isJsonNull }?.asBoolean == false ||
+                    (!response.isSuccessful && response.code() != 201)
+                if (rejected) {
+                    return@withContext Resource.Error(
+                        json?.message() ?: "Server error (${response.code()}). Please try again later."
+                    )
+                }
+                Resource.Success(json?.message()?.takeIf { it.isNotBlank() } ?: fallback)
+            } catch (e: IOException) {
+                Resource.Error(NO_NETWORK)
+            } catch (e: HttpException) {
+                Resource.Error("Server error (${e.code()}). Please try again later.")
+            } catch (e: Exception) {
+                Resource.Error("Something went wrong. Please try again.")
+            }
+        }
+
+    /** The first array down the `data` chain (a paginator nests it as data.data.data). */
+    private fun firstArray(root: JsonObject): JsonArray? {
+        var node: JsonElement? = root
+        repeat(4) {
+            val obj = node?.takeIf { it.isJsonObject }?.asJsonObject ?: return null
+            val next = obj.get("data")?.takeUnless { it.isJsonNull } ?: return null
+            if (next.isJsonArray) return next.asJsonArray
+            node = next
+        }
+        return null
+    }
+
+    /** The primitive at [key] as text; "" when absent or null. */
+    private fun JsonObject.text(key: String): String =
+        get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
+
     /**
      * Loads the Add Product dropdowns: category, unit and product-type from the
      * category DDL (which bundles all three), and brands from the brand DDL.

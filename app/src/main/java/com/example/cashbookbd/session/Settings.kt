@@ -218,7 +218,25 @@ data class Settings(
     /** Product List edits Measurement / Package in place. */
     val productListInlineEdit: Boolean = false,
     /** Branch Settings → Modules: the drawer menu ids switched on (see MenuPermissions.branchModules). */
-    val modulesOn: Set<String> = emptySet(),)
+    val modulesOn: Set<String> = emptySet(),
+    /**
+     * Branch Setup -> Forms Setup, per cash/bank screen (web branchFormVariant):
+     * "" Automatic, "tiles" (Elegant), "trading" (Essential, cash only) or
+     * "general" (Standard). Ignored while that side's entry mode is "unified".
+     */
+    val formVariantCashReceived: String = "",
+    val formVariantCashPayment: String = "",
+    val formVariantBankReceived: String = "",
+    val formVariantBankPayment: String = "",
+    /** Branch meta: customers carry a "Handle By Employee" (web need_customer_handle_by_employee). */
+    val needCustomerHandleByEmployee: Boolean = false,
+    /** Branch switch (Feature Controls): warn once the calendar passes the transaction date. */
+    val dayCloseReminder: Boolean = false,
+    /** The server's clock when settings arrived (epoch ms), so "today" never trusts the phone's date. */
+    val serverTimeMs: Long? = null,
+    /** The server's offset from UTC, in minutes. */
+    val serverTzOffsetMinutes: Int? = null,
+)
 
 /**
  * May this role see [card] on [dashboard]? No settings, no map or no list for

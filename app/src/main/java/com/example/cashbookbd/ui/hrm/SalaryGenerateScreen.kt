@@ -26,6 +26,10 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.cashbookbd.ui.hrm.payroll.componentSalaryItems
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -187,6 +191,19 @@ data class SalaryGenerateUiState(
     val sheetType: SelectorOption = SHEET_TYPES.first(),
     val monthYear: MonthYear = MonthYear.current(),
 
+    /** Department / Designation Level filters (web SalarySheetGenerate.tsx:1097-1115). */
+    val filterOptions: com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions =
+        com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions(),
+    val departmentId: String = "",
+    val levelIds: List<String> = emptyList(),
+
+    /**
+     * The branch's pay engine. "components" hands the sheet to the component
+     * engine (web SalarySheetGenerate.tsx:1030-1069); anything else, or a
+     * failed read, keeps this screen's own path.
+     */
+    val engine: String = "legacy",
+
     val rows: List<SalarySheetRow> = emptyList(),
     val isLoading: Boolean = false,
     val loadError: String? = null,
@@ -208,6 +225,8 @@ data class SalaryGenerateUiState(
 ) {
     val isOvertime: Boolean get() = sheetType.id == "overtime"
 
+    val usesComponents: Boolean get() = engine == "components"
+
     val totalNet: Double get() = rows.sumOf { it.net(isOvertime) }
 
     val canGenerate: Boolean
@@ -224,18 +243,43 @@ class SalaryGenerateViewModel(
 
     init {
         loadBranches()
+        viewModelScope.launch {
+            (hrmRepository.payrollFilterOptions() as? Resource.Success)?.let { result ->
+                _uiState.update { it.copy(filterOptions = result.data) }
+            }
+        }
     }
+
+    /** Asks the branch's engine whenever the branch changes (web :374-383). */
+    private fun loadEngine(branchId: Long) {
+        _uiState.update { it.copy(engine = "legacy") }
+        viewModelScope.launch {
+            val engine = hrmRepository.payrollEngine(branchId)
+            _uiState.update { if (it.selectedBranch?.id == branchId) it.copy(engine = engine) else it }
+        }
+    }
+
+    fun onDepartmentSelected(id: String) =
+        _uiState.update { it.copy(departmentId = id, rows = emptyList(), searched = false) }
+
+    fun onLevelsChanged(ids: List<String>) =
+        _uiState.update { it.copy(levelIds = ids, rows = emptyList(), searched = false) }
+
+    fun monthIdOf(state: SalaryGenerateUiState): String = monthId(state.monthYear)
 
     private fun loadBranches() {
         _uiState.update { it.copy(isBranchesLoading = true) }
         viewModelScope.launch {
             when (val result = reportRepository.getBranches()) {
-                is Resource.Success -> _uiState.update {
-                    it.copy(
-                        isBranchesLoading = false,
-                        branches = result.data.branches,
-                        selectedBranch = it.selectedBranch ?: result.data.branches.firstOrNull(),
-                    )
+                is Resource.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isBranchesLoading = false,
+                            branches = result.data.branches,
+                            selectedBranch = it.selectedBranch ?: result.data.branches.firstOrNull(),
+                        )
+                    }
+                    _uiState.value.selectedBranch?.let { loadEngine(it.id) }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -249,8 +293,10 @@ class SalaryGenerateViewModel(
         }
     }
 
-    fun onBranchSelected(branch: BranchOption) =
+    fun onBranchSelected(branch: BranchOption) {
         _uiState.update { it.copy(selectedBranch = branch, rows = emptyList(), searched = false) }
+        loadEngine(branch.id)
+    }
 
     fun onSheetTypeSelected(option: SelectorOption) =
         _uiState.update { it.copy(sheetType = option, rows = emptyList(), searched = false) }
@@ -299,6 +345,8 @@ class SalaryGenerateViewModel(
                 branchId = branch.id,
                 monthId = monthId(state.monthYear),
                 sheetType = state.sheetType.id,
+                levelIds = state.levelIds,
+                departmentId = state.departmentId,
             )
             if (employees is Resource.Error) {
                 _uiState.update {
@@ -388,6 +436,7 @@ class SalaryGenerateViewModel(
                 monthId = monthId(state.monthYear),
                 sheetType = state.sheetType.id,
                 employees = employees,
+                levelIds = state.levelIds,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -434,12 +483,46 @@ fun SalaryGenerateScreen(
     val viewModel: SalaryGenerateViewModel =
         viewModel(factory = SalaryGenerateViewModel.provideFactory(context))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val componentViewModel: com.example.cashbookbd.ui.hrm.payroll.ComponentSalaryViewModel =
+        viewModel(factory = com.example.cashbookbd.ui.hrm.payroll.ComponentSalaryViewModel.provideFactory(context))
+    val componentState by componentViewModel.uiState.collectAsStateWithLifecycle()
+    var showComponentConfirm by remember { mutableStateOf(false) }
 
-    if (state.sessionExpired) {
+    // A changed filter or engine leaves the priced rows stale: search again.
+    LaunchedEffect(state.selectedBranch?.id, state.monthYear, state.sheetType, state.departmentId, state.levelIds, state.engine) {
+        componentViewModel.clear()
+    }
+
+    if (state.sessionExpired || componentState.sessionExpired) {
         LaunchedEffect(Unit) {
             viewModel.onSessionExpiredHandled()
+            componentViewModel.onSessionExpiredHandled()
             onLogout()
         }
+    }
+
+    if (showComponentConfirm) {
+        AppAlertDialog(
+            title = "Confirm Salary Generation",
+            message = androidx.compose.ui.res.stringResource(
+                com.example.cashbookbd.R.string.hrm_salary_confirm,
+                state.monthYear.toDisplay(),
+                com.example.cashbookbd.core.NavigationLabels.of(state.sheetType.label).lowercase(Locale.US),
+                componentState.payableRows.size,
+                AmountFormat.format(componentState.totalNet),
+            ),
+            confirmText = "Generate",
+            onConfirm = {
+                showComponentConfirm = false
+                state.selectedBranch?.let { branch ->
+                    componentViewModel.generate(
+                        branch.id, viewModel.monthIdOf(state), state.sheetType.id, state.levelIds, state.departmentId,
+                    )
+                }
+            },
+            onDismiss = { showComponentConfirm = false },
+            dismissText = "Cancel",
+        )
     }
 
     state.rowToRemove?.let { row ->
@@ -491,6 +574,14 @@ fun SalaryGenerateScreen(
                     onSelected = viewModel::onBranchSelected,
                 )
                 Spacer(Modifier.height(12.dp))
+                com.example.cashbookbd.ui.hrm.payroll.PayrollFilterFields(
+                    options = state.filterOptions,
+                    departmentId = state.departmentId,
+                    levelIds = state.levelIds,
+                    onDepartmentSelected = viewModel::onDepartmentSelected,
+                    onLevelsChanged = viewModel::onLevelsChanged,
+                )
+                Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                     Column(modifier = Modifier.weight(1f)) {
                         AppSelectDropdown(
@@ -509,30 +600,65 @@ fun SalaryGenerateScreen(
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                    PrimaryButton(
-                        text = "Load Employees",
-                        onClick = viewModel::load,
-                        enabled = state.selectedBranch != null && !state.isLoading,
-                        isLoading = state.isLoading,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SecondaryButton(
-                        text = "Generate",
-                        onClick = viewModel::onGenerateClick,
-                        enabled = state.canGenerate,
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (state.usesComponents) {
+                        PrimaryButton(
+                            text = "Load Employees",
+                            onClick = {
+                                state.selectedBranch?.let { branch ->
+                                    componentViewModel.preview(
+                                        branch.id, viewModel.monthIdOf(state), state.sheetType.id,
+                                        state.levelIds, state.departmentId,
+                                    )
+                                }
+                            },
+                            enabled = state.selectedBranch != null && !componentState.isLoading,
+                            isLoading = componentState.isLoading,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Generate",
+                            onClick = { showComponentConfirm = true },
+                            enabled = state.selectedBranch != null && componentState.payableRows.isNotEmpty() &&
+                                !componentState.isGenerating && !componentState.isLoading,
+                            isLoading = componentState.isGenerating,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        PrimaryButton(
+                            text = "Load Employees",
+                            onClick = viewModel::load,
+                            enabled = state.selectedBranch != null && !state.isLoading,
+                            isLoading = state.isLoading,
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Generate",
+                            onClick = viewModel::onGenerateClick,
+                            enabled = state.canGenerate,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
 
-                state.message?.let {
+                (if (state.usesComponents) componentState.message else state.message)?.let {
                     Spacer(Modifier.height(10.dp))
                     Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                 }
-                (state.loadError ?: state.generateError)?.let {
+                (if (state.usesComponents) componentState.error else state.loadError ?: state.generateError)?.let {
                     Spacer(Modifier.height(10.dp))
                     Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(12.dp))
+            }
+
+            if (state.usesComponents) {
+                componentSalaryItems(
+                    state = componentState,
+                    onLoanChanged = componentViewModel::onLoanChanged,
+                    onOthersChanged = componentViewModel::onOthersChanged,
+                    onRemove = componentViewModel::remove,
+                )
+                return@LazyColumn
             }
 
             if (state.searched && state.rows.isEmpty() && !state.isLoading) {

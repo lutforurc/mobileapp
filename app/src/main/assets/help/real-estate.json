@@ -58,14 +58,14 @@
   "realestate-flat-layout": {
     "title": "বিল্ডিং লেআউট",
     "module": "Real Estate",
-    "updated": "11/11/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "বিল্ডিংয়ের ফ্লোর ও ইউনিটের অবস্থা ছবির মতো দেখা যায় — কোনটি Available, Sold, Under Dev বা Parking।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.layout.view permission থাকলে।"] },
       { "heading": "লেআউট দেখা", "menu": "Real Estate → Setup → Layout", "steps": ["উপরে বিল্ডিং ও ফ্লোরের ট্যাব নির্বাচন করুন।", "Building ও Grid টগল দিয়ে দেখার ধরন বদলান।"] },
-      { "heading": "একটি ইউনিট দেখা", "steps": ["ইউনিটে চাপলে Unit Details খোলে — Status, Type, Size ও Total Price; Customer, Mobile, Rate, Paid ও Due দেখা যায়।", "সেখান থেকে Sale / Booking, Payment Entry, Edit Unit বা Unit List-এ যাওয়া যায়।"] },
+      { "heading": "একটি ইউনিট দেখা", "steps": ["ইউনিটে চাপলে Unit Details পপআপ খোলে — Status, Type, Size ও Total Price; বিক্রি হওয়া ইউনিটে Customer, Mobile, Rate, Paid ও Due।", "বিক্রি হওয়া ইউনিটের Paid ও Due আসে তার বিক্রির হিসাব থেকে (আগে Loading… দেখায়); না পেলে লেআউটের নিজের অঙ্ক বা - দেখায়।", "নিচে পুরো চওড়া বোতাম, প্রতিটি এক লাইনে: খালি (Available) ইউনিটে Sale / Booking — Unit Sales ফর্ম এই ইউনিট বাছা অবস্থায় খোলে; বিক্রি হওয়া ইউনিটে Payment Entry — কিস্তি/পরিশোধের ফর্ম সেই বিক্রি (Sale #…) বাছা অবস্থায় খোলে।", "Edit Unit ইউনিটের ফর্ম খোলে, Unit List ইউনিটের তালিকা — এই দুটি সবসময় থাকে।"] },
       { "heading": "সতর্কতা", "warning": "Status ভুল থাকলে ইউনিট Available/Under Dev-এ ভুল দেখাবে — Unit List থেকে ঠিক করুন।" }
     ]
   },
@@ -111,15 +111,16 @@
   "realestate-unit-sale": {
     "title": "ইউনিট বিক্রির দাম তৈরি",
     "module": "Real Estate",
-    "updated": "08/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ইউনিট, পার্কিং ও বাড়তি চার্জ মিলিয়ে বিক্রির মোট দাম তৈরি হয়; বুকিংয়ের টাকাও এখানে লেখা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.unit.sale.view permission থাকলে।"] },
       { "heading": "নতুন বিক্রি", "menu": "Real Estate → Sales → Unit Sales", "steps": ["Buyer and unit: Customer ও Unit নির্বাচন করুন; দরকার হলে Parking।", "Extra charges: Charge type ও Amount (Tk.) দিয়ে Add charge চাপুন; চার্জটি নিচের তালিকায় নতুন লাইন হয়ে বসে।", "Booking payment: Payment mode, Money receipt no. ও Booking amount (Tk.) দিন; Cheque বা Bank Transfer হলে Cheque / Ref. no., Bank name, Branch name দিন।", "নিচের মোটের কার্ডে Grand Total, Booking ও Due মিলিয়ে নিন; Due লাল থাকলে টাকা বাকি।", "Save চাপুন।"] },
+      { "heading": "এই সম্পত্তির নমিনি", "steps": ["Customer বাছলে Nominee for this property অংশে সেই গ্রাহকের নমিনিদের তালিকা আসে (নাম ও সম্পর্ক); শুরুতে কাউকে টিক দেওয়া থাকে না।", "যাঁকে এই ইউনিটের নমিনি করবেন তাঁর পাশে টিক দিন; পাশে % ঘরে তাঁর ভাগ লিখুন (গ্রাহকের ফাইলে দেওয়া ভাগ আগে থেকে বসে)। উপরে কতজন বাছা আর মোট % দেখায়।", "কোনো ভাগ না লিখে কয়েকজনকে টিক দিলে সম্পত্তি তাঁদের যৌথভাবে দেওয়া ধরা হয়।", "গ্রাহকের কোনো নমিনি না থাকলে লেখা আসে — আগে Customer স্ক্রিনে নমিনি যোগ করুন।", "Edit-এ এই অংশ থাকে না; পরে নমিনি বদলাতে Sold Units ব্যবহার করুন।"], "warning": "ভাগ মোট ১০০%-এর বেশি হলে, বা সবার ভাগ লেখা থাকলে মোট ঠিক ১০০% না হলে, Save হয় না — লাল লেখায় মোট কত হয়েছে দেখায়।" },
       { "heading": "সম্পাদনা", "steps": ["Edit-এ Sale Date ও Note (Why this was corrected) দিন।", "Received so far-এর নিচে মোট দাম নামানো যাবে না; টাকা payment screen থেকে ঠিক করুন।"] },
-      { "heading": "সতর্কতা", "warning": "অনুমোদিত ভাউচারে থাকা বিক্রি বদলাতে আগে অনুমোদন সরাতে হবে। Nominee-দের share ১০০%-এ মিলতে হবে।" }
+      { "heading": "সতর্কতা", "warning": "অনুমোদিত ভাউচারে থাকা বিক্রি বদলাতে আগে অনুমোদন সরাতে হবে।" }
     ]
   },
   "realestate-sold-units": {

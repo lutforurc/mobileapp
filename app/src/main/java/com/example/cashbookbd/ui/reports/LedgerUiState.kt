@@ -26,6 +26,12 @@ data class LedgerUiState(
     /** True when the applied report ran with "Select All Branch" (branch id 0). */
     val appliedAllBranches: Boolean = false,
 
+    /**
+     * Newest voucher first (web Ledger.tsx:757-760, generateTableData): the
+     * summaries on top, Opening last. Only the layout — nothing is re-asked.
+     */
+    val descending: Boolean = false,
+
     val sessionExpired: Boolean = false,
 ) {
     /** Apply needs a branch and a ledger chosen, with no request in flight. */

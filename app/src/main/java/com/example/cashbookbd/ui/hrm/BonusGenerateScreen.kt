@@ -95,6 +95,12 @@ data class BonusGenerateUiState(
     val monthYear: MonthYear = MonthYear.current(),
     val percentText: String = "50",
 
+    /** Department / Designation Level filters (web FestivalBonusGenerate.tsx:61-66, 426-445). */
+    val filterOptions: com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions =
+        com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions(),
+    val departmentId: String = "",
+    val levelIds: List<String> = emptyList(),
+
     val rows: List<BonusSheetRow> = emptyList(),
     val isLoading: Boolean = false,
     val loadError: String? = null,
@@ -126,7 +132,18 @@ class BonusGenerateViewModel(
 
     init {
         loadBranches()
+        viewModelScope.launch {
+            (hrmRepository.payrollFilterOptions() as? Resource.Success)?.let { result ->
+                _uiState.update { it.copy(filterOptions = result.data) }
+            }
+        }
     }
+
+    fun onDepartmentSelected(id: String) =
+        _uiState.update { it.copy(departmentId = id, rows = emptyList(), searched = false) }
+
+    fun onLevelsChanged(ids: List<String>) =
+        _uiState.update { it.copy(levelIds = ids, rows = emptyList(), searched = false) }
 
     private fun loadBranches() {
         _uiState.update { it.copy(isBranchesLoading = true) }
@@ -190,6 +207,8 @@ class BonusGenerateViewModel(
                 branchId = branch.id,
                 monthId = monthId(state.monthYear),
                 bonusTitle = state.bonusTitle.id,
+                levelIds = state.levelIds,
+                departmentId = state.departmentId,
             )
             when (result) {
                 is Resource.Success -> _uiState.update { current ->
@@ -252,6 +271,8 @@ class BonusGenerateViewModel(
                 bonusTitle = state.bonusTitle.id,
                 bonusPercent = state.percent,
                 employees = employees,
+                levelIds = state.levelIds,
+                departmentId = state.departmentId,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -339,6 +360,14 @@ fun BonusGenerateScreen(
                     selected = state.selectedBranch,
                     isLoading = state.isBranchesLoading,
                     onSelected = viewModel::onBranchSelected,
+                )
+                Spacer(Modifier.height(12.dp))
+                com.example.cashbookbd.ui.hrm.payroll.PayrollFilterFields(
+                    options = state.filterOptions,
+                    departmentId = state.departmentId,
+                    levelIds = state.levelIds,
+                    onDepartmentSelected = viewModel::onDepartmentSelected,
+                    onLevelsChanged = viewModel::onLevelsChanged,
                 )
                 Spacer(Modifier.height(12.dp))
                 AppSelectDropdown(

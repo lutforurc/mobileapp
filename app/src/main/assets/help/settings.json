@@ -80,12 +80,13 @@
   "recycle-bin": {
     "title": "রিসাইকেল বিন",
     "module": "Settings",
-    "updated": "24/12/2026",
+    "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "মোছা ভাউচার দেখা, ফিরিয়ে আনা বা চিরতরে মুছে ফেলার জায়গা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "VR Settings → Corrections → Recycle Bin", "steps": ["Search দিয়ে Voucher No, নাম বা তারিখ খুঁজুন।", "Sl. No., Voucher No, Voucher Date, Name, Deleted At, Deleted By, Debit, Credit ও Action দেখা যায়।", "Name-এ বিক্রির ভাউচার Sales (পার্টি) আর কেনার ভাউচার Purchase (পার্টি) হিসেবে দেখায়।", "প্রিন্ট প্রিভিউ দেখুন, Restore দিয়ে ফেরান, Remove দিয়ে চিরতরে মুছুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "তালিকা", "menu": "VR Settings → Corrections → Recycle Bin", "steps": ["Search দিয়ে Voucher No, নাম বা তারিখ খুঁজুন।", "Voucher No, Date, Name, Deleted By, Deleted At, Debit ও Credit দেখা যায়।", "Name-এ বিক্রির ভাউচার Sales (পার্টি) আর কেনার ভাউচার Purchase (পার্টি) হিসেবে দেখায়।", "ভাউচার নম্বরে চাপলে মোছা ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে; ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "Restore ও Remove", "steps": ["Restore — সারির ফেরানোর আইকন চাপলে Confirm Restore প্রশ্নে ভাউচার নম্বর দেখায়; Restore চাপলে ভাউচার আগের জায়গায় ফিরে যায় (Voucher restored successfully)।", "Remove — লাল চিরতরে মোছার আইকন (Delete permanently) চাপলে Confirm Deletion প্রশ্ন আসে; Delete চাপলে ভাউচারটি চিরতরে মুছে যায় (Voucher deleted successfully)।", "দুটো আইকনই দেখা যায় Roles-এ voucher.delete permission থাকলে।"] },
       { "heading": "সতর্কতা", "warning": "Remove করলে আর ফেরানো যায় না। Restore করলে ভাউচার আগের জায়গায় ফিরে যায়, কিন্তু সংশ্লিষ্ট রিপোর্ট নতুন করে চালাতে হবে।" }
     ]
   },

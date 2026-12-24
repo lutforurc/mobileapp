@@ -703,6 +703,10 @@ class GenericReportRepository(
                 highlightLabel = highlightLabel,
                 voucherAttachments = extractVoucherAttachments(obj, voucherSpec),
                 voucherEdit = obj.toVoucherEditRow(),
+                // The web's getVoucherId fallback chain (useRemoveVoucherApproval.ts).
+                voucherId = listOf("mtm_id", "smtm_id", "mtmid", "mtmId", "mid", "id")
+                    .firstNotNullOfOrNull { k -> obj.jStr(k).toDoubleOrNull()?.toLong()?.takeIf { it > 0 } }
+                    ?: 0L,
             )
         }
         else -> ReportRow(listOf(ReportCell("Value", formatValue(this))))
@@ -723,6 +727,8 @@ class GenericReportRepository(
             // Of the generic reports only Ledger Details (ledger-with-product)
             // sends it today; elsewhere it reads blank.
             invoiceWorkflow = jStr("invoice_workflow"),
+            // The voucher id, so a Journal (5-) edit opens without a lookup.
+            mtmId = jStr("mtm_id").ifBlank { jStr("mid") }.toLongOrNull() ?: 0,
         )
     }
 

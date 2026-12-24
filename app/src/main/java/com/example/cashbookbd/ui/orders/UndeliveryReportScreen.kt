@@ -31,6 +31,7 @@ import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.data.repository.UndeliveryLine
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
+import com.example.cashbookbd.ui.components.AppDateField
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.AppTextField
 import com.example.cashbookbd.ui.components.FilterActions
@@ -111,6 +112,27 @@ fun UndeliveryReportScreen(
                     selected = SelectorOption(uiState.status, if (uiState.status == "2") "Inactive" else "Active"),
                     onSelected = { viewModel.onStatus(it.id) },
                 )
+
+                Spacer(Modifier.height(12.dp))
+                // Optional order-date window, blank = all dates (web
+                // OrdersUndelivery.tsx:417-447).
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    AppDateField(
+                        label = "Order Start Date",
+                        date = uiState.startDate,
+                        onPicked = viewModel::onStartDate,
+                        onRangePicked = viewModel::onDateRange,
+                        placeholder = "Order Start Date",
+                        modifier = Modifier.weight(1f),
+                    )
+                    AppDateField(
+                        label = "Order End Date",
+                        date = uiState.endDate,
+                        onPicked = viewModel::onEndDate,
+                        placeholder = "Order End Date",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
 
                 Spacer(Modifier.height(12.dp))
                 // The report's own question is "what is still owed". This

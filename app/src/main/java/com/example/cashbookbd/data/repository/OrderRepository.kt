@@ -66,6 +66,49 @@ data class OrderHeader(
     /** "1" Active / "2" Inactive. */
     val status: String,
     val notes: String,
+    /**
+     * Free-text note for whoever raises the voucher against this order later
+     * (web AddOrder.tsx:944-962). Null when blank, like the web's
+     * `transaction_account || null`.
+     */
+    val transactionAccount: String? = null,
+)
+
+/**
+ * One order as `invoice/order/edit/{id}` returns it — everything the form
+ * needs to reopen in edit mode. [items] is never empty for an order saved
+ * after the line split; older single-product orders come back with one line
+ * built from the flat product fields.
+ */
+data class OrderEditData(
+    val id: String,
+    val branchId: String,
+    val orderFor: String,
+    val orderForName: String,
+    val productId: String,
+    val productName: String,
+    val orderNumber: String,
+    val refOrderId: String,
+    val refOrderText: String,
+    val transactionAccount: String,
+    val deliveryLocation: String,
+    /** yyyy-MM-dd (or blank). */
+    val orderDate: String,
+    /** yyyy-MM-dd (or blank). */
+    val lastDeliveryDate: String,
+    val orderRate: String,
+    val contractOrderQty: String,
+    val totalOrder: String,
+    val orderType: String,
+    val status: String,
+    val notes: String,
+    val items: List<OrderEditItem>,
+)
+
+/** A saved order line; [deliveredQty] > 0 means it may be edited but not removed. */
+data class OrderEditItem(
+    val line: OrderProductLine,
+    val deliveredQty: Double,
 )
 
 /**
@@ -131,26 +174,99 @@ class OrderRepository(
     }
 
     /**
+     * Loads one order for the edit form (`invoice/order/edit/{id}`), as the
+     * web's editOrder() does (ordersSlice.tsx:207-216; payload = data.data).
+     */
+    suspend fun fetchOrderForEdit(id: String): Resource<OrderEditData> = withContext(ioDispatcher) {
+        safeCall {
+            val response = reportApi.get("invoice/order/edit/$id", emptyMap())
+            response.unauthorizedOrNull()?.let { return@safeCall it }
+            val root: JsonElement? = if (response.isSuccessful) {
+                response.body()
+            } else {
+                runCatching { response.errorBody()?.string()?.let(JsonParser::parseString) }.getOrNull()
+            }
+            val envelope = root?.takeIf { it.isJsonObject }?.asJsonObject
+            val success = envelope?.get("success")?.takeUnless { it.isJsonNull }
+                ?.takeIf { it.isJsonPrimitive }?.asBoolean
+            if (success == false || !response.isSuccessful) {
+                val message = envelope?.str("message")
+                    ?: envelope?.get("error")?.takeIf { it.isJsonObject }?.asJsonObject?.str("message")
+                return@safeCall Resource.Error(message ?: "Order not found.")
+            }
+            val o = unwrap(root)?.takeIf { it.isJsonObject }?.asJsonObject
+                ?: return@safeCall Resource.Error("Invalid response from server.")
+            val items = o.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?.mapNotNull { el ->
+                    val item = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+                    val productId = item.str("product_id") ?: return@mapNotNull null
+                    OrderEditItem(
+                        line = OrderProductLine(
+                            productId = productId,
+                            productName = item.str("product_name").orEmpty(),
+                            qty = item.str("total_order").orEmpty(),
+                            rate = item.str("order_rate").orEmpty(),
+                            contractQty = item.str("contract_order_qty").orEmpty(),
+                        ),
+                        deliveredQty = item.str("delivered_qty")?.toDoubleOrNull() ?: 0.0,
+                    )
+                }.orEmpty()
+            Resource.Success(
+                OrderEditData(
+                    id = o.str("id") ?: id,
+                    branchId = o.str("branch_id").orEmpty(),
+                    orderFor = o.str("order_for").orEmpty(),
+                    orderForName = o.str("order_for_name").orEmpty(),
+                    productId = o.str("product_id").orEmpty(),
+                    productName = o.str("product_name").orEmpty(),
+                    orderNumber = o.str("order_number").orEmpty(),
+                    refOrderId = o.str("ref_order_id").orEmpty(),
+                    refOrderText = o.str("ref_order_text").orEmpty(),
+                    transactionAccount = o.str("transaction_account").orEmpty(),
+                    deliveryLocation = o.str("delivery_location").orEmpty(),
+                    orderDate = o.str("order_date").orEmpty().take(10),
+                    lastDeliveryDate = o.str("last_delivery_date").orEmpty().take(10),
+                    orderRate = o.str("order_rate").orEmpty(),
+                    contractOrderQty = o.str("contract_order_qty").orEmpty(),
+                    totalOrder = o.str("total_order").orEmpty(),
+                    orderType = o.str("order_type").orEmpty(),
+                    status = o.str("status") ?: "1",
+                    notes = o.str("notes").orEmpty(),
+                    items = items,
+                )
+            )
+        }
+    }
+
+    /**
      * Order store (`invoice/order/store`). Header values go as strings exactly
      * as typed, like the web form. [items] is non-null only in multi-product
      * mode: a flat array where a blank rate becomes a literal 0 and a blank
      * contract quantity becomes null; the caller sends only lines that carry a
      * product. Returns the backend's confirmation message.
      *
+     * With [orderId] set it updates that order instead: the web's updateOrder()
+     * posts the same payload plus `id` to this same store URL
+     * (ordersSlice.tsx:239-241), and the API hands it to apiUpdateOrder.
+     *
      * ⚠️ Posts a REAL order server-side — never auto-retry.
      */
     suspend fun submitOrder(
         header: OrderHeader,
         items: List<OrderProductLine>?,
+        orderId: String? = null,
     ): Resource<String> = withContext(ioDispatcher) {
         safeCall {
             val body = JsonObject().apply {
+                orderId?.let { addProperty("id", it) }
                 addProperty("branch_id", header.branchId)
                 addProperty("order_for", header.orderFor)
                 addProperty("product_id", header.productId)
                 addProperty("order_number", header.orderNumber)
                 header.refOrderId?.let { addProperty("ref_order_id", it) }
                     ?: add("ref_order_id", JsonNull.INSTANCE)
+                header.transactionAccount?.let { addProperty("transaction_account", it) }
+                    ?: add("transaction_account", JsonNull.INSTANCE)
                 addProperty("delivery_location", header.deliveryLocation)
                 addProperty("order_date", header.orderDate)
                 addProperty("last_delivery_date", header.lastDeliveryDate)
@@ -211,7 +327,7 @@ class OrderRepository(
                 // one product per order." — the server's wording is the truth.
                 return@safeCall Resource.Error(message ?: "The order could not be saved.")
             }
-            Resource.Success(message ?: "Order created successfully.")
+            Resource.Success(message ?: if (orderId != null) "Order updated successfully." else "Order created successfully.")
         }
     }
 

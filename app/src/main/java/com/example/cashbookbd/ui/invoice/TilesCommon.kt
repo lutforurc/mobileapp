@@ -157,12 +157,16 @@ object InvoiceWorkflow {
         inventorySystemId: Int?,
         requested: String? = null,
         legacyEdit: Boolean = false,
+        /** Branch Setup -> Company Scheme: Partner is a real choice only while it is on. */
+        companyScheme: Boolean = false,
     ): Boolean {
-        // The branch's own form, as the app already chose it, with Forms Setup's
-        // Elegant / Essential taking precedence over the trade.
+        // The branch's own form (web SalesIndex/PurchaseIndex): any of Forms
+        // Setup's named forms wins over the trade; Partner only while Company
+        // Scheme is on; anything else falls back to the Tiles flag.
         val ownForm = when (preferred) {
             TILES -> true
-            "trading" -> false
+            "trading", "electronics", "general", "construction" -> false
+            "company_scheme" -> !companyScheme && isTiles
             else -> isTiles
         }
         val named = requested?.trim()?.lowercase()?.takeIf { isWorkflow(it) }
@@ -181,9 +185,31 @@ object InvoiceWorkflow {
  * Branch Setup -> Forms Setup's Sales and Purchase choices (`invoice_variant_sales`,
  * `invoice_variant_purchase`). Blank is Automatic.
  */
-data class InvoiceVariants(val sales: String = "", val purchase: String = "") {
+data class InvoiceVariants(
+    val sales: String = "",
+    val purchase: String = "",
+    /** Forms Setup's Sales Return choice (`invoice_variant_sales_return`): '', 'tiles', 'general'. */
+    val salesReturn: String = "",
+    /** Forms Setup's Purchase Return choice (`invoice_variant_purchase_return`): '', 'tiles', 'standard'. */
+    val purchaseReturn: String = "",
+    /** Branch Setup -> Company Scheme (`company_scheme`): the Partner sale form. */
+    val companyScheme: Boolean = false,
+    /** Branch Edit -> "Show Balance Summary in Sales & Purchase Invoice" (`show_sales_balance_summary`). */
+    val showBalanceSummary: Boolean = false,
+    /** Customer Setup -> "Customer Handle By Employee" (`need_customer_handle_by_employee`). */
+    val needCustomerHandleByEmployee: Boolean = false,
+) {
     val salesBoth: Boolean get() = sales == InvoiceWorkflow.BOTH
     val purchaseBoth: Boolean get() = purchase == InvoiceWorkflow.BOTH
+
+    /**
+     * Whether a return opens on the Tiles return screen (web GeneralBusinessSalesReturn /
+     * ConstructionBusinessPurchaseReturn): Elegant always, Automatic on a Tiles branch.
+     */
+    fun returnOnTiles(sales: Boolean, isTiles: Boolean): Boolean {
+        val preferred = if (sales) salesReturn else purchaseReturn
+        return preferred == InvoiceWorkflow.TILES || (preferred.isBlank() && isTiles)
+    }
 }
 
 /**
@@ -206,9 +232,19 @@ object InvoiceVariantCache {
         if (!force && branchKey == branchId) value?.let { return it }
         val body = (api.post("settings/get-settings") as? Resource.Success)?.data ?: return value
         val branch = body.jPayload().get("branch").jAsObj() ?: return value
+        // A switch is on only as '1', 1 or true (web settingOn): '0' is text, not yes.
+        fun on(key: String): Boolean {
+            val v = branch.get(key)?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive ?: return false
+            return if (v.isBoolean) v.asBoolean else v.asString.trim() == "1"
+        }
         val info = InvoiceVariants(
             sales = branch.jStr("invoice_variant_sales").trim(),
             purchase = branch.jStr("invoice_variant_purchase").trim(),
+            salesReturn = branch.jStr("invoice_variant_sales_return").trim(),
+            purchaseReturn = branch.jStr("invoice_variant_purchase_return").trim(),
+            companyScheme = on("company_scheme"),
+            showBalanceSummary = on("show_sales_balance_summary"),
+            needCustomerHandleByEmployee = on("need_customer_handle_by_employee"),
         )
         value = info
         branchKey = branchId

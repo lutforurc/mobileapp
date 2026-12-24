@@ -22,9 +22,12 @@ import kotlinx.coroutines.launch
 class AddCoaL3ViewModel(
     private val coaId: String?,
     private val repository: CoaRepository,
+    localLanguageEnabled: Boolean = false,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddCoaL3UiState(isEdit = coaId != null))
+    private val _uiState = MutableStateFlow(
+        AddCoaL3UiState(isEdit = coaId != null, localLanguageEnabled = localLanguageEnabled)
+    )
     val uiState: StateFlow<AddCoaL3UiState> = _uiState.asStateFlow()
 
     init {
@@ -68,6 +71,7 @@ class AddCoaL3ViewModel(
                 state.copy(
                     isFormLoading = false,
                     name = details.data.name.take(COA_L3_NAME_MAX),
+                    nameLocal = details.data.nameLocal,
                     selectedL2 = state.l2Options.firstOrNull { it.id == details.data.l2Id },
                     selectedSource = details.data.sourceId
                         ?.let { sourceId -> state.sources.firstOrNull { it.id == sourceId } }
@@ -88,6 +92,7 @@ class AddCoaL3ViewModel(
     fun onL2Selected(option: SelectorOption) = _uiState.update { it.copy(selectedL2 = option) }
     fun onSourceSelected(option: SelectorOption) = _uiState.update { it.copy(selectedSource = option) }
     fun onName(value: String) = _uiState.update { it.copy(name = value.take(COA_L3_NAME_MAX)) }
+    fun onNameLocal(value: String) = _uiState.update { it.copy(nameLocal = value.take(COA_L3_NAME_MAX)) }
 
     fun save() {
         val state = _uiState.value
@@ -100,6 +105,7 @@ class AddCoaL3ViewModel(
                 l2Id = l2.id,
                 sourceId = if (state.sources.isEmpty()) null else state.selectedSource?.id,
                 name = state.name,
+                nameLocal = state.nameLocal,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -126,6 +132,8 @@ class AddCoaL3ViewModel(
                 AddCoaL3ViewModel(
                     coaId = coaId,
                     repository = ServiceLocator.provideCoaRepository(context.applicationContext),
+                    localLanguageEnabled = ServiceLocator.provideSessionManager(context.applicationContext)
+                        .state.value.settings?.companyLocalLanguage != null,
                 )
             }
         }

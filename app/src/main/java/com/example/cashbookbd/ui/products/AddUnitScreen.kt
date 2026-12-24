@@ -41,8 +41,11 @@ fun AddUnitScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Set for `products/unit/edit/{id}`: the same form opens on that unit. */
+    unitId: String? = null,
     viewModel: AddUnitViewModel = viewModel(
-        factory = AddUnitViewModel.provideFactory(LocalContext.current)
+        key = "unit-${unitId ?: "new"}",
+        factory = AddUnitViewModel.provideFactory(LocalContext.current, unitId)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,7 +70,7 @@ fun AddUnitScreen(
     }
 
     AuthenticatedShell(
-        title = "Add Unit",
+        title = if (state.isEditMode) "Edit Unit" else "Add Unit",
         currentRoute = Routes.PRODUCTS,
         navController = navController,
         onLogout = onLogout,
@@ -102,7 +105,7 @@ fun AddUnitScreen(
                     caption = "Description",
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!state.canSave) {
+                if (!state.canSave && !state.isSaving && !state.isLoading) {
                     Text(
                         text = "Unit Name, Short Name and Description are required.",
                         style = MaterialTheme.typography.bodySmall,
@@ -110,7 +113,7 @@ fun AddUnitScreen(
                     )
                 }
                 PrimaryButton(
-                    text = "Save Unit",
+                    text = if (state.isEditMode) "Update Unit" else "Save Unit",
                     onClick = viewModel::save,
                     enabled = state.canSave,
                     isLoading = state.isSaving,

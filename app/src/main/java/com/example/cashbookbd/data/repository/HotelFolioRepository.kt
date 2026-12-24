@@ -123,6 +123,10 @@ data class HotelFolio(
     val chartMissing: List<String>,
     val canDiscount: Boolean,
     val chargeTypes: List<HotelChargeType>,
+    /** Checked out and nothing owed: the bill is closed and only Print is left (web FolioScreen.tsx:1305). */
+    val settled: Boolean = false,
+    /** A settled bill this user may open again (manager only). */
+    val canReopen: Boolean = false,
 )
 
 /** A write that answers with the folio again, and the sentence to show. */
@@ -193,6 +197,10 @@ data class HotelCheckOutPlan(
     val departureDate: String,
     val bookedOutOn: String,
     val leavingEarly: Boolean,
+    /** Arrived and leaving the same day: the one night taken is charged (web CheckOutScreen.tsx:401). */
+    val sameDay: Boolean = false,
+    /** The night that same-day charge is for (API last_night_billed). */
+    val lastNightBilled: String = "",
     val nightsReleased: Int,
     val nightsToBill: Int,
     val billedAhead: Int,
@@ -279,10 +287,28 @@ data class HotelMovePlan(
 )
 
 /** A hall sitting the booking holds — echoed back unchanged on an edit. */
-data class HotelSitting(val resourceId: Long, val slotId: Long, val date: String, val hall: String, val sitting: String)
+data class HotelSitting(
+    val resourceId: Long,
+    val slotId: Long,
+    val date: String,
+    val hall: String,
+    val sitting: String,
+    /** The sitting's rent, read for the Booking Details dialog only. */
+    val rent: Double = 0.0,
+)
 
 /** A room the booking holds, as the edit read folds the nights back. */
-data class HotelHeldRoom(val roomId: Long, val displayName: String, val letAs: String, val beds: Int, val nights: Int)
+data class HotelHeldRoom(
+    val roomId: Long,
+    val displayName: String,
+    val letAs: String,
+    val beds: Int,
+    val nights: Int,
+    /** First and last night held, for the Booking Details dialog (web BookingDetailsDialog.tsx:270-274). */
+    val firstNight: String = "",
+    val lastNight: String = "",
+    val rentTotal: Double = 0.0,
+)
 
 /** The booking reopened for changing (`bookings/edit/{id}`). */
 data class HotelBookingDetail(
@@ -295,6 +321,14 @@ data class HotelBookingDetail(
     val sittings: List<HotelSitting>,
     val rooms: List<HotelHeldRoom>,
     val billedToPartyName: String,
+    // Read for the Booking Details dialog (web BookingDetailsDialog.tsx:180-243).
+    val bookingDate: String = "",
+    val paymentTerms: String = "",
+    val holdUntil: String = "",
+    val stayKindReason: String = "",
+    val guestsCount: Int = 0,
+    /** The booking's property: its halls and rooms are read on it. */
+    val branchId: Long? = null,
 )
 
 /** What the form is asking for on an edit, in the server's own words. */
@@ -422,6 +456,11 @@ class HotelFolioRepository(
             addProperty("reason", reason.trim())
         }
         folioWrite(api.postObjectRaw("hotel-setup/bookings/folio/$bookingId/writeoff", body), "Written off")
+    }
+
+    /** Opens a settled bill again (`folio/{id}/reopen`), as the web's folioReopen (bookingSlice.tsx:455-468). */
+    suspend fun reopenFolio(bookingId: Long): Resource<HotelFolioWrite> = guarded {
+        folioWrite(api.postObjectRaw("hotel-setup/bookings/folio/$bookingId/reopen", JsonObject()), "Bill reopened.")
     }
 
     /** The name printed on the bill; empty resets it to whoever the bill is owed by. */
@@ -826,6 +865,7 @@ class HotelFolioRepository(
                                 date = o.text("date").take(10),
                                 hall = o.text("hall"),
                                 sitting = o.text("sitting"),
+                                rent = o.dbl("rent") ?: 0.0,
                             )
                         },
                         rooms = p.arr("rooms").mapNotNull { el ->
@@ -836,9 +876,18 @@ class HotelFolioRepository(
                                 letAs = o.text("let_as"),
                                 beds = o.int("beds") ?: 0,
                                 nights = o.arr("nights").size(),
+                                firstNight = o.arr("nights").firstOrNull()?.takeIf { it.isJsonPrimitive }?.asString?.take(10).orEmpty(),
+                                lastNight = o.arr("nights").lastOrNull()?.takeIf { it.isJsonPrimitive }?.asString?.take(10).orEmpty(),
+                                rentTotal = o.dbl("rent_total") ?: 0.0,
                             )
                         },
                         billedToPartyName = p.text("billed_to_party_name"),
+                        bookingDate = p.text("booking_date").take(10),
+                        paymentTerms = p.text("payment_terms"),
+                        holdUntil = p.text("hold_until").take(10),
+                        stayKindReason = p.text("stay_kind_reason"),
+                        guestsCount = p.int("guests_count") ?: 0,
+                        branchId = p.long("branch_id"),
                     )
                 )
             }
@@ -1023,6 +1072,8 @@ class HotelFolioRepository(
             chartMissing = strings("chart_missing"),
             // Absent reads as allowed: only an explicit false hides the button.
             canDiscount = get("can_discount")?.takeUnless { it.isJsonNull }?.let { flag("can_discount") } ?: true,
+            settled = flag("settled"),
+            canReopen = flag("can_reopen"),
             chargeTypes = arr("charge_types").mapNotNull { el ->
                 val o = el.asObject() ?: return@mapNotNull null
                 HotelChargeType(
@@ -1117,6 +1168,8 @@ class HotelFolioRepository(
             departureDate = text("departure_date").take(10),
             bookedOutOn = text("booked_out_on").take(10),
             leavingEarly = flag("leaving_early"),
+            sameDay = flag("same_day"),
+            lastNightBilled = text("last_night_billed").take(10),
             nightsReleased = int("nights_released") ?: 0,
             nightsToBill = int("nights_to_bill") ?: 0,
             billedAhead = int("billed_ahead") ?: 0,

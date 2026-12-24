@@ -894,6 +894,12 @@ fun TilesInvoiceScreen(
                             enabled = state.order == null,
                         )
                     }
+                    // Web QuickCustomerModal: a new customer / supplier, picked at once.
+                    QuickAddPartyButton(
+                        supplier = kind == TilesInvoiceKind.PURCHASE || kind == TilesInvoiceKind.PURCHASE_RETURN,
+                        onSaved = { p -> viewModel.onParty(LedgerDropdownItem(p.id.toIntOrNull() ?: 0, p.name, null)) },
+                        enabled = state.order == null,
+                    )
                     // Who recommended the sale: the switch alone, uncaptioned —
                     // the name lives in the popup. It always opens the popup.
                     // Branch → Invoice Setup may leave it out; a saved reference still goes back.
@@ -950,7 +956,19 @@ fun TilesInvoiceScreen(
                     )
                     AppTextField(state.discount, viewModel::onDiscount, label = "Discount Amount", keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next, modifier = Modifier.weight(1f))
                 }
-                AppTextField(state.notes, viewModel::onNotes, label = "Notes", imeAction = ImeAction.Next, modifier = Modifier.fillMaxWidth())
+                // The notes written before (web TilesBusiness* datalist).
+                SuggestTextField(
+                    value = state.notes,
+                    onValueChange = viewModel::onNotes,
+                    label = "Notes",
+                    path = if (kind == TilesInvoiceKind.SALES || kind == TilesInvoiceKind.SALES_RETURN) {
+                        com.example.cashbookbd.data.repository.SUGGESTIONS_SALES
+                    } else {
+                        com.example.cashbookbd.data.repository.SUGGESTIONS_PURCHASE
+                    },
+                    field = "notes",
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
                 if (state.isSales) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

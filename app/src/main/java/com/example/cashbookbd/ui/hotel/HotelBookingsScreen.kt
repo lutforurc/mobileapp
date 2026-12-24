@@ -136,6 +136,11 @@ data class HotelBookingsUiState(
     val dateTo: SimpleDate? = null,
     /** stay (rooms and halls) / walk_in (the meals alone) / all. */
     val kind: String = "stay",
+    /** The property — this module's branch (web BookingsScreen.tsx:508, 614-624, 1278-1291). */
+    val branches: List<com.example.cashbookbd.ui.reports.model.BranchOption> = emptyList(),
+    val branch: com.example.cashbookbd.ui.reports.model.BranchOption? = null,
+    /** The row whose Booking Details dialog is open (web BookingsScreen.tsx:593-596). */
+    val detailsOf: HotelBookingRow? = null,
     val currentPage: Int = 1,
     val lastPage: Int = 1,
     val total: Int = 0,
@@ -145,6 +150,8 @@ data class HotelBookingsUiState(
 class HotelBookingsViewModel(
     private val repository: HotelRepository,
     settled: Boolean = false,
+    private val reportRepository: com.example.cashbookbd.data.repository.ReportRepository? = null,
+    private val ownBranchId: Long? = null,
 ) : ViewModel() {
 
     // Settled Booking List (web ec32a5d7): checked out with nothing owed. The
@@ -153,8 +160,23 @@ class HotelBookingsViewModel(
     val uiState: StateFlow<HotelBookingsUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            // The user's own property, else the first (web BookingsScreen.tsx:614-624).
+            reportRepository?.let { reports ->
+                val loaded = hotelOpsLoadBranches(reports, ownBranchId)
+                _uiState.update { it.copy(branches = loaded.branches, branch = loaded.selected) }
+            }
+            load(page = 1)
+        }
+    }
+
+    fun onBranch(branch: com.example.cashbookbd.ui.reports.model.BranchOption) {
+        _uiState.update { it.copy(branch = branch) }
         load(page = 1)
     }
+
+    fun openDetails(row: HotelBookingRow) = _uiState.update { it.copy(detailsOf = row) }
+    fun closeDetails() = _uiState.update { it.copy(detailsOf = null) }
 
     fun onStatus(value: String) {
         _uiState.update { it.copy(status = value) }
@@ -199,6 +221,7 @@ class HotelBookingsViewModel(
                 dateFrom = state.dateFrom?.toApi(),
                 dateTo = state.dateTo?.toApi(),
                 kind = state.kind,
+                branchId = state.branch?.id,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -230,6 +253,9 @@ class HotelBookingsViewModel(
                 HotelBookingsViewModel(
                     repository = ServiceLocator.provideHotelRepository(context.applicationContext),
                     settled = settled,
+                    reportRepository = ServiceLocator.provideReportRepository(context.applicationContext),
+                    ownBranchId = ServiceLocator.provideSessionManager(context.applicationContext)
+                        .state.value.settings?.branchId,
                 )
             }
         }
@@ -291,6 +317,15 @@ fun HotelBookingsScreen(
         modifier = modifier,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            // Property leads the filters, drawn only where there is a choice (web BookingsScreen.tsx:1278-1291).
+            HotelOpsBranchPicker(
+                branches = state.branches,
+                selected = state.branch,
+                onSelected = viewModel::onBranch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             if (!settled) Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -432,6 +467,7 @@ fun HotelBookingsScreen(
                                 canCheckOut = canCheckOut,
                                 canCancel = canCancel,
                                 onEdit = { navController.navigate(HotelMenu.edit(r.id)) },
+                                onDetails = { viewModel.openDetails(r) },
                                 onAllot = { navController.navigate(Routes.hotelAllotment(r.id)) },
                                 onBill = { navController.navigate(HotelMenu.folio(r.id)) },
                                 onCheckOut = { navController.navigate(HotelMenu.checkOut(r.id)) },
@@ -482,6 +518,16 @@ fun HotelBookingsScreen(
             }
         }
     }
+
+    state.detailsOf?.let { row ->
+        // The bill button only where the row itself offers Bill (web BookingsScreen.tsx:1533-1544).
+        val dead = row.status == "cancelled" || row.status == "expired" || row.status == "no_show"
+        HotelBookingDetailsDialog(
+            row = row,
+            onOpenBill = if (dead) null else ({ navController.navigate(HotelMenu.folio(row.id)) }),
+            onDismiss = viewModel::closeDetails,
+        )
+    }
 }
 
 /**
@@ -498,6 +544,7 @@ private fun BookingCard(
     canCheckOut: Boolean,
     canCancel: Boolean,
     onEdit: () -> Unit,
+    onDetails: () -> Unit,
     onAllot: () -> Unit,
     onBill: () -> Unit,
     onCheckOut: () -> Unit,
@@ -576,7 +623,8 @@ private fun BookingCard(
                     color = primary,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f).clickable(onClick = onEdit),
+                    // The number opens the booking in full, read-only (web BookingsScreen.tsx:838-848).
+                    modifier = Modifier.weight(1f).clickable(onClick = onDetails),
                 )
                 HotelStatusChip(status = r.status, guestsCount = r.guestsCount)
                 if (actions.isNotEmpty()) {

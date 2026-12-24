@@ -8,6 +8,7 @@ import com.example.cashbookbd.core.jObj
 import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPath
 import com.example.cashbookbd.core.jPayload
+import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.data.remote.WebApi
 import com.google.gson.JsonObject
@@ -158,6 +159,19 @@ class VoucherViewRepository(private val api: WebApi) {
     }
 
     /**
+     * The LPG voucher behind a voucher number, or null when it is not one --
+     * the web's lpgVoucherIdFor (GET lpg/vouchers?q=). On an LPG branch the
+     * web opens such a voucher on its LPG view, not a paper; the popup does too.
+     */
+    suspend fun lpgVoucherId(voucherNo: String): Long? {
+        val prefix = voucherNo.substringBefore('-').trim().toIntOrNull()?.toString() ?: return null
+        if (prefix !in LPG_PREFIXES) return null
+        val result = api.get("lpg/vouchers", mapOf("q" to voucherNo, "per_page" to "10"))
+        val rows = (result as? Resource.Success)?.data?.jRows().orEmpty()
+        return rows.firstOrNull { it.jStr("vr_no") == voucherNo }?.jStr("id")?.toLongOrNull()
+    }
+
+    /**
      * The get-settings payload the papers' letterhead and footer read (the
      * web store's settings.data). Kept per server for the session: it is the
      * same for every voucher, and a paper without it still draws.
@@ -242,6 +256,8 @@ class VoucherViewRepository(private val api: WebApi) {
         const val PATH = "electronics/sales/invoice-print"
         const val SETTINGS_PATH = "settings/get-settings"
         const val TYPES_PATH = "settings/voucher-types"
+        /** web LPG_VOUCHER_PREFIXES: sale 3/10, purchase 4/9, cylinder 14, damaged 26, swap money 1/2/5. */
+        val LPG_PREFIXES = setOf("1", "2", "3", "4", "5", "9", "10", "14", "26")
 
         @Volatile
         var cachedTypeNames: Pair<String, Map<String, String>>? = null

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.LedgerRepository
+import com.example.cashbookbd.data.repository.OrderEditData
 import com.example.cashbookbd.data.repository.OrderHeader
 import com.example.cashbookbd.data.repository.OrderProductLine
 import com.example.cashbookbd.data.repository.OrderRepository
@@ -32,17 +33,97 @@ import kotlinx.coroutines.launch
  */
 class AddOrderViewModel(
     isMultiProduct: Boolean,
+    /** Non-null for `orders/edit/{id}`: the order to load and update. */
+    private val orderId: String?,
     private val orderRepository: OrderRepository,
     private val reportRepository: ReportRepository,
     private val ledgerRepository: LedgerRepository,
     private val selectorRepository: SelectorRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AddOrderUiState(isMultiProduct = isMultiProduct))
+    private val _uiState = MutableStateFlow(
+        AddOrderUiState(
+            isMultiProduct = isMultiProduct,
+            orderId = orderId,
+            isLoadingOrder = orderId != null,
+        )
+    )
     val uiState: StateFlow<AddOrderUiState> = _uiState.asStateFlow()
+
+    /** The loaded order's branch, applied whichever of the two loads lands last. */
+    private var editBranchId: String? = null
 
     init {
         loadBranches()
+        orderId?.let { loadOrder(it) }
+    }
+
+    /**
+     * Edit mode: fills the form from invoice/order/edit/{id}, as the web's
+     * editData effect does (AddOrder.tsx:345-406). Lines come from items[];
+     * an order with none falls back to its flat product fields.
+     */
+    private fun loadOrder(id: String) {
+        _uiState.update { it.copy(isLoadingOrder = true, loadError = null) }
+        viewModelScope.launch {
+            when (val result = orderRepository.fetchOrderForEdit(id)) {
+                is Resource.Success -> applyOrder(result.data)
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        isLoadingOrder = false,
+                        loadError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    private fun applyOrder(order: OrderEditData) {
+        editBranchId = order.branchId
+        val lines = order.items.map { it.line }.ifEmpty {
+            if (order.productId.isBlank()) emptyList()
+            else listOf(
+                OrderProductLine(
+                    productId = order.productId,
+                    productName = order.productName,
+                    qty = order.totalOrder,
+                    rate = order.orderRate,
+                    contractQty = order.contractOrderQty,
+                )
+            )
+        }
+        val first = lines.firstOrNull()
+        _uiState.update { state ->
+            state.copy(
+                isLoadingOrder = false,
+                selectedBranch = state.branches.firstOrNull { it.id == order.branchId } ?: state.selectedBranch,
+                orderType = ORDER_TYPE_OPTIONS.firstOrNull { it.id == order.orderType } ?: state.orderType,
+                orderFor = order.orderFor.toIntOrNull()?.let { ledgerId ->
+                    LedgerDropdownItem(id = ledgerId, name = order.orderForName.ifBlank { order.orderFor }, mobile = null)
+                },
+                orderNumber = order.orderNumber,
+                deliveryLocation = order.deliveryLocation,
+                orderDate = SimpleDate.fromApi(order.orderDate) ?: state.orderDate,
+                lastDeliveryDate = SimpleDate.fromApi(order.lastDeliveryDate) ?: state.lastDeliveryDate,
+                lastDeliveryTouched = true,
+                referenceOrder = order.refOrderId.takeIf { it.isNotBlank() }?.let {
+                    SelectorOption(id = it, label = order.refOrderText.ifBlank { it })
+                },
+                notes = order.notes,
+                transactionAccount = order.transactionAccount,
+                status = ORDER_STATUS_OPTIONS.firstOrNull { it.id == order.status } ?: state.status,
+                product = first?.let { SelectorOption(id = it.productId, label = it.productName.ifBlank { it.productId }) },
+                orderRate = first?.rate.orEmpty(),
+                totalOrder = first?.qty.orEmpty(),
+                contractQty = first?.contractQty.orEmpty(),
+                lines = if (state.isMultiProduct) lines else state.lines,
+                deliveredByProduct = order.items
+                    .filter { it.deliveredQty > 0 }
+                    .associate { it.line.productId to it.deliveredQty },
+            )
+        }
     }
 
     /**
@@ -58,11 +139,14 @@ class AddOrderViewModel(
                     val options = result.data.branches
                         .map { SelectorOption(id = it.id.toString(), label = it.name) }
                     _uiState.update { state ->
-                        val orderDate = result.data.transactionDate ?: state.orderDate
+                        // Edit mode keeps the order's own dates.
+                        val orderDate = if (state.isEditMode) state.orderDate
+                        else result.data.transactionDate ?: state.orderDate
                         state.copy(
                             isBranchesLoading = false,
                             branches = options,
-                            selectedBranch = state.selectedBranch ?: options.firstOrNull(),
+                            selectedBranch = options.firstOrNull { it.id == editBranchId }
+                                ?: state.selectedBranch ?: options.firstOrNull(),
                             orderDate = orderDate,
                             lastDeliveryDate = if (state.lastDeliveryTouched) {
                                 state.lastDeliveryDate
@@ -116,6 +200,8 @@ class AddOrderViewModel(
     fun onReferenceOrderSelected(option: SelectorOption) = _uiState.update { it.copy(referenceOrder = option) }
 
     fun onNotesChange(value: String) = _uiState.update { it.copy(notes = value) }
+
+    fun onTransactionAccountChange(value: String) = _uiState.update { it.copy(transactionAccount = value) }
 
     fun onStatusSelected(option: SelectorOption) = _uiState.update { it.copy(status = option) }
 
@@ -224,6 +310,12 @@ class AddOrderViewModel(
     fun removeLine(index: Int) {
         _uiState.update {
             if (index !in it.lines.indices) it
+            // A line already delivered against stays (web OrderItemsGrid.tsx:203-212;
+            // the server refuses it too).
+            else if ((it.deliveredByProduct[it.lines[index].productId] ?: 0.0) > 0.0) it.copy(
+                message = "${it.lines[index].productName} has already been delivered against this order and cannot be removed.",
+                isError = true,
+            )
             else it.copy(lines = it.lines.filterIndexed { i, _ -> i != index })
         }
     }
@@ -254,10 +346,12 @@ class AddOrderViewModel(
                 orderType = state.orderType.id,
                 status = state.status.id,
                 notes = state.notes.trim(),
+                transactionAccount = state.transactionAccount.trim().ifEmpty { null },
             )
             val result = orderRepository.submitOrder(
                 header = header,
                 items = if (multi) state.lines else null,
+                orderId = state.orderId,
             )
             when (result) {
                 is Resource.Success -> _uiState.update {
@@ -285,7 +379,7 @@ class AddOrderViewModel(
         /** The default Last Delivery Date offset: order date + 30 days. */
         private const val DEFAULT_DELIVERY_DAYS = 30
 
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, orderId: String? = null) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 AddOrderViewModel(
@@ -293,6 +387,7 @@ class AddOrderViewModel(
                     // session settings.
                     isMultiProduct = ServiceLocator.provideSessionManager(appContext)
                         .state.value.settings?.multiProductOrder == true,
+                    orderId = orderId?.takeIf { it.isNotBlank() },
                     orderRepository = ServiceLocator.provideOrderRepository(appContext),
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
                     ledgerRepository = ServiceLocator.provideLedgerRepository(appContext),
