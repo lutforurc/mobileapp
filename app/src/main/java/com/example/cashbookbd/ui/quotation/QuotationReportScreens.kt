@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +45,8 @@ import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.HeroSheet
 import com.example.cashbookbd.ui.components.LedgerDropdownItem
+import com.example.cashbookbd.ui.components.PaperDialog
+import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.components.CompactFields
@@ -75,8 +78,10 @@ import java.util.Locale
  * Quotation → Reports (web quotation/reports/..., permission quotation.report):
  * Quotation Register, Conversion Summary, Expiring Soon. All three are GETs of
  * quotation/reports/{register|conversion|expiring}; the server works on the
- * current branch (the web sends no branch_id). The Register's paper print
- * stays on the web.
+ * current branch (the web sends no branch_id). Conversion Summary and Expiring
+ * Soon show their paper in a popup (View, where the web prints); the
+ * Register's print stays on the web, since with no saved layout it prints its
+ * own sheet, which is not a designer paper.
  */
 
 private const val REGISTER = "quotation/reports/register"
@@ -266,6 +271,117 @@ private fun statusColumn(danger: Color) =
 private fun totalColumn() =
     ReportColumn<JsonObject>("Total", ReportColWidth.Fixed(120.dp), TextAlign.End) { r, _ -> cellText(kitMoneyDash(r.jNum("total"))) }
 
+// ---------------------------------------------------------------- papers (web quotationReportPrint)
+
+/** web ConversionSummary's paper count: toLocaleString('en-IN'), zero included. */
+private fun paperCount(n: Double): String {
+    val whole = n.toLong()
+    if (whole.toDouble() != n) return n.toString()
+    val digits = kotlin.math.abs(whole).toString()
+    val head = digits.dropLast(3)
+    val grouped = if (head.isEmpty()) digits else head.reversed().chunked(2).joinToString(",").reversed() + "," + digits.takeLast(3)
+    return (if (whole < 0) "-" else "") + grouped
+}
+
+private fun paperPercent(n: Double): String = String.format(Locale.US, "%.1f%%", n)
+
+private fun paperDate(value: String): String = DateFormat.dayMonthYear(value, "")
+
+private fun epochDay(d: SimpleDate): Long =
+    java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).run {
+        clear()
+        set(d.year, d.month - 1, d.day)
+        timeInMillis / 86_400_000L
+    }
+
+/** web daysLeftOf: the API's days_left, else counted from valid_until. */
+private fun daysLeftOf(r: JsonObject): String =
+    r.jStr("days_left").ifBlank {
+        SimpleDate.fromApi(r.jStr("valid_until").take(10))?.let { "${epochDay(it) - epochDay(SimpleDate.today())}" }.orEmpty()
+    }
+
+/** web quoteLine. */
+private fun quoteLine(r: JsonObject): JsonObject = JsonObject().apply {
+    addProperty("qt_no", quotationNo(r))
+    addProperty("qt_date", paperDate(r.jStr("quotation_date")))
+    addProperty("qt_party", partyText(r))
+    addProperty("qt_valid_until", paperDate(r.jStr("valid_until")))
+    addProperty("qt_status", statusText(r))
+    addProperty("amount", r.jNum("total"))
+}
+
+/** web toExpiringDocumentData. */
+private fun expiringPaperData(soon: List<JsonObject>, expired: List<JsonObject>, days: Int): Pair<JsonObject, List<JsonObject>> {
+    val basic = JsonObject().apply {
+        addProperty("qt_within", "$days days")
+        addProperty("as_on_date", paperDate(SimpleDate.today().toApi()))
+        addProperty("qt_soon_count", "${soon.size}")
+        addProperty("qt_expired_count", "${expired.size}")
+    }
+    fun line(r: JsonObject) = quoteLine(r).apply { addProperty("qt_days_left", daysLeftOf(r)) }
+    fun heading(text: String) = JsonObject().apply { addProperty("__heading", text) }
+    val products = listOf(heading("Expiring soon")) + soon.map(::line) +
+        listOf(heading("Already expired, still open")) + expired.map(::line)
+    return basic to products
+}
+
+/** web toConversionDocumentData. */
+private fun conversionPaperData(d: JsonObject, from: SimpleDate?, to: SimpleDate?): Pair<JsonObject, List<JsonObject>> {
+    val avg = d.jNumOrNull("avg_days_to_convert")
+    val basic = JsonObject().apply {
+        addProperty("report_period", "${paperDate(from?.toApi().orEmpty())} — ${paperDate(to?.toApi().orEmpty())}")
+        addProperty("qt_total_count", paperCount(d.jNum("total_count")))
+        addProperty("qt_quoted_amount", d.jNum("quoted_amount"))
+        addProperty("qt_converted_count", paperCount(d.jNum("converted_count")))
+        addProperty("qt_partly_count", paperCount(d.jNum("partly_count")))
+        addProperty("qt_rejected_count", paperCount(d.jNum("rejected_count")))
+        addProperty("qt_open_count", paperCount(d.jNum("open_count")))
+        addProperty("qt_expired_count", paperCount(d.jNum("expired_count")))
+        addProperty("qt_conversion_rate", paperPercent(d.jNum("conversion_rate")))
+        addProperty("qt_invoiced_amount", d.jNum("invoiced_amount"))
+        addProperty("qt_avg_days", if (avg == null) "—" else String.format(Locale.US, "%.1f", avg))
+    }
+    val products = d.jObjs("by_user").mapIndexed { i, r ->
+        JsonObject().apply {
+            addProperty("sl", i + 1)
+            addProperty("qt_user", r.jStr("name").ifBlank { "#${r.jStr("user_id")}" })
+            addProperty("qt_user_count", paperCount(r.jNum("count")))
+            addProperty("qt_user_converted", paperCount(r.jNum("converted")))
+            addProperty("qt_user_rate", paperPercent(r.jNum("rate")))
+            addProperty("amount", r.jNum("amount"))
+        }
+    }
+    return basic to products
+}
+
+/**
+ * The report's View button (web PrintButton, label Print): fetches the branch's
+ * layout for [docType] at the click and shows the paper in a popup.
+ */
+@Composable
+private fun ReportPaperButton(docType: String, title: String, enabled: Boolean, build: () -> Pair<JsonObject, List<JsonObject>>) {
+    val context = LocalContext.current
+    val api = remember { ServiceLocator.provideWebApi(context) }
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var paper by remember { mutableStateOf<QuotationPaper?>(null) }
+    SecondaryButton(
+        text = "View",
+        onClick = {
+            val (basic, products) = build()
+            busy = true
+            scope.launch {
+                paper = loadReportPaper(api, docType, title, sessionBranchId(context), basic, products)
+                busy = false
+            }
+        },
+        enabled = enabled && !busy,
+        isLoading = busy,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    paper?.let { p -> PaperDialog(title = p.title, kind = p.kind, dataJson = p.dataJson, onDismiss = { paper = null }) }
+}
+
 // ---------------------------------------------------------------- Quotation Register
 
 /** Every quotation in a range, latest revision only, with the sales invoices made from it (web QuotationRegister). */
@@ -391,6 +507,10 @@ fun QuotationConversionReportScreen(navController: NavController) {
             above = {
                 Filters(vm) {
                     DateRangeFields(vm.from, vm.to, { vm.from = it }, { vm.to = it }, onApply = run, canApply = !vm.loading, isApplying = vm.loading)
+                    // Web: Print beside Apply, off until there is an answer.
+                    ReportPaperButton("quotation_conversion", "Quotation Conversion Summary", enabled = d != null && !vm.loading) {
+                        conversionPaperData(d ?: JsonObject(), vm.from, vm.to)
+                    }
                 }
                 if (!Pending(vm, "Choose the filters, then press Apply.", run) && d != null) ConversionTiles(d)
             },
@@ -504,6 +624,10 @@ fun QuotationExpiringReportScreen(navController: NavController) {
                         selected = dayOptions.firstOrNull { it.id == "${vm.days}" },
                         onSelected = { vm.days = it.id.toInt() },
                     )
+                    // Web: Print beside the days, off while the list is empty.
+                    ReportPaperButton("quotation_expiring", "Quotations Expiring Soon", enabled = all.isNotEmpty() && !vm.loading) {
+                        expiringPaperData(all.filterNot { it.jBool("is_expired") }, all.filter { it.jBool("is_expired") }, vm.days)
+                    }
                 }
                 Pending(vm, "", run)
             },

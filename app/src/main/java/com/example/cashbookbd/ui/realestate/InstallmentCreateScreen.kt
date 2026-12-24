@@ -72,6 +72,10 @@ import com.example.cashbookbd.ui.reports.ReportTableCell
 import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
+import com.example.cashbookbd.ui.components.PaperDialog
+import com.google.gson.JsonArray
+import com.google.gson.JsonNull
+import com.google.gson.JsonObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,6 +100,10 @@ private const val MAX_INSTALLMENTS = 240
 
 /** Amount differences below this are treated as equal (the web's epsilon). */
 private const val BALANCE_EPSILON = 0.01
+
+/** The web's prefixes for the statement's unit and parking labels. */
+private val UNIT_PREFIX = Regex("^unit\\s*#?\\s*[:.-]?\\s*", RegexOption.IGNORE_CASE)
+private val PARKING_PREFIX = Regex("^p(?:arking)?\\s*#?\\s*[:.-]?\\s*", RegexOption.IGNORE_CASE)
 
 /** One computed row of the pre-create preview table. */
 data class InstallmentPreviewRow(
@@ -137,6 +145,10 @@ data class InstallmentCreateUiState(
     val editEarlyDate: SimpleDate? = null,
     val editEarlyDiscountInput: String = "",
     val isSavingEdit: Boolean = false,
+
+    // Installment statement popup: buildStatementPlan's input plus the layout.
+    val isStatementLoading: Boolean = false,
+    val statementJson: String? = null,
 
     val message: String? = null,
     val isError: Boolean = false,
@@ -226,6 +238,7 @@ class InstallmentCreateViewModel(
                 summary = null,
                 summaryError = null,
                 savedRows = emptyList(),
+                statementJson = null,
                 message = null,
                 isError = false,
             )
@@ -499,6 +512,64 @@ class InstallmentCreateViewModel(
         }
     }
 
+    // ---- Installment statement ---------------------------------------------
+
+    /**
+     * The web's `startPrintStatement`: built from the schedule already loaded
+     * for this sale, so the statement can only be the picked customer's own
+     * plan. The address comes from the summary, else the sold-units report;
+     * the branch's saved layout, else null (the statement's own sheet).
+     */
+    fun openStatement() {
+        val state = _uiState.value
+        if (state.isStatementLoading) return
+        if (!state.hasSavedSchedule) {
+            _uiState.update { it.copy(message = "Load a saved installment plan first", isError = true) }
+            return
+        }
+        val summary = state.summary ?: return
+        val rows = state.savedRows
+        _uiState.update { it.copy(isStatementLoading = true) }
+        viewModelScope.launch {
+            val customerId = summary.statementCustomerId
+            val address = summary.customerAddress.ifBlank { repository.fetchCustomerAddress(customerId) }
+            val layout = repository.fetchStatementLayout()
+            val parkingLabel = summary.parkingLabel.trim()
+            val data = JsonObject().apply {
+                add("rows", JsonArray().apply { rows.forEach { add(it.toStatementRow()) } })
+                addProperty("customerName", summary.customerName)
+                if (customerId.isNotBlank()) addProperty("customerId", customerId) else add("customerId", JsonNull.INSTANCE)
+                addProperty("customerAddress", address)
+                addProperty("unitNo", summary.unitLabel.stripLabelPrefix(UNIT_PREFIX))
+                addProperty(
+                    "parkingNo",
+                    if (parkingLabel.isNotEmpty() && parkingLabel != "-") parkingLabel.stripLabelPrefix(PARKING_PREFIX) else "",
+                )
+                addProperty("saleDate", summary.saleDate)
+                add("layout", layout ?: JsonNull.INSTANCE)
+            }
+            _uiState.update { it.copy(isStatementLoading = false, statementJson = data.toString()) }
+        }
+    }
+
+    fun onStatementDismiss() = _uiState.update { it.copy(statementJson = null) }
+
+    /** The fields `StatementSourceRow` reads, under the web's own names. */
+    private fun SavedInstallmentRow.toStatementRow(): JsonObject = JsonObject().apply {
+        addProperty("installment_no", installmentNo)
+        addProperty("due_date", dueDate)
+        addProperty("amount", amount)
+        addProperty("paid_amount", paidAmount)
+        addProperty("due_amount", dueAmount)
+        if (payments != null) add("payments", payments) else add("payments", JsonNull.INSTANCE)
+    }
+
+    /**
+     * "Unit# ", "P# " and the like are added by the statement itself, so a
+     * label that already carries one is stripped first (web `stripLabelPrefix`).
+     */
+    private fun String.stripLabelPrefix(pattern: Regex): String = trim().replace(pattern, "").trim()
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     private fun String.decimalOnly(): String =
@@ -558,6 +629,17 @@ fun InstallmentCreateScreen(
                     .padding(horizontal = ScreenGutter, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.field),
             ) {
+                // ---- Statement ------------------------------------------------
+                // Where the web's header has Print Installment Statement: here it
+                // opens the paper in a popup, once a saved plan is loaded.
+                SecondaryButton(
+                    text = "View Statement",
+                    onClick = viewModel::openStatement,
+                    enabled = state.hasSavedSchedule && !state.isSavedLoading && !state.isSummaryLoading,
+                    isLoading = state.isStatementLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 // ---- Sale picker ----------------------------------------------
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.field),
@@ -669,6 +751,15 @@ fun InstallmentCreateScreen(
     }
 
     EditInstallmentDialog(state = state, viewModel = viewModel, context = context)
+
+    state.statementJson?.let { json ->
+        PaperDialog(
+            title = "Installment Statement",
+            kind = "installment_statement",
+            dataJson = json,
+            onDismiss = viewModel::onStatementDismiss,
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------

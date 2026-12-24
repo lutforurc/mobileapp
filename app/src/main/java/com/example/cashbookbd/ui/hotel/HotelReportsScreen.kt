@@ -47,6 +47,7 @@ import com.example.cashbookbd.data.repository.HotelBookingDueRow
 import com.example.cashbookbd.data.repository.HotelCollection
 import com.example.cashbookbd.hotel.HotelMenu
 import androidx.compose.foundation.clickable
+import com.example.cashbookbd.ui.components.LinkButton
 import com.example.cashbookbd.data.repository.HotelCollectionRow
 import com.example.cashbookbd.data.repository.HotelNamedAmount
 import com.example.cashbookbd.data.repository.HotelOpsRepository
@@ -458,6 +459,8 @@ fun HotelReportsScreen(
     val session by remember { ServiceLocator.provideSessionManager(context) }.state.collectAsStateWithLifecycle()
     // The bill and the receipt are the folio's papers, on the folio's permission.
     val canPrintPaper = Permissions.has(session.permissions, "hotel.folio.view")
+    // The web's own bill and receipt (useHotelPaper), in a popup.
+    val webPaper = rememberHotelWebPaper(onLogout)
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -516,6 +519,7 @@ fun HotelReportsScreen(
                         } else {
                             null
                         },
+                        webPaper = if (canPrintPaper) webPaper else null,
                         onRetry = viewModel::loadCollection,
                     )
                     TAB_DUE -> DueTab(
@@ -540,6 +544,7 @@ fun HotelReportsScreen(
             }
         }
     }
+    HotelWebPaperPopup(webPaper)
 }
 
 // ---------------------------------------------------------------------------
@@ -652,6 +657,8 @@ private fun CollectionTab(
     onMethod: (SelectorOption) -> Unit,
     /** Opens the bill, or with a payment id its receipt; null without the permission. */
     onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+    /** The web's own bill and receipt in a popup; null without the permission. */
+    webPaper: HotelWebPaper?,
     onRetry: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -684,6 +691,7 @@ private fun CollectionTab(
             collection = state.collection,
             dimmed = state.collectionLoading,
             onPaper = onPaper,
+            webPaper = webPaper,
         )
     }
 }
@@ -693,6 +701,7 @@ private fun CollectionBody(
     collection: HotelCollection,
     dimmed: Boolean,
     onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+    webPaper: HotelWebPaper?,
 ) {
     val totals = collection.totals
     val danger = MaterialTheme.appColors.danger
@@ -738,7 +747,7 @@ private fun CollectionBody(
             )
         }
         ReportTable(
-            columns = collectionColumns(onPaper, onVoucher = { openVoucher = it }),
+            columns = collectionColumns(onPaper, webPaper, onVoucher = { openVoucher = it }),
             data = collection.rows,
             noDataMessage = "No money taken in that range.",
             scrollable = false,
@@ -874,6 +883,7 @@ private fun methodLabel(method: String): String =
 @Composable
 private fun collectionColumns(
     onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+    webPaper: HotelWebPaper?,
     onVoucher: (vrNo: String) -> Unit,
 ): List<ReportColumn<HotelCollectionRow>> {
     val link = MaterialTheme.colorScheme.primary
@@ -883,7 +893,27 @@ private fun collectionColumns(
     return listOf(
         ReportColumn("#", ReportColWidth.Fixed(40.dp), TextAlign.Center) { r, _ -> cellText(r.serialNo.toString()) },
         ReportColumn("RECEIPT", ReportColWidth.Fixed(130.dp)) { r, _ ->
-            if (onPaper != null && r.bookingId != null && r.paymentNo.isNotBlank()) {
+            if (webPaper != null && r.bookingId != null && r.paymentNo.isNotBlank()) {
+                // The app's own receipt on the number, as before; the web's
+                // money receipt (the web's PrintLink) on View beside it.
+                ReportTableCell.Slot {
+                    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                        Text(
+                            r.paymentNo,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (onPaper != null) link else Color.Unspecified,
+                            textDecoration = if (onPaper != null) TextDecoration.Underline else null,
+                            maxLines = 2,
+                            modifier = if (onPaper != null) Modifier.clickable { onPaper(r.bookingId, r.id) } else Modifier,
+                        )
+                        LinkButton(
+                            text = "View",
+                            onClick = { webPaper.openReceipt(r.bookingId, r.id, r.paymentNo) },
+                            enabled = !webPaper.isFetching,
+                        )
+                    }
+                }
+            } else if (onPaper != null && r.bookingId != null && r.paymentNo.isNotBlank()) {
                 cellLink(r.paymentNo) { onPaper(r.bookingId, r.id) }
             } else {
                 cellText(r.paymentNo.ifBlank { "—" })
@@ -907,6 +937,14 @@ private fun collectionColumns(
                     )
                     if (r.bookerName.isNotBlank()) {
                         Text(r.bookerName, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
+                    }
+                    // The web's Print Bill paper (walk-in rows as the walk-in bill).
+                    if (webPaper != null && r.bookingId != null && r.bookingNo.isNotBlank()) {
+                        LinkButton(
+                            text = "View",
+                            onClick = { webPaper.openBill(r.bookingId, r.bookingNo, r.bookingType == "walk_in") },
+                            enabled = !webPaper.isFetching,
+                        )
                     }
                 }
             }

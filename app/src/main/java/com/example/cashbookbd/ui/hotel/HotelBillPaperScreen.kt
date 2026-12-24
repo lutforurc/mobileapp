@@ -31,6 +31,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavHostController
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jArr
+import com.example.cashbookbd.core.jBool
+import com.example.cashbookbd.core.jObj
+import com.example.cashbookbd.core.jPayload
+import kotlinx.coroutines.launch
 import com.example.cashbookbd.data.repository.HotelFolioRepository
 import com.example.cashbookbd.data.repository.HotelPaper
 import com.example.cashbookbd.navigation.AuthenticatedShell
@@ -150,6 +155,119 @@ fun HotelBillPaperScreen(
             }
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+//  The web's own paper, in a popup
+// ---------------------------------------------------------------------------
+
+/**
+ * The hotel's bill and money receipt as the WEB draws them — the branch's own
+ * designed layout — shown in [com.example.cashbookbd.ui.components.PaperDialog].
+ * The app's twin of the web's `useHotelPaper.printPaper`: one GET answers the
+ * facts AND the layout (`layout` null = the built-in default), and a walk-in
+ * sale's bill drops its stay rows (`variant = walk_in`), a hall let by the
+ * shift its Nights line (`variant = shift`, from `basic.by_shift`).
+ *
+ * Shown, never printed: the popup only closes.
+ */
+internal class HotelWebPaper(
+    private val api: com.example.cashbookbd.data.remote.WebApi,
+    private val scope: kotlinx.coroutines.CoroutineScope,
+    private val context: Context,
+    private val onLogout: () -> Unit,
+) {
+    /** The paper on screen: its title and the bundle's `document` data. */
+    var shown by mutableStateOf<Pair<String, String>?>(null)
+        private set
+    var isFetching by mutableStateOf(false)
+        private set
+
+    /** The folio's bill (`folio/{id}/bill-paper`), as the web's Print Bill. */
+    fun openBill(bookingId: Long, bookingNo: String, walkIn: Boolean) = open(
+        path = "hotel-setup/bookings/folio/$bookingId/bill-paper",
+        docType = "hotel_bill",
+        title = "Bill $bookingNo".trim(),
+        walkIn = walkIn,
+    )
+
+    /** One payment's receipt (`folio/{id}/receipt/{paymentId}`). */
+    fun openReceipt(bookingId: Long, paymentId: Long, paymentNo: String) = open(
+        path = "hotel-setup/bookings/folio/$bookingId/receipt/$paymentId",
+        docType = "hotel_money_receipt",
+        title = "Money Receipt $paymentNo".trim(),
+        walkIn = false,
+    )
+
+    private fun open(path: String, docType: String, title: String, walkIn: Boolean) {
+        if (isFetching) return
+        isFetching = true
+        scope.launch {
+            when (val result = api.get(path)) {
+                is Resource.Success -> {
+                    val payload = result.data.jPayload()
+                    if (!payload.has("basic") && !payload.has("products")) {
+                        say("That paper could not be prepared.")
+                    } else {
+                        val basic = payload.jObj("basic")
+                        val data = com.google.gson.JsonObject().apply {
+                            addProperty("docType", docType)
+                            add("layout", payload.get("layout")?.takeIf { !it.isJsonNull })
+                            add("basic", basic)
+                            add("products", payload.jArr("products"))
+                            add("branch", payload.jObj("branch"))
+                            val variant = when {
+                                docType != "hotel_bill" -> null
+                                walkIn -> "walk_in"
+                                basic != null && basic.jBool("by_shift") -> "shift"
+                                else -> null
+                            }
+                            if (variant != null) addProperty("variant", variant)
+                        }
+                        shown = title to data.toString()
+                    }
+                }
+                is Resource.Error -> if (result.isUnauthorized) onLogout() else say(result.message)
+                Resource.Loading -> Unit
+            }
+            isFetching = false
+        }
+    }
+
+    fun close() {
+        shown = null
+    }
+
+    private fun say(text: String) {
+        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
+@Composable
+internal fun rememberHotelWebPaper(onLogout: () -> Unit): HotelWebPaper {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val logout by androidx.compose.runtime.rememberUpdatedState(onLogout)
+    return remember {
+        HotelWebPaper(
+            api = com.example.cashbookbd.di.ServiceLocator.provideWebApi(context),
+            scope = scope,
+            context = context,
+            onLogout = { logout() },
+        )
+    }
+}
+
+/** The popup, while a paper is shown. Put it once on the screen. */
+@Composable
+internal fun HotelWebPaperPopup(paper: HotelWebPaper) {
+    val (title, data) = paper.shown ?: return
+    com.example.cashbookbd.ui.components.PaperDialog(
+        title = title,
+        kind = "document",
+        dataJson = data,
+        onDismiss = paper::close,
+    )
 }
 
 // ---------------------------------------------------------------------------

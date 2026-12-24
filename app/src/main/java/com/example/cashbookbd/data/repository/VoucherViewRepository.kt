@@ -31,7 +31,8 @@ class VoucherViewRepository(private val api: WebApi) {
             is Resource.Success -> {
                 val data = result.data.jPayload()
                 val view = parse(data).let { it.copy(paperKind = paperKind(it.number, data), paperJson = data.toString()) }
-                Resource.Success(if (view.lines.isEmpty()) withStockSlipLines(view, data) else view)
+                val withLines = if (view.lines.isEmpty()) withStockSlipLines(view, data) else view
+                Resource.Success(if (withLines.paperKind == null) withNamedPaper(withLines, data) else withLines)
             }
             is Resource.Error -> result
             Resource.Loading -> Resource.Loading
@@ -81,6 +82,47 @@ class VoucherViewRepository(private val api: WebApi) {
             paperKind = if (paper != null) (if (prefix == 25) "product_in" else "product_out") else null,
             paperJson = paper ?: "",
         )
+    }
+
+    /**
+     * The Delivery and Credit Note vouchers number by a per-database prefix,
+     * so the web matches them by the voucher type's NAME (settings/voucher-types)
+     * and draws them from their own print data, keyed by the voucher's id --
+     * VoucherPrintRegistry.printDeliverySlip / printCreditNote. Any failure
+     * keeps the app's own view.
+     */
+    private suspend fun withNamedPaper(view: VoucherView, data: JsonObject): VoucherView {
+        val prefix = view.number.substringBefore('-').trim()
+        if (prefix.toIntOrNull() in setOf(1, 2, 3, 4, 5, 7, 9, 10, 12, 13, 25, 26)) return view
+        val id = data.jStr("id").toLongOrNull() ?: return view
+        val (kind, path) = when (voucherTypeName(prefix)) {
+            "delivery" -> "delivery" to "delivery/print-data"
+            "credit note" -> "credit_note" to "delivery/cancel-remaining/print-data"
+            else -> return view
+        }
+        val body = JsonObject().apply { addProperty("main_trx_id", id) }
+        val paper = (api.post(path, body) as? Resource.Success)?.data?.jPayload() ?: return view
+        if (paper.entrySet().isEmpty()) return view
+        return view.copy(paperKind = kind, paperJson = paper.toString())
+    }
+
+    /** settings/voucher-types: prefix → lower-case name, read once per server. */
+    private suspend fun voucherTypeName(prefix: String): String {
+        val server = com.example.cashbookbd.core.ServerConfig.currentBaseUrl
+        val names = cachedTypeNames?.takeIf { it.first == server }?.second ?: run {
+            val result = api.post(TYPES_PATH, JsonObject())
+            val payload = (result as? Resource.Success)?.data ?: return ""
+            // data.data is the list; jPayload would stop at an array.
+            val list = payload.jObj("data")?.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: payload.get("data")?.takeIf { it.isJsonArray }?.asJsonArray
+                ?: return ""
+            val map = list.mapNotNull { it.jAsObj() }
+                .filter { it.jStr("id").isNotBlank() }
+                .associate { it.jStr("id") to it.jStr("name").trim().lowercase() }
+            cachedTypeNames = server to map
+            map
+        }
+        return names[prefix.toIntOrNull()?.toString() ?: prefix].orEmpty()
     }
 
     /**
@@ -199,6 +241,10 @@ class VoucherViewRepository(private val api: WebApi) {
     private companion object {
         const val PATH = "electronics/sales/invoice-print"
         const val SETTINGS_PATH = "settings/get-settings"
+        const val TYPES_PATH = "settings/voucher-types"
+
+        @Volatile
+        var cachedTypeNames: Pair<String, Map<String, String>>? = null
 
         @Volatile
         var cachedSettings: Pair<String, String>? = null

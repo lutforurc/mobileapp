@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
@@ -74,6 +75,7 @@ import com.example.cashbookbd.quotation.QuotationMenu
 import com.example.cashbookbd.session.Permissions
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import com.example.cashbookbd.ui.components.LinkButton
+import com.example.cashbookbd.ui.components.PaperDialog
 import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SecondaryButton
 import com.example.cashbookbd.ui.components.StatusChip
@@ -97,8 +99,8 @@ import kotlinx.coroutines.launch
 
 /*
  * Quotation (web f8c08eab): the read-only view, plus the row actions the web's
- * quotationShared draws on both the list and the view. Printing is web-only
- * (the app has no print designer).
+ * quotationShared draws on both the list and the view. Where the web prints the
+ * quotation, the app's View shows the same paper in a popup (no printing).
  */
 
 internal fun qDmy(value: String): String = SimpleDate.fromApi(value.take(10))?.toDisplay() ?: value.ifBlank { "-" }
@@ -177,6 +179,7 @@ internal fun QuotationActions(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Confirm?>(null) }
+    var paper by remember { mutableStateOf<QuotationPaper?>(null) }
     val status = row.jInt("status") ?: 1
     val id = row.jLong("id") ?: 0L
 
@@ -215,6 +218,21 @@ internal fun QuotationActions(
         QAction(R.string.quotation_action_mark_sent, Icons.AutoMirrored.Filled.Send, colors.action, status == 1 && canEdit) { setStatus(2) },
         QAction(R.string.quotation_action_mark_accepted, Icons.Filled.Check, colors.success, status in listOf(1, 2, 4) && canEdit) { setStatus(3) },
         QAction(R.string.quotation_action_mark_rejected, Icons.Filled.Close, colors.danger, status in 1..3 && canEdit) { confirm = Confirm.REJECT },
+        // Web QuotationPrintButton (quotation.view): the quotation's paper, shown in a popup.
+        QAction(R.string.quotation_action_view, Icons.AutoMirrored.Filled.ReceiptLong, colors.action, can(QuotationMenu.PERM_VIEW)) {
+            busy = true
+            scope.launch {
+                when (val r = loadQuotationPaper(api, id, sessionBranchId(context))) {
+                    is Resource.Success -> paper = r.data
+                    is Resource.Error -> {
+                        onMessage("Could not load the quotation. Please try again.")
+                        if (r.isUnauthorized) onExpired()
+                    }
+                    Resource.Loading -> Unit
+                }
+                busy = false
+            }
+        },
         // Only a rejected or an expired quotation may be removed for good; the server refuses an invoiced one.
         QAction(R.string.quotation_action_delete, Icons.Filled.Delete, colors.danger, (status == 4 || row.jBool("is_expired")) && (row.jLong("converted_sales_id") ?: 0L) == 0L && canEdit) { confirm = Confirm.DELETE },
     ).filter { it.show }
@@ -242,6 +260,8 @@ internal fun QuotationActions(
             }
         }
     }
+
+    paper?.let { p -> PaperDialog(title = p.title, kind = p.kind, dataJson = p.dataJson, onDismiss = { paper = null }) }
 
     val no = quotationRef(row)
     when (confirm) {

@@ -195,6 +195,8 @@ data class HotelCollectionRow(
     val vrNo: String,
     val serialNo: Int,
     val signed: Double,
+    /** `walk_in` for a sale with no room: its bill drops the stay rows, as the web's does. */
+    val bookingType: String = "",
 )
 
 data class HotelNamedAmount(val name: String, val amount: Double)
@@ -630,6 +632,7 @@ class HotelOpsRepository(
                             vrNo = o.text("vr_no"),
                             serialNo = o.int("serial_no") ?: 0,
                             signed = o.num("signed") ?: amount,
+                            bookingType = o.text("booking_type"),
                         )
                     },
                     totals = HotelCollectionTotals(

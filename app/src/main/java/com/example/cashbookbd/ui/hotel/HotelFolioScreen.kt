@@ -502,6 +502,7 @@ fun HotelFolioScreen(
     val canBill = Permissions.hasAny(sessionState.permissions, listOf("hotel.folio.bill"))
     val canCheckOut = Permissions.hasAny(sessionState.permissions, listOf("hotel.booking.checkout"))
     val canTransfer = Permissions.hasAny(sessionState.permissions, listOf("hotel.booking.transfer"))
+    val webPaper = rememberHotelWebPaper(onLogout)
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -554,6 +555,15 @@ fun HotelFolioScreen(
                         onOpen = viewModel::open,
                         onPrintBill = { navController.navigate(HotelMenu.billPaper(bookingId)) },
                         onPrintReceipt = { paymentId -> navController.navigate(HotelMenu.billPaper(bookingId, paymentId)) },
+                        // The web's own papers (useHotelPaper): the branch's designed
+                        // bill and receipt, beside the app's built-in ones.
+                        onViewBill = {
+                            webPaper.openBill(bookingId, folio.booking.bookingNo, folio.booking.isWalkIn)
+                        },
+                        onViewReceipt = { payment ->
+                            webPaper.openReceipt(bookingId, payment.id, payment.paymentNo)
+                        },
+                        isFetchingPaper = webPaper.isFetching,
                         onCheckOut = { navController.navigate(HotelMenu.checkOut(bookingId)) },
                         onMoveRoom = { navController.navigate(HotelMenu.moveRoom(bookingId)) },
                     )
@@ -564,6 +574,7 @@ fun HotelFolioScreen(
     }
 
     FolioDialogs(state = state, viewModel = viewModel, context = context)
+    HotelWebPaperPopup(webPaper)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -578,6 +589,9 @@ private fun FolioBody(
     onOpen: (FolioDialog) -> Unit,
     onPrintBill: () -> Unit,
     onPrintReceipt: (Long) -> Unit,
+    onViewBill: () -> Unit,
+    onViewReceipt: (HotelFolioPayment) -> Unit,
+    isFetchingPaper: Boolean,
     onCheckOut: () -> Unit,
     onMoveRoom: () -> Unit,
 ) {
@@ -730,6 +744,14 @@ private fun FolioBody(
                     enabled = folio.lines.isNotEmpty(),
                     compact = true,
                 )
+                // The web's Print Bill paper, shown rather than printed. Off on an
+                // empty bill, as the web's is: nobody hands a guest a blank sheet.
+                SecondaryButton(
+                    text = "View",
+                    onClick = onViewBill,
+                    enabled = folio.lines.isNotEmpty() && !isFetchingPaper,
+                    compact = true,
+                )
                 if (canCheckOut && booking.status == "checked_in") {
                     SecondaryButton(text = "Check out", onClick = onCheckOut, enabled = !isWorking, compact = true)
                 }
@@ -819,7 +841,7 @@ private fun FolioBody(
                 )
             } else {
                 ReportTable(
-                    columns = paymentColumns(onPrintReceipt),
+                    columns = paymentColumns(onPrintReceipt, onViewReceipt),
                     data = folio.payments,
                     scrollable = false,
                     noDataMessage = "No money taken yet.",
@@ -947,7 +969,10 @@ private fun lineColumns(): List<ReportColumn<HotelFolioLine>> {
 }
 
 @Composable
-private fun paymentColumns(onPrintReceipt: (Long) -> Unit): List<ReportColumn<HotelFolioPayment>> {
+private fun paymentColumns(
+    onPrintReceipt: (Long) -> Unit,
+    onViewReceipt: (HotelFolioPayment) -> Unit,
+): List<ReportColumn<HotelFolioPayment>> {
     val amber = MaterialTheme.appColors.warning
     val danger = MaterialTheme.appColors.danger
     val primary = MaterialTheme.colorScheme.primary
@@ -957,7 +982,11 @@ private fun paymentColumns(onPrintReceipt: (Long) -> Unit): List<ReportColumn<Ho
             ReportTableCell.Slot {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
                     Text(text = r.paymentNo.ifBlank { "—" }, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                    LinkButton(text = "Print", onClick = { onPrintReceipt(r.id) })
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LinkButton(text = "Print", onClick = { onPrintReceipt(r.id) })
+                        // The web's money receipt (per row, as the web's printer icon).
+                        LinkButton(text = "View", onClick = { onViewReceipt(r) })
+                    }
                 }
             }
         },

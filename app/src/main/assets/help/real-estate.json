@@ -146,7 +146,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.installment.create permission থাকলে।"] },
       { "heading": "সূচি তৈরি", "menu": "Real Estate → Sales → Installment Create", "steps": ["Unit Sale নির্বাচন করুন বা Customer / Mobile / Unit লিখে Load চাপুন।", "Sale Summary-তে Total Sale, Booking Money, Down Payment ও Installment Base দেখুন।", "Installment Amount, Installments No., Start Date দিন।", "Early Payment Discount দরকার হলে দিন; Create Installments চাপুন।"] },
-      { "heading": "ফল ও প্রিন্ট", "steps": ["Inst No, Due Date, Amount, Early Pay Date, Early Discount ও Status দেখা যায়।", "Print Installment Statement দিয়ে সূচি ও রশিদ ছাপা হয়।"] },
+      { "heading": "ফল ও প্রিন্ট", "steps": ["Inst No, Due Date, Amount, Early Pay Date, Early Discount ও Status দেখা যায়।", "Print Installment Statement দিয়ে সূচি ও রশিদ ছাপা হয়।", "সেভ করা কিস্তির পরিকল্পনা লোড হলে View Statement চাপুন: কিস্তির স্টেটমেন্ট ওয়েবের কাগজের মতো পপআপে খোলে (Paper Layout-এ সেভ করা লেআউট, না থাকলে স্টেটমেন্টের নিজস্ব পাতা)।"] },
       { "heading": "সতর্কতা", "warning": "Already Created দেখালে আর নতুন সূচি তৈরি হবে না — আগের সূচি দেখে নিন।" }
     ]
   },

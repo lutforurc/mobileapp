@@ -222,6 +222,10 @@ data class SaleSummary(
     val dueAmount: Double,
     val saleDate: String,
     val status: String,
+    /** `customer.customer_id ?? customer.id`, as the web's statement reads it. */
+    val statementCustomerId: String = "",
+    /** `customer.address` when the summary carries it; usually blank. */
+    val customerAddress: String = "",
 ) {
     /** Booking money: the larger of the entered and the confirmed figure. */
     val effectiveBookingAmount: Double get() = max(bookingAmount, confirmedBookingAmount)
@@ -255,6 +259,8 @@ data class SavedInstallmentRow(
     val earlyPaymentDiscount: Double,
     val earlyPaymentDate: String?,
     val invoiceNo: String,
+    /** The row's receipts as delivered, for the installment statement only. */
+    val payments: JsonArray? = null,
 )
 
 /** The extra fields an installment-update carries for installment no. 1 only. */
@@ -603,6 +609,8 @@ class RealEstateSalesRepository(
                         dueAmount = amounts?.dbl("due_amount") ?: 0.0,
                         saleDate = meta?.str("sale_date").orEmpty(),
                         status = meta?.str("status").orEmpty(),
+                        statementCustomerId = (customer?.str("customer_id") ?: customer?.str("id")).orEmpty(),
+                        customerAddress = customer?.str("address").orEmpty().trim(),
                     )
                 )
             }
@@ -691,7 +699,49 @@ class RealEstateSalesRepository(
             earlyPaymentDiscount = dbl("early_payment_discount"),
             earlyPaymentDate = str("early_payment_date"),
             invoiceNo = str("invoice_no").orEmpty(),
+            payments = arr("payments"),
         )
+    }
+
+    // ---- Installment statement --------------------------------------------
+
+    /**
+     * The buyer's address for the installment statement, from the sold-units
+     * report keyed by the same customer (`GET real-estate/unit-sale/sold-units
+     * ?customer_id=`), as the web's `resolveCustomerAddress` asks for it. Any
+     * failure is a blank address: the statement prints a dash, it does not stop.
+     */
+    suspend fun fetchCustomerAddress(customerId: String): String = withContext(ioDispatcher) {
+        if (customerId.isBlank()) return@withContext ""
+        try {
+            val response = reportApi.get("real-estate/unit-sale/sold-units", mapOf("customer_id" to customerId))
+            val rows = response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+                ?.obj("data")?.obj("data")?.arr("data")
+                ?.mapNotNull { it.objOrNull() }
+                .orEmpty()
+            rows.firstOrNull { it.str("customer_id") == customerId }
+                ?.str("customer_address").orEmpty().trim()
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            ""
+        }
+    }
+
+    /**
+     * The branch's saved Installment Statement paper layout
+     * (`GET print-templates/installment_statement` → `data.data.layout`), or
+     * null when it saved none or the call fails: the statement's own sheet.
+     */
+    suspend fun fetchStatementLayout(): JsonElement? = withContext(ioDispatcher) {
+        try {
+            val response = reportApi.get("print-templates/installment_statement", emptyMap())
+            response.body()?.takeIf { it.isJsonObject }?.asJsonObject
+                ?.obj("data")?.obj("data")?.get("layout")
+                ?.takeUnless { it.isJsonNull }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            null
+        }
     }
 
     /**

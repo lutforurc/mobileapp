@@ -11,6 +11,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -158,3 +161,60 @@ private class PaperClient(
         return runCatching { WebResourceResponse(mime, "utf-8", context.assets.open(name)) }.getOrNull()
     }
 }
+
+/**
+ * A closable popup holding one web paper -- for a screen's own document (the
+ * hotel bill, a quotation, an installment statement) rather than a voucher
+ * number. [kind] and [dataJson] are as [VoucherPaperView] takes them; the
+ * branch settings the letterhead reads are fetched here. Nothing prints.
+ */
+@Composable
+fun PaperDialog(
+    title: String,
+    kind: String,
+    dataJson: String,
+    onDismiss: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val repository = remember {
+        com.example.cashbookbd.data.repository.VoucherViewRepository(
+            com.example.cashbookbd.di.ServiceLocator.provideWebApi(context),
+        )
+    }
+    var settingsJson by remember { mutableStateOf<String?>(null) }
+    var drawn by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val language = remember {
+        com.example.cashbookbd.core.LanguagePreference.get(context).tag
+            .ifBlank { java.util.Locale.getDefault().language }
+    }
+    val height = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.68f)
+    androidx.compose.runtime.LaunchedEffect(Unit) { settingsJson = repository.paperSettings() }
+
+    AppDialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            PrimaryButton(androidx.compose.ui.res.stringResource(R.string.common_close), onClick = onDismiss)
+        },
+    ) {
+        val box = Modifier.fillMaxWidth().height(height.dp)
+        when {
+            problem != null -> FormMessage(problem, isError = true)
+            settingsJson == null -> LoadingState(box)
+            else -> Box(box) {
+                VoucherPaperView(
+                    kind = kind,
+                    dataJson = dataJson,
+                    settingsJson = settingsJson!!,
+                    language = language,
+                    modifier = box,
+                    onRendered = { drawn = true },
+                    onFailed = { problem = it },
+                )
+                if (!drawn) LoadingState(Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
