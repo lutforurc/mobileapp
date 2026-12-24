@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -126,6 +129,8 @@ private fun InvoiceWiseProfitContent(
 ) {
     val report = state.report ?: return
     val summary = report.summary
+    // The invoice whose popup is open, from a tap of its number.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -180,7 +185,7 @@ private fun InvoiceWiseProfitContent(
         val editable = report.rows.any { row -> row.editRow()?.let(editor.canEdit) == true }
         val danger = MaterialTheme.appColors.danger
         ReportTable(
-            columns = columns(editable, editor),
+            columns = columns(editable, editor, onOpenVoucher = { openVoucher = it }),
             data = report.rows,
             noDataMessage = "No invoices found for these filters",
             scrollable = false,
@@ -239,12 +244,20 @@ private fun InvoiceWiseProfitContent(
         )
         Spacer(Modifier.height(8.dp))
     }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
+    }
 }
 
 @Composable
 private fun columns(
     editable: Boolean,
     editor: VoucherRowEditor,
+    onOpenVoucher: (String) -> Unit = {},
 ): List<ReportColumn<InvoiceWiseProfitRow>> {
     val danger = MaterialTheme.appColors.danger
     val columns = mutableListOf(
@@ -253,7 +266,13 @@ private fun columns(
         ) { row, _ -> cellText(row.sl.toString()) },
         ReportColumn<InvoiceWiseProfitRow>(
             "INV. NO.", ReportColWidth.Fixed(116.dp),
-        ) { row, _ -> cellText(row.voucherNo.ifBlank { "-" }) },
+        ) { row, _ ->
+            // Tapping the number opens the invoice in a popup — the web's
+            // row Print icon opens the same voucher.
+            val no = row.voucherNo.trim()
+            if (no.isBlank() || no == "-") cellText(row.voucherNo.ifBlank { "-" })
+            else cellLink(row.voucherNo, maxLines = 1) { onOpenVoucher(no) }
+        },
         ReportColumn<InvoiceWiseProfitRow>(
             "DATE", ReportColWidth.Fixed(88.dp),
         ) { row, _ -> cellText(row.voucherDate.ifBlank { "-" }) },

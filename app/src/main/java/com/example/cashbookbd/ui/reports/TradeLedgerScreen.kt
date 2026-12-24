@@ -685,6 +685,9 @@ private fun TradeLedgerTable(
         listOf("$creditNoteLabel: ${r.creditNoteInvoiceNo}", r.creditNoteReason)
             .filter { it.isNotBlank() }.joinToString(" - ")
     } else r.note
+    // The voucher whose popup is open, from a tap of its number.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    val opensVoucher = !state.kind.isReturn
 
     val columns = buildList {
         add(ReportColumn<TradeLedgerRow>("SL. NO", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
@@ -693,7 +696,22 @@ private fun TradeLedgerTable(
         add(ReportColumn<TradeLedgerRow>("CHAL. NO. & DATE", ReportColWidth.Fixed(COL_CHALLAN)) { r, _ ->
             ReportTableCell.Slot {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    Text(r.challanNo, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // Sales and Purchase open the voucher on a tap of its number,
+                    // as the web does; the return ledgers' number stays plain there.
+                    val no = r.challanNo.trim()
+                    if (opensVoucher && no.isNotBlank() && no != "-") {
+                        Text(
+                            r.challanNo,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clickable { openVoucher = no },
+                        )
+                    } else {
+                        Text(r.challanNo, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     Text(r.challanDate, style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
                     // A return names the bill it is against, when it says.
                     if (r.refInvoiceNo.isNotBlank()) {
@@ -865,6 +883,13 @@ private fun TradeLedgerTable(
         noDataMessage = if (state.kind.isReturn) "এই সময়ের মধ্যে কোনো রিটার্ন পাওয়া যায়নি।" else "No data found",
         scrollable = false,
     )
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
+    }
 }
 
 /**

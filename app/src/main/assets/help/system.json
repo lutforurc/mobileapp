@@ -162,13 +162,13 @@
   "approval-center": {
     "title": "অনুমোদন কেন্দ্র",
     "module": "Approval",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "উপস্থিতি ও ভাউচার এক জায়গায় দেখে দল বেঁধে অনুমোদন বা বাতিল করা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
-      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।"] },
+      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Reject ও Clear শুধু Attendance-এ কাজ করে, ভাউচারে নয়। অনুমোদনের আগে তারিখ ও শাখা মিলিয়ে নিন।" }
     ]
   },
@@ -188,26 +188,26 @@
   "scheme-receivable": {
     "title": "কোম্পানি স্কিমের পাওনা",
     "module": "Company Scheme",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ব্র্যান্ডভিত্তিক স্কিমে কোন আইএমইআই-এর কত পাওনা, কত এসেছে ও কত বাকি — তা দেখা ও গ্রহণ করা হয়।",
     "sections": [
       { "heading": "পাওনা", "menu": "Reports → Company Scheme Receivable", "steps": ["Company (scheme account), Select Branch, Status ও IMEI / Mobile / Invoice দিন; Apply চাপুন।", "Invoice, Product / IMEI, Buyer, Company, Sale Price, Receivable, Received, Balance ও Due Date দেখা যায়।", "Fill oldest first দিয়ে অঙ্ক ভরুন, তারিখ দিন, তারপর Receive চাপুন।"] },
-      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।"] },
+      { "heading": "মিলানো", "steps": ["নিচে Ledger balance, Open IMEIs ও Difference দেখা যায়।", "Difference থাকলে something reached this account outside Company Scheme বার্তা আসে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "কোম্পানি না বেছে Apply চাপলে তালিকা আসবে না। Receive করলে ভাউচার তৈরি হয় — Print {voucher} দিয়ে তা ছাপা যায়।" }
     ]
   },
   "scheme-receipts": {
     "title": "কোম্পানি স্কিমের রিসিভ",
     "module": "Company Scheme",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ব্র্যান্ড থেকে স্কিমে যে টাকা এসেছে তার রিসিভ তালিকা।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ company.scheme.receipts.view permission থাকলে।"] },
-      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।"] },
+      { "heading": "রিসিভ", "menu": "Reports → Company Scheme Receipts", "steps": ["Company, Select Branch, Start Date ও End Date দিন; Apply চাপুন।", "Date, Voucher, Company, IMEI, Product, Invoice ও Amount দেখা যায়; নিচে Total।", "ভাউচারে ক্লিক করলে সেই রিসিভ ছাপা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "তারিখ-সীমা না দিলে তালিকা আসে না; কোনো রিসিভ না থাকলে No receipt in this range দেখায়।" }
     ]
   },

@@ -20,7 +20,15 @@ import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,6 +73,8 @@ data class DabEntry(
     val amount: Double,
     /** The bank that paid a supplier, shown on its own line; blank otherwise. */
     val bankName: String = "",
+    /** The voucher's number; the description ends `... - <vrNo>` and that tail opens it. */
+    val vrNo: String = "",
 )
 data class DabSection(val key: String, val title: String, val rows: List<DabEntry>, val total: Double)
 data class DabBalanceRow(val sl: String, val name: String, val accountNumber: String, val details: String, val balance: Double)
@@ -190,7 +200,7 @@ class DailyAccountBookViewModel(
                 key = s.jStr("key"),
                 title = s.jStr("title"),
                 rows = s.jObjs("rows").map { r ->
-                    DabEntry(r.jStr("sl"), r.jStr("description"), r.jNum("amount"), r.jStr("bank_name"))
+                    DabEntry(r.jStr("sl"), r.jStr("description"), r.jNum("amount"), r.jStr("bank_name"), r.jStr("vr_no"))
                 },
                 total = s.jNum("total"),
             )
@@ -246,6 +256,8 @@ fun DailyAccountBookScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    val onOpenVoucher: (String) -> Unit = { openVoucher = it }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
 
@@ -272,11 +284,11 @@ fun DailyAccountBookScreen(
                     val payment = book.payment.filter { it.rows.isNotEmpty() }
                     if (receipt.isNotEmpty()) {
                         item { SideBanner("RECEIPT") }
-                        receipt.forEach { section -> item(key = "r-${section.key}") { SectionBlock(section) } }
+                        receipt.forEach { section -> item(key = "r-${section.key}") { SectionBlock(section, onOpenVoucher) } }
                     }
                     if (payment.isNotEmpty()) {
                         item { SideBanner("PAYMENT") }
-                        payment.forEach { section -> item(key = "p-${section.key}") { SectionBlock(section) } }
+                        payment.forEach { section -> item(key = "p-${section.key}") { SectionBlock(section, onOpenVoucher) } }
                     }
                     item { TotalBox("Total Receipt Amount", dabMoney(book.totalReceipt)) }
                     item { TotalBox("Total Payment Amount", dabMoney(book.totalPayment)) }
@@ -292,6 +304,13 @@ fun DailyAccountBookScreen(
             LoadingOverlay(state.isLoading)
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
     }
 }
 
@@ -333,20 +352,24 @@ private fun BlockTitle(title: String) {
 }
 
 @Composable
-private fun SectionBlock(section: DabSection) {
+private fun SectionBlock(section: DabSection, onOpenVoucher: (String) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         BlockTitle(section.title)
         ReportTable(
             columns = listOf(
                 ReportColumn<DabEntry>("SL", ReportColWidth.Weight(0.12f), TextAlign.Center) { r, _ -> cellText(r.sl) },
                 ReportColumn<DabEntry>("DESCRIPTION", ReportColWidth.Weight(0.58f)) { r, _ ->
-                    if (r.bankName.isBlank()) {
+                    // The voucher number the description ends with opens it, as the web click does.
+                    val linked = r.voucherHead() != null
+                    if (r.bankName.isBlank() && !linked) {
                         cellText(r.description, maxLines = 4)
                     } else {
                         // A bank-paid supplier names its bank on its own line.
                         ReportTableCell.Slot {
                             Column {
-                                if (r.description.isNotBlank()) {
+                                if (linked) {
+                                    VoucherDescription(r, onOpenVoucher)
+                                } else if (r.description.isNotBlank()) {
                                     Text(
                                         r.description,
                                         style = MaterialTheme.typography.bodySmall,
@@ -354,7 +377,7 @@ private fun SectionBlock(section: DabSection) {
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                Text(
+                                if (r.bankName.isNotBlank()) Text(
                                     r.bankName,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -377,6 +400,41 @@ private fun SectionBlock(section: DabSection) {
             ),
         )
     }
+}
+
+/**
+ * The description's head when it ends `... - <vrNo>`, as the server writes it
+ * (VoucherDescription in DailyAccountBook.tsx); null when it does not, and the
+ * row stays plain rather than guess at a number inside the prose.
+ */
+private fun DabEntry.voucherHead(): String? {
+    val no = vrNo.trim()
+    if (no.isBlank() || no == "-" || no.equals("Opening", ignoreCase = true)) return null
+    val tail = " - $no"
+    if (!description.endsWith(tail)) return null
+    return description.dropLast(tail.length).trimEnd(' ', '-')
+}
+
+/** The description with its trailing voucher number tappable, opening the voucher. */
+@Composable
+private fun VoucherDescription(r: DabEntry, onOpenVoucher: (String) -> Unit) {
+    val head = r.voucherHead().orEmpty()
+    val no = r.vrNo.trim()
+    val linkStyle = TextLinkStyles(
+        SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
+    )
+    val text = buildAnnotatedString {
+        if (head.isNotBlank()) append(com.example.cashbookbd.core.LocalDigits.of(head) + " - ")
+        withLink(LinkAnnotation.Clickable(tag = "voucher", styles = linkStyle) { onOpenVoucher(no) }) {
+            append(com.example.cashbookbd.core.LocalDigits.of(no))
+        }
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        maxLines = 4,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -225,6 +227,8 @@ fun VoucherRegisterScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // The voucher whose popup is open, from a tap of its number.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -330,7 +334,11 @@ fun VoucherRegisterScreen(
                                     onClick = { viewModel.toggleMonth(month) },
                                 )
                                 if (state.expandedMonth == month.month) {
-                                    VoucherRegisterDetail(isLoading = state.isLoadingVouchers, rows = state.vouchers)
+                                    VoucherRegisterDetail(
+                                        isLoading = state.isLoadingVouchers,
+                                        rows = state.vouchers,
+                                        onOpenVoucher = { openVoucher = it },
+                                    )
                                 }
                             }
                         }
@@ -344,6 +352,13 @@ fun VoucherRegisterScreen(
                 }
             }
         }
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
     }
 }
 
@@ -427,7 +442,11 @@ private fun VoucherRegisterGrandRow(grand: VoucherRegisterGrand, showsStock: Boo
 }
 
 @Composable
-private fun VoucherRegisterDetail(isLoading: Boolean, rows: List<VoucherRegisterVoucherRow>) {
+private fun VoucherRegisterDetail(
+    isLoading: Boolean,
+    rows: List<VoucherRegisterVoucherRow>,
+    onOpenVoucher: (String) -> Unit = {},
+) {
     val muted = MaterialTheme.appColors.textMuted
     Column(
         modifier = Modifier
@@ -444,7 +463,20 @@ private fun VoucherRegisterDetail(isLoading: Boolean, rows: List<VoucherRegister
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Row {
-                            Text(row.vrNo, style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                            // Tapping the number opens the voucher, as the web click does.
+                            val no = row.vrNo.trim()
+                            if (no.isBlank() || no == "-") {
+                                Text(row.vrNo, style = MaterialTheme.typography.labelSmall, fontWeight = AppFontWeight.SemiBold)
+                            } else {
+                                Text(
+                                    row.vrNo,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = AppFontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                    modifier = Modifier.clickable { onOpenVoucher(no) },
+                                )
+                            }
                             if (row.isCancelled) {
                                 Text(
                                     " · Cancelled",

@@ -23,6 +23,8 @@ import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -453,6 +455,8 @@ fun CompanySchemeReceivableScreen(
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
+    // The invoice number shows the sale voucher, as the web's click does.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     AuthenticatedShell(title = "Company Scheme Receivable", currentRoute = ParityRoutes.COMPANY_SCHEME, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
@@ -548,7 +552,21 @@ fun CompanySchemeReceivableScreen(
                                         }
                                     }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text("${row.invoiceNo} · ${dmy(row.saleDate)}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                        if (row.invoiceNo.isNotBlank() && row.invoiceNo != "-") {
+                                            Row {
+                                                Text(
+                                                    row.invoiceNo,
+                                                    fontWeight = AppFontWeight.SemiBold,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                                    modifier = Modifier.clickable { openVoucher = row.invoiceNo },
+                                                )
+                                                Text(" · ${dmy(row.saleDate)}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        } else {
+                                            Text("${row.invoiceNo} · ${dmy(row.saleDate)}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+                                        }
                                         Text("${row.productName.ifBlank { "-" }} · ${row.imei}", style = MaterialTheme.typography.labelSmall)
                                         Text(
                                             listOf(row.buyerName, row.buyerMobile).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "-" },
@@ -600,6 +618,7 @@ fun CompanySchemeReceivableScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
 }
 
 @Composable
@@ -762,6 +781,8 @@ fun CompanySchemeReceiptsScreen(
     val snackbar = remember { SnackbarHostState() }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
+    // The voucher number shows the receipt voucher, as the web's click does.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     AuthenticatedShell(title = "Company Scheme Receipts", currentRoute = ParityRoutes.COMPANY_SCHEME, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
@@ -795,7 +816,17 @@ fun CompanySchemeReceiptsScreen(
                             ReportColumn<SchemeReceiptLine>("VOUCHER", ReportColWidth.Fixed(130.dp)) { r, _ ->
                                 if (!r.first) cellText("") else com.example.cashbookbd.ui.reports.ReportTableCell.Slot {
                                     Column(Modifier.padding(8.dp)) {
-                                        Text(r.vrNo, style = MaterialTheme.typography.bodySmall)
+                                        if (r.vrNo.isNotBlank() && r.vrNo != "-") {
+                                            Text(
+                                                r.vrNo,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                                modifier = Modifier.clickable { openVoucher = r.vrNo },
+                                            )
+                                        } else {
+                                            Text(r.vrNo, style = MaterialTheme.typography.bodySmall)
+                                        }
                                         Text("${r.method.uppercase()} · ${kitMoney(r.voucherAmount)}", style = MaterialTheme.typography.labelSmall, color = muted)
                                     }
                                 }
@@ -821,6 +852,7 @@ fun CompanySchemeReceiptsScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
 }
 
 // ---- The section's home -----------------------------------------------------------

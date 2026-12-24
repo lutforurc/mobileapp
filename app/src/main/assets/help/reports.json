@@ -130,7 +130,7 @@
   "ledger-report": {
     "title": "লেজার রিপোর্ট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি নির্দিষ্ট খাতের সব লেনদেন তারিখ ধরে দেখানো হয়, সাথে চলমান ব্যালেন্স। কোন লেনদেনের পর ব্যালেন্স কত হলো, তা এখানে মেলে।",
@@ -151,7 +151,8 @@
         "heading": "বাটনগুলো",
         "steps": [
           "Reset — বাছাই মুছে দেয়।",
-          "Print — লেজারের কাগজ বের করে।"
+          "Print — লেজারের কাগজ বের করে।",
+          "VR NO — ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে: পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি (ডেবিট ও ক্রেডিট)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "খাত না বাছলে রিপোর্ট খালি থাকবে। শাখা ভুল হলে অন্য শাখার লেনদেন দেখাবে।"
       }
@@ -160,7 +161,7 @@
   "sales-ledger": {
     "title": "বিক্রির লেজার",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত সময়ে কোন গ্রাহককে কী বিক্রি হয়েছে, কোন পণ্য কত দামে গেছে — তা লাইন ধরে দেখা যায়।",
@@ -180,7 +181,8 @@
         "heading": "বাটনগুলো",
         "steps": [
           "Reset — বাছাই মুছে দেয়।",
-          "Print — রিপোর্টের কাগজ বের করে।"
+          "Print — রিপোর্টের কাগজ বের করে।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। গ্রাহক বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
       }
@@ -189,7 +191,7 @@
   "purchase-ledger": {
     "title": "ক্রয়ের লেজার",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত সময়ে কোন সরবরাহকারীর কাছ থেকে কী কেনা হয়েছে, কোন পণ্য কত দামে এসেছে — তা লাইন ধরে দেখা যায়।",
@@ -209,7 +211,8 @@
         "heading": "বাটনগুলো",
         "steps": [
           "Reset — বাছাই মুছে দেয়।",
-          "Print — রিপোর্টের কাগজ বের করে।"
+          "Print — রিপোর্টের কাগজ বের করে।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। সরবরাহকারী বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
       }
@@ -303,7 +306,7 @@
   "daily-account-book": {
     "title": "দৈনিক ক্যাশ বই",
     "module": "Reports",
-    "updated": "13/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "দিনের ক্যাশ আয় এক দিকে, ব্যয় অন্য দিকে সাজিয়ে দিনের হিসাব মেলানো হয়।",
@@ -325,7 +328,8 @@
           "নিচে Total Receipt Amount, Total Payment Amount ও Closing Balance দেখা যায়।",
           "Production Sales, Production Purchase ও Production Sales Return সাধারণ বিক্রি, ক্রয় ও ফেরতের ভাগেই দেখায়: নগদ হলে CASH SALES / CASH PURCHASE-এ, বাকি হলে Today Due Sales / Today Due Purchase-এ।",
           "Closing Bank Balance, Mobile Bank Balance, Closing Receivable ও Closing Payable-ও থাকে।",
-          "Rows ও Font ঠিক করে Print চাপুন।"
+          "Rows ও Font ঠিক করে Print চাপুন।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "একই দিনে দুবার Apply করলে ফল একই থাকবে; তারিখের পরিসর বদলালে অঙ্ক বদলাবে।"
       }
@@ -392,7 +396,7 @@
   "voucher-register": {
     "title": "ভাউচার রেজিস্টার",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "মাস ধরে কোন ধরনের কত ভাউচার লেখা হলো, কত বাতিল হলো এবং টাকার মোট কত — তা এক জায়গায় দেখা যায়।",
@@ -410,7 +414,8 @@
         "steps": [
           "Particulars, Total Vouchers, Total Purchase Qty, Total Sales Qty, Total Received, Total Payment, Total Amount ও (cancelled) দেখা যায়।",
           "যে মাসে চাপ দিলে ওই মাসের ভাউচারগুলো Date, Voucher#, Received, Payment ও Amount সহ খোলে।",
-          "Print চাপলে রেজিস্টার ছাপা হয়; Reset বাছাই মুছে দেয়।"
+          "Print চাপলে রেজিস্টার ছাপা হয়; Reset বাছাই মুছে দেয়।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "বাতিল ভাউচার (cancelled) আলাদা গোনা হয় — মোট ভাউচারের সঙ্গে মিলিয়ে দেখুন।"
       }
@@ -529,14 +534,14 @@
   "cash-book-two-column": {
     "title": "দুই কলামের ক্যাশ বই",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ক্যাশের পাশে ব্যাংক কলাম রেখে ভাউচারের প্রতিটি হেড আলাদা সারিতে, নিজের টাকাসহ — শুরুতে Balance B/D, শেষে দুই কলামের ব্যালেন্স।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Cash & Bank → Cash & Bank Book", "steps": ["Select Branch, Start Date ও End Date দিন।", "Bank Account নির্বাচন করুন, নাহলে Every bank account রাখুন।", "Apply চাপুন।"] },
       { "heading": "ফল পড়া", "steps": ["Date, Voucher#, Description, Receive (Cash/Bank) ও Payment (Cash/Bank) দেখা যায়।", "এক ভাউচারে কয়েকটি হেড থাকলে প্রতিটি হেড আলাদা সারিতে নিজের টাকাসহ আসে, ভাউচার নম্বর প্রতি সারিতে থাকে (যেমন Room Rent 1,000 ও VAT Payable 150)। ক্যাশ থেকে ব্যাংকে টাকা নেওয়া (Contra) এক সারিতেই থাকে।","নিচে Balance C/D ও Total সারি।", "Print কাগজ বের করে।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ bankbook.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ bankbook.view permission থাকলে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "ডেবিট ও ক্রেডিট মিলছে না বলে লাল বার্তা এলে হিসাব থেকে কাজ করবেন না — আগে পার্থক্যটি ঠিক করুন।" }
     ]
   },
@@ -718,14 +723,14 @@
   "ledger-with-product": {
     "title": "পণ্যসহ গ্রাহক/সরবরাহকারীর বিবরণ",
     "module": "Reports",
-    "updated": "15/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একজন গ্রাহক বা সরবরাহকারীর প্রতিটি ভাউচারে কোন পণ্য কত পরিমাণে ও কোন দামে ছিল, সাথে চলমান ব্যালেন্স — এক কাগজে।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ ledger.details permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Ledger & Due → Ledger Details", "steps": ["Select Branch ও Select Ledger নির্বাচন করুন।", "Transaction Type, Select Product, Start Date ও End Date দিন।", "Search-এ Vr / Order / Vehicle No. / Rate লিখে ছোট করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Vr No. & Date, Description, Vehicle No, Pur./Sal. Qty, Rate, Pur./Sal. Total, Inv. Amt, Debit, Credit ও Balance দেখা যায়।", "Description-এ ভাউচার কীসের তা থাকে, যেমন Sales (DORB) বা Purchase (Rice Bran); টাকা Cash না Bank দিয়ে গেল তা এখানে লেখা হয় না।", "Inv. Amt-এ শুধু ইনভয়েসের নগদ অংশ থাকে: Cash Purchase হলে মাইনাস (-), Cash Sales হলে প্লাস (+)।", "নিচে Opening, Qty, Amt, Inv. Amt, Debit, Credit ও Closing মোট থাকে; Inv. Amt মোট = সব নগদের যোগফল (যেমন -52,000 + 32,000 = -20,000)।", "নিচের Debit ও Credit হলো টেবিলের Debit ও Credit কলামের যোগফল; ইনভয়েসের টাকা এতে নেই, তা Pur. Amt / Sal. Amt-এ থাকে।", "Closing = Opening + Sal. Amt − Pur. Amt − Inv. Amt + Debit − Credit।", "এক রসিদে কয়েকজন পার্টি থাকলে প্রত্যেকের সারিতে শুধু তার নিজের অংশ দেখায়।", "Print ও Excel আছে; Rows ও Font ঠিক করা যায়।"] },
+      { "heading": "ফল পড়া", "steps": ["Vr No. & Date, Description, Vehicle No, Pur./Sal. Qty, Rate, Pur./Sal. Total, Inv. Amt, Debit, Credit ও Balance দেখা যায়।", "Description-এ ভাউচার কীসের তা থাকে, যেমন Sales (DORB) বা Purchase (Rice Bran); টাকা Cash না Bank দিয়ে গেল তা এখানে লেখা হয় না।", "Inv. Amt-এ শুধু ইনভয়েসের নগদ অংশ থাকে: Cash Purchase হলে মাইনাস (-), Cash Sales হলে প্লাস (+)।", "নিচে Opening, Qty, Amt, Inv. Amt, Debit, Credit ও Closing মোট থাকে; Inv. Amt মোট = সব নগদের যোগফল (যেমন -52,000 + 32,000 = -20,000)।", "নিচের Debit ও Credit হলো টেবিলের Debit ও Credit কলামের যোগফল; ইনভয়েসের টাকা এতে নেই, তা Pur. Amt / Sal. Amt-এ থাকে।", "Closing = Opening + Sal. Amt − Pur. Amt − Inv. Amt + Debit − Credit।", "এক রসিদে কয়েকজন পার্টি থাকলে প্রত্যেকের সারিতে শুধু তার নিজের অংশ দেখায়।", "Print ও Excel আছে; Rows ও Font ঠিক করা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Branch ও গ্রাহক/সরবাপরাহকারী না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -772,27 +777,27 @@
   "product-ledger-data": {
     "title": "পণ্যের স্টক লেজার",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি পণ্যের খোলা স্টক, ক্রয়, ফেরত, বিক্রি, product in/out ও শেষ স্টক একসাথে দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Product In Out", "steps": ["Select Branch ও Select Item / Product নির্বাচন করুন।", "Start Date ও End Date দিন, Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Invoice No., Vr. Date, Opening, Purchase, Sales Return, Sales, Purchase Return, Product In, Product Out ও Stock কলাম থাকে।", "Rows ও Font ঠিক করে Print চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Invoice No., Vr. Date, Opening, Purchase, Sales Return, Sales, Purchase Return, Product In, Product Out ও Stock কলাম থাকে।", "Rows ও Font ঠিক করে Print চাপুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "পণ্য না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
   "product-profit-loss": {
     "title": "পণ্যভিত্তিক লাভ-ক্ষতি",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "পণ্য ধরে কোনটি কত দামে কেনা ও কত দামে বেচা হলো, এবং লাভে না ক্ষতিতে পড়ল, তা দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Product Profit Loss", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Product Name, Pur./Sal. Invoice, Sold Qty, Unit Purchase, Purchase Total, Unit Sale, Sale Total ও Effect দেখা যায়।", "নিচে Summary-তে Profit বা Loss লেখা থাকে; Qty, Purchase ও Sales বাক্সও থাকে।"] },
+      { "heading": "ফল পড়া", "steps": ["Product Name, Pur./Sal. Invoice, Sold Qty, Unit Purchase, Purchase Total, Unit Sale, Sale Total ও Effect দেখা যায়।", "নিচে Summary-তে Profit বা Loss লেখা থাকে; Qty, Purchase ও Sales বাক্সও থাকে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Unit Purchase বা Unit Sale খালি হলে Effect বিভ্রান্তিকর দেখাতে পারে — আগে দাম মিলিয়ে নিন।" }
     ]
   },
@@ -813,14 +818,14 @@
   "invoice-wise-profit": {
     "title": "ইনভয়েসভিত্তিক লাভ",
     "module": "Reports",
-    "updated": "10/11/2026",
+    "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি বিক্রয় ইনভয়েসের চূড়ান্ত টাকা, দেওয়া ছাড়, আদায়, পণ্যের FIFO খরচ ও লাভ এবং কাস্টমারের নাম এক সারিতে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Invoice Wise Profit", "steps": ["Select Branch, Start Date ও End Date দিন।", "একটি ইনভয়েস দেখতে চাইলে Search Invoice ঘরে তার নম্বর লিখুন।", "Apply চাপুন।"] },
       { "heading": "ফল পড়া", "steps": ["#, Inv. No., Date, Customer, Inv. Amount, Received Amt, Discount ও Profit দেখা যায়; নিচের Total সারিতে সব ইনভয়েসের মোট টাকা, মোট আদায়, মোট ছাড় ও মোট লাভ থাকে — শুধু দেখানো পাতার নয়।", "Inv. Amount হলো ইনভয়েসের মোট (পোস্ট করা total) — ছাড় আলাদা Discount ঘরে থাকে, তাই এখান থেকে বাদ দেওয়া হয় না।", "Discount হলো ওই ইনভয়েসের সব ছাড় একবার করে — লাইনভিত্তিক ছাড় ও ইনভয়েসভিত্তিক ছাড় দুটোই।", "Received Amt হলো ইনভয়েসের নিজের ভাউচারে ক্যাশ বা ব্যাংকে যে টাকা নেওয়া হয়েছে; বাকিতে বিক্রি হলে 0.00 দেখায়। পরে আলাদা রিসিভ ভাউচার এলে সেটি এই ঘরে যোগ হয় না — সেটি কাস্টমারের হিসাবে আলাদা থাকে।", "Profit = (Inv. Amount − Discount) − FIFO পদ্ধতিতে বিক্রীত পণ্যের আসল খরচ (সবচেয়ে পুরোনো স্টক আগে); কাস্টমার কত টাকা দিয়েছে তা Profit-এ কোনো প্রভাব ফেলে না।", "Action-এর পেন্সিল ওই ইনভয়েসটি Sales স্ক্রিনে খোলে, প্রিন্টার ইনভয়েসটি প্রিন্ট করে; Rows ও Font ঠিক করে Print চাপুন — ছাপা কাগজে সব সারি ও মোট আসে।"] },
-      { "heading": "পাতা বদল", "steps": ["সারিগুলো প্রতি পাতায় ১০টি করে দেখায়; নিচের পেজ নম্বরে চাপ দিয়ে পরের/আগের পাতায় যাওয়া যায়।", "নতুন তারিখের ইনভয়েস আগে থাকে; একই তারিখের হলে পরে তৈরি হওয়া (বড় ইনভয়েস আইডি) আগে — তাই কোনো সারি বাদ পড়ে না বা দুইবার আসে না।", "# নম্বর পরের পাতাতেও চলতে থাকে (১১, ১২ …)।", "Total সারি সব ফিল্টার করা ইনভয়েস মিলিয়ে হিসাব হয়; নতুন করে Apply চাপলে তালিকা আবার প্রথম পাতা থেকে শুরু হয়।"] },
+      { "heading": "পাতা বদল", "steps": ["সারিগুলো প্রতি পাতায় ১০টি করে দেখায়; নিচের পেজ নম্বরে চাপ দিয়ে পরের/আগের পাতায় যাওয়া যায়।", "নতুন তারিখের ইনভয়েস আগে থাকে; একই তারিখের হলে পরে তৈরি হওয়া (বড় ইনভয়েস আইডি) আগে — তাই কোনো সারি বাদ পড়ে না বা দুইবার আসে না।", "# নম্বর পরের পাতাতেও চলতে থাকে (১১, ১২ …)।", "Total সারি সব ফিল্টার করা ইনভয়েস মিলিয়ে হিসাব হয়; নতুন করে Apply চাপলে তালিকা আবার প্রথম পাতা থেকে শুরু হয়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে (পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "ইনভয়েস নম্বর ভুল হলে বা ইনভয়েসটি বাছা তারিখের বাইরে হলে কোনো সারি আসবে না — আগে তারিখের সীমা ঠিক করুন, তারপর সার্চ করুন।" }
     ]
   },

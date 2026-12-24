@@ -2,6 +2,8 @@ package com.example.cashbookbd.ui.reports
 
 import com.example.cashbookbd.ui.components.HeroSheet
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.example.cashbookbd.ui.components.BranchDropdown
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.ScreenGutter
@@ -234,7 +236,10 @@ private val COL_AMOUNT = 124.dp
 
 // [summaryColor] inks the opening-balance and total rows, which draw on a pale
 // secondaryContainer band where the body's on-teal ink washes out.
-private fun bankBookColumns(summaryColor: Color) = listOf(
+private fun bankBookColumns(
+    summaryColor: Color,
+    onOpenVoucher: (String) -> Unit = {},
+) = listOf(
     ReportColumn<BankBookRow>("Sl. No.", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
         // The opening row's serial is 0 and the summary rows have none; both
         // read as a dash rather than a meaningless number.
@@ -243,8 +248,13 @@ private fun bankBookColumns(summaryColor: Color) = listOf(
     ReportColumn<BankBookRow>("Vr Date", ReportColWidth.Fixed(COL_DATE)) { r, _ ->
         cellText(r.date.ifBlank { "-" }, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
+    // Tapping the number opens the voucher in a popup, as the web click does.
     ReportColumn<BankBookRow>("Vr No", ReportColWidth.Fixed(COL_VR)) { r, _ ->
-        cellText(r.voucherNo.ifBlank { "-" }, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        if (r.opensVoucher) {
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+        } else {
+            cellText(r.voucherNo.ifBlank { "-" }, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        }
     },
     ReportColumn<BankBookRow>("Description", ReportColWidth.Fixed(COL_DESC)) { r, _ ->
         ReportTableCell.Slot { DescriptionCell(row = r) }
@@ -259,6 +269,11 @@ private fun bankBookColumns(summaryColor: Color) = listOf(
         cellText(amountOrDash(r.payment), align = TextAlign.End, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
 )
+
+/** A real voucher's number, not the opening/total rows or a blank, dash or opening line. */
+private val BankBookRow.opensVoucher: Boolean
+    get() = !isSummary && voucherNo.isNotBlank() && voucherNo.trim() != "-" &&
+        !voucherNo.trim().equals("Opening", ignoreCase = true)
 
 /** Summary rows take the band's on-colour; normal rows keep the default ink. */
 private fun BankBookRow.summaryInk(summaryColor: Color): Color =
@@ -330,7 +345,10 @@ private fun BankBookTable(
     // transactions between them.
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
-    val columns = remember(summaryInk) { bankBookColumns(summaryInk) }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    val columns = remember(summaryInk) {
+        bankBookColumns(summaryInk, onOpenVoucher = { openVoucher = it })
+    }
     ReportTable(
         columns = columns,
         data = rows,
@@ -340,6 +358,13 @@ private fun BankBookTable(
         showTable = showTable,
         reloading = reloading,
     )
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
+    }
 }
 
 /**

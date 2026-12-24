@@ -632,7 +632,7 @@ private fun ReportRowList(
         }
     }
     val table = remember(
-        shownRows, state.totalColumns, state.ledgerFooter, state.totalRowLabel,
+        shownRows, state.totalColumns, state.ledgerFooter, state.totalRowLabel, state.title,
         state.wideColumns, state.narrowColumns, state.columnWidths, state.leftAlignColumns,
     ) {
         buildTable(
@@ -645,6 +645,7 @@ private fun ReportRowList(
             narrowColumns = state.narrowColumns,
             columnWidths = state.columnWidths,
             leftAlignColumns = state.leftAlignColumns,
+            voucherLinks = state.title in VOUCHER_LINK_REPORTS,
         )
     }
 
@@ -836,6 +837,8 @@ private fun GenericReportTable(
         table.attachments.any { it.isNotEmpty() }
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
+    // A tapped VR NO: the voucher popup, as the web's handleVoucherPrint.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     val onOpenAttachment: (VoucherAttachment) -> Unit = { attachment ->
         if (attachment.isImage) {
             viewing = attachment
@@ -857,6 +860,7 @@ private fun GenericReportTable(
             },
             editor = editable,
             onLink = onLink,
+            onOpenVoucher = { openVoucher = it },
         )
     }
     val footerRows = remember(table, ledgerFooterLine, showVouchers, editable) { when {
@@ -913,6 +917,12 @@ private fun GenericReportTable(
             onDismiss = { viewing = null },
         )
     }
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
+    }
 }
 
 private val COL_VOUCHER = 96.dp
@@ -929,6 +939,7 @@ private fun buildGenericColumns(
     voucherColumn: VoucherColumn? = null,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     onLink: (String) -> Unit = {},
+    onOpenVoucher: (String) -> Unit = {},
 ): List<ReportColumn<List<String>>> = buildList {
     add(
         // The table itself narrows a serial column to its longest number.
@@ -950,6 +961,12 @@ private fun buildGenericColumns(
                 // A cell the report makes a link (LC Status: File No, LC No).
                 table.links.getOrNull(index)?.getOrNull(ci)?.let { route ->
                     return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) { onLink(route) }
+                }
+                // The VR NO cell opens its voucher (the number is the cell's first line).
+                if (ci == table.voucherCol) {
+                    table.voucherNos.getOrNull(index)?.let { no ->
+                        return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) { onOpenVoucher(no) }
+                    }
                 }
                 cellText(
                     row.getOrNull(ci).orEmpty(),
@@ -1044,7 +1061,26 @@ private data class TableModel(
     val widths: List<Dp?> = emptyList(),
     /** Per row, per column: the route the cell opens (null = plain text); empty = no links. */
     val links: List<List<String?>> = emptyList(),
+    /** Index in [columns] of the vr_no cell that opens the voucher; -1 = none. */
+    val voucherCol: Int = -1,
+    /** Per row, the voucher number its VR NO cell opens (null = plain text). */
+    val voucherNos: List<String?> = emptyList(),
 )
+
+/**
+ * The generic reports whose web screen opens the voucher when its number is
+ * clicked (handleVoucherPrint): Ledger Details (ledger-with-product), Product In
+ * Out (product-ledger-data) and Product Profit Loss. Keyed by the config title.
+ */
+private val VOUCHER_LINK_REPORTS = setOf("Ledger Details", "Product In Out", "Product Profit Loss")
+
+/** A real voucher number: no spaces, carries a digit; not blank, "-" or "Opening". */
+private fun voucherNoOrNull(cell: String): String? {
+    val no = cell.lineSequence().firstOrNull()?.trim().orEmpty()
+    if (no.isEmpty() || no == "-" || no.equals("opening", ignoreCase = true)) return null
+    if (no.any { it.isWhitespace() } || no.none { it.isDigit() }) return null
+    return no
+}
 
 /**
  * Builds a table from the parsed rows: columns are the union of cell labels (in
@@ -1059,6 +1095,7 @@ private fun buildTable(
     narrowColumns: List<String> = emptyList(),
     columnWidths: Map<String, Int> = emptyMap(),
     leftAlignColumns: List<String> = emptyList(),
+    voucherLinks: Boolean = false,
 ): TableModel {
     val columnOrder = LinkedHashSet<String>()
     rows.forEach { row -> row.cells.forEach { columnOrder.add(it.label) } }
@@ -1116,6 +1153,7 @@ private fun buildTable(
     }
 
     val highlightLabel = rows.firstNotNullOfOrNull { it.highlightLabel }
+    val voucherCol = if (!voucherLinks) -1 else columns.indexOfFirst { keyByLabel[it] == "vr_no" }
     return TableModel(
         columns = columns,
         numeric = numeric,
@@ -1136,6 +1174,10 @@ private fun buildTable(
         links = if (rows.none { r -> r.cells.any { it.link != null } }) emptyList() else rows.map { row ->
             val byLabel = row.cells.associate { it.label to it.link }
             columns.map { byLabel[it] }
+        },
+        voucherCol = voucherCol,
+        voucherNos = if (voucherCol < 0) emptyList() else rows.mapIndexed { ri, row ->
+            if (row.isSummary) null else voucherNoOrNull(matrix[ri][voucherCol])
         },
     )
 }

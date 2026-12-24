@@ -829,4 +829,19 @@
     <string name="portal_reminder_line">কিস্তি %1$s: %2$s টাকা, শেষ তারিখ %3$s</string>
     <string name="tiles_order_locked_note">অর্ডার %1$s — এই ইনভয়েসে কেবল এর পণ্যগুলোই বিক্রি করা যায়।</string>
     <string name="tiles_rate_fixed_by_order">দরটি এই অর্ডারে নির্ধারিত, বদলানো যাবে না।</string>
+    <!-- Voucher popup: the Ledger VR NO tap (web VoucherPrintRegistry) -->
+    <string name="voucher_view_date">তারিখ</string>
+    <string name="voucher_view_branch">শাখা</string>
+    <string name="voucher_view_manual_no">ম্যানুয়াল নং</string>
+    <string name="voucher_view_items">পণ্য</string>
+    <string name="voucher_view_total">মোট</string>
+    <string name="voucher_view_discount">ছাড়</string>
+    <string name="voucher_view_entries">হিসাবের এন্ট্রি</string>
+    <string name="voucher_view_account">হিসাব</string>
+    <string name="voucher_view_debit">ডেবিট</string>
+    <string name="voucher_view_credit">ক্রেডিট</string>
+    <string name="voucher_view_prepared_by">প্রস্তুতকারী</string>
+    <string name="voucher_view_approved_by">অনুমোদনকারী</string>
+    <string name="voucher_view_free">ফ্রি</string>
+    <string name="voucher_view_material_issue">%1$s একটি ম্যাটেরিয়াল ইস্যু। এর চালান দেখতে Inventory → Material Issue খুলুন।</string>
 </resources>

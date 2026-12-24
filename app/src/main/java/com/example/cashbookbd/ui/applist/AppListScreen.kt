@@ -95,6 +95,9 @@ fun AppListScreen(
     // The payment opened with the eye button; null when the sheet is closed.
     var viewRow by remember { mutableStateOf<com.google.gson.JsonObject?>(null) }
     viewRow?.let { com.example.cashbookbd.ui.realestate.UnitPaymentDetailsDialog(it) { viewRow = null } }
+    // The Recycle Bin voucher number: the voucher in a popup (web Recyclebin).
+    var openVoucher by remember { mutableStateOf<String?>(null) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -219,6 +222,10 @@ fun AppListScreen(
                     onRowAction = { route -> navController.navigate(route) },
                     onCellLink = { row, routePrefix ->
                         val id = row.linkId ?: return@ListBody
+                        if (routePrefix == com.example.cashbookbd.applist.ListCellLink.VOUCHER_POPUP) {
+                            openVoucher = id
+                            return@ListBody
+                        }
                         val label = row.linkLabel.orEmpty()
                         navController.navigate(
                             "$routePrefix/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label)}"

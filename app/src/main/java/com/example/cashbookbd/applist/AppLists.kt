@@ -115,7 +115,15 @@ data class ListCellLink(
     val labelKey: String = "order_number",
     /** Other columns of the same row that open another screen: column key → its route prefix. */
     val alsoColumns: Map<String, String> = emptyMap(),
-)
+) {
+    companion object {
+        /**
+         * Not a route: the screen opens the voucher popup for the number in
+         * the cell (web handleVoucherPrint), with [idKey] naming that number.
+         */
+        const val VOUCHER_POPUP = "voucher-popup"
+    }
+}
 
 /**
  * The list toolbar's "+ Add" button: [label] opens [route]. Declaring it here
@@ -327,6 +335,14 @@ object AppLists {
                 AppListColumn("delete_at", "Deleted At"),
                 AppListColumn("debit", "Debit", numeric = true),
                 AppListColumn("credit", "Credit", numeric = true),
+            ),
+            // The number opens the deleted voucher in the popup, as the web
+            // Recycle Bin opens it (VoucherPrintRegistry).
+            cellLink = ListCellLink(
+                columnKey = "vr_no",
+                routePrefix = ListCellLink.VOUCHER_POPUP,
+                idKey = "vr_no",
+                labelKey = "vr_no",
             ),
             anyOf = listOf("voucher.recycle"),
             paginated = true,

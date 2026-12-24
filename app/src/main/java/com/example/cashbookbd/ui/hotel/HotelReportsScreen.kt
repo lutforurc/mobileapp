@@ -23,6 +23,8 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -695,6 +697,8 @@ private fun CollectionBody(
     val totals = collection.totals
     val danger = MaterialTheme.appColors.danger
     val primary = MaterialTheme.colorScheme.primary
+    // The VOUCHER number shows the voucher, as the web's print link does.
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     Column(
         modifier = Modifier.alpha(if (dimmed) 0.6f else 1f),
         verticalArrangement = Arrangement.spacedBy(Spacing.field),
@@ -734,12 +738,13 @@ private fun CollectionBody(
             )
         }
         ReportTable(
-            columns = collectionColumns(onPaper),
+            columns = collectionColumns(onPaper, onVoucher = { openVoucher = it }),
             data = collection.rows,
             noDataMessage = "No money taken in that range.",
             scrollable = false,
         )
     }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
 }
 
 // ---------------------------------------------------------------------------
@@ -869,6 +874,7 @@ private fun methodLabel(method: String): String =
 @Composable
 private fun collectionColumns(
     onPaper: ((bookingId: Long, paymentId: Long?) -> Unit)?,
+    onVoucher: (vrNo: String) -> Unit,
 ): List<ReportColumn<HotelCollectionRow>> {
     val link = MaterialTheme.colorScheme.primary
     val muted = MaterialTheme.appColors.textMuted
@@ -922,7 +928,7 @@ private fun collectionColumns(
         ReportColumn("VOUCHER", ReportColWidth.Fixed(110.dp)) { r, _ ->
             // Never a dash: a receipt with no voucher is a number somebody
             // has to account for, and a dash would let it pass as nothing.
-            if (r.vrNo.isBlank()) cellText("not posted", color = warning) else cellText(r.vrNo)
+            if (r.vrNo.isBlank()) cellText("not posted", color = warning) else cellLink(r.vrNo, maxLines = 1) { onVoucher(r.vrNo) }
         },
     )
 }

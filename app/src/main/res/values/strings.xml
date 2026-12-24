@@ -829,4 +829,19 @@
     <string name="portal_reminder_line">Installment %1$s: Tk. %2$s, due %3$s</string>
     <string name="tiles_order_locked_note">Order %1$s — only its products can be sold on this invoice.</string>
     <string name="tiles_rate_fixed_by_order">The rate is fixed by this order and cannot be changed.</string>
+    <!-- Voucher popup: the Ledger VR NO tap (web VoucherPrintRegistry) -->
+    <string name="voucher_view_date">Date</string>
+    <string name="voucher_view_branch">Branch</string>
+    <string name="voucher_view_manual_no">Manual No.</string>
+    <string name="voucher_view_items">Items</string>
+    <string name="voucher_view_total">Total</string>
+    <string name="voucher_view_discount">Discount</string>
+    <string name="voucher_view_entries">Accounts entries</string>
+    <string name="voucher_view_account">Account</string>
+    <string name="voucher_view_debit">Debit</string>
+    <string name="voucher_view_credit">Credit</string>
+    <string name="voucher_view_prepared_by">Prepared by</string>
+    <string name="voucher_view_approved_by">Approved by</string>
+    <string name="voucher_view_free">Free</string>
+    <string name="voucher_view_material_issue">%1$s is a material issue. Open Inventory → Material Issue to see its challan.</string>
 </resources>

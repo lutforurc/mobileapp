@@ -274,6 +274,7 @@ private fun ledgerColumns(
     voucherColumn: LedgerVoucherColumn? = null,
     showBranchNames: Boolean = false,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
+    onOpenVoucher: (String) -> Unit = {},
 ) = listOf(
     ReportColumn<LedgerDisplayRow>("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
         cellText(r.sl, bold = r.isSummary, align = TextAlign.Center, color = r.summaryInk(summaryColor))
@@ -281,8 +282,13 @@ private fun ledgerColumns(
     ReportColumn<LedgerDisplayRow>("VR DATE", ReportColWidth.Fixed(COL_DATE)) { r, _ ->
         cellText(r.date, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
+    // Tapping the number opens the voucher in a popup, as the web click does.
     ReportColumn<LedgerDisplayRow>("VR NO", ReportColWidth.Fixed(COL_VR)) { r, _ ->
-        cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        if (r.isSummary || r.voucherNo.isBlank()) {
+            cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        } else {
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+        }
     },
     ReportColumn<LedgerDisplayRow>("DESCRIPTION", ReportColWidth.Fixed(COL_DESCRIPTION)) { r, _ ->
         val branchLine = showBranchNames && r.branchName.isNotBlank()
@@ -471,6 +477,7 @@ private fun LedgerTable(
         statement?.rows?.any { it.attachments.isNotEmpty() } == true
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     // The column shows only when some row can actually be edited.
     val showEdit = statement?.rows?.any { r -> r.edit?.let(editor.canEdit) == true } == true
@@ -491,6 +498,7 @@ private fun LedgerTable(
             },
             showBranchNames = showBranchNames,
             editor = if (showEdit) editor else null,
+            onOpenVoucher = { openVoucher = it },
         )
     }
     val displayRows = remember(statement) { statement?.toDisplayRows().orEmpty() }
@@ -511,6 +519,13 @@ private fun LedgerTable(
             attachment = attachment,
             isLocalEnv = isLocalEnv,
             onDismiss = { viewing = null },
+        )
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
         )
     }
 }

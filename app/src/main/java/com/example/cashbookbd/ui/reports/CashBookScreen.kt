@@ -261,12 +261,18 @@ private fun cashBookColumns(
     rules: List<HighlightRule>,
     summaryColor: Color,
     voucherColumn: CashBookVoucherColumn? = null,
+    onOpenVoucher: (String) -> Unit = {},
 ) = listOf(
     ReportColumn<CashBookRow>("Date", ReportColWidth.Fixed(96.dp)) { r, _ ->
         cellText(r.date, bold = r.isSummary, color = r.summaryInk(summaryColor))
     },
+    // Tapping the number opens the voucher in a popup, as the web click does.
     ReportColumn<CashBookRow>("VR No", ReportColWidth.Fixed(100.dp)) { r, _ ->
-        cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        if (r.opensVoucher) {
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+        } else {
+            cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
+        }
     },
     ReportColumn<CashBookRow>("Description", ReportColWidth.Fixed(210.dp)) { r, _ ->
         if (r.remarks.isBlank()) {
@@ -300,6 +306,11 @@ private fun cashBookColumns(
         }
     },
 )
+
+/** A real voucher's number, not a total/balance row or a blank, dash or opening line. */
+private val CashBookRow.opensVoucher: Boolean
+    get() = !isSummary && voucherNo.isNotBlank() && voucherNo.trim() != "-" &&
+        !voucherNo.trim().equals("Opening", ignoreCase = true)
 
 /** Summary rows take the band's on-colour; normal rows keep the default ink. */
 private fun CashBookRow.summaryInk(summaryColor: Color): Color =
@@ -357,11 +368,13 @@ private fun CashBookTable(
     val showVouchers = settings?.showVoucherImage == true && rows.any { it.attachments.isNotEmpty() }
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     val columns = remember(rules, summaryInk, showVouchers, isLocalEnv) {
         cashBookColumns(
             rules = rules,
             summaryColor = summaryInk,
+            onOpenVoucher = { openVoucher = it },
             voucherColumn = if (showVouchers) {
                 CashBookVoucherColumn(isLocalEnv = isLocalEnv) { attachment ->
                     if (attachment.isImage) {
@@ -389,6 +402,13 @@ private fun CashBookTable(
             attachment = attachment,
             isLocalEnv = isLocalEnv,
             onDismiss = { viewing = null },
+        )
+    }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
         )
     }
 }

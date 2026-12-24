@@ -24,6 +24,8 @@ import androidx.compose.material3.TabRow
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -339,7 +341,9 @@ fun ApprovalCenterScreen(
     val lastPage = if (state.tab == ApprovalTab.ATTENDANCE) state.attendanceLastPage else state.voucherLastPage
     val total = if (state.tab == ApprovalTab.ATTENDANCE) state.countAttendance else state.countVoucher
 
-    val voucherEditor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
+    // The number shows the voucher (read only), never its edit form: an
+    // approver reads what is being approved (web ApprovalCenter, 2026-12-07).
+    var openVoucher by remember { mutableStateOf<String?>(null) }
     AuthenticatedShell(title = "Approval Center", currentRoute = Routes.ADMIN, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -428,17 +432,14 @@ fun ApprovalCenterScreen(
                                         Text("${row.serial} · ${chartDate(row.date)} · ${row.branch.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall, color = muted)
                                         Text("In ${timeOnly(row.inTime)} · Out ${timeOnly(row.outTime)} · ${statusText(row.status)}", style = MaterialTheme.typography.labelSmall)
                                     } else {
-                                        // The number opens the voucher on its own form, as the
-                                        // General Ledger does (web ae715c70).
-                                        val editRow = com.example.cashbookbd.navigation.VoucherEditRow(vrNo = row.vrNo, isBankVoucher = row.isBankVoucher)
-                                        if (com.example.cashbookbd.navigation.VoucherEdit.target(editRow) != null) {
+                                        if (row.vrNo.isNotBlank() && row.vrNo != "-") {
                                             Text(
                                                 row.vrNo,
                                                 fontWeight = AppFontWeight.SemiBold,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                                modifier = Modifier.clickable { voucherEditor.onEdit(editRow) },
+                                                modifier = Modifier.clickable { openVoucher = row.vrNo },
                                             )
                                         } else {
                                             Text(row.vrNo, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
@@ -468,6 +469,7 @@ fun ApprovalCenterScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
 
     state.confirm?.let { (tab, action) ->
         val count = if (tab == ApprovalTab.ATTENDANCE) state.selectedAttendance.size else state.selectedVouchers.size

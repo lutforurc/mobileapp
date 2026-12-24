@@ -21,6 +21,11 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -161,6 +166,7 @@ fun CashBankBookScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var openVoucher by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -281,7 +287,7 @@ fun CashBankBookScreen(
                         }
                     }
                     items(report.rows.size, key = { report.rows[it].rowKey }) { index ->
-                        CashBankVoucherRow(report.rows[index])
+                        CashBankVoucherRow(report.rows[index], onOpenVoucher = { openVoucher = it })
                     }
                     item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.appColors.borderStrong) }
                     item {
@@ -308,10 +314,17 @@ fun CashBankBookScreen(
             }
         }
     }
+
+    openVoucher?.let { voucherNo ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(
+            voucherNo = voucherNo,
+            onDismiss = { openVoucher = null },
+        )
+    }
 }
 
 @Composable
-private fun CashBankVoucherRow(row: CashBankRow) {
+private fun CashBankVoucherRow(row: CashBankRow, onOpenVoucher: (String) -> Unit) {
     val muted = MaterialTheme.appColors.textMuted
     // A ruled row on the sheet, not a card (design C: no card lists).
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -322,7 +335,20 @@ private fun CashBankVoucherRow(row: CashBankRow) {
                     style = MaterialTheme.typography.bodySmall,
                     color = muted,
                 )
-                Text(row.vrNo, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
+                // Tapping the number opens the voucher in a popup, as the web click does.
+                val vrNo = row.vrNo.trim()
+                if (vrNo.isNotBlank() && vrNo != "-" && !vrNo.equals("Opening", ignoreCase = true)) {
+                    Text(
+                        text = row.vrNo,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = AppFontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { onOpenVoucher(vrNo) },
+                    )
+                } else {
+                    Text(row.vrNo, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
+                }
                 if (row.isContra) {
                     Text("(C)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.info)
                 }
