@@ -970,4 +970,16 @@
     <string name="unit_sale_nominee_not_100">Every nominee carries a share, so they must add up to 100%% — they add up to %1$s%%.</string>
     <string name="lpg_opening_row">Opening</string>
     <string name="lpg_actions">Actions</string>
+    <string name="dashboard_chart_daily_sales_range">Daily Sales (%1$s – %2$s)</string>
+    <string name="dashboard_chart_daily_sales_last_month">Daily Sales (Last 1 Month)</string>
+    <string name="dashboard_chart_daily_purchase_range">Daily Purchase (%1$s – %2$s)</string>
+    <string name="dashboard_chart_daily_purchase_last_month">Daily Purchase (Last 1 Month)</string>
+    <string name="dashboard_chart_purchase_sales_12">Purchase &amp; Sales (Last 12 Months)</string>
+    <string name="dashboard_chart_series_sales">Sales</string>
+    <string name="dashboard_chart_series_purchase">Purchase</string>
+    <string name="dashboard_chart_series_received">Received</string>
+    <string name="dashboard_chart_series_payment">Payment</string>
+    <string name="dashboard_chart_received_payment_by">Received and Payment by %1$s</string>
+    <string name="dashboard_chart_ho_payment">Payment from Head Office to Branch</string>
+    <string name="dashboard_chart_empty">No figures for this period yet.</string>
 </resources>

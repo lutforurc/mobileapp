@@ -970,4 +970,16 @@
     <string name="unit_sale_nominee_not_100">প্রত্যেক নমিনির অংশ আছে, তাই মোট ১০০%% হতে হবে — এখন মোট %1$s%%।</string>
     <string name="lpg_opening_row">প্রারম্ভিক</string>
     <string name="lpg_actions">অ্যাকশন</string>
+    <string name="dashboard_chart_daily_sales_range">দৈনিক বিক্রয় (%1$s – %2$s)</string>
+    <string name="dashboard_chart_daily_sales_last_month">দৈনিক বিক্রয় (গত ১ মাস)</string>
+    <string name="dashboard_chart_daily_purchase_range">দৈনিক ক্রয় (%1$s – %2$s)</string>
+    <string name="dashboard_chart_daily_purchase_last_month">দৈনিক ক্রয় (গত ১ মাস)</string>
+    <string name="dashboard_chart_purchase_sales_12">ক্রয় ও বিক্রয় (গত ১২ মাস)</string>
+    <string name="dashboard_chart_series_sales">বিক্রয়</string>
+    <string name="dashboard_chart_series_purchase">ক্রয়</string>
+    <string name="dashboard_chart_series_received">প্রাপ্তি</string>
+    <string name="dashboard_chart_series_payment">পরিশোধ</string>
+    <string name="dashboard_chart_received_payment_by">%1$s এর আদায় ও পরিশোধ</string>
+    <string name="dashboard_chart_ho_payment">প্রধান কার্যালয় থেকে শাখায় পরিশোধ</string>
+    <string name="dashboard_chart_empty">এই সময়ের কোনো হিসাব এখনো নেই।</string>
 </resources>

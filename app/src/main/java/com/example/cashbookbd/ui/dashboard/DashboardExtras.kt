@@ -45,8 +45,8 @@ import java.util.Calendar
 
 /*
  * The web's dashboard cards the app did not draw yet, and the Trading and Real
- * Estate dashboards (web components/modules/dashboard/). Chart cards are left
- * out by the owner's decision. Plain English literals: the app's Text
+ * Estate dashboards (web components/modules/dashboard/). The chart cards are
+ * in DashboardCharts.kt. Plain English literals: the app's Text
  * translates them through assets/i18n_bn.json.
  */
 
@@ -99,22 +99,25 @@ data class DashboardExtras(
     val realEstate: JsonObject? = null,
     /** The trading / real-estate payload has answered (or failed). */
     val settled: Boolean = false,
+    /** The chart cards' payloads (DashboardCharts.kt). */
+    val charts: DashboardChartData = DashboardChartData(),
 )
 
 /**
- * The widget lists, in the web's order (no chart cards). The ids are the web's,
+ * The widget lists, in the web's order, chart cards included. The ids are the web's,
  * so Roles -> Dashboard Cards and the saved layout read the same here.
  */
 internal object DashboardExtraWidgets {
     /** Added to the normal dashboard (web ComputerAccessories.tsx:49-68). */
     val normalExtra = listOf("all-branches", "summary-range", "inter-branch-transfers", "payable-aging", "stock-value", "installments")
 
-    /** Web TradingDashboard.tsx:99-129, charts left out. */
+    /** Web TradingDashboard.tsx:99-130, the three chart cards last. */
     val trading = listOf(
         "all-branches", "kpi-row", "stock-value", "stock-qty", "stock-lines", "stock-dead", "money-asleep",
         "profit-sales", "profit-cogs", "profit-variance", "profit-gross", "profit-margin",
         "dues-balance", "dues-balance-range", "inter-branch-transfers", "dues-receivable", "dues-payable", "dues-net",
         "top-profit", "top-sales", "top-sales-value", "top-purchase", "top-purchase-value",
+        "daily-sales", "daily-purchase", "monthly-purchase-sales",
     )
 
     /** Web RealEstateDashboard.tsx REAL_ESTATE_DASHBOARD_WIDGETS. */
@@ -169,6 +172,10 @@ internal object DashboardExtraWidgets {
         "projects" -> "Project by Project"
         "collection" -> "Money taken this month"
         "balance" -> "Cash Book"
+        "daily-sales" -> "Daily Sales Chart"
+        "daily-purchase" -> "Daily Purchase Chart"
+        "monthly-purchase-sales" -> "Monthly Purchase Sales Chart"
+        "charts" -> "Charts"
         else -> null
     }
 }

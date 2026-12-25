@@ -434,6 +434,13 @@ private fun DashboardContent(
                     }
                     return@forEach
                 }
+                // The chart cards, on the shop, Trading and construction dashboards.
+                in DashboardChartWidgets.all -> {
+                    if (allowsWeb(id)) {
+                        chartWidget(id, extras.charts, dashboard.branchName)?.let { item(key = id) { it() } }
+                    }
+                    return@forEach
+                }
                 // The Balance Summary card under its Trading and Real Estate ids.
                 "dues-balance", "balance" -> {
                     if (allowsWeb(id)) item { SummarySection(dashboard, summary) }

@@ -86,8 +86,8 @@ import kotlinx.coroutines.launch
  * the web's `CashReceivedIndex`/`CashPaymentIndex`. The branch picks the
  * variant —
  *
- *  - Head Office (business type 1; for payments a `branch_types_id` of 1 also
- *    forces it): a branch dropdown; the batch posts wrapped in branch/project
+ *  - Head Office (received: `business_type_id` 1; payment: `branch_types_id` 1,
+ *    each the web index's own rule): a branch dropdown; the batch posts wrapped in branch/project
  *    meta to `accounts/received|payment`.
  *  - Trading (inventory system 4): a "Select Order (Optional)" picker; each
  *    line carries the linked order; posts to `trading/cash/received|payment`.
@@ -177,8 +177,14 @@ fun cashVoucherVariant(spec: CashVoucherSpec, settings: Settings?): CashVoucherV
     // General screen with the tiles figures, set once the tiles check runs.
     cashVoucherPreferredVariant(spec, settings) == "trading" -> CashVoucherVariant.TRADING
     cashVoucherPreferredVariant(spec, settings) in setOf("general", "tiles") -> CashVoucherVariant.GENERAL
-    // No Head Office pick on mobile: a voucher always posts to the user's own
-    // branch, so the "Select Branch" form is never chosen here.
+    // Head Office is a branch role, not an inventory system, so it wins over
+    // the inventory-system map below. Each index keys it its own way, as on
+    // the web: CashReceivedIndex on business_type_id, CashPaymentIndex on
+    // branch_types_id.
+    spec.branchTypeForcesHeadOffice && settings?.branchTypesId == HEAD_OFFICE_BRANCH_TYPES_ID ->
+        CashVoucherVariant.HEAD_OFFICE
+    !spec.branchTypeForcesHeadOffice && settings?.businessTypeId == HEAD_OFFICE_BUSINESS_TYPE_ID ->
+        CashVoucherVariant.HEAD_OFFICE
     // The web indexes pick Trading from the branch's *inventory system* (4);
     // electronics (2) / construction (3) fall through to General.
     settings?.inventorySystemId == TRADING_INVENTORY_SYSTEM_ID -> CashVoucherVariant.TRADING
@@ -433,7 +439,9 @@ class CashVoucherViewModel(
     private fun loadBranches() {
         _uiState.update { it.copy(isBranchesLoading = true, branchesError = null) }
         viewModelScope.launch {
-            when (val result = reportRepository.getBranches()) {
+            // The web's Head Office form asks for the protected-branch list
+            // without the own-company scope (getDdlProtectedBranch()).
+            when (val result = reportRepository.getBranches(ownCompany = false)) {
                 is Resource.Success -> _uiState.update { state ->
                     state.copy(
                         isBranchesLoading = false,
@@ -720,7 +728,10 @@ class CashVoucherViewModel(
                         // The voucher just written, for the View voucher popup.
                         savedVoucherNo = com.example.cashbookbd.data.repository.savedVoucherNo(result.data),
                         lines = emptyList(),
-                        account = null,
+                        // Head Office keeps the account and the branch for
+                        // the next voucher, as the web's form does; the
+                        // other variants start from a fresh search.
+                        account = if (state.variant == CashVoucherVariant.HEAD_OFFICE) it.account else null,
                         order = null,
                         trackedProduct = null,
                         remarks = "",

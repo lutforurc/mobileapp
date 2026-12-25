@@ -173,6 +173,7 @@ class DashboardViewModel(
                     _uiState.update { it.copy(extras = it.extras.copy(realEstate = p, settled = true)) }
                 }
             }
+            loadCharts(state, ex, branch) { path, params -> read(path, params) }
             val cash = read("dashboard/cash-book", ranged)
             _uiState.update { it.copy(extras = it.extras.copy(cash = cash)) }
             if (ex.isHeadOffice) {
@@ -194,7 +195,41 @@ class DashboardViewModel(
         }
     }
 
-    /** The widget ids this dashboard can arrange (mobile has no chart cards). */
+    /**
+     * The chart cards' payloads, as the web asks for them. Shop dashboards
+     * read `dashboard/branch/monthly-purchase-sales` with the page's range
+     * (the two daily charts follow it) and the branch; construction reads the
+     * head office's payment chart or the branch's own, 12 months each.
+     */
+    private suspend fun loadCharts(
+        state: DashboardUiState,
+        ex: DashboardExtras,
+        branch: String,
+        read: suspend (String, Map<String, String>) -> com.google.gson.JsonObject?,
+    ) {
+        val charts = when {
+            state.cardsKey == "real-estate" -> return
+            state.cardsKey == "construction" -> if (ex.isHeadOffice) {
+                DashboardChartData(
+                    transaction = read("dashboard/head-office/payment/transaction-chart-data", mapOf("month" to "12", "branch" to "")),
+                    transactionIsHeadOffice = true,
+                )
+            } else {
+                DashboardChartData(
+                    transaction = read("dashboard/branch/transaction-chart-data", mapOf("month" to "12", "branch" to branch)),
+                )
+            }
+            else -> DashboardChartData(
+                purchaseSales = read(
+                    "dashboard/branch/monthly-purchase-sales",
+                    mapOf("from" to ex.range.from, "to" to ex.range.to, "branch_id" to branch),
+                ),
+            )
+        }
+        _uiState.update { it.copy(extras = it.extras.copy(charts = charts)) }
+    }
+
+    /** The widget ids this dashboard can arrange, chart cards included. */
     fun declaredWidgets(): List<String> = declaredFor(_uiState.value)
 
     /** The web's widget lists per dashboard, less what this user cannot be shown. */
@@ -204,10 +239,11 @@ class DashboardViewModel(
             state.cardsKey == "real-estate" -> DashboardExtraWidgets.realEstate
             // The KPI band is arrangeable here too now that construction has its
             // own two tiles — the web put it at the head of its list (863f16b).
-            isConstruction -> listOf("all-branches", "kpi-row", "summary", "summary-range", "inter-branch-transfers", "top-purchase", "receive-details")
+            isConstruction -> listOf("all-branches", "kpi-row", "summary", "summary-range", "inter-branch-transfers", "top-purchase", "receive-details", "charts")
             else -> listOf(
                 "all-branches", "kpi-row", "summary", "summary-range", "inter-branch-transfers", "due-aging",
                 "payable-aging", "low-stock", "stock-value", "installments", "top-sales", "top-purchase",
+                "daily-sales", "daily-purchase", "monthly-purchase-sales",
             )
         }
         return all.filter {
