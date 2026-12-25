@@ -86,8 +86,8 @@ import kotlinx.coroutines.launch
  * the web's `CashReceivedIndex`/`CashPaymentIndex`. The branch picks the
  * variant —
  *
- *  - Head Office (received: `business_type_id` 1; payment: `branch_types_id` 1,
- *    each the web index's own rule): a branch dropdown; the batch posts wrapped in branch/project
+ *  - Head Office (`business_type_id` 1 or `branch_types_id` 1, on both screens
+ *    by the owner's decision): a branch dropdown; the batch posts wrapped in branch/project
  *    meta to `accounts/received|payment`.
  *  - Trading (inventory system 4): a "Select Order (Optional)" picker; each
  *    line carries the linked order; posts to `trading/cash/received|payment`.
@@ -167,9 +167,8 @@ object CashVoucherForms {
 
 /**
  * How the current branch's settings pick this form's variant (web index logic).
- * The two indexes key Head Office differently — CashPaymentIndex on the branch
- * *type* only, CashReceivedIndex on the *business* type only — so each spec
- * applies exactly its own web rule, never both.
+ * Head Office opens on both screens when either `branch_types_id` or
+ * `business_type_id` is 1 (owner's decision; the web checks one field each).
  */
 fun cashVoucherVariant(spec: CashVoucherSpec, settings: Settings?): CashVoucherVariant = when {
     // Branch Setup -> Forms Setup wins over everything below (web
@@ -178,12 +177,12 @@ fun cashVoucherVariant(spec: CashVoucherSpec, settings: Settings?): CashVoucherV
     cashVoucherPreferredVariant(spec, settings) == "trading" -> CashVoucherVariant.TRADING
     cashVoucherPreferredVariant(spec, settings) in setOf("general", "tiles") -> CashVoucherVariant.GENERAL
     // Head Office is a branch role, not an inventory system, so it wins over
-    // the inventory-system map below. Each index keys it its own way, as on
-    // the web: CashReceivedIndex on business_type_id, CashPaymentIndex on
-    // branch_types_id.
-    spec.branchTypeForcesHeadOffice && settings?.branchTypesId == HEAD_OFFICE_BRANCH_TYPES_ID ->
-        CashVoucherVariant.HEAD_OFFICE
-    !spec.branchTypeForcesHeadOffice && settings?.businessTypeId == HEAD_OFFICE_BUSINESS_TYPE_ID ->
+    // the inventory-system map below. The web's two indexes each check only
+    // one field (received: business_type_id, payment: branch_types_id); by the
+    // owner's decision the app opens Head Office on both screens when either
+    // field marks the branch as Head Office.
+    settings?.branchTypesId == HEAD_OFFICE_BRANCH_TYPES_ID ||
+        settings?.businessTypeId == HEAD_OFFICE_BUSINESS_TYPE_ID ->
         CashVoucherVariant.HEAD_OFFICE
     // The web indexes pick Trading from the branch's *inventory system* (4);
     // electronics (2) / construction (3) fall through to General.
