@@ -193,13 +193,13 @@
   "approval-audit": {
     "title": "অনুমোদনের অডিট",
     "module": "Approval",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কে, কখন, কোন উপস্থিতি বা ভাউচারে কী সিদ্ধান্ত দিয়েছে তার ইতিহাস।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
-      { "heading": "অডিট", "menu": "Admin → Daily Control → Approval Center → Audit History", "steps": ["From, To, Branch/Project ও Action নির্বাচন করুন; Search করুন।", "Action At, Attendance Date, Employee, Branch/Project, Action, Action By ও Remarks দেখা যায়।", "Print বা Excel দিয়ে তালিকা নিন।"] },
+      { "heading": "অডিট", "menu": "Admin → Daily Control → Approval Center → Audit History", "steps": ["From, To, Branch/Project ও Action নির্বাচন করুন; Search করুন।", "Action At, Attendance Date, Employee, Branch/Project, Action, Action By ও Remarks দেখা যায়।", "Print বা Excel দিয়ে তালিকা নিন।", "Print-এর পাশে Font-এ লেখার আকার দেওয়া যায় (খালি রাখলে আগের মাপে)। Print-এ এখন দেখানো পাতার সারিগুলোই আসে — বেশি সারি ছাপতে Per Page বাড়িয়ে নিন।"] },
       { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — এখান থেকে অনুমোদন বদলানো যায় না; বদলাতে Approval Center-এ যান।" }
     ]
   },

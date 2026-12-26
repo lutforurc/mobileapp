@@ -281,5 +281,390 @@
       { "heading": "সাজানো", "menu": "Admin → Platform → Website Templates → Edit", "steps": ["Template-এ Name ও Description লিখুন।", "Theme-এ Heading font, Body font ও Corner radius নির্বাচন করুন।", "Pages-এ Title ও Slug দিয়ে পৃষ্ঠা যোগ করুন, Add a section দিয়ে অংশ বসান।", "Preview (draft)-এ দেখে নিন।"] },
       { "heading": "সতর্কতা", "warning": "Preview শুধু খসড়া দেখায়; প্রকাশ করতে তালিকায় Publish করতে হবে। কোনো পৃষ্ঠা না বাছলে No page selected দেখায়।" }
     ]
+  },
+  "server-tenants": {
+    "title": "টেন্যান্ট",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "কোন ঠিকানা (ডোমেইন) কোন ক্লায়েন্টের ডাটাবেস খোলে, তার তালিকা। এখান থেকে নতুন ঠিকানা যোগ, বদল, বন্ধ ও চালু করা এবং প্রতিটি ক্লায়েন্টের প্ল্যান ও পাঠানো টাকা সামলানো যায়। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "Server Management মেনু আসে শুধু প্ল্যাটফর্মের মালিকের অ্যাডমিন সাইটে; কে তথ্য দেখতে পাবে তা সার্ভার আবার যাচাই করে।"
+        ]
+      },
+      {
+        "heading": "তালিকা",
+        "menu": "Server Management → Tenants",
+        "steps": [
+          "ঘরগুলো: #, Domain, Database, Note, Status ও Action।",
+          "Domain-এর নিচে ছোট চিহ্ন বলে দেয় ঠিকানাটি কিসের: Admin (মালিকের নিজের সাইট), Web (accounts দিয়ে শুরু হওয়া ঠিকানা, ব্রাউজারের জন্য) বা Mobile API (মোবাইল অ্যাপ যে ঠিকানায় যায়)।",
+          "একই ক্লায়েন্টের ওয়েব ও মোবাইল অ্যাপের দুই ঠিকানা একই রঙে দেখা যায়, কারণ রঙ আসে ডাটাবেসের নাম থেকে।",
+          "Domain-এ চাপলে ঠিকানাটি নতুন ট্যাবে খোলে।",
+          "Status-এ On বা Off দেখা যায়; বন্ধ ক্লায়েন্টের সারি ফিকে দেখায়।",
+          "উপরের ঘোরানো তীরের বোতাম চাপলে তালিকা আবার আনা হয়।"
+        ]
+      },
+      {
+        "heading": "নতুন টেন্যান্ট যোগ করা",
+        "menu": "Server Management → Tenants → Add Tenant",
+        "steps": [
+          "Add Tenant চাপুন।",
+          "Domain লিখুন (যেমন accounts-abc.cashbookbd.com), Database name লিখুন, আর Note-এ ক্লায়েন্টের নাম লিখুন। Domain ও Database name ছাড়া জমা হয় না।",
+          "Add চাপুন। Cancel চাপলে, জানালার বাইরে চাপলে বা Esc চাপলে জানালা বন্ধ হয়।",
+          "ডাটাবেস আগে তৈরি থাকতে হবে। DNS, nginx ও SSL এখান থেকে ঠিক হয় না; সেগুলো সার্ভারে আলাদা করে করতে হয়। নতুন ডাটাবেস তৈরি করতে পারেন Server Management → Server Health-এর \"Create a new tenant database from a reference\" অংশ থেকে।"
+        ]
+      },
+      {
+        "heading": "বদলানো",
+        "menu": "Server Management → Tenants → Edit",
+        "steps": [
+          "সারির Edit চাপুন; Edit Tenant জানালায় Domain, Database name বা Note বদলে Update চাপুন।"
+        ]
+      },
+      {
+        "heading": "বন্ধ ও চালু করা",
+        "menu": "Server Management → Tenants → Switch off",
+        "steps": [
+          "Switch off চাপলে নিশ্চিত করার জানালা আসে (Switch off tenant); আবার Switch off চাপলে বন্ধ হয়। বন্ধ ক্লায়েন্টের ব্যবহারকারীরা আর সাইন ইন করতে পারেন না।",
+          "বন্ধ সারিতে Switch on চাপলে সাথে সাথে আবার চালু হয়।",
+          "টেন্যান্ট মোছার কোনো ব্যবস্থা নেই; দরকার না থাকলে বন্ধ করে রাখুন।",
+          "Admin ঠিকানার সারিতে Plan ও Switch off বোতাম থাকে না; মালিকের নিজের প্ল্যান Subscription পাতায়।"
+        ]
+      },
+      {
+        "heading": "প্ল্যান বসানো",
+        "menu": "Server Management → Tenants → Plan",
+        "steps": [
+          "সারির Plan চাপুন; \"Plan — ঠিকানা\" জানালা খোলে।",
+          "Company তালিকা থেকে ক্লায়েন্টের কোম্পানি নির্বাচন করুন। নিচে Now: লেখায় এখনকার প্ল্যান, অবস্থা ও শেষ তারিখ দেখা যায় (না থাকলে no subscription)। ফর্মে এখনকার তথ্যই বসানো থাকে।",
+          "Plan ও Status নির্বাচন করুন, Start date ও End date দিন, দরকারে Note লিখুন। Plan ও End date ছাড়া জমা হয় না।",
+          "Status: active ও trialing-এ পুরো ব্যবহার চলে; pending payment-এ শুধু বিলিংয়ের পাতা খোলে; expired, suspended ও cancelled-এ ব্যবহার বন্ধ থাকে। trialing দিলে End date-ই ট্রায়ালের শেষ দিন ধরা হয়।",
+          "হাতে টাকা পেয়ে থাকলে Money received-এ পরিমাণ লিখুন, Method (cash, bkash, nagad বা bank) নির্বাচন করুন, Reference-এ Trx ID লিখুন। পরিমাণ ফাঁকা থাকলে কোনো টাকা লেখা হয় না।",
+          "Save plan চাপুন। Close চাপলে জানালা বন্ধ হয়।"
+        ]
+      },
+      {
+        "heading": "অপেক্ষায় থাকা টাকা",
+        "menu": "Server Management → Tenants → Plan → Waiting payments",
+        "steps": [
+          "Waiting payments অংশে কোম্পানি যে টাকা পাঠিয়ে অনুমোদনের অপেক্ষায় আছে তা দেখা যায়: কোম্পানি, পরিমাণ, প্ল্যান, কত মাস, পদ্ধতি, ট্রানজেকশন আইডি ও পাঠানোর নম্বর। না থাকলে None. লেখা থাকে।",
+          "Approve বা Reject চাপুন, তারপর নিশ্চিত করুন। Approve করলে জানালা বন্ধ হয়; Reject করলে তালিকা আবার আনা হয়।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "Switch off করলে সেই ক্লায়েন্টের সব ব্যবহারকারী সাথে সাথে সাইন ইন হারান। ভুল Database name দিলে ঠিকানাটি অন্য ক্লায়েন্টের ডাটাবেস খুলতে পারে; জমা দেওয়ার আগে মিলিয়ে নিন।"
+      }
+    ]
+  },
+  "server-billing": {
+    "title": "বিলিং (সব ক্লায়েন্ট)",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "সব ক্লায়েন্টের সব কোম্পানির প্ল্যান এক জায়গায়: কার মেয়াদ চলছে, কার শেষ হতে চলেছে, কার শেষ হয়ে গেছে আর কে টাকা পাঠিয়ে অপেক্ষায় আছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "কার্ড",
+        "menu": "Server Management → Billing",
+        "steps": [
+          "উপরের কার্ড: Companies, Running, Ending soon, Lapsed, Waiting payments ও Received this month (এই মাসে পাওয়া মোট টাকা)।",
+          "কার্ডে চাপলে তার ট্যাব খোলে: Companies ও Running চাপলে All, Received this month চাপলে History।"
+        ]
+      },
+      {
+        "heading": "ট্যাব",
+        "menu": "Server Management → Billing",
+        "steps": [
+          "All: সব কোম্পানি।",
+          "Ending soon: কয়েক দিনের মধ্যে মেয়াদ শেষ হবে; কত দিন, তা তালিকার উপরের ছোট লেখায় থাকে।",
+          "Lapsed: শেষ তারিখ পার হয়েছে, অথবা সাবস্ক্রিপশন চালু নেই।",
+          "Payments: কোম্পানি টাকা পাঠিয়েছে, আপনার অনুমোদনের অপেক্ষায়।",
+          "History: অনুমোদিত ও হাতে লেখা টাকা।",
+          "Monthly: মাস অনুযায়ী Month, Payments ও Total; নতুন মাস আগে।"
+        ]
+      },
+      {
+        "heading": "কোম্পানির ঘরগুলো",
+        "steps": [
+          "Company (নিচে ফোন নম্বর), Client, Plan, State, Ends, Waiting payment, Contact ও Action।",
+          "State: Running, Ending soon, Lapsed অথবা No plan।",
+          "Ends-এ শেষ তারিখ, নিচে কত দিন বাকি (today, বা পার হলে \"days over\")।",
+          "Waiting payment-এ অপেক্ষার টাকা ও বন্ধনীতে কয়টি।",
+          "Contact-এর দুই বোতামে ফোন করা যায় ও WhatsApp খোলে; 0 দিয়ে শুরু নম্বরের আগে WhatsApp-এর জন্য 88 বসানো হয়।",
+          "Action-এর Plan চাপলে Tenants পাতার মতোই প্ল্যানের জানালা খোলে, এই কোম্পানি নির্বাচিত থাকে; জানালা বন্ধ করলে তালিকা আবার আনা হয়।"
+        ]
+      },
+      {
+        "heading": "টাকার রসিদ",
+        "menu": "Server Management → Billing → History → Print",
+        "steps": [
+          "History-র ঘর: Paid on, Company, Client, Plan, Amount, Method, Reference ও Receipt।",
+          "Receipt-এর Print চাপলে নতুন জানালায় রসিদ খোলে: Receipt no, Date, Received from, Phone, Plan, Months, Method, Reference ও Amount। সেখান থেকে ছাপুন বা PDF হিসেবে রাখুন।",
+          "জানালা না খুললে ব্রাউজারে এই সাইটের পপ-আপ চালু করুন।"
+        ]
+      },
+      {
+        "heading": "খোঁজা ও ডাউনলোড",
+        "steps": [
+          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
+          "Excel চাপলে খোলা ট্যাবের (খোঁজার পরে যা থাকে) সারি একটি CSV ফাইলে নামে, যা Excel বাংলাসহ খোলে। Action ও Receipt ঘর ফাইলে থাকে না।",
+          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।"
+        ]
+      },
+      {
+        "heading": "মেয়াদ শেষের SMS",
+        "menu": "Server Management → Billing → Expiry SMS",
+        "steps": [
+          "Expiry SMS অংশের পাশে ON বা OFF দেখা যায়। Switch on চাপলে নিশ্চিত করতে হয়; Switch off চাপলে সাথে সাথে বন্ধ হয়।",
+          "চালু থাকলে প্রতিদিন সকাল ১০টায়, মেয়াদ শেষের ৭ দিন আগে, ১ দিন আগে ও শেষ দিনে কোম্পানিকে SMS যায়।",
+          "বার্তার ঘরে লেখা বদলান (সর্বোচ্চ ৫০০ অক্ষর); {company}, {date} ও {days} নিজে থেকে বসে যায়। তারপর Save message চাপুন।",
+          "Due today-তে দেখা যায় আজ কয়টি কোম্পানিকে SMS যাবে ও তাদের নাম।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "প্রতিটি SMS-এ SMS ব্যালান্স খরচ হয়। Expiry SMS চালু করার আগে বার্তার লেখা দেখে নিন।"
+      }
+    ]
+  },
+  "server-announcements": {
+    "title": "সব ক্লায়েন্টে ঘোষণা",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "একটি বার্তা একসাথে সব ক্লায়েন্টের সব ব্যবহারকারীর নোটিফিকেশন ঘণ্টায় পাঠানো ও পাঠানো বার্তা তুলে নেওয়া। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "নতুন ঘোষণা পাঠানো",
+        "menu": "Server Management → Announcements → New announcement",
+        "steps": [
+          "Title (সর্বোচ্চ ২০০ অক্ষর) ও Message (সর্বোচ্চ ২০০০ অক্ষর) লিখুন; দুটি ছাড়া পাঠানো যায় না।",
+          "Colour নির্বাচন করুন: info, success, warning বা danger।",
+          "দরকারে Show until (optional)-এ তারিখ দিন, কোন দিন পর্যন্ত বার্তাটি দেখাবে।",
+          "Send to all চাপুন, নিশ্চিত করার জানালায় Send চাপুন।"
+        ]
+      },
+      {
+        "heading": "পাঠানো ঘোষণা",
+        "menu": "Server Management → Announcements → Sent",
+        "steps": [
+          "Sent অংশে প্রতিটি ঘোষণার রঙ, শিরোনাম, বার্তা, পাঠানোর সময় ও কয়টি ক্লায়েন্টে গেছে (client(s)) দেখা যায়।",
+          "Remove চাপলে, নিশ্চিত করার পর, ঘোষণাটি সব ক্লায়েন্ট থেকে তুলে নেওয়া হয়।",
+          "Refresh চাপলে তালিকা আবার আনা হয়।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "ঘোষণা সব ক্লায়েন্টের সব ব্যবহারকারীর কাছে যায়; পাঠানোর আগে বানান ও তারিখ দেখে নিন।"
+      }
+    ]
+  },
+  "server-user-activity": {
+    "title": "ব্যবহারকারীর কার্যকলাপ (সব ক্লায়েন্ট)",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "সব ক্লায়েন্টের ব্যবহারকারী, কোম্পানি ও কাস্টমার পোর্টালের সাইন ইন এক জায়গায়: কে এখন চালু, কে আজ এসেছে, কে এন্ট্রি কমিয়েছে আর কোথায় সন্দেহজনক সাইন ইনের চেষ্টা হয়েছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "কার্ড",
+        "menu": "Server Management → User Activity",
+        "steps": [
+          "উপরের কার্ড: Live now, Active today, Total users, Clients, Companies, Idle companies, On mobile app today, On web today ও Customers today।",
+          "কার্ডে চাপলে তার ট্যাব খোলে।"
+        ]
+      },
+      {
+        "heading": "ব্যবহারকারীর ট্যাব",
+        "steps": [
+          "Live: শেষ কয়েক মিনিটে চালু ছিলেন (কত মিনিট, তা উপরের ছোট লেখায়)। Active today: আজ এসেছেন। Users: সবাই। Mobile app today ও Web today: আজ অ্যাপ বা ওয়েব থেকে এসেছেন।",
+          "ঘর: User (চালু থাকলে নামের পাশে সবুজ বিন্দু), Client, Company, Branch, From, Last activity, Phone / Email ও Action।",
+          "From-এ দেখা যায় Mobile app, Web অথবা Web (phone) (ফোনের ব্রাউজার)।",
+          "Action-এর Log out চাপলে, নিশ্চিত করার পর, ব্যবহারকারী সব যন্ত্র থেকে সাইন আউট হন।",
+          "Login log: প্রতিটি সাইন ইনের User, Client, From, Result, Time, IP ও Device।"
+        ]
+      },
+      {
+        "heading": "কাস্টমার পোর্টালের ট্যাব",
+        "steps": [
+          "Customers today: আজ চালু কাস্টমার; এখন চালু যাঁরা তাঁরা উপরে। Customers: যাঁরা কখনো কাস্টমার পোর্টালে সাইন ইন করেছেন।",
+          "ঘর: Customer, Client, Company, From (নিচে যন্ত্রের নাম), Signed in, Last login, Last activity, Logins (30 days), Phone ও Action।",
+          "Signed in-এ দেখা যায় কয়টি যন্ত্রে সাইন ইন আছে, Signed out, অথবা Portal off (পোর্টাল বন্ধ)।",
+          "সাইন ইন থাকলে Action-এর Log out চাপুন; নিশ্চিত করার পর কাস্টমার সব যন্ত্রে পোর্টাল থেকে সাইন আউট হন।",
+          "Customer logins: প্রতিটি সফল ও ফিরিয়ে দেওয়া সাইন ইন। Result-এ Success বা Failed, নিচে কারণ (No such customer, Wrong password, Portal off)। Left-এ কখন বেরিয়েছেন ও কেন (Logged out, Signed out by owner, Access removed), অথবা Still signed in।"
+        ]
+      },
+      {
+        "heading": "ক্লায়েন্ট ও কোম্পানির ট্যাব",
+        "steps": [
+          "Clients: প্রতিটি ক্লায়েন্টের Users, Live now, Active today ও Last activity। কোনো ক্লায়েন্টের তথ্য পড়া না গেলে Last activity ঘরে লাল লেখায় কারণ আসে।",
+          "Companies: ঘর Company, Client, Status, Entries (30 days), 30 days before, Last entry ও Contact। Status হলো Active, No entry অথবা Inactive।",
+          "Idle: বন্ধ, অথবা শেষ কয়েক দিনে কোনো ভাউচার এন্ট্রি নেই (কত দিন, তা উপরের ছোট লেখায়)।",
+          "Falling: গত ৩০ দিনের এন্ট্রি তার আগের ৩০ দিনের অর্ধেকেরও কম। থেমে যাওয়ার আগে তাদের ফোন করুন।",
+          "Suspicious: ২৪ ঘণ্টায় একই নাম ও ঠিকানা থেকে ৫ বা তার বেশি ব্যর্থ সাইন ইন। ঘর Name tried, Client, Login (Customer বা Staff), IP, Tries ও Last try।"
+        ]
+      },
+      {
+        "heading": "খোঁজা ও ডাউনলোড",
+        "steps": [
+          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
+          "Excel চাপলে খোলা ট্যাবের সারি একটি CSV ফাইলে নামে, যা Excel বাংলাসহ খোলে।",
+          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।",
+          "Contact ও Phone / Email ঘরের বোতামে ফোন করা যায় ও WhatsApp খোলে।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "Log out চাপলে ব্যবহারকারী বা কাস্টমারের সব যন্ত্র থেকে একসাথে সাইন আউট হয়; আবার কাজ করতে তাঁকে নতুন করে সাইন ইন করতে হয়।"
+      }
+    ]
+  },
+  "server-health": {
+    "title": "সার্ভারের অবস্থা",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "সার্ভারের ডিস্ক, মেমোরি, লোড ও ডাটাবেসের অবস্থা, তার ইতিহাসের গ্রাফ, সব ডাটাবেসের তালিকা, টেন্যান্ট ডাটাবেসের টেবিল মেলানো ও নতুন টেন্যান্ট ডাটাবেস তৈরি, আর কোন ক্লায়েন্ট কত জায়গা নিচ্ছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "কে দেখতে পায়",
+        "steps": [
+          "Server Management মেনু আসে শুধু প্ল্যাটফর্মের মালিকের অ্যাডমিন সাইটে; কোন তথ্য দেখানো হবে তা সার্ভার আবার যাচাই করে।"
+        ]
+      },
+      {
+        "heading": "কার্ড",
+        "menu": "Server Management → Server Health",
+        "steps": [
+          "Disk, Memory, Swap, Load, Database ও Failed jobs — প্রতিটি কার্ডে রঙিন বিন্দুর পাশে লেখা থাকে OK, Warning বা Critical।",
+          "সীমা: ডিস্কে খালি ১৫%-এর কম হলে Warning, ৫%-এর কম হলে Critical। মেমোরিতে পাওয়া যাওয়ার মতো অংশ ১৫%-এর কম হলে Warning, ৭%-এর কম হলে Critical। সোয়াপ ২৫%-এর বেশি ব্যবহৃত হলে Warning, ৬০%-এর বেশি হলে Critical। প্রতি সিপিইউতে লোড ১-এর বেশি হলে Warning, ২-এর বেশি হলে Critical। ব্যর্থ কাজ ১টিও থাকলে Warning। Database কার্ডে সংযোগ সীমার ৭০%-এর বেশি হলে Warning, ৯০%-এর বেশি হলে Critical।",
+          "Database কার্ডে ডাটাবেসের ভার্সন, কয়টি সংযোগ চালু, সর্বোচ্চ কত ও সবচেয়ে বেশি কত হয়েছিল, আর ধীর কোয়েরির সংখ্যা দেখা যায়।",
+          "উপরে Read live at লেখায় শেষ পড়ার সময় থাকে। সংখ্যাগুলো পাতা খোলার সময় বা ঘোরানো তীরের বোতাম চাপার সময় সরাসরি পড়া হয়; নিজে নিজে হালনাগাদ হয় না।",
+          "যে ঘরের তথ্য এই যন্ত্র থেকে পড়া যায় না (যেমন Windows-এ মেমোরি), সেখানে Not available ও কারণ লেখা থাকে।"
+        ]
+      },
+      {
+        "heading": "ইতিহাসের গ্রাফ",
+        "menu": "Server Management → Server Health → History",
+        "steps": [
+          "History অংশে সিপিইউ, মেমোরি, সোয়াপ ও ডিস্কের ব্যবহার এবং প্রতি সিপিইউতে গড় লোড (১, ৫ ও ১৫ মিনিট) গ্রাফে দেখা যায়; তালিকা থেকে Last 1 day, Last 3 days, Last 7 days বা Last 14 days নির্বাচন করুন।",
+          "সার্ভারের মনিটর প্রতি ২০ মিনিটে একটি বিন্দু জমা রাখে; মনিটর চালু হওয়ার পর থেকে ইতিহাস জমে, তাই শুরুতে গ্রাফ ফাঁকা বা ছোট দেখাতে পারে। যে সময়ের তথ্য নেই সেখানে লাইনে ফাঁক থাকে।",
+          "গ্রাফের ওপর মাউস নিলে (মোবাইলে ছুঁলে) ঠিক সময় ও মান দেখা যায়। লাল ড্যাশ-দেওয়া আড়াআড়ি রেখাটি সতর্কতার সীমা (ডিস্ক ৮৫%, সোয়াপ ৭০%, মেমোরি ৯০%, লোড ২.০); সিপিইউ গ্রাফে কোনো সীমা নেই।"
+        ]
+      },
+      {
+        "heading": "ডাটাবেসের তালিকা",
+        "menu": "Server Management → Server Health → Databases",
+        "steps": [
+          "Databases অংশে এই সার্ভারের প্রতিটি ডাটাবেস: Database, Size (MB), Tables, Views, Triggers, Last write, Change (7 days), Largest tables ও Share of total। উপরে Total-এ মোট আকার।",
+          "যে ডাটাবেসে এই ইনস্টল যুক্ত তার পাশে This install চিহ্ন থাকে।",
+          "Size (MB), Tables, Last write ও Change (7 days) শিরোনামে চাপলে সাজানো যায় (শুরুতে আকার বড় থেকে ছোট)।",
+          "Last write-এ শেষ কবে লেখা হয়েছে; ১৪ দিনের বেশি কিছু না লেখা হলে quiet লেখা আসে।",
+          "Change (7 days)-এ গত ৭ দিনে আকার কত বাড়ল বা কমল; প্রায় ৭ দিনের তথ্য জমার আগে \"—\" থাকে। আকারের ১০%-এর বেশি বাড়লে উপরের তীরসহ সতর্কতার রঙ আসে।",
+          "আকার হলো ডিস্কের ফাইলের আকার, যা সার্ভারের মনিটর পড়ে; নিচের ছোট লেখায় শেষ পড়ার সময় থাকে। মনিটর না চললে শুধু এই ইনস্টলের ডাটাবেস দেখা যায়।"
+        ]
+      },
+      {
+        "heading": "টেন্যান্ট ডাটাবেস মেলানো",
+        "menu": "Server Management → Server Health → Tenant tables check",
+        "steps": [
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "Reference database তালিকা থেকে সেই ডাটাবেস নির্বাচন করুন, যার মতো বাকিগুলো হওয়া উচিত, তারপর Set as reference চাপুন। আগে থেকেই সেটি হলে বোতামে Saved as reference লেখা থাকে।",
+          "Compare tenant tables & columns চাপুন। প্রতিটি টেন্যান্ট ডাটাবেসের জন্য দেখা যায়: Database, Tables, Missing, Missing tables, Missing columns ও Column type differences (কলাম: যা আছে, বন্ধনীতে যা হওয়া উচিত)। সব মিললে Complete বা Same লেখা থাকে; পড়া না গেলে Not readable from this server।",
+          "শুধু রেফারেন্সে যা আছে তার সাথে মেলানো হয়; কোনো ডাটাবেসে রেফারেন্সের বাইরে বাড়তি যা আছে তা এই তালিকায় আসে না।"
+        ]
+      },
+      {
+        "heading": "নিরাপদ পরিবর্তন চালানো",
+        "menu": "Server Management → Server Health → Tenant tables check → Plan",
+        "steps": [
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "সারির Action-এ Plan চাপুন। পরিকল্পনায় তিন ভাগ আসে: Will be applied (যোগ করা ও তথ্য যাচাই করা ধরন বদল; কখনো কিছু মোছে না), Needs a person to look at (চালানো হয় না; প্রতিটি লাইনে কারণ লেখা) ও Only in … (শুধু সেই ডাটাবেসে আছে; যেমন আছে তেমনই থাকে)।",
+          "Apply … change(s) চাপুন; Apply schema changes জানালায় Apply চাপলে শুধু Will be applied ভাগটি চলে। মাঝপথে থামলে কয়টি চলেছে ও কেন থেমেছে তা বার্তায় আসে।",
+          "Needs a person to look at ভাগের কোনো লাইনে ফাঁকা (NULL) মানের কারণে আটকে থাকলে পাশে Set … NULL to 0 and apply বোতাম আসে। Fill empty values জানালায় Set to 0 and apply চাপলে সেই কলামের ফাঁকা মান 0 হয়ে যায়, তারপর কলামটি NOT NULL করা হয়।"
+        ]
+      },
+      {
+        "heading": "নতুন টেন্যান্ট ডাটাবেস তৈরি",
+        "menu": "Server Management → Server Health → Create a new tenant database from a reference",
+        "steps": [
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "\"Create a new tenant database from a reference\" লেখায় চাপলে অংশটি খোলে।",
+          "Database name (যেমন tenant_abc) ও Domain (যেমন accounts-abc.cashbookbd.com) লিখুন, Make it like থেকে যে ডাটাবেসের মতো বানাবেন তা নির্বাচন করুন, দরকারে Note (optional) লিখুন।",
+          "শুধু কাঠামো নয়, কোনো টেবিলের তথ্যও নিতে চাইলে \"Tables whose DATA is copied too\" ঘরে টেবিলের নাম কমা দিয়ে লিখুন; ফাঁকা রাখলে শুধু কাঠামো তৈরি হয়।",
+          "Create database চাপুন (Database name ও Domain না দিলে বোতাম চলে না), তারপর Create tenant database জানালায় Create চাপুন।",
+          "তৈরি হলে বার্তায় টেবিলের সংখ্যা ও কোন টেবিলের কত সারি নেওয়া হলো দেখা যায়, আর ঠিকানাটি Server Management → Tenants তালিকায় যোগ হয়। DNS, nginx ও SSL আলাদা করে ঠিক করতে হয়।"
+        ]
+      },
+      {
+        "heading": "আজকের প্রত্যাখ্যান",
+        "steps": [
+          "Refusals today অংশে আজকের প্রত্যাখ্যানের মোট সংখ্যা ও সবচেয়ে বেশি আসা বার্তাগুলো: Message, Route ও Hits। পুরো হিসাব Server Management → Refusal Counts-এ।"
+        ]
+      },
+      {
+        "heading": "ক্লায়েন্টের জায়গা",
+        "menu": "Server Management → Server Health → Space used by client",
+        "steps": [
+          "পাতার শেষে Space used by client তালিকায় প্রতিটি ক্লায়েন্টের Client, Database, Files ও Total আকার, পাশে দাগে তুলনা দেখা যায়।",
+          "Read at লেখায় শেষ পড়ার সময় থাকে; ঘোরানো তীরের বোতাম চাপলে আবার নতুন করে পড়া হয়।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "Apply ও Set to 0 and apply ডাটাবেস বদলায় এবং এখান থেকে ফেরানো যায় না; চালানোর আগে সেই ডাটাবেসের ব্যাকআপ নিন। Set to 0 and apply ক্লায়েন্টের তথ্যও বদলায়।"
+      }
+    ]
+  },
+  "server-refusal-counts": {
+    "title": "প্রত্যাখ্যানের হিসাব",
+    "module": "Admin",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "সিস্টেম কোন বার্তা দিয়ে কোন কাজ কত বার ফিরিয়ে দিয়েছে, তার হিসাব। কোন বার্তায় ব্যবহারকারীরা সবচেয়ে বেশি আটকাচ্ছেন তা বুঝতে কাজে লাগে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "sections": [
+      {
+        "heading": "তালিকা",
+        "menu": "Server Management → Refusal Counts",
+        "steps": [
+          "ঘরগুলো: Message, Route (কোন পথে এসেছে), Hits (কত বার) ও Last seen (শেষবার কখন)।",
+          "খোঁজার ঘরে লিখে Search চাপুন; ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়।",
+          "নিচে Total-এ মোট সংখ্যা; Previous ও Next চেপে পাতা বদলান।"
+        ]
+      },
+      {
+        "heading": "কাজে লাগানো",
+        "steps": [
+          "যে বার্তা সবচেয়ে বেশি আসে, সেটির ব্যাখ্যা বা সমাধান আগে ঠিক করুন।",
+          "ক্লায়েন্টরা যে সমস্যা নিজে জানান, তা দেখা যায় Admin → Platform → Problem Reports-এ; আজকের সংক্ষেপ Server Management → Server Health-এর Refusals today অংশে।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "এই পাতা শুধু দেখার জন্য; এখান থেকে কিছু বদলায় না।"
+      }
+    ]
   }
 }

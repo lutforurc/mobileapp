@@ -28,24 +28,24 @@
   "product-in-reasons": {
     "title": "পণ্য ঢোকার কারণ",
     "module": "Inventory",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "পণ্য ঢোকানোর কারণের নিজস্ব ছোট তালিকা; কোন কারণে নাম জিজ্ঞাসা করবে তাও এখানে ঠিক হয়।",
     "sections": [
-      { "heading": "কারণ যোগ ও বদল", "menu": "Branch Transfer → Product In → In Reasons", "steps": ["Reason লিখুন (যেমন গুদামে হিসাব করে পাওয়া গেছে) ও Order দিন।", "This one asks who it came from চালু করলে ওই কারণের এন্ট্রিতে Came from লাগবে।", "Add / Update চাপুন; Sl, Reason, Asks for a name, Order, Offered ও Action দেখা যায়।"] },
+      { "heading": "কারণ যোগ ও বদল", "menu": "Branch Transfer → Product In → In Reasons", "steps": ["Reason ঘরে ইংরেজি নাম লিখুন (যেমন Found in stock count), তারপর ঘরের পাশের EN | বাংলা বোতামে বাংলা চেপে বাংলা নাম লিখুন (যেমন গুদামে হিসাব করে পাওয়া গেছে)। Order দিন। Language Setup-এ বাংলা চালু না থাকলে শুধু ইংরেজি ঘর দেখায়। বাংলা নাম ঐচ্ছিক — অ্যাপ বাংলায় থাকলে তালিকা, রিপোর্ট ও স্লিপে বাংলা নাম দেখায়, না থাকলে ইংরেজি।", "This one asks who it came from চালু করলে ওই কারণের এন্ট্রিতে Came from লাগবে।", "Add / Update চাপুন; Sl, Reason, Asks for a name, Order, Offered ও Action দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "একবার ব্যবহার হওয়া কারণ মোছা হয় না — Offered = Retired হয়ে নতুন এন্ট্রিতে আর আসে না, পুরনো রশিদ অক্ষত থাকে।" }
     ]
   },
   "product-out-reasons": {
     "title": "পণ্য বের হওয়ার কারণ",
     "module": "Inventory",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "পণ্য বের হওয়ার কারণের তালিকা; কোন কারণে ফেরত কোথায় গেল জিজ্ঞাসা করবে তাও এখানে ঠিক হয়।",
     "sections": [
-      { "heading": "কারণ যোগ ও বদল", "menu": "Branch Transfer → Product Out → Out Reasons", "steps": ["Reason লিখুন (যেমন ভেঙে গেছে) ও Order দিন।", "This one asks who it went back to চালু করলে ওই কারণের এন্ট্রিতে Went back to লাগবে।", "Add / Update চাপুন; তালিকায় Sl, Reason, Asks for a name, Order ও Offered দেখা যায়।"] },
+      { "heading": "কারণ যোগ ও বদল", "menu": "Branch Transfer → Product Out → Out Reasons", "steps": ["Reason ঘরে ইংরেজি নাম লিখুন (যেমন Broken), তারপর ঘরের পাশের EN | বাংলা বোতামে বাংলা চেপে বাংলা নাম লিখুন (যেমন ভেঙে গেছে)। Order দিন। Language Setup-এ বাংলা চালু না থাকলে শুধু ইংরেজি ঘর দেখায়। বাংলা নাম ঐচ্ছিক — অ্যাপ বাংলায় থাকলে তালিকা, রিপোর্ট ও স্লিপে বাংলা নাম দেখায়, না থাকলে ইংরেজি।", "This one asks who it went back to চালু করলে ওই কারণের এন্ট্রিতে Went back to লাগবে।", "Add / Update চাপুন; তালিকায় Sl, Reason, Asks for a name, Order ও Offered দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "ব্যবহার হওয়া কারণ Retired হয়, মোছে না; পুরনো স্লিপের কারণ অপরিবর্তিত থাকে।" }
     ]
   },

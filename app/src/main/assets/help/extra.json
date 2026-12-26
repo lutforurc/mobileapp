@@ -134,13 +134,38 @@
   "delivery": {
     "title": "ডেলিভারি",
     "module": "Invoices",
-    "updated": "06/11/2026",
+    "updated": "06/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "বিক্রয় চালান থেকে কোন পণ্য ট্রাকে কত বের হলো তা লেখা হয়; স্টক তখনই কমে।",
     "sections": [
-      { "heading": "ডেলিভারি", "menu": "Invoices → Delivery", "steps": ["Invoice No. লিখে Load চাপুন।", "Ordered, Delivered, Pending দেখে Deliver Now ঘরে পরিমাণ দিন।", "Delivery Date, Challan No, Vehicle No, Driver ও Receiver-এর তথ্য ও Notes দিন।", "Total going out মিলিয়ে Save Delivery চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "চালানটি আগেই স্টক কেটে থাকলে Deliver Now কাজ করবে না — চালানটি Deduct stock on delivery চালু করে লিখতে হবে। স্টক কম থাকলে সেভের আগে সতর্কতা আসবে। Recent Deliveries থেকে Print বা Cancel করা যায়।" }
+      { "heading": "ডেলিভারি", "menu": "Invoices → Delivery", "steps": ["Invoice No. লিখে Load চাপুন। ডেলিভারি দিতে হবে ইনভয়েসটি যে শাখার, সেই শাখা থেকেই।", "ইনভয়েস অনুমোদিত না হলে হলুদ সতর্কতা আসবে এবং Save Delivery চলবে না — আগে ইনভয়েসটি অনুমোদন করুন।", "সব মাল আগেই চলে গিয়ে থাকলে \"Nothing left to deliver on this invoice\" দেখাবে; তখন আর কিছু দেওয়ার নেই।", "Ordered, Delivered, Pending দেখে Deliver Now ঘরে পরিমাণ দিন। Pending-এর বেশি দেওয়া যায় না; বেশি, ঋণাত্মক বা সংখ্যা ছাড়া কিছু দিলে পণ্যের নাম ধরে বার্তা আসবে।", "Delivery Date নিজে থেকেই শাখার লেনদেনের তারিখ থাকে। Challan No, Vehicle No, Driver ও Receiver-এর তথ্য ও Notes দিন।", "পরিমাণ টাইপ করার সময়ই ঘরের নিচে লাল লেখায় ভুল দেখায় — Pending-এর বেশি, ঋণাত্মক, বা ০.০১-এর কম (পরিমাণ দুই দশমিক পর্যন্ত রাখা হয়)।", "Total going out মিলিয়ে Save Delivery চাপুন। ছোট স্ক্রিনে (মোবাইল) তালিকা পাশে সরানো যায়, Deliver Now ঘর ডান পাশে স্থির থাকে।"] },
+      { "heading": "চালান প্রিন্ট", "steps": ["Recent Deliveries তালিকায় শুধু যে শাখায় কাজ করছেন সেই শাখার ডেলিভারি দেখায়। প্রতি পাতায় ১৫টি, নিচে পাতা বদলানোর বোতাম; স্ক্রল করলেও শিরোনাম সারি ওপরে থাকে।", "Voucher Register বা লেজারে ডেলিভারির নম্বরে চাপলেও এই চালান প্রিন্ট হয়, ডেলিভারি যত পুরনোই হোক।", "Recent Deliveriesতালিকার প্রিন্ট আইকনে চাপুন।", "Delivery Challan-এ ভাউচার নম্বর, তারিখ, কাস্টমারের নাম ও বিক্রির Invoice No., গাড়ি ও চালকের তথ্য এবং এই ট্রিপে যাওয়া পরিমাণ থাকে।", "তারিখ শাখার Date Format অনুযায়ী ছাপা হয়। লাইনের নিচে Total সারিতে মোট পরিমাণ থাকে; একাধিক একক হলে প্রতিটি একক আলাদা (যেমন 12 Box, 4 Pcs)।", "প্যাকেজিং লাইনে Tiles শাখায় পুরো বক্স ও খুচরা পিস এবং মোট পিস দেখায় (যেমন 2 Box + 2 Pcs = 10 Pcs); অন্য শাখায় পুরো প্যাকেজ আগে, বাকি পরে (যেমন 2 Bag + 20 Kg)।"] },
+      {
+        "heading": "ডেলিভারি এডিট",
+        "steps": [
+          "Recent Deliveries তালিকার এডিট আইকনে (পেনসিল) চাপুন; ডেলিভারিটি ওপরের ফর্মে খুলবে। আইকনটি শুধু চালু ডেলিভারিতে এবং Delivery edit অনুমতি থাকলে দেখায়।",
+          "On Other Deliveries ঘরে দেখায় একই ইনভয়েসের অন্য ডেলিভারিতে কত গেছে; Most on This হলো এই ডেলিভারিতে সর্বোচ্চ কত দেওয়া যায়। This Delivery ঘরে পরিমাণ বদলান।",
+          "কোনো লাইন এই ডেলিভারি থেকে বাদ দিতে ঘর ফাঁকা বা 0 রাখুন। সব লাইন 0 করা যায় না — পুরো ডেলিভারি ফেরত নিতে হলে ডেলিভারিটি বাতিল করুন।",
+          "Challan No, Vehicle No, Driver, Receiver ও Notes-ও বদলানো যায়। ভাউচার নম্বর ও Delivery Date একই থাকে।",
+          "Update Delivery চাপুন; স্টক নতুন পরিমাণে ঠিক হয়ে যায়। না বদলে ফিরতে Cancel Edit চাপুন।",
+          "ইনভয়েসে সেলস রিটার্ন হয়ে থাকলে, যতটুকু ফেরত এসেছে তার নিচে ডেলিভারি নামানো যায় না। পরিমাণ বাড়ালে স্টক কম থাকলে সেভের আগের মতোই সতর্কতা আসে। বছর বন্ধ (লক) থাকলে এডিট হয় না।"
+        ]
+      },
+      {
+        "heading": "বাকি মাল বাতিল (Cancel Undelivered)",
+        "steps": [
+          "কাস্টমার বিল করা মালের বাকি অংশ আর না নিলে সেই বাকি পরিমাণ বন্ধ করা যায়। লাইনের তালিকায় Cancelled ঘরে দেখায় আগে কত বাতিল হয়েছে; Pending মানে অর্ডার থেকে ডেলিভারি ও বাতিল বাদ দিয়ে যা বাকি।",
+          "Cancel Undelivered বোতাম Save Delivery-র পাশে দেখায় যখন ইনভয়েসটি ডেলিভারিতে স্টক কাটে, অনুমোদিত, কোনো লাইনে Pending আছে এবং আপনার Roles-এ delivery.cancel_remaining permission আছে।",
+          "বোতাম চাপলে একটি জানালা খোলে: প্রতিটি পণ্যের Pending, Cancel Qty (নিজে থেকে পুরো Pending বসে থাকে, এর বেশি দেওয়া যায় না), Rate ও Amount। যে পণ্য বাতিল করবেন না তার ঘরে 0 দিন। Pending-এর বেশি দিলে ঘরের নিচে লাল লেখা আসে আর সেই লাইনের Amount ফাঁকা (-) দেখায়, ক্রেডিটে যোগ হয় না। মোবাইলে Pending পণ্যের নামের নিচে দেখায়, Rate ঘর থাকে না। Esc চাপলে জানালা বন্ধ হয়।",
+          "Reason ঘরে কারণ লিখুন — কারণ ছাড়া সেভ হয় না। নিচে Goods value, Invoice discount share (ইনভয়েসের ছাড় থেকে এই মালের ভাগ) ও Credit to customer দেখে Cancel Quantity চাপুন।",
+          "সেভ হলে একটি Credit Note ভাউচার তৈরি হয় যা কাস্টমারের পাওনা কমায়। কোনো স্টক নড়ে না, কারণ মাল গুদাম থেকে বেরই হয়নি।",
+          "লাইনের নিচে Cancelled Quantities তালিকায় প্রতিটি Credit Note-এর নম্বর, তারিখ, পণ্য ও পরিমাণ, টাকা, কারণ, কে করেছেন ও অবস্থা দেখায়। প্রিন্ট আইকনে Credit Note ছাপা হয়।",
+          "ভুল করে বাতিল হলে Reverse আইকনে চাপুন; পরিমাণ আবার Pending হয় এবং কাস্টমারের পাওনা আগের মতো ফেরে। Reverse শুধু Administrator করতে পারেন; অন্য কেউ চাপলে কারণসহ বার্তা আসে।",
+          "নগদ (walk-in) বিক্রির ইনভয়েসে বাকি মাল বাতিল করা যায় না; বোতামের জায়গায় সেই নোট দেখায়।"
+        ]
+      },
+      { "heading": "সতর্কতা", "warning": "চালানটি আগেই স্টক কেটে থাকলে Deliver Now কাজ করবে না — চালানটি Deduct stock on delivery চালু করে লিখতে হবে। স্টক কম থাকলে সেভের আগে সতর্কতা আসবে। Recent Deliveries থেকে Cancel করলে মাল গুদামে ফিরে যায়; তবে যে ডেলিভারির মালের ওপর সেলস রিটার্ন হয়ে গেছে, সেটি বাতিল করা যায় না — আগে রিটার্নটি ঠিক করুন।" }
     ]
   },
   "labour-invoice": {
@@ -314,14 +339,14 @@
   "delivery-dashboard": {
     "title": "ডেলিভারি ড্যাশবোর্ড",
     "module": "Dashboard",
-    "updated": "11/11/2026",
+    "updated": "06/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত সময়ে কী বের হয়েছে ও কী এখনো বাকি — ডেলিভারির সারসংক্ষেপ।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.dashboard.view permission থাকলে।"] },
-      { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Delivery System", "steps": ["Invoices, Complete, Partial, Not delivered, Ordered, Delivered ও Pending টাইল দেখুন।", "Partial Deliveries ও Due for Delivery কার্ডে বাকি চালান দেখুন।", "Sl., Invoice No., Date, Customer, Ordered, Delivered, Pending ও Status তালিকা দেখুন।"] },
-      { "heading": "সতর্কতা", "warning": "Ordered, Delivered ও Pending পরিমাণের মোট মিলিয়ে দেখুন; Open Delivery দিয়ে বিস্তারিত পাতায় যান।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.dashboard.view permission থাকলে এবং শাখায় Deduct stock on delivery চালু থাকলে।"] },
+      { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Delivery System", "steps": ["হেড অফিস থেকে শাখা নির্বাচন করলে শুধু সেই শাখার ইনভয়েস দেখায়।", "This month মানে শাখার লেনদেনের তারিখের (উপরে Trx. Dt.) মাস, কম্পিউটারের আজকের তারিখের মাস নয়। Last month তার আগের মাস।", "প্রথম সারিতে Invoices, Complete, Partial, Not delivered এবং (থাকলে) Closed (rest cancelled) টাইল — শেষের টাইলগুলোর যোগফল Invoices-এর সমান। দ্বিতীয় সারিতে Ordered, Delivered, (থাকলে) Cancelled ও Pending।", "Partial Deliveries ও Due for Delivery কার্ডে বাকি চালান দেখুন; Invoice No. চাপলে Delivery পাতায় সেই ইনভয়েস খোলে।", "Sl., Invoice No., Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status তালিকা দেখুন। Cancelled মানে কাস্টমার না নেওয়ায় যে পরিমাণ বাতিল হয়েছে; বাকি সব বাতিল হলে Status-এ Closed (rest cancelled) দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "একবারে প্রথম ৫০০টি ইনভয়েস পড়া হয়; তার বেশি হলে নোট দেখাবে — তারিখের পরিসর ছোট করুন। তথ্য আনা না গেলে কারণসহ বার্তা আসবে। Open Delivery দিয়ে ডেলিভারি পাতায় যান।" }
     ]
   },
   "account-deletion-request": {
@@ -381,6 +406,42 @@
           "নিচে Total সারি, আর যেখানে অঙ্ক আছে সেখানে বিক্রয়, ক্রয় ও স্টক অর্ডারের আলাদা মোট।"
         ],
         "warning": "অ্যাপে ছাপা নেই। সব লাইন পুরো দেওয়া হলে Every ordered product has been delivered. দেখায়।"
+      }
+    ]
+  },
+  "office-hours": {
+    "title": "অফিসের সময়",
+    "module": "Users",
+    "updated": "24/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "কোম্পানির নিজের অফিসের সময় ও বন্ধের দিন ঠিক করা হয়। এই সময়ের বাইরে কেউ ভাউচার সেভ করলে কোম্পানির Super Administrator-দের কাছে নোটিফিকেশন যায়। Start ফাঁকা রাখলে এই যাচাই বন্ধ থাকে।",
+    "sections": [
+      {
+        "heading": "সময় ঠিক করা",
+        "menu": "উপরে ডানদিকে নিজের নাম বা ছবি → Office Hours",
+        "steps": [
+          "Start-এ অফিস শুরুর সময় আর End-এ শেষের সময় দিন।",
+          "Closed days-এ যেসব দিন অফিস বন্ধ (Sunday থেকে Saturday), সেগুলোতে টিক দিন।",
+          "Save চাপুন। Start দিলে End দিতেই হবে, নাহলে \"Please set the end time too.\" দেখায়।",
+          "বন্ধ করতে Start ও End মুছে Save চাপুন; তখন কোনো সময় ধরা হয় না।",
+          "সময় পুরো কোম্পানির জন্য একটাই, শাখা ধরে আলাদা নয়।"
+        ]
+      },
+      {
+        "heading": "সময়ের বাইরে ভাউচার হলে",
+        "steps": [
+          "ভাউচার সেভ আটকায় না; শুধু পরে জানানো হয়।",
+          "প্রতি ১৫ মিনিট পরপর দেখা হয় এর মধ্যে কোন ভাউচার বন্ধের দিনে বা Start-এর আগে কিংবা End-এর পরে সেভ হয়েছে।",
+          "যিনি সেভ করেছেন তাঁর নাম, কতটি ভাউচার, কোন দিন ও সময় আর অফিসের সময় লিখে Super Administrator-দের নোটিফিকেশনে (উপরের ঘণ্টার চিহ্ন) \"Voucher saved outside office hours\" যায়। নোটিফিকেশন ৭ দিন থাকে।",
+          "End যদি Start-এর আগে হয় (যেমন রাতের শিফট 20:00 থেকে 06:00), তবে মাঝরাত পেরোনো সময়টিই অফিসের সময় ধরা হয়।"
+        ]
+      },
+      {
+        "heading": "কারা দেখতে পান",
+        "warning": "মেনুতে Office Hours দেখায় User Edit (user.edit) অনুমতি থাকলে; পাতাটি খুলতে Switch Branch (switch.branch) অনুমতিও লাগে, আর সময় দেখা ও Save করতে user.edit লাগে। নোটিফিকেশন যায় শুধু যাঁদের মূল পদ Super Administrator।"
       }
     ]
   }

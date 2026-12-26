@@ -139,7 +139,8 @@
         "salary-sheet",
         "salary-department-cost",
         "festival-bonus",
-        "festival-bonus-generate"
+        "festival-bonus-generate",
+        "wage-sheet"
       ]
     },
     {
@@ -237,7 +238,13 @@
         "admin-voucher-type",
         "admin-website-templates",
         "admin-app-versions",
-        "admin-website-template-editor"
+        "admin-website-template-editor",
+        "server-tenants",
+        "server-billing",
+        "server-announcements",
+        "server-user-activity",
+        "server-health",
+        "server-refusal-counts"
       ]
     },
     {
@@ -365,7 +372,8 @@
         "delivery-dashboard",
         "account-deletion-request",
         "change-password",
-        "order-undelivery"
+        "order-undelivery",
+        "office-hours"
       ]
     },
     {

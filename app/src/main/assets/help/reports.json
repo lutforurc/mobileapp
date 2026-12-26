@@ -2,11 +2,12 @@
   "trial-balance": {
     "title": "রেওয়ামিল (Trial Balance)",
     "module": "Reports",
-    "updated": "27/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত শাখার সব হিসাবের ডেবিট ও ক্রেডিট ব্যালেন্স এক জায়গায় দেখা যায়। মোট ডেবিট আর মোট ক্রেডিট সমান হওয়া উচিত।",
     "sections": [
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance (গ্রুপ) বা Trial Balance Details (খাত) নির্বাচন করুন; Standard নকশায় আগের প্রিন্টের Sl. No., Description, Opening / Movement / Closing-এর Dr ও Cr কলাম, Detailed-এ গ্রুপের নিচে ভেতরে সরানো খাত, শেষে মোটা অক্ষরে Grand Total ও নোট থাকে। Trial Balance Details-এর প্রতি পাতার Subtotal এই নকশায় নেই।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "কে দেখতে পায়", "steps": ["Trial Balance মেনু দেখা যায় শুধু Roles-এ trial.balance permission থাকলে।", "Trial Balance L4 মেনু দেখা যায় শুধু Roles-এ trial.balance.l4 permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
@@ -21,7 +22,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — বাছাই মুছে দেয়।",
           "Print — রেওয়ামিলের কাগজ বের করে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। মোট ডেবিট ও ক্রেডিট না মিললে কোথাও ভুল এন্ট্রি আছে — সেটি আগে ঠিক করুন।"
@@ -31,11 +32,13 @@
   "balance-sheet": {
     "title": "উদ্বৃত্তপত্র (Balance Sheet)",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত তারিখে প্রতিষ্ঠানের সম্পদ, দায় ও মূলধন একসাথে দেখা যায়। প্রতিটি দলে Opening, Movement ও Closing আলাদা করে দেখানো হয়।",
     "sections": [
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Balance Sheet নির্বাচন করুন; Start from-এ Balance Sheet Worksheet (Serial, Description, Opening / Movement / Closing-এর Dr ও Cr, Grand Total) বা Balance Sheet Statement (Opening ও Closing) নিন। অংশ ও গ্রুপের শিরোনাম, মোটা অক্ষরে উপ-মোট ও মোট এবং নোট আগের মতোই আসে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Balance Sheet",
@@ -58,7 +61,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — বাছাই মুছে দেয়।",
           "Print — উদ্বৃত্তপত্রের কাগজ বের করে।"
         ],
         "warning": "শেষ তারিখের স্টক ও লাভ এই রিপোর্টে বড় ভূমিকা রাখে। তারিখ ভুল দিলে সম্পদ ও দায়ের মিল দেখাবে না।"
@@ -68,11 +71,13 @@
   "profit-loss": {
     "title": "লাভ-ক্ষতি হিসাব (Profit & Loss)",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত সময়ের বিক্রি, ক্রয়, স্টক ও খরচ মিলিয়ে লাভ বা ক্ষতি দেখা যায়। উপরের অংশে মোট লাভ এবং নিচে খরচের তালিকা থাকে।",
     "sections": [
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Profit & Loss Account নির্বাচন করুন; Standard নকশায় Trading Account, Cost of Goods Sold ও Net Profit or Loss Account এক টেবিলে শিরোনামসহ আসে — Particulars, ভাঙানো অঙ্কের কলাম, Debit ও Credit; Net Purchase, Gross Profit, Total-এর মতো সারি মোটা অক্ষরে, শেষে নোট।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Profit Loss",
@@ -89,7 +94,7 @@
           "Item — কোনো খরচের লাইনের ভিতরের হিসাব দেখায় (Debit ও Credit সহ)।",
           "Print — পুরো হিসাবের কাগজ বের করে।",
           "Item Print — খোলা থাকা খরচের বিস্তারিত কাগজ বের করে।",
-          "Reset — বাছাই মুছে দেয়।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
+          "Reset — বাছাই মুছে দেয়।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। বিক্রি বা খরচের কোনো এন্ট্রি ভুল তারিখে থাকলে লাভ-ক্ষতি ভুল মাসে দেখাবে।"
       }
@@ -454,11 +459,12 @@
   "cash-flow": {
     "title": "নগদ প্রবাহ (Cash Flow)",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত সময়ে কোথা থেকে টাকা এসেছে আর কোথায় গেছে, তা ভাগ করে দেখায়। ব্যাংক ও নগদ দুটোরই চলাচল এতে ধরা পড়ে।",
     "sections": [
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Cash Flow Statement নির্বাচন করুন; Standard নকশায় পদ্ধতি, শাখা ও সময়, Particulars ও Amount কলাম, কার্যক্রমের শিরোনাম ও মোট মোটা অক্ষরে এবং নিচের তিনটি টীকা আগের মতোই থাকে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Cash Flow Statement",
@@ -471,8 +477,8 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
-          "Print / PDF — কাগজ বা PDF বের করে; পাশের ঘরে লেখার আকার বদলানো যায়।",
+          "Reset — বাছাই মুছে দেয়।",
+          "Print (প্রিন্ট) — কাগজ বা PDF বের করে; পাশের ঘরে লেখার আকার বদলানো যায়।",
           "Excel — রিপোর্টটি Excel ফাইলে নামায়।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। শাখা ভুল হলে অন্য শাখার টাকার চলাচল দেখাবে।"
@@ -495,14 +501,14 @@
   "branch-movement-report": {
     "title": "শাখা আসা-যাওয়ার রিপোর্ট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক শাখা থেকে অন্যটিতে কী গেল বা কী এলো, পণ্য ধরে দেখা যায়। Receive Report আসা মাল দেখায়, Transfer Report পাঠানো মাল দেখায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["Branch Receive (Receive Report) মেনু দেখা যায় শুধু Roles-এ branch.received.report.view permission থাকলে।", "Branch Transfer (Issue Report) মেনু দেখা যায় শুধু Roles-এ branch.transfer.create permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Receive / Branch Transfer", "steps": ["Receive Report-এ Receive Branch, Transfer Report-এ Select Branch নির্বাচন করুন।", "Start Date ও End Date দিন; Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।"] },
+      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Transfer (Issue) Report বা Branch Receive Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "শাখা ভুল বাছলে অন্য শাখার আসা-যাওয়া দেখাবে।" }
     ]
   },
@@ -523,27 +529,27 @@
   "branch-stock-report": {
     "title": "শাখাভিত্তিক স্টক",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি পণ্যের স্টক সব শাখায় পাশাপাশি দেখা যায় — খোলা, প্রতি শাখার ব্যালেন্স, মোট, নষ্ট ও ঘাটতি।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ branch.stock.view permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Stock", "steps": ["Select Branch, Start Date ও End Date দিন।", "Brand, Category ও Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Stock Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। নকশায় শাখার কলাম ৮টি পর্যন্ত — Branch column 1, 2, 3… কলামের মাথায় শাখার নাম বসে; কোম্পানির শাখা যতগুলো, ততগুলো কলাম রাখুন।"] },
       { "heading": "সতর্কতা", "warning": "Short মানে হিসাবে ঘাটতি — কোন শাখায় তা দেখে সংশ্লিষ্ট এন্ট্রি মিলিয়ে নিন।" }
     ]
   },
   "business-summary": {
     "title": "ব্যবসার সারসংক্ষেপ",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "মাস ধরে সম্পদ, দায় ও মূলধনের খোলা ও শেষের অঙ্ক দেখা যায়; প্রতিটি দল খুলে তার হিসাবগুলোও দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Final Accounts → Business Summary", "steps": ["Select Branch, Start Month ও End Month নির্বাচন করুন।", "Apply চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"] },
-      { "heading": "ফল পড়া", "steps": ["Assets, Liabilities ও Equity ভাগে প্রথম মাসের নিচে Opening ও Closing, পরের প্রতিটি মাসের নিচে শুধু Closing থাকে — পরের মাসের Opening আগের মাসের Closing-ই, তাই আলাদা করে দেখানো হয় না।", "Total Assets, Total Liabilities, Total Equity ও Difference দেখা যায়।", "দলের নামে চাপলে তার হিসাবগুলো খোলে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Assets, Liabilities ও Equity ভাগে প্রথম মাসের নিচে Opening ও Closing, পরের প্রতিটি মাসের নিচে শুধু Closing থাকে — পরের মাসের Opening আগের মাসের Closing-ই, তাই আলাদা করে দেখানো হয় না।", "Total Assets, Total Liabilities, Total Equity ও Difference দেখা যায়।", "দলের নামে চাপলে তার হিসাবগুলো খোলে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Business Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "Difference শূন্য না হলে কোনো হিসাব মিলছে না — আগে সেটি খুঁজুন।" }
     ]
   },
@@ -633,15 +639,15 @@
   "delivery-report": {
     "title": "ডেলিভারি রিপোর্ট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "06/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কোন বিক্রির ইনভয়েস কতটা ডেলিভারি হয়েছে এবং কত বাকি, তা দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.report.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Delivery Report", "steps": ["From ও To দিন।", "Status (Complete/Partial/Not delivered) ও Invoices (Delivery invoices/All invoices) নির্বাচন করুন।", "Search চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Invoice No, Date, Customer, Ordered, Delivered, Pending ও Status দেখা যায়।", "উপরে Complete, Partial ও Not delivered সংখ্যা থাকে; নিচে Total।", "Print ও Reset আছে।"] },
-      { "heading": "সতর্কতা", "warning": "All invoices বাছলে যেগুলোর ডেলিভারি শুরুই হয়নি সেগুলোও আসবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.report.view permission থাকলে এবং শাখায় Deduct stock on delivery চালু থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Delivery Report", "steps": ["From ও To দিন। ডেলিভারি ড্যাশবোর্ড থেকে এলে সেখানকার তারিখ ও শাখা নিয়েই খোলে; সরাসরি মেনু থেকে খুললে শুধু নিজের শাখার ইনভয়েস দেখায়।", "Status (Complete/Partial/Not delivered/Closed) ও Invoices (Delivery invoices/All invoices) নির্বাচন করুন।", "Search চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Invoice No, Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status দেখা যায়। Cancelled হলো কাস্টমার নেবেন না বলে বাতিল করা পরিমাণ; Pending = Ordered − Delivered − Cancelled।", "যে ইনভয়েসের আর কিছু পাঠানোর বাকি নেই এবং কিছু পরিমাণ বাতিল হয়েছে, তার Status হয় Closed (rest cancelled)। Status ফিল্টারেও এটি নির্বাচন করা যায়।","উপরে Complete, Partial ও Not delivered সংখ্যা থাকে; নিচে Total।", "Print ও Reset আছে।", "প্রিন্ট চাপলে স্ক্রিনের তালিকাটাই ছাপা হয়; Rows ও Font বাক্সে প্রতি পাতার সারি ও লেখার সাইজ দিন। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Delivery Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "All invoices নির্বাচন করলে যেসব ইনভয়েস নিজেই স্টক কেটেছে সেগুলোও আসবে। একবারে প্রথম ৫০০টি ইনভয়েস দেখায়; তার বেশি হলে নোট আসবে — তারিখের পরিসর ছোট করুন।" }
     ]
   },
   "due-installments": {
@@ -661,25 +667,25 @@
   "expense-report": {
     "title": "খরচের রিপোর্ট",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "খরচের খাতগুলোর খোলা, চলাচল ও শেষের অঙ্ক দল ধরে বা হিসাব ধরে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Periodic Statements → Expense Report", "steps": ["Select Branch, Start Date ও End Date দিন।", "Report Type থেকে Group Report বা Details Report নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Description, Opening (Dr/Cr), Movement (Dr/Cr) ও Closing (Dr/Cr) দেখা যায়।", "Details Report-এ Group কলামও থাকে।", "নিচে Grand Total; উপরে Rows ও Accounts সংখ্যা।"] },
+      { "heading": "ফল পড়া", "steps": ["Description, Opening (Dr/Cr), Movement (Dr/Cr) ও Closing (Dr/Cr) দেখা যায়।", "Details Report-এ Group কলামও থাকে।", "নিচে Grand Total; উপরে Rows ও Accounts সংখ্যা।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Expense Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "Group Report-এ দল ধরে মোট দেখায়; হিসাব ধরে দেখতে Details Report নির্বাচন করুন।" }
     ]
   },
   "godown-stock": {
     "title": "গুদামের স্টক",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "নির্বাচিত তারিখে প্রতিটি গুদামে কোন পণ্য কত আছে, তা দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Godown Stock", "steps": ["Select Branch ও End Date দিন।", "Select Warehouse নির্বাচন করুন, নাহলে All Warehouse রাখুন।", "Apply চাপুন।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Godown Stock", "steps": ["Select Branch ও End Date দিন।", "Select Warehouse নির্বাচন করুন, নাহলে All Warehouse রাখুন।", "Apply চাপুন।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Godown Stock” নির্বাচন করে সাজিয়ে সেভ করুন; তখন Print সেই নকশায় ছাপে। সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "ফল পড়া", "steps": ["Warehouse, Product, Unit ও Stock (Qty) দেখা যায়।", "ঋণাত্মক স্টক লাল রঙে দেখায়।", "Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "ঋণাত্মক স্টক মানে ওই গুদামে বাইরে যাওয়া বেশি দেখানো হয়েছে — এন্ট্রি মিলিয়ে দেখুন।" }
     ]
@@ -782,13 +788,13 @@
   "monthly-statement": {
     "title": "মাসিক বিবরণ",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক মাসের ক্যাশ, বাকি লেনদেন, ব্যাংক ও লাভ-ক্ষতি এক কাগজে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Periodic Statements → Monthly Statement", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Cash in Hand (Opening), Cash Receipts, Cash Payments ও Cash in Hand (Closing) দেখা যায়।", "Credit Transactions, Bank Accounts (Opening/Deposit/Withdraw/Closing), Gross Profit, Other Income, Expenses ও Net Profit/Loss থাকে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Cash in Hand (Opening), Cash Receipts, Cash Payments ও Cash in Hand (Closing) দেখা যায়।", "Credit Transactions, Bank Accounts (Opening/Deposit/Withdraw/Closing), Gross Profit, Other Income, Expenses ও Net Profit/Loss থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Monthly Statement” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "তারিখের পরিসর মাসের বাইরে গেলে মাসিক তুলনা মিলবে না।" }
     ]
   },
@@ -835,14 +841,14 @@
   "product-profit-summary": {
     "title": "পণ্যভিত্তিক লাভের সারসংক্ষেপ",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি পণ্যের বিক্রি, খরচ ও লাভ এক সারিতে দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ productwise.profit.summary permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Product Profit Summary", "steps": ["Select Branch, Category, Brand ও Group নির্বাচন করুন।", "Start Date ও End Date দিন, Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Code - Product Name, Unit, Qty, Sales Amount, Cost Amount ও Profit Amount দেখা যায়।", "উপরে Qty, Sales ও Cost বাক্স থাকে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Code - Product Name, Unit, Qty, Sales Amount, Cost Amount ও Profit Amount দেখা যায়।", "উপরে Qty, Sales ও Cost বাক্স থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Product Profit Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "Category, Brand বা Group ভুল বাছলে পণ্য বাদ পড়বে।" }
     ]
   },
@@ -890,27 +896,46 @@
   "sales-referrer": {
     "title": "বিক্রয়ের রেফারার",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কে বিক্রির সুপারিশ করেছেন এবং তার কত বিল হলো, তা দেখা যায়; প্রতিটি রেফারারের নিচে বিলগুলো খোলা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Referer", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন; Referrers তালিকা দেখায়।"] },
-      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে। Admin → Company & Branch → Paper Layout-এ Sales Referrer নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। কোনো রেফারারের বিল খোলা থাকলে বিলসহ আগের কাগজই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "সতর্কতা", "warning": "শাখা না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
   "sales-summary": {
     "title": "বিক্রির সারসংক্ষেপ",
     "module": "Reports",
-    "updated": "06/11/2026",
-    "businessTypes": ["all"],
+    "updated": "11/12/2026",
+    "businessTypes": [
+      "all"
+    ],
     "video": "",
     "intro": "প্রকল্পের ইউনিট কেনা প্রতিটি ক্রেতার কেনা, পরিশোধ ও বাকি এক সারিতে দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Sales → Sales Summary", "steps": ["Location, Project ও Building নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।", "Action-এর Payment ledger দিয়ে পরিশোধের বিবরণ খোলে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "Location/Project/Building ভুল বাছলে অন্য প্রকল্পের ক্রেতা আসবে।" }
+      {
+        "heading": "রিপোর্ট দেখা",
+        "menu": "Real Estate → Sales → Sales Summary",
+        "steps": [
+          "Location, Project ও Building নির্বাচন করুন।",
+          "Apply চাপুন।"
+        ]
+      },
+      {
+        "heading": "ফল পড়া",
+        "steps": [
+          "Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।",
+          "Action-এর Payment Ledger চাপলে ক্রেতার বুকিং, ডাউন পেমেন্ট ও কিস্তি আদায় তারিখ অনুযায়ী একটি পপআপে দেখা যায়; রিফান্ড বাদ দিয়ে নিচে Total Received, যা এই রিপোর্টের Received Amt-এর সমান।",
+          "নিচে Grand Total; Print কাগজ বের করে।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "Location/Project/Building ভুল বাছলে অন্য প্রকল্পের ক্রেতা আসবে।"
+      }
     ]
   },
   "imei-stock": {

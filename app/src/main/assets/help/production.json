@@ -2,26 +2,28 @@
   "production-entry": {
     "title": "উৎপাদন এন্ট্রি",
     "module": "Production",
-    "updated": "13/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কাঁচামাল থেকে তৈরি পণ্য বানানোর একটি ব্যাচ লেখা হয়। কাঁচামাল কেনা দামে (আগে কেনা আগে) স্টক থেকে বেরোয়, আর তৈরি পণ্য ঢোকে কাঁচামাল + বলে দেওয়া মজুরি/খরচ ÷ ভালো পরিমাণ দামে। মেনুটি শুধু সেই ব্রাঞ্চে দেখায় যেখানে Branch Settings → Modules-এ Production Module চালু।",
     "sections": [
       {
         "heading": "ব্যাচের মাথা",
-        "menu": "Production → Production Entry",
+        "menu": "Production → Transactions → Production Entry tab",
         "steps": [
+          "শিরোনামের পাশে New batch লেখা থাকে; খসড়া খুললে সেখানে Editing draft, ব্যাচের নাম ও Cancel দেখায়। তার নিচে পাশাপাশি দুইটি কার্ড: বাঁয়ে Production date, Batch ref ও Note; ডানে Recipe (optional), Make ও Fill।",
           "Production date নিজে থেকে ব্রাঞ্চের লেনদেনের তারিখ (উপরে Trx. Dt.) নেয়; দরকার হলে বদলান।",
           "Batch ref খালি রাখলে ভাউচার নম্বরই ব্যাচের নাম হয়।",
-          "রেসিপি থাকলে Recipe নির্বাচন করুন — উপকরণ, Make আর পণ্য নিজে ভরে যায়। Make বদলালে Fill চাপুন; Fill না করে সেভ হবে না।",
+          "রেসিপি থাকলে Recipe (optional) থেকে নির্বাচন করুন — উপকরণ, Make আর পণ্য নিজে ভরে যায়। Make বদলালে Fill চাপুন; Fill না করে সেভ হবে না। Fill-এর পাশের ✕ চাপলে রেসিপির সংযোগ বাদ যায়, লাইনগুলো থাকে।",
           "রেসিপি ছাড়া হলে Enter by hand রেখে নিজে লাইন দিন।"
         ]
       },
       {
         "heading": "তিন ধাপ",
         "steps": [
+          "কার্ড দুইটির নিচে এক সারিতে চারটি কার্ড: ১ Materials in, ২ Waste and labour, ৩ Products out আর Recent batches। কার্ডে চাপলে নিচে সেই অংশ খোলে; ধাপে কিছু দেওয়া থাকলে নম্বরের জায়গায় সবুজ টিক আর নামের নিচে সারাংশ দেখায়।",
           "Materials in: Material, Warehouse ও Quantity দিয়ে Add। পাশে ওই তারিখে কত স্টক আছে দেখায়; রেসিপির চেয়ে কম থাকলে লাল টেবিলে ঘাটতি দেখায়।",
-          "কাঁচামালের পণ্যে Package unit ও Package size দেওয়া থাকলে (যেমন ১ Bag = ৫০ Kg) Unit ঘর আসে; সেখানে Bag বেছে বস্তার সংখ্যা লিখলে নিচে কত Kg হলো দেখায়, আর স্টক থেকে সেই Kg-ই বের হয়। Package size পণ্যের ফর্মে (Products → Edit) ঠিক করা হয়।",
+          "কাঁচামালের পণ্যে Package unit ও Package size দেওয়া থাকলে (যেমন ১ Bag = ৫০ Kg) Unit ঘর আসে; সেখানে Bag নির্বাচন করে বস্তার সংখ্যা লিখলে Quantity লেখার পাশে কত Kg হলো দেখায়, আর স্টক থেকে সেই Kg-ই বের হয়। Package size পণ্যের ফর্মে (Products → Edit) ঠিক করা হয়।",
           "Waste and labour: Lost in this batch-এ নষ্ট, Normal tolerance %-এ স্বাভাবিক সীমা দিন; সীমার বেশি হলে Reason লাগে আর বাড়তিটা অস্বাভাবিক নষ্ট হিসেবে আলাদা থাকে। ডানে এই মাসের Factory Labour, Packing Labour, Factory Transport ভাউচার দেখায় — Spend on batch-এ যতটুকু এই ব্যাচে যাবে লিখুন।",
           "Products out: তৈরি পণ্য, Good quantity ও ঐচ্ছিক Expiry দিয়ে Add। একাধিক পণ্য হলে খরচ বিক্রয়মূল্যের অনুপাতে ভাগ হয়, অথবা Share of cost %-এ নিজে লিখুন।"
         ]
@@ -29,8 +31,8 @@
       {
         "heading": "Draft, Post ও Reverse",
         "steps": [
-          "Save draft-এ কিছুই স্টকে নড়ে না।",
-          "Recent batches-এ Post চাপলে কাঁচামাল বেরোয়, পণ্য ঢোকে, আর প্রতি ইউনিট খরচ দেখায়।",
+          "Start over ও Save draft বোতাম খোলা ধাপের নিচের সারিতে থাকে। Save draft-এ কিছুই স্টকে নড়ে না।",
+          "Recent batches কার্ডে Post চাপলে কাঁচামাল বেরোয়, পণ্য ঢোকে, আর প্রতি ইউনিট খরচ দেখায়।",
           "পোস্ট করা ব্যাচ Reverse করা যায় যতক্ষণ তার পণ্য বিক্রি, ট্রান্সফার বা অন্য কাজে না লাগে।"
         ]
       },
@@ -43,30 +45,32 @@
   "production-recipe": {
     "title": "রেসিপি",
     "module": "Production",
-    "updated": "15/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি তৈরি পণ্যের এক ব্যাচে কোন কাঁচামাল কতটুকু লাগে, তা আগে থেকে লিখে রাখা। Production Entry-তে রেসিপি বাছলে লাইন নিজে ভরে যায়।",
+    "intro": "একটি তৈরি পণ্যের এক ব্যাচে কোন কাঁচামাল কতটুকু লাগে, তা আগে থেকে লিখে রাখা। Production Entry-তে রেসিপি নির্বাচন করলে লাইন নিজে ভরে যায়।",
     "sections": [
       {
         "heading": "রেসিপি লেখা",
-        "menu": "Production → Recipe",
+        "menu": "Production → Setup → Recipe tab",
         "steps": [
-          "পর্দার উপরে ডান পাশে Save (বা Update), New version ও Clear বোতাম।",
-          "নিচে দুইটি ট্যাব: Recipe আর Recipe List।",
-          "Recipe ট্যাবে Recipe name, Product it makes দিন।",
+          "উপরে দুইটি ট্যাব: Recipe আর Recipe List; একই সারির ডান পাশে Save (বা Update), New version ও Clear বোতাম।",
+          "Recipe ট্যাবে দুইটি কার্ড: ১ Recipe details আর ২ Materials। Recipe details-এর ডান কোণে New recipe লেখা থাকে; পুরনো রেসিপি খুললে সেখানে Editing, নাম ও সংস্করণ দেখায়, পাশে Cancel।",
+          "Recipe details-এ Recipe name, Product it makes দিন।",
           "Yield-এ এক ব্যাচে কতটা ভালো পণ্য হয় তা লিখুন — ঘরে ধূসর 'e.g. 95' শুধু উদাহরণ, মান নয়।",
           "Normal loss %-এ স্বাভাবিক নষ্টের সীমা, Loss measured in-এ একক দিন।",
           "Effective from নিজে থেকে ব্রাঞ্চের লেনদেনের তারিখ নেয়; এই তারিখের আগের ব্যাচে রেসিপিটি দেখাবে না।",
-          "Materials-এ Material, Quantity ও Kind (Material বা Packaging) দিয়ে Add, তারপর উপরের Save।"
+          "Version ঘরে লেখা যায় না: নতুন রেসিপিতে Auto দেখায়, সেভের পর সংস্করণ নম্বর বসে।",
+          "Materials-এ Material, Quantity ও Kind (Material বা Packaging) দিয়ে Add, তারপর উপরের Save।",
+          "Materials শিরোনামের ডান পাশে ছোট সারাংশ: Materials ও Packaging কয়টি, Yield আর Normal loss। এটি শুধু দেখার জন্য, এখানে কিছু লেখা যায় না।"
         ]
       },
       {
         "heading": "সংস্করণের তালিকা",
         "steps": [
           "Recipe List ট্যাবে আগের সব রেসিপি ও তাদের সংস্করণ এক তালিকায় — নাম, Version, Status, Yield ও Effective তারিখ।",
-          "লেখা বা বদলাতে নাম চাপুন; রেসিপিটি Recipe ট্যাবে খুলে যায়।",
-          "পাশের কলম দিয়ে মোছা যায়; যে সংস্করণে ব্যাচ সেভ হয়েছে সেটি মোছে না, Retired হয়।"
+          "বদলাতে সারির ডান পাশের কলম চাপুন; রেসিপিটি Recipe ট্যাবে খুলে যায়। খোলা রেসিপির সারিটি তালিকায় হালকা রঙে চিহ্নিত থাকে।",
+          "কলমের পাশের ডাস্টবিন দিয়ে মোছা যায়; যে সংস্করণে ব্যাচ সেভ হয়েছে সেটি মোছে না, Retired হয়।"
         ]
       },
       {
@@ -272,7 +276,7 @@
   "production-scheme": {
     "title": "স্কিম (ফ্রি মালের নিয়ম)",
     "module": "Production",
-    "updated": "12/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কোন পণ্য কত কিনলে কত ফ্রি — সেই নিয়ম এখানে লেখা হয়। Production Sales ফর্ম এই নিয়ম দেখে ফ্রি সারি নিজে থেকে যোগ করে।",
@@ -285,13 +289,15 @@
       },
       {
         "heading": "নতুন নিয়ম",
-        "menu": "Production → Scheme",
+        "menu": "Production → Setup → Scheme tab",
         "steps": [
-          "Scheme name দিন — যেমন Buy 100 get 2।",
-          "Product, Buy quantity ও Free quantity দিন।",
-          "যে পণ্য কেনা হলো ফ্রিতেও সেটাই গেলে Free item-এর পাশের 'একই পণ্য ফ্রি' সুইচ চালু থাকবে; অন্য পণ্য ফ্রি দিতে চাইলে (যেমন বিস্কুট কিনলে একটা কাপ) সুইচ বন্ধ করে Free item-এ সেই পণ্য বেছে নিন।",
+          "ফর্মটি তিনটি কার্ডে ভাগ করা: ১ Scheme ও পণ্য, ২ নিয়ম, ৩ মেয়াদ।",
+          "১ নম্বর কার্ডে Scheme name দিন — যেমন Buy 100 get 2 — এবং Product নির্বাচন করুন।",
+          "২ নম্বর কার্ডে Buy quantity ও Free quantity দিন।",
+          "যে পণ্য কেনা হলো ফ্রিতেও সেটাই গেলে Free item-এর পাশের 'একই পণ্য ফ্রি' সুইচ চালু থাকবে; অন্য পণ্য ফ্রি দিতে চাইলে (যেমন বিস্কুট কিনলে একটা কাপ) সুইচ বন্ধ করে Free item-এ সেই পণ্য নির্বাচন করুন।",
           "'যত কিনবে তত ফ্রি' সুইচ চালু থাকলে প্রতি ধাপে ফ্রি মেলে — ১০-এ ১ স্কিমে ৩০টা কিনলে ৩টা ফ্রি; বন্ধ থাকলে ইনভয়েসে একবারই, ৩০টা কিনলেও ১টা।",
-          "From ও To তারিখ খালি রাখলে নিয়মের কোনো সময়সীমা থাকে না।",
+          "৩ নম্বর কার্ডে From, To ও Note — তিনটিই ঐচ্ছিক। From ও To তারিখ খালি রাখলে নিয়মের কোনো সময়সীমা থাকে না।",
+          "কার্ডগুলোর নিচের সারিতে নিয়মটি এক লাইনে পড়ে নিন — কত কিনলে কোন পণ্য কত ফ্রি, প্রতি ধাপে না ইনভয়েসে একবার, আর কত দিন চলবে। Buy quantity ও Free quantity দেওয়ার পর এটি দেখা যায়।",
           "Save।"
         ]
       },
