@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.companyscheme
 
+import com.example.cashbookbd.ui.components.splitSerials
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,10 +32,6 @@ import java.util.Calendar
 
 /** The fixed Cash chart-of-accounts id; a scheme sale may never be on it. */
 private const val CASH_ACCOUNT_ID = "17"
-
-/** IMEIs in a serial box: spaces, new lines and commas all separate them, as on the server. */
-internal fun splitSerials(value: String): List<String> =
-    value.trim().split(Regex("[,\\s]+")).filter { it.isNotBlank() }
 
 data class SchemeSaleUiState(
     /** The brand's scheme account. */

@@ -57,6 +57,8 @@ import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.components.SearchableLedgerDropdown
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
 import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.SerialNumberField
+import com.example.cashbookbd.ui.components.splitSerials
 import com.example.cashbookbd.ui.components.StockShortageDialog
 import com.example.cashbookbd.ui.components.Text
 import com.example.cashbookbd.ui.components.UnsavedChangesGuard
@@ -333,13 +335,7 @@ private fun LineEntry(state: SchemeSaleUiState, viewModel: CompanySchemeSaleView
             label = "Select Product",
             emptyText = "No product found",
         )
-        AppTextField(
-            value = state.serialNo,
-            onValueChange = viewModel::onSerialNoChange,
-            label = "Enter Serial Number",
-            multiline = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        SerialNumberField(state.serialNo, viewModel::onSerialNoChange, label = "Enter Serial Number")
         val unit = state.selectedProduct?.unit?.takeIf { it.isNotBlank() }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
             AppTextField(

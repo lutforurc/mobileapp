@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,8 +19,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,6 +42,7 @@ import com.example.cashbookbd.data.repository.VoucherViewRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.appColors
+import kotlinx.coroutines.launch
 
 /**
  * The voucher behind a VR NO, in a popup -- what the web's VR NO click opens
@@ -75,6 +83,11 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long 
         com.example.cashbookbd.core.LanguagePreference.get(context).tag
             .ifBlank { java.util.Locale.getDefault().language }
     }
+    val picture = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    var sharing by remember { mutableStateOf(false) }
+    val surface = MaterialTheme.colorScheme.surface
+    val colors = MaterialTheme.appColors
     val paperHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
 
     LaunchedEffect(voucherNo, voucherId) {
@@ -92,6 +105,11 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long 
             is Resource.Success -> {
                 if (result.data.needsPaper) paperSettings = repository.paperSettings()
                 voucher = result.data
+                // Whose voucher it is: a shared one goes to a customer, who knows the shop, not the number.
+                if (result.data.branch.isBlank() && result.data.branchId != null) {
+                    val branches = (ServiceLocator.provideReportRepository(context).getBranches() as? Resource.Success)?.data?.branches
+                    branches?.firstOrNull { it.id == result.data.branchId }?.let { voucher = result.data.copy(branch = it.name) }
+                }
             }
             is Resource.Error -> problem = result.message
             Resource.Loading -> Unit
@@ -110,6 +128,31 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long 
         title = voucher?.number?.ifBlank { null } ?: voucherNo,
         onDismiss = onDismiss,
         confirmButton = { PrimaryButton(stringResource(R.string.common_close), onClick = onDismiss) },
+        // The challan and credit note papers are web pages, not drawn here: nothing to send yet.
+        dismissButton = voucher?.takeIf { !it.needsPaper || paperFailed || paperSettings == null }?.let { v ->
+            {
+                LinkButton(
+                    stringResource(R.string.voucher_view_share),
+                    onClick = {
+                        scope.launch {
+                            sharing = true
+                            runCatching {
+                                shareImage(
+                                    context, v.number.ifBlank { voucherNo }, picture.toImageBitmap(),
+                                    background = surface, zone = colors.heroZone, onZone = colors.onHeroZone,
+                                )
+                            }.onFailure {
+                                if (it is kotlinx.coroutines.CancellationException) throw it
+                                android.widget.Toast.makeText(context, R.string.voucher_view_share_failed, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                            sharing = false
+                        }
+                    },
+                    enabled = !sharing,
+                    icon = Icons.Rounded.Share,
+                )
+            }
+        },
     ) {
         when {
             materialIssue -> FormMessage(stringResource(R.string.voucher_view_material_issue, voucherNo), isError = false)
@@ -129,7 +172,7 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long 
                 )
                 if (!paperDrawn) LoadingState(Modifier.fillMaxWidth().height(160.dp))
             }
-            else -> VoucherBody(voucher!!)
+            else -> VoucherBody(voucher!!, picture)
         }
     }
 }
@@ -142,9 +185,13 @@ private fun isMaterialIssue(voucherNo: String): Boolean {
 }
 
 @Composable
-private fun VoucherBody(v: VoucherView) {
+private fun VoucherBody(v: VoucherView, picture: GraphicsLayer) {
     Column(
-        Modifier.verticalScroll(rememberScrollState()),
+        // Recorded inside the scroll, so [picture] holds the whole voucher, not the visible part.
+        Modifier.verticalScroll(rememberScrollState()).drawWithContent {
+            picture.record { this@drawWithContent.drawContent() }
+            drawLayer(picture)
+        },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         TextLine(stringResource(R.string.voucher_view_date), DateFormat.branch(v.date))
@@ -162,7 +209,7 @@ private fun VoucherBody(v: VoucherView) {
             v.lines.forEach { line ->
                 InfoLine(line.name, figure(line.amount), strong = true)
                 val detail = listOf(
-                    figure(line.quantity) + (if (line.unit.isNotBlank()) " " + line.unit else "") + " × " + figure(line.price),
+                    figure(line.quantity) + (if (line.unit.isNotBlank()) " " + line.unit else "") + " × " + unitPrice(line.price),
                     line.serial,
                     if (line.free) stringResource(R.string.voucher_view_free) else "",
                 ).filter { it.isNotBlank() }.joinToString("\n")
@@ -321,5 +368,9 @@ private fun InfoLine(label: String, value: String, strong: Boolean = false) {
 private fun Divider() = HorizontalDivider(color = MaterialTheme.appColors.divider)
 
 private fun figure(value: Double): String = AmountFormat.format(value).let { if (it == "-") "0" else it }
+
+/** A price keeps its paisa whatever the branch rounds amounts to: 1,000 × 0.75, not × 0. */
+private fun unitPrice(value: Double): String =
+    if (value % 1.0 == 0.0) figure(value) else AmountFormat.format(value, maxOf(AmountFormat.current, 2))
 
 private fun dash(value: Double): String = AmountFormat.formatOrDash(value)

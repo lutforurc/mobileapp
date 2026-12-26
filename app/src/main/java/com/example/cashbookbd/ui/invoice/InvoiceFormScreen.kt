@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.R
 import com.example.cashbookbd.ui.components.SecondaryButton
+import com.example.cashbookbd.ui.components.SerialNumberField
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -590,15 +591,9 @@ private fun ProductEntry(
             )
         }
 
-        // Electronics (Computer and Accessories) sales take an optional IMEI/serial.
+        // Electronics (Computer and Accessories) lines take optional IMEIs/serials, one per line.
         if (state.isElectronics) {
-            AppTextField(
-                value = state.serialNo,
-                onValueChange = onSerialNoChange,
-                label = "Serial No (optional)",
-                imeAction = ImeAction.Next,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            SerialNumberField(state.serialNo, onSerialNoChange, label = "Serial No (optional)")
         }
 
         // Every web variant carries a per-line warehouse (returns post `godown`).

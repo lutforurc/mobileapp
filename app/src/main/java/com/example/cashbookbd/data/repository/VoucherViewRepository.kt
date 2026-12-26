@@ -256,6 +256,7 @@ class VoucherViewRepository(private val api: WebApi) {
             number = d.jStr("vr_no"),
             date = d.jStr("vr_date"),
             branch = d.jPath("branch.name"),
+            branchId = d.jLong("branch_id"),
             manualNo = d.jStr("manual_voucher_no"),
             lines = lines,
             total = m?.jNumOrNull("total"),
@@ -386,6 +387,8 @@ data class VoucherView(
     val number: String,
     val date: String,
     val branch: String,
+    /** The answer carries the branch's id, seldom its name. */
+    val branchId: Long?,
     val manualNo: String,
     /** Product lines: a sale, purchase, return or item-purchase bill. Empty for a cash voucher or journal. */
     val lines: List<VoucherLine>,

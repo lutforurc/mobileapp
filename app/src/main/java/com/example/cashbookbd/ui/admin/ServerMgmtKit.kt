@@ -334,11 +334,10 @@ internal fun SmContactIcons(phone: String) {
     if (digits.isEmpty()) return
     val context = LocalContext.current
     SmIconButton(Icons.Rounded.Call, SmInfo, "Call") {
-        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$digits")))
+        com.example.cashbookbd.ui.components.dialPhone(context, phone)
     }
     SmIconButton(Icons.Rounded.Chat, SmGood, "WhatsApp") {
-        val number = if (digits.startsWith("0")) "88$digits" else digits
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$number")))
+        com.example.cashbookbd.ui.components.openWhatsApp(context, phone)
     }
 }
 

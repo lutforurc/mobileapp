@@ -523,7 +523,12 @@ class InvoiceFormViewModel(
 
     fun onQtyChange(value: String) = _uiState.update { it.copy(qty = value.decimalOnly()) }
     fun onPriceChange(value: String) = _uiState.update { it.copy(price = value.decimalOnly()) }
-    fun onSerialNoChange(value: String) = _uiState.update { it.copy(serialNo = value) }
+
+    /** The serials count the pieces, as on the web; a cleared box leaves the typed quantity. */
+    fun onSerialNoChange(value: String) = _uiState.update {
+        val count = com.example.cashbookbd.ui.components.splitSerials(value).size
+        it.copy(serialNo = value, qty = if (count > 0) count.toString() else it.qty)
+    }
 
     fun onAmountChange(value: String) {
         // The locked cash amount is not typable; an Electronics-sales edit

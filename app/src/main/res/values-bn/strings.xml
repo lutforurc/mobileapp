@@ -997,4 +997,12 @@
     <string name="dashboard_chart_received_payment_by">%1$s এর আদায় ও পরিশোধ</string>
     <string name="dashboard_chart_ho_payment">প্রধান কার্যালয় থেকে শাখায় পরিশোধ</string>
     <string name="dashboard_chart_empty">এই সময়ের কোনো হিসাব এখনো নেই।</string>
+    <string name="common_no_app_for_this">এটি খোলার মতো কোনো অ্যাপ এই ফোনে নেই।</string>
+    <string name="voucher_view_share">শেয়ার</string>
+    <string name="voucher_view_share_failed">ভাউচারের ছবি তৈরি করা যায়নি।</string>
+    <string name="serial_scan">IMEI / সিরিয়াল স্ক্যান করুন</string>
+    <string name="serial_scan_failed">স্ক্যানার খোলা যায়নি। ইন্টারনেট ও Google Play services দেখুন, অথবা নম্বরটি লিখুন।</string>
+    <string name="installment_call">গ্রাহককে কল করুন</string>
+    <string name="installment_whatsapp">WhatsApp-এ মনে করিয়ে দিন</string>
+    <string name="installment_reminder">প্রিয় %1$s,\nআপনার %2$s নং কিস্তির %3$s টাকা বাকি আছে। কিস্তির তারিখ: %4$s।\nঅনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।\n%5$s</string>
 </resources>

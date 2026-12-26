@@ -261,6 +261,9 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
 
+    // IMEI / serial barcode scanner (Play services' own screen, no camera permission)
+    implementation(libs.play.services.code.scanner)
+
     // Secure token storage
     implementation(libs.androidx.security.crypto)
     testImplementation(libs.junit)

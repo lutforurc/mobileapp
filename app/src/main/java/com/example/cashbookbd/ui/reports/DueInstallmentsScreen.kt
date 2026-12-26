@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.DashboardRepository
@@ -57,6 +61,10 @@ import com.example.cashbookbd.ui.components.InstallmentPaymentsDialog
 import com.example.cashbookbd.ui.components.InstallmentReceiveDialog
 import com.example.cashbookbd.ui.components.InstallmentStatusPill
 import com.example.cashbookbd.ui.components.PrimaryButton
+import com.example.cashbookbd.ui.components.RowIconButton
+import com.example.cashbookbd.ui.components.dialPhone
+import com.example.cashbookbd.ui.components.openWhatsApp
+import com.example.cashbookbd.ui.components.phoneDigits
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.reports.model.SelectorOption
@@ -516,15 +524,16 @@ private fun dueInstallmentColumns(
             ReportColumn("Action", ReportColWidth.Fixed(110.dp), TextAlign.Center) { r, _ ->
                 if (r.dueAmount > 0) {
                     ReportTableCell.Slot {
-                        Box(
+                        Column(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             PrimaryButton(
                                 text = "Receive",
                                 onClick = { viewModel.onReceiveRequested(r) },
                                 compact = true,
                             )
+                            ReminderIcons(r, viewModel)
                         }
                     }
                 } else {
@@ -539,6 +548,27 @@ private fun dueInstallmentColumns(
                 }
             },
         )
+    }
+}
+
+/**
+ * Call the customer, or open their WhatsApp with the reminder typed in. Nothing
+ * goes out by itself: the user places the call or presses send.
+ */
+@Composable
+private fun ReminderIcons(row: InstallmentRow, viewModel: DueInstallmentsViewModel) {
+    if (phoneDigits(row.customerMobile).isEmpty()) return
+    val context = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RowIconButton(Icons.Rounded.Call, stringResource(R.string.installment_call)) { dialPhone(context, row.customerMobile) }
+        RowIconButton(Icons.Rounded.Chat, stringResource(R.string.installment_whatsapp)) {
+            val message = context.getString(
+                R.string.installment_reminder,
+                row.customerName, row.installmentNo, AmountFormat.format(row.dueAmount), row.dueDate,
+                viewModel.uiState.value.selectedBranch?.name.orEmpty(),
+            )
+            openWhatsApp(context, row.customerMobile, message.trim())
+        }
     }
 }
 

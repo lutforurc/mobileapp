@@ -997,4 +997,12 @@
     <string name="dashboard_chart_received_payment_by">Received and Payment by %1$s</string>
     <string name="dashboard_chart_ho_payment">Payment from Head Office to Branch</string>
     <string name="dashboard_chart_empty">No figures for this period yet.</string>
+    <string name="common_no_app_for_this">No app on this phone can open this.</string>
+    <string name="voucher_view_share">Share</string>
+    <string name="voucher_view_share_failed">The voucher could not be made into a picture.</string>
+    <string name="serial_scan">Scan the IMEI / serial</string>
+    <string name="serial_scan_failed">The scanner could not be opened. Check the internet and Google Play services, or type the number.</string>
+    <string name="installment_call">Call the customer</string>
+    <string name="installment_whatsapp">WhatsApp reminder</string>
+    <string name="installment_reminder">Dear %1$s,\nYour installment no. %2$s has Tk %3$s due. Due date: %4$s.\nPlease pay it at your earliest convenience. Thank you.\n%5$s</string>
 </resources>
