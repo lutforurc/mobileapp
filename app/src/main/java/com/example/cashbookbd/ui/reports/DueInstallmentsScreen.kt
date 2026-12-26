@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +60,8 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.AppSelectDropdown
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.InstallmentPaymentsDialog
+import com.example.cashbookbd.ui.components.FilterChip
+import com.example.cashbookbd.ui.components.InstallmentReceiptDialog
 import com.example.cashbookbd.ui.components.InstallmentReceiveDialog
 import com.example.cashbookbd.ui.components.InstallmentStatusPill
 import com.example.cashbookbd.ui.components.PrimaryButton
@@ -69,10 +73,14 @@ import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.theme.accents
+import com.example.cashbookbd.ui.transaction.model.CollectionFilter
+import com.example.cashbookbd.ui.transaction.model.InstallmentReceipt
 import com.example.cashbookbd.ui.transaction.model.InstallmentRow
+import com.example.cashbookbd.ui.transaction.model.collectionRows
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.example.cashbookbd.ui.components.LoadingOverlay
@@ -105,6 +113,10 @@ data class DueInstallmentsUiState(
     val endDate: SimpleDate = SimpleDate.today(),
     val showAll: Boolean = false,
 
+    /** The day (dd/MM/yyyy) of the "Today's collection" list; null on the ordinary report. */
+    val collectionDay: String? = null,
+    val collectionFilter: CollectionFilter = CollectionFilter.ALL,
+
     // Result
     val isLoading: Boolean = false,
     val loadError: String? = null,
@@ -116,6 +128,8 @@ data class DueInstallmentsUiState(
     val receiveAmount: String = "",
     val receiveRemarks: String = "",
     val isReceiving: Boolean = false,
+    /** The receipt offered after a receive. */
+    val receipt: InstallmentReceipt? = null,
 
     // Payments popup
     val paymentsFor: InstallmentRow? = null,
@@ -136,6 +150,9 @@ class DueInstallmentsViewModel(
     private val transactionRepository: TransactionRepository,
     private val reportRepository: ReportRepository,
     private val dashboardRepository: DashboardRepository,
+    /** Opened from the dashboard: today's and the overdue installments, loaded straight away. */
+    collection: Boolean = false,
+    private val ownBranchId: Long? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DueInstallmentsUiState())
@@ -145,9 +162,45 @@ class DueInstallmentsViewModel(
     private var dateDefaulted = false
 
     init {
-        applyDashboardTransactionDate()
-        loadBranches()
+        if (collection) {
+            loadCollection()
+        } else {
+            applyDashboardTransactionDate()
+            loadBranches()
+        }
     }
+
+    /**
+     * Everything of the user's own branch still owed up to its business date.
+     * ponytail: looks back one year -- the server reads every installment in
+     * the range, paid ones too; widen it once `accounts/installment/filter`
+     * drops the paid ones in SQL.
+     */
+    fun loadCollection() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, loadError = null) }
+            val dashboard = dashboardRepository.getCachedDashboard()
+                ?: (dashboardRepository.getDashboard() as? Resource.Success)?.data
+            val day = SimpleDate.fromDisplay(dashboard?.transactionDate) ?: SimpleDate.today()
+            dateDefaulted = true
+            loadBranches()
+            val ready = _uiState.first { !it.isBranchesLoading }
+            val branch = ready.branches.firstOrNull { it.id == ownBranchId } ?: ready.selectedBranch
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    loadError = it.branchesError,
+                    selectedBranch = branch,
+                    startDate = day.plusDays(-365),
+                    endDate = day,
+                    collectionDay = day.toDisplay(),
+                )
+            }
+            if (ready.branchesError == null) apply()
+        }
+    }
+
+    fun onCollectionFilter(filter: CollectionFilter) = _uiState.update { it.copy(collectionFilter = filter) }
 
     /** Seed both dates from the backend's business date, like the other report screens. */
     private fun applyDashboardTransactionDate() {
@@ -272,6 +325,10 @@ class DueInstallmentsViewModel(
                         )
                     }
                     apply()
+                    val receipt = transactionRepository.installmentReceipt(
+                        target.customerId, target.customerName, target.customerMobile, amount, result.data,
+                    )
+                    _uiState.update { it.copy(receipt = receipt) }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -289,6 +346,8 @@ class DueInstallmentsViewModel(
 
     fun onPaymentsRequested(row: InstallmentRow) = _uiState.update { it.copy(paymentsFor = row) }
 
+    fun onReceiptDismiss() = _uiState.update { it.copy(receipt = null) }
+
     fun onPaymentsDismiss() = _uiState.update { it.copy(paymentsFor = null) }
 
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
@@ -300,13 +359,15 @@ class DueInstallmentsViewModel(
         if (this % 1.0 == 0.0) toLong().toString() else toString()
 
     companion object {
-        fun provideFactory(context: Context) = viewModelFactory {
+        fun provideFactory(context: Context, collection: Boolean = false) = viewModelFactory {
             initializer {
                 val appContext = context.applicationContext
                 DueInstallmentsViewModel(
                     transactionRepository = ServiceLocator.provideTransactionRepository(appContext),
                     reportRepository = ServiceLocator.provideReportRepository(appContext),
                     dashboardRepository = ServiceLocator.provideDashboardRepository(appContext),
+                    collection = collection,
+                    ownBranchId = ServiceLocator.provideSessionManager(appContext).state.value.settings?.branchId,
                 )
             }
         }
@@ -318,8 +379,10 @@ fun DueInstallmentsScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The dashboard's "Today's collection": no filters, the list is there on opening. */
+    collection: Boolean = false,
     viewModel: DueInstallmentsViewModel = viewModel(
-        factory = DueInstallmentsViewModel.provideFactory(LocalContext.current)
+        factory = DueInstallmentsViewModel.provideFactory(LocalContext.current, collection)
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -333,7 +396,7 @@ fun DueInstallmentsScreen(
     }
 
     AuthenticatedShell(
-        title = "Due Installments",
+        title = if (collection) stringResource(R.string.collection_title) else "Due Installments",
         currentRoute = Routes.REPORTS,
         navController = navController,
         onLogout = onLogout,
@@ -348,58 +411,60 @@ fun DueInstallmentsScreen(
                         .padding(horizontal = ScreenGutter, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(Spacing.field),
                 ) {
-                    AppSelectDropdown(
-                        label = "Select Branch",
-                        options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
-                        selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
-                        onSelected = viewModel::onBranchSelected,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
-                    )
-                    state.branchesError?.let {
-                        Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
-                    }
-
-                    AppSelectDropdown(
-                        label = "Select Status",
-                        options = STATUS_OPTIONS,
-                        selected = state.selectedStatus,
-                        onSelected = viewModel::onStatusSelected,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                        PickerField(
-                            label = "Start Date",
-                            value = state.startDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { showDueDatePicker(context, state.startDate, viewModel::onStartDateSelected) },
+                    if (collection) CollectionFilters(state, viewModel::onCollectionFilter) else {
+                        AppSelectDropdown(
+                            label = "Select Branch",
+                            options = state.branches.map { SelectorOption(id = it.id.toString(), label = it.name) },
+                            selected = state.selectedBranch?.let { SelectorOption(id = it.id.toString(), label = it.name) },
+                            onSelected = viewModel::onBranchSelected,
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = if (state.isBranchesLoading) "Loading branches…" else "Select Branch",
                         )
-                        PickerField(
-                            label = "End Date",
-                            value = state.endDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { showDueDatePicker(context, state.endDate, viewModel::onEndDateSelected) },
+                        state.branchesError?.let {
+                            Text(it, color = onScreen, style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        AppSelectDropdown(
+                            label = "Select Status",
+                            options = STATUS_OPTIONS,
+                            selected = state.selectedStatus,
+                            onSelected = viewModel::onStatusSelected,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                            PickerField(
+                                label = "Start Date",
+                                value = state.startDate.toDisplay(),
+                                trailingIcon = Icons.Filled.DateRange,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showDueDatePicker(context, state.startDate, viewModel::onStartDateSelected) },
+                            )
+                            PickerField(
+                                label = "End Date",
+                                value = state.endDate.toDisplay(),
+                                trailingIcon = Icons.Filled.DateRange,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showDueDatePicker(context, state.endDate, viewModel::onEndDateSelected) },
+                            )
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
+                            Text(
+                                text = "Show All",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = onScreen,
+                                modifier = Modifier.padding(start = 10.dp),
+                            )
+                        }
+
+                        FilterActions(
+                            onApply = viewModel::apply,
+                            canApply = state.canApply,
+                            isLoading = state.isLoading,
                         )
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Switch(checked = state.showAll, onCheckedChange = viewModel::onShowAllToggle)
-                        Text(
-                            text = "Show All",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = onScreen,
-                            modifier = Modifier.padding(start = 10.dp),
-                        )
-                    }
-
-                    FilterActions(
-                        onApply = viewModel::apply,
-                        canApply = state.canApply,
-                        isLoading = state.isLoading,
-                    )
 
                     state.message?.let { message ->
                         Text(
@@ -418,9 +483,11 @@ fun DueInstallmentsScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(state.loadError!!, color = onScreen, textAlign = TextAlign.Center)
                                 Spacer(Modifier.height(16.dp))
-                                PrimaryButton(text = "Retry", onClick = viewModel::apply)
+                                PrimaryButton(text = "Retry", onClick = if (collection) viewModel::loadCollection else viewModel::apply)
                             }
                         }
+
+                        !state.hasApplied && collection -> LoadingState()
 
                         !state.hasApplied -> CenteredBox {
                             Text(
@@ -432,7 +499,7 @@ fun DueInstallmentsScreen(
 
                         state.rows.isEmpty() -> CenteredBox {
                             Text(
-                                text = "No installments found for this selection.",
+                                text = if (collection) stringResource(R.string.collection_none) else "No installments found for this selection.",
                                 color = onScreen.muted(),
                                 textAlign = TextAlign.Center,
                             )
@@ -440,7 +507,7 @@ fun DueInstallmentsScreen(
 
                         else -> ReportTable(
                             columns = dueInstallmentColumns(viewModel),
-                            data = state.rows,
+                            data = state.collectionDay?.let { collectionRows(state.rows, it, state.collectionFilter) } ?: state.rows,
                             scrollable = false,
                         )
                     }
@@ -464,8 +531,34 @@ fun DueInstallmentsScreen(
             onDismiss = viewModel::onReceiveDismiss,
         )
     }
+    state.receipt?.let {
+        InstallmentReceiptDialog(it, state.selectedBranch?.name.orEmpty(), viewModel::onReceiptDismiss)
+    }
     state.paymentsFor?.let { row ->
         InstallmentPaymentsDialog(payments = row.payments, onClose = viewModel::onPaymentsDismiss)
+    }
+}
+
+/** All / Today / Overdue over the collection list, each with its count and what it owes. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CollectionFilters(state: DueInstallmentsUiState, onPick: (CollectionFilter) -> Unit) {
+    val day = state.collectionDay ?: return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            CollectionFilter.ALL to R.string.collection_all,
+            CollectionFilter.TODAY to R.string.collection_today,
+            CollectionFilter.OVERDUE to R.string.collection_overdue,
+        ).forEach { (filter, label) ->
+            val rows = collectionRows(state.rows, day, filter)
+            FilterChip(
+                selected = state.collectionFilter == filter,
+                onClick = { onPick(filter) },
+                label = {
+                    Text("${stringResource(label)} (${rows.size}) · ${AmountFormat.formatOrDash(rows.sumOf { it.dueAmount })}")
+                },
+            )
+        }
     }
 }
 

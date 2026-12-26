@@ -24,11 +24,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.transaction.model.InstallmentPayment
+import com.example.cashbookbd.ui.transaction.model.InstallmentReceipt
 
 /**
  * The installment UI pieces the Installments screen and the Due Installments
@@ -112,6 +116,43 @@ fun InstallmentReceiveDialog(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+/**
+ * After an installment is received: the receipt as the customer will read it,
+ * and WhatsApp with it typed in. Without a mobile number WhatsApp asks whom to
+ * send it to. The user presses send.
+ */
+@Composable
+fun InstallmentReceiptDialog(receipt: InstallmentReceipt, branchName: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val message = listOf(
+        stringResource(R.string.installment_receipt_greeting, receipt.customerName),
+        if (receipt.voucherNo.isBlank()) {
+            stringResource(R.string.installment_receipt_received, AmountFormat.format(receipt.amount))
+        } else {
+            stringResource(R.string.installment_receipt_received_voucher, AmountFormat.format(receipt.amount), receipt.voucherNo)
+        },
+        when {
+            receipt.remaining == null -> ""
+            receipt.remaining <= 0.0 -> stringResource(R.string.installment_receipt_cleared)
+            else -> stringResource(R.string.installment_receipt_remaining, AmountFormat.format(receipt.remaining))
+        },
+        stringResource(R.string.installment_receipt_thanks),
+        branchName,
+    ).filter { it.isNotBlank() }.joinToString("\n")
+    AppDialog(
+        title = stringResource(R.string.installment_receipt_title),
+        confirmText = stringResource(R.string.installment_receipt_send),
+        onConfirm = {
+            openWhatsApp(context, receipt.customerMobile, message)
+            onDismiss()
+        },
+        onDismiss = onDismiss,
+        dismissText = stringResource(R.string.common_close),
+    ) {
+        Text(message, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

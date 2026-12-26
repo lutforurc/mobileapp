@@ -26,15 +26,9 @@ internal fun addSerial(value: String, scanned: String): String {
     else listOf(value.trim(), serial).filter { it.isNotEmpty() }.joinToString("\n")
 }
 
-/**
- * The IMEI / serial box of a product line: one serial per line, typed or read
- * by the camera. The scanner is Google Play services' own screen, so the app
- * asks for no camera permission. A retail barcode (EAN/UPC) is not read: a
- * phone's box prints one beside its IMEIs, and it is the model, not the piece.
- */
+/** The IMEI / serial box of a product line: one serial per line, typed or read by the camera. */
 @Composable
 fun SerialNumberField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
     // The scan returns after a while: add to what the box holds by then.
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
@@ -44,19 +38,29 @@ fun SerialNumberField(value: String, onValueChange: (String) -> Unit, label: Str
         label = label,
         multiline = true,
         modifier = modifier.fillMaxWidth(),
-        trailingIcon = {
-            RowIconButton(Icons.Rounded.QrCodeScanner, stringResource(R.string.serial_scan)) {
-                val options = GmsBarcodeScannerOptions.Builder()
-                    .setBarcodeFormats(
-                        Barcode.FORMAT_CODE_128, Barcode.FORMAT_CODE_39, Barcode.FORMAT_CODE_93,
-                        Barcode.FORMAT_ITF, Barcode.FORMAT_QR_CODE, Barcode.FORMAT_DATA_MATRIX,
-                    )
-                    .enableAutoZoom()
-                    .build()
-                GmsBarcodeScanning.getClient(context, options).startScan()
-                    .addOnSuccessListener { change(addSerial(current, it.rawValue.orEmpty())) }
-                    .addOnFailureListener { Toast.makeText(context, R.string.serial_scan_failed, Toast.LENGTH_LONG).show() }
-            }
-        },
+        trailingIcon = { ScanSerialButton { change(addSerial(current, it)) } },
     )
+}
+
+/**
+ * Reads one IMEI / serial with the camera. The scanner is Google Play services'
+ * own screen, so the app asks for no camera permission. A retail barcode
+ * (EAN/UPC) is not read: a phone's box prints one beside its IMEIs, and it is
+ * the model, not the piece.
+ */
+@Composable
+fun ScanSerialButton(onScanned: (String) -> Unit) {
+    val context = LocalContext.current
+    RowIconButton(Icons.Rounded.QrCodeScanner, stringResource(R.string.serial_scan)) {
+        val options = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(
+                Barcode.FORMAT_CODE_128, Barcode.FORMAT_CODE_39, Barcode.FORMAT_CODE_93,
+                Barcode.FORMAT_ITF, Barcode.FORMAT_QR_CODE, Barcode.FORMAT_DATA_MATRIX,
+            )
+            .enableAutoZoom()
+            .build()
+        GmsBarcodeScanning.getClient(context, options).startScan()
+            .addOnSuccessListener { onScanned(it.rawValue.orEmpty().trim()) }
+            .addOnFailureListener { Toast.makeText(context, R.string.serial_scan_failed, Toast.LENGTH_LONG).show() }
+    }
 }

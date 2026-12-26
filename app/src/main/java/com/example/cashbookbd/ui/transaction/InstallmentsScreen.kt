@@ -62,8 +62,11 @@ import com.example.cashbookbd.ui.reports.ReportColumn
 import com.example.cashbookbd.ui.reports.ReportTable
 import com.example.cashbookbd.ui.reports.ReportTableCell
 import com.example.cashbookbd.ui.reports.cellText
+import com.example.cashbookbd.ui.components.InstallmentReceiptDialog
+import com.example.cashbookbd.ui.invoice.CurrentBranchCache
 import com.example.cashbookbd.ui.theme.accents
 import com.example.cashbookbd.ui.transaction.model.EarlyPaymentSummary
+import com.example.cashbookbd.ui.transaction.model.InstallmentReceipt
 import com.example.cashbookbd.ui.transaction.model.InstallmentRow
 import com.example.cashbookbd.ui.transaction.model.computeEarlyPaymentSummary
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,6 +99,8 @@ data class InstallmentsUiState(
     val receiveAmount: String = "",
     val receiveRemarks: String = "",
     val isReceiving: Boolean = false,
+    /** The receipt offered after a receive. */
+    val receipt: InstallmentReceipt? = null,
 
     // Payments-details dialog (the tapped row).
     val paymentsFor: InstallmentRow? = null,
@@ -206,6 +211,10 @@ class InstallmentsViewModel(
                         )
                     }
                     load()
+                    val customer = state.customer ?: return@launch
+                    // This picker carries no mobile number: WhatsApp asks for the contact.
+                    val receipt = transactionRepository.installmentReceipt(customer.id, customer.name, "", amount, result.data)
+                    _uiState.update { it.copy(receipt = receipt) }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(
@@ -224,6 +233,8 @@ class InstallmentsViewModel(
     // ---- Payments-details dialog -----------------------------------------
 
     fun onPaymentsRequested(row: InstallmentRow) = _uiState.update { it.copy(paymentsFor = row) }
+
+    fun onReceiptDismiss() = _uiState.update { it.copy(receipt = null) }
 
     fun onPaymentsDismiss() = _uiState.update { it.copy(paymentsFor = null) }
 
@@ -405,6 +416,9 @@ fun InstallmentsScreen(
             onSave = viewModel::confirmReceive,
             onDismiss = viewModel::onReceiveDismiss,
         )
+    }
+    state.receipt?.let {
+        InstallmentReceiptDialog(it, CurrentBranchCache.value?.name.orEmpty(), viewModel::onReceiptDismiss)
     }
     state.paymentsFor?.let { row ->
         InstallmentPaymentsDialog(payments = row.payments, onClose = viewModel::onPaymentsDismiss)

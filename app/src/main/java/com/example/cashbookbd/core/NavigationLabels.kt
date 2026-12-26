@@ -25,6 +25,7 @@ object NavigationLabels {
         "Invoice" to "ইনভয়েস",
         "Branch Transfer" to "শাখা ট্রান্সফার",
         "Reports" to "রিপোর্ট",
+        "IMEI History" to "IMEI ইতিহাস",
         "Home" to "হোম",
         "More" to "আরও",
         "New entry" to "নতুন এন্ট্রি",

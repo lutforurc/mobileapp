@@ -572,6 +572,29 @@ class TransactionRepository(
         )
     }
 
+    /**
+     * The receipt for [amount] just taken on an installment, with what the
+     * customer still owes read afresh. [message] is the receive answer, which
+     * carries the voucher number. The server books whole taka, so the receipt
+     * says the same.
+     */
+    suspend fun installmentReceipt(
+        customerId: String,
+        customerName: String,
+        customerMobile: String,
+        amount: Double,
+        message: String,
+    ): com.example.cashbookbd.ui.transaction.model.InstallmentReceipt {
+        val open = if (customerId.isBlank()) null else fetchInstallments(customerId, showAll = false) as? Resource.Success
+        return com.example.cashbookbd.ui.transaction.model.InstallmentReceipt(
+            customerName = customerName,
+            customerMobile = customerMobile,
+            amount = kotlin.math.floor(amount),
+            voucherNo = com.example.cashbookbd.ui.transaction.model.receiptVoucherNo(message),
+            remaining = open?.data?.sumOf { it.dueAmount },
+        )
+    }
+
     /** Applies an invoice's early-payment discount (`accounts/installment/early-payment/apply`). */
     suspend fun applyInstallmentEarlyPayment(installmentId: String): Resource<String> =
         postForMessage {
@@ -612,6 +635,7 @@ class TransactionRepository(
         customerAddress = text("customer_address"),
         customerMobile = text("customer_mobile"),
         employee = text("employee"),
+        customerId = text("coa4_id"),
     )
 
     /** The primitive at [key] as trimmed text; "" when absent/null/non-primitive. */

@@ -37,7 +37,38 @@ data class InstallmentRow(
     val customerAddress: String = "",
     val customerMobile: String = "",
     val employee: String = "",
+    /** The customer's ledger account (coa4 id), from the same endpoint. */
+    val customerId: String = "",
 )
+
+/** Money just taken from a customer, for the receipt that is offered to them. */
+data class InstallmentReceipt(
+    val customerName: String,
+    val customerMobile: String,
+    val amount: Double,
+    val voucherNo: String,
+    /** What the customer's installments still owe; null when it could not be read. */
+    val remaining: Double?,
+)
+
+/** The voucher number in the receive answer ("Vr. No. 1-261200029"). */
+internal fun receiptVoucherNo(message: String): String = Regex("""\d+-[\w-]+""").find(message)?.value.orEmpty()
+
+/** Which of the collection list is shown. */
+enum class CollectionFilter { ALL, TODAY, OVERDUE }
+
+/** The day's collection: what falls due on [today] first, then the overdue ones, the newest first. */
+internal fun collectionRows(rows: List<InstallmentRow>, today: String, filter: CollectionFilter): List<InstallmentRow> {
+    // The server numbered its own order; blank, the table counts the rows as shown.
+    val (due, overdue) = rows.map { it.copy(slNumber = "") }.partition { it.dueDate == today }
+    // dd/MM/yyyy, sorted as yyyyMMdd.
+    val newestFirst = overdue.sortedByDescending { it.dueDate.split('/').reversed().joinToString("") }
+    return when (filter) {
+        CollectionFilter.ALL -> due + newestFirst
+        CollectionFilter.TODAY -> due
+        CollectionFilter.OVERDUE -> newestFirst
+    }
+}
 
 /** The Early Payment panel's numbers, computed exactly like the web page. */
 data class EarlyPaymentSummary(

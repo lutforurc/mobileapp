@@ -1,5 +1,14 @@
 package com.example.cashbookbd.ui.dashboard
 
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.cashbookbd.R
+import com.example.cashbookbd.di.ServiceLocator
+import com.example.cashbookbd.report.ReportMenu
+import com.example.cashbookbd.session.Permissions
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -504,6 +513,32 @@ internal fun StockValueSection(stock: JsonObject) {
                 )
             }
         }
+    }
+}
+
+/** Anything due today or overdue, by the summary's installments band. */
+internal fun hasCollection(data: JsonObject): Boolean =
+    listOf("today", "overdue").any { (data.jObj(it)?.jNum("count") ?: 0.0) > 0 }
+
+/** Today's and the overdue installments in one line each; a tap opens the list of customers. */
+@Composable
+internal fun TodayCollectionCard(data: JsonObject, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val permissions = remember { ServiceLocator.provideSessionManager(context) }
+        .state.collectAsStateWithLifecycle().value.permissions
+    if (!Permissions.hasAny(permissions, ReportMenu.permissionsFor("dueInstallments"))) return
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        SectionTitle(stringResource(R.string.collection_title))
+        listOf("today" to R.string.collection_today, "overdue" to R.string.collection_overdue).forEach { (key, label) ->
+            val band = data.jObj(key)
+            LineRow(
+                label = "${stringResource(label)} (${count(band?.jNum("count") ?: 0.0)})",
+                value = money(band, "amount"),
+                tone = if (key == "overdue") red() else MaterialTheme.colorScheme.primary,
+                bold = true,
+            )
+        }
+        LinkButton(text = stringResource(R.string.collection_open), onClick = onOpen)
     }
 }
 

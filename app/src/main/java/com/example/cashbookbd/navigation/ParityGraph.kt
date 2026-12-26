@@ -20,6 +20,8 @@ import com.example.cashbookbd.ui.common.PermissionGate
 object ParityRoutes {
     // ---- Reports ----
     const val CUSTOMER_SALES = "reports/customer-sales"
+    /** One IMEI's purchase, sale and dues; the app's own screen, the web has none. */
+    const val IMEI_HISTORY = "reports/imei-history"
     // The two financial statements below Trial Balance Details (react 08ca7cf4).
     const val CASH_FLOW_STATEMENT = "reports/cash-flow-statement"
     const val GENERAL_LEDGER = "reports/general-ledger"
@@ -238,6 +240,11 @@ fun NavGraphBuilder.parityGraph(
     composable(ParityRoutes.CUSTOMER_SALES) {
         PermissionGate(anyOf = listOf("sales.ledger")) {
             com.example.cashbookbd.ui.reports.CustomerSalesScreen(navController, backToLogin)
+        }
+    }
+    composable(ParityRoutes.IMEI_HISTORY) {
+        PermissionGate(anyOf = listOf("imei.stock")) {
+            com.example.cashbookbd.ui.reports.ImeiHistoryScreen(navController, backToLogin)
         }
     }
     composable(ParityRoutes.DAILY_ACCOUNT_BOOK) {

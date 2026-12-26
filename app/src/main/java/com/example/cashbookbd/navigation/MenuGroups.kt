@@ -60,7 +60,7 @@ object MenuGroups {
         Group(
             "Stock",
             listOf(
-                "productStock", "stockDetails", "godownStock", "imeiStock",
+                "productStock", "stockDetails", "godownStock", "imeiStock", "imeiHistory",
                 "productInOut", "dateWiseInOut", "categoryWiseInOut",
             ),
         ),

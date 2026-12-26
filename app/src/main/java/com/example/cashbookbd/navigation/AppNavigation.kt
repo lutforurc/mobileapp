@@ -199,6 +199,8 @@ object Routes {
     const val BALANCE_SHEET = "reports/balance_sheet"
     const val DUE_LIST = "reports/due_list"
     const val DUE_INSTALLMENTS = "reports/due_installments"
+    /** The same screen opened from the dashboard on today's and the overdue ones. */
+    const val TODAY_COLLECTION = "reports/due_installments/today"
 
     // Generic report flow: reports/view/{key}
     const val REPORT_VIEW = "reports/view/{key}"
@@ -2613,6 +2615,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     navController = navController,
                     onLogout = backToLogin,
                 )
+            }
+        }
+
+        composable(Routes.TODAY_COLLECTION) {
+            PermissionGate(anyOf = ReportMenu.permissionsFor("dueInstallments")) {
+                DueInstallmentsScreen(navController = navController, onLogout = backToLogin, collection = true)
             }
         }
 

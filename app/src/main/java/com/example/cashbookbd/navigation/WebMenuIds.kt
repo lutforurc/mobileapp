@@ -24,7 +24,7 @@ object WebMenuIds {
             "customerSales", "deliveryReport", "salesReferrer",
         ),
         "reports/product/stock" to listOf(
-            "productStock", "stockDetails", "godownStock", "imeiStock",
+            "productStock", "stockDetails", "godownStock", "imeiStock", "imeiHistory",
             "productInOut", "dateWiseInOut", "categoryWiseInOut",
         ),
         "reports/due-installments" to listOf(

@@ -1985,6 +1985,18 @@ object ReportMenu {
             responseShape = ReportResponseShape.KEYED_SCALARS,
             scalarLabel = "IMEI / Serial",
         ),
+        // The app's own: scan one IMEI, see its purchase, buyer and dues.
+        ReportConfig(
+            key = "imeiHistory",
+            title = "IMEI History",
+            routeName = "ReportImeiHistory",
+            webPath = "/reports/imei-history",
+            anyOf = listOf("imei.stock"),
+            endpointKey = "imeiHistory",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_PRODUCT_ONLY,
+            native = true,
+        ),
         ReportConfig(
             key = "godownStock",
             title = "Godown Stock",

@@ -75,6 +75,7 @@ object MenuIcons {
         "stock details" to Icons.Rounded.ViewList,
         "product stock" to Icons.Rounded.Inventory,
         "imei stock" to Icons.Rounded.PhoneAndroid,
+        "imei history" to Icons.Rounded.PermDeviceInformation,
         "godown stock" to Icons.Rounded.Warehouse,
         "branch stock" to Icons.Rounded.Store,
         "product in out" to Icons.Rounded.ImportExport,

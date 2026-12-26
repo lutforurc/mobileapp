@@ -401,6 +401,13 @@ private fun DashboardContent(
         // The web's QuickActions strip, above everything else.
         if (navController != null) item { QuickActions(navController) }
 
+        // Who to collect from today, one tap from opening the app.
+        if (navController != null && allows("installments") && "installments" !in prefs.hidden) {
+            summary?.installments?.takeIf { hasCollection(it) }?.let {
+                item { TodayCollectionCard(it) { navController.navigate(Routes.TODAY_COLLECTION) } }
+            }
+        }
+
         // The page's date range: what the Cash Book (Range) card and the
         // Trading / Real Estate bands read over (web DashboardRangeBar).
         item { DashboardRangeBar(extras.range, onRange) }

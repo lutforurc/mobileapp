@@ -146,6 +146,7 @@ internal fun NavHostController.openReport(report: ReportConfig) {
         "purchaseReturnLedger" -> Routes.tradeLedger("purchase-return")
         "salesReturnLedger" -> Routes.tradeLedger("sales-return")
         "deliveryReport" -> com.example.cashbookbd.navigation.ParityRoutes.DELIVERY_REPORT
+        "imeiHistory" -> com.example.cashbookbd.navigation.ParityRoutes.IMEI_HISTORY
         "customerSales" -> com.example.cashbookbd.navigation.ParityRoutes.CUSTOMER_SALES
         "dailyAccountBook" -> com.example.cashbookbd.navigation.ParityRoutes.DAILY_ACCOUNT_BOOK
         "salesReferrer" -> com.example.cashbookbd.navigation.ParityRoutes.SALES_REFERRER
