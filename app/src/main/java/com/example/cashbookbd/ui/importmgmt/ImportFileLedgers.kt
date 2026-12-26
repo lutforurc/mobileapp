@@ -59,7 +59,7 @@ private fun rate(v: Double): String =
     if (v == 0.0) "-" else java.math.BigDecimal.valueOf(v).setScale(4, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 
 @Composable
-private fun VoucherLink(vrNo: String, onVoucher: (String) -> Unit) {
+private fun VoucherLink(vrNo: String, mainTrxId: Long, onVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     if (vrNo.isBlank()) {
         Text("-", style = MaterialTheme.typography.bodySmall)
         return
@@ -70,7 +70,7 @@ private fun VoucherLink(vrNo: String, onVoucher: (String) -> Unit) {
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
         fontWeight = AppFontWeight.SemiBold,
-        modifier = Modifier.clickable { onVoucher(vrNo) },
+        modifier = Modifier.clickable { onVoucher(com.example.cashbookbd.ui.components.VoucherRef(vrNo, mainTrxId)) },
     )
 }
 
@@ -84,7 +84,7 @@ private fun LabelValue(label: String, value: String, modifier: Modifier = Modifi
 
 /** The file's payments: type, date, amount, rate, BDT, exchange gain or loss, head, voucher, status. */
 @Composable
-internal fun ImportPaymentsList(payments: List<JsonObject>, onVoucher: (String) -> Unit, onCancel: ((JsonObject) -> Unit)? = null) {
+internal fun ImportPaymentsList(payments: List<JsonObject>, onVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit, onCancel: ((JsonObject) -> Unit)? = null) {
     val colors = MaterialTheme.appColors
     if (payments.isEmpty()) {
         Text("No payment yet", style = MaterialTheme.typography.bodySmall, color = colors.textMuted, modifier = Modifier.padding(8.dp))
@@ -137,7 +137,7 @@ internal fun ImportPaymentsList(payments: List<JsonObject>, onVoucher: (String) 
                         LabelValue("Paid From (Head)", head, Modifier.weight(1f))
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Vr. No.", style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
-                            VoucherLink(p.jStr("vr_no"), onVoucher)
+                            VoucherLink(p.jStr("vr_no"), p.jStr("main_trx_id").toLongOrNull() ?: 0L, onVoucher)
                         }
                     }
                     val reason = p.jStr("cancel_reason")
@@ -160,7 +160,7 @@ internal fun ImportPaymentsList(payments: List<JsonObject>, onVoucher: (String) 
 
 /** The vouchers the file wrote: role, number, date, amount. */
 @Composable
-internal fun ImportVouchersList(vouchers: List<JsonObject>, onVoucher: (String) -> Unit) {
+internal fun ImportVouchersList(vouchers: List<JsonObject>, onVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     val colors = MaterialTheme.appColors
     if (vouchers.isEmpty()) {
         Text("No voucher yet", style = MaterialTheme.typography.bodySmall, color = colors.textMuted, modifier = Modifier.padding(8.dp))
@@ -175,7 +175,7 @@ internal fun ImportVouchersList(vouchers: List<JsonObject>, onVoucher: (String) 
                         Text(VOUCHER_ROLES[role] ?: role.ifBlank { "-" }, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
                         Text(ledgerDay(v.jStr("vr_date")), style = MaterialTheme.typography.labelSmall, color = colors.textMuted)
                     }
-                    Column(modifier = Modifier.weight(1f)) { VoucherLink(v.jStr("vr_no"), onVoucher) }
+                    Column(modifier = Modifier.weight(1f)) { VoucherLink(v.jStr("vr_no"), v.jStr("main_trx_id").toLongOrNull() ?: 0L, onVoucher) }
                     Text(kitMoneyDash(v.jNum("amount")), style = MaterialTheme.typography.bodySmall)
                 }
             }

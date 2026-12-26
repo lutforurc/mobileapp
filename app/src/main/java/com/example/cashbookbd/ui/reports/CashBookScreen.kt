@@ -264,7 +264,7 @@ private fun cashBookColumns(
     summaryColor: Color,
     voucherColumn: CashBookVoucherColumn? = null,
     actionColumn: CashBookActionColumn? = null,
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
 ) = listOf(
     ReportColumn<CashBookRow>("Date", ReportColWidth.Fixed(96.dp)) { r, _ ->
         cellText(r.date, bold = r.isSummary, color = r.summaryInk(summaryColor))
@@ -272,7 +272,7 @@ private fun cashBookColumns(
     // Tapping the number opens the voucher in a popup, as the web click does.
     ReportColumn<CashBookRow>("VR No", ReportColWidth.Fixed(100.dp)) { r, _ ->
         if (r.opensVoucher) {
-            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(r.voucherNo, r.voucherId)) }
         } else {
             cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
         }
@@ -404,7 +404,7 @@ private fun CashBookTable(
     val showVouchers = settings?.showVoucherImage == true && rows.any { it.attachments.isNotEmpty() }
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     val columns = remember(rules, summaryInk, showVouchers, isLocalEnv, showActions, editor) {
         cashBookColumns(
@@ -448,9 +448,9 @@ private fun CashBookTable(
         )
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

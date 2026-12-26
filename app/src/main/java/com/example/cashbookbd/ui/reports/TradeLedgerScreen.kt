@@ -813,7 +813,7 @@ private fun TradeLedgerTable(
             .filter { it.isNotBlank() }.joinToString(" - ")
     } else r.note
     // The voucher whose popup is open, from a tap of its number.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     val opensVoucher = !state.kind.isReturn
     // The saved paper prints the vehicle inside Product & Details: so does the
     // screen (web 76504ede). Its own Vehicle column shows only where the paper
@@ -876,7 +876,7 @@ private fun TradeLedgerTable(
                             textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable { openVoucher = no },
+                            modifier = Modifier.clickable { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(no, r.voucherId) },
                         )
                     } else {
                         Text(r.challanNo, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1069,9 +1069,9 @@ private fun TradeLedgerTable(
         scrollable = false,
     )
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

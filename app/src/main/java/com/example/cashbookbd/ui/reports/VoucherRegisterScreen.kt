@@ -228,7 +228,7 @@ fun VoucherRegisterScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // The voucher whose popup is open, from a tap of its number.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -354,9 +354,9 @@ fun VoucherRegisterScreen(
         }
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -445,7 +445,7 @@ private fun VoucherRegisterGrandRow(grand: VoucherRegisterGrand, showsStock: Boo
 private fun VoucherRegisterDetail(
     isLoading: Boolean,
     rows: List<VoucherRegisterVoucherRow>,
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
 ) {
     val muted = MaterialTheme.appColors.textMuted
     Column(
@@ -474,7 +474,7 @@ private fun VoucherRegisterDetail(
                                     fontWeight = AppFontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
                                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                    modifier = Modifier.clickable { onOpenVoucher(no) },
+                                    modifier = Modifier.clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no, row.mtmId)) },
                                 )
                             }
                             if (row.isCancelled) {

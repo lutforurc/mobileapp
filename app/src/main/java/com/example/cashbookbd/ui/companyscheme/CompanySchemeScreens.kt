@@ -459,7 +459,7 @@ fun CompanySchemeReceivableScreen(
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     val muted = MaterialTheme.appColors.textMuted
     // The invoice number shows the sale voucher, as the web's click does.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     AuthenticatedShell(title = "Company Scheme Receivable", currentRoute = ParityRoutes.COMPANY_SCHEME, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
@@ -563,7 +563,7 @@ fun CompanySchemeReceivableScreen(
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                                    modifier = Modifier.clickable { openVoucher = row.invoiceNo },
+                                                    modifier = Modifier.clickable { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(row.invoiceNo, row.mainTrxId) },
                                                 )
                                                 Text(" · ${dmy(row.saleDate)}", fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                                             }
@@ -621,14 +621,14 @@ fun CompanySchemeReceivableScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
-    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 }
 
 @Composable
 private fun ReceivePanel(
     state: SchemeReceivableUiState,
     viewModel: SchemeReceivableViewModel,
-    onOpenVoucher: (String) -> Unit,
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // A lump sum: fill the ticks oldest-due first, then correct by hand.
@@ -657,7 +657,7 @@ private fun ReceivePanel(
         state.lastReceiptVrNo?.let { vrNo ->
             SecondaryButton(
                 text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} $vrNo",
-                onClick = { onOpenVoucher(vrNo) },
+                onClick = { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(vrNo)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -676,6 +676,7 @@ private fun ReceivePanel(
 data class SchemeReceiptLine(
     val first: Boolean,
     val sl: Int,
+    val voucherId: Long,
     val vrNo: String,
     val vrDate: String,
     val method: String,
@@ -752,7 +753,7 @@ class SchemeReceiptsViewModel(
                     val lines = data.jObjs("rows").flatMapIndexed { vi, receipt ->
                         receipt.jObjs("lines").mapIndexed { li, line ->
                             SchemeReceiptLine(
-                                first = li == 0, sl = vi + 1,
+                                first = li == 0, sl = vi + 1, voucherId = receipt.jLong("voucher_id") ?: 0L,
                                 vrNo = receipt.jStr("vr_no"), vrDate = receipt.jStr("vr_date"),
                                 method = receipt.jStr("method"), partyName = receipt.jStr("party_name"),
                                 voucherAmount = receipt.jNum("amount"),
@@ -797,7 +798,7 @@ fun CompanySchemeReceiptsScreen(
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
     // The voucher number shows the receipt voucher, as the web's click does.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     AuthenticatedShell(title = "Company Scheme Receipts", currentRoute = ParityRoutes.COMPANY_SCHEME, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
@@ -837,7 +838,7 @@ fun CompanySchemeReceiptsScreen(
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                                modifier = Modifier.clickable { openVoucher = r.vrNo },
+                                                modifier = Modifier.clickable { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(r.vrNo, r.voucherId) },
                                             )
                                         } else {
                                             Text(r.vrNo, style = MaterialTheme.typography.bodySmall)
@@ -867,7 +868,7 @@ fun CompanySchemeReceiptsScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
-    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 }
 
 // ---- The section's home -----------------------------------------------------------

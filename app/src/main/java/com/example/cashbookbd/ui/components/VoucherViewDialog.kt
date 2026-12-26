@@ -28,6 +28,8 @@ import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.DateFormat
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.TakaInWords
+import com.example.cashbookbd.data.repository.InvoiceSummary
 import com.example.cashbookbd.data.repository.VoucherView
 import com.example.cashbookbd.data.repository.VoucherViewRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -39,45 +41,56 @@ import com.example.cashbookbd.ui.theme.appColors
  * (VoucherPrintRegistry). The web hands it to the print preview; here it is
  * read on screen and closed.
  *
- * The voucher is drawn as the web's paper (VoucherPaperView) -- the branch's
- * saved Paper Layout, or the default -- whenever the web has one for its type
- * (owner, 2026-12-24: the popup matches the Paper Layout module). Anything the
- * paper cannot draw, or a paper that fails, keeps the app's own list view.
+ * A plain popup as tall as its content, carrying what the web's paper says
+ * (owner, 2026-12-26: not the A4 paper shrunk to the phone). Only a delivery
+ * challan and a credit note, whose lines this payload lacks, still draw the
+ * paper (VoucherPaperView).
  *
  * A material issue (MI- or 7-) has no voucher paper on the web either: its
  * challan lives on the Material Issue screen, and the popup says so instead of
  * fetching a purchase that shares the number's prefix.
  */
 @Composable
-fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
+fun VoucherViewDialog(voucher: VoucherRef, onDismiss: () -> Unit) =
+    VoucherViewDialog(voucherNo = voucher.no, onDismiss = onDismiss, voucherId = voucher.id)
+
+/**
+ * A tapped voucher. ⚠️ Branches number their vouchers alike, so the number alone
+ * can open another branch's voucher: give [id] (main_trx_master.id) whenever
+ * the row carries it. 0 = unknown.
+ */
+data class VoucherRef(val no: String, val id: Long = 0L)
+
+@Composable
+fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long = 0L) {
     val context = LocalContext.current
     val repository = remember { VoucherViewRepository(ServiceLocator.provideWebApi(context)) }
     val materialIssue = isMaterialIssue(voucherNo)
-    var voucher by remember(voucherNo) { mutableStateOf<VoucherView?>(null) }
-    var problem by remember(voucherNo) { mutableStateOf<String?>(null) }
-    var paperSettings by remember(voucherNo) { mutableStateOf<String?>(null) }
-    var paperDrawn by remember(voucherNo) { mutableStateOf(false) }
-    var paperFailed by remember(voucherNo) { mutableStateOf(false) }
+    var voucher by remember(voucherNo, voucherId) { mutableStateOf<VoucherView?>(null) }
+    var problem by remember(voucherNo, voucherId) { mutableStateOf<String?>(null) }
+    var paperSettings by remember(voucherNo, voucherId) { mutableStateOf<String?>(null) }
+    var paperDrawn by remember(voucherNo, voucherId) { mutableStateOf(false) }
+    var paperFailed by remember(voucherNo, voucherId) { mutableStateOf(false) }
     val language = remember {
         com.example.cashbookbd.core.LanguagePreference.get(context).tag
             .ifBlank { java.util.Locale.getDefault().language }
     }
     val paperHeight = (LocalConfiguration.current.screenHeightDp * 0.68f).dp
 
-    LaunchedEffect(voucherNo) {
+    LaunchedEffect(voucherNo, voucherId) {
         if (materialIssue) return@LaunchedEffect
         // An LPG voucher on an LPG branch opens on its LPG view, as on the web.
         val settings = ServiceLocator.provideSessionManager(context).state.value.settings
         if (settings != null && com.example.cashbookbd.session.MenuPermissions.isModuleOn(settings, "lpg")) {
-            repository.lpgVoucherId(voucherNo)?.let { id ->
+            repository.lpgVoucherId(voucherNo, voucherId)?.let { id ->
                 onDismiss()
                 com.example.cashbookbd.core.AppNavigator.open(com.example.cashbookbd.lpg.LpgMenu.view(id))
                 return@LaunchedEffect
             }
         }
-        when (val result = repository.load(voucherNo)) {
+        when (val result = repository.load(voucherNo, voucherId)) {
             is Resource.Success -> {
-                if (result.data.paperKind != null) paperSettings = repository.paperSettings()
+                if (result.data.needsPaper) paperSettings = repository.paperSettings()
                 voucher = result.data
             }
             is Resource.Error -> problem = result.message
@@ -88,7 +101,7 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
     // A paper that never reports back (a script error before it draws)
     // falls back to the app's own view rather than a blank page.
     LaunchedEffect(voucher, paperSettings) {
-        if (voucher?.paperKind == null || paperSettings == null) return@LaunchedEffect
+        if (voucher?.needsPaper != true || paperSettings == null) return@LaunchedEffect
         kotlinx.coroutines.delay(10_000)
         if (!paperDrawn) paperFailed = true
     }
@@ -102,7 +115,7 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
             materialIssue -> FormMessage(stringResource(R.string.voucher_view_material_issue, voucherNo), isError = false)
             problem != null -> FormMessage(problem, isError = true)
             voucher == null -> LoadingState(Modifier.height(160.dp))
-            voucher!!.paperKind != null && !paperFailed && paperSettings != null -> Box(
+            voucher!!.needsPaper && !paperFailed && paperSettings != null -> Box(
                 Modifier.fillMaxWidth().height(paperHeight),
             ) {
                 VoucherPaperView(
@@ -121,6 +134,8 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit) {
     }
 }
 
+private val VoucherView.needsPaper get() = paperKind == "delivery" || paperKind == "credit_note"
+
 private fun isMaterialIssue(voucherNo: String): Boolean {
     val no = voucherNo.trim()
     return no.startsWith("MI-", ignoreCase = true) || no.substringBefore('-').trim().toIntOrNull() == 7
@@ -132,9 +147,15 @@ private fun VoucherBody(v: VoucherView) {
         Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        InfoLine(stringResource(R.string.voucher_view_date), DateFormat.branch(v.date))
-        if (v.branch.isNotBlank()) InfoLine(stringResource(R.string.voucher_view_branch), v.branch)
-        if (v.manualNo.isNotBlank()) InfoLine(stringResource(R.string.voucher_view_manual_no), v.manualNo)
+        TextLine(stringResource(R.string.voucher_view_date), DateFormat.branch(v.date))
+        if (v.branch.isNotBlank()) TextLine(stringResource(R.string.voucher_view_branch), v.branch)
+        if (v.manualNo.isNotBlank()) TextLine(stringResource(R.string.voucher_view_manual_no), v.manualNo)
+
+        v.party?.let { p ->
+            TextLine(stringResource(R.string.voucher_view_name), p.name)
+            if (p.mobile.isNotBlank()) TextLine(stringResource(R.string.voucher_view_mobile), p.mobile)
+            if (p.address.isNotBlank()) TextLine(stringResource(R.string.voucher_view_address), p.address)
+        }
 
         if (v.lines.isNotEmpty()) {
             SectionTitle(stringResource(R.string.voucher_view_items))
@@ -148,11 +169,24 @@ private fun VoucherBody(v: VoucherView) {
                 Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
                 Divider()
             }
-            v.total?.let { InfoLine(stringResource(R.string.voucher_view_total), figure(it), strong = true) }
-            if (v.discount > 0) InfoLine(stringResource(R.string.voucher_view_discount), "− " + figure(v.discount))
+            if (v.summary == null) {
+                v.total?.let { InfoLine(stringResource(R.string.voucher_view_total), figure(it), strong = true) }
+                if (v.discount > 0) InfoLine(stringResource(R.string.voucher_view_discount), "− " + figure(v.discount))
+            }
+        }
+        v.summary?.let { SummaryBlock(it) }
+        if (v.accountLines.isNotEmpty()) AccountLines(v)
+        if (v.installments.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.voucher_view_installments))
+            v.installments.forEachIndexed { i, (due, amount) -> InfoLine("${i + 1}.  ${DateFormat.branch(due)}", figure(amount)) }
+        }
+        (v.summary?.net ?: v.accountLines.sumOf { it.amount }).takeIf { it > 0 }?.let {
+            Text(stringResource(R.string.voucher_view_in_word, TakaInWords.of(it)), style = MaterialTheme.typography.bodySmall)
         }
 
-        if (v.entries.isNotEmpty()) {
+        // An invoice closes on its summary, as the web's paper does; the
+        // accounting legs are for vouchers that have nothing else to show.
+        if (v.summary == null && v.accountLines.isEmpty() && v.entries.isNotEmpty()) {
             SectionTitle(stringResource(R.string.voucher_view_entries))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeaderText(stringResource(R.string.voucher_view_account), Modifier.weight(1f), TextAlign.Start)
@@ -180,11 +214,58 @@ private fun VoucherBody(v: VoucherView) {
             }
         }
 
-        if (v.notes.isNotBlank()) {
+        // A cash voucher's note repeats its line's remarks.
+        if (v.notes.isNotBlank() && v.accountLines.none { v.notes in it.details }) {
             Text(v.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
         }
-        if (v.preparedBy.isNotBlank()) InfoLine(stringResource(R.string.voucher_view_prepared_by), v.preparedBy)
-        if (v.approvedBy.isNotBlank()) InfoLine(stringResource(R.string.voucher_view_approved_by), v.approvedBy)
+        if (v.preparedBy.isNotBlank()) TextLine(stringResource(R.string.voucher_view_prepared_by), v.preparedBy)
+        if (v.approvedBy.isNotBlank()) TextLine(stringResource(R.string.voucher_view_approved_by), v.approvedBy)
+    }
+}
+
+/** A cash or bank voucher: each head with its party and remarks, then the total. */
+@Composable
+private fun AccountLines(v: VoucherView) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HeaderText(stringResource(R.string.voucher_view_head), Modifier.weight(1f), TextAlign.Start)
+        HeaderText(stringResource(R.string.voucher_view_amount), Modifier, TextAlign.End)
+    }
+    Divider()
+    v.accountLines.forEach { line ->
+        InfoLine(line.head, figure(line.amount), strong = true)
+        line.details.forEach {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
+        }
+        Divider()
+    }
+    val paid = v.accountLines.sumOf { it.amount }
+    // The lines are the money that moved; a discount written off with it is on top.
+    InfoLine(stringResource(R.string.voucher_view_total_amount), figure(paid + v.receiptDiscount), strong = true)
+    if (v.receiptDiscount > 0) {
+        InfoLine(stringResource(R.string.voucher_view_discount), figure(v.receiptDiscount))
+        InfoLine(stringResource(R.string.voucher_view_net_taka), figure(paid), strong = true)
+    }
+}
+
+/** The foot of the web's invoice: label, colon, figure, with a rule over Net and Due. */
+@Composable
+private fun SummaryBlock(s: InvoiceSummary) {
+    SummaryLine(stringResource(R.string.voucher_view_total_taka), s.total)
+    s.charges.forEach { (name, amount) -> SummaryLine(stringResource(R.string.voucher_view_charge_tk, name), amount) }
+    if (s.discount != 0.0) SummaryLine(stringResource(R.string.voucher_view_discount_taka), s.discount)
+    HorizontalDivider(color = MaterialTheme.appColors.text)
+    SummaryLine(stringResource(R.string.voucher_view_net_taka), s.net)
+    SummaryLine(stringResource(if (s.isSale) R.string.voucher_view_received_taka else R.string.voucher_view_paid_taka), s.paid)
+    HorizontalDivider(color = MaterialTheme.appColors.text)
+    SummaryLine(stringResource(R.string.voucher_view_due_taka), s.due)
+}
+
+@Composable
+private fun SummaryLine(label: String, value: Double) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, Modifier.weight(1f), textAlign = TextAlign.End, fontWeight = AppFontWeight.Bold)
+        Text(":", fontWeight = AppFontWeight.Bold)
+        Text(dash(value), Modifier.weight(0.5f), textAlign = TextAlign.End, fontWeight = AppFontWeight.Bold)
     }
 }
 
@@ -209,6 +290,15 @@ private fun HeaderText(text: String, modifier: Modifier, align: TextAlign) {
     )
 }
 
+/** A label and its words, both from the left; figures go in [InfoLine]. */
+@Composable
+private fun TextLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.appColors.textMuted)
+        Text(value, modifier = Modifier.weight(1.8f))
+    }
+}
+
 @Composable
 private fun InfoLine(label: String, value: String, strong: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -218,7 +308,12 @@ private fun InfoLine(label: String, value: String, strong: Boolean = false) {
             color = if (strong) MaterialTheme.appColors.text else MaterialTheme.appColors.textMuted,
             fontWeight = if (strong) AppFontWeight.Bold else null,
         )
-        Text(value, fontWeight = if (strong) AppFontWeight.Bold else null)
+        Text(
+            value,
+            modifier = if (strong) Modifier else Modifier.weight(1.6f),
+            textAlign = TextAlign.End,
+            fontWeight = if (strong) AppFontWeight.Bold else null,
+        )
     }
 }
 

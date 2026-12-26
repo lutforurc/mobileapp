@@ -72,7 +72,7 @@ fun OrderWithTransactionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // The web prints a voucher from its Chal. No.; here it opens in a popup.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     LaunchedEffect(uiState.sessionExpired) {
         if (uiState.sessionExpired) {
@@ -106,9 +106,9 @@ fun OrderWithTransactionScreen(
         }
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -175,7 +175,7 @@ private fun FilterCard(
 private fun Results(
     state: OrderWithTransactionUiState,
     onRetry: () -> Unit,
-    onOpenVoucher: (String) -> Unit,
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
 ) {
     when {
         state.isReportLoading && state.report == null -> CenterBox {
@@ -207,7 +207,7 @@ private fun Results(
 }
 
 @Composable
-private fun ReportContent(report: OrderTransactionReport, onOpenVoucher: (String) -> Unit) {
+private fun ReportContent(report: OrderTransactionReport, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         OrderSummaryTiles(report = report)
         Spacer(Modifier.height(12.dp))
@@ -284,7 +284,7 @@ private val COL_DISCOUNT = 104.dp
 private val COL_PAYMENT = 110.dp
 private val COL_BALANCE = 120.dp
 
-private fun orderColumns(paymentHeader: String, onOpenVoucher: (String) -> Unit) = listOf(
+private fun orderColumns(paymentHeader: String, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) = listOf(
     ReportColumn<OrderTransactionRow>("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { _, i ->
         cellText((i + 1).toString(), align = TextAlign.Center)
     },
@@ -315,7 +315,7 @@ private fun orderColumns(paymentHeader: String, onOpenVoucher: (String) -> Unit)
 )
 
 @Composable
-private fun TransactionTable(report: OrderTransactionReport, onOpenVoucher: (String) -> Unit) {
+private fun TransactionTable(report: OrderTransactionReport, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     ReportTable(
         columns = orderColumns(report.paymentHeader, onOpenVoucher),
         data = report.rows,
@@ -343,13 +343,13 @@ private fun footerRows(report: OrderTransactionReport): List<List<ReportFooterCe
 
 /** Chal no over its date, the two-line cell of the web table. */
 @Composable
-private fun ChallanCell(row: OrderTransactionRow, onOpenVoucher: (String) -> Unit) {
+private fun ChallanCell(row: OrderTransactionRow, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     val onScreen = MaterialTheme.colorScheme.onBackground
     // A real voucher number opens the voucher; "-" (none) stays plain text.
     val tappable = row.challanNo.isNotBlank() && row.challanNo != "-"
     Column(
         modifier = Modifier
-            .then(if (tappable) Modifier.clickable { onOpenVoucher(row.challanNo) } else Modifier)
+            .then(if (tappable) Modifier.clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(row.challanNo, row.mtmId)) } else Modifier)
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Text(

@@ -301,7 +301,7 @@ private fun ledgerColumns(
     showBranchNames: Boolean = false,
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     actions: VoucherRowActions? = null,
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
 ) = listOf(
     ReportColumn<LedgerDisplayRow>("#", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
         cellText(r.sl, bold = r.isSummary, align = TextAlign.Center, color = r.summaryInk(summaryColor))
@@ -314,7 +314,7 @@ private fun ledgerColumns(
         if (r.isSummary || r.voucherNo.isBlank()) {
             cellText(r.voucherNo, bold = r.isSummary, color = r.summaryInk(summaryColor))
         } else {
-            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(r.voucherNo, r.voucherId)) }
         }
     },
     ReportColumn<LedgerDisplayRow>("DESCRIPTION", ReportColWidth.Fixed(COL_DESCRIPTION)) { r, _ ->
@@ -562,7 +562,7 @@ private fun LedgerTable(
         statement?.rows?.any { it.attachments.isNotEmpty() } == true
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     // The column shows only when some row can actually be edited.
     val showEdit = statement?.rows?.any { r -> r.edit?.let(editor.canEdit) == true } == true
@@ -620,9 +620,9 @@ private fun LedgerTable(
         )
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

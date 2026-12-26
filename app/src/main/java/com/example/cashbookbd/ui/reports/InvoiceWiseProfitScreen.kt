@@ -130,7 +130,7 @@ private fun InvoiceWiseProfitContent(
     val report = state.report ?: return
     val summary = report.summary
     // The invoice whose popup is open, from a tap of its number.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
 
     Column(
         modifier = Modifier
@@ -245,9 +245,9 @@ private fun InvoiceWiseProfitContent(
         Spacer(Modifier.height(8.dp))
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -257,7 +257,7 @@ private fun InvoiceWiseProfitContent(
 private fun columns(
     editable: Boolean,
     editor: VoucherRowEditor,
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
 ): List<ReportColumn<InvoiceWiseProfitRow>> {
     val danger = MaterialTheme.appColors.danger
     val columns = mutableListOf(
@@ -271,7 +271,7 @@ private fun columns(
             // row Print icon opens the same voucher.
             val no = row.voucherNo.trim()
             if (no.isBlank() || no == "-") cellText(row.voucherNo.ifBlank { "-" })
-            else cellLink(row.voucherNo, maxLines = 1) { onOpenVoucher(no) }
+            else cellLink(row.voucherNo, maxLines = 1) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no, row.mid ?: 0L)) }
         },
         ReportColumn<InvoiceWiseProfitRow>(
             "DATE", ReportColWidth.Fixed(88.dp),

@@ -113,7 +113,7 @@ internal fun ImportPaymentsPanel(
     fileId: Long,
     file: JsonObject,
     payments: List<JsonObject>,
-    onVoucher: (String) -> Unit,
+    onVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
     onChanged: () -> Unit,
 ) {
     val context = LocalContext.current

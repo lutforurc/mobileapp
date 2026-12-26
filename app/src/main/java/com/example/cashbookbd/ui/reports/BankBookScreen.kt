@@ -240,7 +240,7 @@ private val COL_AMOUNT = 124.dp
 // secondaryContainer band where the body's on-teal ink washes out.
 private fun bankBookColumns(
     summaryColor: Color,
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
     actionColumn: BankBookActionColumn? = null,
 ) = listOf(
     ReportColumn<BankBookRow>("Sl. No.", ReportColWidth.Fixed(COL_SL), TextAlign.Center) { r, _ ->
@@ -254,7 +254,7 @@ private fun bankBookColumns(
     // Tapping the number opens the voucher in a popup, as the web click does.
     ReportColumn<BankBookRow>("Vr No", ReportColWidth.Fixed(COL_VR)) { r, _ ->
         if (r.opensVoucher) {
-            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(r.voucherNo) }
+            cellLink(r.voucherNo, maxLines = 1) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(r.voucherNo, r.voucherId)) }
         } else {
             cellText(r.voucherNo.ifBlank { "-" }, bold = r.isSummary, color = r.summaryInk(summaryColor))
         }
@@ -382,7 +382,7 @@ private fun BankBookTable(
     // transactions between them.
     val summaryBg = MaterialTheme.colorScheme.secondaryContainer
     val summaryInk = MaterialTheme.colorScheme.onSecondaryContainer
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     val columns = remember(summaryInk, showActions, editor) {
         bankBookColumns(
             summaryInk,
@@ -402,9 +402,9 @@ private fun BankBookTable(
 
     VoucherApprovalDialogs(actions)
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

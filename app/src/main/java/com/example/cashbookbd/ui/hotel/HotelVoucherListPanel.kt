@@ -55,7 +55,7 @@ enum class HotelVoucherKind(val api: String, val heading: String) {
 internal fun HotelVoucherListPanel(
     kind: HotelVoucherKind,
     onClose: () -> Unit,
-    onOpen: (String) -> Unit,
+    onOpen: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
     onUnauthorized: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -124,10 +124,10 @@ internal fun HotelVoucherListPanel(
     }
 }
 
-private fun voucherListColumns(onOpen: (String) -> Unit): List<ReportColumn<HotelVoucherListRow>> = listOf(
+private fun voucherListColumns(onOpen: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit): List<ReportColumn<HotelVoucherListRow>> = listOf(
     ReportColumn("Date", ReportColWidth.Weight(0.9f)) { row, _ -> cellText(hotelDate(row.vrDate)) },
     ReportColumn("Voucher No", ReportColWidth.Weight(1.1f)) { row, _ ->
-        cellLink(row.vrNo + if (row.manualVoucherNo.isNotBlank()) " (${row.manualVoucherNo})" else "") { onOpen(row.vrNo) }
+        cellLink(row.vrNo + if (row.manualVoucherNo.isNotBlank()) " (${row.manualVoucherNo})" else "") { onOpen(com.example.cashbookbd.ui.components.VoucherRef(row.vrNo, row.mainTrxId)) }
     },
     ReportColumn("Particulars", ReportColWidth.Weight(1.4f)) { row, _ -> cellText(row.particulars, maxLines = 2) },
     ReportColumn("Amount", ReportColWidth.Weight(1f), TextAlign.End) { row, _ ->

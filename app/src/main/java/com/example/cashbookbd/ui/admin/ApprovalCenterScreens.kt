@@ -343,7 +343,7 @@ fun ApprovalCenterScreen(
 
     // The number shows the voucher (read only), never its edit form: an
     // approver reads what is being approved (web ApprovalCenter, 2026-12-07).
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     AuthenticatedShell(title = "Approval Center", currentRoute = Routes.ADMIN, navController = navController, onLogout = onLogout) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -439,7 +439,7 @@ fun ApprovalCenterScreen(
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.primary,
                                                 textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                                                modifier = Modifier.clickable { openVoucher = row.vrNo },
+                                                modifier = Modifier.clickable { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(row.vrNo, row.id) },
                                             )
                                         } else {
                                             Text(row.vrNo, fontWeight = AppFontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
@@ -469,7 +469,7 @@ fun ApprovalCenterScreen(
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
-    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 
     state.confirm?.let { (tab, action) ->
         val count = if (tab == ApprovalTab.ATTENDANCE) state.selectedAttendance.size else state.selectedVouchers.size

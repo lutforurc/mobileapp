@@ -26,9 +26,20 @@ import com.google.gson.JsonObject
  */
 class VoucherViewRepository(private val api: WebApi) {
 
-    suspend fun load(voucherNo: String): Resource<VoucherView> {
-        val body = JsonObject().apply { addProperty("voucher_no", voucherNo) }
-        return when (val result = api.post(PATH, body)) {
+    /**
+     * By [voucherId] (`mt`) when the row carries it, as the web asks: given a
+     * number, the server answers with the first voucher of ANY branch that has
+     * it. An id that turns out to be some other voucher's is not believed.
+     */
+    suspend fun load(voucherNo: String, voucherId: Long = 0L): Resource<VoucherView> {
+        val byId = if (voucherId > 0) {
+            api.post(PATH, JsonObject().apply { addProperty("mt", voucherId) })
+                .takeIf { it is Resource.Success && it.data.jPayload().jStr("vr_no").trim() == voucherNo.trim() }
+        } else {
+            null
+        }
+        val answer = byId ?: api.post(PATH, JsonObject().apply { addProperty("voucher_no", voucherNo) })
+        return when (val result = answer) {
             is Resource.Success -> {
                 val data = result.data.jPayload()
                 val view = parse(data).let { it.copy(paperKind = paperKind(it.number, data), paperJson = data.toString()) }
@@ -163,12 +174,14 @@ class VoucherViewRepository(private val api: WebApi) {
      * the web's lpgVoucherIdFor (GET lpg/vouchers?q=). On an LPG branch the
      * web opens such a voucher on its LPG view, not a paper; the popup does too.
      */
-    suspend fun lpgVoucherId(voucherNo: String): Long? {
+    suspend fun lpgVoucherId(voucherNo: String, voucherId: Long = 0L): Long? {
         val prefix = voucherNo.substringBefore('-').trim().toIntOrNull()?.toString() ?: return null
         if (prefix !in LPG_PREFIXES) return null
         val result = api.get("lpg/vouchers", mapOf("q" to voucherNo, "per_page" to "10"))
         val rows = (result as? Resource.Success)?.data?.jRows().orEmpty()
-        return rows.firstOrNull { it.jStr("vr_no") == voucherNo }?.jStr("id")?.toLongOrNull()
+        return rows.firstOrNull {
+            it.jStr("vr_no") == voucherNo && (voucherId <= 0 || it.jStr("mtm_id").toLongOrNull().let { id -> id == null || id == voucherId })
+        }?.jStr("id")?.toLongOrNull()
     }
 
     /**
@@ -222,7 +235,8 @@ class VoucherViewRepository(private val api: WebApi) {
                 else -> emptyList()
             }
         }.orEmpty()
-        val entries = accMasters.flatMap { it.jObjs("acc_transaction_details") }.map { leg ->
+        val legs = accMasters.flatMap { it.jObjs("acc_transaction_details") }
+        val entries = legs.map { leg ->
             VoucherEntry(
                 account = leg.jPath("coa_l4.name"),
                 remarks = leg.jStr("remarks"),
@@ -246,6 +260,11 @@ class VoucherViewRepository(private val api: WebApi) {
             total = m?.jNumOrNull("total"),
             discount = m?.jNum("discount") ?: 0.0,
             entries = entries,
+            summary = invoiceSummary(master?.first, lines, m, legs),
+            party = m?.let { partyOf(it, legs) },
+            accountLines = accountLines(d.jStr("vr_no"), legs),
+            receiptDiscount = d.jNum("discount"),
+            installments = d.jObjs("installments").map { it.jStr("due_date") to it.jNum("amount") },
             notes = notes,
             preparedBy = d.jPath("user.name"),
             approvedBy = d.jPath("approved_user.name").takeIf { d.jStr("is_approved") == "1" }.orEmpty(),
@@ -269,6 +288,98 @@ class VoucherViewRepository(private val api: WebApi) {
     }
 }
 
+/**
+ * An invoice's closing figures, worked out from the accounting legs exactly as
+ * the web's papers do (salesInvoiceDocumentData.ts, purchaseInvoiceDocumentData.ts).
+ * Null for anything but a sale or a purchase.
+ */
+internal fun invoiceSummary(
+    masterKey: String?,
+    lines: List<VoucherLine>,
+    master: JsonObject?,
+    legs: List<JsonObject>,
+): InvoiceSummary? {
+    val sale = when (masterKey) {
+        "sales_master" -> true
+        "purchase_master" -> false
+        else -> return null
+    }
+    fun on(head: Int) = legs.filter { it.jNum("coa4_id") == head.toDouble() }
+    fun charge(vararg heads: Int): Pair<String, Double>? {
+        val leg = heads.toList().firstNotNullOfOrNull { on(it).firstOrNull() } ?: return null
+        val amount = if (sale) leg.jNum("credit") else leg.jNum("debit").takeIf { it != 0.0 } ?: leg.jNum("credit")
+        return (leg.jPath("coa_l4.name") to amount).takeIf { amount != 0.0 }
+    }
+    val lineTotal = lines.sumOf { it.amount }
+    val total = if (sale || lineTotal != 0.0) lineTotal else master?.jNum("total") ?: 0.0
+    val charges = listOfNotNull(charge(41), charge(42), if (sale) charge(198) else charge(197, 198))
+    val discount = if (sale) {
+        on(23).firstOrNull()?.jNum("debit") ?: 0.0
+    } else {
+        on(40).sumOf { it.jNum("credit") }.takeIf { it != 0.0 } ?: master?.jNum("discount") ?: 0.0
+    }
+    val net = total + charges.sumOf { it.second } - discount
+    val paid = if (sale) on(17).firstOrNull()?.jNum("debit") ?: 0.0 else on(17).sumOf { it.jNum("credit") }
+    val due = if (sale) net - paid else maxOf(net - paid, 0.0)
+    return InvoiceSummary(sale, total, charges, discount, net, paid, due)
+}
+
+/** Who the invoice is with: the bill's own name first, then the party's ledger, as the web's papers read it. */
+private fun partyOf(master: JsonObject, legs: List<JsonObject>): VoucherParty? {
+    val id = master.jStr("customer_id").ifBlank { master.jStr("supplier_id") }
+    val leg = legs.firstOrNull { id.isNotBlank() && it.jStr("coa4_id") == id }
+    val info = "coa_l4.cust_party_infos"
+    fun first(vararg values: String?) = values.firstOrNull { !it.isNullOrBlank() }.orEmpty()
+    val name = first(master.jStr("name"), leg?.jPath("$info.name"), leg?.jPath("coa_l4.name"))
+    if (name.isBlank()) return null
+    return VoucherParty(
+        name = name,
+        mobile = first(master.jStr("mobile"), leg?.jPath("$info.mobile")),
+        address = first(leg?.jPath("$info.manual_address"), master.jStr("manual_address"), leg?.jPath("$info.address"), master.jStr("address")),
+    )
+}
+
+/**
+ * A cash or bank voucher as the web's paper lists it (getCashVoucherData): only
+ * the side it is about -- a payment's debits, a receipt's credits -- each head
+ * with its party and remarks. Empty for any other voucher.
+ */
+internal fun accountLines(number: String, legs: List<JsonObject>): List<VoucherAccountLine> {
+    val side = when (number.substringBefore('-').trim().toIntOrNull()) {
+        1 -> "credit"
+        2 -> "debit"
+        else -> return emptyList()
+    }
+    return legs.filter { it.jNum(side) > 0 }.map { leg ->
+        val info = "coa_l4.cust_party_infos"
+        VoucherAccountLine(
+            head = leg.jPath("coa_l4.name"),
+            details = listOf(
+                leg.jPath("$info.manual_address").ifBlank { leg.jPath("$info.address") },
+                leg.jPath("$info.mobile"),
+                leg.jStr("remarks"),
+            ).filter { it.isNotBlank() },
+            amount = leg.jNum(side),
+        )
+    }
+}
+
+data class VoucherParty(val name: String, val mobile: String, val address: String)
+
+data class VoucherAccountLine(val head: String, val details: List<String>, val amount: Double)
+
+/** Total, charges, discount, net, received (or paid) and due -- the foot of the web's invoice. */
+data class InvoiceSummary(
+    val isSale: Boolean,
+    val total: Double,
+    /** Each extra charge under its own account's name ("Installment Charge"). */
+    val charges: List<Pair<String, Double>>,
+    val discount: Double,
+    val net: Double,
+    val paid: Double,
+    val due: Double,
+)
+
 /** What the voucher popup shows. */
 data class VoucherView(
     val number: String,
@@ -289,6 +400,15 @@ data class VoucherView(
     val paperKind: String? = null,
     /** That paper's payload, as JSON. */
     val paperJson: String = "",
+    /** A sale's or purchase's closing figures; null for any other voucher. */
+    val summary: InvoiceSummary? = null,
+    val party: VoucherParty? = null,
+    /** A cash or bank voucher's heads; empty for any other voucher. */
+    val accountLines: List<VoucherAccountLine> = emptyList(),
+    /** Written off at collection (a Tiles receipt); 0 otherwise. */
+    val receiptDiscount: Double = 0.0,
+    /** Due date to amount. */
+    val installments: List<Pair<String, Double>> = emptyList(),
 )
 
 data class VoucherLine(

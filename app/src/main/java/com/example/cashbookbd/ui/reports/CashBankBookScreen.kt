@@ -166,7 +166,7 @@ fun CashBankBookScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     // The web row actions: approve pair + Edit (CashBookTwoColumn.tsx:163-170).
     val actions = rememberVoucherRowActions(onChanged = viewModel::apply)
     val canEditVoucher = rememberHasAnyPermission(BOOK_EDIT_PERMISSIONS)
@@ -327,9 +327,9 @@ fun CashBankBookScreen(
 
     VoucherApprovalDialogs(actions)
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -356,7 +356,7 @@ private fun CashBankRow.actionRow() = VoucherActionRow(
 @Composable
 private fun CashBankVoucherRow(
     row: CashBankRow,
-    onOpenVoucher: (String) -> Unit,
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
     /** Null: the session can neither approve nor edit — no icons. */
     actions: VoucherRowActions? = null,
     canEditVoucher: Boolean = false,
@@ -381,7 +381,7 @@ private fun CashBankVoucherRow(
                         fontWeight = AppFontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { onOpenVoucher(vrNo) },
+                        modifier = Modifier.clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(vrNo, row.mtmId)) },
                     )
                 } else {
                     Text(row.vrNo, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)

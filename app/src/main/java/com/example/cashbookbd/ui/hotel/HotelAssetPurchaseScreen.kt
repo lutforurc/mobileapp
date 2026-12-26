@@ -349,7 +349,7 @@ fun HotelAssetPurchaseScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     var listOpen by remember { mutableStateOf(false) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
@@ -406,7 +406,7 @@ fun HotelAssetPurchaseScreen(
                                 // The web's "Print <no>": here the voucher opens in a popup.
                                 com.example.cashbookbd.ui.components.SecondaryButton(
                                     text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open),
-                                    onClick = { openVoucher = state.savedVoucher },
+                                    onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.savedVoucher) },
                                     compact = true,
                                 )
                             }
@@ -559,9 +559,9 @@ fun HotelAssetPurchaseScreen(
         }
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

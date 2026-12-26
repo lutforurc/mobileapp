@@ -746,8 +746,8 @@ private fun FileStagesBody(data: JsonObject, fileNo: String, fileId: Long, onCha
     val payments = data.jObjs("payments")
     val vouchers = data.jObjs("vouchers")
     var view by remember { mutableStateOf(0) }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 
     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(modifier = Modifier.fillMaxWidth()) {

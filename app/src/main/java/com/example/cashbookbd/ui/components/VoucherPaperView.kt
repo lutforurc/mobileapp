@@ -99,11 +99,13 @@ fun VoucherPaperView(
                         "CashbookPaperHost",
                     )
                     webViewClient = PaperClient(context, origin) { view ->
-                        val call = "window.CashbookPaper && window.CashbookPaper.render({kind:" +
+                        // render() returns nothing, so it must not sit left of an ||:
+                        // that reported every drawn paper as failed.
+                        val call = "window.CashbookPaper ? window.CashbookPaper.render({kind:" +
                             jsString(kind) + ",language:" + jsString(language) +
                             ",data:" + dataJson.ifBlank { "null" } +
                             ",settings:" + settingsJson.ifBlank { "null" } + "})" +
-                            " || CashbookPaperHost.failed('paper bundle missing')"
+                            " : CashbookPaperHost.failed('paper bundle missing')"
                         view.evaluateJavascript(call, null)
                     }
                     loadUrl("$origin$PAPER_PATH/paper.html")

@@ -75,6 +75,7 @@ data class DabEntry(
     val bankName: String = "",
     /** The voucher's number; the description ends `... - <vrNo>` and that tail opens it. */
     val vrNo: String = "",
+    val mtmId: Long = 0L,
 )
 data class DabSection(val key: String, val title: String, val rows: List<DabEntry>, val total: Double)
 data class DabBalanceRow(val sl: String, val name: String, val accountNumber: String, val details: String, val balance: Double)
@@ -200,7 +201,7 @@ class DailyAccountBookViewModel(
                 key = s.jStr("key"),
                 title = s.jStr("title"),
                 rows = s.jObjs("rows").map { r ->
-                    DabEntry(r.jStr("sl"), r.jStr("description"), r.jNum("amount"), r.jStr("bank_name"), r.jStr("vr_no"))
+                    DabEntry(r.jStr("sl"), r.jStr("description"), r.jNum("amount"), r.jStr("bank_name"), r.jStr("vr_no"), r.jStr("mtm_id").toLongOrNull() ?: 0L)
                 },
                 total = s.jNum("total"),
             )
@@ -256,8 +257,8 @@ fun DailyAccountBookScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    val onOpenVoucher: (String) -> Unit = { openVoucher = it }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    val onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = { openVoucher = it }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
 
@@ -306,9 +307,9 @@ fun DailyAccountBookScreen(
         }
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -352,7 +353,7 @@ private fun BlockTitle(title: String) {
 }
 
 @Composable
-private fun SectionBlock(section: DabSection, onOpenVoucher: (String) -> Unit) {
+private fun SectionBlock(section: DabSection, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         BlockTitle(section.title)
         ReportTable(
@@ -417,7 +418,7 @@ private fun DabEntry.voucherHead(): String? {
 
 /** The description with its trailing voucher number tappable, opening the voucher. */
 @Composable
-private fun VoucherDescription(r: DabEntry, onOpenVoucher: (String) -> Unit) {
+private fun VoucherDescription(r: DabEntry, onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit) {
     val head = r.voucherHead().orEmpty()
     val no = r.vrNo.trim()
     val linkStyle = TextLinkStyles(
@@ -425,7 +426,7 @@ private fun VoucherDescription(r: DabEntry, onOpenVoucher: (String) -> Unit) {
     )
     val text = buildAnnotatedString {
         if (head.isNotBlank()) append(com.example.cashbookbd.core.LocalDigits.of(head) + " - ")
-        withLink(LinkAnnotation.Clickable(tag = "voucher", styles = linkStyle) { onOpenVoucher(no) }) {
+        withLink(LinkAnnotation.Clickable(tag = "voucher", styles = linkStyle) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no, r.mtmId)) }) {
             append(com.example.cashbookbd.core.LocalDigits.of(no))
         }
     }

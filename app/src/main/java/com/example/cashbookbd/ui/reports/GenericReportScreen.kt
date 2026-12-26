@@ -842,7 +842,7 @@ private fun GenericReportTable(
     val isLocalEnv = settings?.isLocalEnv == true
     var viewing by remember { mutableStateOf<VoucherAttachment?>(null) }
     // A tapped VR NO: the voucher popup, as the web's handleVoucherPrint.
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     val onOpenAttachment: (VoucherAttachment) -> Unit = { attachment ->
         if (attachment.isImage) {
             viewing = attachment
@@ -928,9 +928,9 @@ private fun GenericReportTable(
             onDismiss = { viewing = null },
         )
     }
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -951,7 +951,7 @@ private fun buildGenericColumns(
     editor: com.example.cashbookbd.ui.components.VoucherRowEditor? = null,
     actions: VoucherRowActions? = null,
     onLink: (String) -> Unit = {},
-    onOpenVoucher: (String) -> Unit = {},
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = {},
 ): List<ReportColumn<List<String>>> = buildList {
     add(
         // The table itself narrows a serial column to its longest number.
@@ -977,7 +977,9 @@ private fun buildGenericColumns(
                 // The VR NO cell opens its voucher (the number is the cell's first line).
                 if (ci == table.voucherCol) {
                     table.voucherNos.getOrNull(index)?.let { no ->
-                        return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) { onOpenVoucher(no) }
+                        return@ReportColumn cellLink(row.getOrNull(ci).orEmpty()) {
+                            onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no, table.voucherIds.getOrNull(index) ?: 0L))
+                        }
                     }
                 }
                 // Product Profit Loss's Pur. Invoice cell: each purchase number
@@ -985,7 +987,7 @@ private fun buildGenericColumns(
                 if (ci == table.purchaseInvoiceCol) {
                     val nos = table.purchaseInvoiceNos.getOrNull(index).orEmpty()
                     if (nos.size == 1) {
-                        return@ReportColumn cellLink(nos.first()) { onOpenVoucher(nos.first()) }
+                        return@ReportColumn cellLink(nos.first()) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(nos.first())) }
                     }
                     if (nos.size > 1) {
                         return@ReportColumn ReportTableCell.Slot {
@@ -999,7 +1001,7 @@ private fun buildGenericColumns(
                                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                                         maxLines = 1,
                                         modifier = Modifier
-                                            .clickable { onOpenVoucher(no) }
+                                            .clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no)) }
                                             .padding(horizontal = 6.dp, vertical = 4.dp),
                                     )
                                 }

@@ -26,6 +26,8 @@ import kotlin.math.max
  * report's computed figures, including the running [balance].
  */
 data class OrderTransactionRow(
+    /** The voucher's own id; its number repeats across branches. */
+    val mtmId: Long,
     val challanNo: String,
     /** vr_date (falling back to the sales/purchase transact_date), raw from the API. */
     val challanDate: String,
@@ -312,6 +314,7 @@ class OrderReportsRepository(
                 ?: purchaseMaster?.num("discount").orZero()
 
             OrderTransactionRow(
+                mtmId = mtm?.str("id")?.toLongOrNull() ?: 0L,
                 challanNo = mtm?.str("vr_no") ?: "-",
                 challanDate = mtm?.str("vr_date")
                     ?: salesMaster?.str("transact_date")

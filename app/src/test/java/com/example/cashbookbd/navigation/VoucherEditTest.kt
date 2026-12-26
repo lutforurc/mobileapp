@@ -30,8 +30,11 @@ class VoucherEditTest {
         // One permission does not cover every kind.
         assertFalse(VoucherEdit.canEdit(perms("sales.edit"), VoucherEditRow("4-1")))
         assertFalse(VoucherEdit.canEdit(perms("sales.edit"), VoucherEditRow("3-1", isApproved = true)))
-        // A journal has no update endpoint, whatever its permission.
-        assertFalse(VoucherEdit.canEdit(perms("journal.edit"), VoucherEditRow("5-1")))
+        // A journal edits through accounts/journal/update/{id}, on its own permission.
+        assertTrue(VoucherEdit.canEdit(perms("journal.edit"), VoucherEditRow("5-1")))
+        assertFalse(VoucherEdit.canEdit(perms("sales.edit"), VoucherEditRow("5-1")))
+        // A kind with no edit screen never shows Edit.
+        assertFalse(VoucherEdit.canEdit(perms("journal.edit"), VoucherEditRow("23-1")))
         // A tiles discount journal edits through the receipt it names.
         assertTrue(VoucherEdit.canEdit(perms("cash.received.edit"), VoucherEditRow("5-1", editVrNo = "1-7")))
     }

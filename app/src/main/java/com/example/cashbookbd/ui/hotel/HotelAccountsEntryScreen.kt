@@ -267,7 +267,7 @@ fun HotelAccountsEntryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     var listOpen by remember { mutableStateOf(false) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
@@ -383,7 +383,7 @@ fun HotelAccountsEntryScreen(
                     item {
                         SecondaryButton(
                             text = stringResource(R.string.voucher_view_open),
-                            onClick = { openVoucher = state.lastVrNo },
+                            onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.lastVrNo) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -393,9 +393,9 @@ fun HotelAccountsEntryScreen(
         }
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
