@@ -109,10 +109,10 @@ fun InvoiceFormScreen(
         )
     }
 
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { voucherNo ->
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }
@@ -382,10 +382,10 @@ fun InvoiceFormScreen(
             )
 
             // The voucher just saved, shown in the popup until the next entry starts.
-            state.savedVrNo?.let { vrNo ->
+            state.savedVoucher?.let { voucher ->
                 SecondaryButton(
                     text = stringResource(R.string.voucher_view_open),
-                    onClick = { openVoucher = vrNo },
+                    onClick = { openVoucher = voucher },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = ScreenGutter, vertical = 4.dp),

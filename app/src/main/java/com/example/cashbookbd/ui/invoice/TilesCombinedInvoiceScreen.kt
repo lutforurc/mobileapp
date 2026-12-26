@@ -40,6 +40,7 @@ import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jBool
+import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jNum
 import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
@@ -166,8 +167,8 @@ data class TilesCombinedUiState(
 
     val shortage: StockShortageWarning? = null,
     /** The two vouchers the last Save wrote: each offers "View voucher" until the next entry starts. */
-    val savedPurchaseVrNo: String? = null,
-    val savedSalesVrNo: String? = null,
+    val savedPurchaseVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
+    val savedSalesVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
     val isSubmitting: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false,
@@ -420,8 +421,8 @@ class TilesCombinedInvoiceViewModel(
                 editingLine = null,
                 qty = "",
                 message = null,
-                savedPurchaseVrNo = null,
-                savedSalesVrNo = null,
+                savedPurchaseVoucher = null,
+                savedSalesVoucher = null,
             )
         }
     }
@@ -511,7 +512,9 @@ class TilesCombinedInvoiceViewModel(
                         else -> {
                             val d = res.jPayload()
                             val purchaseVr = d.jStr("purchase_vr_no").ifBlank { null }
+                                ?.let { com.example.cashbookbd.ui.components.VoucherRef(it, d.jLong("purchase_mtm_id") ?: 0L) }
                             val salesVr = d.jStr("sales_vr_no").ifBlank { null }
+                                ?.let { com.example.cashbookbd.ui.components.VoucherRef(it, d.jLong("sales_mtm_id") ?: 0L) }
                             val vrs = listOfNotNull(
                                 d.jStr("purchase_vr_no").takeIf { it.isNotBlank() }?.let { "Purchase: $it" },
                                 d.jStr("sales_vr_no").takeIf { it.isNotBlank() }?.let { "Sales: $it" },
@@ -525,8 +528,8 @@ class TilesCombinedInvoiceViewModel(
                                     notesApplyTo = it.notesApplyTo,
                                     product = it.product, purchaseRate = it.purchaseRate, salesRate = it.salesRate,
                                     message = vrs.ifBlank { WebApi.messageOf(res).ifBlank { "Saved successfully." } },
-                                    savedPurchaseVrNo = purchaseVr,
-                                    savedSalesVrNo = salesVr,
+                                    savedPurchaseVoucher = purchaseVr,
+                                    savedSalesVoucher = salesVr,
                                 )
                             }
                             // The bill just saved now sits inside both running balances.
@@ -545,7 +548,7 @@ class TilesCombinedInvoiceViewModel(
 
     fun dismissShortage() = _uiState.update { it.copy(shortage = null) }
     fun confirmShortage() = submit(allowNegative = true)
-    fun dismissSavedVouchers() = _uiState.update { it.copy(savedPurchaseVrNo = null, savedSalesVrNo = null) }
+    fun dismissSavedVouchers() = _uiState.update { it.copy(savedPurchaseVoucher = null, savedSalesVoucher = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     private fun JsonObject.text(key: String, value: String?) {
@@ -598,9 +601,9 @@ fun TilesCombinedInvoiceScreen(
 
     UnsavedChangesGuard(dirty = !state.isSubmitting && state.lines.isNotEmpty())
 
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { voucherNo ->
-        com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = voucherNo, onDismiss = { openVoucher = null })
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { voucher ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = voucher, onDismiss = { openVoucher = null })
     }
 
     state.shortage?.let {
@@ -782,17 +785,17 @@ fun TilesCombinedInvoiceScreen(
                 modifier = Modifier.padding(horizontal = ScreenGutter, vertical = 8.dp),
             )
             // One button per voucher the save wrote, each opening its own.
-            if (state.savedPurchaseVrNo != null || state.savedSalesVrNo != null) {
+            if (state.savedPurchaseVoucher != null || state.savedSalesVoucher != null) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOfNotNull(state.savedPurchaseVrNo, state.savedSalesVrNo).forEach { vrNo ->
+                        listOfNotNull(state.savedPurchaseVoucher, state.savedSalesVoucher).forEach { voucher ->
                             SecondaryButton(
-                                text = "${stringResource(R.string.voucher_view_open)} $vrNo",
-                                onClick = { openVoucher = vrNo },
+                                text = "${stringResource(R.string.voucher_view_open)} ${voucher.no}",
+                                onClick = { openVoucher = voucher },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }

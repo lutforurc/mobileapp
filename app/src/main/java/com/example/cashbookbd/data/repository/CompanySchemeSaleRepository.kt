@@ -38,7 +38,7 @@ data class SchemeImeiConflict(val imei: String, val vrNo: String, val vrDate: St
 
 /** What a scheme sale's save came back with. */
 sealed interface SchemeSaveOutcome {
-    data class Saved(val message: String, val vrNo: String) : SchemeSaveOutcome
+    data class Saved(val message: String, val vrNo: String, val voucherId: Long = 0L) : SchemeSaveOutcome
     data class ImeiQuestion(val conflicts: List<SchemeImeiConflict>, val message: String) : SchemeSaveOutcome
     data class StockQuestion(val warning: StockShortageWarning) : SchemeSaveOutcome
 }
@@ -216,6 +216,7 @@ class CompanySchemeSaleRepository(private val api: WebApi) {
             SchemeSaveOutcome.Saved(
                 message = obj.jStr("message").ifBlank { if (vrNo.isNotBlank()) "Vr. No. $vrNo" else "Saved." },
                 vrNo = vrNo,
+                voucherId = saved.savedVoucherId(),
             )
         )
     }

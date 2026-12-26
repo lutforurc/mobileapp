@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.data.repository.LedgerRepository
+import com.example.cashbookbd.data.repository.savedVoucherId
 import com.example.cashbookbd.data.repository.ProductionRepository
 import com.example.cashbookbd.data.repository.SessionRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -65,7 +66,7 @@ data class ProductionInvoiceUiState(
     val canWrite: Boolean = false,
     val shortage: ProductionShortage? = null,
     /** The voucher just saved (or updated), for "View voucher"; kept across Reset. */
-    val lastSavedVrNo: String = "",
+    val lastSavedVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
 ) {
     val total: Double
         get() = lines.sumOf { (it.qty.toDoubleOrNull() ?: 0.0) * (it.price.toDoubleOrNull() ?: 0.0) }
@@ -321,7 +322,7 @@ class ProductionInvoiceViewModel(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            lastSavedVrNo = savedNo,
+                            lastSavedVoucher = savedNo.ifBlank { null }?.let { no -> com.example.cashbookbd.ui.components.VoucherRef(no, body.dataData().savedVoucherId()) },
                             message = body.str("message").ifBlank {
                                 if (vrNo.isBlank()) saved else "$saved — $vrNo"
                             },
@@ -384,7 +385,7 @@ class ProductionInvoiceViewModel(
                             },
                             editingMtmId = found.mtmId,
                             editingVrNo = found.vrNo.ifBlank { no },
-                            lastSavedVrNo = "",
+                            lastSavedVoucher = null,
                             message = "Editing ${found.vrNo.ifBlank { no }}",
                             error = null,
                         )

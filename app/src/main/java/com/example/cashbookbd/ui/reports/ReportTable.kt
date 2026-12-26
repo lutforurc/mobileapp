@@ -254,7 +254,14 @@ fun <T> ReportTable(
     // "Total" in the narrow serial column would be cut to "..."; it runs on over
     // the blank cells beside it instead.
     @Suppress("NAME_SHADOWING")
-    val footerRows = remember(footerRows, columns) { footerRows.map { spreadSerialLabel(it, columns) } }
+    val footerRows = remember(footerRows, columns) {
+        footerRows.map { footer ->
+            // A total that stops short (no cell under ACTION / VOUCHER) still
+            // carries its band to the table's right edge.
+            val missing = (columns.size - footer.sumOf { it.colSpan }).coerceAtLeast(0)
+            spreadSerialLabel(footer, columns) + List(missing) { ReportFooterCell(ReportTableCell.Empty) }
+        }
+    }
     val fixed = columns.all { it.width is ReportColWidth.Fixed }
     val hScroll = rememberScrollState()
 

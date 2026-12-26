@@ -168,7 +168,8 @@ data class ListCellLink(
     companion object {
         /**
          * Not a route: the screen opens the voucher popup for the number in
-         * the cell (web handleVoucherPrint), with [idKey] naming that number.
+         * the cell (web handleVoucherPrint): [labelKey] names that number and
+         * [idKey] the voucher's own id.
          */
         const val VOUCHER_POPUP = "voucher-popup"
     }
@@ -543,7 +544,7 @@ object AppLists {
             cellLink = ListCellLink(
                 columnKey = "vr_no",
                 routePrefix = ListCellLink.VOUCHER_POPUP,
-                idKey = "vr_no",
+                idKey = "mtm_id",
                 labelKey = "vr_no",
             ),
             anyOf = listOf("voucher.recycle"),

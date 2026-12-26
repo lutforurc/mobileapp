@@ -70,7 +70,7 @@ data class SchemeSaleUiState(
     val message: String? = null,
     val isError: Boolean = false,
     /** The voucher the last save stored: shows "View voucher" until the next entry starts. */
-    val savedVrNo: String? = null,
+    val savedVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
     /** Non-null puts the IMEI question (web CompanySchemeImeiModal). */
     val imeiConflicts: List<SchemeImeiConflict>? = null,
     /** Non-null puts the stock-shortage question. */
@@ -175,7 +175,7 @@ class CompanySchemeSaleViewModel(
     }
 
     private suspend fun load(number: String) {
-        _uiState.update { it.copy(editLoading = true, savedVrNo = null, message = null) }
+        _uiState.update { it.copy(editLoading = true, savedVoucher = null, message = null) }
         when (val r = repository.load(number)) {
             is Resource.Success -> {
                 val e = r.data
@@ -218,7 +218,7 @@ class CompanySchemeSaleViewModel(
         ledgerRepository.searchLedgers(query, acType = "3")
 
     fun onPartySelected(item: LedgerDropdownItem) = _uiState.update {
-        it.copy(party = TxnSelection(item.id.toString(), item.name), savedVrNo = null)
+        it.copy(party = TxnSelection(item.id.toString(), item.name), savedVoucher = null)
     }
 
     fun onNameChange(v: String) = _uiState.update { it.copy(name = v) }
@@ -283,7 +283,7 @@ class CompanySchemeSaleViewModel(
                 price = "",
                 editingLine = null,
                 message = null,
-                savedVrNo = null,
+                savedVoucher = null,
             )
         }
     }
@@ -385,7 +385,7 @@ class CompanySchemeSaleViewModel(
     }
 
     private fun send(input: SchemeSaleInput, allowNegative: Boolean, allowDuplicateImei: Boolean) {
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVrNo = null) }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVoucher = null) }
         viewModelScope.launch {
             when (val r = repository.save(input, allowNegative, allowDuplicateImei)) {
                 is Resource.Success -> when (val outcome = r.data) {
@@ -409,7 +409,7 @@ class CompanySchemeSaleViewModel(
                             dueDate = defaultDueDate(),
                             message = outcome.message,
                             isError = false,
-                            savedVrNo = outcome.vrNo.ifBlank { null },
+                            savedVoucher = outcome.vrNo.ifBlank { null }?.let { com.example.cashbookbd.ui.components.VoucherRef(it, outcome.voucherId) },
                         )
                     }
                 }

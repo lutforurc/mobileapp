@@ -44,6 +44,7 @@ import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.data.repository.savedVoucherId
 import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -125,6 +126,7 @@ data class HotelPurchaseUiState(
     val notes: String = "",
     val isSaving: Boolean = false,
     val savedVoucher: String = "",
+    val savedVoucherId: Long = 0L,
     val savedMode: String = "cash",
     val resetKey: Int = 0,
     val message: String? = null,
@@ -317,7 +319,7 @@ class HotelPurchaseViewModel(private val api: WebApi, private val ledgers: Ledge
                     } else {
                         "Voucher $vr saved"
                     }
-                    _uiState.update { it.copy(isSaving = false, savedVoucher = vr, savedMode = s.mode.id, message = note) }
+                    _uiState.update { it.copy(isSaving = false, savedVoucher = vr, savedVoucherId = saved.savedVoucherId(), savedMode = s.mode.id, message = note) }
                     if (s.mode.id == "advance") loadAdvanceStaff()
                 }
                 is Resource.Error -> _uiState.update {
@@ -406,7 +408,7 @@ fun HotelAssetPurchaseScreen(
                                 // The web's "Print <no>": here the voucher opens in a popup.
                                 com.example.cashbookbd.ui.components.SecondaryButton(
                                     text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open),
-                                    onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.savedVoucher) },
+                                    onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.savedVoucher, state.savedVoucherId) },
                                     compact = true,
                                 )
                             }

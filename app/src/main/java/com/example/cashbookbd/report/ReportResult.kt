@@ -34,6 +34,8 @@ data class ReportRow(
     val voucherEdit: com.example.cashbookbd.navigation.VoucherEditRow? = null,
     /** The row's main_trx_master id, for the approve pair (web getVoucherId); 0 = none. */
     val voucherId: Long = 0L,
+    /** Product Profit Loss: purchase voucher number → its main_trx_master id (`purchase_details`). */
+    val purchaseVoucherIds: Map<String, Long> = emptyMap(),
 )
 
 /**

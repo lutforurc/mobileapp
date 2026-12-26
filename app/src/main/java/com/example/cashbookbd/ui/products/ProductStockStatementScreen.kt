@@ -12,6 +12,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +44,8 @@ import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.report.ReportSelectorSource
 import com.example.cashbookbd.ui.components.FilterActions
 import com.example.cashbookbd.ui.components.SearchableSelectDropdown
+import com.example.cashbookbd.ui.components.VoucherRef
+import com.example.cashbookbd.ui.components.VoucherViewDialog
 import com.example.cashbookbd.ui.reports.BranchField
 import com.example.cashbookbd.ui.reports.BranchPick
 import com.example.cashbookbd.ui.reports.DateRangeFields
@@ -53,6 +58,7 @@ import com.example.cashbookbd.ui.reports.ReportLoading
 import com.example.cashbookbd.ui.reports.ReportNote
 import com.example.cashbookbd.ui.reports.ReportTable
 import com.example.cashbookbd.ui.reports.ReportTableCell
+import com.example.cashbookbd.ui.reports.cellLink
 import com.example.cashbookbd.ui.reports.cellText
 import com.example.cashbookbd.ui.reports.kitMoney
 import com.example.cashbookbd.ui.reports.kitMoneyDash
@@ -71,6 +77,8 @@ data class StockStatementLine(
     val productName: String,
     val type: String,
     val invoiceNo: String,
+    /** The voucher's main_trx_master id; 0 = none. */
+    val voucherId: Long,
     val invoiceDate: String,
     val isOpening: Boolean,
     val qty: Double,
@@ -161,6 +169,7 @@ class ProductStockStatementViewModel(
                             productName = o.jStr("product_name"),
                             type = o.jStr("type"),
                             invoiceNo = o.jStr("invoice_no"),
+                            voucherId = o.jStr("mtm_id").ifBlank { o.jStr("mtmid") }.toLongOrNull() ?: 0L,
                             invoiceDate = o.jStr("invoice_date"),
                             isOpening = o.jBool("is_opening") == true,
                             qty = o.jNum("qty"),
@@ -260,12 +269,16 @@ fun ProductStockStatementScreen(
 @Composable
 private fun StockStatementTable(rows: List<StockStatementLine>, closing: Double?) {
     val negative = MaterialTheme.appColors.dangerText
+    // An invoice number opens its voucher in the popup (web handleVoucherPrint).
+    var openVoucher by remember { mutableStateOf<VoucherRef?>(null) }
+    openVoucher?.let { VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
     val columns = listOf(
         ReportColumn<StockStatementLine>("SL. NO.", ReportColWidth.Fixed(56.dp), TextAlign.Center) { r, _ -> cellText(r.sl.ifBlank { "-" }) },
         ReportColumn<StockStatementLine>("NAME", ReportColWidth.Fixed(170.dp)) { r, _ -> cellText(r.productName.ifBlank { "-" }, maxLines = 3) },
         ReportColumn<StockStatementLine>("TYPE", ReportColWidth.Fixed(90.dp)) { r, _ -> cellText(r.type.ifBlank { "-" }) },
         ReportColumn<StockStatementLine>("INV. NO.", ReportColWidth.Fixed(110.dp)) { r, _ ->
-            cellText(if (r.isOpening) "Opening" else r.invoiceNo.ifBlank { "-" }, bold = r.isOpening)
+            if (r.isOpening || r.invoiceNo.isBlank()) cellText(if (r.isOpening) "Opening" else "-", bold = r.isOpening)
+            else cellLink(r.invoiceNo) { openVoucher = VoucherRef(r.invoiceNo, r.voucherId) }
         },
         ReportColumn<StockStatementLine>("INV. DATE", ReportColWidth.Fixed(90.dp)) { r, _ -> cellText(displayDate(r.invoiceDate)) },
         ReportColumn<StockStatementLine>("QTY", ReportColWidth.Fixed(80.dp), TextAlign.End) { r, _ ->

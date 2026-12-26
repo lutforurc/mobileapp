@@ -53,6 +53,7 @@ import com.example.cashbookbd.core.jNum
 import com.example.cashbookbd.core.jObjects
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.data.repository.savedVoucherId
 import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.StockShortageWarning
@@ -193,7 +194,7 @@ data class TilesInvoiceUiState(
     /** Set once an invoice from a quotation is saved: offers the way back to it. */
     val savedQuotationId: Long? = null,
     /** The voucher the last Save wrote: offers "View voucher" until the next entry starts. */
-    val savedVrNo: String? = null,
+    val savedVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
     /** The sales order this sale is raised from: customer, products and rates are its own. */
     val order: SalesOrderLock? = null,
     val isSaving: Boolean = false,
@@ -586,7 +587,7 @@ class TilesInvoiceViewModel(
         _uiState.update {
             it.copy(
                 lines = if (it.editIndex != null) it.lines.mapIndexed { i, l -> if (i == it.editIndex) line else l } else it.lines + line,
-                product = null, qty = "", price = "", editIndex = null, savedVrNo = null,
+                product = null, qty = "", price = "", editIndex = null, savedVoucher = null,
             )
         }
         syncCashAmount()
@@ -663,10 +664,11 @@ class TilesInvoiceViewModel(
                             val vr = body.jPayload().jStr("vr_no")
                             val quotationId = s.quotation?.quotationId
                             // An update may answer without vr_no: the voucher is the one being edited.
-                            val savedVr = vr.ifBlank { if (editing) editedVrNo else "" }
+                            val savedVr = vr.ifBlank { if (editing) editedVrNo else "" }.ifBlank { null }
+                                ?.let { com.example.cashbookbd.ui.components.VoucherRef(it, body.jPayload().savedVoucherId()) }
                             reset()
                             _uiState.update {
-                                it.copy(isSaving = false, savedQuotationId = quotationId, savedVrNo = savedVr.ifBlank { null }, message = if (vr.isNotBlank()) "Voucher No.: $vr" else body.jStr("message").ifBlank { "Invoice saved." })
+                                it.copy(isSaving = false, savedQuotationId = quotationId, savedVoucher = savedVr, message = if (vr.isNotBlank()) "Voucher No.: $vr" else body.jStr("message").ifBlank { "Invoice saved." })
                             }
                         }
                     }
@@ -784,7 +786,7 @@ class TilesInvoiceViewModel(
     fun dismissShortage() = _uiState.update { it.copy(shortage = null) }
     fun confirmShortage() = save(allowNegative = true)
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
-    fun dismissSavedVoucher() = _uiState.update { it.copy(savedVrNo = null) }
+    fun dismissSavedVoucher() = _uiState.update { it.copy(savedVoucher = null) }
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -820,10 +822,10 @@ fun TilesInvoiceScreen(
     val session by remember { ServiceLocator.provideSessionManager(sessionContext.applicationContext) }.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var showReferrer by remember { mutableStateOf(false) }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
-    openVoucher?.let { voucherNo ->
-        com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = voucherNo, onDismiss = { openVoucher = null })
+    openVoucher?.let { voucher ->
+        com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = voucher, onDismiss = { openVoucher = null })
     }
     SnackOnMessage(state.message, snackbar, viewModel::onMessageShown)
 
@@ -1092,13 +1094,13 @@ fun TilesInvoiceScreen(
                 )
             }
             // Outside the scroll, so the voucher just saved is never off-screen.
-            state.savedVrNo?.let { vrNo ->
+            state.savedVoucher?.let { voucher ->
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SecondaryButton(text = stringResource(R.string.voucher_view_open), onClick = { openVoucher = vrNo }, modifier = Modifier.weight(1f))
+                    SecondaryButton(text = stringResource(R.string.voucher_view_open), onClick = { openVoucher = voucher }, modifier = Modifier.weight(1f))
                     LinkButton(text = stringResource(R.string.common_close), onClick = viewModel::dismissSavedVoucher)
                 }
             }

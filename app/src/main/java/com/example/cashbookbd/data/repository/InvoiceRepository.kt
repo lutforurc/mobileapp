@@ -2,6 +2,7 @@ package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jAsObj
+import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.data.remote.ReportApiService
 import com.example.cashbookbd.data.remote.TransactionApiService
 import com.example.cashbookbd.invoice.InvoiceKind
@@ -29,7 +30,7 @@ import java.io.InterruptedIOException
  */
 sealed interface InvoiceOutcome {
     /** [vrNo]: the saved voucher's number, blank when the reply named none. */
-    data class Saved(val message: String, val vrNo: String = "") : InvoiceOutcome
+    data class Saved(val message: String, val vrNo: String = "", val voucherId: Long = 0L) : InvoiceOutcome
     data class StockShortage(val warning: StockShortageWarning) : InvoiceOutcome
 }
 
@@ -504,6 +505,8 @@ class InvoiceRepository(
                 message = vouchers.ifBlank { message ?: "Combined invoice saved successfully." },
                 purchaseVrNo = purchaseVr?.trim().orEmpty(),
                 salesVrNo = salesVr?.trim().orEmpty(),
+                purchaseVoucherId = data?.jLong("purchase_mtm_id") ?: 0L,
+                salesVoucherId = data?.jLong("sales_mtm_id") ?: 0L,
             ),
         )
     }
@@ -720,8 +723,8 @@ class InvoiceRepository(
         }
 
         // The updates answer `foundData([])`: data.data is an array, not an object.
-        val vrNo = obj.get("data").jAsObj()?.get("data").jAsObj()
-            ?.get("vr_no")?.takeUnless { it.isJsonNull }?.asString
+        val saved = obj.get("data").jAsObj()?.get("data").jAsObj()
+        val vrNo = saved?.get("vr_no")?.takeUnless { it.isJsonNull }?.asString
         return Resource.Success(
             InvoiceOutcome.Saved(
                 when {
@@ -730,6 +733,7 @@ class InvoiceRepository(
                     else -> "Invoice saved successfully."
                 },
                 vrNo = vrNo?.trim()?.ifBlank { null } ?: editedVrNo.trim(),
+                voucherId = saved.savedVoucherId(),
             )
         )
     }
@@ -746,6 +750,8 @@ data class CombinedSaved(
     val message: String,
     val purchaseVrNo: String = "",
     val salesVrNo: String = "",
+    val purchaseVoucherId: Long = 0L,
+    val salesVoucherId: Long = 0L,
 )
 
 /** The three suggestion lists the invoice forms read (web apiRoutes.tsx:751,755,773). */

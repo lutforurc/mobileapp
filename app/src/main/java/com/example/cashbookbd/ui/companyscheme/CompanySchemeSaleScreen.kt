@@ -113,9 +113,9 @@ fun CompanySchemeSaleScreen(
         )
     }
 
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { voucherNo ->
-        VoucherViewDialog(voucherNo = voucherNo, onDismiss = { openVoucher = null })
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { voucher ->
+        VoucherViewDialog(voucher = voucher, onDismiss = { openVoucher = null })
     }
 
     UnsavedChangesGuard(dirty = !state.isSubmitting && state.dirty)
@@ -277,7 +277,7 @@ fun CompanySchemeSaleScreen(
             )
 
             // The voucher just saved, shown in the popup until the next entry starts.
-            state.savedVrNo?.let { saved ->
+            state.savedVoucher?.let { saved ->
                 SecondaryButton(
                     text = stringResource(R.string.voucher_view_open),
                     onClick = { openVoucher = saved },

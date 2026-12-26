@@ -2,6 +2,7 @@ package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jBool
+import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.core.VoucherAttachment
 import com.example.cashbookbd.core.VoucherImages
@@ -707,6 +708,8 @@ class GenericReportRepository(
                 voucherId = listOf("mtm_id", "smtm_id", "mtmid", "mtmId", "mid", "id")
                     .firstNotNullOfOrNull { k -> obj.jStr(k).toDoubleOrNull()?.toLong()?.takeIf { it > 0 } }
                     ?: 0L,
+                purchaseVoucherIds = obj.jObjs("purchase_details")
+                    .associate { it.jStr("vr_no") to (it.jStr("mtm_id").toLongOrNull() ?: 0L) },
             )
         }
         else -> ReportRow(listOf(ReportCell("Value", formatValue(this))))

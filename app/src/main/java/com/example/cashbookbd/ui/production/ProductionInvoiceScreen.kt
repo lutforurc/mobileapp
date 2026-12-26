@@ -81,7 +81,7 @@ fun ProductionInvoiceScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     val context = LocalContext.current
     val invoiceRepository = remember { ServiceLocator.provideInvoiceRepository(context) }
 
@@ -404,10 +404,10 @@ fun ProductionInvoiceScreen(
                     }
                     // The web's Print for the invoice just saved; here it opens
                     // the voucher in a popup.
-                    if (state.lastSavedVrNo.isNotBlank()) {
+                    state.lastSavedVoucher?.let { voucher ->
                         SecondaryButton(
                             text = stringResource(R.string.voucher_view_open),
-                            onClick = { openVoucher = state.lastSavedVrNo },
+                            onClick = { openVoucher = voucher },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -443,9 +443,9 @@ fun ProductionInvoiceScreen(
         )
     }
 
-    openVoucher?.let { voucherNo ->
+    openVoucher?.let { voucher ->
         com.example.cashbookbd.ui.components.VoucherViewDialog(
-            voucherNo = voucherNo,
+            voucher = voucher,
             onDismiss = { openVoucher = null },
         )
     }

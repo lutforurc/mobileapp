@@ -50,6 +50,7 @@ import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.data.repository.savedVoucherId
 import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.data.repository.ReportRepository
@@ -176,7 +177,7 @@ data class SchemeReceivableUiState(
     val remarks: String = "",
     val isReceiving: Boolean = false,
     /** The receipt the last Receive on this screen wrote, for its view button; cleared when the next Receive starts. */
-    val lastReceiptVrNo: String? = null,
+    val lastReceipt: com.example.cashbookbd.ui.components.VoucherRef? = null,
     val markDate: SimpleDate = SimpleDate.today(),
     val isMarking: Boolean = false,
     val resetKey: Int = 0,
@@ -365,7 +366,7 @@ class SchemeReceivableViewModel(
             _uiState.update { it.copy(message = error) }
             return
         }
-        _uiState.update { it.copy(isReceiving = true, lastReceiptVrNo = null) }
+        _uiState.update { it.copy(isReceiving = true, lastReceipt = null) }
         viewModelScope.launch {
             val body = JsonObject().apply {
                 addProperty("party_coa4_id", party!!.id)
@@ -387,7 +388,7 @@ class SchemeReceivableViewModel(
                     _uiState.update {
                         it.copy(
                             isReceiving = false, remarks = "", fillAmount = "",
-                            lastReceiptVrNo = vr.ifBlank { null },
+                            lastReceipt = vr.ifBlank { null }?.let { no -> com.example.cashbookbd.ui.components.VoucherRef(no, r.data.jPayload().savedVoucherId()) },
                             message = r.data.jStr("message").ifBlank { "Received." } + if (vr.isNotBlank()) " ($vr)" else "",
                         )
                     }
@@ -654,10 +655,10 @@ private fun ReceivePanel(
             modifier = Modifier.fillMaxWidth(),
         )
         // The receipt just written, shown in the voucher popup (the web prints it here).
-        state.lastReceiptVrNo?.let { vrNo ->
+        state.lastReceipt?.let { voucher ->
             SecondaryButton(
-                text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} $vrNo",
-                onClick = { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(vrNo)) },
+                text = "${androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open)} ${voucher.no}",
+                onClick = { onOpenVoucher(voucher) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }

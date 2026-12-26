@@ -2,6 +2,7 @@ package com.example.cashbookbd.data.repository
 
 import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jAsObj
+import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jNum
 import com.example.cashbookbd.core.jNumOrNull
 import com.example.cashbookbd.core.jObj
@@ -427,3 +428,10 @@ data class VoucherEntry(
     val debit: Double,
     val credit: Double,
 )
+
+/**
+ * The main_trx_master id in a save's reply, 0 when it names none (the updates
+ * answer with a hashed id or nothing; the popup then goes by the number).
+ */
+internal fun JsonObject?.savedVoucherId(): Long =
+    listOf("main_trx_id", "mtm_id", "id").firstNotNullOfOrNull { this?.jLong(it)?.takeIf { id -> id > 0 } } ?: 0L

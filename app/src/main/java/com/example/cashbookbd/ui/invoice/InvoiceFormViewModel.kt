@@ -224,7 +224,7 @@ class InvoiceFormViewModel(
 
     private suspend fun loadForEdit(vrNo: String) {
         val currentSpec = spec ?: return
-        _uiState.update { it.copy(editLoading = true, savedVrNo = null) }
+        _uiState.update { it.copy(editLoading = true, savedVoucher = null) }
         when (val r = invoiceRepository.loadForEdit(currentSpec, vrNo, isElectronics, isTrading)) {
             is Resource.Success -> {
                 val e = r.data
@@ -419,7 +419,7 @@ class InvoiceFormViewModel(
             it.copy(
                 party = party,
                 // A party picked starts the next entry: the last voucher's button goes.
-                savedVrNo = null,
+                savedVoucher = null,
                 // Cash locks the auto amount (Electronics sales stays editable);
                 // leaving cash empties it (web).
                 amountLocked = isCash && !it.showExtraCharges,
@@ -728,7 +728,7 @@ class InvoiceFormViewModel(
                 price = "",
                 serialNo = "",
                 message = null,
-                savedVrNo = null,
+                savedVoucher = null,
                 // Keep the picked warehouse (usually the same across lines); clear the rest.
                 bag = "",
                 variance = "",
@@ -778,7 +778,7 @@ class InvoiceFormViewModel(
     private fun send(state: InvoiceFormUiState, allowNegative: Boolean) {
         val currentSpec = spec ?: return
 
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVrNo = null) }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedVoucher = null) }
         viewModelScope.launch {
             val result = invoiceRepository.submit(
                 spec = currentSpec,
@@ -838,7 +838,7 @@ class InvoiceFormViewModel(
                             editingVrNo = null,
                             isSubmitting = false,
                             message = outcome.message,
-                            savedVrNo = outcome.vrNo.ifBlank { null },
+                            savedVoucher = outcome.vrNo.ifBlank { null }?.let { com.example.cashbookbd.ui.components.VoucherRef(it, outcome.voucherId) },
                             isError = false,
                             party = null,
                             selectedProduct = null,

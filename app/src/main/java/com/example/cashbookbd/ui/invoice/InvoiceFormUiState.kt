@@ -107,7 +107,7 @@ data class InvoiceFormUiState(
      * The voucher the last save stored (or the update rewrote): non-null shows
      * "View voucher", until the next entry starts.
      */
-    val savedVrNo: String? = null,
+    val savedVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
     /**
      * Non-null shows the stock-shortage question: which products are short and
      * by how much, with Continue re-posting the held invoice (allow_negative)

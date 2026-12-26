@@ -142,8 +142,8 @@ data class CombinedInvoiceUiState(
     val isError: Boolean = false,
     val sessionExpired: Boolean = false,
     /** The last save's two vouchers, each opened in the voucher popup (blank = none). */
-    val savedPurchaseVrNo: String = "",
-    val savedSalesVrNo: String = "",
+    val savedPurchaseVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
+    val savedSalesVoucher: com.example.cashbookbd.ui.components.VoucherRef? = null,
 ) {
     val purchaseTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.purchaseTotal })
     val salesTotal: Double get() = AmountFormat.branchMoney(lines.sumOf { it.salesTotal })
@@ -526,7 +526,7 @@ class CombinedInvoiceViewModel(
             else -> (if (notesApplyTo != "sales") state.notes.trim() else "") to
                 (if (notesApplyTo != "purchase") state.notes.trim() else "")
         }
-        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedPurchaseVrNo = "", savedSalesVrNo = "") }
+        _uiState.update { it.copy(isSubmitting = true, message = null, isError = false, savedPurchaseVoucher = null, savedSalesVoucher = null) }
         viewModelScope.launch {
             val result = invoiceRepository.submitCombined(
                 supplier = state.supplier!!,
@@ -555,8 +555,10 @@ class CombinedInvoiceViewModel(
                         trackedProducts = it.trackedProducts,
                         message = result.data.message,
                         isError = false,
-                        savedPurchaseVrNo = result.data.purchaseVrNo,
-                        savedSalesVrNo = result.data.salesVrNo,
+                        savedPurchaseVoucher = result.data.purchaseVrNo.ifBlank { null }
+                            ?.let { no -> com.example.cashbookbd.ui.components.VoucherRef(no, result.data.purchaseVoucherId) },
+                        savedSalesVoucher = result.data.salesVrNo.ifBlank { null }
+                            ?.let { no -> com.example.cashbookbd.ui.components.VoucherRef(no, result.data.salesVoucherId) },
                     )
                 }
                 is Resource.Error -> _uiState.update {
@@ -808,18 +810,18 @@ fun CombinedInvoiceScreen(
 
             // The saved vouchers, each in the voucher popup (web: the numbers in
             // the saved message). One button per voucher, its number beside it.
-            var openVoucher by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
-            listOf(state.savedPurchaseVrNo, state.savedSalesVrNo).filter { it.isNotBlank() }.forEach { vrNo ->
+            var openVoucher by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+            listOfNotNull(state.savedPurchaseVoucher, state.savedSalesVoucher).forEach { voucher ->
                 SecondaryButton(
-                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open) + " " + vrNo,
-                    onClick = { openVoucher = vrNo },
+                    text = androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.voucher_view_open) + " " + voucher.no,
+                    onClick = { openVoucher = voucher },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = ScreenGutter, vertical = 4.dp),
                 )
             }
             openVoucher?.let {
-                com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null })
+                com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null })
             }
 
             FormBottomBar(

@@ -987,7 +987,7 @@ private fun buildGenericColumns(
                 if (ci == table.purchaseInvoiceCol) {
                     val nos = table.purchaseInvoiceNos.getOrNull(index).orEmpty()
                     if (nos.size == 1) {
-                        return@ReportColumn cellLink(nos.first()) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(nos.first())) }
+                        return@ReportColumn cellLink(nos.first().no) { onOpenVoucher(nos.first()) }
                     }
                     if (nos.size > 1) {
                         return@ReportColumn ReportTableCell.Slot {
@@ -995,13 +995,13 @@ private fun buildGenericColumns(
                             Column(modifier = Modifier.padding(vertical = 3.dp)) {
                                 nos.forEach { no ->
                                     Text(
-                                        text = no,
+                                        text = no.no,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                                         maxLines = 1,
                                         modifier = Modifier
-                                            .clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(no)) }
+                                            .clickable { onOpenVoucher(no) }
                                             .padding(horizontal = 6.dp, vertical = 4.dp),
                                     )
                                 }
@@ -1132,8 +1132,8 @@ private data class TableModel(
     val voucherNos: List<String?> = emptyList(),
     /** Index in [columns] of the purchase_invoice cell whose numbers open vouchers; -1 = none. */
     val purchaseInvoiceCol: Int = -1,
-    /** Per row, the purchase voucher numbers its Pur. Invoice cell opens (empty = plain text). */
-    val purchaseInvoiceNos: List<List<String>> = emptyList(),
+    /** Per row, the purchase vouchers its Pur. Invoice cell opens (empty = plain text). */
+    val purchaseInvoiceNos: List<List<com.example.cashbookbd.ui.components.VoucherRef>> = emptyList(),
 )
 
 /**
@@ -1258,6 +1258,7 @@ private fun buildTable(
         purchaseInvoiceCol = purchaseInvoiceCol,
         purchaseInvoiceNos = if (purchaseInvoiceCol < 0) emptyList() else rows.mapIndexed { ri, row ->
             if (row.isSummary) emptyList() else purchaseInvoiceNos(matrix[ri][purchaseInvoiceCol])
+                .map { com.example.cashbookbd.ui.components.VoucherRef(it, row.purchaseVoucherIds[it] ?: 0L) }
         },
     )
 }

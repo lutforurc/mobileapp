@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.Resource
+import com.example.cashbookbd.core.jLong
 import com.example.cashbookbd.core.jNum
 import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jPayload
@@ -124,8 +125,8 @@ internal fun ImportPaymentsPanel(
     var cancelling by remember { mutableStateOf<JsonObject?>(null) }
     var done by remember { mutableStateOf<String?>(null) }
     var savedVoucher by remember { mutableStateOf<String?>(null) }
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (canManage) {
@@ -145,7 +146,11 @@ internal fun ImportPaymentsPanel(
             savedVoucher?.takeIf { it.isNotBlank() }?.let { vr ->
                 SecondaryButton(
                     text = "${stringResource(R.string.voucher_view_open)} $vr",
-                    onClick = { openVoucher = vr },
+                    onClick = {
+                        // The save names only the number; the reloaded list has the voucher's id.
+                        val id = payments.firstOrNull { it.jStr("vr_no") == vr }?.jLong("main_trx_id") ?: 0L
+                        openVoucher = com.example.cashbookbd.ui.components.VoucherRef(vr, id)
+                    },
                     compact = true,
                 )
             }

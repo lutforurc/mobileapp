@@ -96,8 +96,8 @@ fun AppListScreen(
     var viewRow by remember { mutableStateOf<com.google.gson.JsonObject?>(null) }
     viewRow?.let { com.example.cashbookbd.ui.realestate.UnitPaymentDetailsDialog(it) { viewRow = null } }
     // The Recycle Bin voucher number: the voucher in a popup (web Recyclebin).
-    var openVoucher by remember { mutableStateOf<String?>(null) }
-    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+    var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
+    openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucher = it, onDismiss = { openVoucher = null }) }
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -248,11 +248,11 @@ fun AppListScreen(
                     onRowAction = { route -> navController.navigate(route) },
                     onConfirmAction = viewModel::requestAction,
                     onCellLink = { row, routePrefix ->
-                        val id = row.linkId ?: return@ListBody
                         if (routePrefix == com.example.cashbookbd.applist.ListCellLink.VOUCHER_POPUP) {
-                            openVoucher = id
+                            openVoucher = row.linkLabel?.let { com.example.cashbookbd.ui.components.VoucherRef(it, row.linkId?.toLongOrNull() ?: 0L) }
                             return@ListBody
                         }
+                        val id = row.linkId ?: return@ListBody
                         val label = row.linkLabel.orEmpty()
                         navController.navigate(
                             "$routePrefix/${android.net.Uri.encode(id)}/${android.net.Uri.encode(label)}"

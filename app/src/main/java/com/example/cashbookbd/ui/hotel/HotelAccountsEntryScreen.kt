@@ -42,6 +42,7 @@ import com.example.cashbookbd.core.Resource
 import com.example.cashbookbd.core.jPayload
 import com.example.cashbookbd.core.jRows
 import com.example.cashbookbd.core.jStr
+import com.example.cashbookbd.data.repository.savedVoucherId
 import com.example.cashbookbd.data.remote.WebApi
 import com.example.cashbookbd.data.repository.LedgerRepository
 import com.example.cashbookbd.di.ServiceLocator
@@ -141,6 +142,7 @@ data class HotelEntryUiState(
     val sessionExpired: Boolean = false,
     /** The voucher just written, for "View voucher" (the web's Print). */
     val lastVrNo: String = "",
+    val lastVoucherId: Long = 0L,
 ) {
     val isCash: Boolean get() = mode.id == "cash"
     val total: Double get() = rows.sumOf { it.amount.toDoubleOrNull() ?: 0.0 }
@@ -233,7 +235,7 @@ class HotelEntryViewModel(
                 is Resource.Success -> {
                     val vr = r.data.jPayload().jStr("vr_no")
                     reset()
-                    _uiState.update { it.copy(isSaving = false, message = "Voucher $vr saved", lastVrNo = vr) }
+                    _uiState.update { it.copy(isSaving = false, message = "Voucher $vr saved", lastVrNo = vr, lastVoucherId = r.data.jPayload().savedVoucherId()) }
                 }
                 is Resource.Error -> _uiState.update {
                     it.copy(isSaving = false, message = r.message.ifBlank { "Could not save" }, sessionExpired = r.isUnauthorized)
@@ -383,7 +385,7 @@ fun HotelAccountsEntryScreen(
                     item {
                         SecondaryButton(
                             text = stringResource(R.string.voucher_view_open),
-                            onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.lastVrNo) },
+                            onClick = { openVoucher = com.example.cashbookbd.ui.components.VoucherRef(state.lastVrNo, state.lastVoucherId) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
