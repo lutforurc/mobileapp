@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.drawQuarterGrid
+import com.example.cashbookbd.ui.components.drawSmoothLine
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,8 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -369,7 +369,7 @@ fun ComparisonScreen(
     }
 }
 
-/** Two smooth-ish polylines on one canvas; nulls break the line, as on the web. */
+/** Two smooth lines on one canvas; nulls break the line, as on the web. */
 @Composable
 private fun CompareChart(series: List<CompareSeries>) {
     val gridLine = MaterialTheme.appColors.gridLine
@@ -386,34 +386,23 @@ private fun CompareChart(series: List<CompareSeries>) {
         val h = size.height
 
         // Horizontal grid: quarters.
-        for (i in 0..4) {
-            val y = h * i / 4f
-            drawLine(gridLine, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
-        }
+        drawQuarterGrid(gridLine)
 
         if (pointCount < 1) return@Canvas
         val stepX = if (pointCount > 1) w / (pointCount - 1) else w
 
         series.forEachIndexed { index, s ->
             val color = chartSeries[index % chartSeries.size]
-            val path = Path()
-            var penDown = false
-            s.values.forEachIndexed { i, value ->
-                if (value == null) {
-                    penDown = false
-                    return@forEachIndexed
-                }
-                val x = stepX * i
-                val y = h - (value / maxValue * h).toFloat()
-                if (!penDown) {
-                    path.moveTo(x, y)
-                    penDown = true
-                } else {
-                    path.lineTo(x, y)
-                }
-                drawCircle(color, radius = 5f, center = Offset(x, y))
+            val run = mutableListOf<Offset>()
+            fun endRun() {
+                if (run.isNotEmpty()) drawSmoothLine(run, color)
+                run.clear()
             }
-            drawPath(path, color, style = Stroke(width = 5f))
+            s.values.forEachIndexed { i, value ->
+                if (value == null) endRun()
+                else run += Offset(stepX * i, h - (value / maxValue * h).toFloat())
+            }
+            endRun()
         }
     }
 }

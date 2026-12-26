@@ -66,6 +66,8 @@ import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.drawQuarterGrid
+import com.example.cashbookbd.ui.components.drawSmoothLine
 import com.example.cashbookbd.ui.reports.LogoutOnExpiry
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.brand
@@ -455,16 +457,13 @@ private fun LineChart(labels: List<String>, series: List<Series>, percent: Boole
         val w = size.width
         val h = size.height
         fun y(v: Double) = (h - ((v - min) / span) * h).toFloat()
-        for (i in 0..4) drawLine(grid, Offset(0f, h * i / 4f), Offset(w, h * i / 4f), strokeWidth = 1f)
+        drawQuarterGrid(grid)
         if (min < 0) drawLine(grid, Offset(0f, y(0.0)), Offset(w, y(0.0)), strokeWidth = 2f)
         series.forEach { s ->
             val n = s.values.size
             if (n == 0) return@forEach
             val step = if (n > 1) w / (n - 1) else 0f
-            val path = Path()
-            s.values.forEachIndexed { i, v -> if (i == 0) path.moveTo(step * i, y(v)) else path.lineTo(step * i, y(v)) }
-            drawPath(path, s.color, style = Stroke(width = 2.dp.toPx()))
-            if (n == 1) drawCircle(s.color, 3.dp.toPx(), Offset(w / 2, y(s.values[0])))
+            drawSmoothLine(s.values.mapIndexed { i, v -> Offset(if (n > 1) step * i else w / 2, y(v)) }, s.color)
         }
     }
     AxisLabels(labels, monthAxis = true)

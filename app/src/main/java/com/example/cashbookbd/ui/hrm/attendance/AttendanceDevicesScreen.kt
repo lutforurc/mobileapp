@@ -1194,7 +1194,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.analyticsTab(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Punches, last 14 days", style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.SemiBold)
-                SoftAreaChart(labels, lines)
+                SmoothLineChart(labels, lines)
             }
         }
     }
@@ -1228,7 +1228,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.analyticsTab(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Today's punches by hour", style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.SemiBold)
-                SoftAreaChart(
+                SmoothLineChart(
                     labels = (0 until 24).map { it.toString().padStart(2, '0') },
                     lines = listOf(ChartLine("Punches today", palette[0], List(24) { hourly.getOrElse(it) { 0 } })),
                     height = 160.dp,

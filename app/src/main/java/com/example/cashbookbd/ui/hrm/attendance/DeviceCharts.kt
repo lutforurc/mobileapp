@@ -23,15 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.LocalDigits
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.drawQuarterGrid
+import com.example.cashbookbd.ui.components.drawSmoothLine
 import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.appColors
 
@@ -55,13 +55,12 @@ fun ChartLegend(lines: List<Pair<String, Color>>) {
 }
 
 /**
- * The web's soft area chart: one smooth line per series over a fading fill,
- * dots on each point. The curve is monotone (Fritsch-Carlson, as ApexCharts'
+ * One smooth line per series, nothing filled under it. The curve is monotone (Fritsch-Carlson, as ApexCharts'
  * "monotoneCubic"), so it never rises above a real count or dips below zero
  * between points. Tap a point to read every series' figure there.
  */
 @Composable
-fun SoftAreaChart(labels: List<String>, lines: List<ChartLine>, height: Dp = 180.dp) {
+fun SmoothLineChart(labels: List<String>, lines: List<ChartLine>, height: Dp = 180.dp) {
     val grid = MaterialTheme.appColors.gridLine
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val n = labels.size
@@ -97,7 +96,7 @@ fun SoftAreaChart(labels: List<String>, lines: List<ChartLine>, height: Dp = 180
         ) {
             val w = size.width
             val h = size.height
-            for (i in 0..4) drawLine(grid, Offset(0f, h * i / 4f), Offset(w, h * i / 4f), strokeWidth = 1f)
+            drawQuarterGrid(grid)
             if (n == 0) return@Canvas
             val step = if (n > 1) w / (n - 1) else 0f
             fun x(i: Int) = if (n > 1) step * i else w / 2
@@ -105,18 +104,8 @@ fun SoftAreaChart(labels: List<String>, lines: List<ChartLine>, height: Dp = 180
             picked?.let { i -> drawLine(grid, Offset(x(i), 0f), Offset(x(i), h), strokeWidth = 2f) }
             lines.forEach { line ->
                 val pts = (0 until n).map { i -> Offset(x(i), y(line.values.getOrElse(i) { 0 })) }
-                val curve = monotonePath(pts)
-                val fill = Path().apply {
-                    addPath(curve)
-                    lineTo(pts.last().x, h)
-                    lineTo(pts.first().x, h)
-                    close()
-                }
-                drawPath(fill, Brush.verticalGradient(listOf(line.color.copy(alpha = 0.35f), line.color.copy(alpha = 0.03f)), startY = 0f, endY = h))
-                drawPath(curve, line.color, style = Stroke(width = 2.5.dp.toPx()))
-                pts.forEachIndexed { i, p ->
-                    drawCircle(line.color, if (picked == i) 5.dp.toPx() else 3.dp.toPx(), p)
-                }
+                drawSmoothLine(pts, line.color)
+                picked?.let { i -> pts.getOrNull(i)?.let { drawCircle(line.color, 4.dp.toPx(), it) } }
             }
         }
         // First, middle and last label under the chart.
@@ -136,47 +125,6 @@ private fun niceTop(max: Int): Int {
         for (m in intArrayOf(1, 2, 5)) if (m * unit >= max) return m * unit
         unit *= 10
     }
-}
-
-/** A smooth path through [pts] that never overshoots between them (Fritsch-Carlson). */
-private fun monotonePath(pts: List<Offset>): Path {
-    val path = Path()
-    if (pts.isEmpty()) return path
-    path.moveTo(pts[0].x, pts[0].y)
-    if (pts.size == 1) return path
-    val n = pts.size
-    val dx = FloatArray(n - 1) { pts[it + 1].x - pts[it].x }
-    val slope = FloatArray(n - 1) { if (dx[it] == 0f) 0f else (pts[it + 1].y - pts[it].y) / dx[it] }
-    val tangent = FloatArray(n)
-    tangent[0] = slope[0]
-    tangent[n - 1] = slope[n - 2]
-    for (i in 1 until n - 1) {
-        tangent[i] = if (slope[i - 1] * slope[i] <= 0f) 0f else (slope[i - 1] + slope[i]) / 2f
-    }
-    for (i in 0 until n - 1) {
-        if (slope[i] == 0f) {
-            tangent[i] = 0f
-            tangent[i + 1] = 0f
-        } else {
-            val a = tangent[i] / slope[i]
-            val b = tangent[i + 1] / slope[i]
-            val s = a * a + b * b
-            if (s > 9f) {
-                val t = 3f / kotlin.math.sqrt(s)
-                tangent[i] = t * a * slope[i]
-                tangent[i + 1] = t * b * slope[i]
-            }
-        }
-    }
-    for (i in 0 until n - 1) {
-        val third = dx[i] / 3f
-        path.cubicTo(
-            pts[i].x + third, pts[i].y + tangent[i] * third,
-            pts[i + 1].x - third, pts[i + 1].y - tangent[i + 1] * third,
-            pts[i + 1].x, pts[i + 1].y,
-        )
-    }
-    return path
 }
 
 /**

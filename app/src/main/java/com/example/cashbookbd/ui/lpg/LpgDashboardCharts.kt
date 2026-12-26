@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +33,8 @@ import com.example.cashbookbd.core.jObjs
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.ui.components.Card
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.drawQuarterGrid
+import com.example.cashbookbd.ui.components.drawSmoothLine
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.brand
 import com.google.gson.JsonObject
@@ -50,7 +51,7 @@ internal fun LpgDashboardCharts(charts: JsonObject) {
 
     val daily = charts.jObjs("daily")
     ChartCard(stringResource(R.string.lpg_chart_daily), daily.none { it.jNum("total") != 0.0 }) {
-        AreaChart(daily.map { it.jNum("total") }, c1)
+        LineChart(daily.map { it.jNum("total") }, c1)
         Row(Modifier.fillMaxWidth()) {
             Text(day(daily.firstOrNull()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted, modifier = Modifier.weight(1f))
             Text(day(daily.lastOrNull()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
@@ -156,21 +157,17 @@ private fun BarRow(label: String, parts: List<Pair<Double, Color>>, max: Double,
 
 /** The 30-day sales: a filled line over quarter grid lines, the peak labelled top-left. */
 @Composable
-private fun AreaChart(values: List<Double>, color: Color) {
+private fun LineChart(values: List<Double>, color: Color) {
     val grid = MaterialTheme.appColors.gridLine
     val max = values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
     Text(lpgMoney(max), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
     Canvas(Modifier.fillMaxWidth().height(160.dp)) {
         val w = size.width
         val h = size.height
-        for (i in 0..4) drawLine(grid, Offset(0f, h * i / 4f), Offset(w, h * i / 4f), strokeWidth = 1f)
+        drawQuarterGrid(grid)
         if (values.size < 2) return@Canvas
         val step = w / (values.size - 1)
-        val pts = values.mapIndexed { i, v -> Offset(step * i, h - (v / max * h).toFloat()) }
-        val line = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
-        val fill = Path().apply { addPath(line); lineTo(w, h); lineTo(0f, h); close() }
-        drawPath(fill, color.copy(alpha = 0.18f))
-        drawPath(line, color, style = Stroke(width = 2.dp.toPx()))
+        drawSmoothLine(values.mapIndexed { i, v -> Offset(step * i, h - (v / max * h).toFloat()) }, color)
     }
 }
 

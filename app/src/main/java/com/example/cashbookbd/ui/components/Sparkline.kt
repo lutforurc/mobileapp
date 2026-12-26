@@ -7,12 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 
 /**
  * The web dashboard's sparkline, drawn natively: a monotone cubic spline
@@ -45,33 +43,8 @@ fun Sparkline(
             else pad + (1f - ((values[i] - min) / range).toFloat()) * (h - 2 * pad)
         }
 
-        val dx = FloatArray(n - 1) { xs[it + 1] - xs[it] }
-        val slope = FloatArray(n - 1) { (ys[it + 1] - ys[it]) / dx[it] }
-        val tangent = FloatArray(n)
-        tangent[0] = slope[0]
-        tangent[n - 1] = slope[n - 2]
-        for (i in 1 until n - 1) {
-            tangent[i] = if (slope[i - 1] * slope[i] <= 0f) {
-                0f
-            } else {
-                val mean = (slope[i - 1] + slope[i]) / 2f
-                val limit = 3f * minOf(abs(slope[i - 1]), abs(slope[i]))
-                mean.coerceIn(-limit, limit)
-            }
-        }
-
-        val line = Path().apply {
-            moveTo(xs[0], ys[0])
-            for (i in 0 until n - 1) {
-                cubicTo(
-                    xs[i] + dx[i] / 3f, ys[i] + tangent[i] * dx[i] / 3f,
-                    xs[i + 1] - dx[i] / 3f, ys[i + 1] - tangent[i + 1] * dx[i] / 3f,
-                    xs[i + 1], ys[i + 1],
-                )
-            }
-        }
         drawPath(
-            path = line,
+            path = monotonePath(List(n) { Offset(xs[it], ys[it]) }),
             color = color,
             style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )

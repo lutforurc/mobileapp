@@ -22,16 +22,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.core.LocalDigits
 import com.example.cashbookbd.core.jStr
 import com.example.cashbookbd.ui.components.Text
+import com.example.cashbookbd.ui.components.chartTicks
+import com.example.cashbookbd.ui.components.drawGridLine
+import com.example.cashbookbd.ui.components.drawSmoothLine
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.brand
@@ -214,8 +219,9 @@ private fun TransactionChart(payload: JsonObject, headOffice: Boolean, branchNam
 }
 
 /**
- * A titled area chart: a legend, the scale's top, the plot, three axis labels
- * and, once a point is tapped, that point's figures.
+ * A titled line chart as the web draws it: a legend, smooth lines over a dashed
+ * grid, round figures up the side, slanted labels along the foot and, once a
+ * point is tapped, that point's figures.
  */
 @Composable
 private fun ChartCard(
@@ -226,9 +232,19 @@ private fun ChartCard(
 ) {
     var picked by remember(labels, series.size) { mutableStateOf<Int?>(null) }
     val count = series.maxOfOrNull { it.values.size } ?: 0
-    val max = series.flatMap { it.values }.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    val ticks = chartTicks(series.flatMap { it.values }.maxOrNull() ?: 0.0)
+    val max = ticks.last()
     val grid = MaterialTheme.appColors.divider
     val muted = MaterialTheme.appColors.textMuted
+    val measurer = rememberTextMeasurer()
+    val axisStyle = MaterialTheme.typography.labelSmall.copy(color = muted)
+    val yTexts = ticks.map { measurer.measure(chartMoney(it), axisStyle, softWrap = false) }
+    // At most a dozen labels fit along the foot: every month, or every few days.
+    val every = (labels.size + 11) / 12
+    val xTexts = labels.mapIndexedNotNull { i, l ->
+        if (i % every == 0) i to measurer.measure(labelOf(l), axisStyle, softWrap = false) else null
+    }
+    val left = yTexts.maxOf { it.size.width } + with(LocalDensity.current) { 12.dp.toPx() }
     Column(Modifier.fillMaxWidth()) {
         SectionTitle(title)
         if (count == 0 || series.all { s -> s.values.all { it == 0.0 } }) {
@@ -252,46 +268,42 @@ private fun ChartCard(
                 }
             }
         }
-        Text(chartMoney(max), style = MaterialTheme.typography.labelSmall, color = muted)
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(180.dp)
-                .pointerInput(count) {
+                .height(240.dp)
+                .pointerInput(count, left) {
                     detectTapGestures { pos ->
-                        if (count < 1) return@detectTapGestures
-                        val step = if (count > 1) size.width.toFloat() / (count - 1) else 0f
-                        val index = if (step == 0f) 0 else Math.round(pos.x / step).coerceIn(0, count - 1)
+                        val step = if (count > 1) (size.width - left - EDGE.toPx()) / (count - 1) else 0f
+                        val index = if (step == 0f) 0 else Math.round((pos.x - left) / step).coerceIn(0, count - 1)
                         picked = if (picked == index) null else index
                     }
                 },
         ) {
-            val w = size.width
-            val h = size.height
-            for (i in 0..4) drawLine(grid, Offset(0f, h * i / 4f), Offset(w, h * i / 4f), strokeWidth = 1f)
-            val step = if (count > 1) w / (count - 1) else 0f
-            series.forEach { s ->
-                if (s.values.isEmpty()) return@forEach
-                val pts = s.values.mapIndexed { i, v ->
-                    Offset(if (count > 1) step * i else w / 2f, h - (v.coerceAtLeast(0.0) / max * h).toFloat())
-                }
-                val line = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) } }
-                if (pts.size > 1) {
-                    val fill = Path().apply { addPath(line); lineTo(pts.last().x, h); lineTo(pts.first().x, h); close() }
-                    drawPath(fill, s.color.copy(alpha = 0.16f))
-                }
-                drawPath(line, s.color, style = Stroke(width = 2.dp.toPx()))
-                picked?.let { p -> pts.getOrNull(p)?.let { drawCircle(s.color, radius = 4.dp.toPx(), center = it) } }
+            val top = EDGE.toPx()
+            // The labels lean at 45 degrees, so each needs its width and height on the slant.
+            val foot = (xTexts.maxOfOrNull { (_, t) -> t.size.width + t.size.height } ?: 0) * 0.71f
+            val bottom = size.height - foot - 6.dp.toPx()
+            val plotW = size.width - left - EDGE.toPx()
+            fun x(i: Int) = left + if (count > 1) plotW / (count - 1) * i else plotW / 2f
+            fun y(v: Double) = bottom - (v.coerceAtLeast(0.0) / max * (bottom - top)).toFloat()
+            ticks.forEachIndexed { i, v ->
+                val t = yTexts[i]
+                drawGridLine(grid, y(v), left)
+                drawText(t, topLeft = Offset(left - 8.dp.toPx() - t.size.width, y(v) - t.size.height / 2f))
+            }
+            xTexts.forEach { (i, t) ->
+                val end = Offset(x(i), bottom + 6.dp.toPx())
+                rotate(-45f, end) { drawText(t, topLeft = Offset(end.x - t.size.width, end.y)) }
             }
             picked?.let { p ->
-                val x = if (count > 1) step * p else w / 2f
-                drawLine(muted.copy(alpha = 0.6f), Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
+                drawLine(muted.copy(alpha = 0.6f), Offset(x(p), top), Offset(x(p), bottom), strokeWidth = 1f)
             }
-        }
-        if (labels.isNotEmpty()) {
-            val pick = listOf(0, labels.size / 2, labels.size - 1).distinct()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                pick.forEach { Text(labelOf(labels[it]), style = MaterialTheme.typography.labelSmall, color = muted) }
+            series.forEach { s ->
+                if (s.values.isEmpty()) return@forEach
+                val pts = s.values.mapIndexed { i, v -> Offset(x(i), y(v)) }
+                drawSmoothLine(pts, s.color)
+                picked?.let { p -> pts.getOrNull(p)?.let { drawCircle(s.color, radius = 4.dp.toPx(), center = it) } }
             }
         }
         picked?.let { p ->
@@ -311,6 +323,9 @@ private fun ChartCard(
         }
     }
 }
+
+/** Room at the top and right, so a line at the edge is not cut. */
+private val EDGE = 8.dp
 
 private fun chartMoney(v: Double): String = LocalDigits.of(AmountFormat.format(v))
 
