@@ -531,7 +531,7 @@ private fun dueInstallmentColumns(
                     cellText(r.receivedDate.ifBlank { "-" }, align = TextAlign.Center, color = onScreen)
                 }
             },
-            ReportColumn("Status", ReportColWidth.Fixed(104.dp), TextAlign.Center) { r, _ ->
+            ReportColumn("Status", ReportColWidth.Fixed(132.dp), TextAlign.Center) { r, _ ->
                 if (r.status.isBlank()) {
                     cellText("-", align = TextAlign.Center, color = onScreen)
                 } else {

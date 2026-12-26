@@ -2,9 +2,7 @@ package com.example.cashbookbd.ui.components
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.appColors
-import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.AppFontWeight
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +11,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AssignmentLate
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Timelapse
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.AmountFormat
-import com.example.cashbookbd.ui.theme.accents
 import com.example.cashbookbd.ui.transaction.model.InstallmentPayment
 
 /**
@@ -33,36 +37,31 @@ import com.example.cashbookbd.ui.transaction.model.InstallmentPayment
  */
 
 /**
- * The status as a card-coloured pill. The theme's accent colours are picked to
- * be legible on the card surface, not on the open screen backdrop — bare
- * coloured text there was muddy in light mode, so the pill supplies the
- * surface the accents were designed for.
+ * The status as the shared chip, with an icon so it reads without its colour.
+ * The server's "Paid (bad)" was paid after its due date: shown as "Paid (late)", in amber.
  */
 @Composable
 fun InstallmentStatusPill(status: String) {
-    val accents = MaterialTheme.accents
-    val color = when {
-        status.equals("overdue", ignoreCase = true) -> accents.red
-        status.equals("pending", ignoreCase = true) -> accents.blue
-        status.lowercase().startsWith("upcoming") ||
-            status.equals("due today", ignoreCase = true) ||
-            status.equals("partial", ignoreCase = true) -> accents.amber
-        else -> MaterialTheme.appColors.success
+    val key = status.trim().lowercase()
+    val (tone, icon) = when {
+        key == "overdue" -> StatusTone.Danger to Icons.Filled.Warning
+        key == "paid (bad)" -> StatusTone.Warning to Icons.Filled.AssignmentLate
+        key.startsWith("paid") -> StatusTone.Success to Icons.Filled.CheckCircle
+        key == "partial" -> StatusTone.Warning to Icons.Filled.Timelapse
+        key == "due today" -> StatusTone.Warning to Icons.Filled.Today
+        key.startsWith("upcoming") -> StatusTone.Info to Icons.Filled.Event
+        else -> StatusTone.Info to Icons.Filled.Schedule // pending, due, unpaid
     }
     Box(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = status.replaceFirstChar { it.uppercase() },
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = AppFontWeight.Bold,
-            color = color,
-            maxLines = 1,
-            modifier = Modifier
-                .clip(PillShape)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+        StatusChip(
+            text = if (key == "paid (bad)") "Paid (late)" else status.replaceFirstChar { it.uppercase() },
+            tone = tone,
+            compact = true,
+            bordered = true,
+            icon = icon,
         )
     }
 }

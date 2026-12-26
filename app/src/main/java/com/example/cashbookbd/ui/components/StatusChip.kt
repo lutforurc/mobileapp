@@ -2,12 +2,18 @@ package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.ui.theme.AppFontWeight
@@ -66,14 +72,14 @@ fun StatusChip(
     color: Color? = null,
     compact: Boolean = false,
     bordered: Boolean = false,
+    /** Drawn before the text in its ink; the text already says it, so it is not read out. */
+    icon: ImageVector? = null,
 ) {
     val tint = color ?: statusToneColor(tone)
-    Text(
-        text = text,
-        style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
-        color = if (color == null && tone == StatusTone.Danger) dangerTextColor() else tint,
-        fontWeight = AppFontWeight.SemiBold,
-        maxLines = 1,
+    val ink = if (color == null && tone == StatusTone.Danger) dangerTextColor() else tint
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier
             .background(tint.asTint(), PillShape)
             .then(if (bordered) Modifier.border(1.dp, tint.asDivider(), PillShape) else Modifier)
@@ -81,5 +87,16 @@ fun StatusChip(
                 horizontal = if (compact) 8.dp else 10.dp,
                 vertical = if (compact) 2.dp else 4.dp,
             ),
-    )
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(if (compact) 14.dp else 18.dp))
+        }
+        Text(
+            text = text,
+            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge,
+            color = ink,
+            fontWeight = AppFontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
 }

@@ -1015,7 +1015,7 @@ private fun savedColumns(
         ReportColumn(stringResource(R.string.unit_sale_due), ReportColWidth.Fixed(94.dp), TextAlign.End) { r, _ ->
             cellText(AmountFormat.formatOrDash(r.dueAmount), align = TextAlign.End, color = onScreen)
         },
-        ReportColumn(stringResource(R.string.re_installment_col_status), ReportColWidth.Fixed(104.dp), TextAlign.Center) { r, _ ->
+        ReportColumn(stringResource(R.string.re_installment_col_status), ReportColWidth.Fixed(132.dp), TextAlign.Center) { r, _ ->
             if (r.status.isBlank()) {
                 cellText("-", align = TextAlign.Center, color = onScreen)
             } else {
