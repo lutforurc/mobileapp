@@ -246,7 +246,7 @@ fun AppDialogFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(if (fullWidth) Modifier.background(colors.cardRaised) else Modifier)
-                        .padding(horizontal = sidePadding, vertical = if (fullWidth) 12.dp else 16.dp),
+                        .padding(horizontal = sidePadding, vertical = if (fullWidth) 4.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
