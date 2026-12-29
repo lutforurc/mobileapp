@@ -18,6 +18,9 @@ data class MonthYear(
     /** Human label, e.g. "July 2026". */
     fun toDisplay(): String = "${MONTH_NAMES[(month - 1).coerceIn(0, 11)]} $year"
 
+    /** The month before this one. */
+    fun previous(): MonthYear = if (month == 1) MonthYear(year - 1, 12) else copy(month = month - 1)
+
     companion object {
         private val MONTH_NAMES = listOf(
             "January", "February", "March", "April", "May", "June",

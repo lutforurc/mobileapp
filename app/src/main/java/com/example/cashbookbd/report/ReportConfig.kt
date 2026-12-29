@@ -2546,10 +2546,9 @@ object ReportMenu {
 
         // The web's Monthly Wage Sheet (the Jibika paper, web WageSheet.tsx; API
         // WageSheetController): one row per worker for a month, read live from
-        // attendance. POST branch_id + month_id "MM-YYYY"; rows at data.data.rows.
-        // The phone shows the money and attendance that decide the pay; the full
-        // 30-column paper, the lock / voucher buttons and the print stay on the
-        // web. No server-side permission beyond the web tab's salary.sheet.view.
+        // attendance. Drawn by its own screen (ui/hrm/payroll/WageSheetScreen: the
+        // comparison, lock and voucher), which takes the columns from here. The
+        // full 30-column paper and its print stay on the web.
         ReportConfig(
             key = "hrmWageSheet",
             title = "Monthly Wage Sheet",
@@ -2564,13 +2563,6 @@ object ReportMenu {
             monthYearParam = "month_id",
             monthYearSeparator = "-",
             section = ReportConfig.SECTION_HRM,
-            hiddenColumns = listOf(
-                "sl", "employee_id", "name_local", "department_id", "department_name", "grade",
-                "joining_date", "date_of_birth", "basic", "house_rent", "food", "medical", "transport",
-                "month_days", "weekly_holiday", "festival_holiday", "casual_leave", "sick_leave",
-                "earned_leave", "missing_days", "missing_dates", "late_days", "ot_rate",
-                "attendance_bonus", "present_pay", "leave_pay", "arrear", "other_amount",
-            ),
             columnOrder = listOf(
                 "name", "card_no", "designation", "total_salary", "working_days", "present_days",
                 "absent_days", "ot_hours", "ot_amount", "total_earning", "absence_deduction",
@@ -2593,15 +2585,6 @@ object ReportMenu {
                 "payable" to "Payable",
             ),
             textColumns = listOf("name", "card_no", "designation"),
-            totalColumns = listOf(
-                "total_salary", "working_days", "present_days", "absent_days", "ot_hours", "ot_amount",
-                "total_earning", "absence_deduction", "advance", "revenue_stamp", "payable",
-            ),
-            totalRowLabel = "Total",
-            zeroDashColumns = listOf(
-                "total_salary", "working_days", "present_days", "absent_days", "ot_hours", "ot_amount",
-                "total_earning", "absence_deduction", "advance", "revenue_stamp", "payable",
-            ),
         ),
 
         // ---- Requisition section (listed by RequisitionMenu) ----

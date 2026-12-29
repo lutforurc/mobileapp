@@ -859,10 +859,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             val key = backStackEntry.arguments?.getString(Routes.REPORT_KEY_ARG).orEmpty()
             val report = ReportMenu.byKey(key)
             PermissionGate(modules = listOfNotNull(ReportMenu.MODULE_OF[key]), anyOf = report?.anyOf ?: emptyList()) {
-                // Two HRM reports act on their rows (Update / Payment, Clear), as on the web.
+                // Three HRM reports do more than show rows (Update / Payment, Clear, lock / voucher), as on the web.
                 when (key) {
                     "hrmBonusReports" -> {
                         com.example.cashbookbd.ui.hrm.payroll.BonusReportsScreen(navController = navController, onLogout = backToLogin)
+                        return@PermissionGate
+                    }
+                    "hrmWageSheet" -> {
+                        com.example.cashbookbd.ui.hrm.payroll.WageSheetScreen(navController = navController, onLogout = backToLogin)
                         return@PermissionGate
                     }
                     "hrmSalaryMismatch" -> {

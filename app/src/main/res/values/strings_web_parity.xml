@@ -79,4 +79,37 @@
         <item quantity="one">Days not saved: %1$d. The reason is shown on each day.</item>
         <item quantity="other">Days not saved: %1$d. The reason is shown on each day.</item>
     </plurals>
+    <!-- Monthly Wage Sheet: comparison, lock and voucher (web WageSheet.tsx) -->
+    <string name="wage_total_payable">Total payable · %1$s</string>
+    <string name="wage_no_attendance">There is no attendance for this month, so no wage sheet was made. Look again once attendance is entered.</string>
+    <string name="wage_no_worker">No worker found for this branch and month.</string>
+    <string name="wage_incomplete">Attendance is entered up to %1$s; the month runs to %2$s. The remaining days are not counted.</string>
+    <string name="wage_gaps">Workers with missing attendance: %1$d, days in all: %2$d. Those days were cut as absent.</string>
+    <string name="wage_gap_line">%1$s — days: %2$d:</string>
+    <string name="wage_compare">Compared with %1$s: total payable %2$s → %3$s (%4$s)</string>
+    <string name="wage_compare_quiet">No unusual change.</string>
+    <string name="wage_compare_items">Worth a look: %1$d</string>
+    <string name="wage_compare_jumps">Worker (20% or more)</string>
+    <string name="wage_compare_joined">New this month (not on last month\'s sheet): %1$s</string>
+    <string name="wage_compare_left">Not on this month\'s sheet (was last month): %1$s</string>
+    <string name="wage_locked">This month is locked — %1$s, %2$s</string>
+    <string name="wage_lock_changed">Attendance or pay changed after the lock: locked total payable %1$s, by today\'s records %2$s. To take the new figures, unlock and lock again.</string>
+    <string name="wage_posted">The salary voucher was made from this sheet.</string>
+    <string name="wage_posted_cancelled">The salary voucher made from this sheet was cancelled.</string>
+    <string name="wage_lock">Lock this month</string>
+    <string name="wage_unlock">Unlock</string>
+    <string name="wage_post">Make salary voucher</string>
+    <string name="wage_lock_ask">Lock the %1$s sheet? Once locked, its figures stay as they are even if attendance changes later.</string>
+    <string name="wage_unlock_ask">Unlock the %1$s sheet? It will be worked out from attendance again.</string>
+    <string name="wage_post_ask">A salary voucher will be made from the locked %1$s sheet.</string>
+    <string name="wage_post_ask_changed">Attendance or pay changed after the lock, but the locked figures will be used.</string>
+    <string name="wage_post_ask_end">Once made, the month cannot be unlocked until that voucher is cancelled. Go ahead?</string>
+    <string name="wage_not_posted">This month\'s salary is not in a voucher yet. The sheet\'s total payable is %1$s.</string>
+    <string name="wage_match">Sheet total payable %1$s, in the voucher %2$s: they match.</string>
+    <string name="wage_mismatch">The sheet and the voucher do not match: sheet %1$s, voucher %2$s, difference %3$s</string>
+    <string name="wage_mismatch_unposted">Workers not in the voucher: %1$d</string>
+    <string name="wage_mismatch_differ">Workers with a different amount: %1$d</string>
+    <string name="wage_sheet">Sheet</string>
+    <string name="wage_show">Show details</string>
+    <string name="wage_hide">Hide details</string>
 </resources>
