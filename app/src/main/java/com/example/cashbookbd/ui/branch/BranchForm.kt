@@ -976,6 +976,15 @@ object BranchForm {
                     "lpg_business_module", "LPG Business Module?",
                     description = "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports.",
                 ),
+                // Web 925d186e / b9897fc0: the menus are web-only for now; the switch is shared.
+                BranchField.Toggle(
+                    "halkhata_module", "Digital Halkhata Module?",
+                    description = "Shows the Halkhata menu: invite parties who owe money to your halkhata by SMS or WhatsApp, with their dues, and see who paid in the collection window.",
+                ),
+                BranchField.Toggle(
+                    "zakat_module", "Zakat Calculation Module?",
+                    description = "Shows the Zakat menu: the business's zakatable wealth from the balance sheet's cash, bank, stock, receivables and debts, the nisab, and the 2.5% zakat.",
+                ),
                 BranchField.Toggle(
                     "somity_module", "Somity / Area Module?",
                     description = "Shows the four Somity / Area tabs under Customers: Area Information, Area-wise Balance, Somity-wise Collection and Collection Date.",

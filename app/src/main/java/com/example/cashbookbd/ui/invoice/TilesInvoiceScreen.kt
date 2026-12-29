@@ -1,5 +1,9 @@
 package com.example.cashbookbd.ui.invoice
 
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import com.example.cashbookbd.ui.components.RowIconButton
+
 import androidx.compose.ui.res.stringResource
 import com.example.cashbookbd.R
 import com.example.cashbookbd.core.AmountFormat
@@ -1066,8 +1070,8 @@ fun TilesInvoiceScreen(
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
-                        LinkButton(text = "Edit", onClick = { viewModel.editLine(i) })
-                        LinkButton(text = "Delete", onClick = { viewModel.removeLine(i) }, color = MaterialTheme.appColors.dangerText)
+                        RowIconButton(androidx.compose.material.icons.Icons.Rounded.Edit, "Edit") { viewModel.editLine(i) }
+                        RowIconButton(androidx.compose.material.icons.Icons.Rounded.Delete, "Delete", MaterialTheme.appColors.dangerText) { viewModel.removeLine(i) }
                     }
                 }
 

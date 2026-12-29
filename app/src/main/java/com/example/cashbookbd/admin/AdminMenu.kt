@@ -16,6 +16,8 @@ data class AdminItem(
     val supported: Boolean,
     /** Shown only to the platform's own administrator (the web's `platformAdmin`). */
     val platformOnly: Boolean = false,
+    /** Super Admin / Administrator only, by role (settings `is_administrator`), whatever the permissions (web b0a0548b). */
+    val administratorOnly: Boolean = false,
 )
 
 /** The Admin menu registry and its permission rules. */
@@ -52,12 +54,12 @@ object AdminMenu {
         // reports), mirroring the web's product_tracking sidebar group.
         AdminItem("softwareInfo", "Software Information", listOf("software.information"), supported = true),
         AdminItem("userList", "User List", USER_VIEW, supported = true),
-        AdminItem("companyUser", "Company User", listOf("company.user"), supported = true),
-        AdminItem("onlineUsers", "Online Users", listOf("online.users"), supported = true),
+        AdminItem("companyUser", "Company User", listOf("company.user"), supported = true, administratorOnly = true),
+        AdminItem("onlineUsers", "Online Users", listOf("online.users"), supported = true, administratorOnly = true),
         // Its own permission, not borrowed from online.users: seeing who is
         // working right now and reading back over someone's hours are different
         // questions to be allowed to ask.
-        AdminItem("loginHistory", "Login History", listOf("user.login.log"), supported = true),
+        AdminItem("loginHistory", "Login History", listOf("user.login.log"), supported = true, administratorOnly = true),
         AdminItem(
             "resellers", "Resellers",
             listOf("reseller.view"), supported = true,
@@ -133,10 +135,15 @@ object AdminMenu {
         visible(permissions).isNotEmpty()
 
     /** Admin entries the user is allowed to open, in registry order. */
-    fun visible(permissions: List<Permission>?, isPlatformAdmin: Boolean = false): List<AdminItem> =
+    fun visible(
+        permissions: List<Permission>?,
+        isPlatformAdmin: Boolean = false,
+        isAdministrator: Boolean = false,
+    ): List<AdminItem> =
         all.filter {
             // No permission listed = hidden: every web Admin tab names its own key.
             Permissions.hasAny(permissions, it.anyOf) &&
-                (!it.platformOnly || isPlatformAdmin)
+                (!it.platformOnly || isPlatformAdmin) &&
+                (!it.administratorOnly || isAdministrator)
         }
 }

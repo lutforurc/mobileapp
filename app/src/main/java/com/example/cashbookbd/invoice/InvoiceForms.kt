@@ -41,7 +41,7 @@ data class InvoiceSpec(
     val amountLabel: String,
     /** Body key for the cash amount: `receivedAmt` (sales) / `paymentAmt` (purchase). */
     val amountKey: String,
-    /** Purchase auto-fills each line's price from the product's purchase price. */
+    /** Fills each line's price on product pick: sales price on sales, purchase price on purchase (web label_4 / label_3). */
     val autoFillPrice: Boolean,
     /** Shows the supplier/original invoice-no field. */
     val showInvoiceNo: Boolean,
@@ -80,7 +80,7 @@ object InvoiceForms {
             partyLabel = "Select Customer",
             amountLabel = "Received Amount",
             amountKey = "receivedAmt",
-            autoFillPrice = false,
+            autoFillPrice = true,
             showInvoiceNo = false,
             electronicsEndpoint = "electronics/sales/store",
         ),
@@ -110,7 +110,7 @@ object InvoiceForms {
             partyLabel = "Select Customer",
             amountLabel = "Received Amount",
             amountKey = "netpayment",
-            autoFillPrice = false,
+            autoFillPrice = true,
             showInvoiceNo = true,
             isReturn = true,
             showInvoiceDate = true,

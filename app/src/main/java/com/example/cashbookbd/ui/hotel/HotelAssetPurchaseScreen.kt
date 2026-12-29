@@ -1,5 +1,9 @@
 package com.example.cashbookbd.ui.hotel
 
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import com.example.cashbookbd.ui.components.RowIconButton
+
 import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
 import androidx.compose.foundation.border
@@ -464,8 +468,8 @@ fun HotelAssetPurchaseScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                     )
                                 }
-                                LinkButton(text = "Edit", onClick = { viewModel.editLine(row) })
-                                LinkButton(text = "Remove", onClick = { viewModel.removeLine(row) }, color = MaterialTheme.appColors.dangerText)
+                                RowIconButton(androidx.compose.material.icons.Icons.Rounded.Edit, "Edit") { viewModel.editLine(row) }
+                                RowIconButton(androidx.compose.material.icons.Icons.Rounded.Delete, "Delete", MaterialTheme.appColors.dangerText) { viewModel.removeLine(row) }
                             }
                         }
                     }

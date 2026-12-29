@@ -88,9 +88,10 @@ fun UserListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val canAddUser = Permissions.hasAny(sessionState.permissions, CREATE_USER_PERMISSIONS)
-    // The web offers "All companies" on all.user.view alone; the server then
-    // requires the platform company as well and quietly scopes everyone else.
-    val canViewAllCompanies = Permissions.hasAny(sessionState.permissions, listOf("all.user.view"))
+    // "All companies": all.user.view and a Super Admin / Administrator role
+    // (web b0a0548b); the server still scopes everyone else to their company.
+    val canViewAllCompanies = Permissions.hasAny(sessionState.permissions, listOf("all.user.view")) &&
+        sessionState.settings?.isAdministrator == true
     val mobileFormat = sessionState.settings?.mobileNumberFormat.orEmpty()
     // The web shows the temporary-password key only for the global super admin.
     val isSuperAdmin = sessionState.settings?.userId == 1L

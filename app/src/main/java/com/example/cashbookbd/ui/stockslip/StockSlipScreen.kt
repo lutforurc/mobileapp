@@ -1,5 +1,9 @@
 package com.example.cashbookbd.ui.stockslip
 
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import com.example.cashbookbd.ui.components.RowIconButton
+
 import com.example.cashbookbd.ui.components.AppAlertDialog
 import android.content.Context
 import android.net.Uri
@@ -1037,8 +1041,8 @@ private fun SlipLineCard(kind: StockSlipKind, sl: Int, line: SlipLine, onEdit: (
                 }
                 Text("Note: ${line.note.ifBlank { "-" }}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
             }
-            LinkButton(text = "Edit", onClick = { onEdit(line) })
-            LinkButton(text = "Delete", onClick = { onDelete(line) }, color = MaterialTheme.appColors.dangerText)
+            RowIconButton(androidx.compose.material.icons.Icons.Rounded.Edit, "Edit") { onEdit(line) }
+            RowIconButton(androidx.compose.material.icons.Icons.Rounded.Delete, "Delete", MaterialTheme.appColors.dangerText) { onDelete(line) }
         }
     }
 }

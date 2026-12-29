@@ -511,12 +511,13 @@ class InvoiceFormViewModel(
         _uiState.update {
             it.copy(
                 selectedProduct = product,
-                // Purchase pre-fills the price from the product; sales is typed.
-                price = if (it.autoFillPrice && product.purchasePrice != null) {
-                    product.purchasePrice.toString()
-                } else {
-                    it.price
-                },
+                // The product's own price goes in, still editable: sales price
+                // on a sale, purchase price on a purchase (web label_4 / label_3).
+                price = (if (spec?.kind == InvoiceKind.SALES) product.salesPrice else product.purchasePrice)
+                    ?.takeIf { p -> it.autoFillPrice && p > 0.0 }
+                    ?.let { p -> if (p % 1.0 == 0.0) p.toLong().toString() else p.toString() }
+                    // A product with no price clears the box, as the web does (|| '').
+                    ?: if (it.autoFillPrice) "" else it.price,
             )
         }
     }

@@ -53,7 +53,11 @@ fun AdminHomeScreen(
     androidx.compose.runtime.LaunchedEffect(Unit) { menuPrefs.refreshSub() }
 
     val items = com.example.cashbookbd.navigation.WebMenuIds.arrange(
-        "admin", AdminMenu.visible(sessionState.permissions, sessionState.settings?.isPlatformAdmin == true), subPrefs,
+        "admin", AdminMenu.visible(
+            sessionState.permissions,
+            sessionState.settings?.isPlatformAdmin == true,
+            sessionState.settings?.isAdministrator == true,
+        ), subPrefs,
     ) { it.key }
 
     AuthenticatedShell(
