@@ -16,6 +16,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -167,6 +168,10 @@ fun AppDialog(
  * The shared frame for a dialog whose buttons fit no standard pair: the title
  * style, shape and colours come from here, the buttons from the caller. Prefer
  * [AppDialog]; reach for this only when it genuinely cannot say it.
+ *
+ * @param fullWidth the dialog runs the screen's full width instead of
+ * 280-560dp, with less side padding -- for a paper such as a voucher, whose
+ * lines want every bit of room (owner, 29 Dec 2026).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -178,6 +183,7 @@ fun AppDialogFrame(
     dismissButton: (@Composable () -> Unit)? = null,
     dismissOnOutside: Boolean = true,
     sheetStyle: Boolean = false,
+    fullWidth: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
@@ -202,13 +208,21 @@ fun AppDialogFrame(
         properties = DialogProperties(
             dismissOnBackPress = dismissOnOutside,
             dismissOnClickOutside = dismissOnOutside,
+            usePlatformDefaultWidth = !fullWidth,
         ),
     ) {
+        val sidePadding = if (fullWidth) 16.dp else 24.dp
         Surface(
-            modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
+            modifier = if (fullWidth) modifier.fillMaxWidth() else modifier.widthIn(min = 280.dp, max = 560.dp),
             // The sheet's 28dp corner on all four sides, flat: the scrim alone
             // separates it from the page.
-            shape = if (sheetStyle) SheetShape else RoundedCornerShape(SheetCornerRadius),
+            // A full-width paper is square: rounded corners at the screen's
+            // edges only showed the page behind them (owner, 29 Dec 2026).
+            shape = when {
+                fullWidth -> RectangleShape
+                sheetStyle -> SheetShape
+                else -> RoundedCornerShape(SheetCornerRadius)
+            },
             color = if (sheetStyle) colors.authSheet else MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
@@ -218,16 +232,21 @@ fun AppDialogFrame(
                         Modifier
                             .fillMaxWidth()
                             .background(colors.heroZone)
-                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                            .padding(horizontal = sidePadding, vertical = 16.dp),
                     ) { DialogTitle(title) }
                 }
                 if (content != null) {
-                    Box(Modifier.weight(1f, fill = false).padding(start = 24.dp, end = 24.dp, top = 20.dp)) {
+                    Box(Modifier.weight(1f, fill = false).padding(start = sidePadding, end = sidePadding, top = 20.dp)) {
                         ProvideTextStyle(MaterialTheme.typography.bodyMedium, content)
                     }
                 }
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                    // A full-width paper is long; its buttons sit on a lighter
+                    // band so the foot reads apart from the paper above it.
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (fullWidth) Modifier.background(colors.cardRaised) else Modifier)
+                        .padding(horizontal = sidePadding, vertical = if (fullWidth) 12.dp else 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,

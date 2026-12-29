@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.components
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,6 +128,7 @@ fun VoucherViewDialog(voucherNo: String, onDismiss: () -> Unit, voucherId: Long 
     AppDialogFrame(
         title = voucher?.number?.ifBlank { null } ?: voucherNo,
         onDismiss = onDismiss,
+        fullWidth = true,
         confirmButton = { PrimaryButton(stringResource(R.string.common_close), onClick = onDismiss) },
         // The challan and credit note papers are web pages, not drawn here: nothing to send yet.
         dismissButton = voucher?.takeIf { !it.needsPaper || paperFailed || paperSettings == null }?.let { v ->
@@ -337,12 +339,16 @@ private fun HeaderText(text: String, modifier: Modifier, align: TextAlign) {
     )
 }
 
-/** A label and its words, both from the left; figures go in [InfoLine]. */
+/**
+ * A label and its words, both from the left; figures go in [InfoLine]. The
+ * label keeps a fixed narrow column so the words start near it rather than a
+ * third of the way across (owner, 29 Dec 2026).
+ */
 @Composable
 private fun TextLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.appColors.textMuted)
-        Text(value, modifier = Modifier.weight(1.8f))
+        Text(label, modifier = Modifier.width(88.dp), color = MaterialTheme.appColors.textMuted)
+        Text(value, modifier = Modifier.weight(1f))
     }
 }
 
