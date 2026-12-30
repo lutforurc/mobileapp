@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.reports.model.MonthYear
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -176,13 +177,34 @@ private fun StatementFilters(
     onApply: () -> Unit,
     startLabel: String = "Start Date",
     endLabel: String = "End Date",
+    /** Whole months instead of days (Business Summary). */
+    months: Boolean = false,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BranchField(state.branch, vm::onBranch)
-        DateRangeFields(state.startDate, state.endDate, vm::onStart, vm::onEnd, startLabel = startLabel, endLabel = endLabel)
+        if (months) {
+            // Business Summary asks for whole months (start_month / end_month),
+            // so its two fields pick a month, as on the web -- not a day.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MonthYearField(
+                    value = state.startDate.toMonthYear(),
+                    onSelected = { vm.onStart(SimpleDate(it.year, it.month, 1)) },
+                    label = startLabel,
+                    modifier = Modifier.weight(1f),
+                )
+                MonthYearField(
+                    value = state.endDate.toMonthYear(),
+                    onSelected = { vm.onEnd(SimpleDate(it.year, it.month, 1)) },
+                    label = endLabel,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            DateRangeFields(state.startDate, state.endDate, vm::onStart, vm::onEnd, startLabel = startLabel, endLabel = endLabel)
+        }
         FilterActions(onApply = onApply, canApply = state.canApply, isLoading = state.isLoading, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -549,7 +571,7 @@ fun BusinessSummaryScreen(navController: NavHostController, onLogout: () -> Unit
                 }
             },
             above = {
-                StatementFilters(state, vm, run, startLabel = "Start Month", endLabel = "End Month")
+                StatementFilters(state, vm, run, startLabel = "Start Month", endLabel = "End Month", months = true)
                 StatementPending(state, vm, "Pick a branch and a run of months (twelve at the most), then tap Apply.", run)
             },
             showTable = data != null && !state.isLoading && state.error == null,
@@ -629,3 +651,7 @@ private fun BusinessSummaryDetailDialog(
         }
     }
 }
+
+/** The month a picked day falls in; the current month while none is picked. */
+private fun SimpleDate?.toMonthYear(): MonthYear =
+    this?.let { MonthYear(it.year, it.month) } ?: MonthYear.current()

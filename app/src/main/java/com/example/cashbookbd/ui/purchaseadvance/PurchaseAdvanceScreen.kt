@@ -394,10 +394,8 @@ private fun LedgerDialog(state: PurchaseAdvanceUiState, viewModel: PurchaseAdvan
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp),
-            shape = com.example.cashbookbd.ui.theme.CardShape,
+            modifier = Modifier.fillMaxSize(),
+            shape = androidx.compose.ui.graphics.RectangleShape,
         ) {
             Column(Modifier.fillMaxSize().padding(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

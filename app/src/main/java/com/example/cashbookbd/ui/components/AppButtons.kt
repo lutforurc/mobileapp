@@ -85,7 +85,7 @@ private val IconSize = 18.dp
 @Composable
 private fun buttonBorder(enabled: Boolean): BorderStroke = BorderStroke(
     width = 1.dp,
-    color = if (enabled) MaterialTheme.appColors.action else MaterialTheme.appColors.border,
+    color = if (enabled) MaterialTheme.appColors.actionInk else MaterialTheme.appColors.border,
 )
 
 /**
@@ -157,7 +157,7 @@ fun SecondaryButton(
         // same colour as the filled one — as its label and edge rather than a
         // fill, which is what keeps the two apart.
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.appColors.action,
+            contentColor = MaterialTheme.appColors.actionInk,
         ),
         border = buttonBorder(enabled = enabled && !isLoading),
         contentPadding = buttonPadding(compact),
@@ -167,7 +167,7 @@ fun SecondaryButton(
             text = text,
             icon = icon,
             isLoading = isLoading,
-            spinnerColor = MaterialTheme.appColors.action,
+            spinnerColor = MaterialTheme.appColors.actionInk,
             compact = compact,
             logo = logo,
         )
@@ -197,7 +197,7 @@ fun LinkButton(
     val colors = if (color != null) {
         ButtonDefaults.textButtonColors(contentColor = color)
     } else {
-        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.appColors.action)
+        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.appColors.actionInk)
     }
     TextButton(
         onClick = onClick,

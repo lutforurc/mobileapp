@@ -203,6 +203,19 @@ data class BrandPalette(
     val authSheet: Color,
     /** A field's fill on [authSheet] -- [fieldFill] would vanish into the tint. */
     val authFieldFill: Color,
+    /**
+     * How strongly a report table's grid lines show (the ink at this alpha).
+     * On the navy of Modern the usual 0.3 drew a bright white mesh over every
+     * table, so that palette asks for less.
+     */
+    val gridLineAlpha: Float = 0.3f,
+    /** Secondary ink on the page is the page ink at this alpha; 1 means no grey. */
+    val mutedInkAlpha: Float = 0.8f,
+    /**
+     * The dashboard's red -- money going out, a loss, a negative stock -- when a
+     * palette wants something other than its accent red there. Null: the red.
+     */
+    val dashboardOut: Color? = null,
 )
 
 /**
@@ -598,36 +611,57 @@ fun BrandPalette.withUserColors(mode: com.example.cashbookbd.session.UserThemeMo
 }
 
 /**
- * Modern: the whole app in the brand navy (owner, 30 Dec 2026: "Modern and
- * Light look the same -- build Modern around this colour", #1D5379). The cards
- * are that navy, the page a step deeper and the top zone deeper still, rows
- * and fields a step lighter; ink is near-white, and the bright accents of
+ * Modern: the app in the navy family of the brand blue #1D5379 (owner, 30 Dec
+ * 2026: "Modern and Light look the same -- build Modern around this colour",
+ * and, after a light trial, "bring the navy back"). The bright accents of
  * [DarkPalette] carry the meaning colours (in green, out red, due amber).
  */
 val ModernPalette = DarkPalette.copy(
-    screen = Color(0xFF15405E),
-    onScreen = Color(0xFFF2F7FB),
-    card = Color(0xFF1D5379),
-    cardRow = Color(0xFF245E87),
-    cardRaised = Color(0xFF2B6A95),
-    onCard = Color(0xFFF2F7FB),
-    onCardMuted = Color(0xFFBCD2E3),
-    cardMuted = Color(0xFF245E87),
+    // Reworked (owner, 30 Dec 2026: "text and background don't go together,
+    // it glares"). The mid navy #1D5379 as the page and cards made every
+    // coloured word -- green in, red out, light-blue headings -- and the
+    // near-white ink fight a saturated blue. Now the surfaces are a deep,
+    // quieter navy that steps up in lightness alone (page -> card -> row ->
+    // field) and the ink is a soft off-white. On the card: text 11.1:1,
+    // the red and blue accents 5.3:1.
+    screen = Color(0xFF0F2436),
+    onScreen = Color(0xFFE3EAF1),
+    card = Color(0xFF15304A),
+    cardRow = Color(0xFF1A3956),
+    cardRaised = Color(0xFF204363),
+    onCard = Color(0xFFE3EAF1),
+    // No grey ink in Modern (owner, 30 Dec 2026: "make the grey ones white"):
+    // captions, addresses and phone numbers take the same soft white as the
+    // rest; size and weight, not a grey, set them apart.
+    onCardMuted = Color(0xFFE3EAF1),
+    cardMuted = Color(0xFF1A3956),
     primary = Color(0xFF7CC8E8),
     onPrimary = Color(0xFF0B2A40),
-    primaryContainer = Color(0xFF2B6A95),
+    primaryContainer = Color(0xFF204363),
     onPrimaryContainer = Color(0xFFE3F2FA),
     secondary = Color(0xFFA9D2EC),
-    secondaryContainer = Color(0xFF2B6A95),
-    outline = Color(0xFF6A9BBF),
-    outlineVariant = Color(0xFF3A74A0),
-    heroZone = Color(0xFF113551),
-    fieldFill = Color(0xFF245E87),
-    buttonFill = Color(0xFF2F7FB5),
-    buttonSoft = Color(0xFF2B6A95),
+    secondaryContainer = Color(0xFF204363),
+    outline = Color(0xFF4F7392),
+    outlineVariant = Color(0xFF2A4A68),
+    // The top zone a step above the cards rather than the bright brand blue:
+    // a bright band over a deep page was the loudest thing on every screen
+    // (the web's dark Modern does the same -- "a navy band on a dark page is
+    // two darks arguing"). Still unmistakably the navy, white ink 11:1.
+    heroZone = Color(0xFF183A58),
+    onHeroZoneMuted = Color(0xFFC3D3E1),
+    fieldFill = Color(0xFF204363),
+    buttonFill = Color(0xFF2F6E9E),
+    buttonSoft = Color(0xFF204363),
     onButtonSoft = Color(0xFFE3F2FA),
-    authSheet = Color(0xFF1D5379),
-    authFieldFill = Color(0xFF245E87),
+    actionSoft = Color(0xFF173C46),
+    authSheet = Color(0xFF15304A),
+    authFieldFill = Color(0xFF204363),
     chartSeries = ChartSeriesOnDark,
+    gridLineAlpha = 0.14f,
+    mutedInkAlpha = 1f,
+    // The dashboard's reds a soft rose instead (owner, 30 Dec 2026: "the red
+    // text on the dashboard another colour, only in Modern"): the bright red
+    // shouted from the navy. Still reads as "out", 7.2:1 on the card.
+    dashboardOut = Color(0xFFF5A9B8),
 )
 

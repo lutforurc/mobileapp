@@ -393,16 +393,21 @@ private fun StaticSelectDropdown(
     }
 }
 
-/** Field + dialog for a month/year selection (Collection Sheet). */
+/** Field + dialog for a month/year selection (Collection Sheet, Business Summary). */
 @Composable
-private fun MonthYearField(value: MonthYear, onSelected: (MonthYear) -> Unit) {
+internal fun MonthYearField(
+    value: MonthYear,
+    onSelected: (MonthYear) -> Unit,
+    label: String = "Month / Year",
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) {
     var showDialog by remember { mutableStateOf(false) }
 
     PickerField(
-        label = "Month / Year",
+        label = label,
         value = value.toDisplay(),
         trailingIcon = Icons.Filled.DateRange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         onClick = { showDialog = true },
     )
 

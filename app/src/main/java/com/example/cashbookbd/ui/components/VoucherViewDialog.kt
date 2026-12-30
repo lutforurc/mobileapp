@@ -208,6 +208,9 @@ private fun VoucherBody(v: VoucherView, picture: GraphicsLayer) {
 
         if (v.lines.isNotEmpty()) {
             SectionTitle(stringResource(R.string.voucher_view_items))
+            // A faint rule under the heading, so the first item does not run
+            // straight into it (owner, 30 Dec 2026).
+            Divider()
             v.lines.forEach { line ->
                 InfoLine(line.name, figure(line.amount), strong = true)
                 val detail = listOf(

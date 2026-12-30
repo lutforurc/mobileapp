@@ -152,6 +152,10 @@ data class Settings(
     val multiProductOrder: Boolean = false,
     /** Branch meta: ledger/cashbook reports show the voucher image column. */
     val showVoucherImage: Boolean = false,
+    /** Branch setting: the Daily Account Book shows its Closing Bank Balance table. */
+    val dailyBookShowBankBalance: Boolean = false,
+    /** Branch setting: the Daily Account Book shows its Mobile Bank Balance table. */
+    val dailyBookShowMobileBalance: Boolean = false,
     /**
      * True when the API runs with APP_ENV=local — voucher-image URLs then skip
      * the `/public` path segment, matching the web's ImagePopup rule.

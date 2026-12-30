@@ -729,7 +729,7 @@ private fun SummarySection(dashboard: Dashboard, summary: DashboardSummary? = nu
         Hairline()
         SummaryStatRow(
             iconRes = R.drawable.ic_stat_payment,
-            tint = MaterialTheme.accents.red,
+            tint = outTone(),
             label = stringResource(R.string.dashboard_today_payment),
             value = formatMoney(dashboard.todayPayment),
             spark = summary?.kpis?.get("payment")?.spark,
@@ -1007,7 +1007,7 @@ private fun LowStockSection(lowStock: LowStock) {
                         Text(
                             text = "⚠",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.accents.red,
+                            color = outTone(),
                             modifier = Modifier.padding(end = 4.dp),
                         )
                     }
@@ -1015,7 +1015,7 @@ private fun LowStockSection(lowStock: LowStock) {
                         text = dashMoney(item.stock),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = AppFontWeight.SemiBold,
-                        color = if (item.stock < 0) MaterialTheme.accents.red else Color.Unspecified,
+                        color = if (item.stock < 0) outTone() else Color.Unspecified,
                     )
                     if (orderLevelMode) {
                         Text(
@@ -1253,7 +1253,7 @@ private fun ReceivedRow(
 
                 inFlight -> AppLoader(
                     modifier = Modifier.size(20.dp),
-                    color = accents.red,
+                    color = outTone(),
                 )
 
                 // Mirrors the web's "receive remittance" submit action.
@@ -1261,7 +1261,7 @@ private fun ReceivedRow(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                         contentDescription = stringResource(R.string.dashboard_receive_remittance),
-                        tint = accents.red,
+                        tint = outTone(),
                     )
                 }
             }

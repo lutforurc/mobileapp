@@ -134,7 +134,7 @@ fun FieldFrame(
     val lit = focused || LocalFieldOutlined.current
     val ring = when {
         isError -> colors.dangerText
-        lit -> colors.action
+        lit -> colors.actionInk
         else -> null
     }
     Row(
@@ -237,7 +237,7 @@ fun RowScope.FieldTextInput(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         textStyle = fieldValueTextStyle().let { if (textAlign != null) it.copy(textAlign = textAlign) else it },
-        cursorBrush = SolidColor(MaterialTheme.appColors.action),
+        cursorBrush = SolidColor(MaterialTheme.appColors.actionInk),
         modifier = modifier.weight(1f),
         decorationBox = { inner ->
             if (value.isEmpty()) {

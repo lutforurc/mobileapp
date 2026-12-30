@@ -257,6 +257,9 @@ fun DailyAccountBookScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val branchSettings = ServiceLocator.provideSessionManager(LocalContext.current).state.collectAsStateWithLifecycle().value.settings
+    val showBanks = branchSettings?.dailyBookShowBankBalance == true
+    val showMobiles = branchSettings?.dailyBookShowMobileBalance == true
     var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     val onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit = { openVoucher = it }
     LogoutOnExpiry(state.sessionExpired, viewModel::onSessionExpiredHandled, onLogout)
@@ -294,8 +297,10 @@ fun DailyAccountBookScreen(
                     item { TotalBox("Total Receipt Amount", dabMoney(book.totalReceipt)) }
                     item { TotalBox("Total Payment Amount", dabMoney(book.totalPayment)) }
                     if (receipt.isEmpty() && payment.isEmpty()) item { ReportNote("No cash movement in that period.") }
-                    if (book.banks.rows.isNotEmpty()) item { BalanceBlock("Closing Bank Balance", book.banks) }
-                    if (book.mobiles.rows.isNotEmpty()) item { BalanceBlock("Mobile Bank Balance", book.mobiles) }
+                    // Branch Settings -> "Show Closing Bank Balance?" / "Show Mobile
+                    // Bank Balance?", as the web drops them (DailyAccountBook.tsx:396).
+                    if (showBanks && book.banks.rows.isNotEmpty()) item { BalanceBlock("Closing Bank Balance", book.banks) }
+                    if (showMobiles && book.mobiles.rows.isNotEmpty()) item { BalanceBlock("Mobile Bank Balance", book.mobiles) }
                     item { TotalBox("Closing Receivable Amount", dabMoney(book.closingReceivable)) }
                     item { TotalBox("Closing Payable Amount", dabMoney(book.closingPayable)) }
                     item { TotalBox("Closing Balance", dabMoney(book.closing), emphasis = true) }

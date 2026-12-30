@@ -124,6 +124,7 @@ fun AppDialog(
     onNeutral: (() -> Unit)? = null,
     dismissOnOutside: Boolean = true,
     sheetStyle: Boolean = false,
+    fullWidth: Boolean = true,
     content: (@Composable () -> Unit)? = null,
 ) {
     AppDialogFrame(
@@ -132,6 +133,7 @@ fun AppDialog(
         modifier = modifier,
         dismissOnOutside = dismissOnOutside && dismissEnabled,
         sheetStyle = sheetStyle,
+        fullWidth = fullWidth,
         confirmButton = {
             PrimaryButton(
                 text = confirmText,
@@ -170,8 +172,9 @@ fun AppDialog(
  * [AppDialog]; reach for this only when it genuinely cannot say it.
  *
  * @param fullWidth the dialog runs the screen's full width instead of
- * 280-560dp, with less side padding -- for a paper such as a voucher, whose
- * lines want every bit of room (owner, 29 Dec 2026).
+ * 280-560dp, with less side padding and square corners. The default for every
+ * pop-up since 30 Dec 2026 (owner: "every pop-up 100% wide, radius 0"); false
+ * keeps the old floating card where a caller truly needs it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -183,7 +186,7 @@ fun AppDialogFrame(
     dismissButton: (@Composable () -> Unit)? = null,
     dismissOnOutside: Boolean = true,
     sheetStyle: Boolean = false,
-    fullWidth: Boolean = false,
+    fullWidth: Boolean = true,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
@@ -194,9 +197,9 @@ fun AppDialogFrame(
     // sheetStyle: the sign-in sheet's own look -- square, its tinted fill, white
     // fields, and links in the zone's navy -- for a dialog on a signed-out screen.
     val inks = if (sheetStyle) {
-        colors.copy(fieldFill = colors.authFieldFill, action = colors.heroZone)
+        colors.copy(fieldFill = colors.authFieldFill, action = colors.heroZone, actionInk = colors.heroZone)
     } else {
-        colors.copy(action = colors.onButtonSoft)
+        colors.copy(action = colors.onButtonSoft, actionInk = colors.onButtonSoft)
     }
     // A dialog is not a page: a loader in it keeps its own small height.
     CompositionLocalProvider(LocalAppColors provides inks, LocalPageBounds provides null) {

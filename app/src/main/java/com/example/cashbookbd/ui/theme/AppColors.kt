@@ -48,6 +48,13 @@ data class AppColors(
     val action: Color,
     /** Ink on a filled [action] surface. */
     val onAction: Color,
+    /**
+     * [action] as a line or a word on the page -- an outlined button's edge and
+     * label, a link button, a focused field's ring. The same teal on a light
+     * page; on a dark one (Dark, Modern's navy) the filled teal reads at under
+     * 3:1, so the ink is lifted to a light teal (7:1 on Modern's card).
+     */
+    val actionInk: Color,
 
     // ——— Surfaces ———
     /** The app's backdrop, behind every card. */
@@ -203,13 +210,14 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     text = p.onCard,
     textMuted = p.onCardMuted,
     textOnScreen = p.onScreen,
-    textOnScreenMuted = p.onScreen.muted(),
+    textOnScreenMuted = p.onScreen.copy(alpha = p.mutedInkAlpha),
     textOnPrimary = p.onPrimary,
     textOnAccent = BrandSheet.White,
     textLink = p.primary,
 
     action = BrandSheet.TealAction,
     onAction = BrandSheet.White,
+    actionInk = if (p.card.luminance() < 0.5f) Color(0xFF5CCFD3) else BrandSheet.TealAction,
 
     scrim = Color.Black.copy(alpha = ScrimAlpha),
     textOnScrim = BrandSheet.White,
@@ -224,7 +232,7 @@ fun appColorsOf(p: BrandPalette) = AppColors(
     borderStrong = p.outline,
     cardBorder = p.outlineVariant.copy(alpha = CardBorderAlpha),
     divider = p.onScreen.asDivider(),
-    gridLine = p.onScreen.asGridLine(),
+    gridLine = p.onScreen.copy(alpha = p.gridLineAlpha),
     gridLineOnPrimary = p.onPrimary.asGridLine(),
 
     // Fixed across themes, like `action`: a paid amount is the same green

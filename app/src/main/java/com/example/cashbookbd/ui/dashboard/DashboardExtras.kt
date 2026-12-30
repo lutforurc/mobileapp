@@ -49,6 +49,7 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import com.example.cashbookbd.ui.theme.PillShape
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.theme.accents
+import com.example.cashbookbd.ui.theme.brand
 import com.example.cashbookbd.ui.theme.appColors
 import com.google.gson.JsonObject
 import java.util.Calendar
@@ -309,7 +310,7 @@ internal fun dashTone(name: String): Color {
     val n = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFD)
     return when {
         Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow|বকেয়া|বাকি|অপেক্ষমাণ|মেয়াদ|অগ্রিম|বিক্রি হয়নি").containsMatchIn(n) -> MaterialTheme.accents.amber
-        Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost|পরিশোধ|প্রদত্ত|খরচ|ব্যয়|ফেরত|প্রদেয়|বহির্গামী|ক্ষতি|কর্তন").containsMatchIn(n) -> MaterialTheme.accents.red
+        Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost|পরিশোধ|প্রদত্ত|খরচ|ব্যয়|ফেরত|প্রদেয়|বহির্গামী|ক্ষতি|কর্তন").containsMatchIn(n) -> outTone()
         Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent|বিক্রয়|বিক্রি|প্রাপ্তি|প্রাপ্ত|প্রাপ্য|আদায়|আয়|লাভ|আগত").containsMatchIn(n) -> green()
         // The brand teal is dim on the dark card; the palette's blue reads there.
         else -> if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.accents.blue else MaterialTheme.colorScheme.primary
@@ -317,7 +318,11 @@ internal fun dashTone(name: String): Color {
 }
 
 @Composable
-private fun red() = MaterialTheme.accents.red
+private fun red() = outTone()
+
+/** The dashboard's red: the palette's own choice for it if it has one, else the accent red. */
+@Composable
+internal fun outTone(): Color = MaterialTheme.brand.dashboardOut ?: MaterialTheme.accents.red
 
 @Composable
 private fun amber() = MaterialTheme.accents.amber

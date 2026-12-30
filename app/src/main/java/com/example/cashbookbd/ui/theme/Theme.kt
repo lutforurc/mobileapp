@@ -56,6 +56,14 @@ private fun schemeOf(p: BrandPalette, dark: Boolean): ColorScheme {
         surfaceContainerHighest = p.cardRaised,
         surfaceBright = p.cardRaised,
         surfaceDim = p.screen,
+        // The inverse roles paint snackbars ("Saved", a server's refusal and its
+        // "Why did this fail?"). Left to M3 they were its lavender with a purple
+        // link on every theme -- on the navy of Modern a pale slab from another
+        // app. Dark themes: the raised card with the card's ink and the
+        // palette's link colour; light: the brand ink with white on it.
+        inverseSurface = if (dark) p.cardRaised else BrandSheet.Ink,
+        inverseOnSurface = if (dark) p.onCard else BrandSheet.White,
+        inversePrimary = if (dark) p.primary else BrandSheet.TealTint,
     )
 }
 

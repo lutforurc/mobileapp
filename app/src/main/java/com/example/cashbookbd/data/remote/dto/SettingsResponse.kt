@@ -265,6 +265,10 @@ data class SettingsBranchDto(
     @SerializedName("multi_product_order") val multiProductOrder: String? = null,
     /** Ledger/cashbook reports show the voucher image column. */
     @SerializedName("show_voucher_image") val showVoucherImage: String? = null,
+    /** Branch Settings → "Show Closing Bank Balance?": the Daily Account Book's bank table. */
+    @SerializedName("daily_book_show_bank_balance") val dailyBookShowBankBalance: String? = null,
+    /** Branch Settings → "Show Mobile Bank Balance?": the Daily Account Book's mobile-bank table. */
+    @SerializedName("daily_book_show_mobile_balance") val dailyBookShowMobileBalance: String? = null,
     /** How mobile numbers are grouped on screen ("#####-######"); text meta. */
     @SerializedName("mobile_number_format") val mobileNumberFormat: String? = null,
     /** Allotment-letter reference prefix (e.g. "BST/ALLOT"); text meta. */

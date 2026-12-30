@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.hrm
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.window.DialogProperties
 import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -137,6 +139,14 @@ private fun EmployeePicker(
     }
 
     AlertDialog(
+
+        // Every pop-up the screen's full width, square (owner, 30 Dec 2026).
+
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+
+        shape = RectangleShape,
+
+        modifier = Modifier.fillMaxWidth(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.hrm_yearly_choose_employee)) },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.hrm_yearly_close)) } },

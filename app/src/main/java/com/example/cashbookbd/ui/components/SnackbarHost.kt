@@ -1,7 +1,9 @@
 package com.example.cashbookbd.ui.components
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,12 +33,12 @@ fun SnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(12.dp),
             action = label?.let {
                 {
-                    TextButton(onClick = { data.performAction() }) { Text(it) }
+                    TextButton(onClick = { data.performAction() }, colors = linkOnSnackbar()) { Text(it) }
                 }
             },
             dismissAction = if (data.visuals.withDismissAction) {
                 {
-                    TextButton(onClick = { data.dismiss() }) { Text("Close") }
+                    TextButton(onClick = { data.dismiss() }, colors = linkOnSnackbar()) { Text("Close") }
                 }
             } else {
                 null
@@ -46,3 +48,7 @@ fun SnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** A snackbar's buttons in its own link colour -- a TextButton's default, primary, sinks into the bar. */
+@Composable
+private fun linkOnSnackbar() = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor)

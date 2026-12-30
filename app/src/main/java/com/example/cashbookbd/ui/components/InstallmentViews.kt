@@ -168,6 +168,8 @@ fun InstallmentPaymentsDialog(
         onConfirm = onClose,
         onDismiss = onClose,
         showDismiss = false,
+        // The screen's full width, square-cornered (owner, 30 Dec 2026).
+        fullWidth = true,
     ) {
         Column {
             Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {

@@ -154,6 +154,7 @@ fun AuthScaffold(
                                 val onCard = MaterialTheme.appColors.copy(
                                     fieldFill = colors.onHeroZone.copy(alpha = FIELD_LIFT),
                                     action = colors.onHeroZone,
+                                    actionInk = colors.onHeroZone,
                                     buttonFill = teal,
                                     text = colors.onHeroZone,
                                     textMuted = colors.onHeroZoneMuted,

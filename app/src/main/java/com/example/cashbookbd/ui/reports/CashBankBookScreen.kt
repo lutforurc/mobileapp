@@ -2,20 +2,10 @@ package com.example.cashbookbd.ui.reports
 
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.HeroSheet
-import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -47,9 +34,7 @@ import com.example.cashbookbd.data.repository.ReportRepository
 import com.example.cashbookbd.di.ServiceLocator
 import com.example.cashbookbd.navigation.AuthenticatedShell
 import com.example.cashbookbd.navigation.Routes
-import com.example.cashbookbd.ui.accounts.pickAccountsDate
 import com.example.cashbookbd.ui.components.AppSelectDropdown
-import com.example.cashbookbd.ui.components.PrimaryButton
 import com.example.cashbookbd.ui.reports.model.BranchOption
 import com.example.cashbookbd.ui.reports.model.SelectorOption
 import com.example.cashbookbd.ui.reports.model.SimpleDate
@@ -60,8 +45,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-private val ALL_BANKS = SelectorOption("", "All Banks")
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import com.example.cashbookbd.ui.components.BranchDropdown
+import com.example.cashbookbd.ui.components.CompactFields
+import com.example.cashbookbd.ui.components.FilterActions
+import com.example.cashbookbd.ui.components.LoadingState
+import com.example.cashbookbd.ui.theme.ScreenGutter
+import com.example.cashbookbd.ui.theme.asTint
+import android.content.Context
+private val ALL_BANKS = SelectorOption("", "Every bank account")
 
 data class CashBankBookUiState(
     val isBranchesLoading: Boolean = false,
@@ -89,6 +85,9 @@ class CashBankBookViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CashBankBookUiState())
+
+    /** The branch's transaction date, what Reset goes back to. */
+    private var branchDate: SimpleDate? = null
     val uiState: StateFlow<CashBankBookUiState> = _uiState.asStateFlow()
 
     init {
@@ -100,10 +99,16 @@ class CashBankBookViewModel(
         viewModelScope.launch {
             when (val result = reportRepository.getBranches()) {
                 is Resource.Success -> _uiState.update {
+                    // The branch's own transaction date, as the web opens it
+                    // (CashBookTwoColumn.tsx:186), not the phone's today.
+                    val onDate = result.data.transactionDate
+                    branchDate = onDate
                     it.copy(
                         isBranchesLoading = false,
                         branches = result.data.branches,
                         selectedBranch = it.selectedBranch ?: result.data.branches.firstOrNull(),
+                        startDate = onDate ?: it.startDate,
+                        endDate = onDate ?: it.endDate,
                     )
                 }
                 is Resource.Error -> _uiState.update {
@@ -141,6 +146,20 @@ class CashBankBookViewModel(
         }
     }
 
+    /** The web's Reset: the transaction date, every bank, and no report. */
+    fun reset() = _uiState.update {
+        val day = branchDate ?: SimpleDate.today()
+        it.copy(
+            startDate = day,
+            endDate = day,
+            selectedBank = ALL_BANKS,
+            report = null,
+            hasApplied = false,
+            error = null,
+            selectedBranch = it.branches.firstOrNull() ?: it.selectedBranch,
+        )
+    }
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -156,7 +175,31 @@ class CashBankBookViewModel(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * One line of the book as the table draws it: Balance B/D first, then the
+ * vouchers. The opening goes in WITH the rows, as on the web, so it runs
+ * through the same columns as everything below it.
+ */
+private sealed interface BookLine {
+    data class Opening(val from: String, val o: com.example.cashbookbd.data.repository.CashBankOpening) : BookLine
+    data class Voucher(val row: CashBankRow) : BookLine
+}
+
+/** Wide enough for a bold 9-digit amount with lakh grouping (99,99,99,999.00). */
+private val COL_MONEY = 124.dp
+
+/** The web's money(): a figure, or nothing at all for a nought -- not a dash. */
+private fun money(value: Double): String = if (value == 0.0) "" else AmountFormat.format(value)
+
+/**
+ * The Cash & Bank Book, laid out as the web's (CashBookTwoColumn.tsx): the
+ * paper double-column cash book. Date | Voucher# | Description, then Receive
+ * and Payment, each over a Cash and a Bank column, then Action. Balance B/D
+ * opens the book; Balance C/D and Total close it.
+ *
+ * ⚠️ The Cash and Bank columns are never added together -- a contra fills a
+ * cell in each on the same row, marked (C).
+ */
 @Composable
 fun CashBankBookScreen(
     navController: NavHostController,
@@ -165,12 +208,12 @@ fun CashBankBookScreen(
     viewModel: CashBankBookViewModel = viewModel(factory = CashBankBookViewModel.provideFactory(LocalContext.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var openVoucher by remember { mutableStateOf<com.example.cashbookbd.ui.components.VoucherRef?>(null) }
     // The web row actions: approve pair + Edit (CashBookTwoColumn.tsx:163-170).
     val actions = rememberVoucherRowActions(onChanged = viewModel::apply)
     val canEditVoucher = rememberHasAnyPermission(BOOK_EDIT_PERMISSIONS)
     val editor = com.example.cashbookbd.ui.components.rememberVoucherRowEditor(navController)
+    val showActions = actions.anyAction || canEditVoucher
 
     LaunchedEffect(state.sessionExpired) {
         if (state.sessionExpired) {
@@ -179,16 +222,28 @@ fun CashBankBookScreen(
         }
     }
 
+    val report = state.report
+    val lines: List<BookLine> = remember(report) {
+        report?.let { listOf<BookLine>(BookLine.Opening(it.from, it.opening)) + it.rows.map { r -> BookLine.Voucher(r) } }.orEmpty()
+    }
+    val columns = remember(showActions, actions, canEditVoucher, editor) {
+        bookColumns(
+            onOpenVoucher = { openVoucher = it },
+            action = if (showActions) BookAction(actions, canEditVoucher, editor.onEdit) else null,
+        )
+    }
+    val footer = remember(report, showActions) { report?.let { bookFooter(it, showActions) }.orEmpty() }
+
     AuthenticatedShell(
         title = "Cash & Bank Book",
-        currentRoute = Routes.HOTEL,
+        currentRoute = Routes.CASH_BANK_BOOK,
         navController = navController,
         onLogout = onLogout,
         modifier = modifier,
     ) {
         HeroSheet(
             hero = {
-                val closing = state.report?.closing
+                val closing = report?.closing
                 ReportHero(
                     figure = closing?.let { AmountFormat.format(it.cash) },
                     label = "Closing cash",
@@ -197,131 +252,58 @@ fun CashBankBookScreen(
                 )
             },
         ) {
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(Spacing.field),
-            ) {
-                item {
-                    AppSelectDropdown(
-                        label = "Branch",
-                        options = state.branches.map { SelectorOption(it.id.toString(), it.name) },
-                        selected = state.selectedBranch?.let { SelectorOption(it.id.toString(), it.name) },
-                        onSelected = { option ->
-                            state.branches.firstOrNull { it.id.toString() == option.id }?.let(viewModel::onBranch)
-                        },
-                        placeholder = if (state.isBranchesLoading) "Loading branches…" else "Pick a branch",
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PickerField(
-                            label = "From",
-                            value = state.startDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { pickAccountsDate(context, state.startDate, viewModel::onStartDate) },
-                        )
-                        PickerField(
-                            label = "To",
-                            value = state.endDate.toDisplay(),
-                            trailingIcon = Icons.Filled.DateRange,
-                            modifier = Modifier.weight(1f),
-                            onClick = { pickAccountsDate(context, state.endDate, viewModel::onEndDate) },
+            ReportTable(
+                columns = columns,
+                data = lines,
+                headerGroups = listOf(
+                    ReportHeaderGroup("", 1),
+                    ReportHeaderGroup("", 1),
+                    ReportHeaderGroup("", 1),
+                    ReportHeaderGroup("Receive", 2),
+                    ReportHeaderGroup("Payment", 2),
+                ) + if (showActions) listOf(ReportHeaderGroup("", 1)) else emptyList(),
+                footerRows = footer,
+                showTable = report != null,
+                reloading = state.isLoading && report != null,
+                rowKey = { line, _ -> if (line is BookLine.Voucher) line.row.rowKey else "__opening" },
+                above = {
+                    CompactFields {
+                        BookFilters(
+                            state = state,
+                            onBranch = viewModel::onBranch,
+                            onStart = viewModel::onStartDate,
+                            onEnd = viewModel::onEndDate,
+                            onBank = viewModel::onBank,
+                            onApply = viewModel::apply,
+                            onReset = viewModel::reset,
                         )
                     }
-                }
-                if (state.report != null || state.hasApplied) {
-                    item {
-                        AppSelectDropdown(
-                            label = "Bank Account",
-                            options = listOf(ALL_BANKS) + state.report?.banks.orEmpty(),
-                            selected = state.selectedBank,
-                            onSelected = viewModel::onBank,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    when {
+                        state.isLoading && report == null -> LoadingState()
+                        state.error != null && report == null -> BookNote(state.error!!)
+                        report == null -> BookNote("Choose a period and press Apply.")
                     }
-                }
-                item {
-                    PrimaryButton(
-                        text = "Apply",
-                        onClick = viewModel::apply,
-                        enabled = state.selectedBranch != null && !state.isLoading,
-                        isLoading = state.isLoading,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                if (state.error != null && state.report == null) {
-                    item {
-                        Text(state.error!!, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                    }
-                }
-
-                state.report?.let { report ->
-                    if (!report.isBalanced) {
-                        item {
-                            Text(
-                                text = "This book does not foot — read it with care. " +
-                                    (if (!report.cashBalanced) "Cash column is off. " else "") +
-                                    (if (!report.bankBalanced) "Bank column is off." else ""),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.danger,
-                            )
+                },
+                below = {
+                    if (report != null) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = Spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                        ) {
+                            if (report.rows.isEmpty()) {
+                                Text(
+                                    "No cash or bank movement in that period.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.appColors.textOnScreenMuted,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            if (!report.isBalanced) NotFootNote(report)
                         }
                     }
-                    item {
-                        CashBankMoneyRow(
-                            label = "Balance B/D",
-                            debitCash = report.opening.cashDebit,
-                            debitBank = report.opening.bankDebit,
-                            creditCash = report.opening.cashCredit,
-                            creditBank = report.opening.bankCredit,
-                            bold = true,
-                        )
-                    }
-                    if (report.rows.isEmpty()) {
-                        item {
-                            Text(
-                                "Nothing moved in this range.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.textOnScreenMuted,
-                            )
-                        }
-                    }
-                    items(report.rows.size, key = { report.rows[it].rowKey }) { index ->
-                        CashBankVoucherRow(
-                            report.rows[index],
-                            onOpenVoucher = { openVoucher = it },
-                            actions = actions.takeIf { it.anyAction || canEditVoucher },
-                            canEditVoucher = canEditVoucher,
-                            onEdit = editor.onEdit,
-                        )
-                    }
-                    item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.appColors.borderStrong) }
-                    item {
-                        CashBankMoneyRow(
-                            label = "Balance C/D",
-                            debitCash = report.closing.cashDebit,
-                            debitBank = report.closing.bankDebit,
-                            creditCash = report.closing.cashCredit,
-                            creditBank = report.closing.bankCredit,
-                            bold = true,
-                        )
-                    }
-                    item {
-                        CashBankMoneyRow(
-                            label = "Total",
-                            debitCash = report.totals.debitCash,
-                            debitBank = report.totals.debitBank,
-                            creditCash = report.totals.creditCash,
-                            creditBank = report.totals.creditBank,
-                            bold = true,
-                        )
-                    }
-                }
-            }
+                },
+            )
         }
     }
 
@@ -333,6 +315,200 @@ fun CashBankBookScreen(
             onDismiss = { openVoucher = null },
         )
     }
+}
+
+/** The web's filter bar: branch, the two dates, the bank account, Apply and Reset. */
+@Composable
+private fun BookFilters(
+    state: CashBankBookUiState,
+    onBranch: (BranchOption) -> Unit,
+    onStart: (SimpleDate) -> Unit,
+    onEnd: (SimpleDate) -> Unit,
+    onBank: (SelectorOption) -> Unit,
+    onApply: () -> Unit,
+    onReset: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenGutter, vertical = Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BranchDropdown(
+            branches = state.branches,
+            selected = state.selectedBranch,
+            isLoading = state.isBranchesLoading,
+            onSelected = onBranch,
+        )
+        DateRangeFields(state.startDate, state.endDate, onStart, onEnd)
+        // ⚠️ Narrows the BANK column only; the cash column is the branch's one
+        // till whichever bank is looked at. The list is the report's own banks,
+        // so it fills after the first Apply, as on the web.
+        AppSelectDropdown(
+            label = "Bank Account",
+            options = listOf(ALL_BANKS) + state.report?.banks.orEmpty(),
+            selected = state.selectedBank,
+            onSelected = onBank,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        FilterActions(
+            onApply = onApply,
+            onReset = onReset,
+            canApply = state.selectedBranch != null,
+            isLoading = state.isLoading,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun BookNote(text: String) {
+    Text(
+        text = text,
+        color = MaterialTheme.appColors.textOnScreenMuted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+    )
+}
+
+/** The web's amber box when a column's two sides disagree (CashBookTwoColumn.tsx:876). */
+@Composable
+private fun NotFootNote(report: CashBankBookView) {
+    val warning = MaterialTheme.appColors.warning
+    Text(
+        text = when {
+            !report.cashBalanced && !report.bankBalanced -> "This book does not foot: the debit and credit totals of the cash and bank columns disagree. Report it rather than working from these figures."
+            !report.cashBalanced -> "This book does not foot: the debit and credit totals of the cash column disagree. Report it rather than working from these figures."
+            else -> "This book does not foot: the debit and credit totals of the bank column disagree. Report it rather than working from these figures."
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.appColors.text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(warning.asTint())
+            .border(1.dp, warning.copy(alpha = 0.5f))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+}
+
+/** The ACTION column's context, captured outside the render lambdas. */
+private data class BookAction(
+    val actions: VoucherRowActions,
+    val canEditVoucher: Boolean,
+    val onEdit: (com.example.cashbookbd.navigation.VoucherEditRow) -> Unit,
+)
+
+private fun bookColumns(
+    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
+    action: BookAction?,
+): List<ReportColumn<BookLine>> {
+    fun moneyCol(header: String, pick: (Double, Double, Double, Double) -> Double) =
+        ReportColumn<BookLine>(header, ReportColWidth.Fixed(COL_MONEY), TextAlign.End) { line, _ ->
+            when (line) {
+                is BookLine.Opening -> cellText(
+                    money(pick(line.o.cashDebit, line.o.bankDebit, line.o.cashCredit, line.o.bankCredit)),
+                    align = TextAlign.End, bold = true,
+                )
+                is BookLine.Voucher -> cellText(
+                    money(pick(line.row.debitCash, line.row.debitBank, line.row.creditCash, line.row.creditBank)),
+                    align = TextAlign.End,
+                )
+            }
+        }
+    return listOf(
+        ReportColumn<BookLine>("Date", ReportColWidth.Fixed(96.dp)) { line, _ ->
+            val raw = when (line) {
+                is BookLine.Opening -> line.from
+                is BookLine.Voucher -> line.row.vrDate
+            }
+            cellText(SimpleDate.fromApi(raw.take(10))?.toDisplay() ?: raw, bold = line is BookLine.Opening)
+        },
+        // Tapping the number opens the voucher in a popup, as the web click does.
+        ReportColumn<BookLine>("Voucher#", ReportColWidth.Fixed(110.dp)) { line, _ ->
+            val row = (line as? BookLine.Voucher)?.row
+            val vr = row?.vrNo?.trim().orEmpty()
+            if (row != null && vr.isNotBlank() && vr != "-") {
+                cellLink(vr, maxLines = 1) { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(vr, row.mtmId)) }
+            } else {
+                ReportTableCell.Empty
+            }
+        },
+        ReportColumn<BookLine>("Description", ReportColWidth.Fixed(230.dp)) { line, _ ->
+            when (line) {
+                is BookLine.Opening -> cellText("Balance B/D", bold = true)
+                is BookLine.Voucher -> ReportTableCell.Slot { DescriptionCell(line.row) }
+            }
+        },
+        moneyCol("Cash") { dc, _, _, _ -> dc },
+        moneyCol("Bank") { _, db, _, _ -> db },
+        moneyCol("Cash") { _, _, cc, _ -> cc },
+        moneyCol("Bank") { _, _, _, cb -> cb },
+    ) + listOfNotNull(
+        action?.let { ac ->
+            ReportColumn<BookLine>("Action", ReportColWidth.Fixed(VOUCHER_ACTION_COLUMN_WIDTH), TextAlign.Center) { line, _ ->
+                // Balance B/D is not a voucher: nothing to open, approve or edit.
+                val row = (line as? BookLine.Voucher)?.row
+                if (row == null || row.vrNo.isBlank()) {
+                    ReportTableCell.Empty
+                } else {
+                    ReportTableCell.Slot {
+                        VoucherActionIcons(
+                            row = row.actionRow(),
+                            actions = ac.actions,
+                            canEditVoucher = ac.canEditVoucher,
+                            showEdit = ac.canEditVoucher && !row.isApproved,
+                            onEdit = ac.onEdit,
+                        )
+                    }
+                }
+            }
+        },
+    )
+}
+
+/**
+ * The web's description cell: the narrative, which bank the money went
+ * through (not for a contra -- it names both heads already), the (C) mark on
+ * money that only moved between the till and the bank, and the note beneath.
+ */
+@Composable
+private fun DescriptionCell(row: CashBankRow) {
+    val muted = MaterialTheme.appColors.textMuted
+    Column(modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp)) {
+        Text(
+            text = buildAnnotatedString {
+                append(row.description)
+                if (row.bankName.isNotBlank() && !row.isContra) {
+                    withStyle(SpanStyle(color = muted)) { append(" → (${row.bankName})") }
+                }
+                if (row.isContra) {
+                    withStyle(SpanStyle(color = MaterialTheme.appColors.warning, fontWeight = AppFontWeight.SemiBold)) { append(" (C)") }
+                }
+            },
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (row.note.isNotBlank() && !row.isContra) {
+            Text("(${row.note})", style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+    }
+}
+
+/**
+ * Balance C/D then Total (CashBookTwoColumn.tsx:645). The balance is carried
+ * down on the side opposite to where it opened -- the API says which cell.
+ */
+private fun bookFooter(report: CashBankBookView, withAction: Boolean): List<List<ReportFooterCell>> {
+    fun row(label: String, dc: Double, db: Double, cc: Double, cb: Double) = listOf(
+        ReportFooterCell(cellText(label, align = TextAlign.End, bold = true), colSpan = 3),
+        ReportFooterCell(cellText(money(dc), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(money(db), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(money(cc), align = TextAlign.End, bold = true)),
+        ReportFooterCell(cellText(money(cb), align = TextAlign.End, bold = true)),
+    ) + if (withAction) listOf(ReportFooterCell(ReportTableCell.Empty)) else emptyList()
+    val c = report.closing
+    val t = report.totals
+    return listOf(
+        row("Balance C/D", c.cashDebit, c.bankDebit, c.cashCredit, c.bankCredit),
+        row("Total", t.debitCash, t.debitBank, t.creditCash, t.creditBank),
+    )
 }
 
 /** The row as the ACTION icons read it (web getVoucherId / VoucherActionButtons). */
@@ -352,113 +528,3 @@ private fun CashBankRow.actionRow() = VoucherActionRow(
         )
     },
 )
-
-@Composable
-private fun CashBankVoucherRow(
-    row: CashBankRow,
-    onOpenVoucher: (com.example.cashbookbd.ui.components.VoucherRef) -> Unit,
-    /** Null: the session can neither approve nor edit — no icons. */
-    actions: VoucherRowActions? = null,
-    canEditVoucher: Boolean = false,
-    onEdit: (com.example.cashbookbd.navigation.VoucherEditRow) -> Unit = {},
-) {
-    val muted = MaterialTheme.appColors.textMuted
-    // A ruled row on the sheet, not a card (design C: no card lists).
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = SimpleDate.fromApi(row.vrDate)?.toDisplay() ?: row.vrDate,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                )
-                // Tapping the number opens the voucher in a popup, as the web click does.
-                val vrNo = row.vrNo.trim()
-                if (vrNo.isNotBlank() && vrNo != "-" && !vrNo.equals("Opening", ignoreCase = true)) {
-                    Text(
-                        text = row.vrNo,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = AppFontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { onOpenVoucher(com.example.cashbookbd.ui.components.VoucherRef(vrNo, row.mtmId)) },
-                    )
-                } else {
-                    Text(row.vrNo, style = MaterialTheme.typography.bodySmall, fontWeight = AppFontWeight.SemiBold)
-                }
-                if (row.isContra) {
-                    Text("(C)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.info)
-                }
-            }
-            Text(
-                text = listOfNotNull(
-                    row.description.takeIf { it.isNotBlank() },
-                    row.bankName.takeIf { it.isNotBlank() }?.let { "→ ($it)" },
-                ).joinToString(" "),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (row.note.isNotBlank() && row.note != "Contra") {
-                Text(row.note, style = MaterialTheme.typography.bodySmall, color = muted)
-            }
-            CashBankMoneyLine(row.debitCash, row.debitBank, row.creditCash, row.creditBank)
-            if (actions != null) {
-                VoucherActionIcons(
-                    row = row.actionRow(),
-                    actions = actions,
-                    canEditVoucher = canEditVoucher,
-                    showEdit = canEditVoucher && !row.isApproved,
-                    onEdit = onEdit,
-                )
-            }
-        }
-        HorizontalDivider(color = MaterialTheme.appColors.divider)
-    }
-}
-
-@Composable
-private fun CashBankMoneyRow(
-    label: String,
-    debitCash: Double,
-    debitBank: Double,
-    creditCash: Double,
-    creditBank: Double,
-    bold: Boolean,
-) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (bold) AppFontWeight.Bold else AppFontWeight.SemiBold,
-        )
-        CashBankMoneyLine(debitCash, debitBank, creditCash, creditBank, bold = bold)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CashBankMoneyLine(
-    debitCash: Double,
-    debitBank: Double,
-    creditCash: Double,
-    creditBank: Double,
-    bold: Boolean = false,
-) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.field), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (debitCash != 0.0) MoneyTag("Dr Cash", debitCash, bold)
-        if (debitBank != 0.0) MoneyTag("Dr Bank", debitBank, bold)
-        if (creditCash != 0.0) MoneyTag("Cr Cash", creditCash, bold)
-        if (creditBank != 0.0) MoneyTag("Cr Bank", creditBank, bold)
-    }
-}
-
-@Composable
-private fun MoneyTag(label: String, value: Double, bold: Boolean) {
-    Row {
-        Text("$label: ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
-        Text(
-            AmountFormat.format(value),
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (bold) AppFontWeight.SemiBold else null,
-        )
-    }
-}

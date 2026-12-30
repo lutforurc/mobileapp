@@ -20,6 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -2052,16 +2055,27 @@ data class AwayBranch(val working: String, val usual: String)
 
 @Composable
 private fun AwayBranchBar(away: AwayBranch) {
-    Text(
-        stringResource(R.string.shell_away_branch, away.working, away.usual),
-        style = MaterialTheme.typography.bodySmall,
-        fontWeight = AppFontWeight.SemiBold,
-        color = MaterialTheme.appColors.warning,
+    // On a dark page bold amber on an amber wash read as a grey slab with
+    // orange shouting from it (owner, 30 Dec 2026). There the words take the
+    // page's own ink and the amber stays as the wash and a stripe at the
+    // start; on a light page the amber words still read best.
+    val colors = MaterialTheme.appColors
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.appColors.warning.asTint())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+            .height(IntrinsicSize.Min)
+            .background(colors.warning.asTint()),
+    ) {
+        if (dark) Box(Modifier.width(3.dp).fillMaxHeight().background(colors.warning))
+        Text(
+            stringResource(R.string.shell_away_branch, away.working, away.usual),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (dark) AppFontWeight.Normal else AppFontWeight.SemiBold,
+            color = if (dark) colors.textOnScreen else colors.warning,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
 }
 
 /**

@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.customer
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.window.DialogProperties
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -228,6 +230,10 @@ fun DueCollectionScreen(
 
     if (confirming) {
         AlertDialog(
+            // Every pop-up the screen's full width, square (owner, 30 Dec 2026).
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            shape = RectangleShape,
+            modifier = Modifier.fillMaxWidth(),
             onDismissRequest = { confirming = false },
             title = { Text("Save these receipts?") },
             text = { Text("${picked.size} / ${AmountFormat.format(total)}") },
@@ -249,6 +255,14 @@ fun ReceiveDueDialog(row: CustomerRow, onDismiss: () -> Unit, onSaved: (String) 
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
+
+        // Every pop-up the screen's full width, square (owner, 30 Dec 2026).
+
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+
+        shape = RectangleShape,
+
+        modifier = Modifier.fillMaxWidth(),
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(row.name) },
         text = {

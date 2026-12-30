@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.whyfailed
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,6 +117,14 @@ private fun WhyFailedDialog(refusal: Refusal, onClose: () -> Unit) {
     val showForm = explained == null || formOpen
 
     AlertDialog(
+
+        // Every pop-up the screen's full width, square (owner, 30 Dec 2026).
+
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+
+        shape = RectangleShape,
+
+        modifier = Modifier.fillMaxWidth(),
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.why_failed_title)) },
         text = {

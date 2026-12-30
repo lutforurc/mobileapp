@@ -140,6 +140,9 @@ class SettingsRepository(
                     needCustomerSex = payload?.branch?.needCustomerSex?.trim() == "1",
                     multiProductOrder = payload?.branch?.multiProductOrder?.trim() == "1",
                     showVoucherImage = payload?.branch?.showVoucherImage?.trim() == "1",
+                    // The web's settingOn: true, 1 or "1" (Gson gives "1", "1.0" or "true").
+                    dailyBookShowBankBalance = payload?.branch?.dailyBookShowBankBalance.isSettingOn(),
+                    dailyBookShowMobileBalance = payload?.branch?.dailyBookShowMobileBalance.isSettingOn(),
                     isLocalEnv = payload?.env?.trim().equals("local", ignoreCase = true),
                     // Text metas arrive as the string, or boolean false when the
                     // branch never wrote them (Gson reads that into "false").
@@ -278,4 +281,10 @@ private fun String?.formVariant(): String =
 private fun String?.isOnFlag(): Boolean {
     val v = this?.trim()?.lowercase() ?: return false
     return v == "true" || v.toDoubleOrNull() == 1.0
+}
+
+/** The web's settingOn (userFeatureSettings.ts): true, 1 or "1" -- anything else is off. */
+private fun String?.isSettingOn(): Boolean {
+    val v = this?.trim() ?: return false
+    return v == "1" || v == "1.0" || v.equals("true", ignoreCase = true)
 }

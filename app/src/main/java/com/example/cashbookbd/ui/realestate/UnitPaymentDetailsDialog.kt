@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.realestate
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,8 +59,9 @@ fun UnitPaymentDetailsDialog(row: JsonObject, onDismiss: () -> Unit) {
     val note = text("note")
     val onHeader = MaterialTheme.appColors.onAction
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+    // The screen's full width, square, like every pop-up (owner, 30 Dec 2026).
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(shape = RectangleShape, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Row(
                     modifier = Modifier
