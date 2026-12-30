@@ -1109,7 +1109,7 @@ private fun TopProductsSection(
     /** "Today", "7 Days", or "Last 7 Days" on Construction. */
     periodLabel: String,
     /** The figures' colour: sales green, purchase blue. */
-    tone: Color = MaterialTheme.colorScheme.primary,
+    tone: Color = dashTone(""), // brand teal on white, the palette blue on a dark card
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionTitle(title = title, trailing = periodLabel)

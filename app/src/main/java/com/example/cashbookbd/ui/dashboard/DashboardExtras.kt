@@ -304,11 +304,13 @@ internal fun green() =
  */
 @Composable
 internal fun dashTone(name: String): Color {
-    val n = name.lowercase()
+    // The Bangla words too: a heading given already in Bangla takes the same
+    // colour as its English twin (letters decomposed, as the app writes them).
+    val n = java.text.Normalizer.normalize(name.lowercase(), java.text.Normalizer.Form.NFD)
     return when {
-        Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow").containsMatchIn(n) -> MaterialTheme.accents.amber
-        Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost").containsMatchIn(n) -> MaterialTheme.accents.red
-        Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent").containsMatchIn(n) -> green()
+        Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow|বকেয়া|বাকি|অপেক্ষমাণ|মেয়াদ|অগ্রিম|বিক্রি হয়নি").containsMatchIn(n) -> MaterialTheme.accents.amber
+        Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost|পরিশোধ|প্রদত্ত|খরচ|ব্যয়|ফেরত|প্রদেয়|বহির্গামী|ক্ষতি|কর্তন").containsMatchIn(n) -> MaterialTheme.accents.red
+        Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent|বিক্রয়|বিক্রি|প্রাপ্তি|প্রাপ্ত|প্রাপ্য|আদায়|আয়|লাভ|আগত").containsMatchIn(n) -> green()
         // The brand teal is dim on the dark card; the palette's blue reads there.
         else -> if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.accents.blue else MaterialTheme.colorScheme.primary
     }
