@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,10 +75,17 @@ internal fun QuickActions(navController: NavHostController) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         actions.forEach { (label, route) ->
+            // Each button in its own colour: money in green, money out red,
+            // the rest the brand blue (the dashboard's dashTone rule, by route).
+            val tone = dashTone(route)
             OutlinedButton(
                 onClick = { navController.navigate(route) },
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) { Text(label) }
+                border = BorderStroke(1.dp, tone.copy(alpha = 0.5f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = tone.copy(alpha = 0.10f),
+                    contentColor = tone,
+                ),
+            ) { Text(label, color = tone, fontWeight = FontWeight.SemiBold) }
         }
     }
 }

@@ -564,7 +564,7 @@ internal fun TodayCollectionCard(data: JsonObject, onOpen: () -> Unit) {
     val permissions = remember { ServiceLocator.provideSessionManager(context) }
         .state.collectAsStateWithLifecycle().value.permissions
     if (!Permissions.hasAny(permissions, ReportMenu.permissionsFor("dueInstallments"))) return
-    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+    DashCard { Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         SectionTitle(stringResource(R.string.collection_title))
         listOf("today" to R.string.collection_today, "overdue" to R.string.collection_overdue).forEachIndexed { index, (key, label) ->
             if (index > 0) Hairline()
@@ -577,7 +577,7 @@ internal fun TodayCollectionCard(data: JsonObject, onOpen: () -> Unit) {
             )
         }
         LinkButton(text = stringResource(R.string.collection_open), onClick = onOpen)
-    }
+    } }
 }
 
 /**

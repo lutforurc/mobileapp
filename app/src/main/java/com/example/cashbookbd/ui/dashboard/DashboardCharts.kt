@@ -86,6 +86,17 @@ data class DashboardChartData(
 private class ChartSeries(val label: String, val color: Color, val values: List<Double>)
 
 /**
+ * The months before the first one with any figure are dropped; a quiet month
+ * after that stays, drawn as 0 (owner, 30 Dec 2026). With no figure at all the
+ * chart is left whole.
+ */
+private fun trimLeadingEmpty(labels: List<String>, series: List<ChartSeries>): Pair<List<String>, List<ChartSeries>> {
+    val first = labels.indices.firstOrNull { i -> series.any { (it.values.getOrNull(i) ?: 0.0) != 0.0 } }
+    if (first == null || first == 0) return labels to series
+    return labels.drop(first) to series.map { ChartSeries(it.label, it.color, it.values.drop(first)) }
+}
+
+/**
  * One chart card by its widget id, or null when its figures are not there
  * (not read, or hidden by Roles -> Dashboard Cards on the server).
  */
@@ -169,13 +180,17 @@ private fun MonthlyPurchaseSalesChart(purchase: JsonObject, sales: JsonObject) {
     val (labels, purchaseValues) = purchase.points()
     val salesValues = labels.map { k -> sales.get(k)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull() ?: 0.0 }
     val palette = MaterialTheme.brand.chartSeries
-    ChartCard(
-        title = stringResource(R.string.dashboard_chart_purchase_sales_12),
-        labels = labels,
-        series = listOf(
+    val (shown, series) = trimLeadingEmpty(
+        labels,
+        listOf(
             ChartSeries(stringResource(R.string.dashboard_chart_series_purchase), palette[1 % palette.size], purchaseValues),
             ChartSeries(stringResource(R.string.dashboard_chart_series_sales), palette[0], salesValues),
         ),
+    )
+    ChartCard(
+        title = stringResource(R.string.dashboard_chart_purchase_sales_12),
+        labels = shown,
+        series = series,
         labelOf = ::chartMonth,
     )
 }
@@ -215,7 +230,8 @@ private fun TransactionChart(payload: JsonObject, headOffice: Boolean, branchNam
         stringResource(R.string.dashboard_chart_received_payment_by, branchName)
     }
     // The labels are month names from the server ("January"); kept as sent.
-    ChartCard(title = title, labels = labels, series = series, labelOf = { it })
+    val (shown, kept) = trimLeadingEmpty(labels, series)
+    ChartCard(title = title, labels = shown, series = kept, labelOf = { it })
 }
 
 /**

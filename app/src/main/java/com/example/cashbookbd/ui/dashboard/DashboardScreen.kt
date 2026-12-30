@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -392,7 +394,9 @@ private fun DashboardContent(
     // One flat column on the sheet: sections are a title over hairline-divided
     // rows, set apart by space alone — no cards, no shadows.
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        // A faint wash of the brand colour behind the cards, so each white card
+        // stands off the page (owner, 30 Dec 2026: the dashboard eye-catching).
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)),
         contentPadding = PaddingValues(
             start = ScreenGutter, end = ScreenGutter, top = Spacing.lg, bottom = Spacing.xl,
         ),
@@ -426,31 +430,31 @@ private fun DashboardContent(
             // The cards every dashboard shares, fed by their own endpoints.
             when (id) {
                 "all-branches" -> {
-                    extras.branches?.takeIf { allowsWeb(id) }?.let { item { BranchRollCallSection(it) } }
+                    extras.branches?.takeIf { allowsWeb(id) }?.let { item { DashCard { BranchRollCallSection(it) }} }
                     return@forEach
                 }
                 "summary-range", "dues-balance-range", "balance-range" -> {
-                    extras.cash?.takeIf { allowsWeb(id) }?.let { item { RangeCashSection(it) } }
+                    extras.cash?.takeIf { allowsWeb(id) }?.let { item { DashCard { RangeCashSection(it) }} }
                     return@forEach
                 }
                 "inter-branch-transfers" -> {
                     extras.interBranch?.takeIf { allowsWeb(id) && hasInterBranchActivity(it) }?.let {
                         val now = java.util.Calendar.getInstance()
                         val label = monthLabel(now.get(java.util.Calendar.MONTH) + 1, now.get(java.util.Calendar.YEAR))
-                        item { InterBranchSection(it, label) }
+                        item { DashCard { InterBranchSection(it, label) }}
                     }
                     return@forEach
                 }
                 // The chart cards, on the shop, Trading and construction dashboards.
                 in DashboardChartWidgets.all -> {
                     if (allowsWeb(id)) {
-                        chartWidget(id, extras.charts, dashboard.branchName)?.let { item(key = id) { it() } }
+                        chartWidget(id, extras.charts, dashboard.branchName)?.let { item(key = id) { DashCard { it() }} }
                     }
                     return@forEach
                 }
                 // The Balance Summary card under its Trading and Real Estate ids.
                 "dues-balance", "balance" -> {
-                    if (allowsWeb(id)) item { SummarySection(dashboard, summary) }
+                    if (allowsWeb(id)) item { DashCard { SummarySection(dashboard, summary) }}
                     return@forEach
                 }
             }
@@ -465,34 +469,34 @@ private fun DashboardContent(
                         onDueList = navController?.let { nav -> { nav.navigate(Routes.DUE_INSTALLMENTS) } },
                     )
                 }
-                content?.let { item(key = id) { it() } }
+                content?.let { item(key = id) { DashCard { it() }} }
                 return@forEach
             }
             if (!allows(id)) return@forEach
             when (id) {
                 "payable-aging" -> summary?.payableAging?.let {
-                    item { DueAgingSection(it, title = "Payable Ageing", advanceLabel = "Advance paid") }
+                    item { DashCard { DueAgingSection(it, title = "Payable Ageing", advanceLabel = "Advance paid") }}
                 }
 
-                "stock-value" -> summary?.stock?.let { item { StockValueSection(it) } }
+                "stock-value" -> summary?.stock?.let { item { DashCard { StockValueSection(it) }} }
 
                 "installments" -> summary?.installments?.takeIf { hasInstallmentsDue(it) }?.let {
-                    item {
+                    item { DashCard {
                         InstallmentsDueSection(
                             it,
                             onDueList = navController?.let { nav -> { nav.navigate(Routes.DUE_INSTALLMENTS) } },
                         )
-                    }
+                    }}
                 }
 
-                "summary" -> item { SummarySection(dashboard, summary) }
+                "summary" -> item { DashCard { SummarySection(dashboard, summary) }}
 
-                "due-aging" -> summary?.dueAging?.let { item { DueAgingSection(it) } }
+                "due-aging" -> summary?.dueAging?.let { item { DashCard { DueAgingSection(it) }} }
 
-                "low-stock" -> summary?.lowStock?.let { item { LowStockSection(it) } }
+                "low-stock" -> summary?.lowStock?.let { item { DashCard { LowStockSection(it) }} }
 
                 "top-sales" -> if (dashboard.topSales.isNotEmpty()) {
-                    item {
+                    item { DashCard {
                         TopProductsSection(
                             title = stringResource(R.string.dashboard_top_sales),
                             products = dashboard.topSales,
@@ -500,11 +504,11 @@ private fun DashboardContent(
                             tone = MaterialTheme.appColors.success,
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = false),
                         )
-                    }
+                    }}
                 }
 
                 "top-purchase" -> if (dashboard.topPurchases.isNotEmpty()) {
-                    item {
+                    item { DashCard {
                         TopProductsSection(
                             title = stringResource(R.string.dashboard_top_purchase),
                             products = dashboard.topPurchases,
@@ -512,11 +516,11 @@ private fun DashboardContent(
                             showTotal = !isConstruction,
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = isConstruction),
                         )
-                    }
+                    }}
                 }
 
                 "receive-details" -> if (dashboard.receivedGroups.any { it.rows.isNotEmpty() }) {
-                    item {
+                    item { DashCard {
                         ReceivedFromHoSection(
                             title = dashboard.receiveDetailsTitle,
                             total = dashboard.receivedTotal,
@@ -524,7 +528,7 @@ private fun DashboardContent(
                             rowActions = rowActions,
                             onReceive = onReceive,
                         )
-                    }
+                    }}
                 }
             }
         }
@@ -658,15 +662,24 @@ private fun CustomizeDialog(
 /** A section's heading on the sheet, with an optional muted note at the end. */
 @Composable
 internal fun SectionTitle(title: String, trailing: String? = null) {
+    // The section's own colour (sales green, payments red, dues amber, the rest
+    // the brand blue) on a short bar and on the words beside it.
+    val tone = dashTone(title)
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(
+            modifier = Modifier
+                .size(width = 4.dp, height = 18.dp)
+                .background(tone, RoundedCornerShape(2.dp)),
+        )
+        Spacer(Modifier.width(Spacing.sm))
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = AppFontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            fontWeight = AppFontWeight.Bold,
+            color = tone,
             modifier = Modifier.weight(1f),
         )
         if (trailing != null) {
@@ -681,6 +694,20 @@ internal fun SectionTitle(title: String, trailing: String? = null) {
 
 @Composable
 internal fun Hairline() = HorizontalDivider(color = MaterialTheme.appColors.divider)
+
+/** A dashboard section on its own white card: rounded, a soft shadow, room inside. */
+@Composable
+internal fun DashCard(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        tonalElevation = 0.dp,
+    ) {
+        Box(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) { content() }
+    }
+}
 
 /**
  * Today's received and payment, each with its 14-day curve, and the "last
@@ -776,11 +803,14 @@ private fun KpiStrip(
         .mapNotNull { spec -> summary.kpis[spec.key]?.let { spec to it } }
     if (tiles.isEmpty()) return
     // Two per row: four money figures side by side do not fit a 360dp phone.
-    Column { tiles.chunked(2).forEachIndexed { rowIndex, rowTiles ->
-    if (rowIndex > 0) HorizontalDivider(color = MaterialTheme.appColors.divider)
-    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        rowTiles.forEachIndexed { index, (spec, kpi) ->
-            if (index > 0) VerticalDivider(color = MaterialTheme.appColors.divider)
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) { tiles.chunked(2).forEachIndexed { _, rowTiles ->
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        rowTiles.forEachIndexed { _, (spec, kpi) ->
+            // Each figure in a soft wash of its own colour.
+            val tone = dashTone(spec.key)
             // The web's delta: previous == 0 answers "—", never ∞; the glyph
             // says the direction.
             val delta = if (kpi.previous == 0.0) null
@@ -788,8 +818,11 @@ private fun KpiStrip(
             KpiTile(
                 label = spec.label,
                 value = kpiValue(kpi.value, spec.money),
-                accent = dashTone(spec.key),
-                modifier = Modifier.weight(1f),
+                accent = tone,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(tone.copy(alpha = 0.10f), RoundedCornerShape(14.dp)),
                 caption = LocalDigits.of(
                     when {
                         delta == null -> "—"
@@ -908,6 +941,8 @@ internal fun DueAgingSection(
                     text = dashMoney(bucket.amount),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = AppFontWeight.SemiBold,
+                    // The bucket's own colour, the same as its dot and its share of the bar.
+                    color = ramp[index % ramp.size],
                 )
             }
         }
@@ -927,6 +962,7 @@ internal fun DueAgingSection(
                     text = dashMoney(aging.advance),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = AppFontWeight.SemiBold,
+                    color = MaterialTheme.accents.amber,
                 )
             }
         }
