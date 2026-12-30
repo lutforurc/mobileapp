@@ -134,14 +134,18 @@ private fun LanguageOption(label: String, active: Boolean, onClick: () -> Unit) 
         Box(
             modifier = Modifier
                 .heightIn(min = 26.dp)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
+            // One line always: a three-way pill in a narrow menu ("Modern")
+            // broke onto two lines (owner, 30 Dec 2026).
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = AppFontWeight.SemiBold,
                 color = ink,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }

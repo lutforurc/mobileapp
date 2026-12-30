@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Settings
 import com.example.cashbookbd.ui.components.AppLoader
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -695,12 +696,12 @@ internal fun SectionTitle(title: String, trailing: String? = null) {
 @Composable
 internal fun Hairline() = HorizontalDivider(color = MaterialTheme.appColors.divider)
 
-/** A dashboard section on its own white card: rounded, a soft shadow, room inside. */
+/** A dashboard section on its own white card: square corners (owner, 30 Dec 2026), a soft shadow, room inside. */
 @Composable
 internal fun DashCard(content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RectangleShape,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
         tonalElevation = 0.dp,
@@ -822,7 +823,7 @@ private fun KpiStrip(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(tone.copy(alpha = 0.10f), RoundedCornerShape(14.dp)),
+                    .background(tone.copy(alpha = 0.10f), RectangleShape),
                 caption = LocalDigits.of(
                     when {
                         delta == null -> "—"
