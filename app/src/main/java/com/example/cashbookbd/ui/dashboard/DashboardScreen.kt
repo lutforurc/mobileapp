@@ -476,7 +476,7 @@ private fun DashboardContent(
 
                 "stock-value" -> summary?.stock?.let { item { StockValueSection(it) } }
 
-                "installments" -> summary?.installments?.let {
+                "installments" -> summary?.installments?.takeIf { hasInstallmentsDue(it) }?.let {
                     item {
                         InstallmentsDueSection(
                             it,
@@ -878,6 +878,7 @@ internal fun DueAgingSection(
         }
         Spacer(Modifier.height(Spacing.xs))
         aging.buckets.forEachIndexed { index, bucket ->
+            if (index > 0) Hairline()
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp),
                 verticalAlignment = Alignment.CenterVertically,

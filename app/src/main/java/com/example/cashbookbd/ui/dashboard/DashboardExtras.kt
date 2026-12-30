@@ -444,7 +444,8 @@ internal fun BranchRollCallSection(data: JsonObject) {
         }
         if (rows.size > 1) {
             Hairline()
-            columns.forEach { (key, label) ->
+            columns.forEachIndexed { index, (key, label) ->
+                if (index > 0) Hairline()
                 LineRow("Total · $label", money(rows.sumOf { it.jNum(key) }))
             }
         }
@@ -540,6 +541,7 @@ internal fun StockValueSection(stock: JsonObject) {
                     if (items > 0 && value > 0) " — ${Math.round(deadValue / value * 100)}% of the godown" else "",
             )
             stock.jObjs("dead").forEach { item ->
+                Hairline()
                 LineRow(
                     label = item.jStr("name"),
                     value = money(item, "value"),
@@ -564,7 +566,8 @@ internal fun TodayCollectionCard(data: JsonObject, onOpen: () -> Unit) {
     if (!Permissions.hasAny(permissions, ReportMenu.permissionsFor("dueInstallments"))) return
     Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         SectionTitle(stringResource(R.string.collection_title))
-        listOf("today" to R.string.collection_today, "overdue" to R.string.collection_overdue).forEach { (key, label) ->
+        listOf("today" to R.string.collection_today, "overdue" to R.string.collection_overdue).forEachIndexed { index, (key, label) ->
+            if (index > 0) Hairline()
             val band = data.jObj(key)
             LineRow(
                 label = "${stringResource(label)} (${count(band?.jNum("count") ?: 0.0)})",
@@ -575,6 +578,23 @@ internal fun TodayCollectionCard(data: JsonObject, onOpen: () -> Unit) {
         }
         LinkButton(text = stringResource(R.string.collection_open), onClick = onOpen)
     }
+}
+
+/**
+ * Whether any installment is overdue, due today or falling due soon -- a count
+ * or an amount in any band. With none, the Installments Due card is left off
+ * the dashboard instead of three dashes (owner, 30 Dec 2026). Reads both the
+ * summary's bands (overdue / today / upcoming) and the real-estate card's flat
+ * fields (overdue_* / due_soon_*).
+ */
+internal fun hasInstallmentsDue(data: JsonObject): Boolean {
+    val bands = listOf("overdue", "today", "upcoming").any { key ->
+        val b = data.jObj(key)
+        (b?.jNumOrNull("count") ?: 0.0) > 0.0 || (b?.jNumOrNull("amount") ?: 0.0) != 0.0
+    }
+    val flat = listOf("overdue_count", "overdue_amount", "due_soon_count", "due_soon_amount")
+        .any { (data.jNumOrNull(it) ?: 0.0) != 0.0 }
+    return bands || flat
 }
 
 /** Installments Due (web InstallmentDueCard.tsx). */
@@ -916,7 +936,7 @@ internal fun realEstateWidget(
                 }
             }
         }
-        "installments" -> installments?.let { i ->
+        "installments" -> installments?.takeIf { hasInstallmentsDue(it) }?.let { i ->
             card {
                 val soon = p.jInt("due_soon_days") ?: 30
                 fun hint(n: Double, h: String) = if (n == 1.0) "${count(n)} installment $h" else "${count(n)} installments $h"
