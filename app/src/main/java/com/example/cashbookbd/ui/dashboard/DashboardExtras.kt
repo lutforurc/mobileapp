@@ -309,7 +309,8 @@ internal fun dashTone(name: String): Color {
         Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow").containsMatchIn(n) -> MaterialTheme.accents.amber
         Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost").containsMatchIn(n) -> MaterialTheme.accents.red
         Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent").containsMatchIn(n) -> green()
-        else -> MaterialTheme.colorScheme.primary
+        // The brand teal is dim on the dark card; the palette's blue reads there.
+        else -> if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.accents.blue else MaterialTheme.colorScheme.primary
     }
 }
 

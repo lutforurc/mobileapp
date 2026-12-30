@@ -238,6 +238,21 @@ private val ChartSeriesColors = listOf(
     Color(0xFF6E7885),
 )
 
+/**
+ * The chart lines a step lighter for the dark and navy cards, where the shared
+ * blue #2B5FD9 all but disappears.
+ */
+val ChartSeriesOnDark = listOf(
+    Color(0xFF7FB2FF),
+    Color(0xFF3DD68C),
+    Color(0xFFFFB547),
+    Color(0xFFFF7A8A),
+    Color(0xFFB79CFF),
+    Color(0xFF4FD6F0),
+    Color(0xFFFF8FB5),
+    Color(0xFFB8C4D0),
+)
+
 /** The web FlatLayout's tile gradients, shared by both palettes. */
 private val MenuIconColors: Map<String, Color> = mapOf(
     "dashboard" to Color(0xFF0EA5E9),           // sky-500
@@ -470,7 +485,7 @@ val DarkPalette = BrandPalette(
         Color(0xFFF08A5B),
         Color(0xFFEF6B77),
     ),
-    chartSeries = ChartSeriesColors,
+    chartSeries = ChartSeriesOnDark,
     glance = GlanceHueSet,
     // The same navy as every other mode (owner, 2026-12-07: the zone's colour
     // does not change with the mode). It was a step darker, #17405E, before.
@@ -613,4 +628,6 @@ val ModernPalette = DarkPalette.copy(
     onButtonSoft = Color(0xFFE3F2FA),
     authSheet = Color(0xFF1D5379),
     authFieldFill = Color(0xFF245E87),
+    chartSeries = ChartSeriesOnDark,
 )
+
