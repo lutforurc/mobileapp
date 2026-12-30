@@ -96,7 +96,7 @@ enum class StockSlipKind(
         reportPermission = "product.in.report.view",
         reasonsPermission = "product.in.reason.manage",
         reasonExample = "e.g. Found in stock count",
-        reasonExampleLocal = "যেমন গুদামে হিসাব করে পাওয়া গেছে",
+        reasonExampleLocal = "যেমন গুদামে হিসাব করে পাওয়া গেছে",
         byReasonTitle = "Where it came from",
         emptyRegister = "Nothing came in during this period",
         emptyGroup = "Nothing came in",

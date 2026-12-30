@@ -1,29 +1,29 @@
 {
   "trial-balance": {
-    "title": "রেওয়ামিল (Trial Balance)",
+    "title": "রেওয়ামিল (Trial Balance)",
     "module": "Reports",
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত শাখার সব হিসাবের ডেবিট ও ক্রেডিট ব্যালেন্স এক জায়গায় দেখা যায়। মোট ডেবিট আর মোট ক্রেডিট সমান হওয়া উচিত।",
+    "intro": "নির্বাচিত শাখার সব হিসাবের ডেবিট ও ক্রেডিট ব্যালেন্স এক জায়গায় দেখা যায়। মোট ডেবিট আর মোট ক্রেডিট সমান হওয়া উচিত।",
     "sections": [
-      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance (গ্রুপ) বা Trial Balance Details (খাত) নির্বাচন করুন; Standard নকশায় আগের প্রিন্টের Sl. No., Description, Opening / Movement / Closing-এর Dr ও Cr কলাম, Detailed-এ গ্রুপের নিচে ভেতরে সরানো খাত, শেষে মোটা অক্ষরে Grand Total ও নোট থাকে। Trial Balance Details-এর প্রতি পাতার Subtotal এই নকশায় নেই।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["Trial Balance মেনু দেখা যায় শুধু Roles-এ trial.balance permission থাকলে।", "Trial Balance L4 মেনু দেখা যায় শুধু Roles-এ trial.balance.l4 permission থাকলে।"] },
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance (গ্রুপ) বা Trial Balance Details (খাত) নির্বাচন করুন; Standard নকশায় আগের প্রিন্টের Sl. No., Description, Opening / Movement / Closing-এর Dr ও Cr কলাম, Detailed-এ গ্রুপের নিচে ভেতরে সরানো খাত, শেষে মোটা অক্ষরে Grand Total ও নোট থাকে। Trial Balance Details-এর প্রতি পাতার Subtotal এই নকশায় নেই।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Trial Balance মেনু দেখা যায় শুধু Roles-এ trial.balance permission থাকলে।", "Trial Balance L4 মেনু দেখা যায় শুধু Roles-এ trial.balance.l4 permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Trial Balance → Trial Balance",
         "steps": [
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
-          "Apply চাপুন।", "Opening ও Closing প্রতিটি গ্রুপ ও খাতে নিট হিসেবে এক পাশে (Dr অথবা Cr) দেখায়; Movement-এ সময়ের মোট ডেবিট ও মোট ক্রেডিট দুই পাশেই থাকে।",
-          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে গ্রুপের নাম, শিরোনাম, কলাম, নোট এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে গ্রুপের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
+          "Apply চাপুন।", "Opening ও Closing প্রতিটি গ্রুপ ও খাতে নিট হিসেবে এক পাশে (Dr অথবা Cr) দেখায়; Movement-এ সময়ের মোট ডেবিট ও মোট ক্রেডিট দুই পাশেই থাকে।",
+          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে গ্রুপের নাম, শিরোনাম, কলাম, নোট এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে গ্রুপের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
         ]
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
-          "Print — রেওয়ামিলের কাগজ বের করে।"
+          "Reset — বাছাই মুছে দেয়।",
+          "Print — রেওয়ামিলের কাগজ বের করে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। মোট ডেবিট ও ক্রেডিট না মিললে কোথাও ভুল এন্ট্রি আছে — সেটি আগে ঠিক করুন।"
       }
@@ -35,10 +35,10 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত তারিখে প্রতিষ্ঠানের সম্পদ, দায় ও মূলধন একসাথে দেখা যায়। প্রতিটি দলে Opening, Movement ও Closing আলাদা করে দেখানো হয়।",
+    "intro": "নির্বাচিত তারিখে প্রতিষ্ঠানের সম্পদ, দায় ও মূলধন একসাথে দেখা যায়। প্রতিটি দলে Opening, Movement ও Closing আলাদা করে দেখানো হয়।",
     "sections": [
-      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Balance Sheet নির্বাচন করুন; Start from-এ Balance Sheet Worksheet (Serial, Description, Opening / Movement / Closing-এর Dr ও Cr, Grand Total) বা Balance Sheet Statement (Opening ও Closing) নিন। অংশ ও গ্রুপের শিরোনাম, মোটা অক্ষরে উপ-মোট ও মোট এবং নোট আগের মতোই আসে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Balance Sheet নির্বাচন করুন; Start from-এ Balance Sheet Worksheet (Serial, Description, Opening / Movement / Closing-এর Dr ও Cr, Grand Total) বা Balance Sheet Statement (Opening ও Closing) নিন। অংশ ও গ্রুপের শিরোনাম, মোটা অক্ষরে উপ-মোট ও মোট এবং নোট আগের মতোই আসে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Balance Sheet",
@@ -46,25 +46,25 @@
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
           "Apply চাপুন।",
-          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
+          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
         ]
       },
       {
         "heading": "ফিক্সড অ্যাসেটের হিসাব",
         "steps": [
-          "Fixed Asset দলে সম্পদের মূল খরচ (Cost) দেখানো হয়।",
-          "সঞ্চিত অবচয় থাকলে তার নিচে “Less: Accumulated Depreciation” লাইনে সেটি বাদ যায়, আর “Net Fixed Asset” লাইনে অবচয় বাদ দেওয়ার পরের মূল্য থাকে।",
-          "অবচয় সাধারণত বছর-শেষের তারিখে বসে — যে তারিখ পর্যন্ত অবচয় দেওয়া হয়েছে, End Date সেই তারিখ বা তার পরে দিলেই লাইনটি দেখা যাবে।"
+          "Fixed Asset দলে সম্পদের মূল খরচ (Cost) দেখানো হয়।",
+          "সঞ্চিত অবচয় থাকলে তার নিচে “Less: Accumulated Depreciation” লাইনে সেটি বাদ যায়, আর “Net Fixed Asset” লাইনে অবচয় বাদ দেওয়ার পরের মূল্য থাকে।",
+          "অবচয় সাধারণত বছর-শেষের তারিখে বসে — যে তারিখ পর্যন্ত অবচয় দেওয়া হয়েছে, End Date সেই তারিখ বা তার পরে দিলেই লাইনটি দেখা যাবে।"
         ],
-        "warning": "সম্পদে নেট মূল্যই গোনা হয়; সঞ্চিত অবচয়কে দায় হিসেবে দেখানো হয় না।"
+        "warning": "সম্পদে নেট মূল্যই গোনা হয়; সঞ্চিত অবচয়কে দায় হিসেবে দেখানো হয় না।"
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — বাছাই মুছে দেয়।",
           "Print — উদ্বৃত্তপত্রের কাগজ বের করে।"
         ],
-        "warning": "শেষ তারিখের স্টক ও লাভ এই রিপোর্টে বড় ভূমিকা রাখে। তারিখ ভুল দিলে সম্পদ ও দায়ের মিল দেখাবে না।"
+        "warning": "শেষ তারিখের স্টক ও লাভ এই রিপোর্টে বড় ভূমিকা রাখে। তারিখ ভুল দিলে সম্পদ ও দায়ের মিল দেখাবে না।"
       }
     ]
   },
@@ -74,10 +74,10 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ের বিক্রি, ক্রয়, স্টক ও খরচ মিলিয়ে লাভ বা ক্ষতি দেখা যায়। উপরের অংশে মোট লাভ এবং নিচে খরচের তালিকা থাকে।",
+    "intro": "নির্বাচিত সময়ের বিক্রি, ক্রয়, স্টক ও খরচ মিলিয়ে লাভ বা ক্ষতি দেখা যায়। উপরের অংশে মোট লাভ এবং নিচে খরচের তালিকা থাকে।",
     "sections": [
-      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Profit & Loss Account নির্বাচন করুন; Standard নকশায় Trading Account, Cost of Goods Sold ও Net Profit or Loss Account এক টেবিলে শিরোনামসহ আসে — Particulars, ভাঙানো অঙ্কের কলাম, Debit ও Credit; Net Purchase, Gross Profit, Total-এর মতো সারি মোটা অক্ষরে, শেষে নোট।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Profit & Loss Account নির্বাচন করুন; Standard নকশায় Trading Account, Cost of Goods Sold ও Net Profit or Loss Account এক টেবিলে শিরোনামসহ আসে — Particulars, ভাঙানো অঙ্কের কলাম, Debit ও Credit; Net Purchase, Gross Profit, Total-এর মতো সারি মোটা অক্ষরে, শেষে নোট।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি বাকি মাল", "steps": ["ডেলিভারি বাকি মাল: Tiles-এ যে ইনভয়েস ডেলিভারিতে স্টক কাটে, তার মাল ইনভয়েসের তারিখেই বিক্রি ধরা হয়। ডেলিভারি বাকি থাকলেও সমাপনী মজুদে সেই মাল থাকে না, তাই তার খরচ বিক্রির মাসেই আসে। Stock Report-এ মাল গুদামে যতক্ষণ আছে ততক্ষণ দেখায়, তাই দুটোর পরিমাণ আলাদা হতে পারে; পার্থক্যটাই ডেলিভারি বাকি মাল।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Profit Loss",
@@ -85,16 +85,16 @@
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
           "Apply চাপুন।",
-          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
+          "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"
         ]
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Item — কোনো খরচের লাইনের ভিতরের হিসাব দেখায় (Debit ও Credit সহ)।",
+          "Item — কোনো খরচের লাইনের ভিতরের হিসাব দেখায় (Debit ও Credit সহ)।",
           "Print — পুরো হিসাবের কাগজ বের করে।",
           "Item Print — খোলা থাকা খরচের বিস্তারিত কাগজ বের করে।",
-          "Reset — বাছাই মুছে দেয়।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
+          "Reset — বাছাই মুছে দেয়।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। বিক্রি বা খরচের কোনো এন্ট্রি ভুল তারিখে থাকলে লাভ-ক্ষতি ভুল মাসে দেখাবে।"
       }
@@ -106,9 +106,9 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত শাখার গ্রাহকদের বাকি টাকা এই রিপোর্টে দেখা যায়। কে কত বাকি, কত দিন ধরে বাকি — তা বয়স অনুযায়ী ভাগ করেও দেখা যায়।",
+    "intro": "নির্বাচিত শাখার গ্রাহকদের বাকি টাকা এই রিপোর্টে দেখা যায়। কে কত বাকি, কত দিন ধরে বাকি — তা বয়স অনুযায়ী ভাগ করেও দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ due.list permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ due.list permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Reports → Ledger & Due → Due List",
@@ -123,8 +123,8 @@
       {
         "heading": "বাটন ও দেখার ধরন",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
-          "Ageing — বাকি কত দিন পুরনো তার ভাগ দেখায়।",
+          "Reset — বাছাই মুছে দেয়।",
+          "Ageing — বাকি কত দিন পুরনো তার ভাগ দেখায়।",
           "Rows ও Font — কাগজে কত সারি ও লেখার আকার ঠিক করে।",
           "Print — তালিকার কাগজ বের করে।"
         ],
@@ -138,9 +138,9 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি নির্দিষ্ট খাতের সব লেনদেন তারিখ ধরে দেখানো হয়, সাথে চলমান ব্যালেন্স। কোন লেনদেনের পর ব্যালেন্স কত হলো, তা এখানে মেলে।",
+    "intro": "একটি নির্দিষ্ট খাতের সব লেনদেন তারিখ ধরে দেখানো হয়, সাথে চলমান ব্যালেন্স। কোন লেনদেনের পর ব্যালেন্স কত হলো, তা এখানে মেলে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ ledger.customer permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ ledger.customer permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Reports → Ledger & Due → Ledger",
@@ -148,24 +148,24 @@
           "Select Branch থেকে শাখা নির্বাচন করুন।",
           "Select Ledger থেকে যে খাতের লেজার দেখবেন সেটি নির্বাচন করুন।",
           "Start Date ও End Date দিন।",
-          "Descending সুইচ চালু করলে নতুন লেনদেন আগে দেখায়; তখন Opening, মোট ও Closing-এর সারাংশ লাইনগুলো তালিকার উপরে চলে আসে।",
+          "Descending সুইচ চালু করলে নতুন লেনদেন আগে দেখায়; তখন Opening, মোট ও Closing-এর সারাংশ লাইনগুলো তালিকার উপরে চলে আসে।",
           "Apply চাপুন।"
         ]
       },
       {
         "heading": "সারির Approve, Remove Approval ও Edit",
         "steps": [
-          "প্রতিটি সারির শেষে Action ঘরে আইকন থাকে। লাল টিক (Approve voucher) চাপলে Approve voucher? প্রশ্ন আসে; Approve চাপলে ভাউচার অনুমোদিত হয় — সবুজ গোল টিক দেখায়, আর ভাউচারটি আর বদলানো যায় না। এর জন্য Roles-এ cashbook.approved অনুমতি লাগে।",
-          "অনুমোদিত সারির কমলা ✕ (Remove approval) চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন উঠে যায় আর ভাউচার আবার বদলানো যায়। এর জন্য remove.approval অনুমতি লাগে।",
-          "নীল পেন্সিল (Edit) চাপলে ভাউচারটি নিজের ফর্মে Edit মোডে খোলে (জার্নাল 5- হলে Journal ফর্মে); উপরে লেখা থাকে Editing voucher … — Save is now Update. বদলে Update চাপুন। বিক্রি বা ক্রয়ের চালানের সারিতে Edit সেই চালানের নিজের ফর্ম খোলে।",
-          "অনুমোদিত সারিতে Edit থাকে না; বদলানোর অনুমতি থাকলে সেখানে তালার আইকন (Approved — locked for editing) দেখায়।"
+          "প্রতিটি সারির শেষে Action ঘরে আইকন থাকে। লাল টিক (Approve voucher) চাপলে Approve voucher? প্রশ্ন আসে; Approve চাপলে ভাউচার অনুমোদিত হয় — সবুজ গোল টিক দেখায়, আর ভাউচারটি আর বদলানো যায় না। এর জন্য Roles-এ cashbook.approved অনুমতি লাগে।",
+          "অনুমোদিত সারির কমলা ✕ (Remove approval) চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন উঠে যায় আর ভাউচার আবার বদলানো যায়। এর জন্য remove.approval অনুমতি লাগে।",
+          "নীল পেন্সিল (Edit) চাপলে ভাউচারটি নিজের ফর্মে Edit মোডে খোলে (জার্নাল 5- হলে Journal ফর্মে); উপরে লেখা থাকে Editing voucher … — Save is now Update. বদলে Update চাপুন। বিক্রি বা ক্রয়ের চালানের সারিতে Edit সেই চালানের নিজের ফর্ম খোলে।",
+          "অনুমোদিত সারিতে Edit থাকে না; বদলানোর অনুমতি থাকলে সেখানে তালার আইকন (Approved — locked for editing) দেখায়।"
         ]
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Apply — বাছাই অনুযায়ী লেজার আনে।",
-          "VR NO — ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে: পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি (ডেবিট ও ক্রেডিট)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়। অ্যাপে ছাপা নেই।"
+          "Apply — বাছাই অনুযায়ী লেজার আনে।",
+          "VR NO — ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে: পণ্য থাকলে পণ্যের তালিকা, আর হিসাবের এন্ট্রি (ডেবিট ও ক্রেডিট)। Close চাপলে বা বাইরে চাপলে বন্ধ হয়। অ্যাপে ছাপা নেই।"
         ],
         "warning": "খাত না বাছলে রিপোর্ট খালি থাকবে। শাখা ভুল হলে অন্য শাখার লেনদেন দেখাবে।"
       }
@@ -177,7 +177,7 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ে কোন গ্রাহককে কী বিক্রি হয়েছে, কোন পণ্য কত দামে গেছে — তা লাইন ধরে দেখা যায়।",
+    "intro": "নির্বাচিত সময়ে কোন গ্রাহককে কী বিক্রি হয়েছে, কোন পণ্য কত দামে গেছে — তা লাইন ধরে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখার ধাপ",
@@ -188,13 +188,13 @@
           "Select Product থেকে পণ্য নির্বাচন করুন, অথবা সব পণ্যের জন্য খালি রাখুন।",
           "Start Date ও End Date দিন।",
           "Apply চাপুন।",
-          "তালিকায় Service Charge, Transportation ও TDS / VAT কলাম থাকে। Paper Layouts-এ এই শাখার জন্য লেআউট সেভ করা থাকলে কলামের ক্রম, শিরোনাম আর Product & Details-এর নিচে গাড়ির নম্বর সেই লেআউট মতো দেখায়।"
+          "তালিকায় Service Charge, Transportation ও TDS / VAT কলাম থাকে। Paper Layouts-এ এই শাখার জন্য লেআউট সেভ করা থাকলে কলামের ক্রম, শিরোনাম আর Product & Details-এর নিচে গাড়ির নম্বর সেই লেআউট মতো দেখায়।"
         ]
       },
       {
         "heading": "সারির Approve ও Edit",
         "steps": [
-          "সারির Action ঘরে লাল টিক (Approve voucher) চাপলে প্রশ্ন আসে; Approve চাপলে চালান অনুমোদিত হয় ও আর বদলানো যায় না (cashbook.approved অনুমতি লাগে)।",
+          "সারির Action ঘরে লাল টিক (Approve voucher) চাপলে প্রশ্ন আসে; Approve চাপলে চালান অনুমোদিত হয় ও আর বদলানো যায় না (cashbook.approved অনুমতি লাগে)।",
           "অনুমোদিত সারির কমলা ✕ চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন ওঠে (remove.approval অনুমতি লাগে)।",
           "পেন্সিল (Edit) চাপলে চালানটি নিজের বিক্রির ফর্মে Edit মোডে খোলে; বদলে Update চাপুন। অনুমোদিত চালান বা Credit Note-এর সারিতে Edit থাকে না। sales.edit, cash.received.edit বা cash.payment.edit অনুমতির একটি লাগে।"
         ]
@@ -202,20 +202,20 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।",
-          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
-        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। গ্রাহক বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
+        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। গ্রাহক বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
       }
     ]
   },
   "purchase-ledger": {
-    "title": "ক্রয়ের লেজার",
+    "title": "ক্রয়ের লেজার",
     "module": "Reports",
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ে কোন সরবরাহকারীর কাছ থেকে কী কেনা হয়েছে, কোন পণ্য কত দামে এসেছে — তা লাইন ধরে দেখা যায়।",
+    "intro": "নির্বাচিত সময়ে কোন সরবরাহকারীর কাছ থেকে কী কেনা হয়েছে, কোন পণ্য কত দামে এসেছে — তা লাইন ধরে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখার ধাপ",
@@ -226,24 +226,24 @@
           "Select Product থেকে পণ্য নির্বাচন করুন, অথবা সব পণ্যের জন্য খালি রাখুন।",
           "Start Date ও End Date দিন।",
           "Apply চাপুন।",
-          "তালিকায় Service Charge, Transportation ও TDS / VAT কলাম থাকে। Paper Layouts-এ এই শাখার জন্য লেআউট সেভ করা থাকলে কলামের ক্রম, শিরোনাম আর Product & Details-এর নিচে গাড়ির নম্বর সেই লেআউট মতো দেখায়। ক্রয় লেজারের ব্যালেন্সে এই খরচগুলোও যোগ হয়।"
+          "তালিকায় Service Charge, Transportation ও TDS / VAT কলাম থাকে। Paper Layouts-এ এই শাখার জন্য লেআউট সেভ করা থাকলে কলামের ক্রম, শিরোনাম আর Product & Details-এর নিচে গাড়ির নম্বর সেই লেআউট মতো দেখায়। ক্রয় লেজারের ব্যালেন্সে এই খরচগুলোও যোগ হয়।"
         ]
       },
       {
         "heading": "সারির Approve ও Edit",
         "steps": [
-          "সারির Action ঘরে লাল টিক (Approve voucher) চাপলে প্রশ্ন আসে; Approve চাপলে চালান অনুমোদিত হয় ও আর বদলানো যায় না (cashbook.approved অনুমতি লাগে)।",
+          "সারির Action ঘরে লাল টিক (Approve voucher) চাপলে প্রশ্ন আসে; Approve চাপলে চালান অনুমোদিত হয় ও আর বদলানো যায় না (cashbook.approved অনুমতি লাগে)।",
           "অনুমোদিত সারির কমলা ✕ চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন ওঠে (remove.approval অনুমতি লাগে)।",
-          "পেন্সিল (Edit) চাপলে চালানটি নিজের ক্রয়ের ফর্মে Edit মোডে খোলে; বদলে Update চাপুন। অনুমোদিত চালানে Edit থাকে না। purchase.edit, sales.edit, cash.received.edit বা cash.payment.edit অনুমতির একটি লাগে।"
+          "পেন্সিল (Edit) চাপলে চালানটি নিজের ক্রয়ের ফর্মে Edit মোডে খোলে; বদলে Update চাপুন। অনুমোদিত চালানে Edit থাকে না। purchase.edit, sales.edit, cash.received.edit বা cash.payment.edit অনুমতির একটি লাগে।"
         ]
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।",
-          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
-        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। সরবরাহকারী বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
+        "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। সরবরাহকারী বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
       }
     ]
   },
@@ -253,9 +253,9 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বিক্রি বা ক্রয়ের ফেরতের লাইনগুলো এই রিপোর্টে দেখা যায়। একই স্ক্রিন বিক্রির ফেরত ও ক্রয়ের ফেরত — দুটোর জন্যই ব্যবহার হয়।",
+    "intro": "বিক্রি বা ক্রয়ের ফেরতের লাইনগুলো এই রিপোর্টে দেখা যায়। একই স্ক্রিন বিক্রির ফেরত ও ক্রয়ের ফেরত — দুটোর জন্যই ব্যবহার হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["Sales Return Ledger মেনু দেখা যায় শুধু Roles-এ sales.return.ledger permission থাকলে।", "Purchase Return Ledger মেনু দেখা যায় শুধু Roles-এ purchase.return.ledger permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Sales Return Ledger মেনু দেখা যায় শুধু Roles-এ sales.return.ledger permission থাকলে।", "Purchase Return Ledger মেনু দেখা যায় শুধু Roles-এ purchase.return.ledger permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Reports → Purchase & Sales → Sales Return অথবা Purchase Return",
@@ -270,26 +270,26 @@
       {
         "heading": "সারির Approve ও Edit",
         "steps": [
-          "এখানে Approve নেই — ফেরতের অনুমোদন ফেরতের নিজের স্ক্রিনে হয়।",
+          "এখানে Approve নেই — ফেরতের অনুমোদন ফেরতের নিজের স্ক্রিনে হয়।",
           "পেন্সিল (Edit) চাপলে ফেরতটি Sales Return বা Purchase Return ফর্মে Edit মোডে খোলে; অনুমোদিত সারিতে Edit থাকে না।"
         ]
       },
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।"
+          "Apply — বাছাই অনুযায়ী রিপোর্ট আনে। অ্যাপে ছাপা নেই।"
         ],
-        "warning": "কোন ফেরতের লেজার খুলেছেন তা মেনু থেকে নিশ্চিত হোন — বিক্রির ফেরত আর ক্রয়ের ফেরত আলাদা খাত।"
+        "warning": "কোন ফেরতের লেজার খুলেছেন তা মেনু থেকে নিশ্চিত হোন — বিক্রির ফেরত আর ক্রয়ের ফেরত আলাদা খাত।"
       }
     ]
   },
   "ageing": {
-    "title": "বাকির বয়স (Ageing)",
+    "title": "বাকির বয়স (Ageing)",
     "module": "Reports",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "গ্রাহকের কাছে কত টাকা বাকি বা সরবরাহকারীকে কত দিতে হবে, তা কত দিন পুরনো তার ভাগে ভাগ করে দেখা যায়।",
+    "intro": "গ্রাহকের কাছে কত টাকা বাকি বা সরবরাহকারীকে কত দিতে হবে, তা কত দিন পুরনো তার ভাগে ভাগ করে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
@@ -297,17 +297,17 @@
         "steps": [
           "Which way থেকে Customers owe us বা We owe suppliers নির্বাচন করুন।",
           "As on তারিখ দিন।",
-          "Print চাপলে কাগজ বের হয়।"
+          "Print চাপলে কাগজ বের হয়।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
           "শিরোনাম What Is Owed To Us বা What We Owe হবে।",
-          "প্রথম কলামে Customer বা Supplier, তারপর Terms ও Not yet due; এরপর বয়সের ভাগগুলো, শেষে Owed।",
-          "Terms ঘরে ধরলে পরিশোধের দিন বদলানো যায়; খালি থাকলে cash ধরা হয়।"
+          "প্রথম কলামে Customer বা Supplier, তারপর Terms ও Not yet due; এরপর বয়সের ভাগগুলো, শেষে Owed।",
+          "Terms ঘরে ধরলে পরিশোধের দিন বদলানো যায়; খালি থাকলে cash ধরা হয়।"
         ],
-        "warning": "As on তারিখ ভুল হলে বয়সের ভাগ বদলে যাবে। কোন তারিখ পর্যন্ত দেখতে চান তা আগে ঠিক করুন।"
+        "warning": "As on তারিখ ভুল হলে বয়সের ভাগ বদলে যাবে। কোন তারিখ পর্যন্ত দেখতে চান তা আগে ঠিক করুন।"
       }
     ]
   },
@@ -317,7 +317,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ব্যাংক হিসাব ধরে ব্যালেন্স বা ব্যাংক ঋণের খোলা, চলাচল ও শেষের অঙ্ক দেখা যায়।",
+    "intro": "ব্যাংক হিসাব ধরে ব্যালেন্স বা ব্যাংক ঋণের খোলা, চলাচল ও শেষের অঙ্ক দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
@@ -331,10 +331,10 @@
         "heading": "ফল ও প্রিন্ট",
         "steps": [
           "Bank Balance-এ Balance ও Overdraft, Bank Loan-এ Advance ও Outstanding কলাম থাকে।",
-          "Opening, Movement (Received/Payment) ও Closing পাশাপাশি দেখা যায়।",
-          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
+          "Opening, Movement (Received/Payment) ও Closing পাশাপাশি দেখা যায়।",
+          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
         ],
-        "warning": "Report Type ভুল বাছলে অন্য হিসাব দেখাবে — Balance আর Loan এক নয়।"
+        "warning": "Report Type ভুল বাছলে অন্য হিসাব দেখাবে — Balance আর Loan এক নয়।"
       }
     ]
   },
@@ -344,9 +344,9 @@
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "দিনের ক্যাশ আয় এক দিকে, ব্যয় অন্য দিকে সাজিয়ে দিনের হিসাব মেলানো হয়।",
+    "intro": "দিনের ক্যাশ আয় এক দিকে, ব্যয় অন্য দিকে সাজিয়ে দিনের হিসাব মেলানো হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ daily.accounts.book permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ daily.accounts.book permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "Reports → Cash & Bank → Daily Account Book",
@@ -357,14 +357,14 @@
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
           "শুরুতে Opening Balance; তারপর RECEIPT ও PAYMENT দুই ভাগে Description ও Amount।",
-          "নিচে Total Receipt Amount, Total Payment Amount ও Closing Balance দেখা যায়।",
-          "Production Sales, Production Purchase ও Production Sales Return সাধারণ বিক্রি, ক্রয় ও ফেরতের ভাগেই দেখায়: নগদ হলে CASH SALES / CASH PURCHASE-এ, বাকি হলে Today Due Sales / Today Due Purchase-এ।",
+          "নিচে Total Receipt Amount, Total Payment Amount ও Closing Balance দেখা যায়।",
+          "Production Sales, Production Purchase ও Production Sales Return সাধারণ বিক্রি, ক্রয় ও ফেরতের ভাগেই দেখায়: নগদ হলে CASH SALES / CASH PURCHASE-এ, বাকি হলে Today Due Sales / Today Due Purchase-এ।",
           "Closing Bank Balance, Mobile Bank Balance, Closing Receivable ও Closing Payable-ও থাকে।",
           "Rows ও Font ঠিক করে Print চাপুন।",
-          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "একই দিনে দুবার Apply করলে ফল একই থাকবে; তারিখের পরিসর বদলালে অঙ্ক বদলাবে।"
       }
@@ -376,24 +376,24 @@
     "updated": "19/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত তারিখে প্রতিটি পণ্যের হাতে থাকা পরিমাণ, দর ও মোট মূল্য ব্র্যান্ড, গ্রুপ ও ক্যাটাগরি ধরে দেখা যায়।",
+    "intro": "নির্বাচিত তারিখে প্রতিটি পণ্যের হাতে থাকা পরিমাণ, দর ও মোট মূল্য ব্র্যান্ড, গ্রুপ ও ক্যাটাগরি ধরে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "Reports → Stock → Stock Details",
         "steps": [
-          "Branch এখন নিজের শাখা থেকেই আসে; আলাদা করে বাছতে হয় না।",
-          "Brand, Group, Category ও Product দিয়ে ফল ছোট করুন; Search-এ পণ্যের নাম বা কোড লিখুন।",
-          "ফিল্টারগুলো সমান প্রস্থে পুরো প্রস্থ জুড়ে সাজানো — ঠিক Product Stock-এর মত। ফিল্টার মেনু চালু থাকলে আগে ফিল্টার আইকনে চাপুন।",
+          "Branch এখন নিজের শাখা থেকেই আসে; আলাদা করে বাছতে হয় না।",
+          "Brand, Group, Category ও Product দিয়ে ফল ছোট করুন; Search-এ পণ্যের নাম বা কোড লিখুন।",
+          "ফিল্টারগুলো সমান প্রস্থে পুরো প্রস্থ জুড়ে সাজানো — ঠিক Product Stock-এর মত। ফিল্টার মেনু চালু থাকলে আগে ফিল্টার আইকনে চাপুন।",
           "Start Date ও End Date দিন, Apply চাপুন।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "Product Name, Unit, Stock Qty, Rate (Tk.) ও Total (Tk.) দেখা যায়।",
+          "Product Name, Unit, Stock Qty, Rate (Tk.) ও Total (Tk.) দেখা যায়।",
           "গ্রুপ ও ক্যাটাগরির শেষে Total Tk. সারি থাকে।",
-          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
+          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
         ],
         "warning": "তারিখ ভুল হলে স্টক ও মূল্য ভুল হবে। মাস শেষের স্টক দেখতে মাসের শেষ তারিখ দিন।"
       }
@@ -405,26 +405,26 @@
     "updated": "19/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি পণ্যের খোলা স্টক, ভেতরে আসা, বাইরে যাওয়া ও শেষের ব্যালেন্স একসাথে দেখা যায়।",
+    "intro": "প্রতিটি পণ্যের খোলা স্টক, ভেতরে আসা, বাইরে যাওয়া ও শেষের ব্যালেন্স একসাথে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "Reports → Stock → Product Stock",
         "steps": [
           "Branch নিজের শাখা থেকেই আসে; Brand, Group, Category ও Product নির্বাচন করুন বা খালি রাখুন।",
-          "ফিল্টারগুলো সমান প্রস্থে পুরো প্রস্থ জুড়ে সাজানো। ফিল্টার মেনু চালু থাকলে আগে ফিল্টার আইকনে চাপুন।",
+          "ফিল্টারগুলো সমান প্রস্থে পুরো প্রস্থ জুড়ে সাজানো। ফিল্টার মেনু চালু থাকলে আগে ফিল্টার আইকনে চাপুন।",
           "Search-এ পণ্যের নাম বা কোড লিখুন।",
           "Start Date ও End Date দিন, Apply চাপুন।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "Product Name, Unit, Opening, Stock In, Stock Out ও Balance দেখা যায়।",
-          "ঋণাত্মক Balance লাল রঙে দেখায়।",
+          "Product Name, Unit, Opening, Stock In, Stock Out ও Balance দেখা যায়।",
+          "ঋণাত্মক Balance লাল রঙে দেখায়।",
           "Rows ও Font ঠিক করে Print চাপুন।"
         ],
-        "warning": "Balance ঋণাত্মক মানে বইয়ে বাইরে যাওয়া বেশি দেখানো হয়েছে — বিক্রি বা নষ্টের এন্ট্রি মিলিয়ে দেখুন।"
+        "warning": "Balance ঋণাত্মক মানে বইয়ে বাইরে যাওয়া বেশি দেখানো হয়েছে — বিক্রি বা নষ্টের এন্ট্রি মিলিয়ে দেখুন।"
       }
     ]
   },
@@ -434,7 +434,7 @@
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মাস ধরে কোন ধরনের কত ভাউচার লেখা হলো, কত বাতিল হলো এবং টাকার মোট কত — তা এক জায়গায় দেখা যায়।",
+    "intro": "মাস ধরে কোন ধরনের কত ভাউচার লেখা হলো, কত বাতিল হলো এবং টাকার মোট কত — তা এক জায়গায় দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
@@ -445,14 +445,14 @@
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "Particulars, Total Vouchers, Total Purchase Qty, Total Sales Qty, Total Received, Total Payment, Total Amount ও (cancelled) দেখা যায়।",
+          "Particulars, Total Vouchers, Total Purchase Qty, Total Sales Qty, Total Received, Total Payment, Total Amount ও (cancelled) দেখা যায়।",
           "যে মাসে চাপ দিলে ওই মাসের ভাউচারগুলো Date, Voucher#, Received, Payment ও Amount সহ খোলে।",
-          "Print চাপলে রেজিস্টার ছাপা হয়; Reset বাছাই মুছে দেয়।",
-          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "Print চাপলে রেজিস্টার ছাপা হয়; Reset বাছাই মুছে দেয়।",
+          "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
-        "warning": "বাতিল ভাউচার (cancelled) আলাদা গোনা হয় — মোট ভাউচারের সঙ্গে মিলিয়ে দেখুন।"
+        "warning": "বাতিল ভাউচার (cancelled) আলাদা গোনা হয় — মোট ভাউচারের সঙ্গে মিলিয়ে দেখুন।"
       }
     ]
   },
@@ -462,9 +462,9 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ে কোথা থেকে টাকা এসেছে আর কোথায় গেছে, তা ভাগ করে দেখায়। ব্যাংক ও নগদ দুটোরই চলাচল এতে ধরা পড়ে।",
+    "intro": "নির্বাচিত সময়ে কোথা থেকে টাকা এসেছে আর কোথায় গেছে, তা ভাগ করে দেখায়। ব্যাংক ও নগদ দুটোরই চলাচল এতে ধরা পড়ে।",
     "sections": [
-      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Cash Flow Statement নির্বাচন করুন; Standard নকশায় পদ্ধতি, শাখা ও সময়, Particulars ও Amount কলাম, কার্যক্রমের শিরোনাম ও মোট মোটা অক্ষরে এবং নিচের তিনটি টীকা আগের মতোই থাকে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "নিজের নকশায় প্রিন্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Cash Flow Statement নির্বাচন করুন; Standard নকশায় পদ্ধতি, শাখা ও সময়, Particulars ও Amount কলাম, কার্যক্রমের শিরোনাম ও মোট মোটা অক্ষরে এবং নিচের তিনটি টীকা আগের মতোই থাকে।", "সাজিয়ে Save করুন — এই রিপোর্টের Print তখন সেই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
       {
         "heading": "রিপোর্ট দেখার ধাপ",
         "menu": "Financial Report → Final Accounts → Cash Flow Statement",
@@ -477,9 +477,9 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
-          "Print (প্রিন্ট) — কাগজ বা PDF বের করে; পাশের ঘরে লেখার আকার বদলানো যায়।",
-          "Excel — রিপোর্টটি Excel ফাইলে নামায়।"
+          "Reset — বাছাই মুছে দেয়।",
+          "Print (প্রিন্ট) — কাগজ বা PDF বের করে; পাশের ঘরে লেখার আকার বদলানো যায়।",
+          "Excel — রিপোর্টটি Excel ফাইলে নামায়।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। শাখা ভুল হলে অন্য শাখার টাকার চলাচল দেখাবে।"
       }
@@ -494,22 +494,22 @@
     "intro": "কোন তারিখের মধ্যে কে কোন ভাউচার, গ্রাহক বা পণ্য বদলেছেন — তৈরি, সম্পাদনা, মোছা বা অনুমোদন — তার তালিকা।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "VR Settings → Audit → Audit Trail", "steps": ["From ও To দিন।", "Who, What (Created/Edited/Deleted/Approved/Approval removed) ও Where (Vouchers/Customers/Products) নির্বাচন করুন।", "Voucher / Customer / Product ঘরে নির্দিষ্টটি খুঁজুন।"] },
-      { "heading": "ফল পড়া", "steps": ["When, Who, What, Voucher / Customer / Product ও What changed দেখা যায়।", "কোনো সারিতে শুধু কে ও কখন থাকে — সেটি ভাউচার থেকে পাওয়া, ইতিহাসে নয়।"] },
-      { "heading": "যা মনে রাখবেন", "warning": "পুরনো কিছু বদল এই তালিকায় না-ও থাকতে পারে; ভাউচার থেকে পাওয়া সারিগুলো আলাদা করে চেনা যায়।" }
+      { "heading": "ফল পড়া", "steps": ["When, Who, What, Voucher / Customer / Product ও What changed দেখা যায়।", "কোনো সারিতে শুধু কে ও কখন থাকে — সেটি ভাউচার থেকে পাওয়া, ইতিহাসে নয়।"] },
+      { "heading": "যা মনে রাখবেন", "warning": "পুরনো কিছু বদল এই তালিকায় না-ও থাকতে পারে; ভাউচার থেকে পাওয়া সারিগুলো আলাদা করে চেনা যায়।" }
     ]
   },
   "branch-movement-report": {
-    "title": "শাখা আসা-যাওয়ার রিপোর্ট",
+    "title": "শাখা আসা-যাওয়ার রিপোর্ট",
     "module": "Reports",
     "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক শাখা থেকে অন্যটিতে কী গেল বা কী এলো, পণ্য ধরে দেখা যায়। Receive Report আসা মাল দেখায়, Transfer Report পাঠানো মাল দেখায়।",
+    "intro": "এক শাখা থেকে অন্যটিতে কী গেল বা কী এলো, পণ্য ধরে দেখা যায়। Receive Report আসা মাল দেখায়, Transfer Report পাঠানো মাল দেখায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["Branch Receive (Receive Report) মেনু দেখা যায় শুধু Roles-এ branch.received.report.view permission থাকলে।", "Branch Transfer (Issue Report) মেনু দেখা যায় শুধু Roles-এ branch.transfer.create permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Receive / Branch Transfer", "steps": ["Receive Report-এ Receive Branch, Transfer Report-এ Select Branch নির্বাচন করুন।", "Start Date ও End Date দিন; Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Transfer (Issue) Report বা Branch Receive Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "শাখা ভুল বাছলে অন্য শাখার আসা-যাওয়া দেখাবে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["Branch Receive (Receive Report) মেনু দেখা যায় শুধু Roles-এ branch.received.report.view permission থাকলে।", "Branch Transfer (Issue Report) মেনু দেখা যায় শুধু Roles-এ branch.transfer.create permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Receive / Branch Transfer", "steps": ["Receive Report-এ Receive Branch, Transfer Report-এ Select Branch নির্বাচন করুন।", "Start Date ও End Date দিন; Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Transfer (Issue) Report বা Branch Receive Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "শাখা ভুল বাছলে অন্য শাখার আসা-যাওয়া দেখাবে।" }
     ]
   },
   "branch-voucher-lists": {
@@ -518,12 +518,12 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখায় আসা ও পাঠানো মালের ভাউচারগুলো আলাদা তালিকায় দেখা যায়; প্রতিটি সারি থেকে কাগজ ছাপা বা কাজ করা যায়।",
+    "intro": "শাখায় আসা ও পাঠানো মালের ভাউচারগুলো আলাদা তালিকায় দেখা যায়; প্রতিটি সারি থেকে কাগজ ছাপা বা কাজ করা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["Receive List মেনু দেখা যায় শুধু Roles-এ branch.received.list.view permission থাকলে।", "Transfer List মেনু দেখা যায় শুধু Roles-এ branch.issue.list.view permission থাকলে।"] },
-      { "heading": "তালিকা দেখা", "menu": "Branch Transfer → Transfer → Transfer List / Receive List", "steps": ["Search voucher, challan, product or date বক্সে লিখে খুঁজুন; Status থেকে All Status বা একটি অবস্থা বাছুন।", "প্রতিটি চালানে ভাউচার, তারিখ, কোন শাখা থেকে কোন শাখায় (From → To) আর অবস্থা দেখা যায়: In Transit কমলা, Fully Received সবুজ, Mismatch Found লাল।", "Issued vs received চাপলে পাঠানো আর পাওয়া মাল পাশাপাশি দেখায় (Issued, Rcv, Dmg, Short, Diff); Hide issued vs received চাপলে বন্ধ হয়।"] },
-      { "heading": "Edit, Delete ও Receive", "steps": ["Edit — যে শাখা মাল পাঠিয়েছে, চালান In Transit থাকা পর্যন্ত Transfer List-এ Edit দেখায়; চাপলে Branch Issue ফর্ম Edit মোডে খোলে (From শাখা বদলানো যায় না)। বদলে Update চাপুন।", "Delete — পাঠানো শাখার নিজের চালানে Delete থাকে; Delete this transfer? প্রশ্নে Delete চাপলে মোছা হয়।", "Receive — যে শাখায় মাল যাচ্ছে, চালান In Transit থাকলে Transfer List-এ Receive দেখায়; চাপলে Branch Receive ফর্ম চালানের মাল বসানো অবস্থায় খোলে। Quantity, Damaged ও Short মিলিয়ে Save করুন।", "Edit বা Receive থেকে ফিরলে তালিকা নিজে থেকে নতুন করে আসে।"] },
-      { "heading": "সতর্কতা", "warning": "Receive করলে মাল গ্রহণের হিসাব বসে — আগে মাল বুঝে নিন। কিছু মাল গ্রহণ হয়ে গেলে আর Edit করা যায় না। অ্যাপে চালান ছাপা নেই।" }
+      { "heading": "কে দেখতে পায়", "steps": ["Receive List মেনু দেখা যায় শুধু Roles-এ branch.received.list.view permission থাকলে।", "Transfer List মেনু দেখা যায় শুধু Roles-এ branch.issue.list.view permission থাকলে।"] },
+      { "heading": "তালিকা দেখা", "menu": "Branch Transfer → Transfer → Transfer List / Receive List", "steps": ["Search voucher, challan, product or date বক্সে লিখে খুঁজুন; Status থেকে All Status বা একটি অবস্থা বাছুন।", "প্রতিটি চালানে ভাউচার, তারিখ, কোন শাখা থেকে কোন শাখায় (From → To) আর অবস্থা দেখা যায়: In Transit কমলা, Fully Received সবুজ, Mismatch Found লাল।", "Issued vs received চাপলে পাঠানো আর পাওয়া মাল পাশাপাশি দেখায় (Issued, Rcv, Dmg, Short, Diff); Hide issued vs received চাপলে বন্ধ হয়।"] },
+      { "heading": "Edit, Delete ও Receive", "steps": ["Edit — যে শাখা মাল পাঠিয়েছে, চালান In Transit থাকা পর্যন্ত Transfer List-এ Edit দেখায়; চাপলে Branch Issue ফর্ম Edit মোডে খোলে (From শাখা বদলানো যায় না)। বদলে Update চাপুন।", "Delete — পাঠানো শাখার নিজের চালানে Delete থাকে; Delete this transfer? প্রশ্নে Delete চাপলে মোছা হয়।", "Receive — যে শাখায় মাল যাচ্ছে, চালান In Transit থাকলে Transfer List-এ Receive দেখায়; চাপলে Branch Receive ফর্ম চালানের মাল বসানো অবস্থায় খোলে। Quantity, Damaged ও Short মিলিয়ে Save করুন।", "Edit বা Receive থেকে ফিরলে তালিকা নিজে থেকে নতুন করে আসে।"] },
+      { "heading": "সতর্কতা", "warning": "Receive করলে মাল গ্রহণের হিসাব বসে — আগে মাল বুঝে নিন। কিছু মাল গ্রহণ হয়ে গেলে আর Edit করা যায় না। অ্যাপে চালান ছাপা নেই।" }
     ]
   },
   "branch-stock-report": {
@@ -532,12 +532,12 @@
     "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি পণ্যের স্টক সব শাখায় পাশাপাশি দেখা যায় — খোলা, প্রতি শাখার ব্যালেন্স, মোট, নষ্ট ও ঘাটতি।",
+    "intro": "প্রতিটি পণ্যের স্টক সব শাখায় পাশাপাশি দেখা যায় — খোলা, প্রতি শাখার ব্যালেন্স, মোট, নষ্ট ও ঘাটতি।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ branch.stock.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Stock", "steps": ["Select Branch, Start Date ও End Date দিন।", "Brand, Category ও Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Stock Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। নকশায় শাখার কলাম ৮টি পর্যন্ত — Branch column 1, 2, 3… কলামের মাথায় শাখার নাম বসে; কোম্পানির শাখা যতগুলো, ততগুলো কলাম রাখুন।"] },
-      { "heading": "সতর্কতা", "warning": "Short মানে হিসাবে ঘাটতি — কোন শাখায় তা দেখে সংশ্লিষ্ট এন্ট্রি মিলিয়ে নিন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ branch.stock.view permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Stock", "steps": ["Select Branch, Start Date ও End Date দিন।", "Brand, Category ও Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Stock Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। নকশায় শাখার কলাম ৮টি পর্যন্ত — Branch column 1, 2, 3… কলামের মাথায় শাখার নাম বসে; কোম্পানির শাখা যতগুলো, ততগুলো কলাম রাখুন।"] },
+      { "heading": "সতর্কতা", "warning": "Short মানে হিসাবে ঘাটতি — কোন শাখায় তা দেখে সংশ্লিষ্ট এন্ট্রি মিলিয়ে নিন।" }
     ]
   },
   "business-summary": {
@@ -546,24 +546,24 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মাস ধরে সম্পদ, দায় ও মূলধনের খোলা ও শেষের অঙ্ক দেখা যায়; প্রতিটি দল খুলে তার হিসাবগুলোও দেখা যায়।",
+    "intro": "মাস ধরে সম্পদ, দায় ও মূলধনের খোলা ও শেষের অঙ্ক দেখা যায়; প্রতিটি দল খুলে তার হিসাবগুলোও দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Final Accounts → Business Summary", "steps": ["Select Branch, Start Month ও End Month নির্বাচন করুন।", "Apply চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"] },
-      { "heading": "ফল পড়া", "steps": ["Assets, Liabilities ও Equity ভাগে প্রথম মাসের নিচে Opening ও Closing, পরের প্রতিটি মাসের নিচে শুধু Closing থাকে — পরের মাসের Opening আগের মাসের Closing-ই, তাই আলাদা করে দেখানো হয় না।", "Total Assets, Total Liabilities, Total Equity ও Difference দেখা যায়।", "দলের নামে চাপলে তার হিসাবগুলো খোলে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Business Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Final Accounts → Business Summary", "steps": ["Select Branch, Start Month ও End Month নির্বাচন করুন।", "Apply চাপুন।", "কোম্পানিতে বাংলা চালু থাকলে ও স্ক্রিন বাংলায় থাকলে খাতের নাম, রিপোর্টের শিরোনাম, কলাম ও মোটের লেবেল এবং সব সংখ্যা ও তারিখ বাংলা অঙ্কে দেখায় (প্রিন্টেও); যে খাতের বাংলা নাম নেই সেটি ইংরেজিতেই আসে।"] },
+      { "heading": "ফল পড়া", "steps": ["Assets, Liabilities ও Equity ভাগে প্রথম মাসের নিচে Opening ও Closing, পরের প্রতিটি মাসের নিচে শুধু Closing থাকে — পরের মাসের Opening আগের মাসের Closing-ই, তাই আলাদা করে দেখানো হয় না।", "Total Assets, Total Liabilities, Total Equity ও Difference দেখা যায়।", "দলের নামে চাপলে তার হিসাবগুলো খোলে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Business Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "Difference শূন্য না হলে কোনো হিসাব মিলছে না — আগে সেটি খুঁজুন।" }
     ]
   },
   "cash-bank-received-payment": {
-    "title": "ক্যাশ ও ব্যাংক আদায়-পরিশোধ",
+    "title": "ক্যাশ ও ব্যাংক আদায়-পরিশোধ",
     "module": "Reports",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "হিসাব ধরে ক্যাশ ও ব্যাংকে কত টাকা এসেছে ও গেছে, সাথে ব্যাংকভিত্তিক আলাদা তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cash.bank.summery permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cash.bank.summery permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Cash & Bank → Cash & Bank Summary", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Account Name, Cash Details (Received/Payment) ও Bank Details (Received/Payment) দেখা যায়।", "নিচে Total ও Balance সারি।", "Bank-wise Details-এ প্রতিটি ব্যাংকের Received, Payment ও Balance থাকে।", "Print কাগজ বের করে; Reset বাছাই মুছে দেয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Account Name, Cash Details (Received/Payment) ও Bank Details (Received/Payment) দেখা যায়।", "নিচে Total ও Balance সারি।", "Bank-wise Details-এ প্রতিটি ব্যাংকের Received, Payment ও Balance থাকে।", "Print কাগজ বের করে; Reset বাছাই মুছে দেয়।"] },
       { "heading": "সতর্কতা", "warning": "শুরুর তারিখ শেষের তারিখের পরে দিলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -576,24 +576,24 @@
     "intro": "ক্যাশের পাশে ব্যাংক কলাম রেখে ভাউচারের প্রতিটি হেড আলাদা সারিতে, নিজের টাকাসহ — শুরুতে Balance B/D, শেষে দুই কলামের ব্যালেন্স।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Cash & Bank → Cash & Bank Book", "steps": ["Select Branch, Start Date ও End Date দিন।", "Bank Account নির্বাচন করুন, নাহলে Every bank account রাখুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Date, Voucher#, Description, Receive (Cash/Bank) ও Payment (Cash/Bank) দেখা যায়।", "এক ভাউচারে কয়েকটি হেড থাকলে প্রতিটি হেড আলাদা সারিতে নিজের টাকাসহ আসে, ভাউচার নম্বর প্রতি সারিতে থাকে (যেমন Room Rent 1,000 ও VAT Payable 150)। ক্যাশ থেকে ব্যাংকে টাকা নেওয়া (Contra) এক সারিতেই থাকে।", "নিচে Balance C/D ও Total সারি।"] },
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ bankbook.view permission থাকলে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
-      { "heading": "সারির Approve, Remove Approval ও Edit", "steps": ["প্রতিটি সারির শেষে Action ঘরে আইকন থাকে। লাল টিক (Approve voucher) চাপলে Approve voucher? প্রশ্ন আসে; Approve চাপলে ভাউচার অনুমোদিত হয় — সবুজ গোল টিক দেখায়, আর ভাউচারটি আর বদলানো যায় না। এর জন্য Roles-এ cashbook.approved অনুমতি লাগে।", "অনুমোদিত সারির কমলা ✕ (Remove approval) চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন উঠে যায় আর ভাউচার আবার বদলানো যায়। এর জন্য remove.approval অনুমতি লাগে।", "নীল পেন্সিল (Edit) চাপলে ভাউচারটি নিজের ফর্মে Edit মোডে খোলে (জার্নাল 5- হলে Journal ফর্মে); উপরে লেখা থাকে Editing voucher … — Save is now Update. বদলে Update চাপুন।", "অনুমোদিত সারিতে Edit থাকে না; বদলানোর অনুমতি থাকলে সেখানে তালার আইকন (Approved — locked for editing) দেখায়।"] },
+      { "heading": "ফল পড়া", "steps": ["Date, Voucher#, Description, Receive (Cash/Bank) ও Payment (Cash/Bank) দেখা যায়।", "এক ভাউচারে কয়েকটি হেড থাকলে প্রতিটি হেড আলাদা সারিতে নিজের টাকাসহ আসে, ভাউচার নম্বর প্রতি সারিতে থাকে (যেমন Room Rent 1,000 ও VAT Payable 150)। ক্যাশ থেকে ব্যাংকে টাকা নেওয়া (Contra) এক সারিতেই থাকে।", "নিচে Balance C/D ও Total সারি।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ bankbook.view permission থাকলে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "সারির Approve, Remove Approval ও Edit", "steps": ["প্রতিটি সারির শেষে Action ঘরে আইকন থাকে। লাল টিক (Approve voucher) চাপলে Approve voucher? প্রশ্ন আসে; Approve চাপলে ভাউচার অনুমোদিত হয় — সবুজ গোল টিক দেখায়, আর ভাউচারটি আর বদলানো যায় না। এর জন্য Roles-এ cashbook.approved অনুমতি লাগে।", "অনুমোদিত সারির কমলা ✕ (Remove approval) চাপলে Remove approval? প্রশ্ন আসে; Remove চাপলে অনুমোদন উঠে যায় আর ভাউচার আবার বদলানো যায়। এর জন্য remove.approval অনুমতি লাগে।", "নীল পেন্সিল (Edit) চাপলে ভাউচারটি নিজের ফর্মে Edit মোডে খোলে (জার্নাল 5- হলে Journal ফর্মে); উপরে লেখা থাকে Editing voucher … — Save is now Update. বদলে Update চাপুন।", "অনুমোদিত সারিতে Edit থাকে না; বদলানোর অনুমতি থাকলে সেখানে তালার আইকন (Approved — locked for editing) দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "ডেবিট ও ক্রেডিট মিলছে না বলে লাল বার্তা এলে হিসাব থেকে কাজ করবেন না — আগে পার্থক্যটি ঠিক করুন।" }
     ]
   },
   "cat-wise-in-out": {
-    "title": "ক্যাটাগরি ধরে স্টক আসা-যাওয়া",
+    "title": "ক্যাটাগরি ধরে স্টক আসা-যাওয়া",
     "module": "Reports",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সময়ে কোন ক্যাটাগরির কোন পণ্য কত পরিমাণে ঢুকল বা বের হলো, তা দেখা যায়।",
+    "intro": "নির্বাচিত সময়ে কোন ক্যাটাগরির কোন পণ্য কত পরিমাণে ঢুকল বা বের হলো, তা দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out.catwise permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out.catwise permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Cat-wise In/Out", "steps": ["Branch, Category, Report Type ও Start/End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Product Name, Brand Name / Manufacturer ও Quantity (এককসহ) দেখা যায়।", "নিচে Grand Total।", "Rows ও Font ঠিক করে Print চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "Report Type না বাছলে কোন দিকের (আসা না যাওয়া) হিসাব দেখাবে তা নিশ্চিত নয়।" }
+      { "heading": "ফল পড়া", "steps": ["Product Name, Brand Name / Manufacturer ও Quantity (এককসহ) দেখা যায়।", "নিচে Grand Total।", "Rows ও Font ঠিক করে Print চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "Report Type না বাছলে কোন দিকের (আসা না যাওয়া) হিসাব দেখাবে তা নিশ্চিত নয়।" }
     ]
   },
   "connected-member": {
@@ -602,10 +602,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রকল্পের কর্মকর্তা বা এলাকা ধরে কত সদস্য সংযুক্ত এবং কত টাকা আদায় হয়েছে, তা দেখা যায়।",
+    "intro": "প্রকল্পের কর্মকর্তা বা এলাকা ধরে কত সদস্য সংযুক্ত এবং কত টাকা আদায় হয়েছে, তা দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Installment & Somity → Connected Member", "steps": ["Select Project, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Area, Pay Member, GT Member, Collection, DP (Coll), DP + Coll, Salary, Outstanding ও Overview দেখা যায়।", "+ / − চাপলে দলের ভিতরের সারি খোলে।", "Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Area, Pay Member, GT Member, Collection, DP (Coll), DP + Coll, Salary, Outstanding ও Overview দেখা যায়।", "+ / − চাপলে দলের ভিতরের সারি খোলে।", "Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "প্রকল্প ভুল বাছলে অন্য প্রকল্পের সদস্য দেখাবে।" }
     ]
   },
@@ -615,11 +615,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি বিক্রির লাইন গ্রাহক → ব্র্যান্ড → গ্রুপ → ক্যাটাগরি → পণ্য ধরে সাজিয়ে দেখানো হয়, শেষে মোট।",
+    "intro": "প্রতিটি বিক্রির লাইন গ্রাহক → ব্র্যান্ড → গ্রুপ → ক্যাটাগরি → পণ্য ধরে সাজিয়ে দেখানো হয়, শেষে মোট।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.sales.report permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Customer Sales", "steps": ["Branch ও Customer নির্বাচন করুন।", "Brand, Group, Category ও Product দিয়ে ছোট করুন।", "From Date ও To Date দিয়ে Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Brand, Group, Category, Product, Qty, Rate ও Amount দেখা যায়।", "প্রতিটি ইনভয়েসের শুরুতে Invoice, Date ও Memo No. থাকে।", "নিচে Grand Total।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ customer.sales.report permission থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Customer Sales", "steps": ["Branch ও Customer নির্বাচন করুন।", "Brand, Group, Category ও Product দিয়ে ছোট করুন।", "From Date ও To Date দিয়ে Apply চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Brand, Group, Category, Product, Qty, Rate ও Amount দেখা যায়।", "প্রতিটি ইনভয়েসের শুরুতে Invoice, Date ও Memo No. থাকে।", "নিচে Grand Total।"] },
       { "heading": "সতর্কতা", "warning": "গ্রাহক না বাছলে সব গ্রাহকের বিক্রি আসবে; ভুল তারিখে অঙ্ক বদলাবে।" }
     ]
   },
@@ -629,11 +629,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি পোস্টিং তারিখের ডেবিট, ক্রেডিট এবং ক্রমবর্ধমান মোট ও ব্যালেন্স দেখা যায়।",
+    "intro": "প্রতিটি পোস্টিং তারিখের ডেবিট, ক্রেডিট এবং ক্রমবর্ধমান মোট ও ব্যালেন্স দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Cash & Bank → Datewise Cash Total", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Vr Date, Debit, Credit, Cum. Debit, Cum. Credit ও Balance দেখা যায়।", "শুরুতে Opening ও শেষে Range Total সারি থাকে।", "Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "Cum. Debit ও Cum. Credit আগের দিনগুলোর সাথে যোগ হয় — তারিখের শুরু ঠিক না হলে সংখ্যা বদলাবে।" }
+      { "heading": "ফল পড়া", "steps": ["Vr Date, Debit, Credit, Cum. Debit, Cum. Credit ও Balance দেখা যায়।", "শুরুতে Opening ও শেষে Range Total সারি থাকে।", "Print কাগজ বের করে।"] },
+      { "heading": "সতর্কতা", "warning": "Cum. Debit ও Cum. Credit আগের দিনগুলোর সাথে যোগ হয় — তারিখের শুরু ঠিক না হলে সংখ্যা বদলাবে।" }
     ]
   },
   "delivery-report": {
@@ -642,12 +642,12 @@
     "updated": "06/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোন বিক্রির ইনভয়েস কতটা ডেলিভারি হয়েছে এবং কত বাকি, তা দেখা যায়।",
+    "intro": "কোন বিক্রির ইনভয়েস কতটা ডেলিভারি হয়েছে এবং কত বাকি, তা দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.report.view permission থাকলে এবং শাখায় Deduct stock on delivery চালু থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Delivery Report", "steps": ["From ও To দিন। ডেলিভারি ড্যাশবোর্ড থেকে এলে সেখানকার তারিখ ও শাখা নিয়েই খোলে; সরাসরি মেনু থেকে খুললে শুধু নিজের শাখার ইনভয়েস দেখায়।", "Status (Complete/Partial/Not delivered/Closed) ও Invoices (Delivery invoices/All invoices) নির্বাচন করুন।", "Search চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Invoice No, Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status দেখা যায়। Cancelled হলো কাস্টমার নেবেন না বলে বাতিল করা পরিমাণ; Pending = Ordered − Delivered − Cancelled।", "যে ইনভয়েসের আর কিছু পাঠানোর বাকি নেই এবং কিছু পরিমাণ বাতিল হয়েছে, তার Status হয় Closed (rest cancelled)। Status ফিল্টারেও এটি নির্বাচন করা যায়।","উপরে Complete, Partial ও Not delivered সংখ্যা থাকে; নিচে Total।", "Print ও Reset আছে।", "প্রিন্ট চাপলে স্ক্রিনের তালিকাটাই ছাপা হয়; Rows ও Font বাক্সে প্রতি পাতার সারি ও লেখার সাইজ দিন। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Delivery Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "All invoices নির্বাচন করলে যেসব ইনভয়েস নিজেই স্টক কেটেছে সেগুলোও আসবে। একবারে প্রথম ৫০০টি ইনভয়েস দেখায়; তার বেশি হলে নোট আসবে — তারিখের পরিসর ছোট করুন।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ delivery.report.view permission থাকলে এবং শাখায় Deduct stock on delivery চালু থাকলে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Delivery Report", "steps": ["From ও To দিন। ডেলিভারি ড্যাশবোর্ড থেকে এলে সেখানকার তারিখ ও শাখা নিয়েই খোলে; সরাসরি মেনু থেকে খুললে শুধু নিজের শাখার ইনভয়েস দেখায়।", "Status (Complete/Partial/Not delivered/Closed) ও Invoices (Delivery invoices/All invoices) নির্বাচন করুন।", "Search চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Invoice No, Date, Customer, Ordered, Delivered, Cancelled, Pending ও Status দেখা যায়। Cancelled হলো কাস্টমার নেবেন না বলে বাতিল করা পরিমাণ; Pending = Ordered − Delivered − Cancelled।", "যে ইনভয়েসের আর কিছু পাঠানোর বাকি নেই এবং কিছু পরিমাণ বাতিল হয়েছে, তার Status হয় Closed (rest cancelled)। Status ফিল্টারেও এটি নির্বাচন করা যায়।","উপরে Complete, Partial ও Not delivered সংখ্যা থাকে; নিচে Total।", "Print ও Reset আছে।", "প্রিন্ট চাপলে স্ক্রিনের তালিকাটাই ছাপা হয়; Rows ও Font বাক্সে প্রতি পাতার সারি ও লেখার সাইজ দিন। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Delivery Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "All invoices নির্বাচন করলে যেসব ইনভয়েস নিজেই স্টক কেটেছে সেগুলোও আসবে। একবারে প্রথম ৫০০টি ইনভয়েস দেখায়; তার বেশি হলে নোট আসবে — তারিখের পরিসর ছোট করুন।" }
     ]
   },
   "due-installments": {
@@ -656,12 +656,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "যে কিস্তিগুলো বাকি বা শীঘ্রই বাকি হবে, তার তালিকা এবং প্রতিটির বাকি অঙ্ক। Employee Wise Installment একই তালিকা একজন ফিল্ড অফিসার ধরে দেখায়।",
+    "intro": "যে কিস্তিগুলো বাকি বা শীঘ্রই বাকি হবে, তার তালিকা এবং প্রতিটির বাকি অঙ্ক। Employee Wise Installment একই তালিকা একজন ফিল্ড অফিসার ধরে দেখায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["Due Installments মেনু দেখা যায় শুধু Roles-এ installment.due.view permission থাকলে।", "Employee Installments মেনু দেখা যায় শুধু Roles-এ installment.employee.view permission থাকলে।"] },
-      { "heading": "তালিকা দেখা", "menu": "Reports → Installment & Somity → Due Installments / Employee Installments", "steps": ["Select Branch, Start Date ও End Date দিন।", "Select Status ও Soon (Days) দিয়ে ছোট করুন।", "Employee Wise-এ Select Field Officer নির্বাচন করুন।", "Show All চালু করলে সব কিস্তি দেখাবে।"] },
-      { "heading": "ফল পড়া", "steps": ["Customer Name, Inst No, Due Date, Inst. Amount / Due Amount, Rcv Amount, Status ও Action দেখা যায়।", "Action-এর Receive দিয়ে আদায়ের স্ক্রিনে যাওয়া যায়।", "নিচে Total due amount।"] },
-      { "heading": "সতর্কতা", "warning": "Soon (Days) বাড়ালে আরও কিস্তি তালিকায় আসবে; Status ভুল বাছলে বাকি কিস্তি বাদ পড়তে পারে।" }
+      { "heading": "কে দেখতে পায়", "steps": ["Due Installments মেনু দেখা যায় শুধু Roles-এ installment.due.view permission থাকলে।", "Employee Installments মেনু দেখা যায় শুধু Roles-এ installment.employee.view permission থাকলে।"] },
+      { "heading": "তালিকা দেখা", "menu": "Reports → Installment & Somity → Due Installments / Employee Installments", "steps": ["Select Branch, Start Date ও End Date দিন।", "Select Status ও Soon (Days) দিয়ে ছোট করুন।", "Employee Wise-এ Select Field Officer নির্বাচন করুন।", "Show All চালু করলে সব কিস্তি দেখাবে।"] },
+      { "heading": "ফল পড়া", "steps": ["Customer Name, Inst No, Due Date, Inst. Amount / Due Amount, Rcv Amount, Status ও Action দেখা যায়।", "Action-এর Receive দিয়ে আদায়ের স্ক্রিনে যাওয়া যায়।", "নিচে Total due amount।"] },
+      { "heading": "সতর্কতা", "warning": "Soon (Days) বাড়ালে আরও কিস্তি তালিকায় আসবে; Status ভুল বাছলে বাকি কিস্তি বাদ পড়তে পারে।" }
     ]
   },
   "expense-report": {
@@ -670,11 +670,11 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "খরচের খাতগুলোর খোলা, চলাচল ও শেষের অঙ্ক দল ধরে বা হিসাব ধরে দেখা যায়।",
+    "intro": "খরচের খাতগুলোর খোলা, চলাচল ও শেষের অঙ্ক দল ধরে বা হিসাব ধরে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Periodic Statements → Expense Report", "steps": ["Select Branch, Start Date ও End Date দিন।", "Report Type থেকে Group Report বা Details Report নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Description, Opening (Dr/Cr), Movement (Dr/Cr) ও Closing (Dr/Cr) দেখা যায়।", "Details Report-এ Group কলামও থাকে।", "নিচে Grand Total; উপরে Rows ও Accounts সংখ্যা।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Expense Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "Group Report-এ দল ধরে মোট দেখায়; হিসাব ধরে দেখতে Details Report নির্বাচন করুন।" }
+      { "heading": "ফল পড়া", "steps": ["Description, Opening (Dr/Cr), Movement (Dr/Cr) ও Closing (Dr/Cr) দেখা যায়।", "Details Report-এ Group কলামও থাকে।", "নিচে Grand Total; উপরে Rows ও Accounts সংখ্যা।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Expense Report” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "Group Report-এ দল ধরে মোট দেখায়; হিসাব ধরে দেখতে Details Report নির্বাচন করুন।" }
     ]
   },
   "godown-stock": {
@@ -683,23 +683,23 @@
     "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত তারিখে প্রতিটি গুদামে কোন পণ্য কত আছে, তা দেখা যায়।",
+    "intro": "নির্বাচিত তারিখে প্রতিটি গুদামে কোন পণ্য কত আছে, তা দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Godown Stock", "steps": ["Select Branch ও End Date দিন।", "Select Warehouse নির্বাচন করুন, নাহলে All Warehouse রাখুন।", "Apply চাপুন।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Godown Stock” নির্বাচন করে সাজিয়ে সেভ করুন; তখন Print সেই নকশায় ছাপে। সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
-      { "heading": "ফল পড়া", "steps": ["Warehouse, Product, Unit ও Stock (Qty) দেখা যায়।", "ঋণাত্মক স্টক লাল রঙে দেখায়।", "Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "ঋণাত্মক স্টক মানে ওই গুদামে বাইরে যাওয়া বেশি দেখানো হয়েছে — এন্ট্রি মিলিয়ে দেখুন।" }
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Godown Stock", "steps": ["Select Branch ও End Date দিন।", "Select Warehouse নির্বাচন করুন, নাহলে All Warehouse রাখুন।", "Apply চাপুন।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Godown Stock” নির্বাচন করে সাজিয়ে সেভ করুন; তখন Print সেই নকশায় ছাপে। সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
+      { "heading": "ফল পড়া", "steps": ["Warehouse, Product, Unit ও Stock (Qty) দেখা যায়।", "ঋণাত্মক স্টক লাল রঙে দেখায়।", "Print কাগজ বের করে।"] },
+      { "heading": "সতর্কতা", "warning": "ঋণাত্মক স্টক মানে ওই গুদামে বাইরে যাওয়া বেশি দেখানো হয়েছে — এন্ট্রি মিলিয়ে দেখুন।" }
     ]
   },
   "group-report": {
-    "title": "দলভিত্তিক খরচ ও ক্রয়",
+    "title": "দলভিত্তিক খরচ ও ক্রয়",
     "module": "Reports",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "Operating Cost ও Purchase Cost মাস ধরে পাশাপাশি দেখায়, প্রতিটি লাইনের মোটসহ।",
+    "intro": "Operating Cost ও Purchase Cost মাস ধরে পাশাপাশি দেখায়, প্রতিটি লাইনের মোটসহ।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Ledger & Due → Group Report", "steps": ["Select Branch, Select Report Group (All group/Operating Cost/Purchase Cost), Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Operating Cost-এ প্রতি মাসে Payment ও Bill, শেষে Line Total থাকে।", "Purchase Cost-এ প্রতি মাসে Qty ও Amount থাকে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Operating Cost-এ প্রতি মাসে Payment ও Bill, শেষে Line Total থাকে।", "Purchase Cost-এ প্রতি মাসে Qty ও Amount থাকে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "Branch, Report Group ও তারিখ — তিনটে না দিলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -709,10 +709,10 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "Group Report যে দলগুলো যোগ করে, সেই দলে কোন কোন হিসাব থাকবে তা এখানে ঠিক করা হয়।",
+    "intro": "Group Report যে দলগুলো যোগ করে, সেই দলে কোন কোন হিসাব থাকবে তা এখানে ঠিক করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ group.report.setup permission থাকলে।"] },
-      { "heading": "সেটআপ", "menu": "Admin → Settings → Add Group Report", "steps": ["Select Group থেকে দল নির্বাচন করুন।", "Select Group Item থেকে হিসাব নির্বাচন করুন, Add চাপুন।", "তালিকায় Group Item ও Action দেখা যায়; ভুল হলে সরান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ group.report.setup permission থাকলে।"] },
+      { "heading": "সেটআপ", "menu": "Admin → Settings → Add Group Report", "steps": ["Select Group থেকে দল নির্বাচন করুন।", "Select Group Item থেকে হিসাব নির্বাচন করুন, Add চাপুন।", "তালিকায় Group Item ও Action দেখা যায়; ভুল হলে সরান।"] },
       { "heading": "সতর্কতা", "warning": "এখানে হিসাব না দিলে Group Report-এ ওই দলের অঙ্ক শূন্য থাকবে।" }
     ]
   },
@@ -722,25 +722,25 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একই কর্মচারীর একই মাসে একাধিকবার ঋণ কর্তন বসেছে কি না দেখায়, যাতে বাড়তিটি সরানো যায়।",
+    "intro": "একই কর্মচারীর একই মাসে একাধিকবার ঋণ কর্তন বসেছে কি না দেখায়, যাতে বাড়তিটি সরানো যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.mismatch.payment.view permission থাকলে।"] },
-      { "heading": "খোঁজা", "menu": "HRM → Salary Reports → Salary Mismatch", "steps": ["Select Branch দিন; চাইলে Start Date ও End Date (Clear Dates চাপলে তারিখ মুছে যায়)।", "Search চাপুন।"] },
-      { "heading": "ফল ও সংশোধন", "steps": ["Vr. No., VR Date, Employee, Month, Times, Amounts, Total Deducted (Tk) ও Action দেখা যায়।", "সারির Clear চাপলে Confirm Deletion প্রশ্নে ভাউচার, কর্মচারী আর কতটি কর্তন পাওয়া গেছে তা দেখায় — একটি রাখা হবে, বাকিগুলো মুছবে। Confirm চাপলে মোছা হয় (চলার সময় Clearing... লেখা থাকে), Cancel চাপলে কিছু হয় না।", "কিছু না থাকলে No data found. দেখায়।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.mismatch.payment.view permission থাকলে।"] },
+      { "heading": "খোঁজা", "menu": "HRM → Salary Reports → Salary Mismatch", "steps": ["Select Branch দিন; চাইলে Start Date ও End Date (Clear Dates চাপলে তারিখ মুছে যায়)।", "Search চাপুন।"] },
+      { "heading": "ফল ও সংশোধন", "steps": ["Vr. No., VR Date, Employee, Month, Times, Amounts, Total Deducted (Tk) ও Action দেখা যায়।", "সারির Clear চাপলে Confirm Deletion প্রশ্নে ভাউচার, কর্মচারী আর কতটি কর্তন পাওয়া গেছে তা দেখায় — একটি রাখা হবে, বাকিগুলো মুছবে। Confirm চাপলে মোছা হয় (চলার সময় Clearing... লেখা থাকে), Cancel চাপলে কিছু হয় না।", "কিছু না থাকলে No data found. দেখায়।"] },
       { "heading": "সতর্কতা", "warning": "Clear করার আগে নিশ্চিত হোন যে একই কর্তন সত্যিই দুবার বসেছে — ভুল হলে বৈধ কর্তন মুছে যাবে।" }
     ]
   },
   "date-wise-in-out": {
-    "title": "পণ্য ধরে দিনভিত্তিক আসা-যাওয়া",
+    "title": "পণ্য ধরে দিনভিত্তিক আসা-যাওয়া",
     "module": "Reports",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি পণ্যের প্রতিদিনের In, Out, Damage, Over ও Balance দেখা যায়।",
+    "intro": "একটি পণ্যের প্রতিদিনের In, Out, Damage, Over ও Balance দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out.datewise permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out.datewise permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Date-wise In/Out", "steps": ["Select Branch ও Select Item / Product নির্বাচন করুন।", "Start Date ও End Date দিন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Date, In Qty, Out Qty, Damage, Over ও Balance দেখা যায়।", "Print কাগজ বের করে; Home ড্যাশবোর্ডে ফেরে।"] },
+      { "heading": "ফল পড়া", "steps": ["Date, In Qty, Out Qty, Damage, Over ও Balance দেখা যায়।", "Print কাগজ বের করে; Home ড্যাশবোর্ডে ফেরে।"] },
       { "heading": "সতর্কতা", "warning": "পণ্য না বাছলে রিপোর্ট আসবে না; ভুল তারিখে Balance বদলাবে।" }
     ]
   },
@@ -750,10 +750,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শ্রমিকের কাজের চার্জ কত এসেছে ও কত দেওয়া হয়েছে, শাখা ও লেবার ধরে দেখা যায়।",
+    "intro": "শ্রমিকের কাজের চার্জ কত এসেছে ও কত দেওয়া হয়েছে, শাখা ও লেবার ধরে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Ledger & Due → Labour Ledger", "steps": ["Select Branch, Select Account ও Select Labour নির্বাচন করুন।", "Start Date ও End Date দিন, Run চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["VR No, Date, Description, Qty, Rate ও Total দেখা যায়।", "প্রতি দলে Total ও প্রতি শাখায় Grand Total থাকে।"] },
+      { "heading": "ফল পড়া", "steps": ["VR No, Date, Description, Qty, Rate ও Total দেখা যায়।", "প্রতি দলে Total ও প্রতি শাখায় Grand Total থাকে।"] },
       { "heading": "সতর্কতা", "warning": "লেবার না বাছলে সব লেবারের হিসাব আসবে; তারিখ ভুলে অঙ্ক বদলাবে।" }
     ]
   },
@@ -765,9 +765,9 @@
     "video": "",
     "intro": "একজন গ্রাহক বা সরবরাহকারীর প্রতিটি ভাউচারে কোন পণ্য কত পরিমাণে ও কোন দামে ছিল, সাথে চলমান ব্যালেন্স — এক কাগজে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ ledger.details permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ ledger.details permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Ledger & Due → Ledger Details", "steps": ["Select Branch ও Select Ledger নির্বাচন করুন।", "Transaction Type, Select Product, Start Date ও End Date দিন।", "Search-এ Vr / Order / Vehicle No. / Rate লিখে ছোট করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Vr No. & Date, Description, Vehicle No, Pur./Sal. Qty, Rate, Pur./Sal. Total, Inv. Amt, Debit, Credit ও Balance দেখা যায়।", "Description-এ ভাউচার কীসের তা থাকে, যেমন Sales (DORB) বা Purchase (Rice Bran); টাকা Cash না Bank দিয়ে গেল তা এখানে লেখা হয় না।", "Inv. Amt-এ শুধু ইনভয়েসের নগদ অংশ থাকে: Cash Purchase হলে মাইনাস (-), Cash Sales হলে প্লাস (+)।", "নিচে Opening, Qty, Amt, Inv. Amt, Debit, Credit ও Closing মোট থাকে; Inv. Amt মোট = সব নগদের যোগফল (যেমন -52,000 + 32,000 = -20,000)।", "নিচের Debit ও Credit হলো টেবিলের Debit ও Credit কলামের যোগফল; ইনভয়েসের টাকা এতে নেই, তা Pur. Amt / Sal. Amt-এ থাকে।", "Closing = Opening + Sal. Amt − Pur. Amt − Inv. Amt + Debit − Credit।", "এক রসিদে কয়েকজন পার্টি থাকলে প্রত্যেকের সারিতে শুধু তার নিজের অংশ দেখায়।", "Print ও Excel আছে; Rows ও Font ঠিক করা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Vr No. & Date, Description, Vehicle No, Pur./Sal. Qty, Rate, Pur./Sal. Total, Inv. Amt, Debit, Credit ও Balance দেখা যায়।", "Description-এ ভাউচার কীসের তা থাকে, যেমন Sales (DORB) বা Purchase (Rice Bran); টাকা Cash না Bank দিয়ে গেল তা এখানে লেখা হয় না।", "Inv. Amt-এ শুধু ইনভয়েসের নগদ অংশ থাকে: Cash Purchase হলে মাইনাস (-), Cash Sales হলে প্লাস (+)।", "নিচে Opening, Qty, Amt, Inv. Amt, Debit, Credit ও Closing মোট থাকে; Inv. Amt মোট = সব নগদের যোগফল (যেমন -52,000 + 32,000 = -20,000)।", "নিচের Debit ও Credit হলো টেবিলের Debit ও Credit কলামের যোগফল; ইনভয়েসের টাকা এতে নেই, তা Pur. Amt / Sal. Amt-এ থাকে।", "Closing = Opening + Sal. Amt − Pur. Amt − Inv. Amt + Debit − Credit।", "এক রসিদে কয়েকজন পার্টি থাকলে প্রত্যেকের সারিতে শুধু তার নিজের অংশ দেখায়।", "Print ও Excel আছে; Rows ও Font ঠিক করা যায়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "Branch ও গ্রাহক/সরবাপরাহকারী না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -777,11 +777,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি ভাউচারের ডেবিট ও ক্রেডিট পাশাপাশি রেখে পার্থক্য দেখা যায়।",
+    "intro": "প্রতিটি ভাউচারের ডেবিট ও ক্রেডিট পাশাপাশি রেখে পার্থক্য দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ mitch.match permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ mitch.match permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "VR Settings → Audit → Mismatch", "steps": ["Select Branch নির্বাচন করুন।", "Run চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Vr No., Debit (Tk), Credit (Tk) ও Difference দেখা যায়।", "Difference শূন্য হওয়া উচিত।"] },
+      { "heading": "ফল পড়া", "steps": ["Vr No., Debit (Tk), Credit (Tk) ও Difference দেখা যায়।", "Difference শূন্য হওয়া উচিত।"] },
       { "heading": "সতর্কতা", "warning": "Difference শূন্য না হলে ওই ভাউচারটি খুলে ঠিক করুন।" }
     ]
   },
@@ -791,10 +791,10 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের ক্যাশ, বাকি লেনদেন, ব্যাংক ও লাভ-ক্ষতি এক কাগজে দেখা যায়।",
+    "intro": "এক মাসের ক্যাশ, বাকি লেনদেন, ব্যাংক ও লাভ-ক্ষতি এক কাগজে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Periodic Statements → Monthly Statement", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Cash in Hand (Opening), Cash Receipts, Cash Payments ও Cash in Hand (Closing) দেখা যায়।", "Credit Transactions, Bank Accounts (Opening/Deposit/Withdraw/Closing), Gross Profit, Other Income, Expenses ও Net Profit/Loss থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Monthly Statement” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Cash in Hand (Opening), Cash Receipts, Cash Payments ও Cash in Hand (Closing) দেখা যায়।", "Credit Transactions, Bank Accounts (Opening/Deposit/Withdraw/Closing), Gross Profit, Other Income, Expenses ও Net Profit/Loss থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Monthly Statement” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "তারিখের পরিসর মাসের বাইরে গেলে মাসিক তুলনা মিলবে না।" }
     ]
   },
@@ -804,11 +804,11 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি পণ্যের বিক্রয় ও ক্রয় থেকে এক পক্ষের receivable ও payable — খোলা থেকে শেষ পর্যন্ত।",
+    "intro": "একটি পণ্যের বিক্রয় ও ক্রয় থেকে এক পক্ষের receivable ও payable — খোলা থেকে শেষ পর্যন্ত।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Product Financial Statement", "steps": ["Branch, Customer / Supplier, Product, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Receivable (Sales): Opening, Sales Bill, Sales Return, Cash Received, Closing।", "Payable (Purchase): Opening, Purchase Bill, Purchase Return, Cash Payment, Closing।", "নিচের তালিকায় Date, Voucher, Type, Party, Qty, Rate ও টাকার ঘরগুলো থাকে।"] },
-      { "heading": "সতর্কতা", "warning": "পণ্য ও তারিখ না দিলে রিপোর্ট আসবে না; পণ্য ছাড়া লেনদেন আলাদা বার্তায় দেখানো হয়।" }
+      { "heading": "ফল পড়া", "steps": ["Receivable (Sales): Opening, Sales Bill, Sales Return, Cash Received, Closing।", "Payable (Purchase): Opening, Purchase Bill, Purchase Return, Cash Payment, Closing।", "নিচের তালিকায় Date, Voucher, Type, Party, Qty, Rate ও টাকার ঘরগুলো থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "পণ্য ও তারিখ না দিলে রিপোর্ট আসবে না; পণ্য ছাড়া লেনদেন আলাদা বার্তায় দেখানো হয়।" }
     ]
   },
   "product-ledger-data": {
@@ -817,11 +817,11 @@
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি পণ্যের খোলা স্টক, ক্রয়, ফেরত, বিক্রি, product in/out ও শেষ স্টক একসাথে দেখা যায়।",
+    "intro": "একটি পণ্যের খোলা স্টক, ক্রয়, ফেরত, বিক্রি, product in/out ও শেষ স্টক একসাথে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.in.out permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → Product In Out", "steps": ["Select Branch ও Select Item / Product নির্বাচন করুন।", "Start Date ও End Date দিন, Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Invoice No., Vr. Date, Opening, Purchase, Sales Return, Sales, Purchase Return, Product In, Product Out ও Stock কলাম থাকে।", "Rows ও Font ঠিক করে Print চাপুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Invoice No., Vr. Date, Opening, Purchase, Sales Return, Sales, Purchase Return, Product In, Product Out ও Stock কলাম থাকে।", "Rows ও Font ঠিক করে Print চাপুন।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
       { "heading": "সতর্কতা", "warning": "পণ্য না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -831,11 +831,11 @@
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "পণ্য ধরে কোনটি কত দামে কেনা ও কত দামে বেচা হলো, এবং লাভে না ক্ষতিতে পড়ল, তা দেখা যায়।",
+    "intro": "পণ্য ধরে কোনটি কত দামে কেনা ও কত দামে বেচা হলো, এবং লাভে না ক্ষতিতে পড়ল, তা দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Product Profit Loss", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Product Name, Pur./Sal. Invoice, Sold Qty, Unit Purchase, Purchase Total, Unit Sale, Sale Total ও Effect দেখা যায়।", "নিচে Summary-তে Profit বা Loss লেখা থাকে; Qty, Purchase ও Sales বাক্সও থাকে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
-      { "heading": "সতর্কতা", "warning": "Unit Purchase বা Unit Sale খালি হলে Effect বিভ্রান্তিকর দেখাতে পারে — আগে দাম মিলিয়ে নিন।" }
+      { "heading": "ফল পড়া", "steps": ["Product Name, Pur./Sal. Invoice, Sold Qty, Unit Purchase, Purchase Total, Unit Sale, Sale Total ও Effect দেখা যায়।", "নিচে Summary-তে Profit বা Loss লেখা থাকে; Qty, Purchase ও Sales বাক্সও থাকে।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "সতর্কতা", "warning": "Unit Purchase বা Unit Sale খালি হলে Effect বিভ্রান্তিকর দেখাতে পারে — আগে দাম মিলিয়ে নিন।" }
     ]
   },
   "product-profit-summary": {
@@ -844,26 +844,26 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি পণ্যের বিক্রি, খরচ ও লাভ এক সারিতে দেখা যায়।",
+    "intro": "প্রতিটি পণ্যের বিক্রি, খরচ ও লাভ এক সারিতে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ productwise.profit.summary permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ productwise.profit.summary permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Product Profit Summary", "steps": ["Select Branch, Category, Brand ও Group নির্বাচন করুন।", "Start Date ও End Date দিন, Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Code - Product Name, Unit, Qty, Sales Amount, Cost Amount ও Profit Amount দেখা যায়।", "উপরে Qty, Sales ও Cost বাক্স থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Product Profit Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
-      { "heading": "সতর্কতা", "warning": "Category, Brand বা Group ভুল বাছলে পণ্য বাদ পড়বে।" }
+      { "heading": "ফল পড়া", "steps": ["Code - Product Name, Unit, Qty, Sales Amount, Cost Amount ও Profit Amount দেখা যায়।", "উপরে Qty, Sales ও Cost বাক্স থাকে।", "Print কাগজ বের করে।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Product Profit Summary” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
+      { "heading": "সতর্কতা", "warning": "Category, Brand বা Group ভুল বাছলে পণ্য বাদ পড়বে।" }
     ]
   },
   "invoice-wise-profit": {
-    "title": "ইনভয়েসভিত্তিক লাভ",
+    "title": "ইনভয়েসভিত্তিক লাভ",
     "module": "Reports",
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি বিক্রয় ইনভয়েসের চূড়ান্ত টাকা, দেওয়া ছাড়, আদায়, পণ্যের FIFO খরচ ও লাভ এবং কাস্টমারের নাম এক সারিতে দেখা যায়।",
+    "intro": "প্রতিটি বিক্রয় ইনভয়েসের চূড়ান্ত টাকা, দেওয়া ছাড়, আদায়, পণ্যের FIFO খরচ ও লাভ এবং কাস্টমারের নাম এক সারিতে দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Invoice Wise Profit", "steps": ["Select Branch, Start Date ও End Date দিন।", "একটি ইনভয়েস দেখতে চাইলে Search Invoice ঘরে তার নম্বর লিখুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["#, Inv. No., Date, Customer, Inv. Amount, Received Amt, Discount ও Profit দেখা যায়; নিচের Total সারিতে সব ইনভয়েসের মোট টাকা, মোট আদায়, মোট ছাড় ও মোট লাভ থাকে — শুধু দেখানো পাতার নয়।", "Inv. Amount হলো ইনভয়েসের মোট (পোস্ট করা total) — ছাড় আলাদা Discount ঘরে থাকে, তাই এখান থেকে বাদ দেওয়া হয় না।", "Discount হলো ওই ইনভয়েসের সব ছাড় একবার করে — লাইনভিত্তিক ছাড় ও ইনভয়েসভিত্তিক ছাড় দুটোই।", "Received Amt হলো ইনভয়েসের নিজের ভাউচারে ক্যাশ বা ব্যাংকে যে টাকা নেওয়া হয়েছে; বাকিতে বিক্রি হলে 0.00 দেখায়। পরে আলাদা রিসিভ ভাউচার এলে সেটি এই ঘরে যোগ হয় না — সেটি কাস্টমারের হিসাবে আলাদা থাকে।", "Profit = (Inv. Amount − Discount) − FIFO পদ্ধতিতে বিক্রীত পণ্যের আসল খরচ (সবচেয়ে পুরোনো স্টক আগে); কাস্টমার কত টাকা দিয়েছে তা Profit-এ কোনো প্রভাব ফেলে না।", "Action-এর পেন্সিল ওই ইনভয়েসটি Sales স্ক্রিনে খোলে, প্রিন্টার ইনভয়েসটি প্রিন্ট করে; Rows ও Font ঠিক করে Print চাপুন — ছাপা কাগজে সব সারি ও মোট আসে।"] },
-      { "heading": "পাতা বদল", "steps": ["সারিগুলো প্রতি পাতায় ১০টি করে দেখায়; নিচের পেজ নম্বরে চাপ দিয়ে পরের/আগের পাতায় যাওয়া যায়।", "নতুন তারিখের ইনভয়েস আগে থাকে; একই তারিখের হলে পরে তৈরি হওয়া (বড় ইনভয়েস আইডি) আগে — তাই কোনো সারি বাদ পড়ে না বা দুইবার আসে না।", "# নম্বর পরের পাতাতেও চলতে থাকে (১১, ১২ …)।", "Total সারি সব ফিল্টার করা ইনভয়েস মিলিয়ে হিসাব হয়; নতুন করে Apply চাপলে তালিকা আবার প্রথম পাতা থেকে শুরু হয়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
-      { "heading": "সতর্কতা", "warning": "ইনভয়েস নম্বর ভুল হলে বা ইনভয়েসটি বাছা তারিখের বাইরে হলে কোনো সারি আসবে না — আগে তারিখের সীমা ঠিক করুন, তারপর সার্চ করুন।" }
+      { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Profit Analysis → Invoice Wise Profit", "steps": ["Select Branch, Start Date ও End Date দিন।", "একটি ইনভয়েস দেখতে চাইলে Search Invoice ঘরে তার নম্বর লিখুন।", "Apply চাপুন।"] },
+      { "heading": "ফল পড়া", "steps": ["#, Inv. No., Date, Customer, Inv. Amount, Received Amt, Discount ও Profit দেখা যায়; নিচের Total সারিতে সব ইনভয়েসের মোট টাকা, মোট আদায়, মোট ছাড় ও মোট লাভ থাকে — শুধু দেখানো পাতার নয়।", "Inv. Amount হলো ইনভয়েসের মোট (পোস্ট করা total) — ছাড় আলাদা Discount ঘরে থাকে, তাই এখান থেকে বাদ দেওয়া হয় না।", "Discount হলো ওই ইনভয়েসের সব ছাড় একবার করে — লাইনভিত্তিক ছাড় ও ইনভয়েসভিত্তিক ছাড় দুটোই।", "Received Amt হলো ইনভয়েসের নিজের ভাউচারে ক্যাশ বা ব্যাংকে যে টাকা নেওয়া হয়েছে; বাকিতে বিক্রি হলে 0.00 দেখায়। পরে আলাদা রিসিভ ভাউচার এলে সেটি এই ঘরে যোগ হয় না — সেটি কাস্টমারের হিসাবে আলাদা থাকে।", "Profit = (Inv. Amount − Discount) − FIFO পদ্ধতিতে বিক্রীত পণ্যের আসল খরচ (সবচেয়ে পুরোনো স্টক আগে); কাস্টমার কত টাকা দিয়েছে তা Profit-এ কোনো প্রভাব ফেলে না।", "Action-এর পেন্সিল ওই ইনভয়েসটি Sales স্ক্রিনে খোলে, প্রিন্টার ইনভয়েসটি প্রিন্ট করে; Rows ও Font ঠিক করে Print চাপুন — ছাপা কাগজে সব সারি ও মোট আসে।"] },
+      { "heading": "পাতা বদল", "steps": ["সারিগুলো প্রতি পাতায় ১০টি করে দেখায়; নিচের পেজ নম্বরে চাপ দিয়ে পরের/আগের পাতায় যাওয়া যায়।", "নতুন তারিখের ইনভয়েস আগে থাকে; একই তারিখের হলে পরে তৈরি হওয়া (বড় ইনভয়েস আইডি) আগে — তাই কোনো সারি বাদ পড়ে না বা দুইবার আসে না।", "# নম্বর পরের পাতাতেও চলতে থাকে (১১, ১২ …)।", "Total সারি সব ফিল্টার করা ইনভয়েস মিলিয়ে হিসাব হয়; নতুন করে Apply চাপলে তালিকা আবার প্রথম পাতা থেকে শুরু হয়।", "ভাউচার নম্বরে চাপলে ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে (শাখার Paper Layout-এ সেভ করা লেআউট, না থাকলে ডিফল্ট); ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "সতর্কতা", "warning": "ইনভয়েস নম্বর ভুল হলে বা ইনভয়েসটি বাছা তারিখের বাইরে হলে কোনো সারি আসবে না — আগে তারিখের সীমা ঠিক করুন, তারপর সার্চ করুন।" }
     ]
   },
   "product-receivable-payable": {
@@ -872,11 +872,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "যে পণ্যগুলো ট্র্যাক করা হচ্ছে, তাদের বিক্রয়ে receivable ও ক্রয়ে payable — খোলা থেকে শেষ।",
+    "intro": "যে পণ্যগুলো ট্র্যাক করা হচ্ছে, তাদের বিক্রয়ে receivable ও ক্রয়ে payable — খোলা থেকে শেষ।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.tracking.summary.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.tracking.summary.view permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Product Receivable/Payable", "steps": ["Branch, Customer / Supplier, Start Date ও End Date দিন।", "দরকার হলে Show deactivated products too চালু করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Receivable (Sales): Opening, Sales Bill, Return, Received, Closing।", "Payable (Purchase): Opening, Purchase Bill, Return, Payment, Closing।", "নিচে Total সারি; Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Receivable (Sales): Opening, Sales Bill, Return, Received, Closing।", "Payable (Purchase): Opening, Purchase Bill, Return, Payment, Closing।", "নিচে Total সারি; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "পণ্য ট্র্যাকিং সেটআপে না থাকলে রিপোর্টে কিছু আসবে না — Settings → Product Tracking দেখুন।" }
     ]
   },
@@ -886,23 +886,23 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি তারিখের মোট ক্রয়, মোট বিক্রি এবং সেই দিনের লাভ বা ক্ষতি দেখা যায়।",
+    "intro": "প্রতিটি তারিখের মোট ক্রয়, মোট বিক্রি এবং সেই দিনের লাভ বা ক্ষতি দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Financial Report → Periodic Statements → Profit Loss (Date Wise)", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Date, Total Purchase, Total Sales ও Profit or Loss দেখা যায়।", "যে দিনে ক্রয় বা বিক্রি নেই সেই দিন তালিকায় আসে না।", "Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "দিনভিত্তিক অঙ্ক মাসিক P&L-এর সঙ্গে ছোট পার্থক্য দেখাতে পারে; মাসিকটাই চূড়ান্ত।" }
+      { "heading": "ফল পড়া", "steps": ["Date, Total Purchase, Total Sales ও Profit or Loss দেখা যায়।", "যে দিনে ক্রয় বা বিক্রি নেই সেই দিন তালিকায় আসে না।", "Print কাগজ বের করে।"] },
+      { "heading": "সতর্কতা", "warning": "দিনভিত্তিক অঙ্ক মাসিক P&L-এর সঙ্গে ছোট পার্থক্য দেখাতে পারে; মাসিকটাই চূড়ান্ত।" }
     ]
   },
   "sales-referrer": {
-    "title": "বিক্রয়ের রেফারার",
+    "title": "বিক্রয়ের রেফারার",
     "module": "Reports",
     "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কে বিক্রির সুপারিশ করেছেন এবং তার কত বিল হলো, তা দেখা যায়; প্রতিটি রেফারারের নিচে বিলগুলো খোলা যায়।",
+    "intro": "কে বিক্রির সুপারিশ করেছেন এবং তার কত বিল হলো, তা দেখা যায়; প্রতিটি রেফারারের নিচে বিলগুলো খোলা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Referer", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন; Referrers তালিকা দেখায়।"] },
-      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে। Admin → Company & Branch → Paper Layout-এ Sales Referrer নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। কোনো রেফারারের বিল খোলা থাকলে বিলসহ আগের কাগজই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Referer", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন; Referrers তালিকা দেখায়।"] },
+      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে। Admin → Company & Branch → Paper Layout-এ Sales Referrer নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। কোনো রেফারারের বিল খোলা থাকলে বিলসহ আগের কাগজই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "সতর্কতা", "warning": "শাখা না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -914,7 +914,7 @@
       "all"
     ],
     "video": "",
-    "intro": "প্রকল্পের ইউনিট কেনা প্রতিটি ক্রেতার কেনা, পরিশোধ ও বাকি এক সারিতে দেখা যায়।",
+    "intro": "প্রকল্পের ইউনিট কেনা প্রতিটি ক্রেতার কেনা, পরিশোধ ও বাকি এক সারিতে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
@@ -925,10 +925,10 @@
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।",
-          "Action-এর Payment Ledger চাপলে ক্রেতার বুকিং, ডাউন পেমেন্ট ও কিস্তি আদায় তারিখ অনুযায়ী একটি পপআপে দেখা যায়; রিফান্ড বাদ দিয়ে নিচে Total Received, যা এই রিপোর্টের Received Amt-এর সমান।",
+          "Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।",
+          "Action-এর Payment Ledger চাপলে ক্রেতার বুকিং, ডাউন পেমেন্ট ও কিস্তি আদায় তারিখ অনুযায়ী একটি পপআপে দেখা যায়; রিফান্ড বাদ দিয়ে নিচে Total Received, যা এই রিপোর্টের Received Amt-এর সমান।",
           "নিচে Grand Total; Print কাগজ বের করে।"
         ]
       },
@@ -944,26 +944,26 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখায় কোন পণ্যের কোন IMEI নম্বরগুলো এখনো স্টকে আছে, তার তালিকা।",
+    "intro": "শাখায় কোন পণ্যের কোন IMEI নম্বরগুলো এখনো স্টকে আছে, তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ imei.stock permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ imei.stock permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Stock → IMEI Stock", "steps": ["Select Branch ও Select Product নির্বাচন করুন।", "Go চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["স্টকে থাকা IMEI নম্বরগুলো ক্রমিক তালিকায় দেখা যায়।", "Print কাগজ বের করে; Home ড্যাশবোর্ডে ফেরে।"] },
+      { "heading": "ফল পড়া", "steps": ["স্টকে থাকা IMEI নম্বরগুলো ক্রমিক তালিকায় দেখা যায়।", "Print কাগজ বের করে; Home ড্যাশবোর্ডে ফেরে।"] },
       { "heading": "সতর্কতা", "warning": "পণ্য না বাছলে সব IMEI আসবে; শাখা ভুল হলে অন্য শাখার তালিকা দেখাবে।" }
     ]
   },
   "tiles-purchase-report": {
-    "title": "টাইলস ক্রয়ের রিপোর্ট",
+    "title": "টাইলস ক্রয়ের রিপোর্ট",
     "module": "Reports",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের টাইলস ক্রয়ের শিট — প্রতিটি ক্রয় ইনভয়েসের লাইন, মাপ, কমিশন ও প্রতি sft/pcs দামসহ।",
+    "intro": "এক মাসের টাইলস ক্রয়ের শিট — প্রতিটি ক্রয় ইনভয়েসের লাইন, মাপ, কমিশন ও প্রতি sft/pcs দামসহ।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.purchase.report permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.purchase.report permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Branch ও Month নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "যে ইনভয়েসের কোম্পানির মাপ, Monthly, Quarterly, Offer বা Broken % জানা নেই, তার লাইনে অঙ্ক দেখায় না; Missing ঘরে কোনটি নেই তা লেখা থাকে, আর মোটে সেটি ধরা হয় না।"] },
-      { "heading": "সতর্কতা", "warning": "কোম্পানির মাপ, Monthly, Quarterly, Offer ও Broken % এখনো সফটওয়্যারে সংরক্ষণের জায়গা নেই, তাই আপাতত সব ইনভয়েস Missing দেখায়; এগুলো রাখার ব্যবস্থা হলে অঙ্ক আসবে।" }
+      { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "যে ইনভয়েসের কোম্পানির মাপ, Monthly, Quarterly, Offer বা Broken % জানা নেই, তার লাইনে অঙ্ক দেখায় না; Missing ঘরে কোনটি নেই তা লেখা থাকে, আর মোটে সেটি ধরা হয় না।"] },
+      { "heading": "সতর্কতা", "warning": "কোম্পানির মাপ, Monthly, Quarterly, Offer ও Broken % এখনো সফটওয়্যারে সংরক্ষণের জায়গা নেই, তাই আপাতত সব ইনভয়েস Missing দেখায়; এগুলো রাখার ব্যবস্থা হলে অঙ্ক আসবে।" }
     ]
   }
 }

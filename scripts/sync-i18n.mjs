@@ -41,12 +41,12 @@ if (!fs.existsSync(SOURCE)) {
   process.exit(1);
 }
 
-/** ড় ঢ় য় as single letters, never a base letter plus nukta (U+09BC). */
+/** Rra, Rha and Ya as letter + nukta (Unicode NFC): the NikoshBAN font cannot draw the single letters U+09DC/09DD/09DF. */
 const normalise = (text) =>
   text
-    .replace(/\u09AF\u09BC/g, '\u09DF')
-    .replace(/\u09A1\u09BC/g, '\u09DC')
-    .replace(/\u09A2\u09BC/g, '\u09DD');
+    .replace(/\u09DF/g, '\u09AF\u09BC')
+    .replace(/\u09DC/g, '\u09A1\u09BC')
+    .replace(/\u09DD/g, '\u09A2\u09BC');
 
 const bn = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 const table = {};

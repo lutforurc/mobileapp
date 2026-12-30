@@ -1,70 +1,70 @@
 {
   "purchase-invoice": {
-    "title": "ক্রয়ের ইনভয়েস তৈরি",
+    "title": "ক্রয়ের ইনভয়েস তৈরি",
     "module": "Purchase",
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এই স্ক্রিনে সরবরাহকারীর কাছ থেকে মাল কেনার ইনভয়েস লেখা হয়। Save করলে কেনা মাল স্টকে ঢোকে এবং সরবরাহকারীর খাতায় বাকি বা পরিশোধ বসে।",
+    "intro": "এই স্ক্রিনে সরবরাহকারীর কাছ থেকে মাল কেনার ইনভয়েস লেখা হয়। Save করলে কেনা মাল স্টকে ঢোকে এবং সরবরাহকারীর খাতায় বাকি বা পরিশোধ বসে।",
     "sections": [
       {
         "heading": "কী কী আগে থাকতে হবে",
         "steps": [
-          "Customer & Supplier তালিকায় সরবরাহকারী থাকতে হবে। না থাকলে Select Supplier-এর পাশের মানুষের আইকন দিয়ে এখান থেকেই যোগ করুন (নিচে দেখুন)।",
-          "Product তালিকায় পণ্য ও Warehouse থাকতে হবে।"
+          "Customer & Supplier তালিকায় সরবরাহকারী থাকতে হবে। না থাকলে Select Supplier-এর পাশের মানুষের আইকন দিয়ে এখান থেকেই যোগ করুন (নিচে দেখুন)।",
+          "Product তালিকায় পণ্য ও Warehouse থাকতে হবে।"
         ]
       },
       {
-        "heading": "ইনভয়েস লেখার ধাপ",
+        "heading": "ইনভয়েস লেখার ধাপ",
         "menu": "Invoice → Purchase Invoice",
         "steps": [
           "Select Supplier থেকে সরবরাহকারী নির্বাচন করুন।",
           "Notes, Invoice Number, Invoice Date ও Vehicle Number পূরণ করুন।",
           "Discount Amount লিখুন।",
-          "Payment Amount-এ এখনই দেওয়া টাকা লিখুন। নগদ সরবরাহকারীর ক্ষেত্রে এটি নিজে থেকে বসে এবং বদলানো যায় না।",
-          "সরবরাহকারী বিলে গাড়িভাড়া, কর বা সার্ভিস চার্জ ধরলে Transportation (Carrying Inward), TDS / VAT ও Service Charge ঘরে লিখুন। তিনটিই বিলের সাথে যোগ হয়ে সরবরাহকারীর বাকিতে বসে, আর খতিয়ানে নিজ নিজ খাতে যায়। ঘরের নাম আপনার হিসাবের খাতের নাম থেকে আসে।",
-          "Select Product, Warehouse, Quantity ও Price দিয়ে Add New চাপুন। প্রতিটি পণ্যের জন্য আলাদা লাইন করুন।",
+          "Payment Amount-এ এখনই দেওয়া টাকা লিখুন। নগদ সরবরাহকারীর ক্ষেত্রে এটি নিজে থেকে বসে এবং বদলানো যায় না।",
+          "সরবরাহকারী বিলে গাড়িভাড়া, কর বা সার্ভিস চার্জ ধরলে Transportation (Carrying Inward), TDS / VAT ও Service Charge ঘরে লিখুন। তিনটিই বিলের সাথে যোগ হয়ে সরবরাহকারীর বাকিতে বসে, আর খতিয়ানে নিজ নিজ খাতে যায়। ঘরের নাম আপনার হিসাবের খাতের নাম থেকে আসে।",
+          "Select Product, Warehouse, Quantity ও Price দিয়ে Add New চাপুন। প্রতিটি পণ্যের জন্য আলাদা লাইন করুন।",
           "সব লাইন ঠিক থাকলে Save চাপুন।"
         ]
       },
       {
-        "heading": "দুই ধরনের ইনভয়েস (Order Management / Tiles & Sanitary)",
+        "heading": "দুই ধরনের ইনভয়েস (Order Management / Tiles & Sanitary)",
         "steps": [
-          "Branch Setup → Forms Setup-এ Purchase Invoice-এর জন্য “Both — choose per invoice” বাছা থাকলে ইনভয়েস স্ক্রিনের উপরে Invoice Form নামে দুটি বাটন দেখা যায়।",
+          "Branch Setup → Forms Setup-এ Purchase Invoice-এর জন্য “Both — choose per invoice” বাছা থাকলে ইনভয়েস স্ক্রিনের উপরে Invoice Form নামে দুটি বাটন দেখা যায়।",
           "Order Management (Essential) — অর্ডারভিত্তিক ফর্ম; এতে Select Purchase Order থাকে এবং অর্ডার বাছলে সরবরাহকারী, পণ্য, পরিমাণ ও দাম নিজে থেকে বসে।",
-          "Tiles & Sanitary (Elegant) — মাপ, ওয়্যারহাউস ও Tiles-এর নিজস্ব ম্যানুয়াল নম্বরসহ ফর্ম।",
-          "দুই ফর্মেই Carrying Inward, TDS / VAT ও Service Charge ঘর তিনটি আছে — সরবরাহকারী বিলে ভাড়া, কর বা সার্ভিস চার্জ ধরলে সেখানে লিখুন। তিনটিই বিলের Current Invoice-এর সাথে যোগ হয় এবং খতিয়ানে নিজ নিজ খাতে বসে; প্রিন্টে আলাদা লাইন হিসেবে আসে না।",
-          "বাটন বদলালে নতুন ইনভয়েস শুরু হয়। পুরোনো ইনভয়েস বদলাতে রিপোর্টের Edit ব্যবহার করুন — যে ফর্মে ইনভয়েসটি লেখা হয়েছিল, Edit সেই ফর্মই খোলে।",
-          "এক ফর্মের সার্চ বক্সে অন্য ফর্মে লেখা ইনভয়েসের নম্বর দিয়ে Update করলে সেভ হয় না; বার্তায় বলা থাকে কোন ফর্মে খুলতে হবে।",
-          "Invoice মেনু থেকে খুললে, শাখা Both হলে আগে জিজ্ঞেস করে কোন ফর্মে খুলবে। পুরোনো ইনভয়েস Edit করার সময় Invoice Form বাটন দেখায় না।"
+          "Tiles & Sanitary (Elegant) — মাপ, ওয়্যারহাউস ও Tiles-এর নিজস্ব ম্যানুয়াল নম্বরসহ ফর্ম।",
+          "দুই ফর্মেই Carrying Inward, TDS / VAT ও Service Charge ঘর তিনটি আছে — সরবরাহকারী বিলে ভাড়া, কর বা সার্ভিস চার্জ ধরলে সেখানে লিখুন। তিনটিই বিলের Current Invoice-এর সাথে যোগ হয় এবং খতিয়ানে নিজ নিজ খাতে বসে; প্রিন্টে আলাদা লাইন হিসেবে আসে না।",
+          "বাটন বদলালে নতুন ইনভয়েস শুরু হয়। পুরোনো ইনভয়েস বদলাতে রিপোর্টের Edit ব্যবহার করুন — যে ফর্মে ইনভয়েসটি লেখা হয়েছিল, Edit সেই ফর্মই খোলে।",
+          "এক ফর্মের সার্চ বক্সে অন্য ফর্মে লেখা ইনভয়েসের নম্বর দিয়ে Update করলে সেভ হয় না; বার্তায় বলা থাকে কোন ফর্মে খুলতে হবে।",
+          "Invoice মেনু থেকে খুললে, শাখা Both হলে আগে জিজ্ঞেস করে কোন ফর্মে খুলবে। পুরোনো ইনভয়েস Edit করার সময় Invoice Form বাটন দেখায় না।"
         ]
       },
       {
         "heading": "কোন ফর্ম খোলে (Forms Setup)",
         "menu": "Admin → Company & Branch → Branch Settings → Edit → Forms Setup",
         "steps": [
-          "Purchase Invoice-এ Automatic, Both — choose per invoice, Elegant (Tiles), Smart (Electronics), Classic (Construction) বা Essential (Trading) বাছা যায়।",
-          "Automatic রাখলে শাখার ব্যবসার ধরন ও Inventory System দেখে ফর্ম ঠিক হয়।",
-          "Smart, Essential আর Classic এই একই স্ক্রিনে নিজের ঘরগুলো নিয়ে খোলে; Elegant খোলে Tiles ফর্মে।",
+          "Purchase Invoice-এ Automatic, Both — choose per invoice, Elegant (Tiles), Smart (Electronics), Classic (Construction) বা Essential (Trading) বাছা যায়।",
+          "Automatic রাখলে শাখার ব্যবসার ধরন ও Inventory System দেখে ফর্ম ঠিক হয়।",
+          "Smart, Essential আর Classic এই একই স্ক্রিনে নিজের ঘরগুলো নিয়ে খোলে; Elegant খোলে Tiles ফর্মে।",
           "Sales Return ও Purchase Return-এর জন্যও আলাদা ঘর আছে (Automatic, Elegant বা Standard)।"
         ]
       },
       {
         "heading": "বাটন ও ব্যালেন্স",
         "steps": [
-          "Add New লাইন যোগ করে, Update লাইন বদলায়, Save পুরো ইনভয়েস লেখে।",
+          "Add New লাইন যোগ করে, Update লাইন বদলায়, Save পুরো ইনভয়েস লেখে।",
           "Reset ফর্ম খালি করে, Home ড্যাশবোর্ডে ফেরে।",
-          "নিচে সরবরাহকারীর আগের ব্যালেন্স, এই বিল, Discount ও Payment মিলিয়ে দেখা যায়।",
-          "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "নিচে সরবরাহকারীর আগের ব্যালেন্স, এই বিল, Discount ও Payment মিলিয়ে দেখা যায়।",
+          "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
-        "warning": "Payment Amount ভুল দিলে সরবরাহকারীর বাকি ভুল দেখাবে। টাকা এখনই দেওয়া হচ্ছে না হলে ০ রাখুন।"
+        "warning": "Payment Amount ভুল দিলে সরবরাহকারীর বাকি ভুল দেখাবে। টাকা এখনই দেওয়া হচ্ছে না হলে ০ রাখুন।"
       },
       {
         "heading": "নতুন সরবরাহকারী এখান থেকেই",
         "steps": [
           "Select Supplier ঘরের পাশের মানুষের আইকন (Add New Supplier) চাপুন।",
           "পপআপে Customer Type, Name, Mobile Number, Select Area ও Address দিন (শাখার সেটিং-এ চাইলে Handle By Employee-ও)। Name, Mobile Number, Address ও Type আবশ্যক।",
-          "Save Supplier চাপলে নতুন পার্টি সেভ হয় এবং সাথে সাথে এই ইনভয়েসে বসে যায়।"
+          "Save Supplier চাপলে নতুন পার্টি সেভ হয় এবং সাথে সাথে এই ইনভয়েসে বসে যায়।"
         ]
       },
       {
@@ -72,33 +72,33 @@
         "menu": "Admin → Company & Branch → Branch Settings → Edit → Show Balance Summary in Sales & Purchase Invoice",
         "steps": [
           "শাখার এই সুইচ চালু থাকলে ফর্মে একটি হিসাবের ঘর আসে: Previous Balance (পার্টির আগের ব্যালেন্স), Current Invoice, Discount ও Payment Amount।",
-          "নিচে Total Tk.-এ এই বিলের পর পার্টির ব্যালেন্স কত দাঁড়াবে তা দেখায়। Save-এর আগে মিলিয়ে নিন।"
+          "নিচে Total Tk.-এ এই বিলের পর পার্টির ব্যালেন্স কত দাঁড়াবে তা দেখায়। Save-এর আগে মিলিয়ে নিন।"
         ]
       },
       {
-        "heading": "আগে লেখা কথা ফিরে পাওয়া",
+        "heading": "আগে লেখা কথা ফিরে পাওয়া",
         "steps": [
-          "Notes ঘরে লিখতে শুরু করলে একটু পরে আগে লেখা মিলে যাওয়া নোট (৫টি পর্যন্ত) ঘরের নিচে আসে; চাপলে ঘরে বসে যায়।",
-          "Essential (Trading) ফর্মে Vehicle Number ঘরেও আগে লেখা গাড়ির নম্বর একইভাবে আসে।"
+          "Notes ঘরে লিখতে শুরু করলে একটু পরে আগে লেখা মিলে যাওয়া নোট (৫টি পর্যন্ত) ঘরের নিচে আসে; চাপলে ঘরে বসে যায়।",
+          "Essential (Trading) ফর্মে Vehicle Number ঘরেও আগে লেখা গাড়ির নম্বর একইভাবে আসে।"
         ]
       },
       {
         "heading": "কে লিখেছেন, কে অনুমোদন করেছেন",
         "steps": [
-          "পুরোনো ইনভয়েস Edit-এ খুললে ফর্মের নিচে Created: লেখকের নাম ও তারিখ-সময়, আর অনুমোদিত হলে Approved: অনুমোদনকারীর নাম দেখায়।"
+          "পুরোনো ইনভয়েস Edit-এ খুললে ফর্মের নিচে Created: লেখকের নাম ও তারিখ-সময়, আর অনুমোদিত হলে Approved: অনুমোদনকারীর নাম দেখায়।"
         ]
       }
     ]
   },
   "purchase-return": {
-    "title": "ক্রয়ের ফেরত",
+    "title": "ক্রয়ের ফেরত",
     "module": "Purchase",
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "সরবরাহকারীকে মাল ফেরত দিলে এই স্ক্রিনে ফেরতের ভাউচার লেখা হয়। ফেরতের মাল স্টক থেকে কমে এবং সরবরাহকারীর খাতায় সমন্বয় হয়।",
+    "intro": "সরবরাহকারীকে মাল ফেরত দিলে এই স্ক্রিনে ফেরতের ভাউচার লেখা হয়। ফেরতের মাল স্টক থেকে কমে এবং সরবরাহকারীর খাতায় সমন্বয় হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.return.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ purchase.return.view permission থাকলে।"] },
       {
         "heading": "ফেরত লেখার ধাপ",
         "menu": "Invoice → Purchase Return",
@@ -107,15 +107,15 @@
           "Purchase Invoice Number ও Notes লিখুন।",
           "দরকার হলে Vehicle Number লিখুন।",
           "Discount Amount ও Cash Received পূরণ করুন।",
-          "Select Product, Warehouse, Quantity ও Price দিয়ে Add New চাপুন।",
-          "লাইনগুলো মিলিয়ে Save চাপুন।"
+          "Select Product, Warehouse, Quantity ও Price দিয়ে Add New চাপুন।",
+          "লাইনগুলো মিলিয়ে Save চাপুন।"
         ]
       },
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "Print দিয়ে ফেরতের কাগজ বের করা যায়; Home ড্যাশবোর্ডে ফেরে।",
-          "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
+          "Print দিয়ে ফেরতের কাগজ বের করা যায়; Home ড্যাশবোর্ডে ফেরে।",
+          "সেভ হলে নিচে View voucher বাটন আসে; চাপলে সেভ হওয়া ভাউচারটি একটি পপআপে খোলে। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"
         ],
         "warning": "ভুল পণ্য বা ভুল পরিমাণে ফেরত লিখলে স্টক ও সরবরাহকারীর ব্যালেন্স দুটোই ভুল হবে।"
       }

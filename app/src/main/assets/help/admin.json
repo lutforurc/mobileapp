@@ -7,9 +7,9 @@
     "video": "",
     "intro": "কোম্পানি বা ব্যক্তিগত অ্যাকাউন্ট মোছার অনুরোধগুলো দেখা ও পর্যালোচনা করার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ account.deletion.manage permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Account Deletions", "steps": ["All statuses, All types, Personal বা Company নির্বাচন করুন।", "Reference, name, email… বক্সে লিখে খুঁজুন।", "Reference, Type, Requester, Company, Status ও Submitted দেখা যায়; Review দিয়ে অনুরোধ খুলুন।"] },
-      { "heading": "সতর্কতা", "warning": "অনুরোধ মঞ্জুর করলেও ১৪ দিন অপেক্ষা ও যাচাই ছাড়া মোছা চলে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ account.deletion.manage permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Account Deletions", "steps": ["All statuses, All types, Personal বা Company নির্বাচন করুন।", "Reference, name, email… বক্সে লিখে খুঁজুন।", "Reference, Type, Requester, Company, Status ও Submitted দেখা যায়; Review দিয়ে অনুরোধ খুলুন।"] },
+      { "heading": "সতর্কতা", "warning": "অনুরোধ মঞ্জুর করলেও ১৪ দিন অপেক্ষা ও যাচাই ছাড়া মোছা চলে না।" }
     ]
   },
   "account-deletion-detail": {
@@ -18,10 +18,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি মোছার অনুরোধ যাচাই থেকে বাস্তবায়ন পর্যন্ত ধাপে ধাপে সামলানো হয়।",
+    "intro": "একটি মোছার অনুরোধ যাচাই থেকে বাস্তবায়ন পর্যন্ত ধাপে ধাপে সামলানো হয়।",
     "sections": [
-      { "heading": "ধাপগুলো", "menu": "Admin → Account Deletions → Review", "steps": ["Scope of this deletion দেখে কোম্পানি ও শাখা-ব্যবহারকারীর সংখ্যা মিলিয়ে নিন।", "Verify identity & authority-তে পদ্ধতি বাছাই করে Verified company id দিয়ে Mark verified করুন।", "Review-তে Decline reason লিখে Decline, অথবা এগিয়ে নিন।", "Final confirmation-এ ঘোষণাটি টিক দিয়ে Record final confirmation করুন।", "১৪ দিন পার হলে Execute deletion থেকে Delete company permanently চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু নাম বা ইমেইল থাকা যাচাই নয়। মোছা শুরু হলে অ্যাপ থেকে ফেরানো যায় না; History-তে প্রতিটি ধাপ থাকে।" }
+      { "heading": "ধাপগুলো", "menu": "Admin → Account Deletions → Review", "steps": ["Scope of this deletion দেখে কোম্পানি ও শাখা-ব্যবহারকারীর সংখ্যা মিলিয়ে নিন।", "Verify identity & authority-তে পদ্ধতি বাছাই করে Verified company id দিয়ে Mark verified করুন।", "Review-তে Decline reason লিখে Decline, অথবা এগিয়ে নিন।", "Final confirmation-এ ঘোষণাটি টিক দিয়ে Record final confirmation করুন।", "১৪ দিন পার হলে Execute deletion থেকে Delete company permanently চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "শুধু নাম বা ইমেইল থাকা যাচাই নয়। মোছা শুরু হলে অ্যাপ থেকে ফেরানো যায় না; History-তে প্রতিটি ধাপ থাকে।" }
     ]
   },
   "voucher-images": {
@@ -30,11 +30,11 @@
     "updated": "15/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ভাউচারের সাথে কাগজের ছবি জোড়া হয় — একসাথে অনেক ভাউচারে (Bulk) বা একটি একটি করে।",
+    "intro": "ভাউচারের সাথে কাগজের ছবি জোড়া হয় — একসাথে অনেক ভাউচারে (Bulk) বা একটি একটি করে।",
     "sections": [
-      { "heading": "একসাথে আপলোড", "menu": "Admin → Uploads → Bulk Upload", "steps": ["Select Branch, Voucher Type, Attachment Type, Start Date ও End Date দিন।", "Update চেপে ভাউচার আনুন; Choose Voucher দিয়ে ফাইল নির্বাচন করুন।", "ফাইল বাছা হলে আপলোড শুরু হয়; N file(s) selected দেখায়।"] },
-      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — SL No., Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
-      { "heading": "সতর্কতা", "warning": "খুব বড় ফাইল বাদ পড়ে যাবে — ছোট ছবি দিন। ছবি ভাউচারের তারিখের মধ্যে থাকা ভাউচারেই যুক্ত হয়।" }
+      { "heading": "একসাথে আপলোড", "menu": "Admin → Uploads → Bulk Upload", "steps": ["Select Branch, Voucher Type, Attachment Type, Start Date ও End Date দিন।", "Update চেপে ভাউচার আনুন; Choose Voucher দিয়ে ফাইল নির্বাচন করুন।", "ফাইল বাছা হলে আপলোড শুরু হয়; N file(s) selected দেখায়।"] },
+      { "heading": "একটি একটি করে", "menu": "Admin → Uploads → Voucher Upload", "steps": ["Branch, Voucher Type, Attachment Type ও তারিখ দিয়ে Run চাপুন।", "প্রতিটি ভাউচার এক সারিতে আসে — SL No., Voucher No., Voucher Details, Amount ও Voucher Images।", "Voucher Details-এ প্রথম লাইনটি ভাউচারের প্রধান খাত, নিচে ছোট করে বিপরীত পাশ (যেমন Cash); Amount-এ ভাউচারের মোট টাকা।", "সেই এক সারিতে Upload / Add More দিয়ে ছবি দিন; Cancel দিয়ে বাতিল।"] },
+      { "heading": "সতর্কতা", "warning": "খুব বড় ফাইল বাদ পড়ে যাবে — ছোট ছবি দিন। ছবি ভাউচারের তারিখের মধ্যে থাকা ভাউচারেই যুক্ত হয়।" }
     ]
   },
   "admin-business-types": {
@@ -43,11 +43,11 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা।",
+    "intro": "শাখা যোগ করার সময় ও নিবন্ধনে যে ব্যবসার ধরন দেখানো হয়, তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে।"] },
-      { "heading": "ধরন যোগ ও বদল", "menu": "Admin → Platform → Business Types", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
-      { "heading": "সতর্কতা", "warning": "Disabled করলে নতুন শাখার তালিকা থেকে সরে যায়, কিন্তু পুরনো শাখা আগের মতোই চলে; কিছু মোছে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ business.create permission থাকলে।"] },
+      { "heading": "ধরন যোগ ও বদল", "menu": "Admin → Platform → Business Types", "steps": ["Name, Status (Enabled/Disabled) ও Description লিখে Add করুন।", "তালিকায় #, Name, Description, Branches ও Offered দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "সতর্কতা", "warning": "Disabled করলে নতুন শাখার তালিকা থেকে সরে যায়, কিন্তু পুরনো শাখা আগের মতোই চলে; কিছু মোছে না।" }
     ]
   },
   "admin-inventory-systems": {
@@ -58,22 +58,22 @@
     "video": "",
     "intro": "শাখা যে ইনভেন্টরি মডেলে চলে (যেমন সাধারণ, ট্রেডিং) তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে।"] },
-      { "heading": "সিস্টেম", "menu": "Admin → Platform → Inventory Systems", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
-      { "heading": "সতর্কতা", "warning": "Core system-এর Slug লক করা — रাউটিং এর ওপর নির্ভর করে, তাই বদলানো বা মোছা যায় না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ inventory.systems.view permission থাকলে।"] },
+      { "heading": "সিস্টেম", "menu": "Admin → Platform → Inventory Systems", "steps": ["Name, Slug, Status ও Description দিয়ে Add করুন।", "তালিকায় #, Name, Slug, Status ও Description দেখা যায়; Edit দিয়ে বদলান।"] },
+      { "heading": "সতর্কতা", "warning": "Core system-এর Slug লক করা — रাউটিং এর ওপর নির্ভর করে, তাই বদলানো বা মোছা যায় না।" }
     ]
   },
   "admin-tutorial-videos": {
-    "title": "টিউটোরিয়াল ভিডিও",
+    "title": "টিউটোরিয়াল ভিডিও",
     "module": "Admin",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
+    "intro": "প্রতিটি স্ক্রিনের পাশে যে ভিডিও লিংক দেখায়, তার তালিকা ও লিংক।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
-      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় Sl., Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
-      { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tutorial.videos.manage permission থাকলে।"] },
+      { "heading": "লিংক বসানো", "menu": "Admin → Platform → Tutorial Videos", "steps": ["Add New চেপে Screen key, Title, Group, Web URL ও Mobile URL দিন।", "Save করলে তালিকায় Sl., Screen, Web URL, Mobile URL ও Show দেখা যায়।", "Edit দিয়ে বদলান, Remove দিয়ে স্ক্রিন বাদ দিন।"] },
+      { "heading": "সতর্কতা", "warning": "স্ক্রিনটি অ্যাপে থাকলে আবার নিজেই তালিকায় যোগ হয়ে যাবে — Remove স্থায়ী নয়।" }
     ]
   },
   "admin-inapp-list": {
@@ -84,8 +84,8 @@
     "video": "",
     "intro": "অ্যাপের ভেতরে ব্যবহারকারীকে দেখানো প্রচার বার্তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Admin → Platform → In-App Messages", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.in.app.messages.view permission থাকলে।"] },
+      { "heading": "তালিকা", "menu": "Admin → Platform → In-App Messages", "steps": ["New Campaign দিয়ে নতুন বার্তা; Refresh দিয়ে তালিকা নতুন করে আনুন।", "#, Campaign, Layout / Trigger, Audience / Platform, Frequency, Schedule, Delivery ও Status দেখা যায়।", "Edit বা Delete দিয়ে বার্তা সামলান।"] },
       { "heading": "সতর্কতা", "warning": "Status বন্ধ থাকলে বার্তা দেখাবে না; Schedule-এর বাইরে গেলেও দেখাবে না।" }
     ]
   },
@@ -98,7 +98,7 @@
     "intro": "একটি ইন-অ্যাপ বার্তার লেখা, ছবি, বোতাম ও কাকে কখন দেখাবে তা ঠিক করার ফর্ম।",
     "sections": [
       { "heading": "বার্তা", "menu": "Admin → Platform → In-App Messages → New Campaign", "steps": ["Title ও Body লিখুন; Layout, Trigger ও Image দিন।", "Primary এবং Secondary বোতামের লেখা ও কাজ দিন।", "Background, Text ও Button colour নির্বাচন করুন।", "Audience, Platform, Status, Starts at, Ends at, কতবার দেখাবে, Gap ও Priority দিন।"] },
-      { "heading": "সতর্কতা", "warning": "Priority বেশি হলে আগে দেখায়। Starts at ও Ends at-এর বাইরে বার্তা আসবে না; Preview দিয়ে দেখে নিন।" }
+      { "heading": "সতর্কতা", "warning": "Priority বেশি হলে আগে দেখায়। Starts at ও Ends at-এর বাইরে বার্তা আসবে না; Preview দিয়ে দেখে নিন।" }
     ]
   },
   "admin-installments": {
@@ -107,10 +107,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বিক্রয়ের কিস্তিগুলো এক জায়গায় দেখা ও গ্রহণ করার তালিকা।",
+    "intro": "বিক্রয়ের কিস্তিগুলো এক জায়গায় দেখা ও গ্রহণ করার তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "Sl. No., Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "Receive করলে ওই কিস্তির টাকা গ্রহণের ভাউচার তৈরি হয় — একই কিস্তি দুবার নেবেন না।" }
+      { "heading": "তালিকা", "menu": "Admin → Installments", "steps": ["Show All বা Early Payment নির্বাচন করুন।", "Sl. No., Sales Invoice, Installment No (Details), Inst. Date, Inst. Amount ও Status দেখা যায়।", "প্রতিটি সারিতে Receive দিয়ে কিস্তি গ্রহণ করুন।"] },
+      { "heading": "সতর্কতা", "warning": "Receive করলে ওই কিস্তির টাকা গ্রহণের ভাউচার তৈরি হয় — একই কিস্তি দুবার নেবেন না।" }
     ]
   },
   "admin-dayclose": {
@@ -119,11 +119,11 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কাজের তারিখ পরের দিনে নিয়ে যাওয়া হয়, যাতে নতুন লেনদেন নতুন তারিখে বসে।",
+    "intro": "কাজের তারিখ পরের দিনে নিয়ে যাওয়া হয়, যাতে নতুন লেনদেন নতুন তারিখে বসে।",
     "sections": [
-      { "heading": "তারিখ বদল", "menu": "Admin → Daily Control → Day Close", "steps": ["Current Date (Transaction Date) দেখুন।", "Next Date (Upcoming Transaction Date) দেখুন। দুটো ঘরই শুধু দেখার জন্য, লেখা যায় না।", "Update চাপুন: লেনদেনের তারিখ এক দিন এগোয়। অন্য কোনো তারিখে যেতে Jump Date ব্যবহার করুন।"] },
-      { "heading": "Day Close না হলে মনে করানো", "menu": "Admin → Company & Branch → Branch Settings → Feature Controls", "steps": ["Feature Controls-এ Day Close reminder চালু করুন। শুরুতে এটা বন্ধ থাকে।", "চালু থাকলে রাত ১২টা পার হওয়ার পরও Day Close না হলে অ্যাপের প্রতিটা স্ক্রিনের উপরে একটা সরু পট্টি আসে: Transaction date, আজকের তারিখ আর আপনি কত দিন পিছনে আছেন, যেমন You are 1 day behind। বাঁয়ে রঙিন দাগ আর একটি গোল বিন্দু থাকে।", "এক দিন পিছনে থাকলে পট্টি কমলা রঙের। এক দিনের বেশি পিছনে থাকলে লাল, আর লেখা থাকে You are 3 days behind — যত দিন পিছনে, তত।", "Day Close বোতাম চাপলে সরাসরি Day Close স্ক্রিন খোলে। যাদের dayclose.create অনুমতি নেই, তারা বোতাম দেখে না; তাদের লেখায় যোগ হয় Ask the manager to close the day.", "✕ (Hide for today) চাপলে শুধু আপনার জন্য, শুধু আজকের দিনের জন্য পট্টি লুকায়; কাল আবার আসে।", "Day Close করলে পট্টি নিজে থেকেই চলে যায়।", "আজকের তারিখ নেওয়া হয় সার্ভারের ঘড়ি থেকে, তাই ফোনের তারিখ ভুল থাকলেও পট্টি ঠিক সময়ে আসে।"] },
-      { "heading": "সব ট্যাবে নতুন তারিখ", "menu": "Admin → Daily Control → Day Close", "steps": ["Day Close বা Jump Date করলে এই ব্রাউজারের অন্য সব ট্যাবে নতুন লেনদেনের তারিখ সঙ্গে সঙ্গে আসে।", "অন্য ব্রাউজার বা অন্য কম্পিউটারে খোলা ট্যাবে আসে ২ মিনিটের মধ্যে, আর সেই ট্যাবে ফিরে এলেই সঙ্গে সঙ্গে। রিলোড করতে হয় না।", "উপরের Trx. Dt., ড্যাশবোর্ড আর নতুন এন্ট্রি ফর্মের তারিখ নতুন দিনে চলে যায়। আপনি নিজে যে তারিখ বেছেছেন, বা যে পুরনো এন্ট্রি edit করছেন, তার তারিখ বদলায় না।", "অন্য ট্যাব বা কম্পিউটারের Day Close-এ তারিখ বদলালে নিচে ছোট একটা বার্তা আসে: 'লেনদেনের তারিখ বদলে ৩০/১১/২০২৬ হয়েছে।' যে ট্যাব থেকে Day Close করলেন, সেখানে শুধু তার নিজের বার্তা আসে।"] },
+      { "heading": "তারিখ বদল", "menu": "Admin → Daily Control → Day Close", "steps": ["Current Date (Transaction Date) দেখুন।", "Next Date (Upcoming Transaction Date) দেখুন। দুটো ঘরই শুধু দেখার জন্য, লেখা যায় না।", "Update চাপুন: লেনদেনের তারিখ এক দিন এগোয়। অন্য কোনো তারিখে যেতে Jump Date ব্যবহার করুন।"] },
+      { "heading": "Day Close না হলে মনে করানো", "menu": "Admin → Company & Branch → Branch Settings → Feature Controls", "steps": ["Feature Controls-এ Day Close reminder চালু করুন। শুরুতে এটা বন্ধ থাকে।", "চালু থাকলে রাত ১২টা পার হওয়ার পরও Day Close না হলে অ্যাপের প্রতিটা স্ক্রিনের উপরে একটা সরু পট্টি আসে: Transaction date, আজকের তারিখ আর আপনি কত দিন পিছনে আছেন, যেমন You are 1 day behind। বাঁয়ে রঙিন দাগ আর একটি গোল বিন্দু থাকে।", "এক দিন পিছনে থাকলে পট্টি কমলা রঙের। এক দিনের বেশি পিছনে থাকলে লাল, আর লেখা থাকে You are 3 days behind — যত দিন পিছনে, তত।", "Day Close বোতাম চাপলে সরাসরি Day Close স্ক্রিন খোলে। যাদের dayclose.create অনুমতি নেই, তারা বোতাম দেখে না; তাদের লেখায় যোগ হয় Ask the manager to close the day.", "✕ (Hide for today) চাপলে শুধু আপনার জন্য, শুধু আজকের দিনের জন্য পট্টি লুকায়; কাল আবার আসে।", "Day Close করলে পট্টি নিজে থেকেই চলে যায়।", "আজকের তারিখ নেওয়া হয় সার্ভারের ঘড়ি থেকে, তাই ফোনের তারিখ ভুল থাকলেও পট্টি ঠিক সময়ে আসে।"] },
+      { "heading": "সব ট্যাবে নতুন তারিখ", "menu": "Admin → Daily Control → Day Close", "steps": ["Day Close বা Jump Date করলে এই ব্রাউজারের অন্য সব ট্যাবে নতুন লেনদেনের তারিখ সঙ্গে সঙ্গে আসে।", "অন্য ব্রাউজার বা অন্য কম্পিউটারে খোলা ট্যাবে আসে ২ মিনিটের মধ্যে, আর সেই ট্যাবে ফিরে এলেই সঙ্গে সঙ্গে। রিলোড করতে হয় না।", "উপরের Trx. Dt., ড্যাশবোর্ড আর নতুন এন্ট্রি ফর্মের তারিখ নতুন দিনে চলে যায়। আপনি নিজে যে তারিখ বেছেছেন, বা যে পুরনো এন্ট্রি edit করছেন, তার তারিখ বদলায় না।", "অন্য ট্যাব বা কম্পিউটারের Day Close-এ তারিখ বদলালে নিচে ছোট একটা বার্তা আসে: 'লেনদেনের তারিখ বদলে ৩০/১১/২০২৬ হয়েছে।' যে ট্যাব থেকে Day Close করলেন, সেখানে শুধু তার নিজের বার্তা আসে।"] },
       { "heading": "সতর্কতা", "warning": "দিন বন্ধ করার আগে দিনের সব ভাউচার শেষ করুন — পরে পুরনো তারিখে ফেরানো ঝামেলার।" }
     ]
   },
@@ -133,10 +133,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কাজের তারিখ একধাপ এগিয়ে নেওয়ার সরল পাতা।",
+    "intro": "কাজের তারিখ একধাপ এগিয়ে নেওয়ার সরল পাতা।",
     "sections": [
-      { "heading": "তারিখ এগানো", "menu": "Admin → Jump Date", "steps": ["Current Date (Transaction Date) দেখুন।", "Update চাপলে পরের তারিখে চলে যায়।", "Back বা Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "এটি Day Close-এর মতোই কাজের তারিখ বদলায় — চলতি দিনের অসম্পূর্ণ ভাউচার থাকলে আগে শেষ করুন।" }
+      { "heading": "তারিখ এগানো", "menu": "Admin → Jump Date", "steps": ["Current Date (Transaction Date) দেখুন।", "Update চাপলে পরের তারিখে চলে যায়।", "Back বা Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "এটি Day Close-এর মতোই কাজের তারিখ বদলায় — চলতি দিনের অসম্পূর্ণ ভাউচার থাকলে আগে শেষ করুন।" }
     ]
   },
   "admin-notifications": {
@@ -145,12 +145,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "সবাইকে, একটি শাখাকে বা একটি পদকে অ্যাপের ভেতরে নোটিশ পাঠানো হয়।",
+    "intro": "সবাইকে, একটি শাখাকে বা একটি পদকে অ্যাপের ভেতরে নোটিশ পাঠানো হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.notifications.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ admin.notifications.view permission থাকলে।"] },
       { "heading": "নোটিশ পাঠানো", "menu": "Admin → Platform → Admin Notifications", "steps": ["Title ও Message লিখুন।", "Tone (Info/Warning/Danger/Success) ও Audience (Global/Branch/Role) নির্বাচন করুন।", "Branch বা Role, Expires at দিন; Send চাপুন।"] },
-      { "heading": "পাঠানো তালিকা", "steps": ["Sent Notifications-এ Title, Tone, Audience, Read, Created, Expires ও Action দেখা যায়।", "কেউ পড়েছে কি না Read ঘরে বোঝা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Expires at খালি রাখলে নোটিশের মেয়াদ শেষ হয় না; বন্ধ করতে চাইলে তারিখ দিন।" }
+      { "heading": "পাঠানো তালিকা", "steps": ["Sent Notifications-এ Title, Tone, Audience, Read, Created, Expires ও Action দেখা যায়।", "কেউ পড়েছে কি না Read ঘরে বোঝা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Expires at খালি রাখলে নোটিশের মেয়াদ শেষ হয় না; বন্ধ করতে চাইলে তারিখ দিন।" }
     ]
   },
   "admin-remove-approval": {
@@ -159,10 +159,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি অনুমোদিত ভাউচারের অনুমোদন তুলে ফেলা হয়, যাতে সেটি আবার বদলানো যায়।",
+    "intro": "একটি অনুমোদিত ভাউচারের অনুমোদন তুলে ফেলা হয়, যাতে সেটি আবার বদলানো যায়।",
     "sections": [
-      { "heading": "অনুমোদন তোলা", "menu": "Admin → Daily Control → Approval Remove", "steps": ["Enter Voucher Number ঘরে ভাউচার নম্বর লিখুন।", "Remove Approval চাপুন।", "লেনদেন মুছে যায় না — শুধু অনুমোদনের সিল তুলে যায়।"] },
-      { "heading": "সতর্কতা", "warning": "ভুল ভাউচার হলে টাকা নড়বে না, কিন্তু রিপোর্টে অনুমোদিত হিসেবে থাকবে না — নম্বর মিলিয়ে নিন।" }
+      { "heading": "অনুমোদন তোলা", "menu": "Admin → Daily Control → Approval Remove", "steps": ["Enter Voucher Number ঘরে ভাউচার নম্বর লিখুন।", "Remove Approval চাপুন।", "লেনদেন মুছে যায় না — শুধু অনুমোদনের সিল তুলে যায়।"] },
+      { "heading": "সতর্কতা", "warning": "ভুল ভাউচার হলে টাকা নড়বে না, কিন্তু রিপোর্টে অনুমোদিত হিসেবে থাকবে না — নম্বর মিলিয়ে নিন।" }
     ]
   },
   "admin-voucher-approval": {
@@ -171,10 +171,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি তারিখ-সীমার সব ভাউচার একসাথে অনুমোদন করা হয়।",
+    "intro": "একটি তারিখ-সীমার সব ভাউচার একসাথে অনুমোদন করা হয়।",
     "sections": [
-      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Voucher Approval", "steps": ["Enter Start Date for Approval ও Enter End Date for Approval দিন।", "Approved চাপুন।", "Back বা Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "সীমার ভেতরের সব ভাউচার অনুমোদিত হবে — তারিখ দুবার মিলিয়ে নিন, কারণ পরে একটি একটি করে বদলানো কষ্ট।" }
+      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Voucher Approval", "steps": ["Enter Start Date for Approval ও Enter End Date for Approval দিন।", "Approved চাপুন।", "Back বা Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "সীমার ভেতরের সব ভাউচার অনুমোদিত হবে — তারিখ দুবার মিলিয়ে নিন, কারণ পরে একটি একটি করে বদলানো কষ্ট।" }
     ]
   },
   "admin-resellers": {
@@ -183,12 +183,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "রিসেলার অ্যাকাউন্ট, কোম্পানি বরাদ্দ ও কমিশন পরিশোধের জায়গা।",
+    "intro": "রিসেলার অ্যাকাউন্ট, কোম্পানি বরাদ্দ ও কমিশন পরিশোধের জায়গা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ reseller.view permission থাকলে।"] },
-      { "heading": "রিসেলার ও বরাদ্দ", "menu": "Admin → Platform → Resellers", "steps": ["Name, Business Name, Phone, Email, Login Password, Commission ও Value দিয়ে Save করুন।", "Reseller List-এ Name, Contact, Companies, Commission ও Status দেখা যায়।", "Assign Company-তে Unassigned Company বেছে Assign করুন।"] },
-      { "heading": "কমিশন", "steps": ["Pay Reseller Commission-এ Reseller, Amount, Payment Method, Payment Date, Paid To Account ও Reference দিয়ে Pay করুন।", "Payment Commissions ও Commission Payments-এ হিসাব মিলিয়ে নিন।"] },
-      { "heading": "সতর্কতা", "warning": "রিসেলার বন্ধ করলে তার কোম্পানিগুলো মুছে যায় না; কমিশন পরিশোধ কেবল Approved Payment থেকেই হয়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ reseller.view permission থাকলে।"] },
+      { "heading": "রিসেলার ও বরাদ্দ", "menu": "Admin → Platform → Resellers", "steps": ["Name, Business Name, Phone, Email, Login Password, Commission ও Value দিয়ে Save করুন।", "Reseller List-এ Name, Contact, Companies, Commission ও Status দেখা যায়।", "Assign Company-তে Unassigned Company বেছে Assign করুন।"] },
+      { "heading": "কমিশন", "steps": ["Pay Reseller Commission-এ Reseller, Amount, Payment Method, Payment Date, Paid To Account ও Reference দিয়ে Pay করুন।", "Payment Commissions ও Commission Payments-এ হিসাব মিলিয়ে নিন।"] },
+      { "heading": "সতর্কতা", "warning": "রিসেলার বন্ধ করলে তার কোম্পানিগুলো মুছে যায় না; কমিশন পরিশোধ কেবল Approved Payment থেকেই হয়।" }
     ]
   },
   "admin-unit-payments": {
@@ -197,22 +197,22 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ইউনিট বিক্রয়ের বিপরীতে নেওয়া চেক ও রিসিভের তালিকা।",
+    "intro": "ইউনিট বিক্রয়ের বিপরীতে নেওয়া চেক ও রিসিভের তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "Add New দিয়ে নতুন রিসিভ; তালিকার Action থেকেই সংশোধন করুন।" }
+      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "Add New দিয়ে নতুন রিসিভ; তালিকার Action থেকেই সংশোধন করুন।" }
     ]
   },
   "admin-unit-payment-form": {
-    "title": "ইউনিট বিক্রয়ের রিসিভ",
+    "title": "ইউনিট বিক্রয়ের রিসিভ",
     "module": "Admin",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ইউনিট বিক্রয়ের বিপরীতে রিসিভ লেখা বা পুরনো রিসিভ সংশোধন করা হয়।",
+    "intro": "একটি ইউনিট বিক্রয়ের বিপরীতে রিসিভ লেখা বা পুরনো রিসিভ সংশোধন করা হয়।",
     "sections": [
       { "heading": "রিসিভ লেখা", "menu": "Admin → Cheque / Receive Register → Add New", "steps": ["Unit Sale ID দিন বা Customer / Mobile লিখে Load Sale Info চাপুন।", "Receipt No, Booking, Customer ও Issued Amount দেখে নিন।", "Payment Mode, Payment For, Amount, Receipt No, ব্যাংক ও চেক তথ্য দিন।", "Save করুন; ভুল হলে Reset।"] },
-      { "heading": "সংশোধন", "steps": ["Edit Unit Sale Payment-এ Receipt No, Booking, Customer ও Issued Amount দেখায়।", "একই ঘরগুলো বদলে Update চাপুন।"] },
+      { "heading": "সংশোধন", "steps": ["Edit Unit Sale Payment-এ Receipt No, Booking, Customer ও Issued Amount দেখায়।", "একই ঘরগুলো বদলে Update চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "চেক ফেরত এলে Cheque Status ও Cheque Return Reason ঠিকভাবে দিন — নাহলে ব্যাংকের হিসাব মিলবে না।" }
     ]
   },
@@ -222,7 +222,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচার নম্বর-সীমার ভাউচার অন্য তারিখে সরানো হয়।",
+    "intro": "একটি ভাউচার নম্বর-সীমার ভাউচার অন্য তারিখে সরানো হয়।",
     "sections": [
       { "heading": "তারিখ বদল", "menu": "VR Settings → Corrections → Voucher Date Change", "steps": ["Select Branch, Enter From Date ও Enter To Date দিন।", "Start Voucher Number ও End Voucher Number দিন।", "Change চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "নম্বর-সীমা উল্টো হলে Invalid voucher number range দেখাবে। বদলালে পুরনো তারিখের রিপোর্টও বদলে যাবে।" }
@@ -234,23 +234,23 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচারকে অন্য ধরনের ভাউচারে বদলানো হয়।",
+    "intro": "একটি ভাউচারকে অন্য ধরনের ভাউচারে বদলানো হয়।",
     "sections": [
       { "heading": "ধরন বদল", "menu": "Admin → Daily Control → Change Voucher Type", "steps": ["Select Branch ও Enter Voucher Number দিন।", "Select Voucher Type নির্বাচন করুন।", "Change চাপুন।"] },
       { "heading": "সতর্কতা", "warning": "ধরন বদলালে ভাউচারটি অন্য রেজিস্টারে যাবে — কোন রিপোর্টে দেখা উচিত তা আগে ভেবে নিন।" }
     ]
   },
   "admin-website-templates": {
-    "title": "ওয়েবসাইট টেমপ্লেট",
+    "title": "ওয়েবসাইট টেমপ্লেট",
     "module": "Admin",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোম্পানিগুলোকে দেওয়া ওয়েবসাইটের নমুনা (টেমপ্লেট) তৈরি ও প্রকাশের তালিকা।",
+    "intro": "কোম্পানিগুলোকে দেওয়া ওয়েবসাইটের নমুনা (টেমপ্লেট) তৈরি ও প্রকাশের তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু platform admin-এর কাছে, এবং Roles-এ website.templates.manage permission থাকলে।"] },
-      { "heading": "টেমপ্লেট", "menu": "Admin → Platform → Website Templates", "steps": ["Create a template-এ Name লিখে নতুন নমুনা বানান।", "Master templates-এ Name, Pages, Status ও Published দেখা যায়।", "Edit, Duplicate, Publish / Unpublish ও Delete দিয়ে সামলান।"] },
-      { "heading": "সতর্কতা", "warning": "Draft নমুনা কোম্পানির গ্যালারিতে দেখা যায় না; Publish করলে নকল তৈরি হয়, Unpublish করলে মোছে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু platform admin-এর কাছে, এবং Roles-এ website.templates.manage permission থাকলে।"] },
+      { "heading": "টেমপ্লেট", "menu": "Admin → Platform → Website Templates", "steps": ["Create a template-এ Name লিখে নতুন নমুনা বানান।", "Master templates-এ Name, Pages, Status ও Published দেখা যায়।", "Edit, Duplicate, Publish / Unpublish ও Delete দিয়ে সামলান।"] },
+      { "heading": "সতর্কতা", "warning": "Draft নমুনা কোম্পানির গ্যালারিতে দেখা যায় না; Publish করলে নকল তৈরি হয়, Unpublish করলে মোছে না।" }
     ]
   },
   "admin-app-versions": {
@@ -259,27 +259,27 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মোবাইল অ্যাপের নতুন ভার্সনের তালিকা। অ্যাপ খোলার সময় এই তালিকা দেখে জানতে পারে নতুন আপডেট আছে কি না।",
+    "intro": "মোবাইল অ্যাপের নতুন ভার্সনের তালিকা। অ্যাপ খোলার সময় এই তালিকা দেখে জানতে পারে নতুন আপডেট আছে কি না।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু প্ল্যাটফর্ম অ্যাডমিনের কাছে, এবং তাঁর ভূমিকায় (Roles) অ্যাপ ভার্সন সামলানোর অনুমতি থাকলে।"] },
-      { "heading": "নতুন ভার্সন যোগ করা", "menu": "Admin → Platform → App Versions", "steps": ["New Version চাপুন।", "Platform নির্বাচন করুন, Version Code ও Version Name লিখুন। Version Code অ্যাপের ভেতরের নম্বর; প্রতিটি নতুন ভার্সনে এটি আগেরটির চেয়ে বড় হতে হবে।", "Update type নির্বাচন করুন: Optional না Mandatory।", "Status নির্বাচন করুন: Draft, Released বা Deprecated।", "Release Date, Store URL, Notes (Bangla) ও Notes (English) দিন।", "Save চাপুন।"] },
-      { "heading": "তালিকা দেখা ও খোঁজা", "menu": "Admin → Platform → App Versions", "steps": ["তালিকার উপরে All, Android, iOS পিল আছে। কোনো একটিতে চাপলে শুধু সেই প্ল্যাটফর্মের ভার্সন দেখায়; All চাপলে সব আবার দেখায়।", "Search versions ঘরে ভার্সনের নাম বা Version Code লিখলে তালিকা সাথে সাথে ছোট হয়ে যায়; কিছু না মিললে No version matches. দেখায়।", "প্রতিটি সারিতে নাম ও কোড (যেমন 1.0.22 (22)); Edit চাপলে ভার্সনটি ফর্মে খোলে, Copy দিয়ে একই তথ্যে নতুন ভার্সন শুরু করুন। ভার্সন মোছা যায় না; বাদ দিতে Status-এ Deprecated দিন।"] },
-      { "heading": "Optional আর Mandatory-র পার্থক্য", "steps": ["Optional: অ্যাপ খুললে ব্যবহারকারী একটি বার্তা দেখেন, Update বা Later চাপতে পারেন। Later চাপলে সেই ভার্সনের জন্য আর জিজ্ঞেস করা হয় না।", "Mandatory: আপডেট না করা পর্যন্ত অ্যাপ পুরোপুরি আটকে থাকে, শুধু Update বোতাম থাকে।", "পুরনো অ্যাপ থেকে সর্বশেষ ভার্সনের মাঝে কোনো একটি ভার্সন Mandatory হলে, সেই ব্যবহারকারীর জন্য আপডেটটি Mandatory গণ্য হয়।"] },
-      { "heading": "অবস্থা", "steps": ["Draft: অ্যাপে পৌঁছায় না; আগে থেকে তৈরি করে রাখার জন্য।", "Released: অ্যাপ এই ভার্সনটি দেখতে পায়।", "Deprecated: ভার্সনটি অবসরে যায়; কোনো ভার্সন মোছা যায় না।"] },
-      { "heading": "ব্যবহারকারী কী দেখবেন", "steps": ["What will a user see? অংশে কোনো ফোনের অ্যাপের Version code লিখে Check চাপুন।", "ফলাফলে দেখা যায় Optional, Mandatory অথবা No update।"] },
-      { "heading": "সতর্কতা", "warning": "কোনো ভার্সন Released করার আগে নিশ্চিত হোন সেটি Play Store-এ আগেই চালু হয়েছে। Mandatory ভার্সন Released করলে, Play Store-এ না থাকলে, পুরনো সব অ্যাপ আটকে যাবে কিন্তু আপডেট করার কিছু পাবে না।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু প্ল্যাটফর্ম অ্যাডমিনের কাছে, এবং তাঁর ভূমিকায় (Roles) অ্যাপ ভার্সন সামলানোর অনুমতি থাকলে।"] },
+      { "heading": "নতুন ভার্সন যোগ করা", "menu": "Admin → Platform → App Versions", "steps": ["New Version চাপুন।", "Platform নির্বাচন করুন, Version Code ও Version Name লিখুন। Version Code অ্যাপের ভেতরের নম্বর; প্রতিটি নতুন ভার্সনে এটি আগেরটির চেয়ে বড় হতে হবে।", "Update type নির্বাচন করুন: Optional না Mandatory।", "Status নির্বাচন করুন: Draft, Released বা Deprecated।", "Release Date, Store URL, Notes (Bangla) ও Notes (English) দিন।", "Save চাপুন।"] },
+      { "heading": "তালিকা দেখা ও খোঁজা", "menu": "Admin → Platform → App Versions", "steps": ["তালিকার উপরে All, Android, iOS পিল আছে। কোনো একটিতে চাপলে শুধু সেই প্ল্যাটফর্মের ভার্সন দেখায়; All চাপলে সব আবার দেখায়।", "Search versions ঘরে ভার্সনের নাম বা Version Code লিখলে তালিকা সাথে সাথে ছোট হয়ে যায়; কিছু না মিললে No version matches. দেখায়।", "প্রতিটি সারিতে নাম ও কোড (যেমন 1.0.22 (22)); Edit চাপলে ভার্সনটি ফর্মে খোলে, Copy দিয়ে একই তথ্যে নতুন ভার্সন শুরু করুন। ভার্সন মোছা যায় না; বাদ দিতে Status-এ Deprecated দিন।"] },
+      { "heading": "Optional আর Mandatory-র পার্থক্য", "steps": ["Optional: অ্যাপ খুললে ব্যবহারকারী একটি বার্তা দেখেন, Update বা Later চাপতে পারেন। Later চাপলে সেই ভার্সনের জন্য আর জিজ্ঞেস করা হয় না।", "Mandatory: আপডেট না করা পর্যন্ত অ্যাপ পুরোপুরি আটকে থাকে, শুধু Update বোতাম থাকে।", "পুরনো অ্যাপ থেকে সর্বশেষ ভার্সনের মাঝে কোনো একটি ভার্সন Mandatory হলে, সেই ব্যবহারকারীর জন্য আপডেটটি Mandatory গণ্য হয়।"] },
+      { "heading": "অবস্থা", "steps": ["Draft: অ্যাপে পৌঁছায় না; আগে থেকে তৈরি করে রাখার জন্য।", "Released: অ্যাপ এই ভার্সনটি দেখতে পায়।", "Deprecated: ভার্সনটি অবসরে যায়; কোনো ভার্সন মোছা যায় না।"] },
+      { "heading": "ব্যবহারকারী কী দেখবেন", "steps": ["What will a user see? অংশে কোনো ফোনের অ্যাপের Version code লিখে Check চাপুন।", "ফলাফলে দেখা যায় Optional, Mandatory অথবা No update।"] },
+      { "heading": "সতর্কতা", "warning": "কোনো ভার্সন Released করার আগে নিশ্চিত হোন সেটি Play Store-এ আগেই চালু হয়েছে। Mandatory ভার্সন Released করলে, Play Store-এ না থাকলে, পুরনো সব অ্যাপ আটকে যাবে কিন্তু আপডেট করার কিছু পাবে না।" }
     ]
   },
   "admin-website-template-editor": {
-    "title": "ওয়েবসাইট টেমপ্লেট সম্পাদনা",
+    "title": "ওয়েবসাইট টেমপ্লেট সম্পাদনা",
     "module": "Admin",
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি টেমপ্লেটের পৃষ্ঠা, রং ও লেখা সাজানোর পাতা।",
     "sections": [
-      { "heading": "সাজানো", "menu": "Admin → Platform → Website Templates → Edit", "steps": ["Template-এ Name ও Description লিখুন।", "Theme-এ Heading font, Body font ও Corner radius নির্বাচন করুন।", "Pages-এ Title ও Slug দিয়ে পৃষ্ঠা যোগ করুন, Add a section দিয়ে অংশ বসান।", "Preview (draft)-এ দেখে নিন।"] },
-      { "heading": "সতর্কতা", "warning": "Preview শুধু খসড়া দেখায়; প্রকাশ করতে তালিকায় Publish করতে হবে। কোনো পৃষ্ঠা না বাছলে No page selected দেখায়।" }
+      { "heading": "সাজানো", "menu": "Admin → Platform → Website Templates → Edit", "steps": ["Template-এ Name ও Description লিখুন।", "Theme-এ Heading font, Body font ও Corner radius নির্বাচন করুন।", "Pages-এ Title ও Slug দিয়ে পৃষ্ঠা যোগ করুন, Add a section দিয়ে অংশ বসান।", "Preview (draft)-এ দেখে নিন।"] },
+      { "heading": "সতর্কতা", "warning": "Preview শুধু খসড়া দেখায়; প্রকাশ করতে তালিকায় Publish করতে হবে। কোনো পৃষ্ঠা না বাছলে No page selected দেখায়।" }
     ]
   },
   "server-tenants": {
@@ -290,10 +290,10 @@
       "all"
     ],
     "video": "",
-    "intro": "কোন ঠিকানা (ডোমেইন) কোন ক্লায়েন্টের ডাটাবেস খোলে, তার তালিকা। এখান থেকে নতুন ঠিকানা যোগ, বদল, বন্ধ ও চালু করা এবং প্রতিটি ক্লায়েন্টের প্ল্যান ও পাঠানো টাকা সামলানো যায়। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "কোন ঠিকানা (ডোমেইন) কোন ক্লায়েন্টের ডাটাবেস খোলে, তার তালিকা। এখান থেকে নতুন ঠিকানা যোগ, বদল, বন্ধ ও চালু করা এবং প্রতিটি ক্লায়েন্টের প্ল্যান ও পাঠানো টাকা সামলানো যায়। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
+        "heading": "কে দেখতে পায়",
         "steps": [
           "Server Management মেনু আসে শুধু প্ল্যাটফর্মের মালিকের অ্যাডমিন সাইটে; কে তথ্য দেখতে পাবে তা সার্ভার আবার যাচাই করে।"
         ]
@@ -303,11 +303,11 @@
         "menu": "Server Management → Tenants",
         "steps": [
           "ঘরগুলো: #, Domain, Database, Note, Status ও Action।",
-          "Domain-এর নিচে ছোট চিহ্ন বলে দেয় ঠিকানাটি কিসের: Admin (মালিকের নিজের সাইট), Web (accounts দিয়ে শুরু হওয়া ঠিকানা, ব্রাউজারের জন্য) বা Mobile API (মোবাইল অ্যাপ যে ঠিকানায় যায়)।",
-          "একই ক্লায়েন্টের ওয়েব ও মোবাইল অ্যাপের দুই ঠিকানা একই রঙে দেখা যায়, কারণ রঙ আসে ডাটাবেসের নাম থেকে।",
+          "Domain-এর নিচে ছোট চিহ্ন বলে দেয় ঠিকানাটি কিসের: Admin (মালিকের নিজের সাইট), Web (accounts দিয়ে শুরু হওয়া ঠিকানা, ব্রাউজারের জন্য) বা Mobile API (মোবাইল অ্যাপ যে ঠিকানায় যায়)।",
+          "একই ক্লায়েন্টের ওয়েব ও মোবাইল অ্যাপের দুই ঠিকানা একই রঙে দেখা যায়, কারণ রঙ আসে ডাটাবেসের নাম থেকে।",
           "Domain-এ চাপলে ঠিকানাটি নতুন ট্যাবে খোলে।",
-          "Status-এ On বা Off দেখা যায়; বন্ধ ক্লায়েন্টের সারি ফিকে দেখায়।",
-          "উপরের ঘোরানো তীরের বোতাম চাপলে তালিকা আবার আনা হয়।"
+          "Status-এ On বা Off দেখা যায়; বন্ধ ক্লায়েন্টের সারি ফিকে দেখায়।",
+          "উপরের ঘোরানো তীরের বোতাম চাপলে তালিকা আবার আনা হয়।"
         ]
       },
       {
@@ -315,26 +315,26 @@
         "menu": "Server Management → Tenants → Add Tenant",
         "steps": [
           "Add Tenant চাপুন।",
-          "Domain লিখুন (যেমন accounts-abc.cashbookbd.com), Database name লিখুন, আর Note-এ ক্লায়েন্টের নাম লিখুন। Domain ও Database name ছাড়া জমা হয় না।",
-          "Add চাপুন। Cancel চাপলে, জানালার বাইরে চাপলে বা Esc চাপলে জানালা বন্ধ হয়।",
-          "ডাটাবেস আগে তৈরি থাকতে হবে। DNS, nginx ও SSL এখান থেকে ঠিক হয় না; সেগুলো সার্ভারে আলাদা করে করতে হয়। নতুন ডাটাবেস তৈরি করতে পারেন Server Management → Server Health-এর \"Create a new tenant database from a reference\" অংশ থেকে।"
+          "Domain লিখুন (যেমন accounts-abc.cashbookbd.com), Database name লিখুন, আর Note-এ ক্লায়েন্টের নাম লিখুন। Domain ও Database name ছাড়া জমা হয় না।",
+          "Add চাপুন। Cancel চাপলে, জানালার বাইরে চাপলে বা Esc চাপলে জানালা বন্ধ হয়।",
+          "ডাটাবেস আগে তৈরি থাকতে হবে। DNS, nginx ও SSL এখান থেকে ঠিক হয় না; সেগুলো সার্ভারে আলাদা করে করতে হয়। নতুন ডাটাবেস তৈরি করতে পারেন Server Management → Server Health-এর \"Create a new tenant database from a reference\" অংশ থেকে।"
         ]
       },
       {
         "heading": "বদলানো",
         "menu": "Server Management → Tenants → Edit",
         "steps": [
-          "সারির Edit চাপুন; Edit Tenant জানালায় Domain, Database name বা Note বদলে Update চাপুন।"
+          "সারির Edit চাপুন; Edit Tenant জানালায় Domain, Database name বা Note বদলে Update চাপুন।"
         ]
       },
       {
         "heading": "বন্ধ ও চালু করা",
         "menu": "Server Management → Tenants → Switch off",
         "steps": [
-          "Switch off চাপলে নিশ্চিত করার জানালা আসে (Switch off tenant); আবার Switch off চাপলে বন্ধ হয়। বন্ধ ক্লায়েন্টের ব্যবহারকারীরা আর সাইন ইন করতে পারেন না।",
-          "বন্ধ সারিতে Switch on চাপলে সাথে সাথে আবার চালু হয়।",
+          "Switch off চাপলে নিশ্চিত করার জানালা আসে (Switch off tenant); আবার Switch off চাপলে বন্ধ হয়। বন্ধ ক্লায়েন্টের ব্যবহারকারীরা আর সাইন ইন করতে পারেন না।",
+          "বন্ধ সারিতে Switch on চাপলে সাথে সাথে আবার চালু হয়।",
           "টেন্যান্ট মোছার কোনো ব্যবস্থা নেই; দরকার না থাকলে বন্ধ করে রাখুন।",
-          "Admin ঠিকানার সারিতে Plan ও Switch off বোতাম থাকে না; মালিকের নিজের প্ল্যান Subscription পাতায়।"
+          "Admin ঠিকানার সারিতে Plan ও Switch off বোতাম থাকে না; মালিকের নিজের প্ল্যান Subscription পাতায়।"
         ]
       },
       {
@@ -342,42 +342,42 @@
         "menu": "Server Management → Tenants → Plan",
         "steps": [
           "সারির Plan চাপুন; \"Plan — ঠিকানা\" জানালা খোলে।",
-          "Company তালিকা থেকে ক্লায়েন্টের কোম্পানি নির্বাচন করুন। নিচে Now: লেখায় এখনকার প্ল্যান, অবস্থা ও শেষ তারিখ দেখা যায় (না থাকলে no subscription)। ফর্মে এখনকার তথ্যই বসানো থাকে।",
-          "Plan ও Status নির্বাচন করুন, Start date ও End date দিন, দরকারে Note লিখুন। Plan ও End date ছাড়া জমা হয় না।",
-          "Status: active ও trialing-এ পুরো ব্যবহার চলে; pending payment-এ শুধু বিলিংয়ের পাতা খোলে; expired, suspended ও cancelled-এ ব্যবহার বন্ধ থাকে। trialing দিলে End date-ই ট্রায়ালের শেষ দিন ধরা হয়।",
-          "হাতে টাকা পেয়ে থাকলে Money received-এ পরিমাণ লিখুন, Method (cash, bkash, nagad বা bank) নির্বাচন করুন, Reference-এ Trx ID লিখুন। পরিমাণ ফাঁকা থাকলে কোনো টাকা লেখা হয় না।",
-          "Save plan চাপুন। Close চাপলে জানালা বন্ধ হয়।"
+          "Company তালিকা থেকে ক্লায়েন্টের কোম্পানি নির্বাচন করুন। নিচে Now: লেখায় এখনকার প্ল্যান, অবস্থা ও শেষ তারিখ দেখা যায় (না থাকলে no subscription)। ফর্মে এখনকার তথ্যই বসানো থাকে।",
+          "Plan ও Status নির্বাচন করুন, Start date ও End date দিন, দরকারে Note লিখুন। Plan ও End date ছাড়া জমা হয় না।",
+          "Status: active ও trialing-এ পুরো ব্যবহার চলে; pending payment-এ শুধু বিলিংয়ের পাতা খোলে; expired, suspended ও cancelled-এ ব্যবহার বন্ধ থাকে। trialing দিলে End date-ই ট্রায়ালের শেষ দিন ধরা হয়।",
+          "হাতে টাকা পেয়ে থাকলে Money received-এ পরিমাণ লিখুন, Method (cash, bkash, nagad বা bank) নির্বাচন করুন, Reference-এ Trx ID লিখুন। পরিমাণ ফাঁকা থাকলে কোনো টাকা লেখা হয় না।",
+          "Save plan চাপুন। Close চাপলে জানালা বন্ধ হয়।"
         ]
       },
       {
-        "heading": "অপেক্ষায় থাকা টাকা",
+        "heading": "অপেক্ষায় থাকা টাকা",
         "menu": "Server Management → Tenants → Plan → Waiting payments",
         "steps": [
-          "Waiting payments অংশে কোম্পানি যে টাকা পাঠিয়ে অনুমোদনের অপেক্ষায় আছে তা দেখা যায়: কোম্পানি, পরিমাণ, প্ল্যান, কত মাস, পদ্ধতি, ট্রানজেকশন আইডি ও পাঠানোর নম্বর। না থাকলে None. লেখা থাকে।",
-          "Approve বা Reject চাপুন, তারপর নিশ্চিত করুন। Approve করলে জানালা বন্ধ হয়; Reject করলে তালিকা আবার আনা হয়।"
+          "Waiting payments অংশে কোম্পানি যে টাকা পাঠিয়ে অনুমোদনের অপেক্ষায় আছে তা দেখা যায়: কোম্পানি, পরিমাণ, প্ল্যান, কত মাস, পদ্ধতি, ট্রানজেকশন আইডি ও পাঠানোর নম্বর। না থাকলে None. লেখা থাকে।",
+          "Approve বা Reject চাপুন, তারপর নিশ্চিত করুন। Approve করলে জানালা বন্ধ হয়; Reject করলে তালিকা আবার আনা হয়।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "Switch off করলে সেই ক্লায়েন্টের সব ব্যবহারকারী সাথে সাথে সাইন ইন হারান। ভুল Database name দিলে ঠিকানাটি অন্য ক্লায়েন্টের ডাটাবেস খুলতে পারে; জমা দেওয়ার আগে মিলিয়ে নিন।"
+        "warning": "Switch off করলে সেই ক্লায়েন্টের সব ব্যবহারকারী সাথে সাথে সাইন ইন হারান। ভুল Database name দিলে ঠিকানাটি অন্য ক্লায়েন্টের ডাটাবেস খুলতে পারে; জমা দেওয়ার আগে মিলিয়ে নিন।"
       }
     ]
   },
   "server-billing": {
-    "title": "বিলিং (সব ক্লায়েন্ট)",
+    "title": "বিলিং (সব ক্লায়েন্ট)",
     "module": "Admin",
     "updated": "24/12/2026",
     "businessTypes": [
       "all"
     ],
     "video": "",
-    "intro": "সব ক্লায়েন্টের সব কোম্পানির প্ল্যান এক জায়গায়: কার মেয়াদ চলছে, কার শেষ হতে চলেছে, কার শেষ হয়ে গেছে আর কে টাকা পাঠিয়ে অপেক্ষায় আছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "সব ক্লায়েন্টের সব কোম্পানির প্ল্যান এক জায়গায়: কার মেয়াদ চলছে, কার শেষ হতে চলেছে, কার শেষ হয়ে গেছে আর কে টাকা পাঠিয়ে অপেক্ষায় আছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
         "heading": "কার্ড",
         "menu": "Server Management → Billing",
         "steps": [
-          "উপরের কার্ড: Companies, Running, Ending soon, Lapsed, Waiting payments ও Received this month (এই মাসে পাওয়া মোট টাকা)।",
+          "উপরের কার্ড: Companies, Running, Ending soon, Lapsed, Waiting payments ও Received this month (এই মাসে পাওয়া মোট টাকা)।",
           "কার্ডে চাপলে তার ট্যাব খোলে: Companies ও Running চাপলে All, Received this month চাপলে History।"
         ]
       },
@@ -386,11 +386,11 @@
         "menu": "Server Management → Billing",
         "steps": [
           "All: সব কোম্পানি।",
-          "Ending soon: কয়েক দিনের মধ্যে মেয়াদ শেষ হবে; কত দিন, তা তালিকার উপরের ছোট লেখায় থাকে।",
-          "Lapsed: শেষ তারিখ পার হয়েছে, অথবা সাবস্ক্রিপশন চালু নেই।",
-          "Payments: কোম্পানি টাকা পাঠিয়েছে, আপনার অনুমোদনের অপেক্ষায়।",
+          "Ending soon: কয়েক দিনের মধ্যে মেয়াদ শেষ হবে; কত দিন, তা তালিকার উপরের ছোট লেখায় থাকে।",
+          "Lapsed: শেষ তারিখ পার হয়েছে, অথবা সাবস্ক্রিপশন চালু নেই।",
+          "Payments: কোম্পানি টাকা পাঠিয়েছে, আপনার অনুমোদনের অপেক্ষায়।",
           "History: অনুমোদিত ও হাতে লেখা টাকা।",
-          "Monthly: মাস অনুযায়ী Month, Payments ও Total; নতুন মাস আগে।"
+          "Monthly: মাস অনুযায়ী Month, Payments ও Total; নতুন মাস আগে।"
         ]
       },
       {
@@ -399,9 +399,9 @@
           "Company (নিচে ফোন নম্বর), Client, Plan, State, Ends, Waiting payment, Contact ও Action।",
           "State: Running, Ending soon, Lapsed অথবা No plan।",
           "Ends-এ শেষ তারিখ, নিচে কত দিন বাকি (today, বা পার হলে \"days over\")।",
-          "Waiting payment-এ অপেক্ষার টাকা ও বন্ধনীতে কয়টি।",
-          "Contact-এর দুই বোতামে ফোন করা যায় ও WhatsApp খোলে; 0 দিয়ে শুরু নম্বরের আগে WhatsApp-এর জন্য 88 বসানো হয়।",
-          "Action-এর Plan চাপলে Tenants পাতার মতোই প্ল্যানের জানালা খোলে, এই কোম্পানি নির্বাচিত থাকে; জানালা বন্ধ করলে তালিকা আবার আনা হয়।"
+          "Waiting payment-এ অপেক্ষার টাকা ও বন্ধনীতে কয়টি।",
+          "Contact-এর দুই বোতামে ফোন করা যায় ও WhatsApp খোলে; 0 দিয়ে শুরু নম্বরের আগে WhatsApp-এর জন্য 88 বসানো হয়।",
+          "Action-এর Plan চাপলে Tenants পাতার মতোই প্ল্যানের জানালা খোলে, এই কোম্পানি নির্বাচিত থাকে; জানালা বন্ধ করলে তালিকা আবার আনা হয়।"
         ]
       },
       {
@@ -409,78 +409,78 @@
         "menu": "Server Management → Billing → History → Print",
         "steps": [
           "History-র ঘর: Paid on, Company, Client, Plan, Amount, Method, Reference ও Receipt।",
-          "Receipt-এর Print চাপলে নতুন জানালায় রসিদ খোলে: Receipt no, Date, Received from, Phone, Plan, Months, Method, Reference ও Amount। সেখান থেকে ছাপুন বা PDF হিসেবে রাখুন।",
+          "Receipt-এর Print চাপলে নতুন জানালায় রসিদ খোলে: Receipt no, Date, Received from, Phone, Plan, Months, Method, Reference ও Amount। সেখান থেকে ছাপুন বা PDF হিসেবে রাখুন।",
           "জানালা না খুললে ব্রাউজারে এই সাইটের পপ-আপ চালু করুন।"
         ]
       },
       {
         "heading": "খোঁজা ও ডাউনলোড",
         "steps": [
-          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
+          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
           "Excel চাপলে খোলা ট্যাবের (খোঁজার পরে যা থাকে) সারি একটি CSV ফাইলে নামে, যা Excel বাংলাসহ খোলে। Action ও Receipt ঘর ফাইলে থাকে না।",
-          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।"
+          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।"
         ]
       },
       {
-        "heading": "মেয়াদ শেষের SMS",
+        "heading": "মেয়াদ শেষের SMS",
         "menu": "Server Management → Billing → Expiry SMS",
         "steps": [
-          "Expiry SMS অংশের পাশে ON বা OFF দেখা যায়। Switch on চাপলে নিশ্চিত করতে হয়; Switch off চাপলে সাথে সাথে বন্ধ হয়।",
-          "চালু থাকলে প্রতিদিন সকাল ১০টায়, মেয়াদ শেষের ৭ দিন আগে, ১ দিন আগে ও শেষ দিনে কোম্পানিকে SMS যায়।",
-          "বার্তার ঘরে লেখা বদলান (সর্বোচ্চ ৫০০ অক্ষর); {company}, {date} ও {days} নিজে থেকে বসে যায়। তারপর Save message চাপুন।",
-          "Due today-তে দেখা যায় আজ কয়টি কোম্পানিকে SMS যাবে ও তাদের নাম।"
+          "Expiry SMS অংশের পাশে ON বা OFF দেখা যায়। Switch on চাপলে নিশ্চিত করতে হয়; Switch off চাপলে সাথে সাথে বন্ধ হয়।",
+          "চালু থাকলে প্রতিদিন সকাল ১০টায়, মেয়াদ শেষের ৭ দিন আগে, ১ দিন আগে ও শেষ দিনে কোম্পানিকে SMS যায়।",
+          "বার্তার ঘরে লেখা বদলান (সর্বোচ্চ ৫০০ অক্ষর); {company}, {date} ও {days} নিজে থেকে বসে যায়। তারপর Save message চাপুন।",
+          "Due today-তে দেখা যায় আজ কয়টি কোম্পানিকে SMS যাবে ও তাদের নাম।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "প্রতিটি SMS-এ SMS ব্যালান্স খরচ হয়। Expiry SMS চালু করার আগে বার্তার লেখা দেখে নিন।"
+        "warning": "প্রতিটি SMS-এ SMS ব্যালান্স খরচ হয়। Expiry SMS চালু করার আগে বার্তার লেখা দেখে নিন।"
       }
     ]
   },
   "server-announcements": {
-    "title": "সব ক্লায়েন্টে ঘোষণা",
+    "title": "সব ক্লায়েন্টে ঘোষণা",
     "module": "Admin",
     "updated": "24/12/2026",
     "businessTypes": [
       "all"
     ],
     "video": "",
-    "intro": "একটি বার্তা একসাথে সব ক্লায়েন্টের সব ব্যবহারকারীর নোটিফিকেশন ঘণ্টায় পাঠানো ও পাঠানো বার্তা তুলে নেওয়া। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "একটি বার্তা একসাথে সব ক্লায়েন্টের সব ব্যবহারকারীর নোটিফিকেশন ঘণ্টায় পাঠানো ও পাঠানো বার্তা তুলে নেওয়া। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
         "heading": "নতুন ঘোষণা পাঠানো",
         "menu": "Server Management → Announcements → New announcement",
         "steps": [
-          "Title (সর্বোচ্চ ২০০ অক্ষর) ও Message (সর্বোচ্চ ২০০০ অক্ষর) লিখুন; দুটি ছাড়া পাঠানো যায় না।",
+          "Title (সর্বোচ্চ ২০০ অক্ষর) ও Message (সর্বোচ্চ ২০০০ অক্ষর) লিখুন; দুটি ছাড়া পাঠানো যায় না।",
           "Colour নির্বাচন করুন: info, success, warning বা danger।",
           "দরকারে Show until (optional)-এ তারিখ দিন, কোন দিন পর্যন্ত বার্তাটি দেখাবে।",
-          "Send to all চাপুন, নিশ্চিত করার জানালায় Send চাপুন।"
+          "Send to all চাপুন, নিশ্চিত করার জানালায় Send চাপুন।"
         ]
       },
       {
         "heading": "পাঠানো ঘোষণা",
         "menu": "Server Management → Announcements → Sent",
         "steps": [
-          "Sent অংশে প্রতিটি ঘোষণার রঙ, শিরোনাম, বার্তা, পাঠানোর সময় ও কয়টি ক্লায়েন্টে গেছে (client(s)) দেখা যায়।",
-          "Remove চাপলে, নিশ্চিত করার পর, ঘোষণাটি সব ক্লায়েন্ট থেকে তুলে নেওয়া হয়।",
-          "Refresh চাপলে তালিকা আবার আনা হয়।"
+          "Sent অংশে প্রতিটি ঘোষণার রঙ, শিরোনাম, বার্তা, পাঠানোর সময় ও কয়টি ক্লায়েন্টে গেছে (client(s)) দেখা যায়।",
+          "Remove চাপলে, নিশ্চিত করার পর, ঘোষণাটি সব ক্লায়েন্ট থেকে তুলে নেওয়া হয়।",
+          "Refresh চাপলে তালিকা আবার আনা হয়।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "ঘোষণা সব ক্লায়েন্টের সব ব্যবহারকারীর কাছে যায়; পাঠানোর আগে বানান ও তারিখ দেখে নিন।"
+        "warning": "ঘোষণা সব ক্লায়েন্টের সব ব্যবহারকারীর কাছে যায়; পাঠানোর আগে বানান ও তারিখ দেখে নিন।"
       }
     ]
   },
   "server-user-activity": {
-    "title": "ব্যবহারকারীর কার্যকলাপ (সব ক্লায়েন্ট)",
+    "title": "ব্যবহারকারীর কার্যকলাপ (সব ক্লায়েন্ট)",
     "module": "Admin",
     "updated": "24/12/2026",
     "businessTypes": [
       "all"
     ],
     "video": "",
-    "intro": "সব ক্লায়েন্টের ব্যবহারকারী, কোম্পানি ও কাস্টমার পোর্টালের সাইন ইন এক জায়গায়: কে এখন চালু, কে আজ এসেছে, কে এন্ট্রি কমিয়েছে আর কোথায় সন্দেহজনক সাইন ইনের চেষ্টা হয়েছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "সব ক্লায়েন্টের ব্যবহারকারী, কোম্পানি ও কাস্টমার পোর্টালের সাইন ইন এক জায়গায়: কে এখন চালু, কে আজ এসেছে, কে এন্ট্রি কমিয়েছে আর কোথায় সন্দেহজনক সাইন ইনের চেষ্টা হয়েছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
         "heading": "কার্ড",
@@ -493,9 +493,9 @@
       {
         "heading": "ব্যবহারকারীর ট্যাব",
         "steps": [
-          "Live: শেষ কয়েক মিনিটে চালু ছিলেন (কত মিনিট, তা উপরের ছোট লেখায়)। Active today: আজ এসেছেন। Users: সবাই। Mobile app today ও Web today: আজ অ্যাপ বা ওয়েব থেকে এসেছেন।",
+          "Live: শেষ কয়েক মিনিটে চালু ছিলেন (কত মিনিট, তা উপরের ছোট লেখায়)। Active today: আজ এসেছেন। Users: সবাই। Mobile app today ও Web today: আজ অ্যাপ বা ওয়েব থেকে এসেছেন।",
           "ঘর: User (চালু থাকলে নামের পাশে সবুজ বিন্দু), Client, Company, Branch, From, Last activity, Phone / Email ও Action।",
-          "From-এ দেখা যায় Mobile app, Web অথবা Web (phone) (ফোনের ব্রাউজার)।",
+          "From-এ দেখা যায় Mobile app, Web অথবা Web (phone) (ফোনের ব্রাউজার)।",
           "Action-এর Log out চাপলে, নিশ্চিত করার পর, ব্যবহারকারী সব যন্ত্র থেকে সাইন আউট হন।",
           "Login log: প্রতিটি সাইন ইনের User, Client, From, Result, Time, IP ও Device।"
         ]
@@ -505,33 +505,33 @@
         "steps": [
           "Customers today: আজ চালু কাস্টমার; এখন চালু যাঁরা তাঁরা উপরে। Customers: যাঁরা কখনো কাস্টমার পোর্টালে সাইন ইন করেছেন।",
           "ঘর: Customer, Client, Company, From (নিচে যন্ত্রের নাম), Signed in, Last login, Last activity, Logins (30 days), Phone ও Action।",
-          "Signed in-এ দেখা যায় কয়টি যন্ত্রে সাইন ইন আছে, Signed out, অথবা Portal off (পোর্টাল বন্ধ)।",
+          "Signed in-এ দেখা যায় কয়টি যন্ত্রে সাইন ইন আছে, Signed out, অথবা Portal off (পোর্টাল বন্ধ)।",
           "সাইন ইন থাকলে Action-এর Log out চাপুন; নিশ্চিত করার পর কাস্টমার সব যন্ত্রে পোর্টাল থেকে সাইন আউট হন।",
-          "Customer logins: প্রতিটি সফল ও ফিরিয়ে দেওয়া সাইন ইন। Result-এ Success বা Failed, নিচে কারণ (No such customer, Wrong password, Portal off)। Left-এ কখন বেরিয়েছেন ও কেন (Logged out, Signed out by owner, Access removed), অথবা Still signed in।"
+          "Customer logins: প্রতিটি সফল ও ফিরিয়ে দেওয়া সাইন ইন। Result-এ Success বা Failed, নিচে কারণ (No such customer, Wrong password, Portal off)। Left-এ কখন বেরিয়েছেন ও কেন (Logged out, Signed out by owner, Access removed), অথবা Still signed in।"
         ]
       },
       {
-        "heading": "ক্লায়েন্ট ও কোম্পানির ট্যাব",
+        "heading": "ক্লায়েন্ট ও কোম্পানির ট্যাব",
         "steps": [
-          "Clients: প্রতিটি ক্লায়েন্টের Users, Live now, Active today ও Last activity। কোনো ক্লায়েন্টের তথ্য পড়া না গেলে Last activity ঘরে লাল লেখায় কারণ আসে।",
+          "Clients: প্রতিটি ক্লায়েন্টের Users, Live now, Active today ও Last activity। কোনো ক্লায়েন্টের তথ্য পড়া না গেলে Last activity ঘরে লাল লেখায় কারণ আসে।",
           "Companies: ঘর Company, Client, Status, Entries (30 days), 30 days before, Last entry ও Contact। Status হলো Active, No entry অথবা Inactive।",
-          "Idle: বন্ধ, অথবা শেষ কয়েক দিনে কোনো ভাউচার এন্ট্রি নেই (কত দিন, তা উপরের ছোট লেখায়)।",
-          "Falling: গত ৩০ দিনের এন্ট্রি তার আগের ৩০ দিনের অর্ধেকেরও কম। থেমে যাওয়ার আগে তাদের ফোন করুন।",
-          "Suspicious: ২৪ ঘণ্টায় একই নাম ও ঠিকানা থেকে ৫ বা তার বেশি ব্যর্থ সাইন ইন। ঘর Name tried, Client, Login (Customer বা Staff), IP, Tries ও Last try।"
+          "Idle: বন্ধ, অথবা শেষ কয়েক দিনে কোনো ভাউচার এন্ট্রি নেই (কত দিন, তা উপরের ছোট লেখায়)।",
+          "Falling: গত ৩০ দিনের এন্ট্রি তার আগের ৩০ দিনের অর্ধেকেরও কম। থেমে যাওয়ার আগে তাদের ফোন করুন।",
+          "Suspicious: ২৪ ঘণ্টায় একই নাম ও ঠিকানা থেকে ৫ বা তার বেশি ব্যর্থ সাইন ইন। ঘর Name tried, Client, Login (Customer বা Staff), IP, Tries ও Last try।"
         ]
       },
       {
         "heading": "খোঁজা ও ডাউনলোড",
         "steps": [
-          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
+          "Search ঘরে লিখলে খোলা ট্যাবের সারি সাথে সাথে ছোট হয়।",
           "Excel চাপলে খোলা ট্যাবের সারি একটি CSV ফাইলে নামে, যা Excel বাংলাসহ খোলে।",
-          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।",
-          "Contact ও Phone / Email ঘরের বোতামে ফোন করা যায় ও WhatsApp খোলে।"
+          "ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়। নিচে প্রতি পাতায় ১০, ২০, ৫০ বা ১০০ সারি নির্বাচন করুন।",
+          "Contact ও Phone / Email ঘরের বোতামে ফোন করা যায় ও WhatsApp খোলে।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "Log out চাপলে ব্যবহারকারী বা কাস্টমারের সব যন্ত্র থেকে একসাথে সাইন আউট হয়; আবার কাজ করতে তাঁকে নতুন করে সাইন ইন করতে হয়।"
+        "warning": "Log out চাপলে ব্যবহারকারী বা কাস্টমারের সব যন্ত্র থেকে একসাথে সাইন আউট হয়; আবার কাজ করতে তাঁকে নতুন করে সাইন ইন করতে হয়।"
       }
     ]
   },
@@ -543,10 +543,10 @@
       "all"
     ],
     "video": "",
-    "intro": "সার্ভারের ডিস্ক, মেমোরি, লোড ও ডাটাবেসের অবস্থা, তার ইতিহাসের গ্রাফ, সব ডাটাবেসের তালিকা, টেন্যান্ট ডাটাবেসের টেবিল মেলানো ও নতুন টেন্যান্ট ডাটাবেস তৈরি, আর কোন ক্লায়েন্ট কত জায়গা নিচ্ছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "সার্ভারের ডিস্ক, মেমোরি, লোড ও ডাটাবেসের অবস্থা, তার ইতিহাসের গ্রাফ, সব ডাটাবেসের তালিকা, টেন্যান্ট ডাটাবেসের টেবিল মেলানো ও নতুন টেন্যান্ট ডাটাবেস তৈরি, আর কোন ক্লায়েন্ট কত জায়গা নিচ্ছে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
+        "heading": "কে দেখতে পায়",
         "steps": [
           "Server Management মেনু আসে শুধু প্ল্যাটফর্মের মালিকের অ্যাডমিন সাইটে; কোন তথ্য দেখানো হবে তা সার্ভার আবার যাচাই করে।"
         ]
@@ -556,19 +556,19 @@
         "menu": "Server Management → Server Health",
         "steps": [
           "Disk, Memory, Swap, Load, Database ও Failed jobs — প্রতিটি কার্ডে রঙিন বিন্দুর পাশে লেখা থাকে OK, Warning বা Critical।",
-          "সীমা: ডিস্কে খালি ১৫%-এর কম হলে Warning, ৫%-এর কম হলে Critical। মেমোরিতে পাওয়া যাওয়ার মতো অংশ ১৫%-এর কম হলে Warning, ৭%-এর কম হলে Critical। সোয়াপ ২৫%-এর বেশি ব্যবহৃত হলে Warning, ৬০%-এর বেশি হলে Critical। প্রতি সিপিইউতে লোড ১-এর বেশি হলে Warning, ২-এর বেশি হলে Critical। ব্যর্থ কাজ ১টিও থাকলে Warning। Database কার্ডে সংযোগ সীমার ৭০%-এর বেশি হলে Warning, ৯০%-এর বেশি হলে Critical।",
-          "Database কার্ডে ডাটাবেসের ভার্সন, কয়টি সংযোগ চালু, সর্বোচ্চ কত ও সবচেয়ে বেশি কত হয়েছিল, আর ধীর কোয়েরির সংখ্যা দেখা যায়।",
-          "উপরে Read live at লেখায় শেষ পড়ার সময় থাকে। সংখ্যাগুলো পাতা খোলার সময় বা ঘোরানো তীরের বোতাম চাপার সময় সরাসরি পড়া হয়; নিজে নিজে হালনাগাদ হয় না।",
-          "যে ঘরের তথ্য এই যন্ত্র থেকে পড়া যায় না (যেমন Windows-এ মেমোরি), সেখানে Not available ও কারণ লেখা থাকে।"
+          "সীমা: ডিস্কে খালি ১৫%-এর কম হলে Warning, ৫%-এর কম হলে Critical। মেমোরিতে পাওয়া যাওয়ার মতো অংশ ১৫%-এর কম হলে Warning, ৭%-এর কম হলে Critical। সোয়াপ ২৫%-এর বেশি ব্যবহৃত হলে Warning, ৬০%-এর বেশি হলে Critical। প্রতি সিপিইউতে লোড ১-এর বেশি হলে Warning, ২-এর বেশি হলে Critical। ব্যর্থ কাজ ১টিও থাকলে Warning। Database কার্ডে সংযোগ সীমার ৭০%-এর বেশি হলে Warning, ৯০%-এর বেশি হলে Critical।",
+          "Database কার্ডে ডাটাবেসের ভার্সন, কয়টি সংযোগ চালু, সর্বোচ্চ কত ও সবচেয়ে বেশি কত হয়েছিল, আর ধীর কোয়েরির সংখ্যা দেখা যায়।",
+          "উপরে Read live at লেখায় শেষ পড়ার সময় থাকে। সংখ্যাগুলো পাতা খোলার সময় বা ঘোরানো তীরের বোতাম চাপার সময় সরাসরি পড়া হয়; নিজে নিজে হালনাগাদ হয় না।",
+          "যে ঘরের তথ্য এই যন্ত্র থেকে পড়া যায় না (যেমন Windows-এ মেমোরি), সেখানে Not available ও কারণ লেখা থাকে।"
         ]
       },
       {
         "heading": "ইতিহাসের গ্রাফ",
         "menu": "Server Management → Server Health → History",
         "steps": [
-          "History অংশে সিপিইউ, মেমোরি, সোয়াপ ও ডিস্কের ব্যবহার এবং প্রতি সিপিইউতে গড় লোড (১, ৫ ও ১৫ মিনিট) গ্রাফে দেখা যায়; তালিকা থেকে Last 1 day, Last 3 days, Last 7 days বা Last 14 days নির্বাচন করুন।",
-          "সার্ভারের মনিটর প্রতি ২০ মিনিটে একটি বিন্দু জমা রাখে; মনিটর চালু হওয়ার পর থেকে ইতিহাস জমে, তাই শুরুতে গ্রাফ ফাঁকা বা ছোট দেখাতে পারে। যে সময়ের তথ্য নেই সেখানে লাইনে ফাঁক থাকে।",
-          "গ্রাফের ওপর মাউস নিলে (মোবাইলে ছুঁলে) ঠিক সময় ও মান দেখা যায়। লাল ড্যাশ-দেওয়া আড়াআড়ি রেখাটি সতর্কতার সীমা (ডিস্ক ৮৫%, সোয়াপ ৭০%, মেমোরি ৯০%, লোড ২.০); সিপিইউ গ্রাফে কোনো সীমা নেই।"
+          "History অংশে সিপিইউ, মেমোরি, সোয়াপ ও ডিস্কের ব্যবহার এবং প্রতি সিপিইউতে গড় লোড (১, ৫ ও ১৫ মিনিট) গ্রাফে দেখা যায়; তালিকা থেকে Last 1 day, Last 3 days, Last 7 days বা Last 14 days নির্বাচন করুন।",
+          "সার্ভারের মনিটর প্রতি ২০ মিনিটে একটি বিন্দু জমা রাখে; মনিটর চালু হওয়ার পর থেকে ইতিহাস জমে, তাই শুরুতে গ্রাফ ফাঁকা বা ছোট দেখাতে পারে। যে সময়ের তথ্য নেই সেখানে লাইনে ফাঁক থাকে।",
+          "গ্রাফের ওপর মাউস নিলে (মোবাইলে ছুঁলে) ঠিক সময় ও মান দেখা যায়। লাল ড্যাশ-দেওয়া আড়াআড়ি রেখাটি সতর্কতার সীমা (ডিস্ক ৮৫%, সোয়াপ ৭০%, মেমোরি ৯০%, লোড ২.০); সিপিইউ গ্রাফে কোনো সীমা নেই।"
         ]
       },
       {
@@ -577,61 +577,61 @@
         "steps": [
           "Databases অংশে এই সার্ভারের প্রতিটি ডাটাবেস: Database, Size (MB), Tables, Views, Triggers, Last write, Change (7 days), Largest tables ও Share of total। উপরে Total-এ মোট আকার।",
           "যে ডাটাবেসে এই ইনস্টল যুক্ত তার পাশে This install চিহ্ন থাকে।",
-          "Size (MB), Tables, Last write ও Change (7 days) শিরোনামে চাপলে সাজানো যায় (শুরুতে আকার বড় থেকে ছোট)।",
-          "Last write-এ শেষ কবে লেখা হয়েছে; ১৪ দিনের বেশি কিছু না লেখা হলে quiet লেখা আসে।",
-          "Change (7 days)-এ গত ৭ দিনে আকার কত বাড়ল বা কমল; প্রায় ৭ দিনের তথ্য জমার আগে \"—\" থাকে। আকারের ১০%-এর বেশি বাড়লে উপরের তীরসহ সতর্কতার রঙ আসে।",
-          "আকার হলো ডিস্কের ফাইলের আকার, যা সার্ভারের মনিটর পড়ে; নিচের ছোট লেখায় শেষ পড়ার সময় থাকে। মনিটর না চললে শুধু এই ইনস্টলের ডাটাবেস দেখা যায়।"
+          "Size (MB), Tables, Last write ও Change (7 days) শিরোনামে চাপলে সাজানো যায় (শুরুতে আকার বড় থেকে ছোট)।",
+          "Last write-এ শেষ কবে লেখা হয়েছে; ১৪ দিনের বেশি কিছু না লেখা হলে quiet লেখা আসে।",
+          "Change (7 days)-এ গত ৭ দিনে আকার কত বাড়ল বা কমল; প্রায় ৭ দিনের তথ্য জমার আগে \"—\" থাকে। আকারের ১০%-এর বেশি বাড়লে উপরের তীরসহ সতর্কতার রঙ আসে।",
+          "আকার হলো ডিস্কের ফাইলের আকার, যা সার্ভারের মনিটর পড়ে; নিচের ছোট লেখায় শেষ পড়ার সময় থাকে। মনিটর না চললে শুধু এই ইনস্টলের ডাটাবেস দেখা যায়।"
         ]
       },
       {
         "heading": "টেন্যান্ট ডাটাবেস মেলানো",
         "menu": "Server Management → Server Health → Tenant tables check",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
-          "Reference database তালিকা থেকে সেই ডাটাবেস নির্বাচন করুন, যার মতো বাকিগুলো হওয়া উচিত, তারপর Set as reference চাপুন। আগে থেকেই সেটি হলে বোতামে Saved as reference লেখা থাকে।",
-          "Compare tenant tables & columns চাপুন। প্রতিটি টেন্যান্ট ডাটাবেসের জন্য দেখা যায়: Database, Tables, Missing, Missing tables, Missing columns ও Column type differences (কলাম: যা আছে, বন্ধনীতে যা হওয়া উচিত)। সব মিললে Complete বা Same লেখা থাকে; পড়া না গেলে Not readable from this server।",
-          "শুধু রেফারেন্সে যা আছে তার সাথে মেলানো হয়; কোনো ডাটাবেসে রেফারেন্সের বাইরে বাড়তি যা আছে তা এই তালিকায় আসে না।"
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "Reference database তালিকা থেকে সেই ডাটাবেস নির্বাচন করুন, যার মতো বাকিগুলো হওয়া উচিত, তারপর Set as reference চাপুন। আগে থেকেই সেটি হলে বোতামে Saved as reference লেখা থাকে।",
+          "Compare tenant tables & columns চাপুন। প্রতিটি টেন্যান্ট ডাটাবেসের জন্য দেখা যায়: Database, Tables, Missing, Missing tables, Missing columns ও Column type differences (কলাম: যা আছে, বন্ধনীতে যা হওয়া উচিত)। সব মিললে Complete বা Same লেখা থাকে; পড়া না গেলে Not readable from this server।",
+          "শুধু রেফারেন্সে যা আছে তার সাথে মেলানো হয়; কোনো ডাটাবেসে রেফারেন্সের বাইরে বাড়তি যা আছে তা এই তালিকায় আসে না।"
         ]
       },
       {
         "heading": "নিরাপদ পরিবর্তন চালানো",
         "menu": "Server Management → Server Health → Tenant tables check → Plan",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
-          "সারির Action-এ Plan চাপুন। পরিকল্পনায় তিন ভাগ আসে: Will be applied (যোগ করা ও তথ্য যাচাই করা ধরন বদল; কখনো কিছু মোছে না), Needs a person to look at (চালানো হয় না; প্রতিটি লাইনে কারণ লেখা) ও Only in … (শুধু সেই ডাটাবেসে আছে; যেমন আছে তেমনই থাকে)।",
-          "Apply … change(s) চাপুন; Apply schema changes জানালায় Apply চাপলে শুধু Will be applied ভাগটি চলে। মাঝপথে থামলে কয়টি চলেছে ও কেন থেমেছে তা বার্তায় আসে।",
-          "Needs a person to look at ভাগের কোনো লাইনে ফাঁকা (NULL) মানের কারণে আটকে থাকলে পাশে Set … NULL to 0 and apply বোতাম আসে। Fill empty values জানালায় Set to 0 and apply চাপলে সেই কলামের ফাঁকা মান 0 হয়ে যায়, তারপর কলামটি NOT NULL করা হয়।"
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "সারির Action-এ Plan চাপুন। পরিকল্পনায় তিন ভাগ আসে: Will be applied (যোগ করা ও তথ্য যাচাই করা ধরন বদল; কখনো কিছু মোছে না), Needs a person to look at (চালানো হয় না; প্রতিটি লাইনে কারণ লেখা) ও Only in … (শুধু সেই ডাটাবেসে আছে; যেমন আছে তেমনই থাকে)।",
+          "Apply … change(s) চাপুন; Apply schema changes জানালায় Apply চাপলে শুধু Will be applied ভাগটি চলে। মাঝপথে থামলে কয়টি চলেছে ও কেন থেমেছে তা বার্তায় আসে।",
+          "Needs a person to look at ভাগের কোনো লাইনে ফাঁকা (NULL) মানের কারণে আটকে থাকলে পাশে Set … NULL to 0 and apply বোতাম আসে। Fill empty values জানালায় Set to 0 and apply চাপলে সেই কলামের ফাঁকা মান 0 হয়ে যায়, তারপর কলামটি NOT NULL করা হয়।"
         ]
       },
       {
         "heading": "নতুন টেন্যান্ট ডাটাবেস তৈরি",
         "menu": "Server Management → Server Health → Create a new tenant database from a reference",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
-          "\"Create a new tenant database from a reference\" লেখায় চাপলে অংশটি খোলে।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "\"Create a new tenant database from a reference\" লেখায় চাপলে অংশটি খোলে।",
           "Database name (যেমন tenant_abc) ও Domain (যেমন accounts-abc.cashbookbd.com) লিখুন, Make it like থেকে যে ডাটাবেসের মতো বানাবেন তা নির্বাচন করুন, দরকারে Note (optional) লিখুন।",
-          "শুধু কাঠামো নয়, কোনো টেবিলের তথ্যও নিতে চাইলে \"Tables whose DATA is copied too\" ঘরে টেবিলের নাম কমা দিয়ে লিখুন; ফাঁকা রাখলে শুধু কাঠামো তৈরি হয়।",
-          "Create database চাপুন (Database name ও Domain না দিলে বোতাম চলে না), তারপর Create tenant database জানালায় Create চাপুন।",
-          "তৈরি হলে বার্তায় টেবিলের সংখ্যা ও কোন টেবিলের কত সারি নেওয়া হলো দেখা যায়, আর ঠিকানাটি Server Management → Tenants তালিকায় যোগ হয়। DNS, nginx ও SSL আলাদা করে ঠিক করতে হয়।"
+          "শুধু কাঠামো নয়, কোনো টেবিলের তথ্যও নিতে চাইলে \"Tables whose DATA is copied too\" ঘরে টেবিলের নাম কমা দিয়ে লিখুন; ফাঁকা রাখলে শুধু কাঠামো তৈরি হয়।",
+          "Create database চাপুন (Database name ও Domain না দিলে বোতাম চলে না), তারপর Create tenant database জানালায় Create চাপুন।",
+          "তৈরি হলে বার্তায় টেবিলের সংখ্যা ও কোন টেবিলের কত সারি নেওয়া হলো দেখা যায়, আর ঠিকানাটি Server Management → Tenants তালিকায় যোগ হয়। DNS, nginx ও SSL আলাদা করে ঠিক করতে হয়।"
         ]
       },
       {
         "heading": "আজকের প্রত্যাখ্যান",
         "steps": [
-          "Refusals today অংশে আজকের প্রত্যাখ্যানের মোট সংখ্যা ও সবচেয়ে বেশি আসা বার্তাগুলো: Message, Route ও Hits। পুরো হিসাব Server Management → Refusal Counts-এ।"
+          "Refusals today অংশে আজকের প্রত্যাখ্যানের মোট সংখ্যা ও সবচেয়ে বেশি আসা বার্তাগুলো: Message, Route ও Hits। পুরো হিসাব Server Management → Refusal Counts-এ।"
         ]
       },
       {
-        "heading": "ক্লায়েন্টের জায়গা",
+        "heading": "ক্লায়েন্টের জায়গা",
         "menu": "Server Management → Server Health → Space used by client",
         "steps": [
-          "পাতার শেষে Space used by client তালিকায় প্রতিটি ক্লায়েন্টের Client, Database, Files ও Total আকার, পাশে দাগে তুলনা দেখা যায়।",
-          "Read at লেখায় শেষ পড়ার সময় থাকে; ঘোরানো তীরের বোতাম চাপলে আবার নতুন করে পড়া হয়।"
+          "পাতার শেষে Space used by client তালিকায় প্রতিটি ক্লায়েন্টের Client, Database, Files ও Total আকার, পাশে দাগে তুলনা দেখা যায়।",
+          "Read at লেখায় শেষ পড়ার সময় থাকে; ঘোরানো তীরের বোতাম চাপলে আবার নতুন করে পড়া হয়।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "Apply ও Set to 0 and apply ডাটাবেস বদলায় এবং এখান থেকে ফেরানো যায় না; চালানোর আগে সেই ডাটাবেসের ব্যাকআপ নিন। Set to 0 and apply ক্লায়েন্টের তথ্যও বদলায়।"
+        "warning": "Apply ও Set to 0 and apply ডাটাবেস বদলায় এবং এখান থেকে ফেরানো যায় না; চালানোর আগে সেই ডাটাবেসের ব্যাকআপ নিন। Set to 0 and apply ক্লায়েন্টের তথ্যও বদলায়।"
       }
     ]
   },
@@ -643,27 +643,27 @@
       "all"
     ],
     "video": "",
-    "intro": "সিস্টেম কোন বার্তা দিয়ে কোন কাজ কত বার ফিরিয়ে দিয়েছে, তার হিসাব। কোন বার্তায় ব্যবহারকারীরা সবচেয়ে বেশি আটকাচ্ছেন তা বুঝতে কাজে লাগে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
+    "intro": "সিস্টেম কোন বার্তা দিয়ে কোন কাজ কত বার ফিরিয়ে দিয়েছে, তার হিসাব। কোন বার্তায় ব্যবহারকারীরা সবচেয়ে বেশি আটকাচ্ছেন তা বুঝতে কাজে লাগে। শুধু প্ল্যাটফর্মের মালিকের জন্য।",
     "sections": [
       {
         "heading": "তালিকা",
         "menu": "Server Management → Refusal Counts",
         "steps": [
           "ঘরগুলো: Message, Route (কোন পথে এসেছে), Hits (কত বার) ও Last seen (শেষবার কখন)।",
-          "খোঁজার ঘরে লিখে Search চাপুন; ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়।",
+          "খোঁজার ঘরে লিখে Search চাপুন; ঘোরানো তীরের বোতামে তালিকা আবার আনা হয়।",
           "নিচে Total-এ মোট সংখ্যা; Previous ও Next চেপে পাতা বদলান।"
         ]
       },
       {
         "heading": "কাজে লাগানো",
         "steps": [
-          "যে বার্তা সবচেয়ে বেশি আসে, সেটির ব্যাখ্যা বা সমাধান আগে ঠিক করুন।",
-          "ক্লায়েন্টরা যে সমস্যা নিজে জানান, তা দেখা যায় Admin → Platform → Problem Reports-এ; আজকের সংক্ষেপ Server Management → Server Health-এর Refusals today অংশে।"
+          "যে বার্তা সবচেয়ে বেশি আসে, সেটির ব্যাখ্যা বা সমাধান আগে ঠিক করুন।",
+          "ক্লায়েন্টরা যে সমস্যা নিজে জানান, তা দেখা যায় Admin → Platform → Problem Reports-এ; আজকের সংক্ষেপ Server Management → Server Health-এর Refusals today অংশে।"
         ]
       },
       {
         "heading": "সতর্কতা",
-        "warning": "এই পাতা শুধু দেখার জন্য; এখান থেকে কিছু বদলায় না।"
+        "warning": "এই পাতা শুধু দেখার জন্য; এখান থেকে কিছু বদলায় না।"
       }
     ]
   }

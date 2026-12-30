@@ -5,7 +5,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শ্রমিকের কাজের ধরন অনুযায়ী ক্যাটাগরি তৈরি করা হয়। পরে লেবার আইটেম এই ক্যাটাগরির নিচে বসানো হয়।",
+    "intro": "শ্রমিকের কাজের ধরন অনুযায়ী ক্যাটাগরি তৈরি করা হয়। পরে লেবার আইটেম এই ক্যাটাগরির নিচে বসানো হয়।",
     "sections": [
       {
         "heading": "ক্যাটাগরি তৈরি",
@@ -14,15 +14,15 @@
           "New Category চাপুন।",
           "Category Name ও Category Description লিখুন।",
           "Active চালু রেখে Save চাপুন; বদলাতে হলে Update চাপুন।",
-          "Back দিয়ে তালিকায় ফিরুন।"
+          "Back দিয়ে তালিকায় ফিরুন।"
         ]
       },
       {
         "heading": "তালিকা",
         "steps": [
-          "Sl. No., Category Name, Category Description ও Status দেখা যায়।",
-          "Search বক্সে নাম লিখে Search চাপলে খোঁজা যায়।",
-          "Action থেকে Edit বা Delete করা যায়।"
+          "Sl. No., Category Name, Category Description ও Status দেখা যায়।",
+          "Search বক্সে নাম লিখে Search চাপলে খোঁজা যায়।",
+          "Action থেকে Edit বা Delete করা যায়।"
         ],
         "warning": "যে ক্যাটাগরির নিচে লেবার আইটেম আছে, সেটি মোছা যাবে না — আগে আইটেমগুলো সরান বা inactive করুন।"
       }
@@ -34,7 +34,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "শ্রমিকের যে কাজটির হিসেবে বিল হবে — যেমন রাজমিস্ত্রি, সহকারী — তা লেবার আইটেম হিসেবে রাখা হয়, সাথে একক ও হার।",
+    "intro": "শ্রমিকের যে কাজটির হিসেবে বিল হবে — যেমন রাজমিস্ত্রি, সহকারী — তা লেবার আইটেম হিসেবে রাখা হয়, সাথে একক ও হার।",
     "sections": [
       {
         "heading": "আইটেম তৈরি",
@@ -50,11 +50,11 @@
       {
         "heading": "তালিকা",
         "steps": [
-          "Category, Item Name, Unit, Rate ও Status দেখা যায়।",
-          "উপরের Category ফিল্টার ও Search দিয়ে খোঁজা যায়।",
-          "Action থেকে Edit বা Delete করা যায়।"
+          "Category, Item Name, Unit, Rate ও Status দেখা যায়।",
+          "উপরের Category ফিল্টার ও Search দিয়ে খোঁজা যায়।",
+          "Action থেকে Edit বা Delete করা যায়।"
         ],
-        "warning": "যে আইটেম আগে কোনো লেবার বিলে ব্যবহার হয়েছে, সেটি মোছা যায় না — inactive করুন।"
+        "warning": "যে আইটেম আগে কোনো লেবার বিলে ব্যবহার হয়েছে, সেটি মোছা যায় না — inactive করুন।"
       }
     ]
   },
@@ -64,7 +64,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোন শাখা বা প্রকল্পের জন্য কী কী মাল চাওয়া হয়েছে, তার তালিকা ও অনুমোদনের অবস্থা এই স্ক্রিনে দেখা যায়।",
+    "intro": "কোন শাখা বা প্রকল্পের জন্য কী কী মাল চাওয়া হয়েছে, তার তালিকা ও অনুমোদনের অবস্থা এই স্ক্রিনে দেখা যায়।",
     "sections": [
       {
         "heading": "তালিকা দেখা",
@@ -78,8 +78,8 @@
       {
         "heading": "কলাম ও কাজ",
         "steps": [
-          "Req. No, Req. Date, Std. Date, End Date, Project, Note, Req. Amount ও Approved Amount দেখা যায়।",
-          "Action থেকে রিকুইজিশন খোলা, বদলানো বা মোছা যায়।",
+          "Req. No, Req. Date, Std. Date, End Date, Project, Note, Req. Amount ও Approved Amount দেখা যায়।",
+          "Action থেকে রিকুইজিশন খোলা, বদলানো বা মোছা যায়।",
           "New Requisition চাপলে নতুন ফর্ম খোলে।"
         ],
         "warning": "অনুমোদিত রিকুইজিশনের অঙ্ক পরে বদলাবেন না — বদল দরকার হলে নতুন রিকুইজিশন করুন।"
@@ -92,7 +92,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি রিকুইজিশনের মাল ও তার হিসাব এই ফর্মে লেখা হয় — কোন সময়ের জন্য, কী কী পণ্য, কত দিন, কত পরিমাণ ও দাম।",
+    "intro": "একটি রিকুইজিশনের মাল ও তার হিসাব এই ফর্মে লেখা হয় — কোন সময়ের জন্য, কী কী পণ্য, কত দিন, কত পরিমাণ ও দাম।",
     "sections": [
       {
         "heading": "ফর্ম লেখার ধাপ",
@@ -100,18 +100,18 @@
         "steps": [
           "Notes, Requisition Start Date ও Requisition End Date দিন।",
           "Requisition Amount লিখুন।",
-          "Select Product, Day, Quantity ও Price দিয়ে Add New চাপুন। প্রতিটি পণ্যের জন্য আলাদা লাইন করুন।",
+          "Select Product, Day, Quantity ও Price দিয়ে Add New চাপুন। প্রতিটি পণ্যের জন্য আলাদা লাইন করুন।",
           "সব লাইন ঠিক থাকলে Save চাপুন।"
         ]
       },
       {
         "heading": "লাইন ও বাটন",
         "steps": [
-          "লাইন টেবিলে Product Name, Days, Quantity, Rate ও Total দেখা যায়।",
-          "ভুল হলে Update দিয়ে বদলান; Reset ফর্ম খালি করে; Home ড্যাশবোর্ডে ফেরে।",
-          "Search Requisition দিয়ে আগের রিকুইজিশন খুঁজে খোলা যায়।"
+          "লাইন টেবিলে Product Name, Days, Quantity, Rate ও Total দেখা যায়।",
+          "ভুল হলে Update দিয়ে বদলান; Reset ফর্ম খালি করে; Home ড্যাশবোর্ডে ফেরে।",
+          "Search Requisition দিয়ে আগের রিকুইজিশন খুঁজে খোলা যায়।"
         ],
-        "warning": "Day, Quantity ও Price তিনটে মিলিয়ে Total দেখে নিন — একটির ভুলে বিলের অঙ্ক ভুল হবে।"
+        "warning": "Day, Quantity ও Price তিনটে মিলিয়ে Total দেখে নিন — একটির ভুলে বিলের অঙ্ক ভুল হবে।"
       }
     ]
   },
@@ -121,7 +121,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "যত মাল চাওয়া হয়েছিল, তার কত কেনা হলো এবং কত টাকা খরচ হলো — পণ্য ধরে এই রিপোর্টে দেখা যায়।",
+    "intro": "যত মাল চাওয়া হয়েছিল, তার কত কেনা হলো এবং কত টাকা খরচ হলো — পণ্য ধরে এই রিপোর্টে দেখা যায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
@@ -135,10 +135,10 @@
       {
         "heading": "কলাম",
         "steps": [
-          "Product Name, Requisition Qty, Purchase Qty, Requisition Amount, Approved Amount, Total Expense, Balance ও Status দেখা যায়।",
-          "Balance ধনাত্মক হলে চাওয়ার চেয়ে কম কেনা হয়েছে; ঋণাত্মক হলে বেশি।"
+          "Product Name, Requisition Qty, Purchase Qty, Requisition Amount, Approved Amount, Total Expense, Balance ও Status দেখা যায়।",
+          "Balance ধনাত্মক হলে চাওয়ার চেয়ে কম কেনা হয়েছে; ঋণাত্মক হলে বেশি।"
         ],
-        "warning": "তারিখের পরিসর ভুল হলে কেনাকাটার অঙ্ক মিলবে না। রিকুইজিশনের সময়কাল ধরেই তারিখ দিন।"
+        "warning": "তারিখের পরিসর ভুল হলে কেনাকাটার অঙ্ক মিলবে না। রিকুইজিশনের সময়কাল ধরেই তারিখ দিন।"
       }
     ]
   },
@@ -148,14 +148,14 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কর্মচারীদের তালিকা, তাদের পদবি, মোবাইল ও প্রকল্প এক জায়গায় দেখা যায়। কিছু ঘর সরাসরি সারিতেই বদলানো যায়।",
+    "intro": "কর্মচারীদের তালিকা, তাদের পদবি, মোবাইল ও প্রকল্প এক জায়গায় দেখা যায়। কিছু ঘর সরাসরি সারিতেই বদলানো যায়।",
     "sections": [
       {
         "heading": "তালিকা দেখা",
         "menu": "HRM → Employee → Employee List",
         "steps": [
           "উপরের ফিল্টারে Project (শুরুতে নিজের শাখা; All Projects শুধু হেড অফিসে), Department (All Department), Designation Level (All levels) ও Designation (All Designations) বাছুন।",
-          "তালিকায় Employee Name, Designation, Department, Grade, Mobile ও Project দেখা যায়। পরের পাতায় গেলেও বাছাই বহাল থাকে।",
+          "তালিকায় Employee Name, Designation, Department, Grade, Mobile ও Project দেখা যায়। পরের পাতায় গেলেও বাছাই বহাল থাকে।",
           "নতুন কর্মচারী যোগ করতে HRM → Employee → Employee ফর্ম ব্যবহার করুন।"
         ]
       },
@@ -164,9 +164,9 @@
         "steps": [
           "সারির Sal. Sl No আইকনে পপআপে বেতন শিটের ক্রমিক নম্বর লিখে Save করুন।",
           "Set Department আইকনে কর্মচারীকে একটি বিভাগে রাখুন।",
-          "পেন্সিলে Edit, আর সুইচ দিয়ে status চালু/বন্ধ; Delete নেই। অ্যাপে তালিকা ছাপা নেই।"
+          "পেন্সিলে Edit, আর সুইচ দিয়ে status চালু/বন্ধ; Delete নেই। অ্যাপে তালিকা ছাপা নেই।"
         ],
-        "warning": "কর্মচারী মোছা যায় না, শুধু status বন্ধ করা যায়। বন্ধ করলে বেতন ও হাজিরার হিসাবে আর আসবে না।"
+        "warning": "কর্মচারী মোছা যায় না, শুধু status বন্ধ করা যায়। বন্ধ করলে বেতন ও হাজিরার হিসাবে আর আসবে না।"
       }
     ]
   },
@@ -176,13 +176,13 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একজন কর্মচারীর ব্যক্তিগত তথ্য, বেতনের খাত এবং হাজিরার নিয়ম এই ফর্মে লেখা হয়। বেতন শিট এই তথ্য ধরেই তৈরি হয়।",
+    "intro": "একজন কর্মচারীর ব্যক্তিগত তথ্য, বেতনের খাত এবং হাজিরার নিয়ম এই ফর্মে লেখা হয়। বেতন শিট এই তথ্য ধরেই তৈরি হয়।",
     "sections": [
       {
         "heading": "যা যা আগে থাকতে হবে",
         "steps": [
           "Designation আগে তৈরি থাকতে হবে।",
-          "Branch তালিকায় শাখা থাকতে হবে।",
+          "Branch তালিকায় শাখা থাকতে হবে।",
           "Attendance Policy ও Shift তৈরি থাকলে বাছা যাবে।"
         ]
       },
@@ -190,37 +190,37 @@
         "heading": "ফর্ম পূরণ",
         "menu": "HRM → Employee → Employee",
         "steps": [
-          "ফর্মটি তিন ধাপে, ধাপগুলো উপরে এক সারিতে। প্রতিটি ধাপ আলাদা করে সেভ হয়: ১ ও ২ নম্বর ধাপে Save & Next (একবার সেভ হলে Update & Next), শেষ ধাপে Save। ১ নম্বর ধাপ সেভ না হওয়া পর্যন্ত ২ ও ৩ নম্বর ধাপে যাওয়া যায় না।",
+          "ফর্মটি তিন ধাপে, ধাপগুলো উপরে এক সারিতে। প্রতিটি ধাপ আলাদা করে সেভ হয়: ১ ও ২ নম্বর ধাপে Save & Next (একবার সেভ হলে Update & Next), শেষ ধাপে Save। ১ নম্বর ধাপ সেভ না হওয়া পর্যন্ত ২ ও ৩ নম্বর ধাপে যাওয়া যায় না।",
           "১. Personal Information: Name, Father's Name, National ID, Card No (বেতন শিট ও ID কার্ডে নামের পাশে আসে), Blood Group, Date of Birth, Joining Date, Gender, Mobile Number, Present ও Permanent Address এবং Qualification।",
-          "Photo অংশে Choose photo চেপে কর্মচারীর ছবি দিন (JPG, PNG বা WEBP, ৩ MB পর্যন্ত) — ID কার্ডে ছাপা হয়; বদলাতে Change photo। কর্মচারী সেভ হলেও ছবি না উঠলে Employee saved, but the photo could not be uploaded. দেখায় — আবার চেষ্টা করুন।",
-          "একই কোম্পানিতে একটি Card No বা National ID দুজন কর্মচারীর হতে পারে না: আগে থেকে কারো থাকলে সেভ হয় না, আর বার্তায় দেখায় সেটি কার।",
+          "Photo অংশে Choose photo চেপে কর্মচারীর ছবি দিন (JPG, PNG বা WEBP, ৩ MB পর্যন্ত) — ID কার্ডে ছাপা হয়; বদলাতে Change photo। কর্মচারী সেভ হলেও ছবি না উঠলে Employee saved, but the photo could not be uploaded. দেখায় — আবার চেষ্টা করুন।",
+          "একই কোম্পানিতে একটি Card No বা National ID দুজন কর্মচারীর হতে পারে না: আগে থেকে কারো থাকলে সেভ হয় না, আর বার্তায় দেখায় সেটি কার।",
           "২. Employment & Attendance: Select Designation, Select Branch, Department (optional), Grade (optional), Status, Attendance Type, Attendance Policy, Default Shift, Show in Attendance Register, Overtime Eligible, Standard Work Minutes ও Device Code। বিভাগ বা গ্রেড না থাকলে No department / No grade রাখুন।",
           "৩. Salary & Payroll: Is Payable?, Basic Salary, House Rent, Medical ও Others Allowance, Daily Wage, OT Rate, Loan ও Others Deduction এবং Salary Sheet Serial Number।",
-          "১ নম্বর ধাপ সেভ হলেই কর্মচারী তৈরি হয়ে তালিকায় আসেন; পরের ধাপগুলো সেই কর্মচারীকেই আপডেট করে। শেষ ধাপে Save চাপলে ফর্ম খালি হয়। কোনো জরুরি ঘর ফাঁকা থাকলে ফর্ম নিজেই সেই ধাপে ফিরে যায়।"
+          "১ নম্বর ধাপ সেভ হলেই কর্মচারী তৈরি হয়ে তালিকায় আসেন; পরের ধাপগুলো সেই কর্মচারীকেই আপডেট করে। শেষ ধাপে Save চাপলে ফর্ম খালি হয়। কোনো জরুরি ঘর ফাঁকা থাকলে ফর্ম নিজেই সেই ধাপে ফিরে যায়।"
         ]
       },
       {
         "heading": "বেতনের খাত (Salary Revision)",
         "steps": [
-          "Salary & Payroll ধাপে নিচে Salary অংশ (বেতনের খাতের প্যানেল) আছে — এটি শুধু Edit-এ আসে, কারণ revision একটি তৈরি হওয়া কর্মচারীর সঙ্গে যুক্ত। আগে কিছু না থাকলে No salary revision yet. দেখায়।",
-          "Structure বাছলে তার খাতগুলো নিচে বসে যায়; অথবা Available pay heads থেকে একটি একটি করে যোগ করুন।",
-          "Effective From শুধু মাস বাছা যায় — revision সবসময় মাসের ১ তারিখ থেকে শুরু হয়।",
-          "শাখায় Split Gross Salary চালু থাকলে Gross Salary ঘরে মোট বেতন লিখে ভাগ করুন চাপুন — মূল = (মোট − ভাতা) ÷ ভাজক, বাড়ি ভাড়া = মূলের %, আর ভাতাগুলো নিজে বসে যায়; পরে যেকোনো অঙ্ক বদলানো যায়। Monthly Gross নিজে হিসাব হয়। Save Revision চাপলে নতুন revision তৈরি হয় এবং পুরোনোটির শেষ তারিখ আগের দিন হয়ে বন্ধ হয়।",
-          "Percent ধরনের খাতে (যেমন House Rent) টাকার বদলে শতাংশ লিখুন — নিচে মূল বেতন থেকে মাসের অঙ্ক দেখায়, আর Basic বদলালে এটিও বদলায়। কর্তনের খাত (deduction লেখা) প্রতি মাসের বেতন থেকে কাটা হয়।",
-          "নিচে Salary history-তে কে কোন মাস থেকে কত পেয়েছে তা দেখা যায়।",
-          "প্যানেল খুললে সবচেয়ে নতুন revision-এর খাত ও অঙ্ক দেখায় — পরের মাস থেকে দেওয়া বেতনও। সেই মাসেই আবার Save করলে ওই মাসের revision বদলে যায়, নতুন সারি হয় না।",
-          "চালু revision-এ Cancel revision চাপলে Cancel this revision? প্রশ্ন আসে; নিশ্চিত করলে সেটি বাতিল (Cancelled) হয়, Keep it চাপলে থাকে।"
+          "Salary & Payroll ধাপে নিচে Salary অংশ (বেতনের খাতের প্যানেল) আছে — এটি শুধু Edit-এ আসে, কারণ revision একটি তৈরি হওয়া কর্মচারীর সঙ্গে যুক্ত। আগে কিছু না থাকলে No salary revision yet. দেখায়।",
+          "Structure বাছলে তার খাতগুলো নিচে বসে যায়; অথবা Available pay heads থেকে একটি একটি করে যোগ করুন।",
+          "Effective From শুধু মাস বাছা যায় — revision সবসময় মাসের ১ তারিখ থেকে শুরু হয়।",
+          "শাখায় Split Gross Salary চালু থাকলে Gross Salary ঘরে মোট বেতন লিখে ভাগ করুন চাপুন — মূল = (মোট − ভাতা) ÷ ভাজক, বাড়ি ভাড়া = মূলের %, আর ভাতাগুলো নিজে বসে যায়; পরে যেকোনো অঙ্ক বদলানো যায়। Monthly Gross নিজে হিসাব হয়। Save Revision চাপলে নতুন revision তৈরি হয় এবং পুরোনোটির শেষ তারিখ আগের দিন হয়ে বন্ধ হয়।",
+          "Percent ধরনের খাতে (যেমন House Rent) টাকার বদলে শতাংশ লিখুন — নিচে মূল বেতন থেকে মাসের অঙ্ক দেখায়, আর Basic বদলালে এটিও বদলায়। কর্তনের খাত (deduction লেখা) প্রতি মাসের বেতন থেকে কাটা হয়।",
+          "নিচে Salary history-তে কে কোন মাস থেকে কত পেয়েছে তা দেখা যায়।",
+          "প্যানেল খুললে সবচেয়ে নতুন revision-এর খাত ও অঙ্ক দেখায় — পরের মাস থেকে দেওয়া বেতনও। সেই মাসেই আবার Save করলে ওই মাসের revision বদলে যায়, নতুন সারি হয় না।",
+          "চালু revision-এ Cancel revision চাপলে Cancel this revision? প্রশ্ন আসে; নিশ্চিত করলে সেটি বাতিল (Cancelled) হয়, Keep it চাপলে থাকে।"
         ],
-        "warning": "যে revision থেকে এখনও বেতন শিট হয়নি, Salary history-তে তার পাশে Edit ও Cancel থাকে — Edit চাপলে অঙ্ক ফর্মে আসে, ঠিক করে Save Revision চাপুন; ভুল বা দুবার হয়ে যাওয়া revision Cancel দিয়ে বাতিল করুন, তখন আগের revision আবার সেই মাসগুলো ধরে। বাতিল revision মোছে না — ইতিহাসের নিচে কাটা দাগসহ Cancelled লেখা থাকে, কে কবে বাতিল করেছে সহ, এবং কোনো বেতনে ধরা হয় না। একমাত্র revision বাতিল করা যায় না। শিট হয়ে গেলে পাশে Paid লেখা থাকে, তখন আর বদলানো যায় না — বেতন বাড়াতে পরের মাস থেকে নতুন revision দিন।"
+        "warning": "যে revision থেকে এখনও বেতন শিট হয়নি, Salary history-তে তার পাশে Edit ও Cancel থাকে — Edit চাপলে অঙ্ক ফর্মে আসে, ঠিক করে Save Revision চাপুন; ভুল বা দুবার হয়ে যাওয়া revision Cancel দিয়ে বাতিল করুন, তখন আগের revision আবার সেই মাসগুলো ধরে। বাতিল revision মোছে না — ইতিহাসের নিচে কাটা দাগসহ Cancelled লেখা থাকে, কে কবে বাতিল করেছে সহ, এবং কোনো বেতনে ধরা হয় না। একমাত্র revision বাতিল করা যায় না। শিট হয়ে গেলে পাশে Paid লেখা থাকে, তখন আর বদলানো যায় না — বেতন বাড়াতে পরের মাস থেকে নতুন revision দিন।"
       },
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "Edit স্ক্রিনে Gender ঘরটির নাম Select Sex। ১ ও ২ নম্বর ধাপে Update & Next — সেভ করে পরের ধাপে যায়; শেষ ধাপে Update — সেভ করে তালিকায় ফেরে। উপরের ধাপে চেপে যেকোনো ধাপে সরাসরি যাওয়া যায়; তালিকায় ফিরতে Employee List।",
+          "Edit স্ক্রিনে Gender ঘরটির নাম Select Sex। ১ ও ২ নম্বর ধাপে Update & Next — সেভ করে পরের ধাপে যায়; শেষ ধাপে Update — সেভ করে তালিকায় ফেরে। উপরের ধাপে চেপে যেকোনো ধাপে সরাসরি যাওয়া যায়; তালিকায় ফিরতে Employee List।",
           "বেতনের অঙ্কে ভুল থাকলে পরের মাসের Salary Generate ভুল হবে।",
-          "Salary Revision থেকে Save করলে Basic, House Rent, Medical ও Others Allowance ঘরগুলো সেই অঙ্কে ভরে যায় — তবে শুধু তখনই, যখন revision-এর মাস শুরু হয়ে গেছে (শাখার লেনদেনের তারিখ ধরে)। পরের কোনো মাস থেকে দেওয়া revision-এ ঘরগুলো এখনই বদলায় না। বেতন শিট, উৎসব বোনাস ও ঋণের সীমা সবসময় সেই মাসের revision থেকে বেতন নেয়, তাই আগাম দেওয়া বেতন বৃদ্ধি আগের মাসে ধরা হয় না।"
+          "Salary Revision থেকে Save করলে Basic, House Rent, Medical ও Others Allowance ঘরগুলো সেই অঙ্কে ভরে যায় — তবে শুধু তখনই, যখন revision-এর মাস শুরু হয়ে গেছে (শাখার লেনদেনের তারিখ ধরে)। পরের কোনো মাস থেকে দেওয়া revision-এ ঘরগুলো এখনই বদলায় না। বেতন শিট, উৎসব বোনাস ও ঋণের সীমা সবসময় সেই মাসের revision থেকে বেতন নেয়, তাই আগাম দেওয়া বেতন বৃদ্ধি আগের মাসে ধরা হয় না।"
         ],
-        "warning": "Attendance Type ভুল দিলে কর্মচারী হাজিরার হিসাবে ভুলভাবে পড়বে — Monthly, Daily Labour ও Shift Based-এর নিয়ম আলাদা।"
+        "warning": "Attendance Type ভুল দিলে কর্মচারী হাজিরার হিসাবে ভুলভাবে পড়বে — Monthly, Daily Labour ও Shift Based-এর নিয়ম আলাদা।"
       }
     ]
   },
@@ -230,16 +230,16 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিষ্ঠানের পদবিগুলো, তাদের স্তর ও ক্রম এই তালিকায় থাকে।",
+    "intro": "প্রতিষ্ঠানের পদবিগুলো, তাদের স্তর ও ক্রম এই তালিকায় থাকে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.designation.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.designation.view permission থাকলে।"] },
       {
         "heading": "তালিকা ও নতুন পদবি",
         "menu": "HRM → Structure → Designations",
         "steps": [
-          "Search দিয়ে পদবি খুঁজুন।",
+          "Search দিয়ে পদবি খুঁজুন।",
           "New Designation চাপলে ফর্ম খোলে।",
-          "Sl, Designation, Level, Sequence, Description ও Action দেখা যায়।"
+          "Sl, Designation, Level, Sequence, Description ও Action দেখা যায়।"
         ],
         "warning": "যে পদবিতে কর্মচারী আছে, সেটি মোছার আগে কর্মচারীদের অন্য পদবিতে সরান।"
       }
@@ -251,7 +251,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি পদবি তার স্তর ও ক্রমসহ তৈরি করা হয়।",
+    "intro": "একটি পদবি তার স্তর ও ক্রমসহ তৈরি করা হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
@@ -260,8 +260,8 @@
           "Designation Level নির্বাচন করুন।",
           "Designation Name, Sequence ও Description লিখুন।",
           "Save চাপুন; বদলাতে Update চাপুন।",
-          "Back দিয়ে তালিকায় ফিরুন।",
-          "কোম্পানিতে বাংলা চালু থাকলে Designation Name ও Description-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক। বাংলা বেতন শিটে এই নামেই পদবি দেখায়।"
+          "Back দিয়ে তালিকায় ফিরুন।",
+          "কোম্পানিতে বাংলা চালু থাকলে Designation Name ও Description-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম আবশ্যক। বাংলা বেতন শিটে এই নামেই পদবি দেখায়।"
         ],
         "warning": "Sequence ছোট সংখ্যা আগে দেখাবে। একই ক্রম দুবার দিলে তালিকার ক্রম এলোমেলো দেখাবে।"
       }
@@ -273,16 +273,16 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "পদবিগুলোকে যে স্তরে ভাগ করা হয় (যেমন ব্যবস্থাপনা, কর্মী), তার তালিকা।",
+    "intro": "পদবিগুলোকে যে স্তরে ভাগ করা হয় (যেমন ব্যবস্থাপনা, কর্মী), তার তালিকা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.designation.level.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.designation.level.view permission থাকলে।"] },
       {
         "heading": "তালিকা",
         "menu": "HRM → Structure → Designation Levels",
         "steps": [
-          "Search দিয়ে স্তর খুঁজুন।",
+          "Search দিয়ে স্তর খুঁজুন।",
           "New Level চাপলে নতুন স্তরের ফর্ম খোলে।",
-          "Level Name, Description ও Status দেখা যায়; Action থেকে Edit বা Delete করুন।"
+          "Level Name, Description ও Status দেখা যায়; Action থেকে Edit বা Delete করুন।"
         ],
         "warning": "যে স্তরে পদবি আছে, সেটি মোছার আগে পদবিগুলো অন্য স্তরে সরান।"
       }
@@ -299,20 +299,20 @@
     "intro": "পুরো কোম্পানির ডিপার্টমেন্টের একটাই তালিকা; সব শাখা একই তালিকা ব্যবহার করে।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
+        "heading": "কে দেখতে পায়",
         "steps": [
-          "মেনুটি দেখা যায় Roles-এ hrm.department.view permission থাকলে। প্যাচ চালানোর সময় যাদের Designation দেখার অনুমতি আছে, তারা এটি পায়।"
+          "মেনুটি দেখা যায় Roles-এ hrm.department.view permission থাকলে। প্যাচ চালানোর সময় যাদের Designation দেখার অনুমতি আছে, তারা এটি পায়।"
         ]
       },
       {
         "heading": "তালিকা",
         "menu": "HRM → Structure → Departments",
         "steps": [
-          "Search দিয়ে ডিপার্টমেন্ট খুঁজুন।",
+          "Search দিয়ে ডিপার্টমেন্ট খুঁজুন।",
           "New Department চাপলে নতুন ডিপার্টমেন্টের ফর্ম খোলে।",
-          "নাম, বিবরণ, কর্মচারীর সংখ্যা ও অবস্থা দেখা যায়; Action থেকে Edit বা Delete করুন।"
+          "নাম, বিবরণ, কর্মচারীর সংখ্যা ও অবস্থা দেখা যায়; Action থেকে Edit বা Delete করুন।"
         ],
-        "warning": "যে ডিপার্টমেন্টে কর্মচারী আছে সেটি মোছা যায় না — Edit-এ গিয়ে Active টিক তুলে দিয়ে নিষ্ক্রিয় করুন।"
+        "warning": "যে ডিপার্টমেন্টে কর্মচারী আছে সেটি মোছা যায় না — Edit-এ গিয়ে Active টিক তুলে দিয়ে নিষ্ক্রিয় করুন।"
       }
     ]
   },
@@ -324,24 +324,24 @@
       "all"
     ],
     "video": "",
-    "intro": "নতুন ডিপার্টমেন্ট তৈরি বা বদলানো হয়।",
+    "intro": "নতুন ডিপার্টমেন্ট তৈরি বা বদলানো হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
         "menu": "HRM → Structure → Departments → New Department",
         "steps": [
-          "ডিপার্টমেন্টের নাম লিখুন; ENG|বাংলা সুইচে বাংলা নামও দেওয়া যায়।",
-          "চাইলে বিবরণ লিখুন; ENG|বাংলা সুইচে বাংলা বিবরণও দেওয়া যায়। তারপর Save চাপুন।",
-          "Edit-এ Active টিক তুলে দিলে ডিপার্টমেন্টটি কর্মচারী ফর্মে আর দেখা যায় না।",
-          "Department Head-এ নাম লিখে বিভাগের প্রধান নির্বাচন করুন; বিভাগের তালিকায় তাঁর নাম দেখায়।"
+          "ডিপার্টমেন্টের নাম লিখুন; ENG|বাংলা সুইচে বাংলা নামও দেওয়া যায়।",
+          "চাইলে বিবরণ লিখুন; ENG|বাংলা সুইচে বাংলা বিবরণও দেওয়া যায়। তারপর Save চাপুন।",
+          "Edit-এ Active টিক তুলে দিলে ডিপার্টমেন্টটি কর্মচারী ফর্মে আর দেখা যায় না।",
+          "Department Head-এ নাম লিখে বিভাগের প্রধান নির্বাচন করুন; বিভাগের তালিকায় তাঁর নাম দেখায়।"
         ]
       },
       {
         "heading": "কর্মচারীর সঙ্গে যুক্ত করা",
         "steps": [
           "Employee ফর্মে Department (ঐচ্ছিক) থেকে নির্বাচন করুন।",
-          "ডিপার্টমেন্ট না থাকলে \"কোনো ডিপার্টমেন্ট নয়\" রাখুন।",
-          "কর্মচারী তালিকায় Department কলামে দেখা যায়।"
+          "ডিপার্টমেন্ট না থাকলে \"কোনো ডিপার্টমেন্ট নয়\" রাখুন।",
+          "কর্মচারী তালিকায় Department কলামে দেখা যায়।"
         ]
       }
     ]
@@ -357,20 +357,20 @@
     "intro": "পুরো কোম্পানির গ্রেডের একটাই তালিকা; সব শাখা একই তালিকা ব্যবহার করে।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
+        "heading": "কে দেখতে পায়",
         "steps": [
-          "মেনুটি দেখা যায় Roles-এ hrm.grade.view permission থাকলে। প্যাচ চালানোর সময় যাদের Designation দেখার অনুমতি আছে, তারা এটি পায়।"
+          "মেনুটি দেখা যায় Roles-এ hrm.grade.view permission থাকলে। প্যাচ চালানোর সময় যাদের Designation দেখার অনুমতি আছে, তারা এটি পায়।"
         ]
       },
       {
         "heading": "তালিকা",
         "menu": "HRM → Structure → Grades",
         "steps": [
-          "Search দিয়ে গ্রেড খুঁজুন।",
+          "Search দিয়ে গ্রেড খুঁজুন।",
           "New Grade চাপলে নতুন গ্রেডের ফর্ম খোলে।",
-          "নাম, বিবরণ, কর্মচারীর সংখ্যা ও অবস্থা দেখা যায়; Action থেকে Edit বা Delete করুন।"
+          "নাম, বিবরণ, কর্মচারীর সংখ্যা ও অবস্থা দেখা যায়; Action থেকে Edit বা Delete করুন।"
         ],
-        "warning": "যে গ্রেডে কর্মচারী আছে সেটি মোছা যায় না — Edit-এ গিয়ে Active টিক তুলে দিয়ে নিষ্ক্রিয় করুন।"
+        "warning": "যে গ্রেডে কর্মচারী আছে সেটি মোছা যায় না — Edit-এ গিয়ে Active টিক তুলে দিয়ে নিষ্ক্রিয় করুন।"
       }
     ]
   },
@@ -382,34 +382,34 @@
       "all"
     ],
     "video": "",
-    "intro": "নতুন গ্রেড তৈরি বা বদলানো হয়।",
+    "intro": "নতুন গ্রেড তৈরি বা বদলানো হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
         "menu": "HRM → Structure → Grades → New Grade",
         "steps": [
-          "গ্রেডের নাম লিখুন; ENG|বাংলা সুইচে বাংলা নামও দেওয়া যায়।",
-          "চাইলে বিবরণ লিখুন; ENG|বাংলা সুইচে বাংলা বিবরণও দেওয়া যায়। তারপর Save চাপুন।",
-          "Edit-এ Active টিক তুলে দিলে গ্রেডটি কর্মচারী ফর্মে আর দেখা যায় না।"
+          "গ্রেডের নাম লিখুন; ENG|বাংলা সুইচে বাংলা নামও দেওয়া যায়।",
+          "চাইলে বিবরণ লিখুন; ENG|বাংলা সুইচে বাংলা বিবরণও দেওয়া যায়। তারপর Save চাপুন।",
+          "Edit-এ Active টিক তুলে দিলে গ্রেডটি কর্মচারী ফর্মে আর দেখা যায় না।"
         ]
       },
       {
         "heading": "কর্মচারীর সঙ্গে যুক্ত করা",
         "steps": [
           "Employee ফর্মে Grade (ঐচ্ছিক) থেকে নির্বাচন করুন।",
-          "গ্রেড না থাকলে \"কোনো গ্রেড নয়\" রাখুন।",
-          "কর্মচারী তালিকায় Grade কলামে দেখা যায়।"
+          "গ্রেড না থাকলে \"কোনো গ্রেড নয়\" রাখুন।",
+          "কর্মচারী তালিকায় Grade কলামে দেখা যায়।"
         ]
       },
       {
         "heading": "গ্রেডের বেতন কাঠামো",
         "steps": [
           "ফর্মের Salary Structure থেকে একটি কাঠামো নির্বাচন করুন — এই গ্রেডে রাখা কর্মচারীরা এর বেতনের খাতগুলো পাবেন।",
-          "কাঠামোয় যে খাতের টাকা দেওয়া আছে সেটা সেই টাকা দিয়ে শুরু হয়; যে খাতের টাকা খালি বা ০, সেখানে কর্মচারীর নিজের আগের টাকাই থাকে। পরে কর্মচারীর Salary ট্যাব থেকে প্রত্যেকের টাকা আলাদা করে বদলানো যায়।",
-          "আগে থেকে এই গ্রেডে থাকা কর্মচারীদের জন্য: গ্রেডটি Edit-এ খুললে (Salary Structure বাছা থাকলে) নিচে Put this grade's employees on the structure অংশ আসে। From month-এ মাস বাছুন, তারপর Apply to employees চাপুন — সেই মাসের ১ তারিখ থেকে নতুন বেতন বসে, আগের মাস বদলায় না।",
+          "কাঠামোয় যে খাতের টাকা দেওয়া আছে সেটা সেই টাকা দিয়ে শুরু হয়; যে খাতের টাকা খালি বা ০, সেখানে কর্মচারীর নিজের আগের টাকাই থাকে। পরে কর্মচারীর Salary ট্যাব থেকে প্রত্যেকের টাকা আলাদা করে বদলানো যায়।",
+          "আগে থেকে এই গ্রেডে থাকা কর্মচারীদের জন্য: গ্রেডটি Edit-এ খুললে (Salary Structure বাছা থাকলে) নিচে Put this grade's employees on the structure অংশ আসে। From month-এ মাস বাছুন, তারপর Apply to employees চাপুন — সেই মাসের ১ তারিখ থেকে নতুন বেতন বসে, আগের মাস বদলায় না।",
           "কর্মচারী ফর্মে কারো গ্রেড বদলালে নিজে থেকেই পরের মাসের ১ তারিখ থেকে নতুন গ্রেডের বেতন বসে; নতুন কর্মচারী গ্রেডসহ তৈরি হলে চলতি মাস থেকেই।",
-          "গ্রেড না থাকলে, বা গ্রেডে কাঠামো না থাকলে, কর্মচারীর বেতন আগের মতোই তাঁর নিজের দেওয়া বেতন থেকে হয়।",
-          "গ্রেডের বেতন বেতন শিটে আসতে শাখায় \"খাতভিত্তিক বেতন\" চালু থাকতে হবে (Salary Structures পাতার উপরে)।"
+          "গ্রেড না থাকলে, বা গ্রেডে কাঠামো না থাকলে, কর্মচারীর বেতন আগের মতোই তাঁর নিজের দেওয়া বেতন থেকে হয়।",
+          "গ্রেডের বেতন বেতন শিটে আসতে শাখায় \"খাতভিত্তিক বেতন\" চালু থাকতে হবে (Salary Structures পাতার উপরে)।"
         ]
       }
     ]
@@ -420,7 +420,7 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নতুন পদবির স্তর তৈরি বা বদলানো হয়।",
+    "intro": "নতুন পদবির স্তর তৈরি বা বদলানো হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
@@ -440,42 +440,42 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "হাজিরার পেছনের নিয়ম এখানে ঠিক করা হয় — শিফট, পলিসি, রোস্টার, সাপ্তাহিক ছুটি, ছুটির দিন, ছুটির ধরন, আর ওভারটাইম ও বেতন কাটার নিয়ম।",
+    "intro": "হাজিরার পেছনের নিয়ম এখানে ঠিক করা হয় — শিফট, পলিসি, রোস্টার, সাপ্তাহিক ছুটি, ছুটির দিন, ছুটির ধরন, আর ওভারটাইম ও বেতন কাটার নিয়ম।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.setup.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.setup.view permission থাকলে।"] },
       {
         "heading": "ট্যাবগুলো",
         "menu": "HRM → Attendance Settings → Attendance Setup",
         "steps": [
-          "Shift — Shift Name, Code, Start Time, End Time, Grace Minutes, Half Day Minutes, Early Out Minutes, Night Shift, After-midnight Cut-off (min), Break Start (lunch) ও Break End দিয়ে Save করুন।",
+          "Shift — Shift Name, Code, Start Time, End Time, Grace Minutes, Half Day Minutes, Early Out Minutes, Night Shift, After-midnight Cut-off (min), Break Start (lunch) ও Break End দিয়ে Save করুন।",
           "Policy — Policy Name, Employee Type, Branch, Default Shift, Standard/Minimum/Half Day/Grace/Early Out Minutes, Overtime, OT After Minutes, Late ও Early Out Deduction Count দিন।",
-          "Roster — Employee, Branch, Shift, Duty Date, Status ও Remarks দিয়ে সারি যোগ করুন; Load Roster দিয়ে ভরাও যায়।",
+          "Roster — Employee, Branch, Shift, Duty Date, Status ও Remarks দিয়ে সারি যোগ করুন; Load Roster দিয়ে ভরাও যায়।",
           "Weekly Holiday — Branch, Day, Enabled ও Effective From/To দিন।",
           "Holiday — Holiday Date, Holiday Name, Holiday Type (Declared Half Day (working day)-সহ), Paid, Optional ও Remarks দিন।",
           "Leave Type — Leave Type, Code, Yearly Quota, Sort Order, Paid, Allow Half Day, Allow Backdated ও Attachment দিন।",
-          "OT & Pay Rules — Attendance Setup-এর তালিকায় এই ঘরে চাপলে ফর্মটি খোলে। Branch (All Branch মানে সব শাখা) বেছে ওভারটাইম কীভাবে গোনা ও গোল হবে, ছুটির দিনের কাজ ও রেট, আর দেরি/অনুপস্থিতিতে বেতন কাটা হবে কিনা ঠিক করে Save Rules চাপুন। ফোনের Back চাপলে Setup তালিকায় ফেরে।"
+          "OT & Pay Rules — Attendance Setup-এর তালিকায় এই ঘরে চাপলে ফর্মটি খোলে। Branch (All Branch মানে সব শাখা) বেছে ওভারটাইম কীভাবে গোনা ও গোল হবে, ছুটির দিনের কাজ ও রেট, আর দেরি/অনুপস্থিতিতে বেতন কাটা হবে কিনা ঠিক করে Save Rules চাপুন। ফোনের Back চাপলে Setup তালিকায় ফেরে।"
         ]
       },
       {
-        "heading": "ওভারটাইম ও বেতনের নিয়ম",
+        "heading": "ওভারটাইম ও বেতনের নিয়ম",
         "menu": "HRM → Attendance Settings → Attendance Setup → OT & Pay Rules",
         "steps": [
-          "Overtime Counted — \"Worked time minus shift length\" দিলে মোট কাজের সময় থেকে শিফটের সময় বাদ দিয়ে ওভারটাইম; \"Only after shift end\" দিলে শুধু শিফট শেষের পরের সময়।",
-          "Early Arrival is Overtime — No দিলে শিফট শুরুর আগে এলে সেই সময় ওভারটাইম হয় না।",
+          "Overtime Counted — \"Worked time minus shift length\" দিলে মোট কাজের সময় থেকে শিফটের সময় বাদ দিয়ে ওভারটাইম; \"Only after shift end\" দিলে শুধু শিফট শেষের পরের সময়।",
+          "Early Arrival is Overtime — No দিলে শিফট শুরুর আগে এলে সেই সময় ওভারটাইম হয় না।",
           "Overtime Rounding (Exact minutes, Half hour বা Whole hour) ও Round Up After (minutes) — Whole hour আর 30 দিলে ৫:৪০-এ গেলে ১ ঘণ্টা, ৫:২৫-এ গেলে ০। Exactly at Threshold-এ Round up দিলে ঠিক ৩০ মিনিটও ১ ঘণ্টা, Round down দিলে ০।",
-          "Holiday Work is All Overtime — Yes দিলে শুক্রবার বা ছুটির তালিকার দিনে যত সময় কাজ, সবটাই ওভারটাইম; Holiday OT Rate (x) দিয়ে রেট গুণ হয় (যেমন 1.5 বা 2)।",
-          "Deduct Pay for Late / Early Out — No দিলে দেরি বা আগে যাওয়া শুধু রিপোর্টে দেখায়, বেতন কাটে না।",
-          "Deduct Pay for Absence — No দিলে অনুপস্থিত দিনও বেতনে ধরা হয়; রিপোর্টে অনুপস্থিত হিসেবেই দেখায়।",
-          "কর্মচারীর প্রোফাইলে Overtime Eligible ও OT Rate না থাকলে কোনো ওভারটাইম হয় না।"
+          "Holiday Work is All Overtime — Yes দিলে শুক্রবার বা ছুটির তালিকার দিনে যত সময় কাজ, সবটাই ওভারটাইম; Holiday OT Rate (x) দিয়ে রেট গুণ হয় (যেমন 1.5 বা 2)।",
+          "Deduct Pay for Late / Early Out — No দিলে দেরি বা আগে যাওয়া শুধু রিপোর্টে দেখায়, বেতন কাটে না।",
+          "Deduct Pay for Absence — No দিলে অনুপস্থিত দিনও বেতনে ধরা হয়; রিপোর্টে অনুপস্থিত হিসেবেই দেখায়।",
+          "কর্মচারীর প্রোফাইলে Overtime Eligible ও OT Rate না থাকলে কোনো ওভারটাইম হয় না।"
         ]
       },
       {
         "heading": "মাঝরাতের পরের পাঞ্চ",
         "menu": "HRM → Attendance Settings → Attendance Setup → Shift",
         "steps": [
-          "Shift ফর্মের After-midnight Cut-off (min)-এ মিনিট দিলে শিফট শুরুর এত মিনিট আগের পাঞ্চ আগের দিনের বের হওয়া ধরা হয়।",
-          "08:00 শিফটে 60 দিলে রাত ১টার পাঞ্চ আগের দিনের বের হওয়া (ওভারটাইমও আগের দিনের), সকাল ৭:৫০-এর পাঞ্চ আজকের ঢোকা।",
-          "ঘরটা খালি রাখলে নিয়মটা বন্ধ — মাঝরাতের পরের পাঞ্চ ক্যালেন্ডারের দিনেই থাকে।"
+          "Shift ফর্মের After-midnight Cut-off (min)-এ মিনিট দিলে শিফট শুরুর এত মিনিট আগের পাঞ্চ আগের দিনের বের হওয়া ধরা হয়।",
+          "08:00 শিফটে 60 দিলে রাত ১টার পাঞ্চ আগের দিনের বের হওয়া (ওভারটাইমও আগের দিনের), সকাল ৭:৫০-এর পাঞ্চ আজকের ঢোকা।",
+          "ঘরটা খালি রাখলে নিয়মটা বন্ধ — মাঝরাতের পরের পাঞ্চ ক্যালেন্ডারের দিনেই থাকে।"
         ]
       },
       {
@@ -483,20 +483,20 @@
         "menu": "HRM → Attendance Settings → Attendance Setup → Shift",
         "steps": [
           "Shift ফর্মে Break Start (lunch) ও Break End দিন, যেমন 13:00 ও 14:00।",
-          "কর্মী বিরতির যতটুকু সময় উপস্থিত ছিল, শুধু ততটুকু কাজের সময় থেকে বাদ যায়। ১২টায় চলে গেলে কিছুই কাটে না।",
-          "৮টা–৫টা শিফটে ১ ঘণ্টা বিরতি দিলে শুক্রবার পুরো দিন কাজ করলে ওভারটাইম ৮ ঘণ্টা হয়, ৯ নয়।",
-          "খালি রাখলে কিছুই বাদ যায় না — আগের মতো।"
+          "কর্মী বিরতির যতটুকু সময় উপস্থিত ছিল, শুধু ততটুকু কাজের সময় থেকে বাদ যায়। ১২টায় চলে গেলে কিছুই কাটে না।",
+          "৮টা–৫টা শিফটে ১ ঘণ্টা বিরতি দিলে শুক্রবার পুরো দিন কাজ করলে ওভারটাইম ৮ ঘণ্টা হয়, ৯ নয়।",
+          "খালি রাখলে কিছুই বাদ যায় না — আগের মতো।"
         ]
       },
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "প্রতিটি ট্যাবে Save ও Reset আছে; সারি বদলালে Save বাটন Update হয়ে যায়।",
+          "প্রতিটি ট্যাবে Save ও Reset আছে; সারি বদলালে Save বাটন Update হয়ে যায়।",
           "Policy-র Standard Work Minutes ও Grace Minutes ঠিক না থাকলে দেরি ও আধা দিনের হিসাব ভুল হবে।",
-          "নিয়ম বদলালে আগের দিনগুলো নিজে থেকে বদলায় না; ফেস ডিভাইসের দিন বদলাতে Devices স্ক্রিনের Rebuild Days চালান।",
-          "Holiday ট্যাবে ধরন \"Declared Half Day (working day)\" দিলে দিনটি ছুটি হয় না, কাজের দিনই থাকে — সেদিন অর্ধদিবস বা আগে চলে গেলেও পুরো দিনের বেতন হয়, আর কারো Attendance Bonus কাটে না।"
+          "নিয়ম বদলালে আগের দিনগুলো নিজে থেকে বদলায় না; ফেস ডিভাইসের দিন বদলাতে Devices স্ক্রিনের Rebuild Days চালান।",
+          "Holiday ট্যাবে ধরন \"Declared Half Day (working day)\" দিলে দিনটি ছুটি হয় না, কাজের দিনই থাকে — সেদিন অর্ধদিবস বা আগে চলে গেলেও পুরো দিনের বেতন হয়, আর কারো Attendance Bonus কাটে না।"
         ],
-        "warning": "Holiday-তে Paid বন্ধ থাকলে ওই দিনের বেতন কাটবে। ছুটির ধরন ও Paid একবার মিলিয়ে নিন।"
+        "warning": "Holiday-তে Paid বন্ধ থাকলে ওই দিনের বেতন কাটবে। ছুটির ধরন ও Paid একবার মিলিয়ে নিন।"
       }
     ]
   },
@@ -506,20 +506,20 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "ব্রাঞ্চের ফেস রিকগনিশন টার্মিনাল (যেমন ZKTeco SenseFace 7B) এখানে নিবন্ধন করা হয়। মুখ চেনা ও liveness ডিভাইস নিজেই করে, এবং পাঞ্চ সরাসরি আমাদের API-তে পাঠায় — মুখের ছবি বা টেমপ্লেট সার্ভারে আসে না।",
+    "intro": "ব্রাঞ্চের ফেস রিকগনিশন টার্মিনাল (যেমন ZKTeco SenseFace 7B) এখানে নিবন্ধন করা হয়। মুখ চেনা ও liveness ডিভাইস নিজেই করে, এবং পাঞ্চ সরাসরি আমাদের API-তে পাঠায় — মুখের ছবি বা টেমপ্লেট সার্ভারে আসে না।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
-        "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.device.manage permission থাকলে।"]
+        "heading": "কে দেখতে পায়",
+        "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.device.manage permission থাকলে।"]
       },
       {
         "heading": "ডিভাইস নিবন্ধন",
         "menu": "HRM → Attendance Settings → Attendance Devices",
         "steps": [
           "Attendance Devices স্ক্রিনে উপরে তিনটি ট্যাব: Devices, Analytics ও Device Settings।",
-          "Devices ট্যাবের উপরে চারটি অঙ্ক (মোট ডিভাইস, Online Now, Employees Enrolled, Punches today ইত্যাদি)। Register a Device চাপলে নতুন ডিভাইসের ফর্ম খোলে: Device Name ও Serial Number দিন — সিরিয়াল ডিভাইসের Menu → About-এ যা লেখা, হুবহু তাই।",
+          "Devices ট্যাবের উপরে চারটি অঙ্ক (মোট ডিভাইস, Online Now, Employees Enrolled, Punches today ইত্যাদি)। Register a Device চাপলে নতুন ডিভাইসের ফর্ম খোলে: Device Name ও Serial Number দিন — সিরিয়াল ডিভাইসের Menu → About-এ যা লেখা, হুবহু তাই।",
           "Branch নির্বাচন করুন; Device Code, Local IP ও Comm Key ঐচ্ছিক। Save করুন।",
-          "প্রতিটি ডিভাইসের কার্ডে Online / Offline অবস্থা (কত সময় ধরে Offline), আর Employees, Punches ও Edit বোতাম থাকে।"
+          "প্রতিটি ডিভাইসের কার্ডে Online / Offline অবস্থা (কত সময় ধরে Offline), আর Employees, Punches ও Edit বোতাম থাকে।"
         ]
       },
       {
@@ -527,120 +527,120 @@
         "steps": [
           "ডিভাইসে যান: Menu → Comm → Cloud Server / ADMS।",
           "Server Address-এ এই অফিসের API ঠিকানা দিন (যেমন https://client.example.com/api/iclock/cdata) এবং Port দিন।",
-          "HTTPS ব্যবহার করলে সার্টিফিকেট বৈধ হতে হবে; অনেক পুরনো ফার্মওয়্যার শুধু HTTP পাঠায় — কেনার আগে দেখে নিন।"
+          "HTTPS ব্যবহার করলে সার্টিফিকেট বৈধ হতে হবে; অনেক পুরনো ফার্মওয়্যার শুধু HTTP পাঠায় — কেনার আগে দেখে নিন।"
         ]
       },
       {
         "heading": "কর্মচারী ম্যাপিং",
         "steps": [
-          "ডিভাইসের কার্ডে Employees চাপলে ডিভাইসের নিজের পাতা খোলে, উপরে দুটি ট্যাব: Employees ও Punches। ফোনের Back চাপলে তালিকায় ফেরে।",
-          "ধাপে ধাপে: Fetch Users চাপলে ডিভাইস তার নিজের তালিকা পাঠায় (পরের বার যোগাযোগে), Refresh দিয়ে নতুন তালিকা আনুন। Auto Code কোড না থাকা কর্মচারীদের কোড দেয়; Send সফটওয়্যারে থাকা কিন্তু ডিভাইসে না থাকা কর্মচারীদের ডিভাইসে পাঠায়।",
-          "প্রতি সারিতে কোড, কর্মচারী আর অবস্থা: On both, Not on device, Not mapped, Face enrolled / No face ইত্যাদি। উপরের বোতামগুলো দিয়ে (সংখ্যাসহ) শুধু এক ধরনের সারি দেখুন; Search-এ Code, employee or name on device লিখে খুঁজুন।",
-          "ডিভাইসে থাকা অচেনা কোডে Map চেপে কর্মচারী বাছুন; + Map one by hand দিয়ে Device Code ও Employee নিজে দিয়ে Map করুন। ম্যাপ করা সারিতে Edit, Copy, Send again, Unmap ও Delete on Device থাকে; চলে যাওয়া কর্মচারী ডিভাইসে থেকে গেলে Remove from device।",
-          "ম্যাপ করার সাথে সাথে সেই কোডের আগের সব পাঞ্চ থেকেও দিনের হাজিরা তৈরি হয়।"
+          "ডিভাইসের কার্ডে Employees চাপলে ডিভাইসের নিজের পাতা খোলে, উপরে দুটি ট্যাব: Employees ও Punches। ফোনের Back চাপলে তালিকায় ফেরে।",
+          "ধাপে ধাপে: Fetch Users চাপলে ডিভাইস তার নিজের তালিকা পাঠায় (পরের বার যোগাযোগে), Refresh দিয়ে নতুন তালিকা আনুন। Auto Code কোড না থাকা কর্মচারীদের কোড দেয়; Send সফটওয়্যারে থাকা কিন্তু ডিভাইসে না থাকা কর্মচারীদের ডিভাইসে পাঠায়।",
+          "প্রতি সারিতে কোড, কর্মচারী আর অবস্থা: On both, Not on device, Not mapped, Face enrolled / No face ইত্যাদি। উপরের বোতামগুলো দিয়ে (সংখ্যাসহ) শুধু এক ধরনের সারি দেখুন; Search-এ Code, employee or name on device লিখে খুঁজুন।",
+          "ডিভাইসে থাকা অচেনা কোডে Map চেপে কর্মচারী বাছুন; + Map one by hand দিয়ে Device Code ও Employee নিজে দিয়ে Map করুন। ম্যাপ করা সারিতে Edit, Copy, Send again, Unmap ও Delete on Device থাকে; চলে যাওয়া কর্মচারী ডিভাইসে থেকে গেলে Remove from device।",
+          "ম্যাপ করার সাথে সাথে সেই কোডের আগের সব পাঞ্চ থেকেও দিনের হাজিরা তৈরি হয়।"
         ]
       },
       {
-        "heading": "পাঞ্চ দেখা ও ডিভাইসের ঘড়ি",
+        "heading": "পাঞ্চ দেখা ও ডিভাইসের ঘড়ি",
         "steps": [
-          "ডিভাইসের Punches ট্যাবে From/To তারিখ দিয়ে Load চাপুন — ওই ডিভাইসের কাঁচা পাঞ্চ দেখা যায়: ডিভাইসের সময় ও সার্ভারে পৌঁছানোর সময় পাশাপাশি।",
-          "Sync Clock চাপুন — ডিভাইস পরের বার যোগাযোগ করলে সার্ভারের সময় নিয়ে নিজের ঘড়ি ঠিক করে নেবে।",
-          "Pull Punches চাপুন — ডিভাইসে জমে থাকা পুরনো পাঞ্চ (দেওয়া তারিখ পরিসরের) আবার পাঠাতে বলবে।",
-          "Rebuild Days চাপুন — দেওয়া তারিখ পরিসরের দিনের হাজিরা জমা থাকা পাঞ্চ থেকেই নতুন করে তৈরি হবে; ডিভাইসে কিছু পাঠানো হয় না।",
-          "নিচের Command History-তে দেখা যায় কমান্ড কখন পাঠানো হলো, ডিভাইস কী উত্তর দিল (Waiting, Done, Failed)।"
+          "ডিভাইসের Punches ট্যাবে From/To তারিখ দিয়ে Load চাপুন — ওই ডিভাইসের কাঁচা পাঞ্চ দেখা যায়: ডিভাইসের সময় ও সার্ভারে পৌঁছানোর সময় পাশাপাশি।",
+          "Sync Clock চাপুন — ডিভাইস পরের বার যোগাযোগ করলে সার্ভারের সময় নিয়ে নিজের ঘড়ি ঠিক করে নেবে।",
+          "Pull Punches চাপুন — ডিভাইসে জমে থাকা পুরনো পাঞ্চ (দেওয়া তারিখ পরিসরের) আবার পাঠাতে বলবে।",
+          "Rebuild Days চাপুন — দেওয়া তারিখ পরিসরের দিনের হাজিরা জমা থাকা পাঞ্চ থেকেই নতুন করে তৈরি হবে; ডিভাইসে কিছু পাঠানো হয় না।",
+          "নিচের Command History-তে দেখা যায় কমান্ড কখন পাঠানো হলো, ডিভাইস কী উত্তর দিল (Waiting, Done, Failed)।"
         ],
-        "warning": "ডিভাইসে সরাসরি কমান্ড পাঠানো যায় না — কমান্ড জমা থাকে, ডিভাইস পরের বার যোগাযোগ করলেই কার্যকর হয়। Last Contact-এ লাল করে \"Offline\" দেখালে ডিভাইস ১৫ মিনিটের বেশি যোগাযোগ করেনি; \"Clock … behind/ahead\" দেখালে ঘড়ি মিলছে না — Sync Clock চাপুন।"
+        "warning": "ডিভাইসে সরাসরি কমান্ড পাঠানো যায় না — কমান্ড জমা থাকে, ডিভাইস পরের বার যোগাযোগ করলেই কার্যকর হয়। Last Contact-এ লাল করে \"Offline\" দেখালে ডিভাইস ১৫ মিনিটের বেশি যোগাযোগ করেনি; \"Clock … behind/ahead\" দেখালে ঘড়ি মিলছে না — Sync Clock চাপুন।"
       },
       {
         "heading": "সব ডিভাইসে একসাথে",
         "menu": "HRM → Attendance Settings → Attendance Devices → Devices ট্যাব",
         "steps": [
           "Devices ট্যাবের Send to every device অংশে দুটি বোতাম, ক্রমানুসারে চাপুন।",
-          "১. Get every device's list — প্রতিটি ডিভাইস তার কর্মচারীর তালিকা পাঠায়।",
-          "২. Give codes and send — কোড না থাকা কর্মচারীদের কোড দেয় এবং সব ডিভাইসে না থাকা কর্মচারীদের পাঠায়। নিচে প্রতিটি ডিভাইসের জন্য এক লাইনে কী পাঠানো হলো তা দেখায়।"
+          "১. Get every device's list — প্রতিটি ডিভাইস তার কর্মচারীর তালিকা পাঠায়।",
+          "২. Give codes and send — কোড না থাকা কর্মচারীদের কোড দেয় এবং সব ডিভাইসে না থাকা কর্মচারীদের পাঠায়। নিচে প্রতিটি ডিভাইসের জন্য এক লাইনে কী পাঠানো হলো তা দেখায়।"
         ]
       },
       {
         "heading": "Analytics",
         "steps": [
           "Analytics ট্যাবে আজকের অবস্থা: Devices online, Active employees, Punched today, Punches with no owner (Unmatched) ইত্যাদি।",
-          "Today's punches by hour চার্টে ঘণ্টা অনুযায়ী আজকের পাঞ্চ দেখা যায়।",
-          "এক কর্মচারী কয়েকটি ডিভাইসে থাকলে The same employee on several terminals তালিকায় আসে; সবাই পাঞ্চ দিলে Everyone has punched today. দেখায়।"
+          "Today's punches by hour চার্টে ঘণ্টা অনুযায়ী আজকের পাঞ্চ দেখা যায়।",
+          "এক কর্মচারী কয়েকটি ডিভাইসে থাকলে The same employee on several terminals তালিকায় আসে; সবাই পাঞ্চ দিলে Everyone has punched today. দেখায়।"
         ]
       },
       {
         "heading": "ডিভাইস সেটিংস",
         "steps": [
           "Device Settings ট্যাবে উপরে Branch বাছুন (All Branches মানে পুরো কোম্পানি), নিচের ঘরগুলো ঠিক করে Save Settings চাপুন।",
-          "একই দিনে প্রথম মুখের ৩০ মিনিটের মধ্যে আবার মুখ দিলে সেটা একই আগমন ধরা হয় — বের হওয়া (Out) নয়।",
-          "Auto-approve device punches — হ্যাঁ করলে টার্মিনালের পাঠানো পাঞ্চই সাথে সাথে অনুমোদিত হয়ে যায় (দেরি/আধা দিন থাকলে সেই অবস্থাসহ); না থাকলে সারি pending থেকে যায়, Attendance Register (হাজিরা খাতা)-এ অনুমোদন করতে হয়।",
-          "Keep punches for (days) — ০ মানে সব পাঞ্চ চিরকাল থাকবে; সংখ্যা দিলে তার চেয়ে পুরনো কাঁচা পাঞ্চ রাতে মুছে যাবে (দিনের হাজিরা বা রিপোর্ট মুছবে না)।",
-          "Commands per call — মেশিন প্রতি যোগাযোগে (প্রায় ১০ সেকেন্ড পরপর) কতগুলো নির্দেশ নেবে; ১০ নিরাপদ, অনেক কর্মচারী একসাথে পাঠাতে ৫০ পর্যন্ত বাড়িয়ে দেখুন। মেশিন নিতে না পারলে বাকিগুলো ৫ মিনিট পর আবার যায়, কিছু হারায় না।",
+          "একই দিনে প্রথম মুখের ৩০ মিনিটের মধ্যে আবার মুখ দিলে সেটা একই আগমন ধরা হয় — বের হওয়া (Out) নয়।",
+          "Auto-approve device punches — হ্যাঁ করলে টার্মিনালের পাঠানো পাঞ্চই সাথে সাথে অনুমোদিত হয়ে যায় (দেরি/আধা দিন থাকলে সেই অবস্থাসহ); না থাকলে সারি pending থেকে যায়, Attendance Register (হাজিরা খাতা)-এ অনুমোদন করতে হয়।",
+          "Keep punches for (days) — ০ মানে সব পাঞ্চ চিরকাল থাকবে; সংখ্যা দিলে তার চেয়ে পুরনো কাঁচা পাঞ্চ রাতে মুছে যাবে (দিনের হাজিরা বা রিপোর্ট মুছবে না)।",
+          "Commands per call — মেশিন প্রতি যোগাযোগে (প্রায় ১০ সেকেন্ড পরপর) কতগুলো নির্দেশ নেবে; ১০ নিরাপদ, অনেক কর্মচারী একসাথে পাঠাতে ৫০ পর্যন্ত বাড়িয়ে দেখুন। মেশিন নিতে না পারলে বাকিগুলো ৫ মিনিট পর আবার যায়, কিছু হারায় না।",
           "সেটিংস যে ব্রাঞ্চে বাছা আছে তার জন্য প্রযোজ্য; All Branches-এ রাখলে পুরো কোম্পানির।"
         ],
-        "warning": "Checklist অনুযায়ী সব ঠিক থাকলেও টার্মিনালের ঘড়ি আলাদা সেটিং — উপরের Last Contact-এর Clock সতর্কতা দেখুন।"
+        "warning": "Checklist অনুযায়ী সব ঠিক থাকলেও টার্মিনালের ঘড়ি আলাদা সেটিং — উপরের Last Contact-এর Clock সতর্কতা দেখুন।"
       },
       {
         "heading": "ডিভাইস থেকে মুখ মোছা",
         "steps": [
-          "কর্মচারী তালিকায় ⋯ → Edit চাপলে হাতে ম্যাপের ফর্মে সেই কোড ও কর্মচারী ভরে আসে — কোড বা কর্মচারী বদলে Update চাপুন।",
-          "⚠️ Edit হলো সংশোধন: সেই কোডের আগের পাঞ্চগুলোও নতুন কর্মচারীর নামে চলে যায় এবং তাঁর দিনগুলো আবার তৈরি হয়; পুরনো কর্মচারীর যে সারির আর কোনো প্রমাণ থাকে না, সেটি (pending থাকলে) মুছে যায়।",
-          "Unmap চাপলে সফটওয়্যারে ম্যাপিংটি বন্ধ হয়, ডিভাইসে মুখটি থাকে। এরপর সেই কোডের নতুন পাঞ্চ ওই কর্মচারীর নামে যায় না, Unmatched-এ জমা হয়। কর্মচারী তালিকায় তিনি \"আনম্যাপ — এই মেশিনের বাইরে রাখা\" হিসেবে দেখান। Auto Code বা \"সব মেশিনে পাঠান\" তাঁকে আর কোড দেয় না, মেশিনেও পাঠায় না। ফিরিয়ে আনতে তাঁর সারিতে Map চাপুন।",
-          "Delete on Device চাপলে ডিভাইসে সেই কোডের মুখ মোছার কমান্ড জমা হয় — ডিভাইস পরের বার যোগাযোগ করলে কার্যকর হবে।",
-          "মোছার পরেও আগের হাজিরা ও পাঞ্চ থেকে যায়; নতুন পাঞ্চ আর আসবে না।",
-          "নতুন কর্মচারী (Active) সেভ করলে তিনি নিজে থেকেই নিজের শাখার সব চালু মেশিনে কোড পেয়ে চলে যান — মেশিনে শুধু মুখ নিতে হয়। নাম, কার্ড বা শাখা বদলালেও মেশিনে হালনাগাদ যায়। কর্মচারীকে Inactive করলে তিনি সব মেশিন থেকে মুছে যান; হাজিরা ও ম্যাপিং থেকে যায়।",
-          "চলে যাওয়া কেউ এখনো মেশিনে থাকলে কর্মচারী ট্যাবের উপরে লাল সতর্কবার্তা আসে, আর তালিকায় \"চলে গেছেন, মেশিনে আছেন\" অবস্থা দেখায় — \"মেশিন থেকে মুছুন\" চাপলে সবাই একসাথে মুছে যান। চাপার পর মেশিন নির্দেশ না নেওয়া পর্যন্ত সারিতে \"মোছা হচ্ছে…\" দেখায়; মেশিন নিলে তালিকা থেকে সরে যায়। \"সব মেশিনে পাঠান\"-এর ২ নম্বর ধাপও তাঁদের মুছে দেয়।",
-          "Analytics ট্যাবে (Devices-এ নির্বাচিত শাখার জন্য) এক নজরে: কতটা মেশিন অনলাইন, সক্রিয় কর্মচারী, পাঠানো বাকি, কোড নেই, চলে গেছেন কিন্তু মেশিনে আছেন, আর গত ৭ দিনের ব্যর্থ নির্দেশ। নিচে \"যা করতে হবে\" তালিকা — প্রতিটার পাশে খুলুন বোতাম; মেশিন অনুযায়ী টেবিল (সারিতে চাপলে সেই মেশিন খোলে); শেষ ১৪ দিনের পাঞ্চের চার্ট আর ৭ দিনের নির্দেশের অবস্থা। কোনো মেশিনের User তালিকা আনা না থাকলে তার \"মেশিনে আছেন\" ঘরে ? দেখায়।",
-          "মুখ নেওয়া হয়েছে কি না: Fetch Users চাপলে মেশিন User তালিকার সাথে মুখের তালিকাও পাঠায়। কর্মচারী তালিকার \"মুখ\" কলামে ✓ (নেওয়া হয়েছে), \"মুখ নেই\" বা ? (এখনো জানা নেই) দেখায়; \"মুখ নেওয়া বাকি\" ট্যাবে শুধু তাঁরা আসেন যাঁরা মেশিনে আছেন কিন্তু মুখ নেওয়া হয়নি। মেশিনে নতুন মুখ নিলে নিজে থেকেই ✓ হয়ে যায়। সফটওয়্যার শুধু \"মুখ আছে কি না\" রাখে — মুখের ডাটা বা ছবি সার্ভারে রাখা হয় না।",
-          "Analytics-এ আরও: ঘড়ি কলাম (মেশিনের ঘড়ি কত মিনিট আগে/পিছে; ৫ মিনিটের বেশি হলে লাল, তখন হাজিরা ট্যাবে Sync Clock), মালিকহীন পাঞ্চ (যে কোড কারো সাথে ম্যাপ করা নেই তার পাঞ্চ — কোডটা ম্যাপ করলে পাঞ্চগুলো কর্মচারীর নামে চলে যায়), আজ কতজন পাঞ্চ দিয়েছেন আর \"এখনো পাঞ্চ দেননি\" তালিকা, আর আজকের ঘণ্টা অনুযায়ী পাঞ্চের চার্ট।",
-          "একাধিক মেশিন থাকলে তালিকার উপরের \"সব মেশিনে পাঠান\" অংশ ব্যবহার করুন: ১) সব মেশিনের তালিকা আনুন, এক মিনিট অপেক্ষা, ২) কোড দিয়ে পাঠান — নির্বাচিত শাখার সব চালু মেশিনে কোডহীনরা কোড পান আর কোড থাকা সবাইকে আবার পাঠানো হয় — মেশিনে আগে থেকে থাকা লোকেরাও সময়ের নিয়ম (Time Rule) পান। একজনের কোড সব মেশিনে একই থাকে; মুখ প্রতিটা মেশিনে আলাদা করে নিতে হয়।",
-          "Attendance Devices তালিকায় মেশিনের কর্মচারী বোতাম চাপলে সেই মেশিনের নিজের পাতা খোলে — উপরে ← সব মেশিন, আর দুটো ট্যাব: কর্মচারী ও হাজিরা।",
-          "কর্মচারী ট্যাবের উপরে তিন ধাপ, বাম থেকে ডানে: ১) মেশিনের তালিকা আনুন (Fetch Users, এক মিনিট পর রিফ্রেশ), ২) কোড দিন (Auto Code — কর্মচারীর নিজের Device Code থাকলে সেটা, না থাকলে পরের খালি নম্বর), ৩) মেশিনে পাঠান (Send বোতাম, পাশে কতজন বাকি)। যে ধাপ বাকি সেটা নীল, শেষ হলে সবুজ টিক। তারপর মেশিনে প্রত্যেকের মুখ (Face) নিন — মুখ সফটওয়্যার থেকে নেওয়া যায় না।",
-          "তালিকায় Status: No code (শাখার কর্মচারী, এখনো কোড নেই), Not on device (মেশিনে পাঠানো হয়নি), On both (দুই জায়গায় আছে), Not mapped (মেশিনে আছে, কর্মচারীর সাথে মেলানো হয়নি)। Search ঘর আর Status ট্যাব দিয়ে খোঁজা ও ছাঁকা যায়।",
-          "প্রতি সারিতে একটাই প্রধান বোতাম: No code → Map (সারির প্রস্তাবিত কোড বদলানো যায়), Not on device → Send, Not mapped → Map (কোডটি হাতে ম্যাপের ঘরে বসে, কর্মচারী নির্বাচন করুন), On both → প্রস্তুত ✓। বাকি কাজ (Edit, Copy, আবার পাঠান, Unmap, Delete on Device) ⋯ চাপলে দেখা যায়।",
-          "একজনকে হাতে ম্যাপ করতে \"+ একজনকে হাতে ম্যাপ করুন\" চাপুন — Device Code ও কর্মচারী দিয়ে Map।",
-          "Fetch Users প্রতিবার আগের তালিকা সরিয়ে মেশিনের বর্তমান তালিকা বসায়, তাই মেশিন থেকে মোছা User আর দেখায় না; মেশিনে নতুন User যোগ করলেও তালিকায় নিজে থেকে চলে আসে।"
+          "কর্মচারী তালিকায় ⋯ → Edit চাপলে হাতে ম্যাপের ফর্মে সেই কোড ও কর্মচারী ভরে আসে — কোড বা কর্মচারী বদলে Update চাপুন।",
+          "⚠️ Edit হলো সংশোধন: সেই কোডের আগের পাঞ্চগুলোও নতুন কর্মচারীর নামে চলে যায় এবং তাঁর দিনগুলো আবার তৈরি হয়; পুরনো কর্মচারীর যে সারির আর কোনো প্রমাণ থাকে না, সেটি (pending থাকলে) মুছে যায়।",
+          "Unmap চাপলে সফটওয়্যারে ম্যাপিংটি বন্ধ হয়, ডিভাইসে মুখটি থাকে। এরপর সেই কোডের নতুন পাঞ্চ ওই কর্মচারীর নামে যায় না, Unmatched-এ জমা হয়। কর্মচারী তালিকায় তিনি \"আনম্যাপ — এই মেশিনের বাইরে রাখা\" হিসেবে দেখান। Auto Code বা \"সব মেশিনে পাঠান\" তাঁকে আর কোড দেয় না, মেশিনেও পাঠায় না। ফিরিয়ে আনতে তাঁর সারিতে Map চাপুন।",
+          "Delete on Device চাপলে ডিভাইসে সেই কোডের মুখ মোছার কমান্ড জমা হয় — ডিভাইস পরের বার যোগাযোগ করলে কার্যকর হবে।",
+          "মোছার পরেও আগের হাজিরা ও পাঞ্চ থেকে যায়; নতুন পাঞ্চ আর আসবে না।",
+          "নতুন কর্মচারী (Active) সেভ করলে তিনি নিজে থেকেই নিজের শাখার সব চালু মেশিনে কোড পেয়ে চলে যান — মেশিনে শুধু মুখ নিতে হয়। নাম, কার্ড বা শাখা বদলালেও মেশিনে হালনাগাদ যায়। কর্মচারীকে Inactive করলে তিনি সব মেশিন থেকে মুছে যান; হাজিরা ও ম্যাপিং থেকে যায়।",
+          "চলে যাওয়া কেউ এখনো মেশিনে থাকলে কর্মচারী ট্যাবের উপরে লাল সতর্কবার্তা আসে, আর তালিকায় \"চলে গেছেন, মেশিনে আছেন\" অবস্থা দেখায় — \"মেশিন থেকে মুছুন\" চাপলে সবাই একসাথে মুছে যান। চাপার পর মেশিন নির্দেশ না নেওয়া পর্যন্ত সারিতে \"মোছা হচ্ছে…\" দেখায়; মেশিন নিলে তালিকা থেকে সরে যায়। \"সব মেশিনে পাঠান\"-এর ২ নম্বর ধাপও তাঁদের মুছে দেয়।",
+          "Analytics ট্যাবে (Devices-এ নির্বাচিত শাখার জন্য) এক নজরে: কতটা মেশিন অনলাইন, সক্রিয় কর্মচারী, পাঠানো বাকি, কোড নেই, চলে গেছেন কিন্তু মেশিনে আছেন, আর গত ৭ দিনের ব্যর্থ নির্দেশ। নিচে \"যা করতে হবে\" তালিকা — প্রতিটার পাশে খুলুন বোতাম; মেশিন অনুযায়ী টেবিল (সারিতে চাপলে সেই মেশিন খোলে); শেষ ১৪ দিনের পাঞ্চের চার্ট আর ৭ দিনের নির্দেশের অবস্থা। কোনো মেশিনের User তালিকা আনা না থাকলে তার \"মেশিনে আছেন\" ঘরে ? দেখায়।",
+          "মুখ নেওয়া হয়েছে কি না: Fetch Users চাপলে মেশিন User তালিকার সাথে মুখের তালিকাও পাঠায়। কর্মচারী তালিকার \"মুখ\" কলামে ✓ (নেওয়া হয়েছে), \"মুখ নেই\" বা ? (এখনো জানা নেই) দেখায়; \"মুখ নেওয়া বাকি\" ট্যাবে শুধু তাঁরা আসেন যাঁরা মেশিনে আছেন কিন্তু মুখ নেওয়া হয়নি। মেশিনে নতুন মুখ নিলে নিজে থেকেই ✓ হয়ে যায়। সফটওয়্যার শুধু \"মুখ আছে কি না\" রাখে — মুখের ডাটা বা ছবি সার্ভারে রাখা হয় না।",
+          "Analytics-এ আরও: ঘড়ি কলাম (মেশিনের ঘড়ি কত মিনিট আগে/পিছে; ৫ মিনিটের বেশি হলে লাল, তখন হাজিরা ট্যাবে Sync Clock), মালিকহীন পাঞ্চ (যে কোড কারো সাথে ম্যাপ করা নেই তার পাঞ্চ — কোডটা ম্যাপ করলে পাঞ্চগুলো কর্মচারীর নামে চলে যায়), আজ কতজন পাঞ্চ দিয়েছেন আর \"এখনো পাঞ্চ দেননি\" তালিকা, আর আজকের ঘণ্টা অনুযায়ী পাঞ্চের চার্ট।",
+          "একাধিক মেশিন থাকলে তালিকার উপরের \"সব মেশিনে পাঠান\" অংশ ব্যবহার করুন: ১) সব মেশিনের তালিকা আনুন, এক মিনিট অপেক্ষা, ২) কোড দিয়ে পাঠান — নির্বাচিত শাখার সব চালু মেশিনে কোডহীনরা কোড পান আর কোড থাকা সবাইকে আবার পাঠানো হয় — মেশিনে আগে থেকে থাকা লোকেরাও সময়ের নিয়ম (Time Rule) পান। একজনের কোড সব মেশিনে একই থাকে; মুখ প্রতিটা মেশিনে আলাদা করে নিতে হয়।",
+          "Attendance Devices তালিকায় মেশিনের কর্মচারী বোতাম চাপলে সেই মেশিনের নিজের পাতা খোলে — উপরে ← সব মেশিন, আর দুটো ট্যাব: কর্মচারী ও হাজিরা।",
+          "কর্মচারী ট্যাবের উপরে তিন ধাপ, বাম থেকে ডানে: ১) মেশিনের তালিকা আনুন (Fetch Users, এক মিনিট পর রিফ্রেশ), ২) কোড দিন (Auto Code — কর্মচারীর নিজের Device Code থাকলে সেটা, না থাকলে পরের খালি নম্বর), ৩) মেশিনে পাঠান (Send বোতাম, পাশে কতজন বাকি)। যে ধাপ বাকি সেটা নীল, শেষ হলে সবুজ টিক। তারপর মেশিনে প্রত্যেকের মুখ (Face) নিন — মুখ সফটওয়্যার থেকে নেওয়া যায় না।",
+          "তালিকায় Status: No code (শাখার কর্মচারী, এখনো কোড নেই), Not on device (মেশিনে পাঠানো হয়নি), On both (দুই জায়গায় আছে), Not mapped (মেশিনে আছে, কর্মচারীর সাথে মেলানো হয়নি)। Search ঘর আর Status ট্যাব দিয়ে খোঁজা ও ছাঁকা যায়।",
+          "প্রতি সারিতে একটাই প্রধান বোতাম: No code → Map (সারির প্রস্তাবিত কোড বদলানো যায়), Not on device → Send, Not mapped → Map (কোডটি হাতে ম্যাপের ঘরে বসে, কর্মচারী নির্বাচন করুন), On both → প্রস্তুত ✓। বাকি কাজ (Edit, Copy, আবার পাঠান, Unmap, Delete on Device) ⋯ চাপলে দেখা যায়।",
+          "একজনকে হাতে ম্যাপ করতে \"+ একজনকে হাতে ম্যাপ করুন\" চাপুন — Device Code ও কর্মচারী দিয়ে Map।",
+          "Fetch Users প্রতিবার আগের তালিকা সরিয়ে মেশিনের বর্তমান তালিকা বসায়, তাই মেশিন থেকে মোছা User আর দেখায় না; মেশিনে নতুন User যোগ করলেও তালিকায় নিজে থেকে চলে আসে।"
         ]
       },
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "সিরিয়াল ভুল হলে ডিভাইসের পাঞ্চ প্রত্যাখ্যাত হবে; তখন ডিভাইস বারবার চেষ্টা করবে।",
-          "ডিভাইস বন্ধ (Off) করলে নতুন পাঞ্চ নেওয়া বন্ধ হয়, কিন্তু পুরনো পাঞ্চ ও হাজিরা থেকে যায়।",
-          "ডিভাইস কখনো মুছে ফেলা হয় না, শুধু বন্ধ করা হয় — পুরনো হাজিরা যেন তার আইডি না হারায়।"
+          "সিরিয়াল ভুল হলে ডিভাইসের পাঞ্চ প্রত্যাখ্যাত হবে; তখন ডিভাইস বারবার চেষ্টা করবে।",
+          "ডিভাইস বন্ধ (Off) করলে নতুন পাঞ্চ নেওয়া বন্ধ হয়, কিন্তু পুরনো পাঞ্চ ও হাজিরা থেকে যায়।",
+          "ডিভাইস কখনো মুছে ফেলা হয় না, শুধু বন্ধ করা হয় — পুরনো হাজিরা যেন তার আইডি না হারায়।"
         ],
-        "warning": "বায়োমেট্রিক তথ্য ডিভাইসেই থাকে। সার্ভারে কোনো মুখের ছবি বা টেমপ্লেট রাখা হয় না।"
+        "warning": "বায়োমেট্রিক তথ্য ডিভাইসেই থাকে। সার্ভারে কোনো মুখের ছবি বা টেমপ্লেট রাখা হয় না।"
       }
     ]
   },
   "unmatched-punches": {
-    "title": "মেলানো হয়নি এমন পাঞ্চ",
+    "title": "মেলানো হয়নি এমন পাঞ্চ",
     "module": "HRM",
     "updated": "19/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "টার্মিনালে যে কোড আছে কিন্তু কোনো কর্মচারীর সাথে মেলানো হয়নি, তার পাঞ্চ এখানে জমা থাকে। কোডটি ম্যাপ করলে পুরনো দিনগুলোও হিসাব হয়ে যায়।",
+    "intro": "টার্মিনালে যে কোড আছে কিন্তু কোনো কর্মচারীর সাথে মেলানো হয়নি, তার পাঞ্চ এখানে জমা থাকে। কোডটি ম্যাপ করলে পুরনো দিনগুলোও হিসাব হয়ে যায়।",
     "sections": [
       {
-        "heading": "কে দেখতে পায়",
-        "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।"]
+        "heading": "কে দেখতে পায়",
+        "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।"]
       },
       {
         "heading": "কীভাবে মেলাবেন",
         "menu": "HRM → Attendance → Unmatched Punches",
         "steps": [
-          "প্রতিটি সারিতে Device Code, ডিভাইস, কত পাঞ্চ জমেছে ও প্রথম-শেষ পাঞ্চের সময় দেখা যায়।",
+          "প্রতিটি সারিতে Device Code, ডিভাইস, কত পাঞ্চ জমেছে ও প্রথম-শেষ পাঞ্চের সময় দেখা যায়।",
           "Match To Employee ঘরে নাম লিখে কর্মচারী নির্বাচন করুন, তারপর Map চাপুন।",
-          "ম্যাপ হলে সেই কোডের সব পাঞ্চ ওই কর্মচারীর হয়ে যায় এবং দিনের হাজিরা নতুন করে তৈরি হয়।"
+          "ম্যাপ হলে সেই কোডের সব পাঞ্চ ওই কর্মচারীর হয়ে যায় এবং দিনের হাজিরা নতুন করে তৈরি হয়।"
         ]
       },
       {
         "heading": "যা মনে রাখবেন",
         "steps": [
-          "পাঞ্চ ফেলে দেওয়া হয় না — ম্যাপ না করা পর্যন্ত এখানে জমা থাকে।",
-          "একই কোড দুই কর্মচারীকে দেওয়া যাবে না; ভুল হলে Devices স্ক্রিন থেকে ম্যাপিং সরিয়ে আবার দিন।"
+          "পাঞ্চ ফেলে দেওয়া হয় না — ম্যাপ না করা পর্যন্ত এখানে জমা থাকে।",
+          "একই কোড দুই কর্মচারীকে দেওয়া যাবে না; ভুল হলে Devices স্ক্রিন থেকে ম্যাপিং সরিয়ে আবার দিন।"
         ],
-        "warning": "কর্মচারীর নিজের ফর্মে Device Code দিয়েও মেলানো যায় — HRM → Employees → Edit।"
+        "warning": "কর্মচারীর নিজের ফর্মে Device Code দিয়েও মেলানো যায় — HRM → Employees → Edit।"
       }
     ]
   },
@@ -650,9 +650,9 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মেশিনের (মুখ/কার্ড) আর হাতে দেওয়া সব হাজিরা এক খাতায় দেখা ও অনুমোদন করা হয়। হাতে হাজিরাও এখান থেকে লেখা হয় — একজন কর্মচারীর জন্য একবারে, অথবা অনেকের জন্য একসাথে।",
+    "intro": "মেশিনের (মুখ/কার্ড) আর হাতে দেওয়া সব হাজিরা এক খাতায় দেখা ও অনুমোদন করা হয়। হাতে হাজিরাও এখান থেকে লেখা হয় — একজন কর্মচারীর জন্য একবারে, অথবা অনেকের জন্য একসাথে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।", "নিচের Attendance List-এর Department ড্রপডাউন দিয়ে তালিকা একটি বিভাগে ছোট করা যায়; All Department-এ সবাই।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।", "নিচের Attendance List-এর Department ড্রপডাউন দিয়ে তালিকা একটি বিভাগে ছোট করা যায়; All Department-এ সবাই।"] },
       {
         "heading": "একজনের হাজিরা",
         "menu": "HRM → Attendance → Attendance Register",
@@ -660,10 +660,10 @@
           "Attendance List-এর উপরে + Attendance Entry চাপুন — ডান পাশে একটি প্যানেল খোলে। তালিকার Edit চাপলেও এই প্যানেলেই সারিটি খোলে।",
           "Employee নির্বাচন করুন, Branch, Shift ও Attendance Type ঠিক করুন।",
           "Date, In Time, Out Time, Status ও Remarks দিন।",
-          "Save Single চাপুন। আগের সারি খুললে বাটন Update Single হয়।",
-          "যোগদানের তারিখের আগের কোনো দিনের হাজিরা লেখা যায় না — সেভ করলে সফটওয়্যার জানিয়ে দেয় কর্মচারী কবে যোগ দিয়েছেন।",
-          "অনুমোদিত (Approved) হাজিরার Edit চাপলে আগে জিজ্ঞেস করে, কারণ বদলালে হাজিরাটি আবার অপেক্ষমাণ (Pending) হয় এবং নতুন করে অনুমোদন লাগে। \"হ্যাঁ, পরিবর্তন করুন\" চাপলে তবেই প্যানেল খোলে; \"না\" চাপলে কিছু বদলায় না।",
-          "যে কর্মচারীর সেই তারিখের হাজিরা আগেই আছে, তাঁর জন্য আবার লিখে সেভ করলে সফটওয়্যার আগের হাজিরা (In, Out, অনুমোদন) দেখিয়ে জিজ্ঞেস করে \"এটি বদলে দেবেন?\" — \"হ্যাঁ, বদলে দিন\" চাপলে তবেই বদলায়, \"না\" চাপলে আগেরটাই থাকে।"
+          "Save Single চাপুন। আগের সারি খুললে বাটন Update Single হয়।",
+          "যোগদানের তারিখের আগের কোনো দিনের হাজিরা লেখা যায় না — সেভ করলে সফটওয়্যার জানিয়ে দেয় কর্মচারী কবে যোগ দিয়েছেন।",
+          "অনুমোদিত (Approved) হাজিরার Edit চাপলে আগে জিজ্ঞেস করে, কারণ বদলালে হাজিরাটি আবার অপেক্ষমাণ (Pending) হয় এবং নতুন করে অনুমোদন লাগে। \"হ্যাঁ, পরিবর্তন করুন\" চাপলে তবেই প্যানেল খোলে; \"না\" চাপলে কিছু বদলায় না।",
+          "যে কর্মচারীর সেই তারিখের হাজিরা আগেই আছে, তাঁর জন্য আবার লিখে সেভ করলে সফটওয়্যার আগের হাজিরা (In, Out, অনুমোদন) দেখিয়ে জিজ্ঞেস করে \"এটি বদলে দেবেন?\" — \"হ্যাঁ, বদলে দিন\" চাপলে তবেই বদলায়, \"না\" চাপলে আগেরটাই থাকে।"
         ]
       },
       {
@@ -671,53 +671,53 @@
         "menu": "HRM → Attendance → Attendance Register → একজন কর্মচারী",
         "steps": [
           "হাজিরা খাতার উপরে দুটি ট্যাব আছে: সব কর্মচারী (অনেকের হাজিরা) আর একজন কর্মচারী। একজন কর্মচারীর পুরো মাস বা একদিনের হাজিরা দিতে একজন কর্মচারী ট্যাব চাপুন।",
-          "কর্মচারী নির্বাচন করুন। এন্ট্রি-তে পুরো মাস বা একদিন নির্বাচন করুন, তারপর মাস বা তারিখ দিয়ে লোড চাপুন।",
+          "কর্মচারী নির্বাচন করুন। এন্ট্রি-তে পুরো মাস বা একদিন নির্বাচন করুন, তারপর মাস বা তারিখ দিয়ে লোড চাপুন।",
           "প্রতিটি দিনের একটি সারি আসে: তারিখ ও বার, দিনের ধরন (কর্মদিবস, ছুটির দিন, সাপ্তাহিক ছুটি), অবস্থা, প্রবেশ, প্রস্থান ও মন্তব্য। আগে লেখা হাজিরা থাকলে সেটাই ভরা থাকে; ছুটির দিন ও সাপ্তাহিক ছুটি আগে থেকেই চিহ্নিত থাকে।",
-          "যোগদানের আগের দিন, আজকের পরের দিন, অনুমোদিত ছুটির দিন আর বেতন শিট হয়ে যাওয়া মাসের দিন বদলানো যায় না — নোট কলামে কারণ লেখা থাকে।",
-          "অনুমোদিত দিন শুধু দেখা যায়। বদলাতে হলে সেই সারির Edit চাপুন; সফটওয়্যার জিজ্ঞেস করে, কারণ বদলালে দিনটি আবার অপেক্ষমাণ হবে এবং নতুন করে অনুমোদন লাগবে।",
-          "\"খালি কর্মদিবসগুলো উপস্থিত করুন\" চাপলে যে কর্মদিবসে এখনও কিছু লেখা হয়নি সেগুলো শিফটের সময় দিয়ে উপস্থিত হয়। \"খালি কর্মদিবসগুলো অনুপস্থিত করুন\" একইভাবে অনুপস্থিত করে। আগে লেখা দিন এই বাটনে বদলায় না।",
-          "সেভ বাটনের পাশে সংখ্যাটি বলে কয়টি দিন বদলেছে। সেভ চাপলে শুধু সেই দিনগুলোই হাজিরা খাতার একই নিয়মে সেভ হয় এবং অনুমোদনের জন্য অপেক্ষমাণ থাকে। কোনো দিন সেভ না হলে তার পাশে কারণ দেখায়; রিসেট চাপলে না-সেভ করা পরিবর্তন মুছে আবার লোড হয়।"
+          "যোগদানের আগের দিন, আজকের পরের দিন, অনুমোদিত ছুটির দিন আর বেতন শিট হয়ে যাওয়া মাসের দিন বদলানো যায় না — নোট কলামে কারণ লেখা থাকে।",
+          "অনুমোদিত দিন শুধু দেখা যায়। বদলাতে হলে সেই সারির Edit চাপুন; সফটওয়্যার জিজ্ঞেস করে, কারণ বদলালে দিনটি আবার অপেক্ষমাণ হবে এবং নতুন করে অনুমোদন লাগবে।",
+          "\"খালি কর্মদিবসগুলো উপস্থিত করুন\" চাপলে যে কর্মদিবসে এখনও কিছু লেখা হয়নি সেগুলো শিফটের সময় দিয়ে উপস্থিত হয়। \"খালি কর্মদিবসগুলো অনুপস্থিত করুন\" একইভাবে অনুপস্থিত করে। আগে লেখা দিন এই বাটনে বদলায় না।",
+          "সেভ বাটনের পাশে সংখ্যাটি বলে কয়টি দিন বদলেছে। সেভ চাপলে শুধু সেই দিনগুলোই হাজিরা খাতার একই নিয়মে সেভ হয় এবং অনুমোদনের জন্য অপেক্ষমাণ থাকে। কোনো দিন সেভ না হলে তার পাশে কারণ দেখায়; রিসেট চাপলে না-সেভ করা পরিবর্তন মুছে আবার লোড হয়।"
         ]
       },
       {
         "heading": "বেতন শিট হলে মাস বন্ধ",
         "steps": [
-          "কোনো কর্মচারীর কোনো মাসের বেতন শিট (Salary Sheet) তৈরি হলে সেই মাসে তাঁর হাজিরা আর লেখা, বদলানো, অনুমোদন, মোছা বা Bulk Clear করা যাবে না। বার্তায় আসে কোন মাসের শিট কার জন্য তৈরি হয়েছে।",
-          "Bulk Entry বা Fill Range-এ এমন কর্মচারী বাদ পড়েন, বাকিদের হাজিরা লেখা হয়; বার্তার শেষে বাদ পড়া কর্মচারীর নাম ও মাস থাকে।",
+          "কোনো কর্মচারীর কোনো মাসের বেতন শিট (Salary Sheet) তৈরি হলে সেই মাসে তাঁর হাজিরা আর লেখা, বদলানো, অনুমোদন, মোছা বা Bulk Clear করা যাবে না। বার্তায় আসে কোন মাসের শিট কার জন্য তৈরি হয়েছে।",
+          "Bulk Entry বা Fill Range-এ এমন কর্মচারী বাদ পড়েন, বাকিদের হাজিরা লেখা হয়; বার্তার শেষে বাদ পড়া কর্মচারীর নাম ও মাস থাকে।",
           "হাজিরা বদলাতে হলে আগে সেই মাসের বেতন শিট মুছুন। শিট মুছলে মাস আবার খোলে।"
         ]
       },
       {
         "heading": "অনেকের হাজিরা",
         "steps": [
-          "Bulk Entry ও Load বাটন Attendance Entry প্যানেলে আছে। Load চাপলে প্যানেল বন্ধ হয়ে তালিকা দেখায়।",
-          "একটানা কয়েক দিনের জন্য তালিকার উপরে Advanced চাপুন। Fill From ও Fill To দিন, Fill Range চাপুন। Attendance Type, Shift, সময় ও Status আসে Attendance Entry প্যানেল থেকে।",
-          "সর্বোচ্চ ৩১ দিন এবং আজকের পরে নয়। ছুটির দিন ছুটি হিসেবে লেখে, আগের এন্ট্রি অপরিবর্তিত থাকে।",
-          "Bulk Entry ও Fill Range-এ কর্মচারীর যোগদানের তারিখের আগের দিনগুলো বাদ পড়ে, বাকিগুলো লেখা হয়। বার্তায় থাকে কার কয়দিন বাদ গেল।",
+          "Bulk Entry ও Load বাটন Attendance Entry প্যানেলে আছে। Load চাপলে প্যানেল বন্ধ হয়ে তালিকা দেখায়।",
+          "একটানা কয়েক দিনের জন্য তালিকার উপরে Advanced চাপুন। Fill From ও Fill To দিন, Fill Range চাপুন। Attendance Type, Shift, সময় ও Status আসে Attendance Entry প্যানেল থেকে।",
+          "সর্বোচ্চ ৩১ দিন এবং আজকের পরে নয়। ছুটির দিন ছুটি হিসেবে লেখে, আগের এন্ট্রি অপরিবর্তিত থাকে।",
+          "Bulk Entry ও Fill Range-এ কর্মচারীর যোগদানের তারিখের আগের দিনগুলো বাদ পড়ে, বাকিগুলো লেখা হয়। বার্তায় থাকে কার কয়দিন বাদ গেল।",
           "Approve Range একটি দিনে যত কর্মচারীই থাকুক, সবার অপেক্ষমাণ হাজিরা অনুমোদন করে।",
-          "Bulk Entry, Bulk Approve ও Bulk Clear দিয়ে তালিকা সামলান।"
+          "Bulk Entry, Bulk Approve ও Bulk Clear দিয়ে তালিকা সামলান।"
         ]
       },
       {
         "heading": "অ্যাপে অনুমোদন ও Fill Range",
         "steps": [
-          "তালিকার প্রতিটি সারিতে Edit; hrm.attendance.approve অনুমতি থাকলে অপেক্ষমাণ সারিতে Approve ও Reject, অনুমোদিত সারিতে Cancel approval, আর বাতিল সারিতে Cancel rejected (ফিরিয়ে আনা) ও Delete attendance। Delete চাপলে Confirm Deletion প্রশ্ন আসে।",
+          "তালিকার প্রতিটি সারিতে Edit; hrm.attendance.approve অনুমতি থাকলে অপেক্ষমাণ সারিতে Approve ও Reject, অনুমোদিত সারিতে Cancel approval, আর বাতিল সারিতে Cancel rejected (ফিরিয়ে আনা) ও Delete attendance। Delete চাপলে Confirm Deletion প্রশ্ন আসে।",
           "অনুমোদিত ছুটির দিনে সারিতে Approved leave লেখা থাকে, বোতাম থাকে না।",
-          "Fill Date Range অংশে Fill From ও Fill To দিয়ে Fill Range চাপুন; Confirm Range Fill প্রশ্নে কোন দিন থেকে কোন দিন আর কত দিন দেখায় — Confirm চাপলে লেখা হয়। Employee type, shift, সময় ও status আসে উপরের Attendance Entry ঘর থেকে।",
-          "একই অংশে Approve Range চাপলে Fill From থেকে Fill To-এর প্রতিটি দিনের অপেক্ষমাণ হাজিরা অনুমোদন হয়; Bulk Approve দেখানো দিনের সব অপেক্ষমাণ হাজিরা অনুমোদন করে। দুটিই শুধু hrm.attendance.approve অনুমতিতে।",
-          "শেষ দিন প্রথম দিনের আগে হলে The last day cannot be before the first দেখায়।"
+          "Fill Date Range অংশে Fill From ও Fill To দিয়ে Fill Range চাপুন; Confirm Range Fill প্রশ্নে কোন দিন থেকে কোন দিন আর কত দিন দেখায় — Confirm চাপলে লেখা হয়। Employee type, shift, সময় ও status আসে উপরের Attendance Entry ঘর থেকে।",
+          "একই অংশে Approve Range চাপলে Fill From থেকে Fill To-এর প্রতিটি দিনের অপেক্ষমাণ হাজিরা অনুমোদন হয়; Bulk Approve দেখানো দিনের সব অপেক্ষমাণ হাজিরা অনুমোদন করে। দুটিই শুধু hrm.attendance.approve অনুমতিতে।",
+          "শেষ দিন প্রথম দিনের আগে হলে The last day cannot be before the first দেখায়।"
         ]
       },
       {
         "heading": "তালিকা",
         "steps": [
-          "Date, Employee, Type, Shift, In, Out, OT Hr., Status ও Approval দেখা যায়।",
+          "Date, Employee, Type, Shift, In, Out, OT Hr., Status ও Approval দেখা যায়।",
           "Action থেকে Edit, Approve, Reject, Cancel rejected বা Delete করুন।",
-          "Approve, Reject, Cancel rejected, Bulk Approve ও Approve Range দেখা যায় শুধু Roles-এ hrm.attendance.approve permission থাকলে — হাজিরা লেখার permission দিয়ে অনুমোদন করা যায় না।",
-          "নিজের লেখা হাজিরা নিজে Approve করা যায় না; অন্য কেউ করবেন। Administrator এই নিয়মের বাইরে।",
-          "হাজিরা লেখার পরে সেই দিনের Roster বদলালে দিনটি নতুন শিফটে আবার হিসাব হয় (দেরি, আগে প্রস্থান, ওভারটাইম)। হাতে সংশোধন করা, বাতিল (Rejected) হওয়া বা বেতন শিট হয়ে যাওয়া মাসের হাজিরা বদলায় না।"
+          "Approve, Reject, Cancel rejected, Bulk Approve ও Approve Range দেখা যায় শুধু Roles-এ hrm.attendance.approve permission থাকলে — হাজিরা লেখার permission দিয়ে অনুমোদন করা যায় না।",
+          "নিজের লেখা হাজিরা নিজে Approve করা যায় না; অন্য কেউ করবেন। Administrator এই নিয়মের বাইরে।",
+          "হাজিরা লেখার পরে সেই দিনের Roster বদলালে দিনটি নতুন শিফটে আবার হিসাব হয় (দেরি, আগে প্রস্থান, ওভারটাইম)। হাতে সংশোধন করা, বাতিল (Rejected) হওয়া বা বেতন শিট হয়ে যাওয়া মাসের হাজিরা বদলায় না।"
         ],
-        "warning": "একই দিনে একই কর্মচারীর দুটি হাজিরা হয় না — আবার লিখলে সফটওয়্যার আগেরটা বদলানোর আগে জিজ্ঞেস করে।"
+        "warning": "একই দিনে একই কর্মচারীর দুটি হাজিরা হয় না — আবার লিখলে সফটওয়্যার আগেরটা বদলানোর আগে জিজ্ঞেস করে।"
       }
     ]
   },
@@ -727,40 +727,40 @@
     "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একই রিপোর্টের চারটি রূপ — Daily Attendance, Absent, Late ও Early Out। তারিখের পরিসরে প্রতি কর্মচারীর প্রতিদিনের হাজিরা ও সারসংক্ষেপ দেখা যায়।",
+    "intro": "একই রিপোর্টের চারটি রূপ — Daily Attendance, Absent, Late ও Early Out। তারিখের পরিসরে প্রতি কর্মচারীর প্রতিদিনের হাজিরা ও সারসংক্ষেপ দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["HRM → Attendance Reports একটাই মেনু; ভেতরে Daily, Monthly, Overtime, Employee, Branch, Alerts ও Holiday Calendar ট্যাব। যার যে রিপোর্টের permission আছে, শুধু সেই ট্যাবই দেখা যায় — Daily ট্যাবের জন্য hrm.attendance.report.view লাগে।", "Attendance Alerts (Absent / Late / Early Out) মেনু দেখা যায় শুধু Roles-এ hrm.attendance.exception.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["HRM → Attendance Reports একটাই মেনু; ভেতরে Daily, Monthly, Overtime, Employee, Branch, Alerts ও Holiday Calendar ট্যাব। যার যে রিপোর্টের permission আছে, শুধু সেই ট্যাবই দেখা যায় — Daily ট্যাবের জন্য hrm.attendance.report.view লাগে।", "Attendance Alerts (Absent / Late / Early Out) মেনু দেখা যায় শুধু Roles-এ hrm.attendance.exception.view permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Attendance Reports → Daily / Alerts",
         "steps": [
           "From ও To দিন, Branch নির্বাচন করুন।",
-          "Status ও Approval দিয়ে ফল ছোট করুন।",
-          "Daily ট্যাবে আরও দুটি ঘর: Shift (একটি শিফটের হাজিরা) আর Employee Type (Monthly, Daily Labour বা Shifting)। শিফট মানে সেদিনের নিয়ন্ত্রক শিফট — roster, তারপর কর্মীর নিজের শিফট, তারপর policy-র শিফট।",
+          "Status ও Approval দিয়ে ফল ছোট করুন।",
+          "Daily ট্যাবে আরও দুটি ঘর: Shift (একটি শিফটের হাজিরা) আর Employee Type (Monthly, Daily Labour বা Shifting)। শিফট মানে সেদিনের নিয়ন্ত্রক শিফট — roster, তারপর কর্মীর নিজের শিফট, তারপর policy-র শিফট।",
           "Load চাপুন।"
         ]
       },
       {
-        "heading": "শিফট বা কর্মীর ধরন অনুযায়ী মোট",
+        "heading": "শিফট বা কর্মীর ধরন অনুযায়ী মোট",
         "menu": "HRM → Attendance Reports → Daily",
         "steps": [
           "Group by-তে Shift বা Employee Type বাছলে তালিকার ওপরে একটি মোটের টেবিল আসে: প্রতিটি দলের কর্মী, উপস্থিত, দেরি, আগে প্রস্থান, অর্ধদিবস, অনুপস্থিত, ছুটি, ছুটির দিন ও ওটি ঘণ্টা; নিচে সর্বমোট।",
-          "মোটগুলো নিচের তালিকার সারি থেকেই গোনা, তাই তালিকার সাথে সবসময় মেলে।",
-          "Excel চাপলে মোটের টেবিলটি একই ফাইলের দ্বিতীয় sheet হিসেবে আসে।"
+          "মোটগুলো নিচের তালিকার সারি থেকেই গোনা, তাই তালিকার সাথে সবসময় মেলে।",
+          "Excel চাপলে মোটের টেবিলটি একই ফাইলের দ্বিতীয় sheet হিসেবে আসে।"
         ],
-        "warning": "যাঁর সেদিন কোনো এন্ট্রি নেই (Absent/Missing) তাঁর শিফট কর্মীর নিজের শিফট থেকে ধরা হয় — সেদিনের roster বা policy-র শিফট নয়।"
+        "warning": "যাঁর সেদিন কোনো এন্ট্রি নেই (Absent/Missing) তাঁর শিফট কর্মীর নিজের শিফট থেকে ধরা হয় — সেদিনের roster বা policy-র শিফট নয়।"
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "উপরে Active Employee, Attendance Entry, Absent/Missing, Present, Half Day, Leave, Late, Early Out ও Approval-এর সংখ্যা দেখা যায়।",
-          "Late রিপোর্টে Late Deduction Days, Early Out রিপোর্টে Early Out Deduction Days বাড়তি থাকে।",
-          "নিচের তালিকায় Date, ID, Employee, Branch, Shift, In, Out, Hour, Status ও Approval থাকে।",
-          "Hour কলামে কাজের সময় ঘণ্টা-মিনিটে দেখায়, যেমন 8h 25m।",
-          "Load-এর পাশের Excel চাপলে স্ক্রিনের তালিকাটাই (ফিল্টারসহ) .xlsx ফাইল হয়ে নামে; ফাইলের ওপরে রিপোর্টের নাম, Branch ও তারিখ লেখা থাকে।",
-          "৬২ দিনের বেশি সময়ের রিপোর্ট সর্বোচ্চ ২০০০ সারি দেখায়। এর বেশি হলে উপরে হলুদ সতর্কবার্তা আসে — তখন From ও To ছোট করে আবার Load করুন।"
+          "উপরে Active Employee, Attendance Entry, Absent/Missing, Present, Half Day, Leave, Late, Early Out ও Approval-এর সংখ্যা দেখা যায়।",
+          "Late রিপোর্টে Late Deduction Days, Early Out রিপোর্টে Early Out Deduction Days বাড়তি থাকে।",
+          "নিচের তালিকায় Date, ID, Employee, Branch, Shift, In, Out, Hour, Status ও Approval থাকে।",
+          "Hour কলামে কাজের সময় ঘণ্টা-মিনিটে দেখায়, যেমন 8h 25m।",
+          "Load-এর পাশের Excel চাপলে স্ক্রিনের তালিকাটাই (ফিল্টারসহ) .xlsx ফাইল হয়ে নামে; ফাইলের ওপরে রিপোর্টের নাম, Branch ও তারিখ লেখা থাকে।",
+          "৬২ দিনের বেশি সময়ের রিপোর্ট সর্বোচ্চ ২০০০ সারি দেখায়। এর বেশি হলে উপরে হলুদ সতর্কবার্তা আসে — তখন From ও To ছোট করে আবার Load করুন।"
         ],
-        "warning": "Absent/Missing মানে ওই দিনের কোনো এন্ট্রি নেই — ছুটি বা ছুটির দিন আলাদা Status-এ গোনা হয়। ছুটির দিন, সাপ্তাহিক ছুটির দিন, যোগদানের আগের দিন আর আজকের পরের দিন কাউকে Absent দেখানো হয় না।"
+        "warning": "Absent/Missing মানে ওই দিনের কোনো এন্ট্রি নেই — ছুটি বা ছুটির দিন আলাদা Status-এ গোনা হয়। ছুটির দিন, সাপ্তাহিক ছুটির দিন, যোগদানের আগের দিন আর আজকের পরের দিন কাউকে Absent দেখানো হয় না।"
       }
     ]
   },
@@ -770,26 +770,26 @@
     "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মাসের প্রতিটি দিনে প্রতি কর্মচারীর ওভারটাইম ঘণ্টা গ্রিড আকারে দেখা যায়, সাথে দিন ও মোটের যোগফল।",
+    "intro": "মাসের প্রতিটি দিনে প্রতি কর্মচারীর ওভারটাইম ঘণ্টা গ্রিড আকারে দেখা যায়, সাথে দিন ও মোটের যোগফল।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.overtime.report.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.overtime.report.view permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Attendance Reports → Overtime",
         "steps": [
-          "From, To ও Branch দিন; Status ও Approval দিয়ে ছোট করুন।",
+          "From, To ও Branch দিন; Status ও Approval দিয়ে ছোট করুন।",
           "Load চাপুন।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "উপরে OT Hr. ও OT Amount সহ সারসংক্ষেপ দেখা যায়।",
+          "উপরে OT Hr. ও OT Amount সহ সারসংক্ষেপ দেখা যায়।",
           "গ্রিডে Name, প্রতিটি দিনের ঘণ্টা ও Total থাকে; নিচে Total সারি।",
-          "Print চাপলে কাগজ বের হয়; পাশের দুই ঘরে সারি ও লেখার আকার ঠিক হয়।",
+          "Print চাপলে কাগজ বের হয়; পাশের দুই ঘরে সারি ও লেখার আকার ঠিক হয়।",
           "Excel চাপলে একই গ্রিড .xlsx ফাইলে নামে — প্রতিটি দিনের ঘণ্টা সংখ্যা হিসেবে, শেষে Total সারি ও কলাম।"
         ],
-        "warning": "কোনো দিনে OT না থাকলে ঘর খালি থাকে — ০ লিখে দেখানো হয় না।"
+        "warning": "কোনো দিনে OT না থাকলে ঘর খালি থাকে — ০ লিখে দেখানো হয় না।"
       }
     ]
   },
@@ -799,22 +799,22 @@
     "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একজন কর্মচারীর নিজের হাজিরা তারিখ ধরে দেখা যায়, সাথে প্রতিটি অবস্থার মোট সংখ্যা।",
+    "intro": "একজন কর্মচারীর নিজের হাজিরা তারিখ ধরে দেখা যায়, সাথে প্রতিটি অবস্থার মোট সংখ্যা।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.employee.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.employee.view permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Attendance Reports → Employee",
         "steps": [
           "Employee নির্বাচন করুন, From, To ও Branch দিন।",
-          "Status দিয়ে ফল ছোট করুন, Load চাপুন।"
+          "Status দিয়ে ফল ছোট করুন, Load চাপুন।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "Total Days, Present, Absent, Leave, Late, Early Out, Half Day ও Holiday দেখা যায়।",
-          "তালিকায় Date, Shift, In, Out, Minutes, Status, Approval ও Remarks থাকে।",
+          "Total Days, Present, Absent, Leave, Late, Early Out, Half Day ও Holiday দেখা যায়।",
+          "তালিকায় Date, Shift, In, Out, Minutes, Status, Approval ও Remarks থাকে।",
           "Load-এর পাশের Excel চাপলে এই তালিকা .xlsx ফাইলে নামে; ওপরে কর্মচারীর নাম, তারিখের পরিসর ও মোট সংখ্যাগুলো থাকে।"
         ],
         "warning": "একজন কর্মচারী না বাছলে রিপোর্ট খালি থাকবে।"
@@ -827,9 +827,9 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের হাজিরা শাখা বা প্রকল্প ধরে মোট করে দেখায়, যাতে শাখাগুলো পাশাপাশি মেলানো যায়।",
+    "intro": "এক মাসের হাজিরা শাখা বা প্রকল্প ধরে মোট করে দেখায়, যাতে শাখাগুলো পাশাপাশি মেলানো যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.branch.summary.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.branch.summary.view permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Attendance Reports → Branch",
@@ -839,12 +839,12 @@
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "উপরে Branches, Employees, Present, Absent, Leave, Late, Early Out ও Deduction দেখা যায়।",
-          "তালিকায় কর্মচারী, Working, Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction থাকে।"
+          "উপরে Branches, Employees, Present, Absent, Leave, Late, Early Out ও Deduction দেখা যায়।",
+          "তালিকায় কর্মচারী, Working, Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction থাকে।"
         ],
-        "warning": "Payable ও Deduction বেতনের নিয়ম থেকে আসে — পলিসি ভুল থাকলে এই দুই ঘর ভুল হবে।"
+        "warning": "Payable ও Deduction বেতনের নিয়ম থেকে আসে — পলিসি ভুল থাকলে এই দুই ঘর ভুল হবে।"
       }
     ]
   },
@@ -854,9 +854,9 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের ছুটি ও সাপ্তাহিক ছুটি দিনের ঘরে চিহ্নিত করে দেখা যায়।",
+    "intro": "এক মাসের ছুটি ও সাপ্তাহিক ছুটি দিনের ঘরে চিহ্নিত করে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.holiday.calendar.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.holiday.calendar.view permission থাকলে।"] },
       {
         "heading": "ক্যালেন্ডার দেখা",
         "menu": "HRM → Attendance Reports → Holiday Calendar",
@@ -867,9 +867,9 @@
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "উপরে Total Days, Holiday, Weekly Holiday, Paid ও Optional দেখা যায়।",
+          "উপরে Total Days, Holiday, Weekly Holiday, Paid ও Optional দেখা যায়।",
           "ক্যালেন্ডারে Holiday, Weekly ও Optional রঙে আলাদা; এক দিনে বেশি থাকলে +n more লেখা আসে।"
         ],
         "warning": "ছুটির তালিকা Attendance Setup → Holiday ট্যাব থেকে আসে — সেখানে না থাকলে ক্যালেন্ডারে দেখাবে না।"
@@ -882,9 +882,9 @@
     "updated": "24/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের হাজিরা প্রথমে দিনভিত্তিক গ্রিডে — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ — তারপর সংখ্যায় দেখা যায়।",
+    "intro": "এক মাসের হাজিরা প্রথমে দিনভিত্তিক গ্রিডে — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ — তারপর সংখ্যায় দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.monthly.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.monthly.view permission থাকলে।"] },
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Attendance Reports → Monthly",
@@ -897,11 +897,11 @@
         "heading": "দুই ট্যাব",
         "steps": [
           "স্ক্রিন খুললে প্রথম ট্যাব Month Matrix (Attendance for the Month) খোলা থাকে; এই গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
-          "দ্বিতীয় ট্যাব Summary (Monthly Attendance Summary)-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
+          "দ্বিতীয় ট্যাব Summary (Monthly Attendance Summary)-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
           "Excel চাপলে যে ট্যাব খোলা আছে সেটাই .xlsx ফাইলে নামে — Summary হলে সংখ্যাগুলো, গ্রিড হলে প্রতিটি দিনের চিহ্ন (✓ ! ✕ ½ L H W) ও তার ব্যাখ্যা।",
-          "যে কর্মচারীর এই মাসের বেতন শিট তৈরি হয়ে গেছে, Load করলে তাঁর জমা থাকা মাসিক সারাংশ আর নতুন করে লেখা হয় না — শিট যেভাবে পড়েছিল সেভাবেই থাকে।"
+          "যে কর্মচারীর এই মাসের বেতন শিট তৈরি হয়ে গেছে, Load করলে তাঁর জমা থাকা মাসিক সারাংশ আর নতুন করে লেখা হয় না — শিট যেভাবে পড়েছিল সেভাবেই থাকে।"
         ],
-        "warning": "অন্য শাখার Present আলাদা রঙে দেখানো হয়; ঘরের ওপর ধরলে কোন শাখা তা লেখা আসে।"
+        "warning": "অন্য শাখার Present আলাদা রঙে দেখানো হয়; ঘরের ওপর ধরলে কোন শাখা তা লেখা আসে।"
       }
     ]
   },
@@ -911,9 +911,9 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কর্মচারীর ছুটির আবেদন লেখা হয় এবং অনুমোদন বা বাতিল করা হয়।",
+    "intro": "কর্মচারীর ছুটির আবেদন লেখা হয় এবং অনুমোদন বা বাতিল করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.leave.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.leave.view permission থাকলে।"] },
       {
         "heading": "আবেদন লেখা",
         "menu": "HRM → Attendance → Leave Applications",
@@ -926,13 +926,13 @@
       {
         "heading": "অনুমোদন",
         "steps": [
-          "আবেদনের তালিকার উপরে নিজের ফিল্টারের সারি: From, To ও Branch (All Branches) দিয়ে Load চাপুন। শুরুতে আজকের তারিখ বসে থাকে; To From-এর আগে হলে To date cannot be before From date দেখায়।",
-          "তালিকায় From, To, Employee, Leave Type, Days, Paid, Unpaid, Approval ও Reason দেখা যায়। Paid ও Unpaid — অনুমোদনের পর কত দিন বেতনসহ আর কত দিন বিনা বেতনে; অনুমোদনের আগে - দেখায়।",
-          "Approve বা Reject চাপুন। দুটি বাটন দেখা যায় শুধু Roles-এ hrm.leave.approve permission থাকলে।",
-          "ভুল হলে উল্টানো যায়: অনুমোদিত আবেদনে Reject আর বাতিল আবেদনে Approve চাপলে অবস্থা বদলে যায়।",
-          "যে মাসের বেতন শিট (Salary Sheet) কর্মচারীর জন্য তৈরি হয়ে গেছে, সেই মাসের দিন পড়লে আবেদন লেখা বা Approve/Reject করা যায় না — আগে সেই শিট মুছুন।"
+          "আবেদনের তালিকার উপরে নিজের ফিল্টারের সারি: From, To ও Branch (All Branches) দিয়ে Load চাপুন। শুরুতে আজকের তারিখ বসে থাকে; To From-এর আগে হলে To date cannot be before From date দেখায়।",
+          "তালিকায় From, To, Employee, Leave Type, Days, Paid, Unpaid, Approval ও Reason দেখা যায়। Paid ও Unpaid — অনুমোদনের পর কত দিন বেতনসহ আর কত দিন বিনা বেতনে; অনুমোদনের আগে - দেখায়।",
+          "Approve বা Reject চাপুন। দুটি বাটন দেখা যায় শুধু Roles-এ hrm.leave.approve permission থাকলে।",
+          "ভুল হলে উল্টানো যায়: অনুমোদিত আবেদনে Reject আর বাতিল আবেদনে Approve চাপলে অবস্থা বদলে যায়।",
+          "যে মাসের বেতন শিট (Salary Sheet) কর্মচারীর জন্য তৈরি হয়ে গেছে, সেই মাসের দিন পড়লে আবেদন লেখা বা Approve/Reject করা যায় না — আগে সেই শিট মুছুন।"
         ],
-        "warning": "একই সময়ে দুটি আবেদন দিলে দিনের হিসাব দ্বিগুণ হবে — আগের আবেদন দেখে নিন।"
+        "warning": "একই সময়ে দুটি আবেদন দিলে দিনের হিসাব দ্বিগুণ হবে — আগের আবেদন দেখে নিন।"
       }
     ]
   },
@@ -942,24 +942,24 @@
     "updated": "02/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বছরে প্রতিটি কর্মচারীর প্রতিটি ছুটির ধরনে কত দিন পাওনা, কত দিন নেওয়া হয়েছে আর কত দিন বাকি — এক তালিকায় দেখা যায়।",
+    "intro": "বছরে প্রতিটি কর্মচারীর প্রতিটি ছুটির ধরনে কত দিন পাওনা, কত দিন নেওয়া হয়েছে আর কত দিন বাকি — এক তালিকায় দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["ট্যাবটি দেখা যায় শুধু Roles-এ hrm.leave.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["ট্যাবটি দেখা যায় শুধু Roles-এ hrm.leave.view permission থাকলে।"] },
       {
         "heading": "ব্যালেন্স দেখা",
         "menu": "HRM → Attendance → Leave Balance",
         "steps": [
           "Year লিখুন, Branch নির্বাচন করুন। একজনের জন্য Employee নির্বাচন করুন; পাশের × চাপলে আবার সবাই।",
           "Load চাপুন।",
-          "তালিকায় Employee, Leave Type, Quota, Taken ও Remaining দেখা যায়।",
-          "Excel চাপলে তালিকাটি .xlsx ফাইল হয়ে নামে।"
+          "তালিকায় Employee, Leave Type, Quota, Taken ও Remaining দেখা যায়।",
+          "Excel চাপলে তালিকাটি .xlsx ফাইল হয়ে নামে।"
         ]
       },
       {
-        "heading": "হিসাব কীভাবে হয়",
+        "heading": "হিসাব কীভাবে হয়",
         "steps": [
-          "Quota = বছরের কোটা, আগের বছরের জের ও সমন্বয় মিলিয়ে।",
-          "Taken = অনুমোদিত, বেতনসহ ছুটির দিন। বিনা বেতনের ছুটি এখানে গোনা হয় না।",
+          "Quota = বছরের কোটা, আগের বছরের জের ও সমন্বয় মিলিয়ে।",
+          "Taken = অনুমোদিত, বেতনসহ ছুটির দিন। বিনা বেতনের ছুটি এখানে গোনা হয় না।",
           "যিনি এ বছর এখনো ছুটি নেননি, তাঁর Quota ছুটির ধরনের কোটা, Taken শূন্য।"
         ]
       }
@@ -971,25 +971,25 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "হাজিরার এন্ট্রিতে কে কী বদল করেছেন, কখন এবং কেন — তার ইতিহাস এই স্ক্রিনে দেখা যায়।",
+    "intro": "হাজিরার এন্ট্রিতে কে কী বদল করেছেন, কখন এবং কেন — তার ইতিহাস এই স্ক্রিনে দেখা যায়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.audit.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.audit.view permission থাকলে।"] },
       {
         "heading": "ইতিহাস দেখা",
         "menu": "HRM → Attendance Settings → Audit History",
         "steps": [
           "From, To ও Branch/Project নির্বাচন করুন।",
-          "Action (Submitted, Corrected, Approved, Rejected, Cleared/Cancelled) ও Employee দিয়ে ছোট করুন।",
+          "Action (Submitted, Corrected, Approved, Rejected, Cleared/Cancelled) ও Employee দিয়ে ছোট করুন।",
           "Search-এ এন্ট্রি, কর্মচারী বা মন্তব্য লিখে Load চাপুন।"
         ]
       },
       {
-        "heading": "ফল পড়া",
+        "heading": "ফল পড়া",
         "steps": [
-          "উপরে Total, Approved, Rejected ও Cleared সংখ্যা দেখা যায়।",
-          "তালিকায় Entry ID, Action, Employee, Branch/Project, Attendance Date, Status, Action By, Action Time ও Remarks থাকে।"
+          "উপরে Total, Approved, Rejected ও Cleared সংখ্যা দেখা যায়।",
+          "তালিকায় Entry ID, Action, Employee, Branch/Project, Attendance Date, Status, Action By, Action Time ও Remarks থাকে।"
         ],
-        "warning": "এখানে কিছু বদলানো যায় না — এটি শুধু ইতিহাস।"
+        "warning": "এখানে কিছু বদলানো যায় না — এটি শুধু ইতিহাস।"
       }
     ]
   },
@@ -999,28 +999,28 @@
     "updated": "02/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "প্রতিষ্ঠান নিজের বেতন-ভাতার খাত তৈরি করে — Basic, House Rent, Mobile Bill, Lunch Bill, Attendance Bonus যেটাই হোক। খাতগুলো ডাটা হিসেবে থাকে, তাই নতুন খাতের জন্য সফটওয়্যার বদলাতে হয় না।",
+    "intro": "প্রতিষ্ঠান নিজের বেতন-ভাতার খাত তৈরি করে — Basic, House Rent, Mobile Bill, Lunch Bill, Attendance Bonus যেটাই হোক। খাতগুলো ডাটা হিসেবে থাকে, তাই নতুন খাতের জন্য সফটওয়্যার বদলাতে হয় না।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ salary.component.manage permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ salary.component.manage permission থাকলে।"] },
       {
         "heading": "তালিকা",
         "menu": "HRM → Salary Setup → Salary Components",
         "steps": [
-          "Search দিয়ে নাম, ছোট নাম বা code খুঁজুন।",
-          "প্রতিটি খাতের Name, Code, Earning/Deduction, হিসাবের ধরন, Prorate, ক্রম ও Status দেখা যায়।",
+          "Search দিয়ে নাম, ছোট নাম বা code খুঁজুন।",
+          "প্রতিটি খাতের Name, Code, Earning/Deduction, হিসাবের ধরন, Prorate, ক্রম ও Status দেখা যায়।",
           "New Pay Head চাপলে নতুন খাতের ফর্ম খোলে।",
-          "Action থেকে Edit করুন, অথবা Disable/Enable দিয়ে চালু-বন্ধ করুন।"
+          "Action থেকে Edit করুন, অথবা Disable/Enable দিয়ে চালু-বন্ধ করুন।"
         ],
-        "warning": "খাত মোছা যায় না — শুধু বন্ধ করা যায়। কারণ পুরোনো বেতন শিট ও revision-এ খাতটির নাম লেখা থাকে।"
+        "warning": "খাত মোছা যায় না — শুধু বন্ধ করা যায়। কারণ পুরোনো বেতন শিট ও revision-এ খাতটির নাম লেখা থাকে।"
       },
       {
         "heading": "হিসাবের ধরন",
         "steps": [
-          "Fixed: নির্দিষ্ট টাকা; Prorate চালু থাকলে কর্মদিবস অনুযায়ী ভাগ হয়।",
-          "Percent of Basic/Gross: সবসময় মূল বেতনের (Basic) শতাংশ — এই মাসে যত Basic দেওয়া হচ্ছে তার উপর হিসাব হয়। কর্মচারীর বেতনের খাতে যোগ করলে Default Percent নিজে বসে, চাইলে বদলানো যায়।",
-          "Per day: এক দিনের রেট × উপস্থিত দিন (half-day ০.৫)। ছুটি, paid leave বা সাপ্তাহিক ছুটির দিন গোনা হয় না; দেরি বা আগে বেরিয়ে গেলে পুরো দিন। ওই মাসের attendance এন্ট্রি না থাকলে Generate থেমে কর্মচারীর নাম জানায় — ০ বা পুরো মাস ধরে নেয় না।",
-          "Attendance Bonus (code attendance_bonus): পুরো টাকা অথবা কিছুই না — দিন অনুযায়ী ভাগ হয় না; Calculation সবসময় \"Fixed amount\" — সফটওয়্যার খাতটা নিজেই এভাবে বানায়, আর Per day বাছলে Save হয় না। মাসে একদিনও অনুপস্থিত, একবারও দেরি (grace-এর পরে), একবারও আগে চলে যাওয়া বা অর্ধদিবস, অথবা বিনা বেতনে ছুটি থাকলে বোনাস বাদ। বেতনসহ অনুমোদিত ছুটিতে বাদ যায় না। মাসের ১ তারিখের পরে যোগ দিলে সেই মাসে বোনাস নেই। অফিস যে দিন অর্ধদিবস ঘোষণা করে (Attendance Setup → Holiday-তে ধরন \"Declared Half Day\"), সেদিনের অর্ধদিবস বা আগে চলে যাওয়া বোনাস কাটে না। বেতন শিটে বোনাসের ঘরে না পাওয়ার কারণ লাল লেখায় দেখায়।",
-          "System: Basic, Overtime, Loan Deduction, Attendance Deduction, Revenue Stamp — এগুলোর code ও type বদলানো যায় না।", "Revenue Stamp: প্রতিটি মাসিক বেতন থেকে নিজে কাটা হয় (ওভারটাইম শিট থেকে নয়); অঙ্ক এই খাতের Default Amount (শুরুতে ২০ টাকা) — Edit করে বদলান, বন্ধ করলে আর কাটে না।"
+          "Fixed: নির্দিষ্ট টাকা; Prorate চালু থাকলে কর্মদিবস অনুযায়ী ভাগ হয়।",
+          "Percent of Basic/Gross: সবসময় মূল বেতনের (Basic) শতাংশ — এই মাসে যত Basic দেওয়া হচ্ছে তার উপর হিসাব হয়। কর্মচারীর বেতনের খাতে যোগ করলে Default Percent নিজে বসে, চাইলে বদলানো যায়।",
+          "Per day: এক দিনের রেট × উপস্থিত দিন (half-day ০.৫)। ছুটি, paid leave বা সাপ্তাহিক ছুটির দিন গোনা হয় না; দেরি বা আগে বেরিয়ে গেলে পুরো দিন। ওই মাসের attendance এন্ট্রি না থাকলে Generate থেমে কর্মচারীর নাম জানায় — ০ বা পুরো মাস ধরে নেয় না।",
+          "Attendance Bonus (code attendance_bonus): পুরো টাকা অথবা কিছুই না — দিন অনুযায়ী ভাগ হয় না; Calculation সবসময় \"Fixed amount\" — সফটওয়্যার খাতটা নিজেই এভাবে বানায়, আর Per day বাছলে Save হয় না। মাসে একদিনও অনুপস্থিত, একবারও দেরি (grace-এর পরে), একবারও আগে চলে যাওয়া বা অর্ধদিবস, অথবা বিনা বেতনে ছুটি থাকলে বোনাস বাদ। বেতনসহ অনুমোদিত ছুটিতে বাদ যায় না। মাসের ১ তারিখের পরে যোগ দিলে সেই মাসে বোনাস নেই। অফিস যে দিন অর্ধদিবস ঘোষণা করে (Attendance Setup → Holiday-তে ধরন \"Declared Half Day\"), সেদিনের অর্ধদিবস বা আগে চলে যাওয়া বোনাস কাটে না। বেতন শিটে বোনাসের ঘরে না পাওয়ার কারণ লাল লেখায় দেখায়।",
+          "System: Basic, Overtime, Loan Deduction, Attendance Deduction, Revenue Stamp — এগুলোর code ও type বদলানো যায় না।", "Revenue Stamp: প্রতিটি মাসিক বেতন থেকে নিজে কাটা হয় (ওভারটাইম শিট থেকে নয়); অঙ্ক এই খাতের Default Amount (শুরুতে ২০ টাকা) — Edit করে বদলান, বন্ধ করলে আর কাটে না।"
         ]
       }
     ]
@@ -1031,17 +1031,17 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নতুন বেতন খাত তৈরি বা বদলানো হয়।",
+    "intro": "নতুন বেতন খাত তৈরি বা বদলানো হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
         "menu": "HRM → Salary Setup → Salary Components → New Pay Head",
         "steps": [
           "Pay Head Name লিখুন (যেমন Mobile Bill)।",
-          "Type Deduction হলে Provident Fund (posts to PF Payable) ঘরে Yes দিন, যদি খাতটি কোম্পানির নিজের প্রভিডেন্ট ফান্ড হয়: বেতন শিটে এটি PF কলামে যোগ হবে, আর ভাউচারে PF Payable খাতে যাবে — Staff Loan-এ নয়।",
+          "Type Deduction হলে Provident Fund (posts to PF Payable) ঘরে Yes দিন, যদি খাতটি কোম্পানির নিজের প্রভিডেন্ট ফান্ড হয়: বেতন শিটে এটি PF কলামে যোগ হবে, আর ভাউচারে PF Payable খাতে যাবে — Staff Loan-এ নয়।",
           "Short Name দিন — বেতন শিটে কলামের শিরোনাম হিসেবে এটাই দেখাবে।",
-          "Code দিন (যেমন mobile_bill) — ছোট হাতের ইংরেজি, সংখ্যা ও আন্ডারস্কোর। একবার Save করলে আর বদলায় না।",
-          "Type (Earning/Deduction) ও Calculation নির্বাচন করুন। Per day বাছলে Default Amount ঘরটি এক দিনের রেট — উপস্থিত দিন দিয়ে গুণ হবে।",
+          "Code দিন (যেমন mobile_bill) — ছোট হাতের ইংরেজি, সংখ্যা ও আন্ডারস্কোর। একবার Save করলে আর বদলায় না।",
+          "Type (Earning/Deduction) ও Calculation নির্বাচন করুন। Per day বাছলে Default Amount ঘরটি এক দিনের রেট — উপস্থিত দিন দিয়ে গুণ হবে।",
           "Prorate, Rounding, Include in Gross ও Order ঠিক করুন।",
           "Save চাপুন; বদলাতে Update চাপুন।",
           "Pay Head Name (Bangla) ঘরে খাতের বাংলা নাম লিখুন — বাংলা বেতন শিট ও প্রিন্টে এই নামেই কলাম আসে। Edit-এ আগের বাংলা নাম বসানো থাকে।"
@@ -1058,28 +1058,28 @@
     "video": "",
     "intro": "বেতনের কাঠামো হলো একটি টেমপ্লেট — কোন কোন খাত একটি বেতনে থাকবে তার তালিকা। একই কাঠামো অনেক কর্মচারী পেতে পারেন।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ salary.structure.manage permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ salary.structure.manage permission থাকলে।"] },
       {
         "heading": "তালিকা",
         "menu": "HRM → Salary Setup → Salary Structures",
         "steps": [
-          "Search দিয়ে কাঠামোর নাম বা code খুঁজুন।",
-          "প্রতিটি কাঠামোর Pay Heads সংখ্যা ও Status দেখা যায়।",
+          "Search দিয়ে কাঠামোর নাম বা code খুঁজুন।",
+          "প্রতিটি কাঠামোর Pay Heads সংখ্যা ও Status দেখা যায়।",
           "New Structure চাপলে নতুন কাঠামোর বিল্ডার খোলে।"
         ]
       },
       {
         "heading": "খাতভিত্তিক বেতন চালু/বন্ধ",
         "steps": [
-          "পাতার উপরে \"এই শাখায় খাতভিত্তিক বেতন\" সুইচ — চালু থাকলে বেতন শিট হিসাব হয় প্রত্যেক কর্মচারীর বেতন (গ্রেডের কাঠামো ও খাত) থেকে; বন্ধ থাকলে আগের মতো কর্মচারীর Basic ও ভাতা থেকে।",
+          "পাতার উপরে \"এই শাখায় খাতভিত্তিক বেতন\" সুইচ — চালু থাকলে বেতন শিট হিসাব হয় প্রত্যেক কর্মচারীর বেতন (গ্রেডের কাঠামো ও খাত) থেকে; বন্ধ থাকলে আগের মতো কর্মচারীর Basic ও ভাতা থেকে।",
           "সুইচ বদলাতে Roles-এ salary.engine.manage permission লাগে। গ্রেড না থাকা কর্মচারীর বেতন দুই অবস্থাতেই তাঁর নিজের বেতন।"
         ]
       },
       {
         "heading": "গুরুত্বপূর্ণ",
         "steps": [
-          "কাঠামো বদলালে কারো বর্তমান বেতন বদলায় না — শুধু নতুন কর্মচারী এই কাঠামো থেকে যা পাবে তা বদলায়।",
-          "কোনো কাঠামো মোছা যায় না, শুধু বন্ধ করা যায়।"
+          "কাঠামো বদলালে কারো বর্তমান বেতন বদলায় না — শুধু নতুন কর্মচারী এই কাঠামো থেকে যা পাবে তা বদলায়।",
+          "কোনো কাঠামো মোছা যায় না, শুধু বন্ধ করা যায়।"
         ]
       }
     ]
@@ -1090,19 +1090,19 @@
     "updated": "23/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বাঁ পাশের খাত থেকে ডান পাশে নিয়ে একটি বেতনের কাঠামো তৈরি হয়।",
+    "intro": "বাঁ পাশের খাত থেকে ডান পাশে নিয়ে একটি বেতনের কাঠামো তৈরি হয়।",
     "sections": [
       {
         "heading": "ফর্ম",
         "menu": "HRM → Salary Setup → Salary Structures → New Structure",
         "steps": [
-          "Structure Name ও Code দিন। Code একবার Save হলে আর বদলায় না।",
+          "Structure Name ও Code দিন। Code একবার Save হলে আর বদলায় না।",
           "বাঁ পাশের Available pay heads থেকে + চেপে খাত যোগ করুন।",
           "ডান পাশে প্রতিটি খাতের ডিফল্ট Amount, Prorate ও Required ঠিক করুন।",
-          "তীর চিহ্ন দিয়ে খাতের ক্রম বদলান — শিটে এই ক্রমেই কলাম আসবে।",
+          "তীর চিহ্ন দিয়ে খাতের ক্রম বদলান — শিটে এই ক্রমেই কলাম আসবে।",
           "Save চাপুন; বদলাতে Update চাপুন।"
         ],
-        "warning": "একটি কাঠামোয় অন্তত একটি খাত থাকতে হবে। Basic ছাড়া কাঠামো বেতন হিসাবে সমস্যা করবে।"
+        "warning": "একটি কাঠামোয় অন্তত একটি খাত থাকতে হবে। Basic ছাড়া কাঠামো বেতন হিসাবে সমস্যা করবে।"
       }
     ]
   },
@@ -1112,56 +1112,56 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের বেতন শিট তৈরি হয় — কর্মচারী বেছে তাদের হাজিরা ও ঋণের হিসাব ধরে বেতন হিসাব হয়, তারপর Salary Generate চাপলে শিট তৈরি হয়।",
+    "intro": "এক মাসের বেতন শিট তৈরি হয় — কর্মচারী বেছে তাদের হাজিরা ও ঋণের হিসাব ধরে বেতন হিসাব হয়, তারপর Salary Generate চাপলে শিট তৈরি হয়।",
     "sections": [
       {
         "heading": "শিট তৈরি",
         "menu": "HRM → Salary & Bonus Generate → Salary Generate",
         "steps": [
           "Branch নির্বাচন করুন। Department-এ একটি বিভাগ বাছলে শুধু সেই বিভাগের কর্মচারী আসেন (All Department মানে সবাই)। Designation Level-এর বাক্স খুলে এক বা একাধিক স্তরে টিক দিন; কোনোটিতে টিক না দিলে সব স্তর (All Levels)।",
-          "Sheet Type-এ Monthly Salary বা Overtime Salary বাছুন। Monthly Salary শিটে আসেন মাসিক (Monthly) ও শিফটের (Shift Based) কর্মচারী — দুজনেরই হাজিরার জরিমানা (Att. Ded) কাটা হয়। Overtime Salary শিটে (Daily Basis Salary Sheet নামে) আসেন সব দৈনিক শ্রমিক (Daily Labour) আর Overtime Eligible মাসিক ও শিফটের কর্মচারী।",
-          "Salary Month দিন, Load Employees চাপুন। এরপর Month বা Branch বদলালে তালিকা খালি হয় — আবার Load Employees চাপুন।",
-          "তালিকা মিলিয়ে Generate চাপুন; Confirm Salary Generation প্রশ্নে নিশ্চিত করলে শিট তৈরি হয়।",
-          "স্ক্রিন বাংলায় থাকলে কলামের নাম, কর্মচারী ও পদবির নাম, খাতের নাম এবং সব সংখ্যা বাংলায় দেখায়; যার বাংলা নাম নেই তা ইংরেজিতেই আসে।"
+          "Sheet Type-এ Monthly Salary বা Overtime Salary বাছুন। Monthly Salary শিটে আসেন মাসিক (Monthly) ও শিফটের (Shift Based) কর্মচারী — দুজনেরই হাজিরার জরিমানা (Att. Ded) কাটা হয়। Overtime Salary শিটে (Daily Basis Salary Sheet নামে) আসেন সব দৈনিক শ্রমিক (Daily Labour) আর Overtime Eligible মাসিক ও শিফটের কর্মচারী।",
+          "Salary Month দিন, Load Employees চাপুন। এরপর Month বা Branch বদলালে তালিকা খালি হয় — আবার Load Employees চাপুন।",
+          "তালিকা মিলিয়ে Generate চাপুন; Confirm Salary Generation প্রশ্নে নিশ্চিত করলে শিট তৈরি হয়।",
+          "স্ক্রিন বাংলায় থাকলে কলামের নাম, কর্মচারী ও পদবির নাম, খাতের নাম এবং সব সংখ্যা বাংলায় দেখায়; যার বাংলা নাম নেই তা ইংরেজিতেই আসে।"
         ]
       },
       {
-        "heading": "তালিকা পড়া",
+        "heading": "তালিকা পড়া",
         "steps": [
-          "Name of Employee, Month Days, Working Day, Monthly Basic, Basic, Total, Loan Ded., Att. Ded ও Net Salary দেখা যায়।",
-          "Loan Ded. ঘরে আগে থেকে বসে কর্মচারীর চালু ঋণগুলোর মাসিক কিস্তির যোগফল; যে ঋণে কিস্তি দেওয়া নেই তার পুরো বাকি। এটি মোট বাকির বেশি হয় না, আর বেতনে যতটা কুলায় তার বেশি কাটা হয় না। ঘরে অন্য অঙ্ক লিখলে সেই মাসে সেটাই কাটা হয়।",
+          "Name of Employee, Month Days, Working Day, Monthly Basic, Basic, Total, Loan Ded., Att. Ded ও Net Salary দেখা যায়।",
+          "Loan Ded. ঘরে আগে থেকে বসে কর্মচারীর চালু ঋণগুলোর মাসিক কিস্তির যোগফল; যে ঋণে কিস্তি দেওয়া নেই তার পুরো বাকি। এটি মোট বাকির বেশি হয় না, আর বেতনে যতটা কুলায় তার বেশি কাটা হয় না। ঘরে অন্য অঙ্ক লিখলে সেই মাসে সেটাই কাটা হয়।",
           "Overtime শিটে OT Rate ও OT ঘণ্টা থাকে।",
-          "নিচে Total Employees, Total Salary, Loan Deduction, Att. Deduction ও Net Total দেখা যায়।",
-          "Action থেকে কোনো কর্মচারীকে এই শিট থেকে সরানো যায়।"
+          "নিচে Total Employees, Total Salary, Loan Deduction, Att. Deduction ও Net Total দেখা যায়।",
+          "Action থেকে কোনো কর্মচারীকে এই শিট থেকে সরানো যায়।"
         ],
-        "warning": "একই মাসে যাঁর বেতন শিট আগেই তৈরি হয়েছে, তাঁর জন্য আবার Generate করলে সফটওয়্যার কারণ জানিয়ে থামিয়ে দেয়। আগে Salary Sheet-এ মাসটি আছে কি না দেখুন।"
+        "warning": "একই মাসে যাঁর বেতন শিট আগেই তৈরি হয়েছে, তাঁর জন্য আবার Generate করলে সফটওয়্যার কারণ জানিয়ে থামিয়ে দেয়। আগে Salary Sheet-এ মাসটি আছে কি না দেখুন।"
       },
       {
         "heading": "হিসাবের ভাউচার",
         "steps": [
-          "Generate করলে একটি Journal ভাউচার তৈরি হয়।",
-          "Salary খাতে ডেবিট হয় মোট বেতন থেকে হাজিরার কর্তন (Att. Ded) বাদ দিয়ে — কর্মচারী মাসে যা আসলে অর্জন করেছেন।",
-          "Salaries & Wages Payable খাতে ক্রেডিট হয় নিট বেতন — যা কর্মচারীকে দিতে হবে।",
-          "Provident Fund (PF) কাটা হলে তা PF Payable খাতে ক্রেডিট হয় — কর্মচারীদের জমা টাকা, প্রতিষ্ঠানের দায়। খাতটি Current Liability দলে থাকে; না থাকলে প্রথম দরকারেই নিজে থেকে তৈরি হয়।",
-          "ঋণের কিস্তি, Revenue Stamp ও অন্য কর্তন Staff Loan খাতে ক্রেডিট হয়।",
-          "আগে তৈরি হওয়া ভাউচার যেমন ছিল তেমনই থাকে; কোনো শিট Update করলে সেটির ভাউচার এই নিয়মে আবার লেখা হয়।"
+          "Generate করলে একটি Journal ভাউচার তৈরি হয়।",
+          "Salary খাতে ডেবিট হয় মোট বেতন থেকে হাজিরার কর্তন (Att. Ded) বাদ দিয়ে — কর্মচারী মাসে যা আসলে অর্জন করেছেন।",
+          "Salaries & Wages Payable খাতে ক্রেডিট হয় নিট বেতন — যা কর্মচারীকে দিতে হবে।",
+          "Provident Fund (PF) কাটা হলে তা PF Payable খাতে ক্রেডিট হয় — কর্মচারীদের জমা টাকা, প্রতিষ্ঠানের দায়। খাতটি Current Liability দলে থাকে; না থাকলে প্রথম দরকারেই নিজে থেকে তৈরি হয়।",
+          "ঋণের কিস্তি, Revenue Stamp ও অন্য কর্তন Staff Loan খাতে ক্রেডিট হয়।",
+          "আগে তৈরি হওয়া ভাউচার যেমন ছিল তেমনই থাকে; কোনো শিট Update করলে সেটির ভাউচার এই নিয়মে আবার লেখা হয়।"
         ]
       },
       {
         "heading": "বেতনের খাত ইঞ্জিন (নতুন)",
         "steps": [
           "Branch Edit-এর Salary from Pay Heads? সুইচ (salary.engine.manage অনুমতি লাগে) চালু থাকলে এই স্ক্রিন ইঞ্জিনে চলে। প্রতিটি কর্মচারী একটি কার্ডে আসেন: প্রতিটি খাত (Basic, Mobile Bill...), Days, OT Hr. ও OT Amt, Revenue Stamp, Att. Ded., Loan Ded., Other Ded. ও Net Salary; নিচে Total Net Salary।",
-          "Branch-টি নতুন বেতন-খাত ইঞ্জিনে চালু থাকলে এই স্ক্রিন কিছুটা বদলায়: প্রতিটি খাতের (Basic, House Rent, Mobile Bill...) আলাদা কলাম আসে।",
-          "সব অঙ্ক সার্ভার হিসাব করে — স্ক্রিন শুধু Loan, Other Deduction এবং বাদ দেওয়া কর্মচারী পাঠায়।",
-          "Loan Ded. ও Other Ded. ঘরে টাইপ করলে নিচের Net Total সঙ্গে সঙ্গে বদলায়।",
+          "Branch-টি নতুন বেতন-খাত ইঞ্জিনে চালু থাকলে এই স্ক্রিন কিছুটা বদলায়: প্রতিটি খাতের (Basic, House Rent, Mobile Bill...) আলাদা কলাম আসে।",
+          "সব অঙ্ক সার্ভার হিসাব করে — স্ক্রিন শুধু Loan, Other Deduction এবং বাদ দেওয়া কর্মচারী পাঠায়।",
+          "Loan Ded. ও Other Ded. ঘরে টাইপ করলে নিচের Net Total সঙ্গে সঙ্গে বদলায়।",
           "কার্ডের Remove চাপলে কর্মচারী শুধু এই শিট থেকে বাদ যান — কিছু মোছে না। তারপর Generate চেপে Generate salary? প্রশ্নে নিশ্চিত করুন।",
-          "Overtime Salary শিটে শুধু ওভারটাইমের টাকা আসে — Basic মাসিক শিটেই একবার দেওয়া হয়।",
-          "কর্মচারীর বেতনের খাতে (Salary revision) কর্তনের খাত থাকলে — যেমন Other Deduction বা নিজের বানানো কোনো খাত — তা প্রতি মাসে কাটা হয়। প্রতিটি খাতের আলাদা কলাম আসে; Other Deduction-এর অঙ্ক Other Ded. ঘরে বসে, চাইলে বদলানো যায়। খাতে Prorate চালু থাকলে কাজের দিন অনুযায়ী ভাগ হয়।",
-          "Percent ধরনের খাত (যেমন House Rent মূল বেতনের ৫০%) এই মাসে দেওয়া Basic-এর শতাংশ হিসেবে আসে — অর্ধেক মাস কাজ করলে Basic যেমন অর্ধেক, খাতটিও তেমন।",
-          "Revenue Stamp কখনো নিট বেতন মাইনাসে নেয় না: অন্য সব কাটার পর যা থাকে তার বেশি কাটে না, আর বেতন ০ হলে স্ট্যাম্পও কাটে না।",
-          "শাখায় ওভারটাইম মাসিক বেতনের সঙ্গে? চালু থাকলে Monthly Salary শিটেই Overtime কলাম আসে (হাজিরার OT ঘণ্টা × কর্মচারীর OT Rate), আর Overtime Salary শিটে তখন শুধু দৈনিক শ্রমিক (Daily Labour) আসেন — মাসিক ও শিফটের কর্মচারীর OT মাসিক শিটেই দেওয়া হয়, তাই তাঁরা এই শিটে আসেন না। কোনো মাসের OT আগেই আলাদা শিটে দেওয়া হয়ে থাকলে সেই কর্মচারীর মাসিক শিটে OT ০ আসে, উল্টোটাও — একই OT দুবার দেওয়া হয় না।",
-          "OT Rate নেওয়া হয় এই ক্রমে: কর্মচারীর নিজের OT Rate (০-এর বেশি হলে); না থাকলে তাঁর Salary revision-এর Overtime খাতের অঙ্ক; তাও না থাকলে তাঁর Salary Structure-এর Overtime খাতের অঙ্ক। তাই Structure-এর Overtime খাতে ঘণ্টায় রেট দিলে ওই Structure-এর সবাই পায়; আলাদা কাউকে আলাদা রেট দিতে Employee Edit-এ OT Rate দিন। ছুটির দিনের বাড়তি হার Attendance Setup-এর Holiday Work is All Overtime = Yes ও Holiday OT Rate (x)-এ দিন (যেমন ২ দিলে দ্বিগুণ); রেট যেখান থেকেই আসুক, ছুটির দিনের OT এই গুণে হিসাব হয়।",
-          "এই মাসে কেউ যোগ্য না হলে No eligible employees for this month. দেখায়।"
+          "Overtime Salary শিটে শুধু ওভারটাইমের টাকা আসে — Basic মাসিক শিটেই একবার দেওয়া হয়।",
+          "কর্মচারীর বেতনের খাতে (Salary revision) কর্তনের খাত থাকলে — যেমন Other Deduction বা নিজের বানানো কোনো খাত — তা প্রতি মাসে কাটা হয়। প্রতিটি খাতের আলাদা কলাম আসে; Other Deduction-এর অঙ্ক Other Ded. ঘরে বসে, চাইলে বদলানো যায়। খাতে Prorate চালু থাকলে কাজের দিন অনুযায়ী ভাগ হয়।",
+          "Percent ধরনের খাত (যেমন House Rent মূল বেতনের ৫০%) এই মাসে দেওয়া Basic-এর শতাংশ হিসেবে আসে — অর্ধেক মাস কাজ করলে Basic যেমন অর্ধেক, খাতটিও তেমন।",
+          "Revenue Stamp কখনো নিট বেতন মাইনাসে নেয় না: অন্য সব কাটার পর যা থাকে তার বেশি কাটে না, আর বেতন ০ হলে স্ট্যাম্পও কাটে না।",
+          "শাখায় ওভারটাইম মাসিক বেতনের সঙ্গে? চালু থাকলে Monthly Salary শিটেই Overtime কলাম আসে (হাজিরার OT ঘণ্টা × কর্মচারীর OT Rate), আর Overtime Salary শিটে তখন শুধু দৈনিক শ্রমিক (Daily Labour) আসেন — মাসিক ও শিফটের কর্মচারীর OT মাসিক শিটেই দেওয়া হয়, তাই তাঁরা এই শিটে আসেন না। কোনো মাসের OT আগেই আলাদা শিটে দেওয়া হয়ে থাকলে সেই কর্মচারীর মাসিক শিটে OT ০ আসে, উল্টোটাও — একই OT দুবার দেওয়া হয় না।",
+          "OT Rate নেওয়া হয় এই ক্রমে: কর্মচারীর নিজের OT Rate (০-এর বেশি হলে); না থাকলে তাঁর Salary revision-এর Overtime খাতের অঙ্ক; তাও না থাকলে তাঁর Salary Structure-এর Overtime খাতের অঙ্ক। তাই Structure-এর Overtime খাতে ঘণ্টায় রেট দিলে ওই Structure-এর সবাই পায়; আলাদা কাউকে আলাদা রেট দিতে Employee Edit-এ OT Rate দিন। ছুটির দিনের বাড়তি হার Attendance Setup-এর Holiday Work is All Overtime = Yes ও Holiday OT Rate (x)-এ দিন (যেমন ২ দিলে দ্বিগুণ); রেট যেখান থেকেই আসুক, ছুটির দিনের OT এই গুণে হিসাব হয়।",
+          "এই মাসে কেউ যোগ্য না হলে No eligible employees for this month. দেখায়।"
         ],
         "warning": "Branch নতুন ইঞ্জিনে চালু না থাকলে আগের মতোই সব কিছু চলে — কোনো পরিবর্তন নেই।"
       }
@@ -1173,52 +1173,52 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "তৈরি হওয়া মাসিক ও ওভারটাইম বেতন শিটের তালিকা, কত দেওয়া হয়েছে ও কত বাকি। Payment Month-এ চাপলে শিটের লাইন দেখা যায়, Update দিয়ে সম্পাদনা আর Payment দিয়ে পরিশোধ হয়।",
+    "intro": "তৈরি হওয়া মাসিক ও ওভারটাইম বেতন শিটের তালিকা, কত দেওয়া হয়েছে ও কত বাকি। Payment Month-এ চাপলে শিটের লাইন দেখা যায়, Update দিয়ে সম্পাদনা আর Payment দিয়ে পরিশোধ হয়।",
     "sections": [
       {
         "heading": "তালিকা দেখা",
         "menu": "HRM → Salary Reports → Salary Reports",
         "steps": [
           "Branch ও Year নির্বাচন করুন, Search চাপুন।",
-          "Payment Month, Employees, Gross Salary, OT Amount, Net Salary, Loan Ded., Payment Amount ও Due দেখা যায়।",
-          "OT Amount-এ থাকে Overtime শিটের টাকা; মাসিক শিটের সারিতে এটি \"-\" দেখায়।"
+          "Payment Month, Employees, Gross Salary, OT Amount, Net Salary, Loan Ded., Payment Amount ও Due দেখা যায়।",
+          "OT Amount-এ থাকে Overtime শিটের টাকা; মাসিক শিটের সারিতে এটি \"-\" দেখায়।"
         ]
       },
       {
         "heading": "বার্ষিক প্রিন্ট",
         "steps": [
-          "Year বেছে Search চাপুন, তারপর Yearly Print বাটনে চেপে একটি বাছুন। ফোনের প্রিন্ট জানালা খোলে; সেখান থেকে ছাপা বা PDF সেভ করা যায়।",
-          "By employee (12 months): প্রতি কর্মচারীর এক সারিতে ১২ মাসের Net Salary ও বছরের মোট, নিচে মাসভিত্তিক সর্বমোট। Landscape পাতায় ছাপে; কর্মচারী বেশি হলে পরের পাতায় যায় এবং কলামের শিরোনাম আবার আসে।",
-          "Month summary: ১২ মাসের Employees, Gross Salary, OT Amount, Bonus, Loan Ded., Net Salary, Payment ও Due, এক পাতায়। Bonus আলাদা হিসাব: Net Salary, Payment ও Due-এর মধ্যে ধরা হয় না।",
-          "Employee statement: বাছার পর একটি জানালায় কর্মচারী বাছার ঘর আসে; নাম, মোবাইল, ঠিকানা বা কার্ড নং লিখে খোঁজা যায়। বাছা নামটি ঘরে দেখা যায়। ২০০ জনের বেশি হলে All employees ২০০ জন করে ভাগে আসে। একজন বা All employees বাছলে ছাপা হয়; প্রতি কর্মচারীর আলাদা পাতা, তাতে মাস অনুযায়ী Gross, OT, Loan, Att. Ded, Other Ded., Net, Payment ও Due।",
+          "Year বেছে Search চাপুন, তারপর Yearly Print বাটনে চেপে একটি বাছুন। ফোনের প্রিন্ট জানালা খোলে; সেখান থেকে ছাপা বা PDF সেভ করা যায়।",
+          "By employee (12 months): প্রতি কর্মচারীর এক সারিতে ১২ মাসের Net Salary ও বছরের মোট, নিচে মাসভিত্তিক সর্বমোট। Landscape পাতায় ছাপে; কর্মচারী বেশি হলে পরের পাতায় যায় এবং কলামের শিরোনাম আবার আসে।",
+          "Month summary: ১২ মাসের Employees, Gross Salary, OT Amount, Bonus, Loan Ded., Net Salary, Payment ও Due, এক পাতায়। Bonus আলাদা হিসাব: Net Salary, Payment ও Due-এর মধ্যে ধরা হয় না।",
+          "Employee statement: বাছার পর একটি জানালায় কর্মচারী বাছার ঘর আসে; নাম, মোবাইল, ঠিকানা বা কার্ড নং লিখে খোঁজা যায়। বাছা নামটি ঘরে দেখা যায়। ২০০ জনের বেশি হলে All employees ২০০ জন করে ভাগে আসে। একজন বা All employees বাছলে ছাপা হয়; প্রতি কর্মচারীর আলাদা পাতা, তাতে মাস অনুযায়ী Gross, OT, Loan, Att. Ded, Other Ded., Net, Payment ও Due।",
           "By employee ও Employee statement-এ কর্মচারীর নামের নিচে মোবাইল ও ঠিকানা ছাপে।",
-          "একই মাসে মাসিক ও Overtime দুই শিট থাকলে অঙ্ক যোগ হয়ে দেখায়।",
-          "Department-wise cost: প্রতি বিভাগের ১২ মাসের খরচ (Gross Salary, Overtime ও Festival Bonus), বিভাগের মোট ও সর্বমোট। কর্মচারীর বর্তমান বিভাগ ধরা হয়; বিভাগ না থাকলে No Department-এ যায়।",
-          "Employee account: কর্মচারী বাছলে এক পাতায় মাসভিত্তিক বেতন ও পরিশোধ, বোনাস ও পরিশোধ, বাকি, ঋণ গ্রহণ, আদায় ও ঋণের বাকি; উপরে বছরের আগের ঋণ।"
+          "একই মাসে মাসিক ও Overtime দুই শিট থাকলে অঙ্ক যোগ হয়ে দেখায়।",
+          "Department-wise cost: প্রতি বিভাগের ১২ মাসের খরচ (Gross Salary, Overtime ও Festival Bonus), বিভাগের মোট ও সর্বমোট। কর্মচারীর বর্তমান বিভাগ ধরা হয়; বিভাগ না থাকলে No Department-এ যায়।",
+          "Employee account: কর্মচারী বাছলে এক পাতায় মাসভিত্তিক বেতন ও পরিশোধ, বোনাস ও পরিশোধ, বাকি, ঋণ গ্রহণ, আদায় ও ঋণের বাকি; উপরে বছরের আগের ঋণ।"
         ]
       },
       {
         "heading": "শিট সম্পাদনা ও পরিশোধ",
         "steps": [
-          "Payment Month-এ চাপলে সেই শিটের লাইনগুলো খোলে: কর্মচারী, M. Days, W. Days, M. Basic, Salary, Loan, Att. Ded, Total, Paid ও Vr No। মাসিক শিটে Mobile, আর Overtime (Daily Basis) শিটে তার জায়গায় OT Hr. ও OT Amount কলাম আসে। Back চাপলে তালিকায় ফেরে।",
-          "সারির Select ▾ থেকে Update বাছলে শিটের Update পাতা খোলে। প্রতিটি লাইনে Loan বদলানো যায়; Overtime শিটে OT Amount-ও। Select Employee থেকে শিটে না থাকা কর্মচারী বেছে Add Employee চাপুন।",
-          "কোনো লাইন বাদ দিতে Delete চেপে নিশ্চিত করুন — লাইনটি সাথে সাথে শিট থেকে মুছে যায়। যে লাইনে পরিশোধ হয়েছে সেটি মোছা যায় না (A paid row cannot be deleted.)। শেষ লাইন মুছলে তালিকায় ফিরে যায়।",
-          "সব ঠিক করে Update Salary চাপুন; সার্ভার হাজিরা থেকে আবার হিসাব করে সেভ করে, আর Salary sheet updated successfully দেখিয়ে তালিকা নতুন করে আসে।",
-          "Att. Ded-এ শুধু হাজিরার জরিমানা কাটা হয় — বারবার দেরিতে আসা ও আগে চলে যাওয়ার দিন। অনুপস্থিত ও অর্ধদিবস আলাদা কাটা হয় না, কারণ সেগুলো আগেই কাজের দিন কমিয়ে মূল বেতন থেকে বাদ গেছে।",
-          "Select ▾ থেকে Payment বাছলে Salary Payment পাতা খোলে: প্রতিটি কর্মচারীর Net Salary, কত দেওয়া হয়েছে আর কত বাকি। যাঁদের দেবেন তাঁদের টিক দিন; Pay Amount-এ আগে থেকে বাকিটা বসে, কম লিখলে আংশিক পরিশোধ হয়। Pay Selected চাপুন — পরে বাকিটা আবার দেওয়া যায়।",
-          "যার কিছু বাকি নেই তাকে টিক দেওয়া যায় না; বাকির চেয়ে বেশি বা ০ লিখলে Pay Selected চলে না।",
-          "Excel (web only) — এক্সেল নামানো শুধু ওয়েবে।"
+          "Payment Month-এ চাপলে সেই শিটের লাইনগুলো খোলে: কর্মচারী, M. Days, W. Days, M. Basic, Salary, Loan, Att. Ded, Total, Paid ও Vr No। মাসিক শিটে Mobile, আর Overtime (Daily Basis) শিটে তার জায়গায় OT Hr. ও OT Amount কলাম আসে। Back চাপলে তালিকায় ফেরে।",
+          "সারির Select ▾ থেকে Update বাছলে শিটের Update পাতা খোলে। প্রতিটি লাইনে Loan বদলানো যায়; Overtime শিটে OT Amount-ও। Select Employee থেকে শিটে না থাকা কর্মচারী বেছে Add Employee চাপুন।",
+          "কোনো লাইন বাদ দিতে Delete চেপে নিশ্চিত করুন — লাইনটি সাথে সাথে শিট থেকে মুছে যায়। যে লাইনে পরিশোধ হয়েছে সেটি মোছা যায় না (A paid row cannot be deleted.)। শেষ লাইন মুছলে তালিকায় ফিরে যায়।",
+          "সব ঠিক করে Update Salary চাপুন; সার্ভার হাজিরা থেকে আবার হিসাব করে সেভ করে, আর Salary sheet updated successfully দেখিয়ে তালিকা নতুন করে আসে।",
+          "Att. Ded-এ শুধু হাজিরার জরিমানা কাটা হয় — বারবার দেরিতে আসা ও আগে চলে যাওয়ার দিন। অনুপস্থিত ও অর্ধদিবস আলাদা কাটা হয় না, কারণ সেগুলো আগেই কাজের দিন কমিয়ে মূল বেতন থেকে বাদ গেছে।",
+          "Select ▾ থেকে Payment বাছলে Salary Payment পাতা খোলে: প্রতিটি কর্মচারীর Net Salary, কত দেওয়া হয়েছে আর কত বাকি। যাঁদের দেবেন তাঁদের টিক দিন; Pay Amount-এ আগে থেকে বাকিটা বসে, কম লিখলে আংশিক পরিশোধ হয়। Pay Selected চাপুন — পরে বাকিটা আবার দেওয়া যায়।",
+          "যার কিছু বাকি নেই তাকে টিক দেওয়া যায় না; বাকির চেয়ে বেশি বা ০ লিখলে Pay Selected চলে না।",
+          "Excel (web only) — এক্সেল নামানো শুধু ওয়েবে।"
         ],
-        "warning": "শিটে Payment হয়ে গেলে পরে দিন বা অঙ্ক বদলাবেন না — পরিশোধের হিসাব মিলবে না।"
+        "warning": "শিটে Payment হয়ে গেলে পরে দিন বা অঙ্ক বদলাবেন না — পরিশোধের হিসাব মিলবে না।"
       },
       {
         "heading": "বেতনের খাত ইঞ্জিনে তৈরি শিট",
         "steps": [
           "নতুন ইঞ্জিনে তৈরি শিটও এই তালিকাতেই আসে — পুরোনো শিটের সঙ্গে কোনো পার্থক্য নেই।",
-          "শিটের ভেতরে প্রতিটি খাতের (Basic, Mobile Bill...) আলাদা লাইন সংরক্ষিত থাকে, তাই পরে খাতের নাম বদলালেও পুরোনো পে-স্লিপ বদলায় না।",
+          "শিটের ভেতরে প্রতিটি খাতের (Basic, Mobile Bill...) আলাদা লাইন সংরক্ষিত থাকে, তাই পরে খাতের নাম বদলালেও পুরোনো পে-স্লিপ বদলায় না।",
           "Update ও Payment আগের মতোই কাজ করে।",
-          "এই শিটের প্রিন্ট নমুনা শিটের মতো: প্রাথমিক তথ্য (কার্ড নং, পদবী, গ্রেড, যোগদান ও জন্ম তারিখ), প্রতিটি খাতের মাসিক বেতন, মাসের দিন, ছুটির ধরন অনুযায়ী দিন, অনুপস্থিতি, বিলম্ব, ওটি, হাজিরা বোনাস, কর্তন (অগ্রিম, রেভিনিউ স্ট্যাম্প, কর্মচারীর বেতনের খাতের প্রতিটি কর্তনের আলাদা ঘর, অন্যান্য), মোট প্রদেয় মজুরী ও স্বাক্ষর।",
-          "শেষ পাতার নিচে ছয়টি স্বাক্ষরের ঘর থাকে। নতুন ঘরগুলো ভরাতে মাসটি নতুন করে Generate করতে হয়; পুরোনো শিটে সেগুলো ০ দেখায়।",
+          "এই শিটের প্রিন্ট নমুনা শিটের মতো: প্রাথমিক তথ্য (কার্ড নং, পদবী, গ্রেড, যোগদান ও জন্ম তারিখ), প্রতিটি খাতের মাসিক বেতন, মাসের দিন, ছুটির ধরন অনুযায়ী দিন, অনুপস্থিতি, বিলম্ব, ওটি, হাজিরা বোনাস, কর্তন (অগ্রিম, রেভিনিউ স্ট্যাম্প, কর্মচারীর বেতনের খাতের প্রতিটি কর্তনের আলাদা ঘর, অন্যান্য), মোট প্রদেয় মজুরী ও স্বাক্ষর।",
+          "শেষ পাতার নিচে ছয়টি স্বাক্ষরের ঘর থাকে। নতুন ঘরগুলো ভরাতে মাসটি নতুন করে Generate করতে হয়; পুরোনো শিটে সেগুলো ০ দেখায়।",
           "Overtime শিটের প্রিন্টেও (Daily Basis Salary Sheet) কর্মচারীর বেতনের খাতের প্রতিটি কর্তন Loan-এর পরে আলাদা কলামে আসে, প্রতি পাতার ও সর্বমোট যোগফলসহ।"
         ]
       }
@@ -1230,27 +1230,27 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "তৈরি হওয়া উৎসব বোনাসের তালিকা, কত দেওয়া হয়েছে ও কত বাকি। Bonus Title-এ চাপলে বিস্তারিত শিট খোলে।",
+    "intro": "তৈরি হওয়া উৎসব বোনাসের তালিকা, কত দেওয়া হয়েছে ও কত বাকি। Bonus Title-এ চাপলে বিস্তারিত শিট খোলে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ festival.bonus.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ festival.bonus.view permission থাকলে।"] },
       {
         "heading": "তালিকা দেখা",
         "menu": "HRM → Salary Reports → Bonus Reports",
         "steps": [
           "Year নির্বাচন করে Search চাপুন।",
-          "Bonus Title, Month, Employees, Bonus Amount, Paid ও Due দেখা যায়।"
+          "Bonus Title, Month, Employees, Bonus Amount, Paid ও Due দেখা যায়।"
         ]
       },
       {
         "heading": "Update ও Payment",
         "steps": [
-          "সারির Select ▾ থেকে Update বাছলে Update Bonus Sheet পাতা খোলে। প্রতিটি লাইনে Basic Salary দেখা যায়; Bonus % বা Bonus Amount বদলান।",
-          "Select Employee থেকে কাউকে বেছে Add Employee চাপলে তিনি শিটে যোগ হন; Remove দিয়ে কাউকে বাদ দিন। যার বোনাস দেওয়া হয়ে গেছে তাকে বাদ দেওয়া যায় না (A paid row cannot be removed.)।",
-          "Update Bonus চাপলে শিট সেভ হয় — Bonus sheet updated successfully দেখায়।",
+          "সারির Select ▾ থেকে Update বাছলে Update Bonus Sheet পাতা খোলে। প্রতিটি লাইনে Basic Salary দেখা যায়; Bonus % বা Bonus Amount বদলান।",
+          "Select Employee থেকে কাউকে বেছে Add Employee চাপলে তিনি শিটে যোগ হন; Remove দিয়ে কাউকে বাদ দিন। যার বোনাস দেওয়া হয়ে গেছে তাকে বাদ দেওয়া যায় না (A paid row cannot be removed.)।",
+          "Update Bonus চাপলে শিট সেভ হয় — Bonus sheet updated successfully দেখায়।",
           "Select ▾ থেকে Payment বাছলে Bonus Payment পাতা খোলে: যাঁদের দেবেন তাঁদের টিক দিন, Pay Amount-এ বাকিটা বসে থাকে, কম লিখলে আংশিক পরিশোধ। Pay Selected চাপুন।",
           "অ্যাপে বোনাস শিট ছাপা নেই।"
         ],
-        "warning": "প্রতিটি টিক দেওয়া কর্মচারীর Pay Amount ০-এর বেশি এবং বাকির বেশি না হলে তবেই Pay Selected চলে।"
+        "warning": "প্রতিটি টিক দেওয়া কর্মচারীর Pay Amount ০-এর বেশি এবং বাকির বেশি না হলে তবেই Pay Selected চলে।"
       }
     ]
   },
@@ -1260,28 +1260,28 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "বেসিক বেতনের একটি শতাংশ ধরে উৎসব বোনাসের তালিকা তৈরি করা হয়।",
+    "intro": "বেসিক বেতনের একটি শতাংশ ধরে উৎসব বোনাসের তালিকা তৈরি করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ festival.bonus.generate permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ festival.bonus.generate permission থাকলে।"] },
       {
         "heading": "বোনাস তৈরি",
         "menu": "HRM → Salary & Bonus Generate → Bonus Generate",
         "steps": [
           "Bonus % of Basic, Branch ও Bonus Month দিন।",
           "Bonus Title নির্বাচন করুন; Other হলে Custom Bonus Title লিখুন।",
-          "Department (All Department মানে সবাই) ও Designation Level বাছুন — Level বাক্সে এক বা একাধিক স্তরে টিক দেওয়া যায়, কোনোটিতে না দিলে সব স্তর।",
-          "Load Employees চাপুন, উপরে Total Basic Salary, Eligible Employees ও Projected Bonus মিলিয়ে নিন। এরপর Bonus Month, Branch বা Bonus Title বদলালে তালিকা খালি হয়ে যায় — আবার Load Employees চাপুন। Bonus % বদলালে তালিকার Bonus Amount সঙ্গে সঙ্গে নতুন হারে হিসাব হয়।",
+          "Department (All Department মানে সবাই) ও Designation Level বাছুন — Level বাক্সে এক বা একাধিক স্তরে টিক দেওয়া যায়, কোনোটিতে না দিলে সব স্তর।",
+          "Load Employees চাপুন, উপরে Total Basic Salary, Eligible Employees ও Projected Bonus মিলিয়ে নিন। এরপর Bonus Month, Branch বা Bonus Title বদলালে তালিকা খালি হয়ে যায় — আবার Load Employees চাপুন। Bonus % বদলালে তালিকার Bonus Amount সঙ্গে সঙ্গে নতুন হারে হিসাব হয়।",
           "Generate Bonus চাপুন।"
         ]
       },
       {
         "heading": "তালিকা",
         "steps": [
-          "Employee, Basic Salary, Bonus % ও Bonus Amount দেখা যায়; Action থেকে কাউকে বাদ দেওয়া যায়।",
-          "Remove Employee চাপলে কেবল এই তালিকা থেকে বাদ যায়, শিট তৈরি না হওয়া পর্যন্ত কিছু মোছে না।",
-          "Bonus Amount = Basic × Bonus %, পরের ১০ টাকায় উপরের দিকে গোল করা। Generate চাপলে সফটওয়্যার বোনাস মাসের Basic (সেই মাসের বেতনের revision থেকে) ধরে অঙ্কটি আবার হিসাব করে সংরক্ষণ করে — পরের মাস থেকে দেওয়া বেতন বৃদ্ধি এই মাসের বোনাসে ধরা হয় না।"
+          "Employee, Basic Salary, Bonus % ও Bonus Amount দেখা যায়; Action থেকে কাউকে বাদ দেওয়া যায়।",
+          "Remove Employee চাপলে কেবল এই তালিকা থেকে বাদ যায়, শিট তৈরি না হওয়া পর্যন্ত কিছু মোছে না।",
+          "Bonus Amount = Basic × Bonus %, পরের ১০ টাকায় উপরের দিকে গোল করা। Generate চাপলে সফটওয়্যার বোনাস মাসের Basic (সেই মাসের বেতনের revision থেকে) ধরে অঙ্কটি আবার হিসাব করে সংরক্ষণ করে — পরের মাস থেকে দেওয়া বেতন বৃদ্ধি এই মাসের বোনাসে ধরা হয় না।"
         ],
-        "warning": "একই মাস ও একই Bonus Title-এ যাঁর বোনাস আগেই তৈরি হয়েছে, তাঁর জন্য আবার Generate করলে সফটওয়্যার তাঁদের নামসহ থামিয়ে দেয় — কিছুই সংরক্ষণ হয় না।"
+        "warning": "একই মাস ও একই Bonus Title-এ যাঁর বোনাস আগেই তৈরি হয়েছে, তাঁর জন্য আবার Generate করলে সফটওয়্যার তাঁদের নামসহ থামিয়ে দেয় — কিছুই সংরক্ষণ হয় না।"
       }
     ]
   },
@@ -1293,18 +1293,18 @@
       "all"
     ],
     "video": "",
-    "intro": "এক মাসে কোন বিভাগে কত বেতন ও ওভারটাইম খরচ হয়েছে, এক পাতায়।",
+    "intro": "এক মাসে কোন বিভাগে কত বেতন ও ওভারটাইম খরচ হয়েছে, এক পাতায়।",
     "sections": [
       {
         "heading": "রিপোর্ট দেখা",
         "menu": "HRM → Salary Reports → Department Salary Cost",
         "steps": [
           "Branch ও মাস নির্বাচন করুন, Search চাপুন।",
-          "প্রতিটি বিভাগের কর্মচারী সংখ্যা, Total (মোট বেতন), Deduction, Net Salary, Overtime ও Total Cost (মোট বেতন + ওভারটাইম) দেখায়; শেষে সর্বমোট।",
+          "প্রতিটি বিভাগের কর্মচারী সংখ্যা, Total (মোট বেতন), Deduction, Net Salary, Overtime ও Total Cost (মোট বেতন + ওভারটাইম) দেখায়; শেষে সর্বমোট।",
           "যাঁর বিভাগ নেই তাঁরা No Department সারিতে আসেন।",
-          "শুধু বাতিল না হওয়া বেতন শিট ধরা হয়; বিভাগ ধরা হয় কর্মচারীর এখনকার বিভাগ থেকে।",
-          "Print দিয়ে রিপোর্ট ছাপা যায়।",
-          "Print-এর পাশে Font-এ লেখার আকার দেওয়া যায়; খালি রাখলে আগের মাপে ছাপা হয়।"
+          "শুধু বাতিল না হওয়া বেতন শিট ধরা হয়; বিভাগ ধরা হয় কর্মচারীর এখনকার বিভাগ থেকে।",
+          "Print দিয়ে রিপোর্ট ছাপা যায়।",
+          "Print-এর পাশে Font-এ লেখার আকার দেওয়া যায়; খালি রাখলে আগের মাপে ছাপা হয়।"
         ]
       }
     ]
@@ -1317,46 +1317,46 @@
       "all"
     ],
     "video": "",
-    "intro": "শাখার সব কর্মচারীর মাসিক মজুরি এক টানা টেবিলে: প্রাথমিক তথ্য, বেতনের খাত, মাস ও হাজিরা, ওভারটাইম, মোট উপার্জন, কর্তন ও মোট প্রদেয় মজুরী, শেষে সর্বমোট ও স্বাক্ষরের ঘর। সব সংখ্যা শিট খোলার মুহূর্তে সেই মাসের হাজিরা থেকে হিসাব হয়; শুধু দেখলে কিছুই সেভ হয় না।",
+    "intro": "শাখার সব কর্মচারীর মাসিক মজুরি এক টানা টেবিলে: প্রাথমিক তথ্য, বেতনের খাত, মাস ও হাজিরা, ওভারটাইম, মোট উপার্জন, কর্তন ও মোট প্রদেয় মজুরী, শেষে সর্বমোট ও স্বাক্ষরের ঘর। সব সংখ্যা শিট খোলার মুহূর্তে সেই মাসের হাজিরা থেকে হিসাব হয়; শুধু দেখলে কিছুই সেভ হয় না।",
     "sections": [
       {
         "heading": "শিট দেখা",
         "menu": "HRM → Salary Reports → Monthly Wage Sheet",
         "steps": [
           "Branch ও Month নির্বাচন করে রিপোর্ট চালান।",
-          "মোবাইলে মূল কলামগুলো দেখায়: Name, Card No, Designation, Total Salary, Working Days, Present, Absent, OT, Earning, Absence Ded., Advance, Stamp ও Payable; নিচে Total।",
-          "বিভাগ ধরে আলাদা শিট ও ৩০ কলামের পুরো কাগজ ওয়েবে দেখা যায়।"
+          "মোবাইলে মূল কলামগুলো দেখায়: Name, Card No, Designation, Total Salary, Working Days, Present, Absent, OT, Earning, Absence Ded., Advance, Stamp ও Payable; নিচে Total।",
+          "বিভাগ ধরে আলাদা শিট ও ৩০ কলামের পুরো কাগজ ওয়েবে দেখা যায়।"
         ]
       },
       {
-        "heading": "কারা আসেন ও কীভাবে হিসাব হয়",
+        "heading": "কারা আসেন ও কীভাবে হিসাব হয়",
         "steps": [
-          "শাখার চালু কর্মচারী, যাঁর বেতন প্রদেয় (Is Payable?) চালু, ধরন Monthly বা Shift Based, আর যোগদান মাসের শেষ দিনের মধ্যে।",
-          "মোট বেতন = মূল বেতন + বাড়ি ভাড়া + খাদ্য + চিকিৎসা + যাতায়াত। বাড়ি ভাড়ার অঙ্ক না থাকলে মূল বেতনের ৫০% ধরা হয়। মোবাইল বিল যাতায়াতের সঙ্গে যোগ হয়।",
-          "মোট উপার্জন = মোট বেতন × কর্মরত দিন ÷ মাসের দিন + ওটি টাকা + হাজিরা বোনাস, পূর্ণসংখ্যায় গোল। মাসের মাঝে যোগ দিলে যোগদানের দিন থেকে মাসের শেষ পর্যন্ত ধরা হয়।",
+          "শাখার চালু কর্মচারী, যাঁর বেতন প্রদেয় (Is Payable?) চালু, ধরন Monthly বা Shift Based, আর যোগদান মাসের শেষ দিনের মধ্যে।",
+          "মোট বেতন = মূল বেতন + বাড়ি ভাড়া + খাদ্য + চিকিৎসা + যাতায়াত। বাড়ি ভাড়ার অঙ্ক না থাকলে মূল বেতনের ৫০% ধরা হয়। মোবাইল বিল যাতায়াতের সঙ্গে যোগ হয়।",
+          "মোট উপার্জন = মোট বেতন × কর্মরত দিন ÷ মাসের দিন + ওটি টাকা + হাজিরা বোনাস, পূর্ণসংখ্যায় গোল। মাসের মাঝে যোগ দিলে যোগদানের দিন থেকে মাসের শেষ পর্যন্ত ধরা হয়।",
           "অনুপস্থিতি কর্তন = মূল বেতন ÷ ৩০ × অনুপস্থিত দিন (বিনা বেতনের ছুটিসহ)।",
-          "মোট প্রদেয় মজুরী = মোট উপার্জন − অনুপস্থিতি কর্তন − অন্যান্য − অগ্রিম − রেভিনিউ স্ট্যাম্প। এরিয়ার ও ছুটি মজুরী এখন সবসময় শূন্য। উপস্থিতি মজুরী কলাম শুধু দেখানোর জন্য (মূল বেতন − অনুপস্থিতি কর্তন)।",
+          "মোট প্রদেয় মজুরী = মোট উপার্জন − অনুপস্থিতি কর্তন − অন্যান্য − অগ্রিম − রেভিনিউ স্ট্যাম্প। এরিয়ার ও ছুটি মজুরী এখন সবসময় শূন্য। উপস্থিতি মজুরী কলাম শুধু দেখানোর জন্য (মূল বেতন − অনুপস্থিতি কর্তন)।",
           "ওটি ঘণ্টা ও টাকা হাজিরার দিনগুলো থেকে আসে। ওটি হার কর্মচারীর নিজের OT Rate; না থাকলে মাসের শেষ দিনে চালু revision বা কাঠামোর Overtime খাত।",
           "হাজিরা বোনাস তখনই, যখন কর্মচারীর বেতনের খাতে Attendance Bonus আছে, পুরো মাস ধরে কাজে ছিলেন, আর মাসে অনুপস্থিতি, দেরি, আগে প্রস্থান ও অর্ধদিবস একটিও নেই।",
-          "অগ্রিম আসে কর্মচারীর ঋণের বকেয়া থেকে, বেতনে যতটুকু কুলায় ততটুকু।",
+          "অগ্রিম আসে কর্মচারীর ঋণের বকেয়া থেকে, বেতনে যতটুকু কুলায় ততটুকু।",
           "রেভিনিউ স্ট্যাম্প আসে বেতনের খাত revenue_stamp চালু থাকলে তার নির্ধারিত অঙ্ক থেকে।",
-          "যে টাকার ঘরে শূন্য, সেখানে - দেখায়।"
+          "যে টাকার ঘরে শূন্য, সেখানে - দেখায়।"
         ]
       },
       {
         "heading": "হলুদ ও নীল বার্তা",
         "steps": [
-          "মাসে কারো কোনো হাজিরা না থাকলে \"এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি\" দেখায়; হাজিরা দেওয়ার পর আবার Search করুন।",
-          "হাজিরা মাসের শেষ দিন পর্যন্ত না তোলা হলে বার্তায় লেখা থাকে কোন তারিখ পর্যন্ত তোলা; বাকি দিনগুলো গোনা হয়নি।",
-          "ছুটি নয় এমন কোনো দিনের হাজিরা এন্ট্রিই না থাকলে সেই দিন অনুপস্থিত ধরে কাটা হয়। হলুদ বার্তায় কত জনের মোট কত দিন দেখায়; চাপলে প্রত্যেকের নাম, দিন ও তারিখ খোলে।",
-          "এই মাসের বেতন এখনো Salary Generate-এর ভাউচারে না উঠলে নীল বার্তায় শিটের মোট প্রদেয় দেখায়।"
+          "মাসে কারো কোনো হাজিরা না থাকলে \"এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি\" দেখায়; হাজিরা দেওয়ার পর আবার Search করুন।",
+          "হাজিরা মাসের শেষ দিন পর্যন্ত না তোলা হলে বার্তায় লেখা থাকে কোন তারিখ পর্যন্ত তোলা; বাকি দিনগুলো গোনা হয়নি।",
+          "ছুটি নয় এমন কোনো দিনের হাজিরা এন্ট্রিই না থাকলে সেই দিন অনুপস্থিত ধরে কাটা হয়। হলুদ বার্তায় কত জনের মোট কত দিন দেখায়; চাপলে প্রত্যেকের নাম, দিন ও তারিখ খোলে।",
+          "এই মাসের বেতন এখনো Salary Generate-এর ভাউচারে না উঠলে নীল বার্তায় শিটের মোট প্রদেয় দেখায়।"
         ]
       },
       {
         "heading": "আগের মাসের তুলনা",
         "steps": [
-          "আগের মাসেরও শিট থাকলে টেবিলের উপরে তুলনার প্যানেল আসে: দুই মাসের মোট প্রদেয় ও পার্থক্য।",
-          "যাঁর মোট প্রদেয় আগের মাসের তুলনায় ২০% বা বেশি বদলেছে, তাঁর নাম, দুই মাসের অঙ্ক ও পার্থক্য তালিকায় আসে; কমলে লাল, বাড়লে সবুজ।",
+          "আগের মাসেরও শিট থাকলে টেবিলের উপরে তুলনার প্যানেল আসে: দুই মাসের মোট প্রদেয় ও পার্থক্য।",
+          "যাঁর মোট প্রদেয় আগের মাসের তুলনায় ২০% বা বেশি বদলেছে, তাঁর নাম, দুই মাসের অঙ্ক ও পার্থক্য তালিকায় আসে; কমলে লাল, বাড়লে সবুজ।",
           "গত মাসে শিটে ছিলেন না এমন নতুন কর্মী, আর এ মাসে শিটে নেই এমন কর্মীর নামও আসে।",
           "দেখার মতো কিছু না থাকলে প্যানেল বন্ধ থাকে, লেখা থাকে \"কোনো অস্বাভাবিক পরিবর্তন নেই\"।"
         ]
@@ -1364,32 +1364,32 @@
       {
         "heading": "লক ও ভাউচার",
         "steps": [
-          "শিটে কর্মচারী থাকলে \"এই মাসের শিট লক করুন\" চাপুন, নিশ্চিত করুন। লক করলে সেই মুহূর্তের শিট কপি হয়ে থাকে; পরে হাজিরা বা বেতন বদলালেও শিট ওই কপিই দেখায়।",
-          "লক থাকলে উপরে কে, কখন লক করেছেন দেখায়। লক করার পর হিসাব বদলে থাকলে লাল বার্তায় লক করা ও এখনকার মোট প্রদেয় পাশাপাশি দেখায়; নতুন হিসাব চাইলে লক খুলে আবার লক করুন।",
-          "\"লক খুলুন\" দেখা যায় যিনি লক করেছেন তাঁর বা Super Administrator, Administrator ও DBA-র কাছে; ভাউচার তৈরি হয়ে গেলে দেখায় না।",
-          "লক করা শিটে \"বেতনের ভাউচার তৈরি করুন\" চাপলে লক করা অঙ্ক হুবহু দিয়ে বেতনের ভাউচার তৈরি হয়। তৈরি হলে ভাউচার নম্বর দেখায়; ভাউচার বাতিল হলে তাও লেখা থাকে।",
-          "ভাউচার বাতিল করার পর আবার \"বেতনের ভাউচার তৈরি করুন\" চাপা যায়, অথবা লক খোলা যায়।",
+          "শিটে কর্মচারী থাকলে \"এই মাসের শিট লক করুন\" চাপুন, নিশ্চিত করুন। লক করলে সেই মুহূর্তের শিট কপি হয়ে থাকে; পরে হাজিরা বা বেতন বদলালেও শিট ওই কপিই দেখায়।",
+          "লক থাকলে উপরে কে, কখন লক করেছেন দেখায়। লক করার পর হিসাব বদলে থাকলে লাল বার্তায় লক করা ও এখনকার মোট প্রদেয় পাশাপাশি দেখায়; নতুন হিসাব চাইলে লক খুলে আবার লক করুন।",
+          "\"লক খুলুন\" দেখা যায় যিনি লক করেছেন তাঁর বা Super Administrator, Administrator ও DBA-র কাছে; ভাউচার তৈরি হয়ে গেলে দেখায় না।",
+          "লক করা শিটে \"বেতনের ভাউচার তৈরি করুন\" চাপলে লক করা অঙ্ক হুবহু দিয়ে বেতনের ভাউচার তৈরি হয়। তৈরি হলে ভাউচার নম্বর দেখায়; ভাউচার বাতিল হলে তাও লেখা থাকে।",
+          "ভাউচার বাতিল করার পর আবার \"বেতনের ভাউচার তৈরি করুন\" চাপা যায়, অথবা লক খোলা যায়।",
           "লক, লক খোলা ও ভাউচারের বাটন দেখতে Salary Generate-এর অনুমতি লাগে।",
-          "ওই মাসে এই কর্মচারীদের আগেই Salary Generate হয়ে থাকলে ভাউচার তৈরি হয় না।"
+          "ওই মাসে এই কর্মচারীদের আগেই Salary Generate হয়ে থাকলে ভাউচার তৈরি হয় না।"
         ],
-        "warning": "ভাউচার তৈরি হলে এই মাসের লক আর খোলা যায় না; আগে ভাউচার বাতিল করতে হয়। ভাউচার হলে ওই কর্মচারীদের সেই মাসের বেতন শিট তৈরি হয়ে যায়, তাই সেই মাসের হাজিরাও আর বদলানো যায় না।"
+        "warning": "ভাউচার তৈরি হলে এই মাসের লক আর খোলা যায় না; আগে ভাউচার বাতিল করতে হয়। ভাউচার হলে ওই কর্মচারীদের সেই মাসের বেতন শিট তৈরি হয়ে যায়, তাই সেই মাসের হাজিরাও আর বদলানো যায় না।"
       },
       {
         "heading": "শিট ও ভাউচার মেলানো",
         "steps": [
-          "বেতন ভাউচারে উঠে থাকলে শিটের মোট প্রদেয় আর ভাউচারে তোলা টাকা পাশাপাশি দেখায়।",
-          "মিললে সবুজ বার্তায় \"মিলেছে\"।",
-          "না মিললে লাল বার্তায় পার্থক্য, কত জন ভাউচারে নেই আর কত জনের টাকা আলাদা; চাপলে কর্মী, শিট, ভাউচার ও পার্থক্যের তালিকা খোলে।"
+          "বেতন ভাউচারে উঠে থাকলে শিটের মোট প্রদেয় আর ভাউচারে তোলা টাকা পাশাপাশি দেখায়।",
+          "মিললে সবুজ বার্তায় \"মিলেছে\"।",
+          "না মিললে লাল বার্তায় পার্থক্য, কত জন ভাউচারে নেই আর কত জনের টাকা আলাদা; চাপলে কর্মী, শিট, ভাউচার ও পার্থক্যের তালিকা খোলে।"
         ]
       },
       {
         "heading": "Print, PDF ও Excel",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
-          "Search-এর পাশের দুই ঘরে প্রতি পাতায় সারি ও লেখার আকার দিন। ফাঁকা রাখলে Paper Layout-এ কাগজের মান চলে (শুরুতে পাতায় ৬ জন, লেখার আকার ৯)। ঘর দুটি শুধু ছাপার জন্য।",
-          "Print চাপলে ছাপা কপি পাতায় ভাগ হয়: প্রতি পাতায় শিরোনাম, কোম্পানির তথ্য ও কলামের নাম, শেষে সর্বমোট ও স্বাক্ষরের ঘর।",
-          "Department-wise বাছলে প্রতিটি বিভাগ নতুন পাতা থেকে ছাপে, শেষ পাতায় বিভাগভিত্তিক সারাংশ।",
-          "PDF চাপলে ছাপা কপিই PDF ফাইলে নামে, প্রিন্টের ডায়ালগ ছাড়া। পাতাগুলো ছবি হিসেবে থাকে, তাই লেখা বাছাই করা যায় না।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "Search-এর পাশের দুই ঘরে প্রতি পাতায় সারি ও লেখার আকার দিন। ফাঁকা রাখলে Paper Layout-এ কাগজের মান চলে (শুরুতে পাতায় ৬ জন, লেখার আকার ৯)। ঘর দুটি শুধু ছাপার জন্য।",
+          "Print চাপলে ছাপা কপি পাতায় ভাগ হয়: প্রতি পাতায় শিরোনাম, কোম্পানির তথ্য ও কলামের নাম, শেষে সর্বমোট ও স্বাক্ষরের ঘর।",
+          "Department-wise বাছলে প্রতিটি বিভাগ নতুন পাতা থেকে ছাপে, শেষ পাতায় বিভাগভিত্তিক সারাংশ।",
+          "PDF চাপলে ছাপা কপিই PDF ফাইলে নামে, প্রিন্টের ডায়ালগ ছাড়া। পাতাগুলো ছবি হিসেবে থাকে, তাই লেখা বাছাই করা যায় না।",
           "Excel চাপলে শিট Excel ফাইলে নামে: প্রথমে ক্রমিক, শেষে \"মোট N জন\" সারি। Department-wise হলে প্রতি বিভাগের আলাদা শিট, আর শেষে \"সারাংশ\" শিট।",
           "শিটে কর্মচারী না থাকলে Print, PDF ও Excel বন্ধ থাকে।"
         ]
@@ -1398,16 +1398,16 @@
         "heading": "নকশা বদল",
         "menu": "Settings → Paper Layout",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
-          "কাগজ \"মাসিক বেতন শীট\" বেছে লেখার আকার, প্রতি পাতায় সারি, কলাম, Total সারির লেবেল ও স্বাক্ষরের ঘর বদলান।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "কাগজ \"মাসিক বেতন শীট\" বেছে লেখার আকার, প্রতি পাতায় সারি, কলাম, Total সারির লেবেল ও স্বাক্ষরের ঘর বদলান।",
           "বিভাগভিত্তিক সারাংশের পাতার জন্য কাগজ \"মাসিক মজুরি সারাংশ\"।",
-          "Save করার পর শিটে আবার Search চাপুন; শাখার Save করা নকশা দিয়েই পর্দা ও ছাপা দুটোই হয়।"
+          "Save করার পর শিটে আবার Search চাপুন; শাখার Save করা নকশা দিয়েই পর্দা ও ছাপা দুটোই হয়।"
         ]
       },
       {
         "heading": "কারা দেখতে পান",
         "steps": [
-          "Role-এ Salary Sheet View অনুমতি থাকলে Salary Reports-এর ভেতরে Monthly Wage Sheet ট্যাব দেখা যায়।"
+          "Role-এ Salary Sheet View অনুমতি থাকলে Salary Reports-এর ভেতরে Monthly Wage Sheet ট্যাব দেখা যায়।"
         ]
       }
     ]

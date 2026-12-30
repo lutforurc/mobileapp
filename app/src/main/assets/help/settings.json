@@ -5,23 +5,23 @@
     "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "চালান, অর্ডার, কোটেশন, হোটেল রিসিভ ও বিলের কাগজে কোন অংশ কোথায় বসবে তা সাজানো হয়।",
+    "intro": "চালান, অর্ডার, কোটেশন, হোটেল রিসিভ ও বিলের কাগজে কোন অংশ কোথায় বসবে তা সাজানো হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ print.template.view permission থাকলে।"] },
-      { "heading": "নকশা সাজানো", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["উপরের Paper তালিকায় কাগজগুলো নাম অনুযায়ী A–Z সাজানো; ঘরে নামের অংশ লিখলেই মিলে যাওয়া কাগজ খুঁজে পাবেন (যেমন challan লিখলে Delivery Challan)। প্রতিটি নামের বাম পাশে কাগজের ধরন বোঝাতে একটি রঙিন আইকন থাকে — চালানে ট্রাক, লেজারে খাতা, স্টকে গুদাম।", "মাঝের অংশে যে অংশ নির্বাচন করেছেন তার সেটিংস, ডানে নমুনা (What it will look like)। নমুনার উপরের চোখের বোতামে নমুনা লুকালে মাঝের অংশ চওড়া হয়, Show preview চাপলে আবার আসে। ⤢ বোতামে নমুনা পুরো আকারে দেখা যায় (Esc বা ✕ চাপলে বন্ধ)। নমুনার বাঁ কিনারের দাগ টেনে নমুনা, আর Parts of the paper-এর ডান কিনারের দাগ টেনে অংশের তালিকা ছোট-বড় করা যায়; মাঝের সেটিংস বাকি জায়গা নেয়। দাগে দুবার চাপলে আগের মাপে ফেরে। Product Table-এর প্রতিটি কলাম এক লাইনে থাকে; ডানের সেটিংস চিহ্ন চাপলে সেই কলামের Vertical align, Under it ও Group heading খোলে।", "Branch, Paper, Start from, Text size ও Rows per page নির্বাচন করুন।", "কোম্পানিতে বাংলা চালু থাকলে Print language-এ English বা বাংলা নির্বাচন করুন — বাংলা বাছলে গ্রাহক ও পণ্যের বাংলা নাম ছাপায় আসে (যার বাংলা নাম নেই তার ইংরেজি নামই থাকে)।", "Parts of the paper থেকে অংশ যোগ করুন; বাঁ প্যানেলে সেটিংস, মাঝে ব্যান্ড, ডানে What it will look like দেখুন।", "Left margin, Right margin, Print sideways, Half page ও Print the page foot ঠিক করুন।", "Name of this layout লিখে Save; Test Print দিয়ে পরীক্ষা করুন।"] },
-      { "heading": "বেতন শিট", "steps": ["Paper-এ বেতন শিট নির্বাচন করুন; Start from-এ Salary Sheet (Bangla) নিলে সব শিরোনাম বাংলায় তৈরি থাকে, ইংরেজির জন্য Standard Salary Sheet। সাজিয়ে Save করুন।", "Name and Designation কলামটি Own format: এর ঘরে প্রতি লাইনে একটি তথ্য — যেমন নাম, পদবী, কার্ড নম্বর — একটার নিচে আরেকটা ছাপে। প্রয়োজনমতো লাইন যোগ বা মুছুন।", "তালিকায় নেই এমন বেতন-খাতও খাতের কোড দিয়ে বসানো যায়, যেমন {mobile_bill}।", "কলামের Group heading-এ একই লেখা দিলে পাশাপাশি কলামগুলোর উপরে একটি যৌথ শিরোনাম বসে, যেমন কর্তন। Vertical heading চালু করলে কলামের নাম ৯০° ঘুরে খাড়া ছাপে। Vertical text চালু করলে কলামের ভেতরের লেখা ও মোটও খাড়া ছাপে।", "Salary Sheet স্ক্রিনের Print এই নকশায় ছাপে; নকশা না থাকলে আগের ছাপাই থাকে। ওভারটাইম শিট আগের মতোই ছাপে।"] },
-      { "heading": "কোটেশন", "menu": "Quotation → Print Designer", "steps": ["Paper-এ Quotation নির্বাচন করুন; Start from-এ Standard Quotation নিলে প্যাড, পণ্যের তালিকা (রেট, ডিসকাউন্ট, ভ্যাট %), মোট, কথায় টাকা, শর্তাবলি এবং Prepared by ও Authorised signature তৈরি থাকে।", "সাজিয়ে Save করুন — কোটেশনের তালিকা বা বিস্তারিত পাতার প্রিন্ট বোতাম এই নকশায় ছাপে; নকশা সেভ না থাকলে Standard Quotation ছাপে।"] },
-      { "heading": "পণ্যের রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Product Statement, Product Ledger, Godown Stock, IMEI Stock, Date-wise In/Out বা Category-wise In/Out নির্বাচন করুন; Start from-এ Standard নকশা নিলে সেই রিপোর্টের আগের ছাপার কলাম, শিরোনাম ও মোটের সারি তৈরি থাকে।", "Product কলামে Own format দিয়ে পণ্যের নাম, কোড, ক্যাটাগরি, একক নিজের মতো লেখা যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়। Date-wise In/Out-এর একদিনের বিস্তারিত প্রিন্ট আগের মতোই থাকে।"] },
-      { "heading": "বিক্রয় ও ফেরতের রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Customer Sales, Sales Summary, Sales Referrer, Return Ledger বা Tiles Purchase নির্বাচন করুন; Start from-এ Standard নকশা নিলে সেই রিপোর্টের আগের ছাপার কলাম, শিরোনাম ও মোটের সারি তৈরি থাকে।", "Customer Sales-এ গ্রাহক ও ইনভয়েস শিরোনামের সারি হিসেবে আসে, শিরোনামেই তার Qty ও Amount লেখা থাকে। Tiles Purchase-এ প্রতিটি ইনভয়েস শিরোনামের সারি; ইনভয়েসের আলাদা Total সারি এই নকশায় নেই, নিচের সারিতে সর্বমোট আসে।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "কাস্টমার তালিকা", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Customer List নির্বাচন করুন; Start from-এ Standard Customer List নিলে প্যাড, শিরোনাম, ফিল্টারের লাইন এবং SL, Name, Address, Ledger Page, Mobile ও Balance কলাম তৈরি থাকে; National ID ও Opening কলামও যোগ করা যায়। নিচের Grand Total সারিতে Balance-এর যোগফল আসে।", "সাজিয়ে Save করুন — কাস্টমার তালিকার Print ফিল্টার করা সব সারি এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "হিসাবের বিবরণী", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance, Trial Balance Details, Profit & Loss Account, Balance Sheet বা Cash Flow Statement নির্বাচন করুন; Start from-এ Standard নকশা নিলে আগের প্রিন্টের শিরোনাম, কলাম, অংশের শিরোনাম, ভেতরে সরানো সারি, মোটা অক্ষরে উপ-মোট ও মোট এবং নোট তৈরি থাকে। Balance Sheet-এ Worksheet ও Statement দুটি নকশা আছে।", "Opening / Movement / Closing-এর মতো কয়েকটি কলামের ওপরের শিরোনাম কলামের Group heading দিয়ে বদলানো যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "নগদ / ব্যাংক গ্রহণ ভাউচার", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Cash / Bank Received Voucher নির্বাচন করুন; Start from-এ Standard Received Voucher নিলে প্যাড, শিরোনাম, Voucher No ও Date, Head of Account ও Amount-এর টেবিল, Total Amount, Taka in Word এবং Received By, Prepared by ও Approved By-এর স্বাক্ষর তৈরি থাকে।", "শিরোনাম নিজে থেকে নগদ বা ব্যাংক অনুযায়ী Cash Credit (Received) Voucher বা Bank Credit (Received) Voucher লেখে। Head of Account ঘরে নামের নিচে ঠিকানা, মোবাইল ও মন্তব্য আসে; চাইলে এগুলোর আলাদা কলামও নেওয়া যায়।", "সাজিয়ে Save করুন — ভাউচারের Print (লেজার বা ভাউচার তালিকা থেকে) এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "বাকি ডেলিভারি রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Pending Deliveries Report নির্বাচন করুন; Start from-এ Standard Pending Deliveries Report নিলে প্যাড, শিরোনাম, Report Date ও Filter লাইন এবং SL, Order No. & Date, Order For, Product, Order Qty, Delivered Qty, Remaining Qty, Rate ও Remaining Amount কলাম তৈরি থাকে।", "প্রতিটি পণ্য আলাদা সারিতে আসে; অর্ডারের নম্বর, তারিখ ও পার্টি শুধু প্রথম সারিতে লেখা থাকে। অর্ডারে একাধিক পণ্য থাকলে পণ্যের আগে 1, 2, 3 নম্বর বসে। প্রতি অর্ডারের আলাদা Total সারি এই নকশায় নেই; নিচের In Total সারিতে চারটি সংখ্যার যোগফল আসে।", "সাজিয়ে Save করুন — Pending Deliveries স্ক্রিনের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "শাখা, সংযুক্ত সদস্য ও সমিতির রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Branch Transfer (Issue) Report, Branch Receive Report, Branch Stock Report, Connected Member বা Somity Monthly Report নির্বাচন করুন; Start from-এ Standard … নিলে রিপোর্টের আগের প্রিন্টের মতো শিরোনাম, কলাম ও Total সারি তৈরি থাকে।", "Branch Stock-এ শাখার কলাম ৮টি পর্যন্ত; কলামের মাথায় শাখার নাম নিজে বসে। Category, Brand, Unit বা Month কলামও যোগ করা যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Delivery History নির্বাচন করুন; Start from-এ Standard Delivery History নিলে প্যাড, শিরোনাম, Order No, Order Date, Order For, Type, Product, Order Qty, Contract Qty, Delivered, Remaining ও Deliveries লাইন এবং SL. NO., CHALLAN NO. & DATE, VEHICLE / REMARKS, DELIVERY QTY, RATE, AMOUNT, FREIGHT ও DUE AMOUNT কলাম তৈরি থাকে।", "যেকোনো লাইন বা কলাম লুকানো, সরানো বা নতুন করে যোগ করা যায়; Challan Date ও Remarks আলাদা কলামেও বসানো যায়। নিচের Total সারিতে Delivery Qty, Amount ও Freight-এর যোগফল আসে; Due Amount চলতি বাকি, তাই এর যোগফল হয় না।", "সাজিয়ে Save করুন — Orders → Delivery History-র Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "এলাকার রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Area-wise Balance, Somity-wise Collection বা Collection Date নির্বাচন করুন; Start from-এ Standard … নিলে আগের প্রিন্টের মতো শিরোনাম, তারিখের লাইন, কলাম ও Total সারি তৈরি থাকে।", "সমিতির নাম বাংলা নামসহ এক ঘরে আসে; চাইলে Somity ও Somity (Bangla) আলাদা কলাম হিসেবেও নেওয়া যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে (Rows ও Font স্ক্রিনের বক্স থেকে নেয়); সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
-      { "heading": "অর্ডার: একাধিক পণ্য", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Order নির্বাচন করুন; Start from-এ Several Products নিলে টাইলস-স্যানিটারির মতো একাধিক পণ্যের অর্ডারের কাগজ তৈরি থাকে।", "উপরে চারটি বক্সে Order, Delivered, Received ও Due। এটি Totals অংশ, যার Arrangement-এ Boxes side by side বেছে নেওয়া আছে; যেকোনো Totals অংশে এটি বেছে নেওয়া যায়।", "এরপর Order Items অংশ: প্রতিটি পণ্যের Unit, Order, Delivered, Remaining, Rate ও Amount। কলামের ক্রম, চওড়া, সারিবিন্যাস ও নাম বদলানো যায়; অংশটি শুধু প্রথম পাতায় ছাপে।", "Order Items-এর কলাম লাল মুছে ফেলার বোতামে বাদ দেওয়া যায়, নিচের + Add a column থেকে আবার যোগ করা যায়। পাশাপাশি কয়েকটি কলামের Group heading-এ একই লেখা দিলে তাদের উপরে একটি সাধারণ শিরোনাম ছাপে।", "নিজের নকশায় যোগ করতে + Add a part থেকে Order Items নিন; এটি শুধু Order কাগজে পাওয়া যায়।", "নিচের ইনভয়েস তালিকায় Quantity ও Rate-এর বদলে Items কলাম (ইনভয়েসে কয়টি পণ্য) রাখা যায়।", "Order কাগজের Product Table-এ Draw a border around it চালু থাকলে প্রতিটি ঘরে পূর্ণ বর্ডার; বন্ধ থাকলে Order Items-এর মতো প্রতিটি সারির নিচে হালকা একক দাগ।", "Order Items-এর পরে কোনো ফাঁকা জায়গা থাকে না; ফাঁকা চাইলে + Add a part থেকে Blank Space যোগ করুন।"] },
-      { "heading": "সতর্কতা", "warning": "শুধু 'prints' চিহ্নিত নকশাই প্রিন্টারে যায়। কিছু না থাকলে built-in নকশা ছাপে। উপরে-নিচের মার্জিন সব রিপোর্টের জন্য এক — আলাদা করতে Blank Space অংশ বসান।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ print.template.view permission থাকলে।"] },
+      { "heading": "নকশা সাজানো", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["উপরের Paper তালিকায় কাগজগুলো নাম অনুযায়ী A–Z সাজানো; ঘরে নামের অংশ লিখলেই মিলে যাওয়া কাগজ খুঁজে পাবেন (যেমন challan লিখলে Delivery Challan)। প্রতিটি নামের বাম পাশে কাগজের ধরন বোঝাতে একটি রঙিন আইকন থাকে — চালানে ট্রাক, লেজারে খাতা, স্টকে গুদাম।", "মাঝের অংশে যে অংশ নির্বাচন করেছেন তার সেটিংস, ডানে নমুনা (What it will look like)। নমুনার উপরের চোখের বোতামে নমুনা লুকালে মাঝের অংশ চওড়া হয়, Show preview চাপলে আবার আসে। ⤢ বোতামে নমুনা পুরো আকারে দেখা যায় (Esc বা ✕ চাপলে বন্ধ)। নমুনার বাঁ কিনারের দাগ টেনে নমুনা, আর Parts of the paper-এর ডান কিনারের দাগ টেনে অংশের তালিকা ছোট-বড় করা যায়; মাঝের সেটিংস বাকি জায়গা নেয়। দাগে দুবার চাপলে আগের মাপে ফেরে। Product Table-এর প্রতিটি কলাম এক লাইনে থাকে; ডানের সেটিংস চিহ্ন চাপলে সেই কলামের Vertical align, Under it ও Group heading খোলে।", "Branch, Paper, Start from, Text size ও Rows per page নির্বাচন করুন।", "কোম্পানিতে বাংলা চালু থাকলে Print language-এ English বা বাংলা নির্বাচন করুন — বাংলা বাছলে গ্রাহক ও পণ্যের বাংলা নাম ছাপায় আসে (যার বাংলা নাম নেই তার ইংরেজি নামই থাকে)।", "Parts of the paper থেকে অংশ যোগ করুন; বাঁ প্যানেলে সেটিংস, মাঝে ব্যান্ড, ডানে What it will look like দেখুন।", "Left margin, Right margin, Print sideways, Half page ও Print the page foot ঠিক করুন।", "Name of this layout লিখে Save; Test Print দিয়ে পরীক্ষা করুন।"] },
+      { "heading": "বেতন শিট", "steps": ["Paper-এ বেতন শিট নির্বাচন করুন; Start from-এ Salary Sheet (Bangla) নিলে সব শিরোনাম বাংলায় তৈরি থাকে, ইংরেজির জন্য Standard Salary Sheet। সাজিয়ে Save করুন।", "Name and Designation কলামটি Own format: এর ঘরে প্রতি লাইনে একটি তথ্য — যেমন নাম, পদবী, কার্ড নম্বর — একটার নিচে আরেকটা ছাপে। প্রয়োজনমতো লাইন যোগ বা মুছুন।", "তালিকায় নেই এমন বেতন-খাতও খাতের কোড দিয়ে বসানো যায়, যেমন {mobile_bill}।", "কলামের Group heading-এ একই লেখা দিলে পাশাপাশি কলামগুলোর উপরে একটি যৌথ শিরোনাম বসে, যেমন কর্তন। Vertical heading চালু করলে কলামের নাম ৯০° ঘুরে খাড়া ছাপে। Vertical text চালু করলে কলামের ভেতরের লেখা ও মোটও খাড়া ছাপে।", "Salary Sheet স্ক্রিনের Print এই নকশায় ছাপে; নকশা না থাকলে আগের ছাপাই থাকে। ওভারটাইম শিট আগের মতোই ছাপে।"] },
+      { "heading": "কোটেশন", "menu": "Quotation → Print Designer", "steps": ["Paper-এ Quotation নির্বাচন করুন; Start from-এ Standard Quotation নিলে প্যাড, পণ্যের তালিকা (রেট, ডিসকাউন্ট, ভ্যাট %), মোট, কথায় টাকা, শর্তাবলি এবং Prepared by ও Authorised signature তৈরি থাকে।", "সাজিয়ে Save করুন — কোটেশনের তালিকা বা বিস্তারিত পাতার প্রিন্ট বোতাম এই নকশায় ছাপে; নকশা সেভ না থাকলে Standard Quotation ছাপে।"] },
+      { "heading": "পণ্যের রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Product Statement, Product Ledger, Godown Stock, IMEI Stock, Date-wise In/Out বা Category-wise In/Out নির্বাচন করুন; Start from-এ Standard নকশা নিলে সেই রিপোর্টের আগের ছাপার কলাম, শিরোনাম ও মোটের সারি তৈরি থাকে।", "Product কলামে Own format দিয়ে পণ্যের নাম, কোড, ক্যাটাগরি, একক নিজের মতো লেখা যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়। Date-wise In/Out-এর একদিনের বিস্তারিত প্রিন্ট আগের মতোই থাকে।"] },
+      { "heading": "বিক্রয় ও ফেরতের রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Customer Sales, Sales Summary, Sales Referrer, Return Ledger বা Tiles Purchase নির্বাচন করুন; Start from-এ Standard নকশা নিলে সেই রিপোর্টের আগের ছাপার কলাম, শিরোনাম ও মোটের সারি তৈরি থাকে।", "Customer Sales-এ গ্রাহক ও ইনভয়েস শিরোনামের সারি হিসেবে আসে, শিরোনামেই তার Qty ও Amount লেখা থাকে। Tiles Purchase-এ প্রতিটি ইনভয়েস শিরোনামের সারি; ইনভয়েসের আলাদা Total সারি এই নকশায় নেই, নিচের সারিতে সর্বমোট আসে।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "কাস্টমার তালিকা", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Customer List নির্বাচন করুন; Start from-এ Standard Customer List নিলে প্যাড, শিরোনাম, ফিল্টারের লাইন এবং SL, Name, Address, Ledger Page, Mobile ও Balance কলাম তৈরি থাকে; National ID ও Opening কলামও যোগ করা যায়। নিচের Grand Total সারিতে Balance-এর যোগফল আসে।", "সাজিয়ে Save করুন — কাস্টমার তালিকার Print ফিল্টার করা সব সারি এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "হিসাবের বিবরণী", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Trial Balance, Trial Balance Details, Profit & Loss Account, Balance Sheet বা Cash Flow Statement নির্বাচন করুন; Start from-এ Standard নকশা নিলে আগের প্রিন্টের শিরোনাম, কলাম, অংশের শিরোনাম, ভেতরে সরানো সারি, মোটা অক্ষরে উপ-মোট ও মোট এবং নোট তৈরি থাকে। Balance Sheet-এ Worksheet ও Statement দুটি নকশা আছে।", "Opening / Movement / Closing-এর মতো কয়েকটি কলামের ওপরের শিরোনাম কলামের Group heading দিয়ে বদলানো যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "নগদ / ব্যাংক গ্রহণ ভাউচার", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Cash / Bank Received Voucher নির্বাচন করুন; Start from-এ Standard Received Voucher নিলে প্যাড, শিরোনাম, Voucher No ও Date, Head of Account ও Amount-এর টেবিল, Total Amount, Taka in Word এবং Received By, Prepared by ও Approved By-এর স্বাক্ষর তৈরি থাকে।", "শিরোনাম নিজে থেকে নগদ বা ব্যাংক অনুযায়ী Cash Credit (Received) Voucher বা Bank Credit (Received) Voucher লেখে। Head of Account ঘরে নামের নিচে ঠিকানা, মোবাইল ও মন্তব্য আসে; চাইলে এগুলোর আলাদা কলামও নেওয়া যায়।", "সাজিয়ে Save করুন — ভাউচারের Print (লেজার বা ভাউচার তালিকা থেকে) এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "বাকি ডেলিভারি রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Pending Deliveries Report নির্বাচন করুন; Start from-এ Standard Pending Deliveries Report নিলে প্যাড, শিরোনাম, Report Date ও Filter লাইন এবং SL, Order No. & Date, Order For, Product, Order Qty, Delivered Qty, Remaining Qty, Rate ও Remaining Amount কলাম তৈরি থাকে।", "প্রতিটি পণ্য আলাদা সারিতে আসে; অর্ডারের নম্বর, তারিখ ও পার্টি শুধু প্রথম সারিতে লেখা থাকে। অর্ডারে একাধিক পণ্য থাকলে পণ্যের আগে 1, 2, 3 নম্বর বসে। প্রতি অর্ডারের আলাদা Total সারি এই নকশায় নেই; নিচের In Total সারিতে চারটি সংখ্যার যোগফল আসে।", "সাজিয়ে Save করুন — Pending Deliveries স্ক্রিনের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "শাখা, সংযুক্ত সদস্য ও সমিতির রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Branch Transfer (Issue) Report, Branch Receive Report, Branch Stock Report, Connected Member বা Somity Monthly Report নির্বাচন করুন; Start from-এ Standard … নিলে রিপোর্টের আগের প্রিন্টের মতো শিরোনাম, কলাম ও Total সারি তৈরি থাকে।", "Branch Stock-এ শাখার কলাম ৮টি পর্যন্ত; কলামের মাথায় শাখার নাম নিজে বসে। Category, Brand, Unit বা Month কলামও যোগ করা যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Delivery History নির্বাচন করুন; Start from-এ Standard Delivery History নিলে প্যাড, শিরোনাম, Order No, Order Date, Order For, Type, Product, Order Qty, Contract Qty, Delivered, Remaining ও Deliveries লাইন এবং SL. NO., CHALLAN NO. & DATE, VEHICLE / REMARKS, DELIVERY QTY, RATE, AMOUNT, FREIGHT ও DUE AMOUNT কলাম তৈরি থাকে।", "যেকোনো লাইন বা কলাম লুকানো, সরানো বা নতুন করে যোগ করা যায়; Challan Date ও Remarks আলাদা কলামেও বসানো যায়। নিচের Total সারিতে Delivery Qty, Amount ও Freight-এর যোগফল আসে; Due Amount চলতি বাকি, তাই এর যোগফল হয় না।", "সাজিয়ে Save করুন — Orders → Delivery History-র Print এই নকশায় ছাপে; সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "এলাকার রিপোর্ট", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Area-wise Balance, Somity-wise Collection বা Collection Date নির্বাচন করুন; Start from-এ Standard … নিলে আগের প্রিন্টের মতো শিরোনাম, তারিখের লাইন, কলাম ও Total সারি তৈরি থাকে।", "সমিতির নাম বাংলা নামসহ এক ঘরে আসে; চাইলে Somity ও Somity (Bangla) আলাদা কলাম হিসেবেও নেওয়া যায়।", "সাজিয়ে Save করুন — রিপোর্টের Print এই নকশায় ছাপে (Rows ও Font স্ক্রিনের বক্স থেকে নেয়); সেভ করা নকশা না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "অর্ডার: একাধিক পণ্য", "menu": "Admin → Company & Branch → Paper Layout", "steps": ["Paper-এ Order নির্বাচন করুন; Start from-এ Several Products নিলে টাইলস-স্যানিটারির মতো একাধিক পণ্যের অর্ডারের কাগজ তৈরি থাকে।", "উপরে চারটি বক্সে Order, Delivered, Received ও Due। এটি Totals অংশ, যার Arrangement-এ Boxes side by side বেছে নেওয়া আছে; যেকোনো Totals অংশে এটি বেছে নেওয়া যায়।", "এরপর Order Items অংশ: প্রতিটি পণ্যের Unit, Order, Delivered, Remaining, Rate ও Amount। কলামের ক্রম, চওড়া, সারিবিন্যাস ও নাম বদলানো যায়; অংশটি শুধু প্রথম পাতায় ছাপে।", "Order Items-এর কলাম লাল মুছে ফেলার বোতামে বাদ দেওয়া যায়, নিচের + Add a column থেকে আবার যোগ করা যায়। পাশাপাশি কয়েকটি কলামের Group heading-এ একই লেখা দিলে তাদের উপরে একটি সাধারণ শিরোনাম ছাপে।", "নিজের নকশায় যোগ করতে + Add a part থেকে Order Items নিন; এটি শুধু Order কাগজে পাওয়া যায়।", "নিচের ইনভয়েস তালিকায় Quantity ও Rate-এর বদলে Items কলাম (ইনভয়েসে কয়টি পণ্য) রাখা যায়।", "Order কাগজের Product Table-এ Draw a border around it চালু থাকলে প্রতিটি ঘরে পূর্ণ বর্ডার; বন্ধ থাকলে Order Items-এর মতো প্রতিটি সারির নিচে হালকা একক দাগ।", "Order Items-এর পরে কোনো ফাঁকা জায়গা থাকে না; ফাঁকা চাইলে + Add a part থেকে Blank Space যোগ করুন।"] },
+      { "heading": "সতর্কতা", "warning": "শুধু 'prints' চিহ্নিত নকশাই প্রিন্টারে যায়। কিছু না থাকলে built-in নকশা ছাপে। উপরে-নিচের মার্জিন সব রিপোর্টের জন্য এক — আলাদা করতে Blank Space অংশ বসান।" }
     ]
   },
   "menu-arrangement": {
@@ -30,25 +30,25 @@
     "updated": "24/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নিজের সাইডবারে মেনু ও তার ভেতরের লিংকের ক্রম, দেখানো-লুকানো ঠিক করা হয়।",
+    "intro": "নিজের সাইডবারে মেনু ও তার ভেতরের লিংকের ক্রম, দেখানো-লুকানো ঠিক করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ menu.arrangement permission থাকলে।"] },
-      { "heading": "সাজানো", "menu": "Admin → Settings → Arrange Menu", "steps": ["Main menu-তে Drag বা Move up / Move down দিয়ে মেনু সাজান।", "Show/Hide দিয়ে যা ব্যবহার করেন না তা লুকান।", "Divider name / Divider / Line দিয়ে ভাগ; Right প্যানেলে Inside {menu} সাজান।"] },
-      { "heading": "ট্যাব সাজানো", "steps": ["যে পেজে উপরে ট্যাব আছে (যেমন Reports → Stock), সেখানে কোনো ট্যাব মাউস দিয়ে টেনে অন্য ট্যাবের উপর ছেড়ে দিন — ক্রম বদলে যাবে।", "ক্রম আপনার নিজের, সার্ভারে সেভ হয়; অন্য কম্পিউটারেও একই থাকে। সাইডবারের মেনু আপনার সাজানো প্রথম ট্যাবটাই খোলে।", "আগের ক্রমে ফিরতে ট্যাবের সারির ডানদিকে Reset order চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "এটি শুধু আপনার নিজের মেনু — অন্য ব্যবহারকারীর মেনু বদলায় না। Reset দিয়ে আগের অবস্থায় ফেরানো যায়।" }
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ menu.arrangement permission থাকলে।"] },
+      { "heading": "সাজানো", "menu": "Admin → Settings → Arrange Menu", "steps": ["Main menu-তে Drag বা Move up / Move down দিয়ে মেনু সাজান।", "Show/Hide দিয়ে যা ব্যবহার করেন না তা লুকান।", "Divider name / Divider / Line দিয়ে ভাগ; Right প্যানেলে Inside {menu} সাজান।"] },
+      { "heading": "ট্যাব সাজানো", "steps": ["যে পেজে উপরে ট্যাব আছে (যেমন Reports → Stock), সেখানে কোনো ট্যাব মাউস দিয়ে টেনে অন্য ট্যাবের উপর ছেড়ে দিন — ক্রম বদলে যাবে।", "ক্রম আপনার নিজের, সার্ভারে সেভ হয়; অন্য কম্পিউটারেও একই থাকে। সাইডবারের মেনু আপনার সাজানো প্রথম ট্যাবটাই খোলে।", "আগের ক্রমে ফিরতে ট্যাবের সারির ডানদিকে Reset order চাপুন।"] },
+      { "heading": "সতর্কতা", "warning": "এটি শুধু আপনার নিজের মেনু — অন্য ব্যবহারকারীর মেনু বদলায় না। Reset দিয়ে আগের অবস্থায় ফেরানো যায়।" }
     ]
   },
   "software-info": {
-    "title": "সফটওয়্যারের তথ্য",
+    "title": "সফটওয়্যারের তথ্য",
     "module": "Settings",
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "সব রিপোর্টের নিচে যে সফটওয়্যার কোম্পানির নাম ও মোবাইল ছাপে তা ঠিক করা হয়।",
+    "intro": "সব রিপোর্টের নিচে যে সফটওয়্যার কোম্পানির নাম ও মোবাইল ছাপে তা ঠিক করা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ software.information permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ software.information permission থাকলে।"] },
       { "heading": "তথ্য", "menu": "Admin → Company & Branch → Software Information", "steps": ["Software Company Name ও Mobile Number লিখুন।", "Email, Website ও Address (ঐচ্ছিক) দিন।", "Update চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "এখানে দেওয়া নাম-মোবাইল সব রিপোর্টে যাবে; ছাপার আগে বানান মিলিয়ে নিন।" }
+      { "heading": "সতর্কতা", "warning": "এখানে দেওয়া নাম-মোবাইল সব রিপোর্টে যাবে; ছাপার আগে বানান মিলিয়ে নিন।" }
     ]
   },
   "product-tracking-settings": {
@@ -57,9 +57,9 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "কোন পণ্য আলাদা বিল ও নগদ লেনদেনে দেখা যাবে তা ঠিক করা হয়।",
+    "intro": "কোন পণ্য আলাদা বিল ও নগদ লেনদেনে দেখা যাবে তা ঠিক করা হয়।",
     "sections": [
-      { "heading": "সেটিং যোগ", "menu": "Settings → Product Tracking", "steps": ["Product, Customer / Supplier (For all parties) ও Branch (All Branch) নির্বাচন করুন।", "Sales Bill, Purchase Bill, Cash Received, Cash Payment ও Active চালু করুন।", "Add চাপুন; তালিকায় Customer / Supplier, Product ও প্রতিটি সুইচ দেখা যায়।"] },
+      { "heading": "সেটিং যোগ", "menu": "Settings → Product Tracking", "steps": ["Product, Customer / Supplier (For all parties) ও Branch (All Branch) নির্বাচন করুন।", "Sales Bill, Purchase Bill, Cash Received, Cash Payment ও Active চালু করুন।", "Add চাপুন; তালিকায় Customer / Supplier, Product ও প্রতিটি সুইচ দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "এই সেটিং না থাকলে Cash Received ও Cash Payment ফর্মে Product ড্রপডাউন আসবে না। Delete করলে পুরনো ভাউচার মোছে না।" }
     ]
   },
@@ -69,11 +69,11 @@
     "updated": "13/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচার ও তার লেনদেন Recycle Bin-এ পাঠানো হয়।",
+    "intro": "একটি ভাউচার ও তার লেনদেন Recycle Bin-এ পাঠানো হয়।",
     "sections": [
-      { "heading": "মোছা", "menu": "VR Settings → Corrections → Voucher Delete", "steps": ["Enter Voucher Number ঘরে নম্বর লিখুন।", "Delete Voucher চাপুন; Confirm Deletion-এ সায় দিন।", "Home দিয়ে ফিরুন।"] },
-      { "heading": "যে ভাউচার এখান থেকে মোছা যায় না", "steps": ["Production batch-এর নিজের ভাউচার: Production স্ক্রিন থেকে batch-টি Reverse করুন।", "যে খরচের ভাউচার থেকে কোনো posted batch-এ খরচ বণ্টন করা হয়েছে: আগে সেই batch Reverse করুন, তারপর ভাউচারটি মুছুন।"] },
-      { "heading": "সতর্কতা", "warning": "ভাউচার Recycle Bin-এ যায়, সাথে সাথে চিরতরে মোছে না। ইতিমধ্যে মোছা ভাউচার হলে আলাদা জানালা আসে — Continue করলে আবার মোছা হবে।" }
+      { "heading": "মোছা", "menu": "VR Settings → Corrections → Voucher Delete", "steps": ["Enter Voucher Number ঘরে নম্বর লিখুন।", "Delete Voucher চাপুন; Confirm Deletion-এ সায় দিন।", "Home দিয়ে ফিরুন।"] },
+      { "heading": "যে ভাউচার এখান থেকে মোছা যায় না", "steps": ["Production batch-এর নিজের ভাউচার: Production স্ক্রিন থেকে batch-টি Reverse করুন।", "যে খরচের ভাউচার থেকে কোনো posted batch-এ খরচ বণ্টন করা হয়েছে: আগে সেই batch Reverse করুন, তারপর ভাউচারটি মুছুন।"] },
+      { "heading": "সতর্কতা", "warning": "ভাউচার Recycle Bin-এ যায়, সাথে সাথে চিরতরে মোছে না। ইতিমধ্যে মোছা ভাউচার হলে আলাদা জানালা আসে — Continue করলে আবার মোছা হবে।" }
     ]
   },
   "installment-delete": {
@@ -82,10 +82,10 @@
     "updated": "06/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "একটি ভাউচারের কিস্তি পরিকল্পনা মুছে ফেলা হয়।",
+    "intro": "একটি ভাউচারের কিস্তি পরিকল্পনা মুছে ফেলা হয়।",
     "sections": [
-      { "heading": "মোছা", "menu": "VR Settings → Corrections → Installment Delete", "steps": ["Enter Voucher Number দিন।", "Delete Installment চাপুন; Confirm Deletion-এ Confirm করুন।", "Home দিয়ে ফিরুন।"] },
-      { "heading": "সতর্কতা", "warning": "কিস্তি মুছলে ওই বিক্রয়ের কিস্তি-ভিত্তিক রিপোর্ট ও ডিউ তালিকা বদলে যাবে; ভাউচার নিজে মুছে যায় না।" }
+      { "heading": "মোছা", "menu": "VR Settings → Corrections → Installment Delete", "steps": ["Enter Voucher Number দিন।", "Delete Installment চাপুন; Confirm Deletion-এ Confirm করুন।", "Home দিয়ে ফিরুন।"] },
+      { "heading": "সতর্কতা", "warning": "কিস্তি মুছলে ওই বিক্রয়ের কিস্তি-ভিত্তিক রিপোর্ট ও ডিউ তালিকা বদলে যাবে; ভাউচার নিজে মুছে যায় না।" }
     ]
   },
   "recycle-bin": {
@@ -94,11 +94,11 @@
     "updated": "25/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "মোছা ভাউচার দেখা, ফিরিয়ে আনা বা চিরতরে মুছে ফেলার জায়গা।",
+    "intro": "মোছা ভাউচার দেখা, ফিরিয়ে আনা বা চিরতরে মুছে ফেলার জায়গা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "VR Settings → Corrections → Recycle Bin", "steps": ["Search দিয়ে Voucher No, নাম বা তারিখ খুঁজুন।", "Voucher No, Date, Name, Deleted By, Deleted At, Debit ও Credit দেখা যায়।", "Name-এ বিক্রির ভাউচার Sales (পার্টি) আর কেনার ভাউচার Purchase (পার্টি) হিসেবে দেখায়।", "ভাউচার নম্বরে চাপলে মোছা ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে; ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
-      { "heading": "Restore ও Remove", "steps": ["Restore — সারির ফেরানোর আইকন চাপলে Confirm Restore প্রশ্নে ভাউচার নম্বর দেখায়; Restore চাপলে ভাউচার আগের জায়গায় ফিরে যায় (Voucher restored successfully)।", "Remove — লাল চিরতরে মোছার আইকন (Delete permanently) চাপলে Confirm Deletion প্রশ্ন আসে; Delete চাপলে ভাউচারটি চিরতরে মুছে যায় (Voucher deleted successfully)।", "দুটো আইকনই দেখা যায় Roles-এ voucher.delete permission থাকলে।"] },
-      { "heading": "সতর্কতা", "warning": "Remove করলে আর ফেরানো যায় না। Restore করলে ভাউচার আগের জায়গায় ফিরে যায়, কিন্তু সংশ্লিষ্ট রিপোর্ট নতুন করে চালাতে হবে।" }
+      { "heading": "তালিকা", "menu": "VR Settings → Corrections → Recycle Bin", "steps": ["Search দিয়ে Voucher No, নাম বা তারিখ খুঁজুন।", "Voucher No, Date, Name, Deleted By, Deleted At, Debit ও Credit দেখা যায়।", "Name-এ বিক্রির ভাউচার Sales (পার্টি) আর কেনার ভাউচার Purchase (পার্টি) হিসেবে দেখায়।", "ভাউচার নম্বরে চাপলে মোছা ভাউচারটি একটি পপআপে খোলে, ওয়েবের কাগজের মতো করে; ছাপার বোতাম নেই। Close চাপলে বা বাইরে চাপলে বন্ধ হয়।"] },
+      { "heading": "Restore ও Remove", "steps": ["Restore — সারির ফেরানোর আইকন চাপলে Confirm Restore প্রশ্নে ভাউচার নম্বর দেখায়; Restore চাপলে ভাউচার আগের জায়গায় ফিরে যায় (Voucher restored successfully)।", "Remove — লাল চিরতরে মোছার আইকন (Delete permanently) চাপলে Confirm Deletion প্রশ্ন আসে; Delete চাপলে ভাউচারটি চিরতরে মুছে যায় (Voucher deleted successfully)।", "দুটো আইকনই দেখা যায় Roles-এ voucher.delete permission থাকলে।"] },
+      { "heading": "সতর্কতা", "warning": "Remove করলে আর ফেরানো যায় না। Restore করলে ভাউচার আগের জায়গায় ফিরে যায়, কিন্তু সংশ্লিষ্ট রিপোর্ট নতুন করে চালাতে হবে।" }
     ]
   },
   "report-mismatch": {
@@ -107,12 +107,12 @@
     "updated": "04/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "যে ভাউচারগুলো রিপোর্টে অমিল তৈরি করে — যেমন কোম্পানি ছাড়া বা ডেবিট-ক্রেডিট সমান নয় — তাদের তালিকা।",
+    "intro": "যে ভাউচারগুলো রিপোর্টে অমিল তৈরি করে — যেমন কোম্পানি ছাড়া বা ডেবিট-ক্রেডিট সমান নয় — তাদের তালিকা।",
     "sections": [
-      { "heading": "অমিল দেখা", "menu": "VR Settings → Audit → Report Mismatch", "steps": ["Refresh চাপুন।", "Sl. No., Type (No Company / Unbalanced), Voucher No, Voucher Date, Details, Branch, Amount ও Status দেখা যায়।", "Action-এর Fix দিয়ে তারিখ, শাখা ও অঙ্ক দেখে ঠিক করুন।"] },
-      { "heading": "কোন Unbalanced ভাউচারে Fix আসে", "steps": ["ডিসকাউন্টসহ walk-in sale, যার Sales লাইনে ইনভয়েসের মোটের বদলে নেট অঙ্ক বসেছিল — Fix সেই Sales লাইনে ইনভয়েসের মোট বসায়।", "ক্যাশ Received/Payment ভাউচার, যার নম্বর আরেকটি ভাউচারেরও আছে, আর পুরনো Voucher Modification স্ক্রিন যার ক্যাশ লাইনে সেই অন্য ভাউচারগুলোর টাকাও যোগ করেছিল — Fix ক্যাশ লাইনে এই ভাউচারের নিজের পার্টি লাইনের যোগফল বসায়। Details-এ আগের ও নতুন অঙ্ক লেখা থাকে।", "বাকি Unbalanced ভাউচারে Fix-এর বদলে সমন্বয় (Adjust) বোতাম আসে।"] },
-      { "heading": "সমন্বয় (Adjust)", "steps": ["কাগজের ভাউচার দেখে ঠিক করুন কোন লাইনটি ভুল।", "সমন্বয় চাপুন; ভাউচারের যে লাইনগুলো পার্থক্যটা নিতে পারে, সেগুলো আগের → নতুন অঙ্কসহ দেখায়।", "ভুল লাইনটি বেছে নিয়ে সমন্বয় চাপুন — শুধু সেই লাইন ঠিক পার্থক্যের সমান বদলায়, ভাউচার মিলে যায়; আগের অঙ্ক ভাউচারের ইতিহাসে থাকে।", "একাধিক লাইন বদলাতে হলে (যেমন পার্টি ও ক্যাশ দুটোই) ভাউচারের নিজের স্ক্রিন থেকে এডিট করুন। কোনো লাইন বদলালে শূন্যের নিচে নামলে বা লাইনের অঙ্ক 0/0 হলে সেটি তালিকায় আসে না; কোনো লাইনই না এলে Cannot be fixed here দেখায়।"] },
-      { "heading": "সতর্কতা", "warning": "No Company মানে Profit & Loss ভাউচারটি গোনে, Balance Sheet গোনে না। Recycled ব্যাজ মানে ভাউচার রিসাইকেল বিনে। Fix শুধু একটি অঙ্ক বা কোম্পানি বদলায়; তারিখ বা ভাউচার নম্বর বদলায় না। বন্ধ বছরের ভাউচার Fix হয় না।" }
+      { "heading": "অমিল দেখা", "menu": "VR Settings → Audit → Report Mismatch", "steps": ["Refresh চাপুন।", "Sl. No., Type (No Company / Unbalanced), Voucher No, Voucher Date, Details, Branch, Amount ও Status দেখা যায়।", "Action-এর Fix দিয়ে তারিখ, শাখা ও অঙ্ক দেখে ঠিক করুন।"] },
+      { "heading": "কোন Unbalanced ভাউচারে Fix আসে", "steps": ["ডিসকাউন্টসহ walk-in sale, যার Sales লাইনে ইনভয়েসের মোটের বদলে নেট অঙ্ক বসেছিল — Fix সেই Sales লাইনে ইনভয়েসের মোট বসায়।", "ক্যাশ Received/Payment ভাউচার, যার নম্বর আরেকটি ভাউচারেরও আছে, আর পুরনো Voucher Modification স্ক্রিন যার ক্যাশ লাইনে সেই অন্য ভাউচারগুলোর টাকাও যোগ করেছিল — Fix ক্যাশ লাইনে এই ভাউচারের নিজের পার্টি লাইনের যোগফল বসায়। Details-এ আগের ও নতুন অঙ্ক লেখা থাকে।", "বাকি Unbalanced ভাউচারে Fix-এর বদলে সমন্বয় (Adjust) বোতাম আসে।"] },
+      { "heading": "সমন্বয় (Adjust)", "steps": ["কাগজের ভাউচার দেখে ঠিক করুন কোন লাইনটি ভুল।", "সমন্বয় চাপুন; ভাউচারের যে লাইনগুলো পার্থক্যটা নিতে পারে, সেগুলো আগের → নতুন অঙ্কসহ দেখায়।", "ভুল লাইনটি বেছে নিয়ে সমন্বয় চাপুন — শুধু সেই লাইন ঠিক পার্থক্যের সমান বদলায়, ভাউচার মিলে যায়; আগের অঙ্ক ভাউচারের ইতিহাসে থাকে।", "একাধিক লাইন বদলাতে হলে (যেমন পার্টি ও ক্যাশ দুটোই) ভাউচারের নিজের স্ক্রিন থেকে এডিট করুন। কোনো লাইন বদলালে শূন্যের নিচে নামলে বা লাইনের অঙ্ক 0/0 হলে সেটি তালিকায় আসে না; কোনো লাইনই না এলে Cannot be fixed here দেখায়।"] },
+      { "heading": "সতর্কতা", "warning": "No Company মানে Profit & Loss ভাউচারটি গোনে, Balance Sheet গোনে না। Recycled ব্যাজ মানে ভাউচার রিসাইকেল বিনে। Fix শুধু একটি অঙ্ক বা কোম্পানি বদলায়; তারিখ বা ভাউচার নম্বর বদলায় না। বন্ধ বছরের ভাউচার Fix হয় না।" }
     ]
   },
   "voucher-history": {
@@ -123,8 +123,8 @@
     "video": "",
     "intro": "একটি ভাউচার আগে কী লিখেছিল আর এখন কী লিখছে, তার তুলনা।",
     "sections": [
-      { "heading": "ইতিহাস", "menu": "VR Settings → Audit → History", "steps": ["Select Branch ও Voucher Number দিন; View History চাপুন।", "Before ও After অংশে পুরনো-নতুন অবস্থা দেখা যায়।", "What changed-এ Field, Before ও After সারি; পণ্য, ক্রয় বা এন্ট্রি না থাকলে তা-ও লেখা থাকে।"] },
-      { "heading": "সতর্কতা", "warning": "ভাউচার নম্বর না দিলে জানানো হবে। এখানে কিছু বদলানো যায় না — শুধু দেখার ইতিহাস।" }
+      { "heading": "ইতিহাস", "menu": "VR Settings → Audit → History", "steps": ["Select Branch ও Voucher Number দিন; View History চাপুন।", "Before ও After অংশে পুরনো-নতুন অবস্থা দেখা যায়।", "What changed-এ Field, Before ও After সারি; পণ্য, ক্রয় বা এন্ট্রি না থাকলে তা-ও লেখা থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "ভাউচার নম্বর না দিলে জানানো হবে। এখানে কিছু বদলানো যায় না — শুধু দেখার ইতিহাস।" }
     ]
   },
   "voucher-activity": {
@@ -135,8 +135,8 @@
     "video": "",
     "intro": "কে, কখন, কোন ভাউচারে কী কাজ করেছে তার তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "VR Settings → Audit → Log Changes", "steps": ["Branch নির্বাচন করুন এবং পৃষ্ঠার সংখ্যা ঠিক করুন।", "Sl. No., Vr No, Vr Date, Action, Action Time, Action By, Branch ও status দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — কোনো সারি এখান থেকে বদলানো বা মোছা যায় না।" }
+      { "heading": "তালিকা", "menu": "VR Settings → Audit → Log Changes", "steps": ["Branch নির্বাচন করুন এবং পৃষ্ঠার সংখ্যা ঠিক করুন।", "Sl. No., Vr No, Vr Date, Action, Action Time, Action By, Branch ও status দেখা যায়।"] },
+      { "heading": "সতর্কতা", "warning": "এটি অডিট তালিকা — কোনো সারি এখান থেকে বদলানো বা মোছা যায় না।" }
     ]
   }
 }
