@@ -78,6 +78,9 @@ data class ServerMgmtState(
     val activity: JsonObject? = null,
     val message: String? = null,
     val sessionExpired: Boolean = false,
+    /** User Activity's From/To (web 66fe6f55); null = open. */
+    val dateFrom: com.example.cashbookbd.ui.reports.model.SimpleDate? = null,
+    val dateTo: com.example.cashbookbd.ui.reports.model.SimpleDate? = null,
 )
 
 class ServerMgmtViewModel(private val api: WebApi) : ViewModel() {
@@ -86,10 +89,27 @@ class ServerMgmtViewModel(private val api: WebApi) : ViewModel() {
 
     init { load() }
 
+    /** A new From/To asks the server once; picking the same span again asks nothing. */
+    fun setDates(
+        from: com.example.cashbookbd.ui.reports.model.SimpleDate?,
+        to: com.example.cashbookbd.ui.reports.model.SimpleDate?,
+    ) {
+        val st = _state.value
+        if (st.dateFrom == from && st.dateTo == to) return
+        _state.update { it.copy(dateFrom = from, dateTo = to) }
+        load()
+    }
+
     fun load() {
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            when (val r = api.get("admin/support/tenant-activity")) {
+            // from/to reach the server's sign-in logs, which otherwise hold only the latest.
+            val st = _state.value
+            val params = buildMap {
+                st.dateFrom?.let { put("from", it.toApi()) }
+                st.dateTo?.let { put("to", it.toApi()) }
+            }
+            when (val r = api.get("admin/support/tenant-activity", params)) {
                 is Resource.Success -> _state.update { it.copy(loading = false, activity = r.data.jPayload()) }
                 is Resource.Error -> _state.update {
                     it.copy(loading = false, error = r.message, sessionExpired = r.isUnauthorized)
@@ -176,7 +196,7 @@ fun ServerManagementScreen(
                     "User Activity" -> {
                         val data = state.activity
                         when {
-                            data != null -> UserActivity(data, viewModel)
+                            data != null -> UserActivity(data, viewModel, state.dateFrom, state.dateTo)
                             state.loading -> LoadingState()
                             else -> Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text(state.error ?: "Could not load.", color = SmBad)
@@ -210,7 +230,21 @@ private fun status(r: Row) = when {
 }
 
 @Composable
-private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
+private fun UserActivity(
+    data: JsonObject,
+    vm: ServerMgmtViewModel,
+    dateFrom: com.example.cashbookbd.ui.reports.model.SimpleDate?,
+    dateTo: com.example.cashbookbd.ui.reports.model.SimpleDate?,
+) {
+    val fromIso = dateFrom?.toApi().orEmpty()
+    val toIso = dateTo?.toApi().orEmpty()
+    val dated = fromIso.isNotEmpty() || toIso.isNotEmpty()
+    /** A row's day (YYYY-MM-DD) inside From/To; no dates = every row. */
+    fun inDates(r: Row, field: String): Boolean {
+        if (!dated) return true
+        val day = r.jStr(field).take(10)
+        return (fromIso.isEmpty() || day >= fromIso) && (toIso.isEmpty() || (day.isNotEmpty() && day <= toIso))
+    }
     val users = data.jObjs("users")
     val companies = data.jObjs("companies")
     val clients = data.jObjs("clients")
@@ -219,7 +253,9 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     val idle = companies.filter { it.jBool("idle") }
     val falling = companies.filter { it.jBool("falling") }
     val today = smToday()
-    val activeToday = users.filter { it.jStr("last_seen_at").startsWith(today) }
+    // With dates, the "today" tabs show the chosen span instead (web 66fe6f55).
+    val activeToday = if (dated) users.filter { inDates(it, "last_seen_at") }
+    else users.filter { it.jStr("last_seen_at").startsWith(today) }
     fun onToday(vararg ways: String) = activeToday.filter { it.jStr("from") in ways }
     val app = onToday("app")
     val web = onToday("web", "web-phone")
@@ -227,7 +263,7 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     val customers = data.jObjs("customers")
     // Today's, and anyone live even if their last stamp fell before midnight; live ones first.
     val customersToday = customers
-        .filter { it.jBool("live") || it.jStr("last_seen_at").startsWith(today) }
+        .filter { if (dated) inDates(it, "last_seen_at") else it.jBool("live") || it.jStr("last_seen_at").startsWith(today) }
         .sortedByDescending { it.jBool("live") }
     val customersLive = customersToday.count { it.jBool("live") }
     val liveMinutes = data.jStr("live_minutes")
@@ -245,17 +281,17 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     val (rows, note) = when (tab) {
         "Live" -> users.filter { it.jBool("live") } to "Active in the last ${data.jStr("live_minutes")} minutes."
         "Active today" -> activeToday to ""
-        "Users" -> users to ""
+        "Users" -> users.filter { inDates(it, "last_seen_at") } to ""
         "Mobile app today" -> app to ""
         "Web today" -> web to ""
-        "Login log" -> logins to ""
+        "Login log" -> logins.filter { inDates(it, "in_time") } to ""
         "Customers today" -> customersToday to
             "Customers active today. The $customersLive live now (active in the last $liveMinutes minutes) are at the top."
-        "Customers" -> customers to
+        "Customers" -> customers.filter { inDates(it, "last_seen_at") } to
             "Customers who have signed in to the customer portal. A green dot means active in the last $liveMinutes minutes."
-        "Customer logins" -> data.jObjs("customer_logins") to "Every customer portal sign-in, and every refused one."
+        "Customer logins" -> data.jObjs("customer_logins").filter { inDates(it, "in_time") } to "Every customer portal sign-in, and every refused one."
         "Clients" -> clients to ""
-        "Companies" -> companies to ""
+        "Companies" -> companies.filter { inDates(it, "last_entry_at") } to ""
         "Idle" -> idle to "Inactive, or no voucher entry in the last ${data.jStr("idle_days")} days."
         "Falling" -> falling to "Fewer than half the entries of the 30 days before. Call them before they stop."
         else -> suspicious to "5 or more failed sign-ins from one name and address in 24 hours."
@@ -288,6 +324,23 @@ private fun UserActivity(data: JsonObject, vm: ServerMgmtViewModel) {
     ) {
         item { SmCardGrid(cards) { label -> cardTarget[label]?.let { tab = it } } }
         item { SmTabs(tabNames, tab) { tab = it } }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.example.cashbookbd.ui.components.AppDateField("From", dateFrom, { vm.setDates(it, dateTo) }, Modifier.weight(1f))
+                com.example.cashbookbd.ui.components.AppDateField("To", dateTo, { vm.setDates(dateFrom, it) }, Modifier.weight(1f))
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val t = com.example.cashbookbd.ui.reports.model.SimpleDate.today()
+                com.example.cashbookbd.ui.components.LinkButton(text = "Today", onClick = { vm.setDates(t, t) })
+                com.example.cashbookbd.ui.components.LinkButton(
+                    text = "This Month",
+                    onClick = { vm.setDates(com.example.cashbookbd.ui.reports.model.SimpleDate(t.year, t.month, 1), t) },
+                )
+                if (dated) com.example.cashbookbd.ui.components.LinkButton(text = "Clear", onClick = { vm.setDates(null, null) })
+            }
+        }
         item {
             AppTextField(
                 value = search, onValueChange = { search = it }, label = "Search…",

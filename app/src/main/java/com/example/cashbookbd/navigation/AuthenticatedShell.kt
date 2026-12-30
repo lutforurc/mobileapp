@@ -52,9 +52,11 @@ import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.filled.DirectionsBoat
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material.icons.filled.HelpCenter
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MailOutline
@@ -252,6 +254,12 @@ fun AuthenticatedShell(
     // "LPG Business" — any lpg.* key AND the branch's LPG Business module switch (web 2026-12-06).
     val canLpg = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "lpg") &&
         com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "lpg")
+    // "Halkhata" — any halkhata.* key AND the branch's Halkhata module switch (web 2026-12-28).
+    val canHalkhata = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "halkhata") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "halkhata")
+    // "Zakat" — zakat.view AND the branch's Zakat module switch (web 2026-12-29).
+    val canZakat = com.example.cashbookbd.session.MenuPermissions.hasMenu(sessionState.permissions, "zakat") &&
+        com.example.cashbookbd.session.MenuPermissions.isModuleOn(sessionState.settings, "zakat")
     // "Reseller Dashboard" shows only for reseller accounts (reseller.dashboard.view),
     // mirroring the web's top-level Reseller Dashboard sidebar link.
     val canReseller = com.example.cashbookbd.session.MenuPermissions
@@ -387,6 +395,8 @@ fun AuthenticatedShell(
             canCompanyScheme = canCompanyScheme,
             canQuotation = canQuotation,
             canLpg = canLpg,
+            canHalkhata = canHalkhata,
+            canZakat = canZakat,
                 canReseller = canReseller,
                 canInsights = canInsights,
                 canAnalytics = canAnalytics,
@@ -714,6 +724,8 @@ private val BottomBarRoutes = setOf(
     ParityRoutes.COMPANY_SCHEME,
     com.example.cashbookbd.quotation.QuotationMenu.ROUTE_HOME,
     com.example.cashbookbd.lpg.LpgMenu.ROUTE_HOME,
+    com.example.cashbookbd.halkhata.HalkhataMenu.ROUTE_HOME,
+    com.example.cashbookbd.zakat.ZakatMenu.ROUTE_REPORT,
     Routes.REQUISITIONS,
     com.example.cashbookbd.production.ProductionMenu.ROUTE_HOME,
     com.example.cashbookbd.importmgmt.ImportMenu.ROUTE_HOME,
@@ -1030,6 +1042,8 @@ private fun AppDrawerContent(
     canCompanyScheme: Boolean = false,
     canQuotation: Boolean = false,
     canLpg: Boolean = false,
+    canHalkhata: Boolean = false,
+    canZakat: Boolean = false,
     canReseller: Boolean,
     canInsights: Boolean = false,
     canAnalytics: Boolean,
@@ -1134,6 +1148,16 @@ private fun AppDrawerContent(
                 if (canLpg) {
                     val lpgHome = com.example.cashbookbd.lpg.LpgMenu.ROUTE_HOME
                     add(DrawerEntry("lpg", "LPG Business", Icons.Filled.LocalFireDepartment, currentRoute == lpgHome, lpgHome))
+                }
+                // Digital Halkhata, right after LPG Business as on the web (FiBookOpen).
+                if (canHalkhata) {
+                    val halkhataHome = com.example.cashbookbd.halkhata.HalkhataMenu.ROUTE_HOME
+                    add(DrawerEntry("halkhata", "Halkhata", Icons.AutoMirrored.Filled.MenuBook, currentRoute == halkhataHome, halkhataHome))
+                }
+                // Zakat, right after Halkhata as on the web (FiPercent): its one screen opens directly.
+                if (canZakat) {
+                    val zakat = com.example.cashbookbd.zakat.ZakatMenu.ROUTE_REPORT
+                    add(DrawerEntry("zakat", "Zakat", Icons.Filled.Percent, currentRoute == zakat, zakat))
                 }
                 if (canRequisition) add(DrawerEntry("requisition", "Requisition", Icons.Filled.MailOutline, currentRoute == Routes.REQUISITIONS, Routes.REQUISITIONS))
                 // The web puts Production between Requisition and Real Estate.

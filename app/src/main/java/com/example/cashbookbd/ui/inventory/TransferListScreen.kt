@@ -1,5 +1,7 @@
 package com.example.cashbookbd.ui.inventory
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
@@ -494,7 +496,8 @@ private fun ChallanCard(
                         )
                     }
                 }
-                StatusPill(challan)
+                // The destination branch receives by pressing In Transit itself (web 04576fac).
+                StatusPill(challan, onClick = if (canReceive) onReceive else null)
             }
             Spacer(Modifier.height(4.dp))
             Text(
@@ -538,7 +541,7 @@ private fun ChallanCard(
  * what was sent (more or less).
  */
 @Composable
-private fun StatusPill(challan: TransferChallan) {
+private fun StatusPill(challan: TransferChallan, onClick: (() -> Unit)? = null) {
     val (label, color) = when {
         challan.isMismatch || challan.status == STATUS_MISMATCH ->
             "\u26A0 Mismatch Found" to MaterialTheme.appColors.dangerText
@@ -551,6 +554,13 @@ private fun StatusPill(challan: TransferChallan) {
         style = MaterialTheme.typography.labelSmall,
         fontWeight = AppFontWeight.SemiBold,
         color = color,
+        modifier = if (onClick != null) {
+            Modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                .border(1.dp, color.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                .clickable(onClickLabel = "Receive", onClick = onClick)
+                .padding(horizontal = 6.dp, vertical = 3.dp)
+        } else Modifier,
     )
 }
 

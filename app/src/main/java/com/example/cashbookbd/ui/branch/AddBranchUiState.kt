@@ -220,6 +220,7 @@ data class BranchFaceUiState(
     val autoApprove: Boolean = false,
     val retentionDays: String = "0",
     val allowAdvance: Boolean = false,
+    val sandwichOneSide: String = "none",
     val isSaving: Boolean = false,
     val error: String? = null,
     val message: String? = null,

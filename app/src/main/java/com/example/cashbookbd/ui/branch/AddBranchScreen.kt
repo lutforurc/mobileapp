@@ -798,6 +798,28 @@ private fun BranchFaceStep(state: AddBranchUiState, viewModel: AddBranchViewMode
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.appColors.textOnScreenMuted,
         )
+        // Web ac807c2a: what an absence on ONE side of a holiday run costs.
+        val sandwichOptions = listOf(
+            SelectorOption("none", "Nothing is cut"),
+            SelectorOption("weekly", "Only the weekly holiday next to it"),
+            SelectorOption("all", "All the holidays next to it"),
+        )
+        AppSelectDropdown(
+            label = "Sandwich: absent on one side of a holiday",
+            options = sandwichOptions,
+            selected = sandwichOptions.firstOrNull { it.id == face.sandwichOneSide } ?: sandwichOptions[0],
+            onSelected = { viewModel.onFaceSandwichOneSide(it.id) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = "Example: absent (or on leave) Thursday, Friday the weekly holiday, Saturday–Sunday " +
+                "government holidays, present Monday. Nothing: only Thursday is cut. Weekly: Thursday and " +
+                "Friday. All: Thursday to Sunday. Absent on both sides always cuts every holiday between. " +
+                "A leave application follows the same rule. Applies only where the attendance policy has " +
+                "the sandwich rule on.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.appColors.textOnScreenMuted,
+        )
         face.error?.let { message ->
             Text(
                 text = message,

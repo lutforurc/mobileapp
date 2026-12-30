@@ -145,9 +145,17 @@ data class SalarySheetRow(
         return Math.round(days * perDay / 10.0) * 10.0
     }
 
+    /**
+     * The loan the sheet will really take: never more than the pay can carry.
+     * The server cuts it the same way (SalaryController::cappedLoanDeduction,
+     * web be68170a), so the totals here are the voucher's.
+     */
+    fun loanTaken(isOvertime: Boolean): Double =
+        minOf(loanBalance, max(0.0, total(isOvertime) - attendanceDeduction(isOvertime)))
+
     fun net(isOvertime: Boolean): Double {
         if (workingDays <= 0.0 || monthDays <= 0) return 0.0
-        return max(0.0, total(isOvertime) - loanBalance - attendanceDeduction(isOvertime))
+        return max(0.0, total(isOvertime) - loanTaken(isOvertime) - attendanceDeduction(isOvertime))
     }
 
     /** The generate payload row, key-for-key what the web sends. */
@@ -488,6 +496,17 @@ fun SalaryGenerateScreen(
     val componentState by componentViewModel.uiState.collectAsStateWithLifecycle()
     var showComponentConfirm by remember { mutableStateOf(false) }
 
+    // Overtime sheets do not dock absence, so only a monthly sheet is checked (web be68170a).
+    val gapEmployees: List<Pair<Long, String>> = when {
+        state.isOvertime -> emptyList()
+        state.usesComponents -> componentState.rows.map { it.employeeId to it.name }
+        state.searched -> state.rows.map { it.id to it.name }
+        else -> emptyList()
+    }
+    val attendanceGaps = rememberAttendanceGaps(state.selectedBranch?.id, viewModel.monthIdOf(state), gapEmployees.map { it.first })
+    val gapNames = gapEmployees.toMap()
+    val gapLine = attendanceGaps.employees.size.takeIf { it > 0 }?.let { "\n\n" + attendanceGapConfirmLine(it) }.orEmpty()
+
     // A changed filter or engine leaves the priced rows stale: search again.
     LaunchedEffect(state.selectedBranch?.id, state.monthYear, state.sheetType, state.departmentId, state.levelIds, state.engine) {
         componentViewModel.clear()
@@ -510,7 +529,7 @@ fun SalaryGenerateScreen(
                 com.example.cashbookbd.core.NavigationLabels.of(state.sheetType.label).lowercase(Locale.US),
                 componentState.payableRows.size,
                 AmountFormat.format(componentState.totalNet),
-            ),
+            ) + gapLine,
             confirmText = "Generate",
             onConfirm = {
                 showComponentConfirm = false
@@ -547,7 +566,7 @@ fun SalaryGenerateScreen(
                 com.example.cashbookbd.core.NavigationLabels.of(state.sheetType.label).lowercase(Locale.US),
                 state.rows.size,
                 AmountFormat.format(state.totalNet),
-            ),
+            ) + gapLine,
             confirmText = "Generate",
             onConfirm = viewModel::generate,
             onDismiss = viewModel::onConfirmDismiss,
@@ -649,6 +668,8 @@ fun SalaryGenerateScreen(
                     Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(12.dp))
+                AttendanceGapNotice(attendanceGaps, nameOf = { gapNames[it] ?: it.toString() })
+                if (attendanceGaps.employees.isNotEmpty()) Spacer(Modifier.height(12.dp))
             }
 
             if (state.usesComponents) {

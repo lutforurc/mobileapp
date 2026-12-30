@@ -296,6 +296,7 @@ class AddBranchViewModel(
                             autoApprove = result.data.autoApprove,
                             retentionDays = result.data.retentionDays.toString(),
                             allowAdvance = result.data.allowAdvance,
+                            sandwichOneSide = result.data.sandwichOneSide,
                         ),
                     )
                 }
@@ -379,6 +380,10 @@ class AddBranchViewModel(
         it.copy(faceAttendance = it.faceAttendance.copy(autoApprove = value, error = null))
     }
 
+    fun onFaceSandwichOneSide(value: String) = _uiState.update {
+        it.copy(faceAttendance = it.faceAttendance.copy(sandwichOneSide = value, error = null))
+    }
+
     fun onFaceAllowAdvance(value: Boolean) = _uiState.update {
         it.copy(faceAttendance = it.faceAttendance.copy(allowAdvance = value, error = null))
     }
@@ -412,6 +417,7 @@ class AddBranchViewModel(
                 autoApprove = state.faceAttendance.autoApprove,
                 retentionDays = state.faceAttendance.retentionDays.toIntOrNull() ?: 0,
                 allowAdvance = state.faceAttendance.allowAdvance,
+                sandwichOneSide = state.faceAttendance.sandwichOneSide,
             )) {
                 is Resource.Success -> _uiState.update {
                     it.copy(

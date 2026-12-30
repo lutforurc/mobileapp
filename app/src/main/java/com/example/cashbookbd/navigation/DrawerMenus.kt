@@ -28,6 +28,8 @@ object DrawerMenus {
         DrawerMenuDef("company_scheme", "Company Scheme"),
         DrawerMenuDef("quotation", "Quotation"),
         DrawerMenuDef("lpg", "LPG Business"),
+        DrawerMenuDef("halkhata", "Halkhata"),
+        DrawerMenuDef("zakat", "Zakat"),
         DrawerMenuDef("requisition", "Requisition"),
         DrawerMenuDef("production", "Production"),
         DrawerMenuDef("import", "Import"),

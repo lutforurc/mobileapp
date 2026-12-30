@@ -83,6 +83,10 @@ object MenuPermissions {
         "quotation" to listOf("quotation.view", "quotation.create", "quotation.edit", "quotation.convert", "quotation.report"),
         // LPG Business (web 2026-12-06), behind the branch's lpg_business_module switch.
         "lpg" to listOf("lpg.view", "lpg.setup", "lpg.purchase", "lpg.sale", "lpg.adjust", "lpg.report"),
+        // Digital Halkhata (web 2026-12-28), behind the branch's halkhata_module switch.
+        "halkhata" to listOf("halkhata.view", "halkhata.manage", "halkhata.send"),
+        // Zakat (web 2026-12-29), behind the branch's zakat_module switch.
+        "zakat" to listOf("zakat.view"),
         // Product Tracking opens on any of its screens' own permissions.
         "product_tracking" to listOf("product.tracking.settings.view", "product.tracking.report.view", "product.tracking.summary.view"),
         "requisition" to listOf(
@@ -203,6 +207,8 @@ object MenuPermissions {
         "company_scheme" to "company_scheme",
         "quotation" to "quotation_module",
         "lpg" to "lpg_business_module",
+        "halkhata" to "halkhata_module",
+        "zakat" to "zakat_module",
         "requisition" to "requisition_module",
         // No drawer group of its own: the Area screens, Collection Sheet and
         // Monthly Report check it (web branchModules.ts `somity`).

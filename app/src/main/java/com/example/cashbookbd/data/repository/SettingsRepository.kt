@@ -222,6 +222,8 @@ class SettingsRepository(
                                 "company_scheme" to b?.companyScheme,
                                 "quotation_module" to b?.quotationModule,
                                 "lpg_business_module" to b?.lpgBusinessModule,
+                                "halkhata_module" to b?.halkhataModule,
+                                "zakat_module" to b?.zakatModule,
                                 "requisition_module" to b?.requisitionModule,
                                 "somity_module" to b?.somityModule,
                                 "asset_module" to b?.assetModule,

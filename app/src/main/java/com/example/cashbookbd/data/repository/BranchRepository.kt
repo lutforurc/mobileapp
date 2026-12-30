@@ -54,6 +54,8 @@ data class BranchFaceSettings(
     val retentionDays: Int,
     /** Attendance may be entered ahead of today, up to the month's end (web AddBranch.tsx:3911-3927). */
     val allowAdvance: Boolean = false,
+    /** Absent on ONE side of a holiday run: none | weekly | all (api c32f0f46). */
+    val sandwichOneSide: String = "none",
 )
 
 /**
@@ -273,6 +275,8 @@ class BranchRepository(
                     retentionDays = payload?.get("retention_days")?.takeUnless { it.isJsonNull }
                         ?.asString?.toIntOrNull() ?: 0,
                     allowAdvance = payload?.get("allow_advance")?.let(::truthy) == true,
+                    sandwichOneSide = payload?.get("sandwich_one_side")?.takeUnless { it.isJsonNull }?.asString
+                        ?.takeIf { it in listOf("none", "weekly", "all") } ?: "none",
                 )
             }
         }
@@ -283,12 +287,14 @@ class BranchRepository(
         autoApprove: Boolean,
         retentionDays: Int,
         allowAdvance: Boolean,
+        sandwichOneSide: String = "none",
     ): Resource<String> = withContext(ioDispatcher) {
         val body = JsonObject().apply {
             addNumberOrText("branch_id", branchId)
             addProperty("auto_approve", if (autoApprove) 1 else 0)
             addProperty("retention_days", retentionDays)
             addProperty("allow_advance", if (allowAdvance) 1 else 0)
+            addProperty("sandwich_one_side", sandwichOneSide)
         }
         postJson("hrms/attendance/devices/settings", body) { responseBody ->
             responseBody?.get("message")?.takeUnless { it.isJsonNull }?.asString

@@ -23,6 +23,7 @@ import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -366,6 +367,13 @@ internal fun PaymentSubmitContent(viewModel: PaymentSubmitViewModel, snackbarHos
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            PayOnlineButton(state, snackbarHostState)
+            Text(
+                text = "Or, if you paid already, submit the manual payment below.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+
             AppSelectDropdown(
                 label = "Payment Method *",
                 options = PaymentMethods,
@@ -454,4 +462,54 @@ private fun String.toDisplayDate(): String {
     val match = Regex("""^(\d{4})-(\d{2})-(\d{2})$""").find(this) ?: return this
     val (year, month, day) = match.destructured
     return "$day/$month/$year"
+}
+
+/**
+ * Pay Online (web e7643d08): the server prices the plan and returns an
+ * SSLCommerz payment page, which opens in the browser. The card, bKash or
+ * Nagad details are typed there, on the provider's own page, never in this
+ * app; the plan is activated once SSLCommerz confirms the money.
+ */
+@Composable
+private fun PayOnlineButton(state: PaymentSubmitUiState, snackbarHostState: SnackbarHostState) {
+    val context = LocalContext.current
+    val api = androidx.compose.runtime.remember { ServiceLocator.provideWebApi(context) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var paying by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val planId = state.selectedPlan?.id?.toIntOrNull()
+    val months = state.months
+    val ready = planId != null && months != null && state.amount > 0.0
+    com.example.cashbookbd.ui.components.SecondaryButton(
+        text = "Pay Online",
+        onClick = {
+            if (!ready || paying) return@SecondaryButton
+            paying = true
+            scope.launch {
+                val body = com.google.gson.JsonObject().apply {
+                    addProperty("plan_id", planId)
+                    addProperty("billing_months", months)
+                }
+                when (val r = api.post("subscription/pay-online", body)) {
+                    is com.example.cashbookbd.core.Resource.Success -> {
+                        val url = r.data.getAsJsonObject("data")?.get("url")?.takeUnless { it.isJsonNull }?.asString
+                        if (url.isNullOrBlank()) {
+                            snackbarHostState.showSnackbar("No payment page was returned.")
+                        } else {
+                            context.startActivity(
+                                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }
+                    is com.example.cashbookbd.core.Resource.Error ->
+                        snackbarHostState.showSnackbar(r.message.ifBlank { "Could not open the payment page." })
+                    else -> Unit
+                }
+                paying = false
+            }
+        },
+        enabled = ready && !paying,
+        isLoading = paying,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }

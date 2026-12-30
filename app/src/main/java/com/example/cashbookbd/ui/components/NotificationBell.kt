@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.cashbookbd.notifications.AppNotification
 import com.example.cashbookbd.notifications.NotificationCenter
 import com.example.cashbookbd.notifications.NotificationPreviewRow
@@ -254,7 +255,6 @@ private fun NotificationRow(
                         text = item.title,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = AppFontWeight.Bold,
-                        maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
                     if (item.count > 0) {
@@ -275,12 +275,15 @@ private fun NotificationRow(
                     }
                 }
                 if (item.message.isNotBlank()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = item.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    // Larger, in the text colour, one paragraph per line, "quoted" words bold (web 820eef20).
+                    noticeParagraphs(item.message).forEachIndexed { i, paragraph ->
+                        Spacer(Modifier.height(if (i == 0) 4.dp else 8.dp))
+                        androidx.compose.material3.Text(
+                            text = paragraph,
+                            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
                 item.preview.forEach { row -> PreviewRow(row) }
             }
@@ -345,4 +348,26 @@ private fun toneIcon(tone: NotificationTone): ImageVector = when (tone) {
     NotificationTone.WARNING -> Icons.Filled.Warning
     NotificationTone.INFO -> Icons.Filled.Info
     NotificationTone.SUCCESS -> Icons.Filled.CheckCircle
+}
+
+/**
+ * A notice's words as the reader should see them: a line break starts a new
+ * paragraph, and a word in quotes ("CashBookBD") is set in bold. The server
+ * sends plain text, so nothing here can carry markup in.
+ */
+internal fun noticeParagraphs(message: String): List<androidx.compose.ui.text.AnnotatedString> {
+    val quoted = Regex("[\"\u201C][^\"\u201D]+[\"\u201D]")
+    return message.split(Regex("\n+")).map { it.trim() }.filter { it.isNotEmpty() }.map { paragraph ->
+        androidx.compose.ui.text.buildAnnotatedString {
+            var at = 0
+            quoted.findAll(paragraph).forEach { m ->
+                append(paragraph.substring(at, m.range.first))
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                append(m.value.substring(1, m.value.length - 1))
+                pop()
+                at = m.range.last + 1
+            }
+            append(paragraph.substring(at))
+        }
+    }
 }

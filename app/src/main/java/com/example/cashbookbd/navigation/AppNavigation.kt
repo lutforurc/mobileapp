@@ -833,6 +833,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         importGraph(navController = navController, backToLogin = backToLogin)
         quotationGraph(navController = navController, backToLogin = backToLogin)
         lpgGraph(navController = navController, backToLogin = backToLogin)
+        halkhataGraph(navController = navController, backToLogin = backToLogin)
+        zakatGraph(navController = navController, backToLogin = backToLogin)
 
         composable(Routes.HOME) {
             DashboardScreen(

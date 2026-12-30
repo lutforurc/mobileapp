@@ -326,6 +326,9 @@ object MenuIcons {
         "conversion summary" to Icons.Rounded.PublishedWithChanges,
         "expiring soon" to Icons.Rounded.HourglassBottom,
         "quotation settings" to Icons.Rounded.Tune,
+        // Halkhata menu (web 2026-12-28)
+        "halkhata list" to Icons.Rounded.Celebration,
+        "new halkhata" to Icons.Rounded.AddCircleOutline,
         // LPG Business menu (web 2026-12-06)
         "cylinders" to Icons.Rounded.PropaneTank,
         "exchange settings" to Icons.Rounded.SwapHoriz,
