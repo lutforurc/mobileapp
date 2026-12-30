@@ -491,7 +491,7 @@ fun AuthenticatedShell(
                         )
                     } else {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = "Open menu")
+                            Icon(Icons.Filled.Menu, contentDescription = com.example.cashbookbd.ui.dashboard.bn("Open menu", "মেনু খুলুন"))
                         }
                     }
                     Text(
@@ -506,7 +506,7 @@ fun AuthenticatedShell(
                     // Global search (web Header GlobalSearch): screens, and a voucher number.
                     if (currentRoute != com.example.cashbookbd.ui.search.ROUTE_GLOBAL_SEARCH) {
                         IconButton(onClick = { navigateTo(com.example.cashbookbd.ui.search.ROUTE_GLOBAL_SEARCH) }) {
-                            Icon(Icons.Filled.Search, contentDescription = "Search")
+                            Icon(Icons.Filled.Search, contentDescription = com.example.cashbookbd.ui.dashboard.bn("Search", "খুঁজুন"))
                         }
                     }
                     // The in-app notification center (web's DropdownNotification),

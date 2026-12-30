@@ -581,3 +581,36 @@ fun BrandPalette.withUserColors(mode: com.example.cashbookbd.session.UserThemeMo
         ),
     )
 }
+
+/**
+ * Modern: the whole app in the brand navy (owner, 30 Dec 2026: "Modern and
+ * Light look the same -- build Modern around this colour", #1D5379). The cards
+ * are that navy, the page a step deeper and the top zone deeper still, rows
+ * and fields a step lighter; ink is near-white, and the bright accents of
+ * [DarkPalette] carry the meaning colours (in green, out red, due amber).
+ */
+val ModernPalette = DarkPalette.copy(
+    screen = Color(0xFF15405E),
+    onScreen = Color(0xFFF2F7FB),
+    card = Color(0xFF1D5379),
+    cardRow = Color(0xFF245E87),
+    cardRaised = Color(0xFF2B6A95),
+    onCard = Color(0xFFF2F7FB),
+    onCardMuted = Color(0xFFBCD2E3),
+    cardMuted = Color(0xFF245E87),
+    primary = Color(0xFF7CC8E8),
+    onPrimary = Color(0xFF0B2A40),
+    primaryContainer = Color(0xFF2B6A95),
+    onPrimaryContainer = Color(0xFFE3F2FA),
+    secondary = Color(0xFFA9D2EC),
+    secondaryContainer = Color(0xFF2B6A95),
+    outline = Color(0xFF6A9BBF),
+    outlineVariant = Color(0xFF3A74A0),
+    heroZone = Color(0xFF113551),
+    fieldFill = Color(0xFF245E87),
+    buttonFill = Color(0xFF2F7FB5),
+    buttonSoft = Color(0xFF2B6A95),
+    onButtonSoft = Color(0xFFE3F2FA),
+    authSheet = Color(0xFF1D5379),
+    authFieldFill = Color(0xFF245E87),
+)

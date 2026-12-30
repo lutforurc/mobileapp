@@ -53,7 +53,7 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val shown = LocalDigits.of(NavigationLabels.of(text))
+    val shown = localDigitsUnlessData(NavigationLabels.of(text))
     if (isNumberText(shown)) {
         // A number is never cut to "1,78,76,95,6...": it stays on one line and
         // shrinks just enough to fit its space (owner, 2026-12-04).
@@ -153,3 +153,14 @@ private const val NUMBER_CHARS = "0123456789০১২৩৪৫৬৭৮৯,.-+()
 /** An amount, count, date or time: digits and their punctuation only. */
 internal fun isNumberText(text: String): Boolean =
     text.any { it.isDigit() } && text.all { it in NUMBER_CHARS }
+
+/**
+ * Bangla digits, except in text that is plainly data: Latin letters and no
+ * Bangla letter, such as a product name ("GUM-15 - 100ml Solvent Cement A1")
+ * or a code, which is shown as it was typed (owner, 30 Dec 2026).
+ */
+internal fun localDigitsUnlessData(text: String): String {
+    val latin = text.any { it in 'A'..'Z' || it in 'a'..'z' }
+    val bangla = text.any { it in '\u0980'..'\u09E5' || it in '\u09F0'..'\u09FF' }
+    return if (latin && !bangla) text else LocalDigits.of(text)
+}

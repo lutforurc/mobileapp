@@ -90,7 +90,7 @@ fun NotificationBell(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Notifications,
-                    contentDescription = "Notifications",
+                    contentDescription = com.example.cashbookbd.ui.dashboard.bn("Notifications", "নোটিফিকেশন"),
                     // The bar's on-colour, so the bell matches the menu/refresh/
                     // avatar icons beside it instead of standing out in primary.
                     tint = iconTint,

@@ -65,7 +65,7 @@ private class Look(val palette: BrandPalette, dark: Boolean) {
     val colors = appColorsOf(palette)
 }
 
-private val ModernLook = Look(LightPalette, dark = false)
+private val ModernLook = Look(ModernPalette, dark = true)
 private val ClassicLook = Look(ClassicLightPalette, dark = false)
 private val DarkLook = Look(DarkPalette, dark = true)
 
@@ -107,7 +107,7 @@ fun CashBookbdTheme(
     val scheme = if (custom == null) {
         look.scheme
     } else {
-        androidx.compose.runtime.remember(palette, darkTheme) { schemeOf(palette, darkTheme) }
+        androidx.compose.runtime.remember(palette, darkTheme, classic) { schemeOf(palette, darkTheme || !classic) }
     }
 
     CompositionLocalProvider(

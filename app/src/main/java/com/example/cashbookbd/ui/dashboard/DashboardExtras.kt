@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cashbookbd.core.LocalDigits
@@ -289,7 +290,10 @@ private fun Foot(text: String) = Text(
 )
 
 @Composable
-private fun green() = MaterialTheme.appColors.success
+internal fun green() =
+    // The strong green reads on white; on the dark and navy cards the palette's
+    // brighter green does (the strong one sinks into the navy).
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.accents.green else MaterialTheme.appColors.success
 
 /**
  * A dashboard figure's colour from what it is (owner, 30 Dec 2026: the
@@ -304,7 +308,7 @@ internal fun dashTone(name: String): Color {
     return when {
         Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow").containsMatchIn(n) -> MaterialTheme.accents.amber
         Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost").containsMatchIn(n) -> MaterialTheme.accents.red
-        Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent").containsMatchIn(n) -> MaterialTheme.appColors.success
+        Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent").containsMatchIn(n) -> green()
         else -> MaterialTheme.colorScheme.primary
     }
 }
@@ -367,6 +371,9 @@ internal fun DashboardRangeBar(range: DashboardRange, onRange: (DashboardRange) 
 
 // ---- Cards shared by every dashboard -------------------------------------
 
+/** The words for the screen language: [en] in English, [bn] in Bangla (owner, 30 Dec 2026). */
+internal fun bn(en: String, bn: String): String = if (LocalDigits.isBangla) bn else en
+
 /** Cash Book · Range (web RangeCashCard.tsx). */
 @Composable
 internal fun RangeCashSection(cash: JsonObject) {
@@ -381,8 +388,8 @@ internal fun RangeCashSection(cash: JsonObject) {
         Hairline()
         LineRow("Payment", money(payment), tone = red())
         Hairline()
-        LineRow("Book Balance · ${day(cash.jStr("to"))}", money(cash, "balance"), bold = true)
-        Foot("Net ${if (net >= 0) "+" else "−"}${money(kotlin.math.abs(net))} over the range")
+        LineRow(bn("Book Balance · ${day(cash.jStr("to"))}", "বই ব্যালেন্স · ${day(cash.jStr("to"))}"), money(cash, "balance"), bold = true)
+        Foot(bn("Net ${if (net >= 0) "+" else "−"}${money(kotlin.math.abs(net))} over the range", "এই সময়ে নিট ${if (net >= 0) "+" else "−"}${money(kotlin.math.abs(net))}"))
     }
 }
 
@@ -391,7 +398,7 @@ internal fun RangeCashSection(cash: JsonObject) {
 internal fun BranchRollCallSection(data: JsonObject) {
     val rows = data.jObjs("rows").sortedBy { it.jStr("name").lowercase() }
     Column(Modifier.fillMaxWidth()) {
-        SectionTitle("All Branches", trailing = "${rows.size} branches")
+        SectionTitle("All Branches", trailing = bn("${rows.size} branches", "${count(rows.size.toDouble())}টি শাখা"))
         if (rows.isEmpty()) {
             Foot("No branch could be read.")
             return@Column
@@ -481,19 +488,19 @@ internal fun InterBranchSection(data: JsonObject, monthLabel: String) {
     Column(Modifier.fillMaxWidth()) {
         SectionTitle("Inter-Branch Transfers", trailing = monthLabel)
         val sent = s?.jNumOrNull("sent_gross_this_month") ?: s?.jNum("sent_this_month") ?: 0.0
-        LineRow("Sent (gross)", money(sent), sub = "$monthLabel — payments dated this month")
+        LineRow("Sent (gross)", money(sent), sub = bn("$monthLabel — payments dated this month", "$monthLabel — এই মাসের তারিখের পরিশোধ"))
         Hairline()
-        LineRow("Reversed", money(s, "sent_reversed_this_month"), tone = red(), sub = "$monthLabel — reversals dated this month")
+        LineRow("Reversed", money(s, "sent_reversed_this_month"), tone = red(), sub = bn("$monthLabel — reversals dated this month", "$monthLabel — এই মাসের তারিখের ফেরত"))
         Hairline()
-        LineRow("Net Sent", money(s, "sent_net_this_month"), sub = "$monthLabel — this month's payments less those reversed")
+        LineRow("Net Sent", money(s, "sent_net_this_month"), sub = bn("$monthLabel — this month's payments less those reversed", "$monthLabel — এই মাসের পরিশোধ থেকে ফেরত বাদে"))
         Hairline()
         LineRow("Received", money(s, "received_this_month"), sub = monthLabel)
         Hairline()
         val out = s?.jObj("outgoing_pending")
-        LineRow("Outgoing Pending", money(out, "amount"), tone = amber(), sub = "${count(out, "count")} transfer(s)")
+        LineRow("Outgoing Pending", money(out, "amount"), tone = amber(), sub = bn("${count(out, "count")} transfer(s)", "${count(out, "count")}টি স্থানান্তর"))
         Hairline()
         val inc = s?.jObj("incoming_pending")
-        LineRow("Incoming Pending", money(inc, "amount"), tone = amber(), sub = "${count(inc, "count")} transfer(s)")
+        LineRow("Incoming Pending", money(inc, "amount"), tone = amber(), sub = bn("${count(inc, "count")} transfer(s)", "${count(inc, "count")}টি স্থানান্তর"))
         if (rows.isEmpty()) {
             Hairline()
             Foot("No inter-branch transfers this month.")
@@ -502,7 +509,7 @@ internal fun InterBranchSection(data: JsonObject, monthLabel: String) {
             Hairline()
             val incoming = row.jStr("direction") == "incoming"
             LineRow(
-                label = "${row.jStr("reference")} ${if (incoming) "(In)" else "(Out)"}",
+                label = "${row.jStr("reference")} ${if (incoming) bn("(In)", "(আগত)") else bn("(Out)", "(বহির্গামী)")}",
                 value = money(row, "amount"),
                 tone = if (incoming) green() else null,
                 sub = listOf(
@@ -512,7 +519,7 @@ internal fun InterBranchSection(data: JsonObject, monthLabel: String) {
                 ).filter { it.isNotBlank() }.joinToString(" · "),
             )
         }
-        Foot("$monthLabel — payments, receipts and reversals dated in this month.")
+        Foot(bn("$monthLabel — payments, receipts and reversals dated in this month.", "$monthLabel — এই মাসের তারিখের পরিশোধ, প্রাপ্তি ও ফেরত।"))
     }
 }
 
@@ -521,24 +528,24 @@ internal fun InterBranchSection(data: JsonObject, monthLabel: String) {
 internal fun StockValueSection(stock: JsonObject) {
     val items = stock.jNum("items")
     val value = stock.jNum("value")
-    fun products(n: Double) = if (n == 1.0) "${count(n)} product" else "${count(n)} products"
+    fun products(n: Double) = bn(if (n == 1.0) "${count(n)} product" else "${count(n)} products", "${count(n)}টি পণ্য")
     Column(Modifier.fillMaxWidth()) {
         SectionTitle("Stock on Hand")
         StatTile(
             label = "Cost of what is in the godown",
             value = money(value),
-            working = "${products(items)} · ${count(stock, "qty")} on hand",
+            working = bn("${products(items)} · ${count(stock, "qty")} on hand", "${products(items)} · মজুদ ${count(stock, "qty")}"),
         )
         val deadItems = stock.jNum("dead_items")
         if (deadItems > 0) {
             Hairline()
             val deadValue = stock.jNum("dead_value")
             LineRow(
-                label = "Not sold in ${stock.jInt("dead_days") ?: 60} days",
+                label = bn("Not sold in ${stock.jInt("dead_days") ?: 60} days", "${count((stock.jInt("dead_days") ?: 60).toDouble())} দিনে বিক্রি হয়নি"),
                 value = money(deadValue),
                 tone = amber(),
                 sub = products(deadItems) +
-                    if (items > 0 && value > 0) " — ${Math.round(deadValue / value * 100)}% of the godown" else "",
+                    if (items > 0 && value > 0) bn(" — ${Math.round(deadValue / value * 100)}% of the godown", " — গুদামের ${LocalDigits.of(Math.round(deadValue / value * 100).toString())}%") else "",
             )
             stock.jObjs("dead").forEach { item ->
                 Hairline()
@@ -546,7 +553,7 @@ internal fun StockValueSection(stock: JsonObject) {
                     label = item.jStr("name"),
                     value = money(item, "value"),
                     tone = amber(),
-                    sub = item.jNumOrNull("idle_days")?.let { "${count(it)}d ago" } ?: "never sold",
+                    sub = item.jNumOrNull("idle_days")?.let { bn("${count(it)}d ago", "${count(it)} দিন আগে") } ?: bn("never sold", "কখনও বিক্রি হয়নি"),
                 )
             }
         }
@@ -601,13 +608,13 @@ internal fun hasInstallmentsDue(data: JsonObject): Boolean {
 @Composable
 internal fun InstallmentsDueSection(data: JsonObject, onDueList: (() -> Unit)?) {
     val days = data.jInt("days")?.takeIf { it > 0 } ?: 7
-    fun hint(n: Double, h: String) = if (n == 1.0) "${count(n)} installment $h" else "${count(n)} installments $h"
+    fun hint(n: Double, h: String) = bn(if (n == 1.0) "${count(n)} installment $h" else "${count(n)} installments $h", "${count(n)}টি কিস্তি $h")
     Column(Modifier.fillMaxWidth()) {
         SectionTitle("Installments Due")
         listOf(
-            Triple("overdue", "Overdue", "past the due date"),
-            Triple("today", "Due Today", "due today"),
-            Triple("upcoming", "Next $days days", "falling due inside $days days"),
+            Triple("overdue", "Overdue", bn("past the due date", "মেয়াদ পেরিয়েছে")),
+            Triple("today", "Due Today", bn("due today", "আজ দেয়")),
+            Triple("upcoming", bn("Next $days days", "আগামী ${count(days.toDouble())} দিন"), bn("falling due inside $days days", "${count(days.toDouble())} দিনের মধ্যে দেয়")),
         ).forEachIndexed { index, (key, label, h) ->
             if (index > 0) Hairline()
             val b = data.jObj(key)
@@ -620,8 +627,12 @@ internal fun InstallmentsDueSection(data: JsonObject, onDueList: (() -> Unit)?) 
             )
         }
         Foot(
-            "What each installment still owes, after early-payment discounts and receipts — the same rule the " +
-                "due list uses, counted on the branch's transaction date rather than today's calendar date.",
+            bn(
+                "What each installment still owes, after early-payment discounts and receipts — the same rule the " +
+                    "due list uses, counted on the branch's transaction date rather than today's calendar date.",
+                "অগ্রিম পরিশোধের ছাড় ও প্রাপ্তি বাদে প্রতিটি কিস্তির বাকি — বকেয়া তালিকার একই নিয়মে, " +
+                    "আজকের ক্যালেন্ডার তারিখ নয়, শাখার লেনদেনের তারিখ ধরে।",
+            ),
         )
         onDueList?.let { LinkButton(text = "Due list →", onClick = it) }
     }

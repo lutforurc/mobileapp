@@ -75,6 +75,9 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT, ThemeMode.MODERN -> false
                 ThemeMode.DARK -> true
             }
+            // Modern is drawn on the brand navy (ModernPalette), so the bar
+            // icons and the user's own colours follow the dark set.
+            val darkSurfaces = darkTheme || themeMode == ThemeMode.MODERN
 
             // The bar icons follow the APP's theme, not the device's:
             // enableEdgeToEdge() picks them from the system setting, so a
@@ -86,10 +89,10 @@ class MainActivity : ComponentActivity() {
             // through LightStatusBarIcons; the decision is made HERE, once, so
             // two screens crossfading in and out cannot overwrite each other.
             val overGradient = com.example.cashbookbd.ui.components.StatusBarOverGradient.active
-            LaunchedEffect(darkTheme, overGradient) {
+            LaunchedEffect(darkSurfaces, overGradient) {
                 WindowInsetsControllerCompat(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !darkTheme && !overGradient
-                    isAppearanceLightNavigationBars = !darkTheme
+                    isAppearanceLightStatusBars = !darkSurfaces && !overGradient
+                    isAppearanceLightNavigationBars = !darkSurfaces
                 }
             }
 
@@ -100,7 +103,7 @@ class MainActivity : ComponentActivity() {
             val sessionState by remember { ServiceLocator.provideSessionManager(context) }
                 .state.collectAsStateWithLifecycle()
             val userTheme = sessionState.settings?.let {
-                if (darkTheme) it.userThemeDark else it.userThemeLight
+                if (darkSurfaces) it.userThemeDark else it.userThemeLight
             }
 
             // Follow the language the SERVER resolved for this user — the same

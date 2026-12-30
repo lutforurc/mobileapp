@@ -502,7 +502,7 @@ private fun DashboardContent(
                             title = stringResource(R.string.dashboard_top_sales),
                             products = dashboard.topSales,
                             showTotal = true,
-                            tone = MaterialTheme.appColors.success,
+                            tone = green(),
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = false),
                         )
                     }}
@@ -721,7 +721,7 @@ private fun SummarySection(dashboard: Dashboard, summary: DashboardSummary? = nu
         SectionTitle(stringResource(R.string.dashboard_widget_summary))
         SummaryStatRow(
             iconRes = R.drawable.ic_stat_received,
-            tint = MaterialTheme.appColors.success,
+            tint = green(),
             label = stringResource(R.string.dashboard_today_received),
             value = formatMoney(dashboard.todayReceived),
             spark = summary?.kpis?.get("received")?.spark,
@@ -1247,7 +1247,7 @@ private fun ReceivedRow(
                 processed -> Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = stringResource(R.string.dashboard_received),
-                    tint = MaterialTheme.appColors.success,
+                    tint = green(),
                     modifier = Modifier.size(22.dp),
                 )
 
