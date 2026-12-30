@@ -108,6 +108,21 @@ for (const [english, banglas] of candidates) {
   addedFromLeaves += 1;
 }
 
+// The server's sentences (toasts, refusals) the web translates from
+// locales/bn/messages.json. Only the exact ones: a {slot} pattern is the web's
+// own matcher's business. A label pair above always wins.
+const SOURCE_MESSAGES = path.join(WEB_APP_DIR, 'src/locales/bn/messages.json');
+let addedFromMessages = 0;
+if (fs.existsSync(SOURCE_MESSAGES)) {
+  for (const [english, bangla] of Object.entries(JSON.parse(fs.readFileSync(SOURCE_MESSAGES, 'utf8')))) {
+    const key = english.trim();
+    if (!key || /[{}]/.test(key) || key in table || typeof bangla !== 'string' || !bangla.trim()) continue;
+    table[key] = normalise(bangla.trim());
+    addedFromMessages += 1;
+  }
+}
+console.log(`  server messages added: ${addedFromMessages}`);
+
 // App-only words (screens the web lays out differently) live in their own file
 // so a sync from the web never drops them. A web pair always wins.
 const APP_EXTRA = path.join(repoRoot, 'scripts/i18n_app_extra.json');

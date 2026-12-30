@@ -587,7 +587,7 @@
         "heading": "টেন্যান্ট ডাটাবেস মেলানো",
         "menu": "Server Management → Server Health → Tenant tables check",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
           "Reference database তালিকা থেকে সেই ডাটাবেস নির্বাচন করুন, যার মতো বাকিগুলো হওয়া উচিত, তারপর Set as reference চাপুন। আগে থেকেই সেটি হলে বোতামে Saved as reference লেখা থাকে।",
           "Compare tenant tables & columns চাপুন। প্রতিটি টেন্যান্ট ডাটাবেসের জন্য দেখা যায়: Database, Tables, Missing, Missing tables, Missing columns ও Column type differences (কলাম: যা আছে, বন্ধনীতে যা হওয়া উচিত)। সব মিললে Complete বা Same লেখা থাকে; পড়া না গেলে Not readable from this server।",
           "শুধু রেফারেন্সে যা আছে তার সাথে মেলানো হয়; কোনো ডাটাবেসে রেফারেন্সের বাইরে বাড়তি যা আছে তা এই তালিকায় আসে না।"
@@ -597,7 +597,7 @@
         "heading": "নিরাপদ পরিবর্তন চালানো",
         "menu": "Server Management → Server Health → Tenant tables check → Plan",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
           "সারির Action-এ Plan চাপুন। পরিকল্পনায় তিন ভাগ আসে: Will be applied (যোগ করা ও তথ্য যাচাই করা ধরন বদল; কখনো কিছু মোছে না), Needs a person to look at (চালানো হয় না; প্রতিটি লাইনে কারণ লেখা) ও Only in … (শুধু সেই ডাটাবেসে আছে; যেমন আছে তেমনই থাকে)।",
           "Apply … change(s) চাপুন; Apply schema changes জানালায় Apply চাপলে শুধু Will be applied ভাগটি চলে। মাঝপথে থামলে কয়টি চলেছে ও কেন থেমেছে তা বার্তায় আসে।",
           "Needs a person to look at ভাগের কোনো লাইনে ফাঁকা (NULL) মানের কারণে আটকে থাকলে পাশে Set … NULL to 0 and apply বোতাম আসে। Fill empty values জানালায় Set to 0 and apply চাপলে সেই কলামের ফাঁকা মান 0 হয়ে যায়, তারপর কলামটি NOT NULL করা হয়।"
@@ -607,7 +607,7 @@
         "heading": "নতুন টেন্যান্ট ডাটাবেস তৈরি",
         "menu": "Server Management → Server Health → Create a new tenant database from a reference",
         "steps": [
-          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
+          "এই অংশের কাজ ওয়েবে করতে হয়; মোবাইল অ্যাপে এটি নেই।",
           "\"Create a new tenant database from a reference\" লেখায় চাপলে অংশটি খোলে।",
           "Database name (যেমন tenant_abc) ও Domain (যেমন accounts-abc.cashbookbd.com) লিখুন, Make it like থেকে যে ডাটাবেসের মতো বানাবেন তা নির্বাচন করুন, দরকারে Note (optional) লিখুন।",
           "শুধু কাঠামো নয়, কোনো টেবিলের তথ্যও নিতে চাইলে \"Tables whose DATA is copied too\" ঘরে টেবিলের নাম কমা দিয়ে লিখুন; ফাঁকা রাখলে শুধু কাঠামো তৈরি হয়।",

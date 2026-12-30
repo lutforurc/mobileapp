@@ -73,22 +73,22 @@
         <item quantity="other">সেভ হয়নি: %1$d দিন। প্রতিটি দিনের পাশে কারণ দেখানো আছে।</item>
     </plurals>
     <!-- Monthly Wage Sheet: comparison, lock and voucher (web WageSheet.tsx) -->
-    <string name="wage_total_payable">মোট প্রদেয় · %1$s</string>
-    <string name="wage_no_attendance">এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি। হাজিরা দেয়ার পর আবার দেখুন।</string>
-    <string name="wage_no_worker">এই শাখা ও মাসে কোনো কর্মচারী পাওয়া যায়নি।</string>
-    <string name="wage_incomplete">হাজিরা %1$s পর্যন্ত তোলা, মাস %2$s পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।</string>
-    <string name="wage_gaps">%1$d জনের মোট %2$d দিনের হাজিরা নেই, সেগুলো অনুপস্থিত ধরে কাটা হয়েছে।</string>
+    <string name="wage_total_payable">মোট প্রদেয় · %1$s</string>
+    <string name="wage_no_attendance">এই মাসের কোনো হাজিরা নেই, তাই বেতন শীট তৈরি হয়নি। হাজিরা দেয়ার পর আবার দেখুন।</string>
+    <string name="wage_no_worker">এই শাখা ও মাসে কোনো কর্মচারী পাওয়া যায়নি।</string>
+    <string name="wage_incomplete">হাজিরা %1$s পর্যন্ত তোলা, মাস %2$s পর্যন্ত। বাকি দিনগুলো গোনা হয়নি।</string>
+    <string name="wage_gaps">%1$d জনের মোট %2$d দিনের হাজিরা নেই, সেগুলো অনুপস্থিত ধরে কাটা হয়েছে।</string>
     <string name="wage_gap_line">%1$s — %2$d দিন:</string>
-    <string name="wage_compare">%1$s মাসের তুলনা: মোট প্রদেয় %2$s → %3$s (%4$s)</string>
+    <string name="wage_compare">%1$s মাসের তুলনা: মোট প্রদেয় %2$s → %3$s (%4$s)</string>
     <string name="wage_compare_quiet">কোনো অস্বাভাবিক পরিবর্তন নেই।</string>
-    <string name="wage_compare_items">%1$dটি বিষয় দেখার মতো</string>
+    <string name="wage_compare_items">%1$dটি বিষয় দেখার মতো</string>
     <string name="wage_compare_jumps">কর্মী (২০% বা বেশি)</string>
     <string name="wage_compare_joined">নতুন এসেছে (গত মাসে শিটে ছিল না): %1$s</string>
     <string name="wage_compare_left">এ মাসে শিটে নেই (গত মাসে ছিল): %1$s</string>
     <string name="wage_locked">এই মাসের শিট লক করা আছে — %1$s, %2$s</string>
-    <string name="wage_lock_changed">লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় %1$s, এখনকার হিসাবে %2$s। নতুন হিসাব চাইলে লক খুলে আবার লক করতে হবে।</string>
-    <string name="wage_posted">এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে।</string>
-    <string name="wage_posted_cancelled">এই শিট থেকে তৈরি বেতনের ভাউচারটি বাতিল হয়েছে।</string>
+    <string name="wage_lock_changed">লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে: লক করা মোট প্রদেয় %1$s, এখনকার হিসাবে %2$s। নতুন হিসাব চাইলে লক খুলে আবার লক করতে হবে।</string>
+    <string name="wage_posted">এই শিট থেকে বেতনের ভাউচার তৈরি হয়েছে।</string>
+    <string name="wage_posted_cancelled">এই শিট থেকে তৈরি বেতনের ভাউচারটি বাতিল হয়েছে।</string>
     <string name="wage_lock">এই মাসের শিট লক করুন</string>
     <string name="wage_unlock">লক খুলুন</string>
     <string name="wage_post">বেতনের ভাউচার তৈরি করুন</string>
@@ -97,8 +97,8 @@
     <string name="wage_post_ask">%1$s মাসের লক করা শিট থেকে বেতনের ভাউচার তৈরি হবে।</string>
     <string name="wage_post_ask_changed">লক করার পর হাজিরা বা বেতনের তথ্য বদলেছে, তবু লক করা সংখ্যাই তোলা হবে।</string>
     <string name="wage_post_ask_end">একবার তৈরি হলে এই মাসের লক আর খোলা যাবে না, ভাউচার আগে বাতিল করতে হবে। এগোবেন?</string>
-    <string name="wage_not_posted">এই মাসের বেতন এখনো ভাউচারে তোলা হয়নি। শিটের মোট প্রদেয় %1$s।</string>
-    <string name="wage_match">শিটের মোট প্রদেয় %1$s, ভাউচারে তোলা %2$s: মিলেছে।</string>
+    <string name="wage_not_posted">এই মাসের বেতন এখনো ভাউচারে তোলা হয়নি। শিটের মোট প্রদেয় %1$s।</string>
+    <string name="wage_match">শিটের মোট প্রদেয় %1$s, ভাউচারে তোলা %2$s: মিলেছে।</string>
     <string name="wage_mismatch">শিট ও ভাউচার মেলেনি: শিট %1$s, ভাউচারে %2$s, পার্থক্য %3$s</string>
     <string name="wage_mismatch_unposted">%1$d জন ভাউচারে নেই</string>
     <string name="wage_mismatch_differ">%1$d জনের টাকা আলাদা</string>
