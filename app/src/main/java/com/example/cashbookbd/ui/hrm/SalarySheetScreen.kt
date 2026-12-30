@@ -336,6 +336,10 @@ fun SalarySheetScreen(
     val viewModel: SalarySheetViewModel =
         viewModel(factory = SalarySheetViewModel.provideFactory(context))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Payslip SMS / bank file (web 2026-12-30): the sheet's hashed mtmId, as the web sends it.
+    var smsFor by remember { mutableStateOf<String?>(null) }
+    val plusActions = com.example.cashbookbd.ui.hrm.plus.rememberActions(onLogout)
+    smsFor?.let { com.example.cashbookbd.ui.hrm.plus.PayslipSmsDialog(it, onLogout) { smsFor = null } }
 
     if (state.sessionExpired) {
         LaunchedEffect(Unit) {
@@ -573,14 +577,14 @@ fun SalarySheetScreen(
                                         .padding(horizontal = 8.dp, vertical = 6.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (row.isPaid) {
-                                        PaidBadge()
-                                    } else {
-                                        ActionSelect(
-                                            onUpdate = { viewModel.openUpdate(row) },
-                                            onPayment = { viewModel.openPayment(row) },
-                                        )
-                                    }
+                                    val mtmId = row.raw.get("main_trx")?.takeIf { it.isJsonObject }?.asJsonObject?.get("mtmId")?.takeIf { it.isJsonPrimitive }?.asString
+                                    ActionSelect(
+                                        paid = row.isPaid,
+                                        onUpdate = { viewModel.openUpdate(row) },
+                                        onPayment = { viewModel.openPayment(row) },
+                                        onSms = mtmId?.let { id -> { smsFor = id } },
+                                        onPayFile = mtmId?.let { id -> { com.example.cashbookbd.ui.hrm.plus.sharePayFile(context, plusActions, id) } },
+                                    )
                                 }
                             }
                         },
@@ -827,16 +831,34 @@ private fun PaidBadge() {
  * the sheet editor, Payment the per-employee payment. Excel stays web-only.
  */
 @Composable
-private fun ActionSelect(onUpdate: () -> Unit, onPayment: () -> Unit) {
+private fun ActionSelect(
+    paid: Boolean,
+    onUpdate: () -> Unit,
+    onPayment: () -> Unit,
+    onSms: (() -> Unit)? = null,
+    onPayFile: (() -> Unit)? = null,
+) {
     var expanded by remember { mutableStateOf(false) }
 
     Box {
-        SecondaryButton(
-            text = "Select ▾",
-            onClick = { expanded = true },
-            compact = true,
-        )
+        // A paid sheet keeps its badge; tapping it still offers the payslip SMS.
+        if (paid) {
+            Box(Modifier.clickable(enabled = onSms != null) { expanded = true }) { PaidBadge() }
+        } else {
+            SecondaryButton(
+                text = "Select ▾",
+                onClick = { expanded = true },
+                compact = true,
+            )
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (onSms != null) {
+                DropdownMenuItem(text = { Text("Payslip SMS") }, onClick = { expanded = false; onSms() })
+            }
+            if (paid) return@DropdownMenu
+            if (onPayFile != null) {
+                DropdownMenuItem(text = { Text("Bank / mobile file") }, onClick = { expanded = false; onPayFile() })
+            }
             DropdownMenuItem(
                 text = { Text("Update") },
                 onClick = {

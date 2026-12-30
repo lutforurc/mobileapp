@@ -1030,4 +1030,66 @@
     <string name="imei_installments_cleared">সব কিস্তি পরিশোধ হয়েছে</string>
     <string name="imei_check_returns">এই গ্রাহক পরে একই পণ্য ফেরত দিয়েছেন। ফেরতে IMEI লেখা থাকে না, তাই এটিই কিনা মিলিয়ে দেখুন:</string>
     <string name="imei_not_on_server">সার্ভারে IMEI ইতিহাস এখনো চালু হয়নি। সার্ভার আপডেট হলে কাজ করবে।</string>
+
+    <!-- Employee self-service (2026-12-30) -->
+    <string name="emp_login_title">কর্মচারী লগইন</string>
+    <string name="emp_login_subtitle">আপনার হাজিরা, বেতন স্লিপ ও ছুটি</string>
+    <string name="emp_login_id">কার্ড নম্বর বা মোবাইল নম্বর</string>
+    <string name="emp_need_login">কার্ড নম্বর বা মোবাইল নম্বর দিন।</string>
+    <string name="emp_company_code">কোম্পানি নম্বর (এইচআর-এর কাছে জানুন)</string>
+    <string name="emp_password_hint">প্রথম পাসওয়ার্ড এইচআর দেবেন। লগইনের পর নিজের পাসওয়ার্ড দেবেন।</string>
+    <string name="emp_password_forced">এই পাসওয়ার্ডটি এইচআর দিয়েছেন। শুধু আপনি জানেন এমন একটি দিন।</string>
+    <string name="emp_tab_attendance">হাজিরা</string>
+    <string name="emp_tab_payslips">বেতন স্লিপ</string>
+    <string name="emp_tab_leave">ছুটি</string>
+    <string name="emp_card_no">কার্ড %1$s</string>
+    <string name="emp_prev_month">আগের মাস</string>
+    <string name="emp_next_month">পরের মাস</string>
+    <string name="emp_present">উপস্থিত</string>
+    <string name="emp_late">দেরি</string>
+    <string name="emp_absent">অনুপস্থিত</string>
+    <string name="emp_leave">ছুটি</string>
+    <string name="emp_holiday">বন্ধ</string>
+    <string name="emp_half_day">অর্ধদিবস</string>
+    <string name="emp_late_minutes">%1$d মিনিট দেরি</string>
+    <string name="emp_no_attendance">এই মাসে এখনো কোনো হাজিরা নেই।</string>
+    <string name="emp_no_payslips">এখনো কোনো বেতন শিট হয়নি।</string>
+    <string name="emp_gross_less">মোট %1$s · কর্তন %2$s</string>
+    <string name="emp_paid">পরিশোধিত</string>
+    <string name="emp_unpaid">এখনো পরিশোধ হয়নি</string>
+    <string name="emp_payslip_of">বেতন স্লিপ · %1$s</string>
+    <string name="emp_working_days">কর্মদিবস</string>
+    <string name="emp_gross">মোট বেতন</string>
+    <string name="emp_deduction">মোট কর্তন</string>
+    <string name="emp_net">নিট বেতন</string>
+    <string name="emp_apply_leave">ছুটির আবেদন</string>
+    <string name="emp_left_of">%2$s-এর মধ্যে %1$s বাকি</string>
+    <string name="emp_my_applications">আমার আবেদন</string>
+    <string name="emp_no_applications">এখনো কোনো ছুটির আবেদন নেই।</string>
+    <string name="emp_days">%1$s দিন</string>
+    <string name="emp_approved">অনুমোদিত</string>
+    <string name="emp_rejected">বাতিল</string>
+    <string name="emp_cancelled">প্রত্যাহার</string>
+    <string name="emp_pending">এইচআর দেখবেন</string>
+    <string name="emp_send">পাঠান</string>
+    <string name="emp_leave_type">ছুটির ধরন</string>
+    <string name="emp_from">থেকে</string>
+    <string name="emp_to">পর্যন্ত</string>
+    <string name="emp_reason">কারণ</string>
+    <string name="emp_leave_note">এইচআর অনুমোদন বা বাতিল করবেন; এখানেই দেখতে পাবেন।</string>
+    <string name="emp_leave_sent">ছুটির আবেদন এইচআর-এর কাছে পাঠানো হয়েছে।</string>
+    <string-array name="emp_months">
+        <item>জানুয়ারি</item>
+        <item>ফেব্রুয়ারি</item>
+        <item>মার্চ</item>
+        <item>এপ্রিল</item>
+        <item>মে</item>
+        <item>জুন</item>
+        <item>জুলাই</item>
+        <item>আগস্ট</item>
+        <item>সেপ্টেম্বর</item>
+        <item>অক্টোবর</item>
+        <item>নভেম্বর</item>
+        <item>ডিসেম্বর</item>
+    </string-array>
 </resources>

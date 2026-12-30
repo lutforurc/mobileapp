@@ -93,6 +93,7 @@ class TokenManager(context: Context, private val fileName: String = PREFS_FILE_N
 
         /** The customer portal's token, never mixed with the staff one. Kept out of backups like it (res/xml). */
         const val CUSTOMER_FILE_NAME = "cashbook_customer_secure_prefs"
+        const val EMPLOYEE_FILE_NAME = "cashbook_employee_secure_prefs"
         private const val KEY_TOKEN = "auth_token"
         private const val KEY_REMEMBER_ME = "remember_me"
         private const val KEY_SETTINGS_CACHE = "settings_cache"

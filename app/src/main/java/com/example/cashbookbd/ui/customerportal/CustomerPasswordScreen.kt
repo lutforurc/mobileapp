@@ -36,6 +36,8 @@ internal fun CustomerPasswordScreen(
     serverProblem: PortalMessage?,
     onSave: (current: String?, new: String, confirm: String) -> Unit,
     onLeave: () -> Unit,
+    /** The first-login line; the employee app's password came from HR, not the mobile number. */
+    @androidx.annotation.StringRes forcedHint: Int = R.string.portal_password_forced,
 ) {
     var current by remember { mutableStateOf("") }
     var new by remember { mutableStateOf("") }
@@ -58,7 +60,7 @@ internal fun CustomerPasswordScreen(
         hero = {
             AuthTitle(
                 stringResource(R.string.portal_change_password),
-                stringResource(if (forced) R.string.portal_password_forced else R.string.portal_password_short),
+                stringResource(if (forced) forcedHint else R.string.portal_password_short),
             )
         },
     ) {

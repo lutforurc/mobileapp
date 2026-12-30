@@ -80,9 +80,9 @@ import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.appColors
 
 /** A dash reads as "missing" beside a balance; nothing owed is a real 0. */
-private fun figure(value: Double): String = AmountFormat.format(value).let { if (it == "-") "0" else it }
+internal fun figure(value: Double): String = AmountFormat.format(value).let { if (it == "-") "0" else it }
 
-private fun money(value: Double) = "Tk. " + figure(value)
+internal fun money(value: Double) = "Tk. " + figure(value)
 
 /* ---------- Overview: the dashboard ---------- */
 
@@ -464,7 +464,7 @@ private fun SumLine(label: String, value: String, strong: Boolean = false) {
  * [extra] is the free text, which may run long.
  */
 @Composable
-private fun EntryCard(
+internal fun EntryCard(
     icon: ImageVector,
     tone: Color,
     title: String,
@@ -535,7 +535,7 @@ private fun SectionTitle(text: String) =
     Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.Bold)
 
 @Composable
-private fun NothingHere(text: String, hint: String? = null) {
+internal fun NothingHere(text: String, hint: String? = null) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

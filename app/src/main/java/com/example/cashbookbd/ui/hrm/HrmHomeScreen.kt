@@ -90,6 +90,9 @@ fun HrmHomeScreen(
                         // The web builds these on the client — the absent
                         // rows, the cards — so they have a screen of their own.
                         item.key == "hrmAttendanceReport" -> com.example.cashbookbd.navigation.ParityRoutes.ATTENDANCE_DAILY
+                        item.key == "hrmDashboard" -> com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.DASHBOARD
+                        item.key == "hrmSeparations" -> com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.SEPARATIONS
+                        item.key == "hrmEarnedLeave" -> com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.EARNED_LEAVE
                         item.key == "hrmAttendanceAlerts" -> com.example.cashbookbd.navigation.ParityRoutes.attendanceException(
                             com.example.cashbookbd.ui.hrm.AttendanceReportType.ABSENT,
                         )

@@ -1030,4 +1030,66 @@
     <string name="imei_installments_cleared">All installments paid</string>
     <string name="imei_check_returns">This customer later returned the same product. A return keeps no IMEI, so check whether it was this one:</string>
     <string name="imei_not_on_server">The server does not have IMEI history yet. It works once the server is updated.</string>
+
+    <!-- Employee self-service (2026-12-30) -->
+    <string name="emp_login_title">Employee login</string>
+    <string name="emp_login_subtitle">Your attendance, payslips and leave</string>
+    <string name="emp_login_id">Card number or mobile number</string>
+    <string name="emp_need_login">Enter your card number or mobile number.</string>
+    <string name="emp_company_code">Company number (ask HR)</string>
+    <string name="emp_password_hint">HR gives you the first password. You choose your own after signing in.</string>
+    <string name="emp_password_forced">This password came from HR. Choose one that only you know.</string>
+    <string name="emp_tab_attendance">Attendance</string>
+    <string name="emp_tab_payslips">Payslips</string>
+    <string name="emp_tab_leave">Leave</string>
+    <string name="emp_card_no">Card %1$s</string>
+    <string name="emp_prev_month">Previous month</string>
+    <string name="emp_next_month">Next month</string>
+    <string name="emp_present">Present</string>
+    <string name="emp_late">Late</string>
+    <string name="emp_absent">Absent</string>
+    <string name="emp_leave">Leave</string>
+    <string name="emp_holiday">Holiday</string>
+    <string name="emp_half_day">Half day</string>
+    <string name="emp_late_minutes">%1$d min late</string>
+    <string name="emp_no_attendance">No attendance this month yet.</string>
+    <string name="emp_no_payslips">No salary sheet yet.</string>
+    <string name="emp_gross_less">Gross %1$s · deduction %2$s</string>
+    <string name="emp_paid">Paid</string>
+    <string name="emp_unpaid">Not paid yet</string>
+    <string name="emp_payslip_of">Payslip · %1$s</string>
+    <string name="emp_working_days">Working days</string>
+    <string name="emp_gross">Gross</string>
+    <string name="emp_deduction">Total deduction</string>
+    <string name="emp_net">Net pay</string>
+    <string name="emp_apply_leave">Apply for leave</string>
+    <string name="emp_left_of">%1$s left of %2$s</string>
+    <string name="emp_my_applications">My applications</string>
+    <string name="emp_no_applications">No leave applications yet.</string>
+    <string name="emp_days">%1$s days</string>
+    <string name="emp_approved">Approved</string>
+    <string name="emp_rejected">Rejected</string>
+    <string name="emp_cancelled">Cancelled</string>
+    <string name="emp_pending">Waiting for HR</string>
+    <string name="emp_send">Send</string>
+    <string name="emp_leave_type">Leave type</string>
+    <string name="emp_from">From</string>
+    <string name="emp_to">To</string>
+    <string name="emp_reason">Reason</string>
+    <string name="emp_leave_note">HR approves or rejects it; you will see it here.</string>
+    <string name="emp_leave_sent">Leave application sent to HR.</string>
+    <string-array name="emp_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
 </resources>

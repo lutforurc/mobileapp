@@ -52,6 +52,8 @@ interface CustomerPortalApi {
 
         /** True for the portal's own paths (staff screens also live under `customer/`). */
         fun owns(path: String): Boolean =
-            path in setOf(LOGIN, ME, SUMMARY, STATEMENT, CHANGE_PASSWORD, LOGOUT) || path.startsWith(VOUCHER)
+            path in setOf(LOGIN, ME, SUMMARY, STATEMENT, CHANGE_PASSWORD, LOGOUT) || path.startsWith(VOUCHER) ||
+                // The employee app's own session, likewise not a staff one.
+                path.startsWith("employee-portal/")
     }
 }

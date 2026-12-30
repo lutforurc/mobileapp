@@ -114,10 +114,12 @@ object WebMenuIds {
 
     /** HRM — nine tab-group entries (web 8038c01b), group ids as above. */
     private val HRM: Map<String, String> = group(
+        "hrms_dashboard" to listOf("hrmDashboard"),
         "hrms/employees" to listOf("hrmEmployees"),
+        "hrms_separation_list" to listOf("hrmSeparations"),
         "hrms_designation_list" to listOf("hrmDesignations", "hrmDesignationLevels", "hrmDepartments", "hrmGrades"),
         "hrms_attendance_entries" to listOf(
-            "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmUnmatchedPunches",
+            "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmEarnedLeave", "hrmUnmatchedPunches",
         ),
         "hrms_attendance_report" to listOf(
             "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmOvertimeReport",

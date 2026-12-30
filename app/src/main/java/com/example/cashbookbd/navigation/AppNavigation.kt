@@ -174,6 +174,10 @@ object Routes {
     /** The customer's own sign-in and dashboard (the web's /customer), apart from the staff app. */
     const val CUSTOMER_LOGIN = "customer-portal/login"
     const val CUSTOMER_PORTAL = "customer-portal/home"
+
+    /** The employee's own sign-in and pages (attendance, payslips, leave), apart from the staff app. */
+    const val EMPLOYEE_LOGIN = "employee-portal/login"
+    const val EMPLOYEE_PORTAL = "employee-portal/home"
     const val FORGOT_PASSWORD = "forgot-password"
     const val HOME = "home"
 
@@ -668,9 +672,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     var loggedIn by remember { mutableStateOf(authRepository.isLoggedIn()) }
     // Read once: the graph must not be rebuilt under a customer who signs in later.
     val customerAtStart = remember { ServiceLocator.provideCustomerPortalRepository(context).isLoggedIn() }
+    val employeeAtStart = remember { ServiceLocator.provideEmployeePortalRepository(context).isLoggedIn() }
     val startDestination = when {
         loggedIn -> Routes.HOME
         customerAtStart -> Routes.CUSTOMER_PORTAL
+        employeeAtStart -> Routes.EMPLOYEE_PORTAL
         else -> Routes.LOGIN
     }
 
@@ -779,6 +785,30 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 },
                 onCustomerLoginClick = {
                     navController.navigate(Routes.CUSTOMER_LOGIN) { launchSingleTop = true }
+                },
+                onEmployeeLoginClick = {
+                    navController.navigate(Routes.EMPLOYEE_LOGIN) { launchSingleTop = true }
+                },
+            )
+        }
+
+        composable(Routes.EMPLOYEE_LOGIN) {
+            com.example.cashbookbd.ui.employeeportal.EmployeeLoginScreen(
+                onSignedIn = {
+                    navController.navigate(Routes.EMPLOYEE_PORTAL) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onStaffLogin = { navController.popBackStack() },
+            )
+        }
+
+        composable(Routes.EMPLOYEE_PORTAL) {
+            com.example.cashbookbd.ui.employeeportal.EmployeePortalScreen(
+                onSignedOut = {
+                    navController.navigate(Routes.LOGIN) { popUpTo(0) { inclusive = true } }
+                    navController.navigate(Routes.EMPLOYEE_LOGIN)
                 },
             )
         }
@@ -2286,6 +2316,44 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     navController = navController,
                     onLogout = backToLogin,
                 )
+            }
+        }
+
+        // The 2026-12-30 HRM screens (ui/hrm/plus).
+        composable(com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.DASHBOARD) {
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
+                com.example.cashbookbd.ui.hrm.plus.HrmDashboardScreen(navController, backToLogin)
+            }
+        }
+        composable(com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.PROFILE) { entry ->
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
+                com.example.cashbookbd.ui.hrm.plus.EmployeeProfileScreen(entry.arguments?.getString("id")?.toLongOrNull() ?: 0L, navController, backToLogin)
+            }
+        }
+        composable(com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.SEPARATIONS) {
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
+                com.example.cashbookbd.ui.hrm.plus.SeparationListScreen(navController, backToLogin)
+            }
+        }
+        composable(
+            com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.SEPARATION_FORM,
+            arguments = listOf(
+                navArgument("id") { type = NavType.StringType; defaultValue = "" },
+                navArgument("employee") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
+                com.example.cashbookbd.ui.hrm.plus.SeparationFormScreen(
+                    separationId = entry.arguments?.getString("id")?.toLongOrNull(),
+                    employeeId = entry.arguments?.getString("employee")?.toLongOrNull(),
+                    navController = navController,
+                    onLogout = backToLogin,
+                )
+            }
+        }
+        composable(com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.EARNED_LEAVE) {
+            PermissionGate(module = "hrm", anyOf = listOf("employee.view")) {
+                com.example.cashbookbd.ui.hrm.plus.EarnedLeaveScreen(navController, backToLogin)
             }
         }
 

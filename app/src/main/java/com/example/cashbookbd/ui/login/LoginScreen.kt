@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAddAlt1
 import androidx.compose.material3.HorizontalDivider
@@ -94,6 +95,7 @@ fun LoginScreen(
     onRegisterClick: () -> Unit,
     onForgotPasswordClick: () -> Unit = {},
     onCustomerLoginClick: () -> Unit = {},
+    onEmployeeLoginClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(
         factory = LoginViewModel.provideFactory(LocalContext.current)
@@ -330,6 +332,15 @@ fun LoginScreen(
             onClick = onCustomerLoginClick,
             enabled = !uiState.isLoading,
             icon = Icons.Filled.Person,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // And the company's employees too: their own attendance, payslips and leave.
+        Spacer(Modifier.height(8.dp))
+        SecondaryButton(
+            text = stringResource(R.string.emp_login_title),
+            onClick = onEmployeeLoginClick,
+            enabled = !uiState.isLoading,
+            icon = Icons.Filled.Badge,
             modifier = Modifier.fillMaxWidth(),
         )
 

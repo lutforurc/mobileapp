@@ -21,7 +21,10 @@ object HrmMenu {
 
     /** Web order and labels: sidebar entries, then each entry's tabs (tabGroups.ts). */
     val all: List<HrmItem> = listOf(
+        // HRM Dashboard and Separation (web 2026-12-30): screens of their own (ui/hrm/plus).
+        HrmItem("hrmDashboard", "HRM Dashboard", listOf("employee.view")),
         HrmItem("hrmEmployees", "Employees", listOf("employee.view")),
+        HrmItem("hrmSeparations", "Separation", listOf("employee.view")),
         // Structure
         HrmItem("hrmDesignations", "Designations", listOf("hrm.designation.view")),
         HrmItem("hrmDesignationLevels", "Designation Levels", listOf("hrm.designation.level.view")),
@@ -31,6 +34,8 @@ object HrmMenu {
         HrmItem("manualAttendance", "Attendance Register", listOf("hrm.attendance.view")),
         HrmItem("leaveApplications", "Leave Applications", listOf("hrm.leave.view")),
         HrmItem("hrmLeaveBalance", "Leave Balance", listOf("hrm.leave.view")),
+        // The web shows it on the Leave Balance page (EarnedLeavePanel); a screen of its own here.
+        HrmItem("hrmEarnedLeave", "Earned Leave", listOf("employee.view")),
         HrmItem("hrmUnmatchedPunches", "Unmatched Punches", listOf("hrm.attendance.view")),
         // Attendance Reports
         HrmItem("hrmAttendanceReport", "Daily", listOf("hrm.attendance.report.view")),

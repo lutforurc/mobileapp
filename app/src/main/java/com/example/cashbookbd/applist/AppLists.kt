@@ -1564,6 +1564,8 @@ object AppLists {
             ),
             anyOf = listOf("employee.view"),
             paginated = true,
+            // The name opens the employee's profile, as on the web (2026-12-30).
+            cellLink = ListCellLink(columnKey = "name", routePrefix = com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.PROFILE_PREFIX, idKey = "id", labelKey = "name"),
             statusToggle = ListStatusToggle(endpoint = "hrms/employee/status"),
             // Web Employees.tsx 495-545 / employeeSlice.tsx 184-193: project
             // (opening on the user's own, "All" only on a head office),
