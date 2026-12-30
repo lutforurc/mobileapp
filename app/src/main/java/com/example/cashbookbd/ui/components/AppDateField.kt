@@ -65,21 +65,19 @@ fun AppDateField(
     onRangePicked: ((start: SimpleDate, end: SimpleDate) -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
-    // In a compact filter bar the calendar glyph goes: the width is the date's.
-    val compact = LocalFieldDensity.current == FieldDensity.Compact
+    // Every date field shows the calendar glyph, compact filter bars included,
+    // so a date reads the same on every screen.
     FieldFrame(
         label = label,
         modifier = modifier,
         onClick = if (enabled) ({ open = true }) else null,
-        trailingIcon = if (compact) null else {
-            {
-                Icon(
-                    imageVector = Icons.Filled.DateRange,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+        trailingIcon = {
+            Icon(
+                imageVector = Icons.Filled.DateRange,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
         },
     ) {
         if (date == null) {

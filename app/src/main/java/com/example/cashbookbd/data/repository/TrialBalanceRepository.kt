@@ -116,6 +116,23 @@ class TrialBalanceRepository(
         }
     }
 
+    /**
+     * Opening and Closing are balances, so a row shows each on one side only:
+     * Dr less Cr, on whichever side the net falls (web TrialBalanceLevel3
+     * `oneSided`, owner's rule 2026-11-27). Movement stays gross: it is the
+     * period's turnover, not a balance. The net, and so Dr/Cr agreement, is unchanged.
+     */
+    private fun TrialBalanceRow.oneSided(): TrialBalanceRow {
+        val opening = openingDebit - openingCredit
+        val closing = closingDebit - closingCredit
+        return copy(
+            openingDebit = if (opening > 0) opening else 0.0,
+            openingCredit = if (opening < 0) -opening else 0.0,
+            closingDebit = if (closing > 0) closing else 0.0,
+            closingCredit = if (closing < 0) -closing else 0.0,
+        )
+    }
+
     private fun parseBody(root: JsonElement?): Resource<TrialBalanceReport> {
         if (root == null) return Resource.Error("Invalid response from server.")
 
@@ -135,9 +152,11 @@ class TrialBalanceRepository(
         // A backend "Total" row (if any) supplies the closing totals; exclude it
         // from the table body. Otherwise the totals are summed from the rows.
         val totalRow = all.lastOrNull { TOTAL_REGEX.containsMatchIn(it.description) }
-        val dataRows = all.filter { it !== totalRow }
-        val closingDebit = totalRow?.closingDebit ?: dataRows.sumOf { it.closingDebit }
-        val closingCredit = totalRow?.closingCredit ?: dataRows.sumOf { it.closingCredit }
+        val dataRows = all.filter { it !== totalRow }.map { it.oneSided() }
+        // Summed from the one-sided rows, as the web does: the server's total row
+        // adds both sides gross, which no longer matches the rows shown.
+        val closingDebit = dataRows.sumOf { it.closingDebit }
+        val closingCredit = dataRows.sumOf { it.closingCredit }
 
         return Resource.Success(
             TrialBalanceReport(
