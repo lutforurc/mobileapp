@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.inventory
 
+import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
 import android.widget.Toast
@@ -350,12 +351,12 @@ fun TransferListScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (fixedTab == null) TabRow(selectedTabIndex = state.tab) {
-                Tab(
+                AppTab(
                     selected = state.tab == 0,
                     onClick = { viewModel.onTabSelected(0) },
                     text = { Text("Issued") },
                 )
-                Tab(
+                AppTab(
                     selected = state.tab == 1,
                     onClick = { viewModel.onTabSelected(1) },
                     text = { Text("Received") },

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.admin
 
+import com.example.cashbookbd.ui.components.AppTab
 import androidx.compose.foundation.clickable
 import com.example.cashbookbd.ui.components.AppDialog
 import android.content.Context
@@ -377,9 +378,9 @@ fun ApprovalCenterScreen(
                 }
                 item {
                     TabRow(selectedTabIndex = state.tab.ordinal) {
-                        Tab(selected = state.tab == ApprovalTab.ATTENDANCE, onClick = { viewModel.onTab(ApprovalTab.ATTENDANCE) },
+                        AppTab(selected = state.tab == ApprovalTab.ATTENDANCE, onClick = { viewModel.onTab(ApprovalTab.ATTENDANCE) },
                             text = { Text("Attendance (${state.countAttendance})") })
-                        Tab(selected = state.tab == ApprovalTab.VOUCHER, onClick = { viewModel.onTab(ApprovalTab.VOUCHER) },
+                        AppTab(selected = state.tab == ApprovalTab.VOUCHER, onClick = { viewModel.onTab(ApprovalTab.VOUCHER) },
                             text = { Text("Vouchers (${state.countVoucher})") })
                     }
                 }

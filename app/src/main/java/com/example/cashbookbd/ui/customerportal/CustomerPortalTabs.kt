@@ -541,7 +541,7 @@ private fun NothingHere(text: String, hint: String? = null) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Filled.Inbox, contentDescription = null, tint = MaterialTheme.appColors.action, modifier = Modifier.size(36.dp))
+        Icon(Icons.Filled.Inbox, contentDescription = null, tint = MaterialTheme.appColors.actionInk, modifier = Modifier.size(36.dp))
         Text(text, fontWeight = AppFontWeight.SemiBold, textAlign = TextAlign.Center)
         if (hint != null) {
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted, textAlign = TextAlign.Center)

@@ -349,7 +349,7 @@ private fun MonthView(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { onShift(-1) }, enabled = !state.monthLoading) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "The month before", tint = MaterialTheme.appColors.action)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "The month before", tint = MaterialTheme.appColors.actionInk)
         }
         Text(
             text = HotelOpsDates.monthTitle(state.anchor),
@@ -359,7 +359,7 @@ private fun MonthView(
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = { onShift(1) }, enabled = !state.monthLoading) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "The month after", tint = MaterialTheme.appColors.action)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "The month after", tint = MaterialTheme.appColors.actionInk)
         }
     }
 

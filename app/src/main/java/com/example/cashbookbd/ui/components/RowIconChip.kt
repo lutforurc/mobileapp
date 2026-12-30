@@ -25,7 +25,7 @@ import com.example.cashbookbd.ui.theme.appColors
 fun RowIconButton(
     icon: ImageVector,
     label: String?,
-    tone: Color = MaterialTheme.appColors.action,
+    tone: Color = MaterialTheme.appColors.actionInk,
     enabled: Boolean = true,
     isLoading: Boolean = false,
     onClick: () -> Unit,

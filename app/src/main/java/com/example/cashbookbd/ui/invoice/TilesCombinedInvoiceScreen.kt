@@ -865,7 +865,7 @@ private fun LinesList(state: TilesCombinedUiState, onEdit: (Int) -> Unit, onRemo
                     )
                 }
                 IconButton(onClick = { onEdit(index) }) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.appColors.action)
+                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.appColors.actionInk)
                 }
                 IconButton(onClick = { onRemove(index) }) {
                     Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)

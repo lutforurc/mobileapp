@@ -1873,6 +1873,13 @@ private fun DrawerHeader(
 ) {
     val ink = MaterialTheme.appColors.onHeroZone
     val heroZone = MaterialTheme.appColors.heroZone
+    // On navy white-at-18% read as grey chips; the brand's light blue keeps
+    // them in the family. Light looks keep the white wash.
+    val chipFill = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+    } else {
+        ink.copy(alpha = 0.18f)
+    }
     val chipShape = com.example.cashbookbd.ui.theme.PillShape
     Column(
         modifier = Modifier
@@ -1933,7 +1940,7 @@ private fun DrawerHeader(
                     color = ink,
                     modifier = Modifier
                         .clip(chipShape)
-                        .background(ink.copy(alpha = 0.18f))
+                        .background(chipFill)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
@@ -1944,7 +1951,7 @@ private fun DrawerHeader(
                     color = ink,
                     modifier = Modifier
                         .clip(chipShape)
-                        .background(ink.copy(alpha = 0.18f))
+                        .background(chipFill)
                         .clickable(onClick = switch)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
@@ -2065,7 +2072,9 @@ private fun AwayBranchBar(away: AwayBranch) {
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(colors.warning.asTint()),
+            // On navy a see-through amber over the page reads as a warm navy;
+            // the solid tint read as a grey slab (owner, 30 Dec 2026).
+            .background(if (dark) colors.warning.copy(alpha = 0.13f) else colors.warning.asTint()),
     ) {
         if (dark) Box(Modifier.width(3.dp).fillMaxHeight().background(colors.warning))
         Text(

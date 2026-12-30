@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.AppTab
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -1036,12 +1037,12 @@ fun ManualAttendanceScreen(
         var singleTab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
         Column(modifier = Modifier.fillMaxSize()) {
         androidx.compose.material3.TabRow(selectedTabIndex = if (singleTab) 1 else 0) {
-            androidx.compose.material3.Tab(
+            AppTab(
                 selected = !singleTab,
                 onClick = { singleTab = false },
                 text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_register)) },
             )
-            androidx.compose.material3.Tab(
+            AppTab(
                 selected = singleTab,
                 onClick = { singleTab = true },
                 text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_single)) },

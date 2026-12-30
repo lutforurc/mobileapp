@@ -1,5 +1,9 @@
 package com.example.cashbookbd.ui.components
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
 import android.app.DatePickerDialog as PlatformDatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.horizontalScroll
@@ -139,39 +143,31 @@ fun AppDatePickerDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         selectedDayContainerColor = app.action,
         selectedDayContentColor = app.onAction,
-        todayContentColor = app.action,
-        todayDateBorderColor = app.action,
+        todayContentColor = app.actionInk,
+        todayDateBorderColor = app.actionInk,
         selectedYearContainerColor = app.action,
         selectedYearContentColor = app.onAction,
-        currentYearContentColor = app.action,
+        currentYearContentColor = app.actionInk,
     )
     // The dialog is opened from inside a field, possibly a compact one: its own
     // buttons are always the regular size.
     CompositionLocalProvider(LocalFieldDensity provides FieldDensity.Regular) {
-        DatePickerDialog(
+        // Our own frame rather than M3's DatePickerDialog, which pins itself to
+        // 360dp: every pop-up is the screen's full width, square (owner, 30 Dec 2026).
+        androidx.compose.ui.window.Dialog(
             onDismissRequest = onDismiss,
-            confirmButton = {
-                PrimaryButton(
-                    text = stringResource(R.string.common_ok),
-                    onClick = {
-                        state.selectedDateMillis?.let { onPicked(it.utcMillisToSimpleDate()) }
-                        onDismiss()
-                    },
-                    enabled = state.selectedDateMillis != null,
-                    compact = true,
-                )
-            },
-            dismissButton = {
-                LinkButton(text = stringResource(R.string.common_cancel), onClick = onDismiss)
-            },
-            shape = RoundedCornerShape(SheetCornerRadius),
-            tonalElevation = 0.dp,
-            colors = colors,
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         ) {
+          androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = androidx.compose.ui.graphics.RectangleShape,
+            color = MaterialTheme.colorScheme.surface,
+          ) {
+          Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 datePresets(presetBase, range = onRangePicked != null, fyStartMonth = fyStart).forEach { preset ->
@@ -187,6 +183,24 @@ fun AppDatePickerDialog(
                 }
             }
             DatePicker(state = state, colors = colors, title = null)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LinkButton(text = stringResource(R.string.common_cancel), onClick = onDismiss)
+                PrimaryButton(
+                    text = stringResource(R.string.common_ok),
+                    onClick = {
+                        state.selectedDateMillis?.let { onPicked(it.utcMillisToSimpleDate()) }
+                        onDismiss()
+                    },
+                    enabled = state.selectedDateMillis != null,
+                    compact = true,
+                )
+            }
+          }
+          }
         }
     }
 }

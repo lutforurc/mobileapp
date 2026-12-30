@@ -666,7 +666,7 @@ private fun DayEventsSheet(
     events: List<HolidayEvent>,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, shape = androidx.compose.ui.graphics.RectangleShape) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

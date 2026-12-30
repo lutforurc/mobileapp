@@ -653,7 +653,11 @@ val ModernPalette = DarkPalette.copy(
     buttonFill = Color(0xFF2F6E9E),
     buttonSoft = Color(0xFF204363),
     onButtonSoft = Color(0xFFE3F2FA),
-    actionSoft = Color(0xFF173C46),
+    // The picked drawer item, dropdown row, step and pill: a blue lift of the
+    // navy with light-blue ink. Dark's teal-green pair read as a green slab
+    // on the navy (30 Dec 2026). Ink 8:1 on it.
+    actionSoft = Color(0xFF1E4A68),
+    onActionSoft = Color(0xFFBFE6F5),
     authSheet = Color(0xFF15304A),
     authFieldFill = Color(0xFF204363),
     chartSeries = ChartSeriesOnDark,

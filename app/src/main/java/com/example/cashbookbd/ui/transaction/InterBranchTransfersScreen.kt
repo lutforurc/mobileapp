@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.transaction
 
+import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.ui.components.LoadingState
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -381,8 +382,8 @@ fun InterBranchTransfersScreen(
     ) {
         Column(Modifier.fillMaxSize()) {
             TabRow(selectedTabIndex = state.tab) {
-                Tab(selected = state.tab == 0, onClick = { viewModel.onTab(0) }, text = { Text("Incoming") })
-                Tab(selected = state.tab == 1, onClick = { viewModel.onTab(1) }, text = { Text("Outgoing") })
+                AppTab(selected = state.tab == 0, onClick = { viewModel.onTab(0) }, text = { Text("Incoming") })
+                AppTab(selected = state.tab == 1, onClick = { viewModel.onTab(1) }, text = { Text("Outgoing") })
             }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

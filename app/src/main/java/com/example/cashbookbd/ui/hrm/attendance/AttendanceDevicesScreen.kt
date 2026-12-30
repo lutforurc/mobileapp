@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm.attendance
 
+import com.example.cashbookbd.ui.components.AppTab
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -624,14 +625,14 @@ fun AttendanceDevicesScreen(
         Column(Modifier.fillMaxSize()) {
             if (device == null) {
                 TabRow(selectedTabIndex = state.tab) {
-                    Tab(selected = state.tab == 0, onClick = { viewModel.onTab(0) }, text = { Text("Devices") })
-                    Tab(selected = state.tab == 1, onClick = { viewModel.onTab(1) }, text = { Text("Analytics") })
-                    Tab(selected = state.tab == 2, onClick = { viewModel.onTab(2) }, text = { Text("Device Settings") })
+                    AppTab(selected = state.tab == 0, onClick = { viewModel.onTab(0) }, text = { Text("Devices") })
+                    AppTab(selected = state.tab == 1, onClick = { viewModel.onTab(1) }, text = { Text("Analytics") })
+                    AppTab(selected = state.tab == 2, onClick = { viewModel.onTab(2) }, text = { Text("Device Settings") })
                 }
             } else {
                 TabRow(selectedTabIndex = state.deviceTab) {
-                    Tab(selected = state.deviceTab == 0, onClick = { viewModel.onDeviceTab(0) }, text = { Text("Employees") })
-                    Tab(selected = state.deviceTab == 1, onClick = { viewModel.onDeviceTab(1) }, text = { Text("Punches") })
+                    AppTab(selected = state.deviceTab == 0, onClick = { viewModel.onDeviceTab(0) }, text = { Text("Employees") })
+                    AppTab(selected = state.deviceTab == 1, onClick = { viewModel.onDeviceTab(1) }, text = { Text("Punches") })
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {

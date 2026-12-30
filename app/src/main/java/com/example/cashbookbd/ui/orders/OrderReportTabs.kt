@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.orders
 
+import com.example.cashbookbd.ui.components.AppTab
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import com.example.cashbookbd.ui.components.Text
@@ -33,7 +34,7 @@ fun OrderReportTabs(
         edgePadding = 8.dp,
     ) {
         tabs.forEach { tab ->
-            Tab(
+            AppTab(
                 selected = tab == selected,
                 onClick = {
                     if (tab != selected) {

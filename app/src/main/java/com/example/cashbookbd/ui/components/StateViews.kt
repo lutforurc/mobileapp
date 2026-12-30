@@ -62,7 +62,7 @@ val LocalPageBounds = compositionLocalOf<State<Rect>?> { null }
 fun LoadingState(modifier: Modifier = Modifier) {
     val pageBounds = LocalPageBounds.current
     Layout(
-        content = { AppLoader(color = MaterialTheme.appColors.action) },
+        content = { AppLoader(color = MaterialTheme.appColors.actionInk) },
         modifier = modifier.fillMaxWidth(),
     ) { measurables, constraints ->
         val loader = measurables.first().measure(Constraints())
@@ -109,7 +109,7 @@ fun BoxScope.LoadingOverlay(visible: Boolean) {
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,
     ) {
-        AppLoader(modifier = Modifier.padding(Spacing.lg), color = MaterialTheme.appColors.action)
+        AppLoader(modifier = Modifier.padding(Spacing.lg), color = MaterialTheme.appColors.actionInk)
     }
 }
 

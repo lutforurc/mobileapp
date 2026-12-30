@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.AppTab
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -371,7 +372,7 @@ fun AttendanceReportScreen(
                 val tabs = listOf(AttendanceReportType.ABSENT, AttendanceReportType.LATE, AttendanceReportType.EARLY_OUT)
                 TabRow(selectedTabIndex = tabs.indexOf(type)) {
                     tabs.forEach { t ->
-                        Tab(
+                        AppTab(
                             selected = t == type,
                             onClick = {
                                 if (t != type) navController.navigate(com.example.cashbookbd.navigation.ParityRoutes.attendanceException(t)) {

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import com.example.cashbookbd.ui.theme.appColors
 import com.example.cashbookbd.ui.theme.Spacing
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.components.showDatePicker
@@ -599,7 +600,8 @@ private fun dueInstallmentColumns(
                             Text(
                                 text = "Details",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = onScreen.muted(),
+                                // A tap target, so it reads as a link, not a note.
+                                color = MaterialTheme.appColors.actionInk,
                             )
                         }
                     }

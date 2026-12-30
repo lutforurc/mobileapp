@@ -499,7 +499,7 @@ private fun GroupDetailsSheet(
     group: BalanceSheetGroup,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, shape = androidx.compose.ui.graphics.RectangleShape) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.production
 
+import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.ui.theme.Spacing
 import androidx.compose.ui.draw.clip
 import com.example.cashbookbd.ui.components.AppAlertDialog
@@ -135,12 +136,12 @@ fun RecipeScreen(
             Column(Modifier.fillMaxSize()) {
                 RecipeHeader(state, viewModel)
                 TabRow(selectedTabIndex = state.tab.ordinal) {
-                    Tab(
+                    AppTab(
                         selected = state.tab == RecipeTab.RECIPE,
                         onClick = { viewModel.onTab(RecipeTab.RECIPE) },
                         text = { Text("Recipe") },
                     )
-                    Tab(
+                    AppTab(
                         selected = state.tab == RecipeTab.LIST,
                         onClick = { viewModel.onTab(RecipeTab.LIST) },
                         text = {

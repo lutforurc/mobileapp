@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hrm
 
+import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.ui.components.LoadingState
 import com.example.cashbookbd.ui.theme.ScreenGutter
 import com.example.cashbookbd.ui.theme.CardShape
@@ -328,12 +329,12 @@ fun MonthlyAttendanceScreen(
             }
 
             TabRow(selectedTabIndex = state.tab) {
-                Tab(
+                AppTab(
                     selected = state.tab == 0,
                     onClick = { viewModel.onTabSelected(0) },
                     text = { Text("Month Matrix") },
                 )
-                Tab(
+                AppTab(
                     selected = state.tab == 1,
                     onClick = { viewModel.onTabSelected(1) },
                     text = { Text("Summary") },

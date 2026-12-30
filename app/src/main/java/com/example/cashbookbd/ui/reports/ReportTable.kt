@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.reports
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.cashbookbd.ui.theme.asStripe
@@ -362,7 +363,14 @@ fun <T> ReportTable(
         // Every other plain row carries a faint stripe, so the eye can
         // follow one row across a table that scrolls sideways. A row the
         // screen has already tinted keeps its own colour.
-        val bg = ownBg ?: if (index % 2 == 1) LocalContentColor.current.asStripe() else null
+        // On a dark page the stripe takes the brand's light blue rather than
+        // the white ink: white at 6% over navy read as a grey band.
+        val stripeInk = if (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+            androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.07f)
+        } else {
+            LocalContentColor.current.asStripe()
+        }
+        val bg = ownBg ?: if (index % 2 == 1) stripeInk else null
         val band = bandRow?.invoke(row, index)
         Column {
             if (band != null) {

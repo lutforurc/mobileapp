@@ -1,5 +1,6 @@
 package com.example.cashbookbd.ui.hotel
 
+import com.example.cashbookbd.ui.components.AppTab
 import com.example.cashbookbd.core.AmountFormat
 import com.example.cashbookbd.ui.theme.Spacing
 import android.content.Context
@@ -518,7 +519,7 @@ fun HotelReportsScreen(
                 edgePadding = 8.dp,
             ) {
                 TABS.forEachIndexed { index, title ->
-                    Tab(
+                    AppTab(
                         selected = state.tab == index,
                         onClick = { viewModel.onTab(index) },
                         text = { Text(title, maxLines = 1) },
