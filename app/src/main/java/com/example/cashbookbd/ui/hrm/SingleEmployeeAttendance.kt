@@ -354,7 +354,7 @@ internal fun SingleEmployeeAttendanceTab(
     } ?: state.error
     LaunchedEffect(notice) {
         notice ?: return@LaunchedEffect
-        Toast.makeText(context, notice, Toast.LENGTH_LONG).show()
+        Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${notice}"), Toast.LENGTH_LONG).show()
         viewModel.onNoticeShown()
     }
 

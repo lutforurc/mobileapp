@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.example.cashbookbd.ui.components.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import com.example.cashbookbd.ui.components.LoadingOverlay
 import com.example.cashbookbd.ui.components.Text

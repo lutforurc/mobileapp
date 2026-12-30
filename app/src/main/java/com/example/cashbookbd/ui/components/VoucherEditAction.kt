@@ -82,7 +82,7 @@ fun rememberVoucherRowEditor(navController: NavHostController): VoucherRowEditor
                     }
                 }
                 VoucherEdit.open(navController, row, isTiles, branchInfo?.isRealEstate == true, tilesFor)?.let {
-                    Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${it}"), Toast.LENGTH_SHORT).show()
                 }
             },
         )

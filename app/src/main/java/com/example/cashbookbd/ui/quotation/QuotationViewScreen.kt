@@ -41,7 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
+import com.example.cashbookbd.ui.components.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -297,7 +297,7 @@ internal fun QuotationActions(
                 post("quotation/delete/$id", JsonObject(), deletedMessage) {
                     // The list reloads in place; the view has nothing left to show.
                     if (compact) onChanged(null) else {
-                        Toast.makeText(context, deletedMessage, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${deletedMessage}"), Toast.LENGTH_SHORT).show()
                         navController.popBackStack()
                         navController.navigate(QuotationMenu.ROUTE_LIST) { launchSingleTop = true }
                     }

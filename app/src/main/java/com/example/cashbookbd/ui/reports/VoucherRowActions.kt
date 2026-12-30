@@ -123,11 +123,11 @@ class VoucherRowActions internal constructor(
             busyId = null
             when (result) {
                 is Resource.Success -> {
-                    Toast.makeText(context, result.data, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${result.data}"), Toast.LENGTH_SHORT).show()
                     onChanged()
                 }
                 is Resource.Error -> {
-                    Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${result.message}"), Toast.LENGTH_SHORT).show()
                     if (result.isUnauthorized) onUnauthorized()
                 }
                 Resource.Loading -> Unit

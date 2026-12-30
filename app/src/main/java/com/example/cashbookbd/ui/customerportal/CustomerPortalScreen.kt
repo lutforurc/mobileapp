@@ -113,7 +113,7 @@ fun CustomerPortalScreen(
     val savedText = stringResource(R.string.portal_password_saved)
     LaunchedEffect(state.passwordSaved) {
         if (state.passwordSaved) {
-            Toast.makeText(context, savedText, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${savedText}"), Toast.LENGTH_LONG).show()
             changingPassword = false
             viewModel.onPasswordFormClosed()
         }

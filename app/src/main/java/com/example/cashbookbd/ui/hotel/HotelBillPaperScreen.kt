@@ -239,7 +239,7 @@ internal class HotelWebPaper(
     }
 
     private fun say(text: String) {
-        android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${text}"), android.widget.Toast.LENGTH_LONG).show()
     }
 }
 

@@ -311,7 +311,7 @@ fun TransferListScreen(
     }
     LaunchedEffect(state.notice) {
         state.notice?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${it}"), Toast.LENGTH_LONG).show()
             viewModel.onNoticeShown()
         }
     }
@@ -322,7 +322,7 @@ fun TransferListScreen(
     LaunchedEffect(returnedMessage?.value) {
         val message = returnedMessage?.value ?: return@LaunchedEffect
         navController.currentBackStackEntry?.savedStateHandle?.set(Routes.CREATED_MESSAGE, null)
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        Toast.makeText(context, com.example.cashbookbd.core.NavigationLabels.of("${message}"), Toast.LENGTH_LONG).show()
         viewModel.load()
     }
 
