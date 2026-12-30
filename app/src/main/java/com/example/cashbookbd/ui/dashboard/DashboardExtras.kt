@@ -242,7 +242,7 @@ private fun StatTile(
             text = value,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = AppFontWeight.Bold,
-            color = tone ?: MaterialTheme.colorScheme.onSurface,
+            color = tone ?: dashTone(label),
         )
         working?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -275,7 +275,7 @@ private fun LineRow(label: String, value: String, tone: Color? = null, bold: Boo
             text = value,
             style = if (bold) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
             fontWeight = AppFontWeight.SemiBold,
-            color = tone ?: MaterialTheme.colorScheme.onSurface,
+            color = tone ?: dashTone(label),
         )
     }
 }
@@ -290,6 +290,24 @@ private fun Foot(text: String) = Text(
 
 @Composable
 private fun green() = MaterialTheme.appColors.success
+
+/**
+ * A dashboard figure's colour from what it is (owner, 30 Dec 2026: the
+ * dashboard's figures in colour, not plain ink): money coming in green, money
+ * going out red, what is still waiting amber, and everything else -- purchase,
+ * stock, a balance, a count -- the brand blue. Read off the English label or
+ * key the figure is drawn under; a caller's own tone always wins.
+ */
+@Composable
+internal fun dashTone(name: String): Color {
+    val n = name.lowercase()
+    return when {
+        Regex("pending|overdue|outstanding|advance|due|waiting|dead|slow").containsMatchIn(n) -> MaterialTheme.accents.amber
+        Regex("payment|paid|expense|reversed|refund|loss|deduct|outgoing|payable|cost").containsMatchIn(n) -> MaterialTheme.accents.red
+        Regex("receiv|sales|sale|sold|collect|income|profit|incoming|earn|net sent").containsMatchIn(n) -> MaterialTheme.appColors.success
+        else -> MaterialTheme.colorScheme.primary
+    }
+}
 
 @Composable
 private fun red() = MaterialTheme.accents.red
@@ -431,6 +449,23 @@ internal fun BranchRollCallSection(data: JsonObject) {
             }
         }
     }
+}
+
+/**
+ * Whether the branch has any inter-branch movement to show: a payment, reversal
+ * or receipt this month, a transfer still pending (from any month -- it waits to
+ * be received or reversed), or a row. With none, the card is left off the
+ * dashboard instead of drawing six zeros (owner, 30 Dec 2026).
+ */
+internal fun hasInterBranchActivity(data: JsonObject): Boolean {
+    val s = data.jObj("summary")
+    val amounts = listOf("sent_gross_this_month", "sent_this_month", "sent_reversed_this_month", "sent_net_this_month", "received_this_month")
+        .any { (s?.jNumOrNull(it) ?: 0.0) != 0.0 }
+    val pending = listOf("outgoing_pending", "incoming_pending").any { key ->
+        val p = s?.jObj(key)
+        (p?.jNumOrNull("amount") ?: 0.0) != 0.0 || (p?.jNumOrNull("count") ?: 0.0) > 0.0
+    }
+    return amounts || pending || data.jObjs("rows").isNotEmpty()
 }
 
 /**

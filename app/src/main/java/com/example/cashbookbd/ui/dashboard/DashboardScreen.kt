@@ -434,7 +434,7 @@ private fun DashboardContent(
                     return@forEach
                 }
                 "inter-branch-transfers" -> {
-                    extras.interBranch?.takeIf { allowsWeb(id) }?.let {
+                    extras.interBranch?.takeIf { allowsWeb(id) && hasInterBranchActivity(it) }?.let {
                         val now = java.util.Calendar.getInstance()
                         val label = monthLabel(now.get(java.util.Calendar.MONTH) + 1, now.get(java.util.Calendar.YEAR))
                         item { InterBranchSection(it, label) }
@@ -497,6 +497,7 @@ private fun DashboardContent(
                             title = stringResource(R.string.dashboard_top_sales),
                             products = dashboard.topSales,
                             showTotal = true,
+                            tone = MaterialTheme.appColors.success,
                             periodLabel = periodLabel(dashboard.topPurchaseDays, lastPrefix = false),
                         )
                     }
@@ -665,6 +666,7 @@ internal fun SectionTitle(title: String, trailing: String? = null) {
             text = title,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = AppFontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
         if (trailing != null) {
@@ -786,6 +788,7 @@ private fun KpiStrip(
             KpiTile(
                 label = spec.label,
                 value = kpiValue(kpi.value, spec.money),
+                accent = dashTone(spec.key),
                 modifier = Modifier.weight(1f),
                 caption = LocalDigits.of(
                     when {
@@ -1038,6 +1041,7 @@ private fun SummaryStatRow(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = AppFontWeight.Bold,
+                color = tint,
             )
         }
         if (spark != null && spark.size > 1) {
@@ -1066,6 +1070,8 @@ private fun TopProductsSection(
     showTotal: Boolean,
     /** "Today", "7 Days", or "Last 7 Days" on Construction. */
     periodLabel: String,
+    /** The figures' colour: sales green, purchase blue. */
+    tone: Color = MaterialTheme.colorScheme.primary,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionTitle(title = title, trailing = periodLabel)
@@ -1090,6 +1096,7 @@ private fun TopProductsSection(
                     text = formatAmount(product.quantity),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = AppFontWeight.SemiBold,
+                    color = tone,
                 )
             }
         }
@@ -1109,6 +1116,7 @@ private fun TopProductsSection(
                     text = formatBdAmount(products.sumOf { it.quantity }),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = AppFontWeight.Bold,
+                    color = tone,
                 )
             }
         }
