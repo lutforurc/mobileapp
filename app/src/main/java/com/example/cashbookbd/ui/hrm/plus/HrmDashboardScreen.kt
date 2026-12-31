@@ -103,7 +103,7 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                         val pending = r.jInt("face_pending") ?: 0
                         if (taken > 0 || pending > 0) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (taken > 0) StatusChip("Face taken: $taken", tone = StatusTone.Success, compact = true)
-                            if (pending > 0) StatusChip("No face: $pending", tone = StatusTone.Danger, compact = true)
+                            if (pending > 0) StatusChip("No face yet: $pending", tone = StatusTone.Danger, compact = true)
                         }
                     }
                 }
@@ -133,7 +133,7 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                     }
                     d.jObj("faces")?.let { f ->
                         Line("Face taken", "${f.jInt("taken") ?: 0}")
-                        Line("No face", "${f.jInt("pending") ?: 0}")
+                        Line("No face yet", "${f.jInt("pending") ?: 0}")
                     }
                 }
 

@@ -270,7 +270,7 @@ object NavigationLabels {
         "Monthly + Overtime" to "মাসিক + ওভারটাইম",
         "Device" to "মেশিন",
         "Serial Number (on the device)" to "সিরিয়াল নম্বর (মেশিনে লেখা)",
-        "Biometric / Face" to "বায়োমেট্রিক / মুখ",
+        "Biometric / Face" to "বায়োমেট্রিক / ফেস",
         "Web" to "ওয়েব",
         "GPS" to "জিপিএস",
         "Daily Attendance Report" to "দৈনিক হাজিরা রিপোর্ট",

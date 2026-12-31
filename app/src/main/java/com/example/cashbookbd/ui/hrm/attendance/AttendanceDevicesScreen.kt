@@ -939,7 +939,7 @@ private fun MemberRow(m: DeviceMember, state: AttendanceDevicesUiState, viewMode
                             if (m.status != "nocode") "Code ${m.code}" else null,
                             m.user?.jStr("name")?.takeIf { it.isNotBlank() }?.let { "On device: $it" },
                             m.user?.jStr("card_no")?.takeIf { it.isNotBlank() }?.let { "Card $it" },
-                            when (m.hasFace) { 1 -> "Face enrolled"; 0 -> "No face"; else -> null }.takeIf { m.user != null },
+                            when (m.hasFace) { 1 -> "Face taken"; 0 -> "No face yet"; else -> null }.takeIf { m.user != null },
                         ).joinToString(" · "),
                     )
                 }

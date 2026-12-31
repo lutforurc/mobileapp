@@ -197,6 +197,10 @@ object MenuIcons {
         "departments" to Icons.Rounded.CorporateFare,
         "grades" to Icons.Rounded.MilitaryTech,
         "leave balance" to Icons.Rounded.Timelapse,
+        // HRM screens of 2026-12-30: each a picture of its own.
+        "hrm dashboard" to Icons.Rounded.Insights,
+        "separation" to Icons.Rounded.PersonOff,
+        "earned leave" to Icons.Rounded.WorkHistory,
         "unmatched punches" to Icons.Rounded.Fingerprint,
         // Web tab labels (tabGroups.ts ATTENDANCE_*_TABS).
         "attendance register" to Icons.Rounded.EditCalendar,

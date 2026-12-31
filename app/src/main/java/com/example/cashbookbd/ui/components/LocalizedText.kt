@@ -159,8 +159,4 @@ internal fun isNumberText(text: String): Boolean =
  * Bangla letter, such as a product name ("GUM-15 - 100ml Solvent Cement A1")
  * or a code, which is shown as it was typed (owner, 30 Dec 2026).
  */
-internal fun localDigitsUnlessData(text: String): String {
-    val latin = text.any { it in 'A'..'Z' || it in 'a'..'z' }
-    val bangla = text.any { it in '\u0980'..'\u09E5' || it in '\u09F0'..'\u09FF' }
-    return if (latin && !bangla) text else LocalDigits.of(text)
-}
+internal fun localDigitsUnlessData(text: String): String = LocalDigits.of(text) // the rule lives in LocalDigits.banglaDigits

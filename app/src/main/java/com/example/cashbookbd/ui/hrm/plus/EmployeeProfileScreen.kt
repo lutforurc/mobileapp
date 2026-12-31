@@ -125,7 +125,7 @@ fun EmployeeProfileScreen(employeeId: Long, navController: NavHostController, on
                             when {
                                 !dev.jBool("on_device") -> StatusChip("Not on device", tone = StatusTone.Neutral, compact = true)
                                 dev.get("has_face")?.takeIf { !it.isJsonNull }?.asBoolean == true -> StatusChip("Face taken", tone = StatusTone.Success, compact = true)
-                                dev.get("has_face")?.takeIf { !it.isJsonNull }?.asBoolean == false -> StatusChip("No face", tone = StatusTone.Warning, compact = true)
+                                dev.get("has_face")?.takeIf { !it.isJsonNull }?.asBoolean == false -> StatusChip("No face yet", tone = StatusTone.Warning, compact = true)
                                 else -> StatusChip("—", tone = StatusTone.Neutral, compact = true)
                             }
                         }
