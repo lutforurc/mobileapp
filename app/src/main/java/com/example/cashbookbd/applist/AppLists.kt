@@ -2,6 +2,7 @@ package com.example.cashbookbd.applist
 
 import com.example.cashbookbd.navigation.Routes
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -516,6 +517,26 @@ private val STOCK_ALERT_FILTERS = listOf(
 /** The employee settings payload (`hrms/employee/settings`) the Employees filters read their options from. */
 private fun employeeSettings(arrayPath: String) =
     ListRemoteOptions(endpoint = "hrms/employee/settings", arrayPath = arrayPath)
+
+/**
+ * One Employees-row button filling a detail the API lists in the row's
+ * `missing_info` (web fb59c685), saved through `update/ui/{id}`.
+ */
+private fun missingInfoAction(key: String, label: String, numeric: Boolean = false) = ListConfirmAction(
+    label = label,
+    icon = androidx.compose.material.icons.Icons.Rounded.EditNote,
+    endpoint = "hrms/employee/update/ui/{id}",
+    body = { row ->
+        val missing = row.get("missing_info")?.takeIf { it.isJsonArray }?.asJsonArray
+            ?.any { it.isJsonPrimitive && it.asString == key } == true
+        if (missing && row.text("id").isNotBlank()) emptyMap() else null
+    },
+    confirmTitle = label,
+    confirmMessage = { row -> row.text("name") },
+    confirmText = "Save",
+    input = ListActionInput(key = key, label = label, numeric = numeric),
+    successMessage = "Updated",
+)
 
 /**
  * Registry of the read-only list screens shared by the VR Settings and Admin
@@ -1580,6 +1601,17 @@ object AppLists {
                 ListSelectorFilter("department_id", "Department", allLabel = "All Department", remote = employeeSettings("departments")),
                 ListSelectorFilter("level_ids[]", "Designation Level", allLabel = "All levels", remote = employeeSettings("designationLevels"), omitBlank = true),
                 ListSelectorFilter("designation_id", "Designation", allLabel = "All Designations", remote = employeeSettings("designation")),
+                // Web 6ab9f273 / b3428d86: a turned-off employee leaves the main
+                // list for its own tab; "Information incomplete" keeps those an
+                // import saved without a father's name, mobile or date of birth.
+                ListSelectorFilter(
+                    "status", "Status", allLabel = null, defaultValue = "1",
+                    options = listOf(
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("1", "Active"),
+                        com.example.cashbookbd.ui.reports.model.SelectorOption("0", "Turned off"),
+                    ),
+                ),
+                ListSelectorFilter("incomplete", "Information incomplete", kind = ListFilterKind.CHECK, omitBlank = true),
             ),
             // The web's inline Sal. Sl No box (Employees.tsx 263-293, saved on
             // blur to update/ui/{id}) and the Set Department bar (205-230,
@@ -1596,6 +1628,12 @@ object AppLists {
                     input = ListActionInput(key = "employee_serial", label = "Sal. Sl No", initialKey = "employee_serial", numeric = true),
                     successMessage = "Updated",
                 ),
+                // Web fb59c685: fill a missing detail in place, one per dialog;
+                // the button shows only while the API's missing_info names it.
+                missingInfoAction("father_name", "Father's name"),
+                missingInfoAction("father_name_local", "Father's name (Bangla)"),
+                missingInfoAction("mobile", "Mobile", numeric = true),
+                missingInfoAction("date_of_birth", "Date of birth (yyyy-mm-dd)"),
                 ListConfirmAction(
                     label = "Set Department",
                     icon = androidx.compose.material.icons.Icons.Rounded.Apartment,

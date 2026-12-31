@@ -196,6 +196,16 @@ data class AttendanceDayRow(
      * what stops the reader taking them for days worked at home.
      */
     val otherBranchName: String = "",
+    /** A manual day: who entered it and when, who last changed it (web 72ba1150); null otherwise. */
+    val manual: ManualEntryNote? = null,
+)
+
+/** Who entered a manual attendance day and who last changed it, with the server's timestamps. */
+data class ManualEntryNote(
+    val enteredBy: String,
+    val enteredAt: String,
+    val changedBy: String = "",
+    val changedAt: String = "",
 )
 
 /**

@@ -545,6 +545,9 @@ class AppListRepository(
     private fun preferred(obj: JsonObject, col: com.example.cashbookbd.applist.AppListColumn): JsonElement? =
         col.preferKey?.let { dotGet(obj, it) }
             ?.takeIf { it.isJsonPrimitive && it.asString.isNotBlank() }
+            // In Bangla a saved `<key>_local` twin wins, as the web's localField() (web 8d988e31 / 32a17b86).
+            ?: dotGet(obj, "${col.key}_local")
+                ?.takeIf { com.example.cashbookbd.core.LocalDigits.isBangla && it.isJsonPrimitive && it.asString.isNotBlank() }
             ?: dotGet(obj, col.key)
 
     private fun dotGet(obj: JsonObject, path: String): JsonElement? {

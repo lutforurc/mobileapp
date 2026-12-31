@@ -11,6 +11,7 @@ import com.example.cashbookbd.ui.theme.AppFontWeight
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import com.example.cashbookbd.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -78,6 +80,8 @@ data class MatrixRow(
      * says what the day was; the outline says where it was given.
      */
     val otherBranchDays: Map<Int, String> = emptyMap(),
+    /** Manual days, day → who entered / changed it (web 72ba1150). */
+    val manualDays: Map<Int, com.example.cashbookbd.ui.hrm.model.ManualEntryNote> = emptyMap(),
 )
 
 data class MonthlyAttendanceUiState(
@@ -199,9 +203,11 @@ class MonthlyAttendanceViewModel(
                 val glyph = glyphFor(cell.status, cell.approvalStatus)
                 val days = existing?.days.orEmpty().toMutableMap()
                 val otherDays = existing?.otherBranchDays.orEmpty().toMutableMap()
+                val manualDays = existing?.manualDays.orEmpty().toMutableMap()
                 val current = days[cell.day]
                 if (current == null || glyph == GLYPH_LEAVE) {
                     days[cell.day] = glyph
+                    if (cell.manual != null) manualDays[cell.day] = cell.manual else manualDays.remove(cell.day)
                     // Marked at another site — flagged rather than hidden,
                     // because this branch pays for the day.
                     if (cell.otherBranchName.isNotBlank()) {
@@ -216,6 +222,7 @@ class MonthlyAttendanceViewModel(
                     serial = existing?.serial?.ifBlank { cell.employeeSerial } ?: cell.employeeSerial,
                     days = days,
                     otherBranchDays = otherDays,
+                    manualDays = manualDays,
                 )
             }
 
@@ -487,6 +494,28 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
     }
     val hScroll = rememberScrollState()
     val days = (1..state.daysInMonth).toList()
+    // A manual day, tapped: who entered it and when (the web's hover tooltip).
+    var manualShown by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Pair<String, com.example.cashbookbd.ui.hrm.model.ManualEntryNote>?>(null) }
+    manualShown?.let { (title, note) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { manualShown = null },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { manualShown = null }) { Text("Close") } },
+            title = { Text(title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Manual entry", fontWeight = AppFontWeight.Bold)
+                    Text("Entered by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                    Text(note.enteredBy, fontWeight = AppFontWeight.SemiBold)
+                    if (note.enteredAt.isNotBlank()) Text(com.example.cashbookbd.core.DateFormat.auto(note.enteredAt) ?: note.enteredAt)
+                    if (note.changedBy.isNotBlank()) {
+                        Text("Last changed by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                        Text(note.changedBy, fontWeight = AppFontWeight.SemiBold)
+                        Text(com.example.cashbookbd.core.DateFormat.auto(note.changedAt) ?: note.changedAt)
+                    }
+                }
+            },
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
@@ -551,12 +580,16 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                             // says what the day was; the ring says it was
                             // marked at another branch.
                             val elsewhere = row.otherBranchDays.containsKey(day)
+                            val manual = row.manualDays[day]
                             Box(
-                                modifier = Modifier.width(DAY_COL),
+                                modifier = Modifier.width(DAY_COL).then(
+                                    if (manual != null) Modifier.clickable { manualShown = "${row.name} · $day" to manual } else Modifier
+                                ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    text = glyph,
+                                    // "*" marks a manual day; tap it for who entered it.
+                                    text = if (manual != null) "$glyph*" else glyph,
                                     style = MaterialTheme.typography.bodySmall,
                                     textAlign = TextAlign.Center,
                                     color = when (glyph) {
@@ -648,6 +681,14 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                     color = MaterialTheme.appColors.textOnScreenMuted,
                     modifier = Modifier.padding(16.dp),
                 )
+                if (state.matrixRows.any { it.manualDays.isNotEmpty() }) {
+                    Text(
+                        text = "* Manual entry: tap the day to see who entered it and when.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.appColors.textOnScreenMuted,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
                 // A screen cannot be hovered over, so the branches the boxed
                 // days came from are named once beneath the legend instead.
                 val otherBranches = state.matrixRows

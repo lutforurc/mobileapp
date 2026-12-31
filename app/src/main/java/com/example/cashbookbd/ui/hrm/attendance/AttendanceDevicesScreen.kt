@@ -130,7 +130,7 @@ fun deviceMembers(mappings: List<JsonObject>, users: List<JsonObject>, unmapped:
 
 private val MEMBER_FILTERS = listOf(
     "all" to "All", "nocode" to "No code", "software" to "Not on device", "both" to "On both",
-    "device" to "Not mapped", "left" to "Left, still on device", "removing" to "Removing…", "noface" to "No face yet",
+    "device" to "Not mapped", "left" to "Left, still on device", "removing" to "Removing…", "face" to "Face taken", "noface" to "No face yet",
 )
 
 data class AttendanceDevicesUiState(
@@ -179,6 +179,8 @@ data class AttendanceDevicesUiState(
     fun matches(m: DeviceMember, key: String): Boolean = when (key) {
         "all" -> true
         "noface" -> m.status == "both" && m.hasFace == 0
+        // Web ee056e02: those already done.
+        "face" -> m.status == "both" && m.hasFace == 1
         else -> m.status == key
     }
 
@@ -888,6 +890,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.employeesTab(
                 val count = state.count(key)
                 // left / removing / no face show only when there are any (web :1553).
                 if (key in listOf("left", "removing", "noface") && count == 0) return@forEach
+                // Face taken shows once the device has said anything about faces.
+                if (key == "face" && count == 0 && state.count("noface") == 0) return@forEach
                 val chosen = state.memberFilter == key
                 if (chosen) PrimaryButton(text = "$label ($count)", onClick = { viewModel.onFilter(key) }, compact = true)
                 else SecondaryButton(text = "$label ($count)", onClick = { viewModel.onFilter(key) }, compact = true)

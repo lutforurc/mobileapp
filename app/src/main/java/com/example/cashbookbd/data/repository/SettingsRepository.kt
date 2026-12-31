@@ -117,6 +117,7 @@ class SettingsRepository(
                     stockReportTypeGrouped = payload?.branch?.stockReportType?.trim()
                         ?.toDoubleOrNull() == 1.0,
                     needDemoTutorial = payload?.branch?.needDemoTutorial?.trim() == "1",
+                    smsService = payload?.branch?.smsService?.trim().let { it == "true" || it == "1" },
                     // Blank URLs are dropped server-side; drop them again here
                     // so a bad row cannot put a link on a screen that opens
                     // nothing.

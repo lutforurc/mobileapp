@@ -125,7 +125,10 @@ object HrmCrudForms {
             editPath = "hrms/designation-levels/edit",
             fields = listOf(
                 CrudField("name", "Level Name", CrudFieldKind.TEXT, required = true),
+                // Web d40711f5 / api a5ef5984: the Bangla twins.
+                CrudField("name_local", "Level Name (Bangla)", CrudFieldKind.TEXT),
                 CrudField("description", "Description", CrudFieldKind.TEXT),
+                CrudField("description_local", "Description (Bangla)", CrudFieldKind.TEXT),
             ),
         ),
         HrmCrudSpec(

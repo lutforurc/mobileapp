@@ -829,6 +829,20 @@ class HrmRepository(
                     } else {
                         ""
                     },
+                    manual = obj.takeIf {
+                        it.text("is_manual")?.toDoubleOrNull() == 1.0 || it.text("attendance_source") == "manual"
+                    }?.let {
+                        val enteredAt = it.text("entered_at").orEmpty()
+                        val changedAt = it.text("changed_at").orEmpty()
+                        // A later change, or by someone else, is said too (as on the web).
+                        val changed = changedAt.isNotBlank() && changedAt != enteredAt && !it.text("changed_by_name").isNullOrBlank()
+                        com.example.cashbookbd.ui.hrm.model.ManualEntryNote(
+                            enteredBy = it.text("entered_by_name").orEmpty().ifBlank { "-" },
+                            enteredAt = enteredAt,
+                            changedBy = if (changed) it.text("changed_by_name").orEmpty() else "",
+                            changedAt = if (changed) changedAt else "",
+                        )
+                    },
                 )
             }
         }

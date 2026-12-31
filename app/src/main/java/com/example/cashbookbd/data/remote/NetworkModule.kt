@@ -138,6 +138,8 @@ object NetworkModule {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request().newBuilder()
                 .header("Accept", "application/json")
+                // The server answers in the screen's language, as the web asks it to (api f26033bf).
+                .header("Accept-Language", if (com.example.cashbookbd.core.LocalDigits.isBangla) "bn" else "en")
                 .build()
             return chain.proceed(request)
         }

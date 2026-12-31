@@ -1178,5 +1178,14 @@
   "Nisab not reached: zakat": "নিসাব পূর্ণ হয়নি: যাকাত",
   "This is the business's books only. Fixed assets (machinery, land, furniture) are not counted. Add personal gold, cash and other wealth, and consult a scholar for the final decision.": "এটি শুধু ব্যবসার খাতার হিসাব। স্থায়ী সম্পদ (যন্ত্রপাতি, জমি, আসবাব) ধরা হয়নি। ব্যক্তিগত সোনা, নগদ বা অন্য সম্পদ যোগ করে আর চূড়ান্ত সিদ্ধান্তের জন্য আলেমের পরামর্শ নিন।",
   "The days below have no attendance entered, or are still pending approval. The salary will dock them as absent. Fix the attendance first, or go ahead knowingly.": "নিচের দিনগুলোতে হাজিরা এন্ট্রি নেই বা অনুমোদন বাকি। বেতনে এই দিনগুলো অনুপস্থিত হিসেবে কাটা হবে। আগে হাজিরা ঠিক করুন, অথবা জেনেশুনে এগিয়ে যান।",
-  "Or, if you paid already, submit the manual payment below.": "অথবা, আগেই টাকা দিয়ে থাকলে নিচে ম্যানুয়াল পেমেন্ট জমা দিন।"
+  "Or, if you paid already, submit the manual payment below.": "অথবা, আগেই টাকা দিয়ে থাকলে নিচে ম্যানুয়াল পেমেন্ট জমা দিন।",
+  "Loading more…": "আরও লোড হচ্ছে…",
+  "Manual entry": "হাতে দেওয়া এন্ট্রি",
+  "Entered by": "এন্ট্রি দিয়েছেন",
+  "Last changed by": "সর্বশেষ বদলেছেন",
+  "Level Name (Bangla)": "লেভেলের নাম (বাংলা)",
+  "Description (Bangla)": "বিবরণ (বাংলা)",
+  "Father's name": "বাবার নাম",
+  "Date of birth (yyyy-mm-dd)": "জন্মতারিখ (yyyy-mm-dd)",
+  "* Manual entry: tap the day to see who entered it and when.": "* হাতে দেওয়া এন্ট্রি: কে কখন দিয়েছেন দেখতে দিনটিতে চাপুন।"
 }

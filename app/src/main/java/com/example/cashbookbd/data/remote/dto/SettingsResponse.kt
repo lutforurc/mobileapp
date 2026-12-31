@@ -228,6 +228,8 @@ data class SettingsBranchDto(
      * YouTube icons on this). New branches default to on server-side.
      */
     @SerializedName("need_demo_tutorial") val needDemoTutorial: String? = null,
+    /** Branch SMS Service switch, sent as true/false (api 690f9a05). */
+    @SerializedName("sms_service") val smsService: String? = null,
     // The 2026-07 branch metas. Each arrives as "1"/"0", or the boolean `false`
     // when the meta row was never written (Gson reads that into "false") — the
     // mapper treats only "1" as on.

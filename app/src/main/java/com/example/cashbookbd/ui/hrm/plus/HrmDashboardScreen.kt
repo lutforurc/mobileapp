@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
 import com.example.cashbookbd.core.DateFormat
 import com.example.cashbookbd.core.jBool
 import com.example.cashbookbd.core.jInt
@@ -92,14 +93,25 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                     val rows = d.list("by_department")
                     if (rows.isEmpty()) Muted("No active employees in this branch.")
                     rows.forEach { r ->
-                        Line(r.local("name", bangla).ifBlank { "No department" }, "${r.jInt("in") ?: 0} / ${r.jInt("total") ?: 0}")
+                        val total = r.jInt("total") ?: 0
+                        val share = if (total > 0) ((r.jInt("in") ?: 0) * 100 + total / 2) / total else 0
+                        // The web's colours: 80%+ green, 50%+ amber, below that red.
+                        val tone = when { share >= 80 -> colors.success; share >= 50 -> colors.warning; else -> colors.danger }
+                        Line(r.local("name", bangla).ifBlank { "No department" }, "${r.jInt("in") ?: 0} / $total · $share%", tone, bold = true)
+                        // Faces on the terminals, per department (web f1148c23).
+                        val taken = r.jInt("face_taken") ?: 0
+                        val pending = r.jInt("face_pending") ?: 0
+                        if (taken > 0 || pending > 0) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (taken > 0) StatusChip("Face taken: $taken", tone = StatusTone.Success, compact = true)
+                            if (pending > 0) StatusChip("No face: $pending", tone = StatusTone.Danger, compact = true)
+                        }
                     }
                 }
 
                 PeopleSection("Late today", d.list("late"), "Nobody is late.", bangla, navController) { p ->
                     "${p.jInt("late_minutes") ?: 0}′ · " + clock(p.jStr("in_time"))
                 }
-                PeopleSection("Not in yet", d.list("not_in"), "Everyone is in.", bangla, navController) { p -> p.local("department", bangla) }
+                NotInSection(d, date, bangla, navController)
 
                 Section("Face terminals", trailing = {
                     androidx.compose.material3.TextButton(onClick = { navController.navigate(Routes.hrmView("hrmAttendanceDevices")) }) { Text("Open") }
@@ -185,6 +197,54 @@ private fun PeopleSection(
             }
         }
         if (!all && people.size > 8) androidx.compose.material3.TextButton(onClick = { all = true }) { Text("Show all") }
+    }
+}
+
+/**
+ * Not in yet, in batches of 10 with a row number (web ff340067): the server
+ * sends the first 10; More asks for the next 10 with `not_in_offset`.
+ */
+@Composable
+private fun NotInSection(d: com.google.gson.JsonObject, date: SimpleDate, bangla: Boolean, navController: NavHostController) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val first = d.list("not_in")
+    var people by remember(d) { mutableStateOf(first) }
+    var busy by remember(d) { mutableStateOf(false) }
+    // A batch that brings nobody new (an older server) ends the More button.
+    var done by remember(d) { mutableStateOf(false) }
+    val t = d.jObj("totals")
+    val total = (t?.jInt("not_in") ?: 0) + (t?.jInt("absent") ?: 0)
+    Section("Not in yet", trailing = { if (total > 0) Text("$total", fontWeight = AppFontWeight.Bold) }) {
+        if (people.isEmpty()) Muted("Everyone is in.")
+        people.forEachIndexed { i, p ->
+            Row(
+                Modifier.fillMaxWidth().clickable { p.jLong("id")?.let { navController.navigate(HrmPlusRoutes.profile(it)) } },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Muted("${i + 1}.")
+                Column(Modifier.weight(1f)) {
+                    Text(p.local("name", bangla), fontWeight = AppFontWeight.SemiBold)
+                    Muted(p.local("designation", bangla))
+                }
+                Muted(p.local("department", bangla))
+            }
+        }
+        if (!done && people.size < total) androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+            busy = true
+            scope.launch {
+                val r = com.example.cashbookbd.di.ServiceLocator.provideWebApi(context)
+                    .get("hrms/dashboard", mapOf("date" to date.toApi(), "not_in_offset" to "${people.size}"))
+                if (r is com.example.cashbookbd.core.Resource.Success) {
+                    val have = people.mapNotNull { it.jLong("id") }.toSet()
+                    val fresh = r.data.payload()?.list("not_in").orEmpty().filter { it.jLong("id") !in have }
+                    if (fresh.isEmpty()) done = true
+                    people = people + fresh
+                }
+                busy = false
+            }
+        }) { Text(if (busy) "Loading more…" else "Show more") }
     }
 }
 

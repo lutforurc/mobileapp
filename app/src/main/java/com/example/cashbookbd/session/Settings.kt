@@ -94,6 +94,8 @@ data class Settings(
     val stockReportTypeGrouped: Boolean = false,
     /** Branch meta: shows the tutorial-video links on the list screens. */
     val needDemoTutorial: Boolean = false,
+    /** Branch SMS Service on: the salary sheet offers Payslip SMS only then (web 2127459b). */
+    val smsService: Boolean = false,
     /**
      * `screen_key -> walkthrough URL` for this app, as the settings payload
      * sends it. The links used to be compiled in; they are the operator's to

@@ -340,6 +340,10 @@ fun SalarySheetScreen(
     var smsFor by remember { mutableStateOf<String?>(null) }
     val plusActions = com.example.cashbookbd.ui.hrm.plus.rememberActions(onLogout)
     smsFor?.let { com.example.cashbookbd.ui.hrm.plus.PayslipSmsDialog(it, onLogout) { smsFor = null } }
+    // Payslip SMS only while the branch's SMS Service is on (web 2127459b).
+    val session by remember(context) { com.example.cashbookbd.di.ServiceLocator.provideSessionManager(context.applicationContext) }
+        .state.collectAsStateWithLifecycle()
+    val smsOn = session.settings?.smsService == true
 
     if (state.sessionExpired) {
         LaunchedEffect(Unit) {
@@ -582,7 +586,7 @@ fun SalarySheetScreen(
                                         paid = row.isPaid,
                                         onUpdate = { viewModel.openUpdate(row) },
                                         onPayment = { viewModel.openPayment(row) },
-                                        onSms = mtmId?.let { id -> { smsFor = id } },
+                                        onSms = mtmId?.takeIf { smsOn }?.let { id -> { smsFor = id } },
                                         onPayFile = mtmId?.let { id -> { com.example.cashbookbd.ui.hrm.plus.sharePayFile(context, plusActions, id) } },
                                     )
                                 }
