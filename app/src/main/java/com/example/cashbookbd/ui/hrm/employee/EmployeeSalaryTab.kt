@@ -89,8 +89,12 @@ data class EmployeeSalaryUiState(
     val drafts: List<PayLine> = emptyList(),
     val grossInput: String = "",
     val cancelTarget: SalaryRevision? = null,
+    val deleteTarget: SalaryRevision? = null,
     val isSaving: Boolean = false,
     val isCancelling: Boolean = false,
+    val isDeleting: Boolean = false,
+    /** The grade's structure pays: its heads shown read-only, nothing to edit (web SalaryTab locked). */
+    val locked: Boolean = false,
     val message: String? = null,
     val error: String? = null,
 ) {
@@ -136,7 +140,7 @@ class EmployeeSalaryViewModel(
                 val next = s.copy(isLoading = false, revisions = r.data.revisions, wageSplit = r.data.wageSplit)
                 // A fresh form starts from the LATEST revision, not today's: a
                 // raise saved for next month is the newest pay (web SalaryTab.tsx:107-150).
-                if (next.drafts.isNotEmpty()) next
+                if (next.drafts.isNotEmpty() || next.locked) next
                 else next.live.maxByOrNull { it.effectiveFrom }?.let { latest ->
                     next.copy(drafts = latest.lines, structureId = latest.structureId.ifBlank { next.structureId })
                 } ?: next
@@ -237,6 +241,51 @@ class EmployeeSalaryViewModel(
         }
     }
 
+    /**
+     * Grade mode (web SalaryTab gradeStructureId): the grade's structure fills
+     * the draft, read-only; leaving it goes back to the employee's latest revision.
+     */
+    fun lockTo(structureId: String?) {
+        val wasLocked = _uiState.value.locked
+        if (structureId.isNullOrBlank()) {
+            if (wasLocked) {
+                _uiState.update { it.copy(locked = false, drafts = emptyList(), structureId = "") }
+                viewModelScope.launch { loadRevisions() }
+            }
+            return
+        }
+        _uiState.update { it.copy(locked = true, structureId = structureId) }
+        viewModelScope.launch {
+            when (val r = repository.structureLines(structureId)) {
+                is Resource.Success -> _uiState.update { it.copy(drafts = r.data) }
+                is Resource.Error -> _uiState.update { it.copy(error = r.message.ifBlank { "Could not load the structure" }) }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun askDelete(revision: SalaryRevision) = _uiState.update { it.copy(deleteTarget = revision) }
+    fun dismissDelete() = _uiState.update { it.copy(deleteTarget = null) }
+
+    /** For good -- the server allows it only when no salary sheet used it. */
+    fun confirmDelete() {
+        val target = _uiState.value.deleteTarget ?: return
+        _uiState.update { it.copy(isDeleting = true) }
+        viewModelScope.launch {
+            val r = repository.purgeSalaryRevision(employeeId, target.id)
+            _uiState.update {
+                it.copy(
+                    isDeleting = false,
+                    deleteTarget = null,
+                    message = (r as? Resource.Success)?.data,
+                    error = (r as? Resource.Error)?.message?.ifBlank { "Could not delete the salary revision" },
+                    drafts = if (r is Resource.Success && !it.locked) emptyList() else it.drafts,
+                )
+            }
+            if (r is Resource.Success) loadRevisions()
+        }
+    }
+
     fun askCancel(revision: SalaryRevision) = _uiState.update { it.copy(cancelTarget = revision) }
     fun dismissCancel() = _uiState.update { it.copy(cancelTarget = null) }
 
@@ -327,13 +376,27 @@ class EmployeeSalaryViewModel(
  * columns in step with it.
  */
 @Composable
-fun EmployeeSalaryTab(employeeId: String) {
+fun EmployeeSalaryTab(employeeId: String, gradeStructureId: String? = null) {
     val context = LocalContext.current
     val viewModel: EmployeeSalaryViewModel = viewModel(
         key = "employee-salary-$employeeId",
         factory = EmployeeSalaryViewModel.provideFactory(context, employeeId),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(gradeStructureId) { viewModel.lockTo(gradeStructureId) }
+
+    state.deleteTarget?.let { target ->
+        AppAlertDialog(
+            title = "Delete this salary?",
+            message = "The salary from ${monthLabel(target.effectiveFrom)} will be deleted for good. No salary sheet used it. It cannot be brought back.",
+            confirmText = "Delete",
+            onConfirm = viewModel::confirmDelete,
+            onDismiss = viewModel::dismissDelete,
+            dismissText = "Keep it",
+            destructive = true,
+            isLoading = state.isDeleting,
+        )
+    }
 
     state.cancelTarget?.let { target ->
         AppAlertDialog(
@@ -355,6 +418,7 @@ fun EmployeeSalaryTab(employeeId: String) {
             fontWeight = AppFontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
         )
+        if (!state.locked) {
         val structureOptions = listOf(SelectorOption("", "Select structure")) + state.structures.map { SelectorOption(it.id, it.name) }
         AppSelectDropdown(
             label = "Structure",
@@ -377,6 +441,7 @@ fun EmployeeSalaryTab(employeeId: String) {
                 SecondaryButton(text = "Split", onClick = viewModel::splitGross, compact = true)
             }
         }
+        }
         Column {
             Muted("Monthly Gross")
             Text(AmountFormat.format(state.gross), style = MaterialTheme.typography.titleMedium, fontWeight = AppFontWeight.SemiBold)
@@ -397,7 +462,12 @@ fun EmployeeSalaryTab(employeeId: String) {
                             Text(line.name.ifBlank { line.code }, style = MaterialTheme.typography.bodyMedium)
                             Muted(line.code + if (line.isDeduction) " · Deduction" else "")
                         }
-                        Column(Modifier.width(120.dp)) {
+                        if (state.locked) {
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(AmountFormat.format(state.monthlyOf(line)), style = MaterialTheme.typography.bodyMedium)
+                                if (line.isPercent) Muted("${line.percent}% of Basic")
+                            }
+                        } else Column(Modifier.width(120.dp)) {
                             if (line.isPercent) {
                                 Row { FieldTextInput(value = line.percent, onValueChange = { viewModel.onPercent(line, it) }, placeholder = "% of Basic") }
                                 Muted("% of Basic = ${AmountFormat.format(state.monthlyOf(line))}")
@@ -406,13 +476,14 @@ fun EmployeeSalaryTab(employeeId: String) {
                             }
                             if (line.isPerDay) Muted("A day's rate")
                         }
-                        RowIconButton(Icons.Filled.Close, "Remove ${line.name}") { viewModel.remove(line) }
+                        if (!state.locked) RowIconButton(Icons.Filled.Close, "Remove ${line.name}") { viewModel.remove(line) }
                     }
                 }
             }
         }
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (!state.locked) {
         PrimaryButton(
             text = "Save Revision",
             onClick = viewModel::save,
@@ -437,6 +508,7 @@ fun EmployeeSalaryTab(employeeId: String) {
                 }
             }
         }
+        }
 
         // History, newest first; cancelled ones greyed at the foot.
         Text("Salary history", style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.SemiBold)
@@ -448,8 +520,10 @@ fun EmployeeSalaryTab(employeeId: String) {
                     RevisionRow(
                         revision = r,
                         canCancel = state.live.size > 1,
+                        canEdit = !state.locked,
                         onEdit = { viewModel.edit(r) },
                         onCancel = { viewModel.askCancel(r) },
+                        onDelete = { viewModel.askDelete(r) },
                     )
                 }
             }
@@ -459,7 +533,14 @@ fun EmployeeSalaryTab(employeeId: String) {
 }
 
 @Composable
-private fun RevisionRow(revision: SalaryRevision, canCancel: Boolean, onEdit: () -> Unit, onCancel: () -> Unit) {
+private fun RevisionRow(
+    revision: SalaryRevision,
+    canCancel: Boolean,
+    canEdit: Boolean,
+    onEdit: () -> Unit,
+    onCancel: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val strike = if (revision.isCancelled) TextDecoration.LineThrough else null
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -486,16 +567,17 @@ private fun RevisionRow(revision: SalaryRevision, canCancel: Boolean, onEdit: ()
                 },
             ).filter { it.isNotBlank() }.joinToString(" · "),
         )
-        if (!revision.isCancelled) {
-            // Until a salary sheet is made from it, nobody has been paid on it.
-            if (revision.editable) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    SecondaryButton(text = "Edit", onClick = onEdit, compact = true)
-                    if (canCancel) SecondaryButton(text = "Cancel", onClick = onCancel, compact = true)
-                }
-            } else {
-                Muted("Paid")
+        // Until a salary sheet is made from it, nobody has been paid on it: it may
+        // be edited, cancelled, or (cancelled or not) deleted for good.
+        val canChange = !revision.isCancelled && revision.editable
+        if (canChange || revision.deletable) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                if (canChange && canEdit) SecondaryButton(text = "Edit", onClick = onEdit, compact = true)
+                if (canChange && canCancel) SecondaryButton(text = "Cancel", onClick = onCancel, compact = true)
+                if (revision.deletable) SecondaryButton(text = "Delete", onClick = onDelete, compact = true)
             }
+        } else if (!revision.isCancelled) {
+            Muted("Paid")
         }
     }
 }

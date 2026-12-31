@@ -96,6 +96,9 @@ data class ListSummaryTile(
 )
 
 /** One column of a list table. [key] supports dot paths for nested fields. */
+/** Active / inactive as a glyph (web StatusIcon, owner 1 Jan 2027). */
+val STATUS_ICON = mapOf("1" to "✓", "0" to "⊖")
+
 data class AppListColumn(
     val key: String,
     val label: String,
@@ -1878,7 +1881,8 @@ object AppLists {
                 AppListColumn("description", "Description"),
                 AppListColumn("head_name", "Department Head"),
                 AppListColumn("employee_count", "Employees"),
-                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+                // An icon, as on the web (StatusIcon): ✓ active, ⊖ inactive.
+                AppListColumn("status", "Status", valueMap = STATUS_ICON),
             ),
             anyOf = listOf("hrm.department.view"),
             paginated = true,
@@ -1899,7 +1903,8 @@ object AppLists {
                 AppListColumn("description", "Description"),
                 AppListColumn("structure_name", "Salary Structure"),
                 AppListColumn("employee_count", "Employees"),
-                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+                // An icon, as on the web (StatusIcon): ✓ active, ⊖ inactive.
+                AppListColumn("status", "Status", valueMap = STATUS_ICON),
             ),
             anyOf = listOf("hrm.grade.view"),
             paginated = true,
@@ -1937,7 +1942,8 @@ object AppLists {
                 ),
                 AppListColumn("prorate", "Prorate", valueMap = mapOf("1" to "Yes", "0" to "-")),
                 AppListColumn("sort_order", "Order", numeric = true),
-                AppListColumn("status", "Status", valueMap = mapOf("1" to "Active", "0" to "Inactive")),
+                // An icon, as on the web (StatusIcon): ✓ active, ⊖ inactive.
+                AppListColumn("status", "Status", valueMap = STATUS_ICON),
             ),
             anyOf = listOf("salary.component.manage"),
             paginated = true,

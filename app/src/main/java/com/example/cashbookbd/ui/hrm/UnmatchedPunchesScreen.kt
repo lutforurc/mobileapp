@@ -83,6 +83,8 @@ data class UnmatchedPunchesUiState(
     val mapping: UnmatchedPunch? = null,
     val picked: SelectorOption? = null,
     val isSaving: Boolean = false,
+    /** The row whose Delete confirm is open. */
+    val deleting: UnmatchedPunch? = null,
     val sessionExpired: Boolean = false,
 )
 
@@ -171,6 +173,27 @@ class UnmatchedPunchesViewModel(
         }
     }
 
+    fun askDelete(row: UnmatchedPunch) = _uiState.update { it.copy(deleting = row, error = null) }
+    fun closeDelete() = _uiState.update { it.copy(deleting = null) }
+
+    /** For good, from the database: only this code's unclaimed punches. */
+    fun delete() {
+        val row = _uiState.value.deleting ?: return
+        _uiState.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            when (val result = hrmRepository.deleteUnmatched(row.deviceId, row.code)) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isSaving = false, deleting = null, notice = result.data) }
+                    load()
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(isSaving = false, deleting = null, error = result.message, sessionExpired = it.sessionExpired || result.isUnauthorized)
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -239,8 +262,13 @@ fun UnmatchedPunchesScreen(
         ReportColumn<UnmatchedPunch>("LAST PUNCH", ReportColWidth.Fixed(150.dp)) { r, _ ->
             cellText(punchTime(r.lastPunchAt))
         },
-        ReportColumn<UnmatchedPunch>("ACTION", ReportColWidth.Fixed(80.dp), TextAlign.Center) { r, _ ->
-            ReportTableCell.Slot { LinkButton(text = "Map", onClick = { viewModel.openMap(r) }) }
+        ReportColumn<UnmatchedPunch>("ACTION", ReportColWidth.Fixed(130.dp), TextAlign.Center) { r, _ ->
+            ReportTableCell.Slot {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LinkButton(text = "Map", onClick = { viewModel.openMap(r) })
+                    LinkButton(text = "Delete", onClick = { viewModel.askDelete(r) })
+                }
+            }
         },
     )
 
@@ -300,6 +328,19 @@ fun UnmatchedPunchesScreen(
                 data = state.rows,
                 noDataMessage = "Every code on every terminal belongs to an employee",
                 reloading = state.isLoading,
+            )
+        }
+
+        state.deleting?.let { row ->
+            com.example.cashbookbd.ui.components.AppAlertDialog(
+                title = "Delete these punches?",
+                message = "Delete the ${row.punchTotal} unmatched punches of code ${row.code} (${row.deviceName}) from the database? They cannot be brought back.",
+                confirmText = "Delete",
+                onConfirm = viewModel::delete,
+                onDismiss = viewModel::closeDelete,
+                dismissText = "Keep them",
+                destructive = true,
+                isLoading = state.isSaving,
             )
         }
 

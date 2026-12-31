@@ -68,6 +68,19 @@ private val STATUS_OPTIONS = listOf(
     SelectorOption("0", "Inactive"),
     SelectorOption("2", "Pending"),
 )
+/**
+ * The grade's salary structure, when it prices this employee: a grade with a
+ * structure, on a branch paid by pay heads (web EmployeeEdit.tsx). Then the
+ * form's own pay boxes are not used and are hidden; "No grade" brings them back.
+ */
+private val EmployeeFormUiState.gradeStructureId: String?
+    get() {
+        val grade = selectedGrade?.id?.takeIf { it.isNotBlank() } ?: return null
+        val branch = selectedBranch?.id ?: return null
+        if (branch !in gradeRule.payheadBranchIds) return null
+        return gradeRule.structureByGrade[grade]
+    }
+
 private val EMPLOYMENT_TYPES = listOf(
     SelectorOption("monthly", "Monthly Employee"),
     SelectorOption("daily", "Daily Labour"),
@@ -129,6 +142,10 @@ data class EmployeeFormUiState(
     val grades: List<HrmOption> = emptyList(),
     val selectedDepartment: SelectorOption? = null,
     val selectedGrade: SelectorOption? = null,
+    /** Grade -> structure, and the pay-head branches (web EmployeeEdit gradeStructureId). */
+    val gradeRule: com.example.cashbookbd.data.repository.GradePayRule = com.example.cashbookbd.data.repository.GradePayRule(),
+    /** The saved name and card, for the title (web: beside "Employee Edit"). */
+    val titleName: String = "",
     /** "Show in Attendance Register" (web manual_attendance, default Yes). */
     val selectedManualAttendance: SelectorOption = YES_NO_OPTIONS.last(),
 
@@ -206,6 +223,8 @@ class EmployeeFormViewModel(
             val policies = (hrmRepository.getPolicyOptions() as? Resource.Success)?.data.orEmpty()
             val (departments, grades) = (attendanceRepository.departmentsAndGrades() as? Resource.Success)?.data
                 ?: (emptyList<com.example.cashbookbd.data.repository.IdName>() to emptyList())
+            val gradeRule = (attendanceRepository.gradePayRule() as? Resource.Success)?.data
+                ?: com.example.cashbookbd.data.repository.GradePayRule()
             _uiState.update {
                 it.copy(
                     settings = bundle,
@@ -213,6 +232,7 @@ class EmployeeFormViewModel(
                     policies = policies,
                     departments = departments.map { d -> HrmOption(d.id, d.name) },
                     grades = grades.map { g -> HrmOption(g.id, g.name) },
+                    gradeRule = gradeRule,
                 )
             }
 
@@ -247,6 +267,7 @@ class EmployeeFormViewModel(
                         it.copy(
                             isLoading = false,
                             name = detail.name,
+                            titleName = detail.name,
                             fatherName = detail.fatherName,
                             mobile = detail.mobile,
                             nid = detail.nid,
@@ -294,6 +315,8 @@ class EmployeeFormViewModel(
                             it.copy(
                                 extrasLoaded = true,
                                 cardNo = x.cardNo,
+                                titleName = listOf(it.titleName, x.cardNo.takeIf { c -> c.isNotBlank() }?.let { c -> "($c)" })
+                                    .filterNotNull().filter { t -> t.isNotBlank() }.joinToString(" "),
                                 selectedBloodGroup = BLOOD_GROUPS.firstOrNull { b -> b.id == x.bloodGroup },
                                 selectedDepartment = it.departments.firstOrNull { d -> d.id == x.departmentId }
                                     ?.let { d -> SelectorOption(d.id, d.name) },
@@ -562,7 +585,8 @@ fun EmployeeFormScreen(
     }
 
     AuthenticatedShell(
-        title = if (state.isEdit) "Edit Employee" else "Add Employee",
+        // Whose record this is (web: the name beside "Employee Edit").
+        title = if (state.isEdit) listOf("Edit Employee", state.titleName).filter { it.isNotBlank() }.joinToString(" · ") else "Add Employee",
         currentRoute = Routes.HRM,
         navController = navController,
         onLogout = onLogout,
@@ -728,6 +752,9 @@ private fun EmploymentStep(state: EmployeeFormUiState, viewModel: EmployeeFormVi
             StaticDropdownRow(
                 "Employment Type", EMPLOYMENT_TYPES, state.selectedEmploymentType,
             ) { option -> viewModel.set { it.copy(selectedEmploymentType = option) } }
+            if (state.gradeStructureId != null && state.selectedEmploymentType.id == "daily") {
+                Warn("This grade pays a monthly salary. A Daily employee is not on the monthly salary sheet.")
+            }
         }
     }
     Spacer(Modifier.height(12.dp))
@@ -747,6 +774,9 @@ private fun EmploymentStep(state: EmployeeFormUiState, viewModel: EmployeeFormVi
     StaticDropdownRow(
         "Show in Attendance Register", YES_NO_OPTIONS, state.selectedManualAttendance,
     ) { option -> viewModel.set { it.copy(selectedManualAttendance = option) } }
+    if (state.selectedManualAttendance.id == "0") {
+        Warn("\"No\": this employee is left out of the attendance register and the salary sheet.")
+    }
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(Modifier.weight(1f)) {
@@ -768,6 +798,34 @@ private fun SalaryStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewMo
     StaticDropdownRow("Salary Payable", PAYABLE_OPTIONS, state.selectedPayable) { option ->
         viewModel.set { it.copy(selectedPayable = option) }
     }
+    val gradeStructure = state.gradeStructureId
+    if (gradeStructure != null) {
+        // The grade prices this employee: its own pay boxes are not used.
+        Spacer(Modifier.height(12.dp))
+        com.example.cashbookbd.ui.components.Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp)) {
+                Text(
+                    "Salary comes from the grade: ${state.selectedGrade?.label.orEmpty()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = com.example.cashbookbd.ui.theme.AppFontWeight.SemiBold,
+                )
+                Text(
+                    "Basic, house rent, medical and the other pay heads are taken from this grade's salary structure. Choose \"No grade\" to enter this employee's own salary.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        TextRow("OT Rate", state.otRate, spaced = false) { value ->
+            viewModel.set { it.copy(otRate = value) }
+        }
+        Text(
+            "Leave blank to use the grade's overtime rate. A figure here replaces it for this employee only.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
         Column(Modifier.weight(1f)) {
@@ -820,6 +878,7 @@ private fun SalaryStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewMo
             }
         }
     }
+    }
     Spacer(Modifier.height(12.dp))
     TextRow("Salary Sl No", state.employeeSerial, spaced = false) { value ->
         viewModel.set { it.copy(employeeSerial = value) }
@@ -829,7 +888,7 @@ private fun SalaryStep(state: EmployeeFormUiState, viewModel: EmployeeFormViewMo
     if (state.isEdit) {
         state.savedId?.let { id ->
             Spacer(Modifier.height(16.dp))
-            com.example.cashbookbd.ui.hrm.employee.EmployeeSalaryTab(employeeId = id)
+            com.example.cashbookbd.ui.hrm.employee.EmployeeSalaryTab(employeeId = id, gradeStructureId = gradeStructure)
         }
     }
 }
@@ -872,6 +931,11 @@ private fun StepActions(state: EmployeeFormUiState, onBack: () -> Unit, onSave: 
             )
         }
     }
+}
+
+@Composable
+private fun Warn(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 }
 
 @Composable

@@ -337,6 +337,22 @@ class HrmRepository(
      * Claims a code for an employee; the server rebuilds every day it sent.
      * Returns the web's toast text ("Mapped. N days rebuilt …").
      */
+    /** Deletes the code's unclaimed punches for good (web UnmatchedPunches remove). */
+    suspend fun deleteUnmatched(deviceId: String, code: String): Resource<String> = request {
+        val body = JsonObject().apply {
+            addProperty("device_id", deviceId.toLongOrNull() ?: 0L)
+            addProperty("device_employee_code", code)
+        }
+        val response = api.post("hrms/attendance/unmatched-punches/delete", body)
+        when (val result = parseMessage(response, "Deleted")) {
+            is Resource.Success -> {
+                val deleted = response.body()?.let { unwrap(it).asObjectOrNull() }?.number("deleted")?.toLong() ?: 0L
+                Resource.Success("$deleted punch${if (deleted == 1L) "" else "es"} deleted")
+            }
+            else -> result
+        }
+    }
+
     suspend fun assignUnmatched(deviceId: String, code: String, employeeId: String): Resource<String> = request {
         val body = JsonObject().apply {
             addProperty("device_id", deviceId.toLongOrNull() ?: 0L)
@@ -371,6 +387,7 @@ class HrmRepository(
         branchId: Long,
         dateFrom: String,
         dateTo: String,
+        departmentId: String = "",
     ): Resource<List<AttendanceEntry>> = request {
         // date_from first, matching the web's `filters` object — the range Load's
         // URL reads `?date_from=…`, distinct from the roster Load's `?branch_id=…`.
@@ -386,7 +403,7 @@ class HrmRepository(
                     "branch_id" to branchId.toString(),
                     "per_page" to "100",
                     "page" to page.toString(),
-                ),
+                ) + (if (departmentId.isNotBlank()) mapOf("department_id" to departmentId) else emptyMap()),
             )
             val rows = when (val r = parseEnvelope(response) { payload -> mapAttendanceRows(payload) }) {
                 is Resource.Success -> r.data

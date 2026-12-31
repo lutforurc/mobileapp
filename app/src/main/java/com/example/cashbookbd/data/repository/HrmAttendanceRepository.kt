@@ -317,6 +317,29 @@ class HrmAttendanceRepository(private val api: WebApi) {
             list("departments") to list("grades")
         }
 
+    /**
+     * Grade id -> its salary structure, and the branches paid by pay heads
+     * (web EmployeeEdit.tsx gradeStructureId): there a graded employee's own
+     * pay boxes are not used and the form hides them.
+     */
+    suspend fun gradePayRule(): Resource<GradePayRule> =
+        api.get("hrms/employee/settings").map { body ->
+            val d = body.jPayload()
+            GradePayRule(
+                structureByGrade = d.jObjs("grades").mapNotNull { g ->
+                    val id = g.jStr("id"); val structure = g.jStr("structure_id")
+                    if (id.isBlank() || structure.isBlank() || structure == "0") null else id to structure
+                }.toMap(),
+                payheadBranchIds = d.get("payhead_branch_ids").jAsArr()?.mapNotNull { e ->
+                    runCatching { e.asString }.getOrNull()?.takeIf { it.isNotBlank() }
+                }?.toSet() ?: emptySet(),
+                // employee_count per department: the register opens on the smallest.
+                departmentCounts = d.jObjs("departments").mapNotNull { o ->
+                    o.jStr("id").takeIf { it.isNotBlank() }?.let { it to (o.jInt("employee_count") ?: 0) }
+                }.toMap(),
+            )
+        }
+
     /** Stores the photo; answers its new `photo_path` (web EmployeePhotoField.tsx:23-31). */
     suspend fun uploadEmployeePhoto(employeeId: String, photo: MultipartBody.Part): Resource<String> =
         api.multipart("hrms/employee/photo/$employeeId", emptyMap(), listOf(photo))
@@ -342,6 +365,7 @@ class HrmAttendanceRepository(private val api: WebApi) {
                         status = r.jStr("status"),
                         note = r.jStr("note"),
                         editable = r.jBool("editable"),
+                        deletable = r.jBool("deletable"),
                         updatedByName = r.jStr("updated_by_name"),
                         updatedAt = r.jStr("updated_at"),
                         lines = r.jObjs("components").mapIndexed { i, c -> c.toPayLine((i + 1) * 10) },
@@ -362,6 +386,11 @@ class HrmAttendanceRepository(private val api: WebApi) {
     suspend fun saveSalaryRevision(employeeId: String, payload: JsonObject): Resource<String> =
         api.post("hrms/salary/employees/$employeeId/revisions", payload)
             .map { WebApi.messageOf(it).ifBlank { "Salary revision saved" } }
+
+    /** Gone for good -- only a revision no salary sheet used (web SalaryTab purgeRevision). */
+    suspend fun purgeSalaryRevision(employeeId: String, revisionId: String): Resource<String> =
+        api.post("hrms/salary/employees/$employeeId/revisions/$revisionId/purge")
+            .map { WebApi.messageOf(it).ifBlank { "Salary revision deleted" } }
 
     suspend fun deleteSalaryRevision(employeeId: String, revisionId: String): Resource<String> =
         api.post("hrms/salary/employees/$employeeId/revisions/$revisionId/delete")
@@ -443,6 +472,12 @@ class HrmAttendanceRepository(private val api: WebApi) {
 
 data class IdName(val id: String, val name: String)
 
+data class GradePayRule(
+    val structureByGrade: Map<String, String> = emptyMap(),
+    val payheadBranchIds: Set<String> = emptySet(),
+    val departmentCounts: Map<String, Int> = emptyMap(),
+)
+
 /** The branch-wide device settings (hrms/attendance/devices/settings). */
 data class DeviceSettings(
     val autoApprove: Boolean = false,
@@ -500,6 +535,8 @@ data class SalaryRevision(
     val status: String,
     val note: String,
     val editable: Boolean,
+    /** No salary sheet used it: it may be deleted for good. */
+    val deletable: Boolean = false,
     val updatedByName: String,
     val updatedAt: String,
     val lines: List<PayLine>,

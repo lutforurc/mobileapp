@@ -1196,5 +1196,12 @@
   "Shift 3": "শিফট ৩",
   "Everyone starts on": "সবাই শুরু করবে",
   "Kept": "অপরিবর্তিত",
-  "Delete permanently?": "স্থায়ীভাবে ডিলিট করবেন?"
+  "Delete permanently?": "স্থায়ীভাবে ডিলিট করবেন?",
+  "Keep them": "রেখে দিন",
+  "Delete this salary?": "এই বেতন মুছে ফেলবেন?",
+  "Delete these punches?": "এই পাঞ্চগুলো মুছে ফেলবেন?",
+  "Basic, house rent, medical and the other pay heads are taken from this grade's salary structure. Choose \"No grade\" to enter this employee's own salary.": "মূল বেতন, বাড়ি ভাড়া, চিকিৎসা ও অন্য সব খাত এই গ্রেডের বেতন কাঠামো থেকে নেওয়া হয়। কর্মচারীর নিজের বেতন লিখতে \"No grade\" বাছুন।",
+  "Leave blank to use the grade's overtime rate. A figure here replaces it for this employee only.": "খালি রাখলে গ্রেডের ওভারটাইম হার চলবে। এখানে লিখলে শুধু এই কর্মচারীর জন্য সেটাই চলবে।",
+  "This grade pays a monthly salary. A Daily employee is not on the monthly salary sheet.": "এই গ্রেড মাসিক বেতনের। দৈনিক কর্মচারী মাসিক বেতন শিটে আসেন না।",
+  "\"No\": this employee is left out of the attendance register and the salary sheet.": "\"No\" দিলে এই কর্মচারী হাজিরা রেজিস্টার ও বেতন শিটে আসবেন না।"
 }

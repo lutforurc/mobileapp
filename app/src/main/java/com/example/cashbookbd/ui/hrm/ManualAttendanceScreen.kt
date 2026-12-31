@@ -160,6 +160,9 @@ data class ManualAttendanceUiState(
     // The web's Filter & Approval panel: its own branch + date range, independent
     // of the entry form's branch (web binds these to `filters.*`, not `form.*`).
     val listBranch: BranchOption? = null,
+    /** The list's department ("" = all); opens on the smallest (web AttendanceEntries, owner 31 Dec 2026). */
+    val listDepartments: List<com.example.cashbookbd.ui.reports.model.SelectorOption> = emptyList(),
+    val listDepartment: com.example.cashbookbd.ui.reports.model.SelectorOption? = null,
     val listFrom: SimpleDate = SimpleDate.today(),
     val listTo: SimpleDate = SimpleDate.today(),
     val entries: List<AttendanceEntry> = emptyList(),
@@ -242,6 +245,7 @@ class ManualAttendanceViewModel(
                             listTo = today,
                         )
                     }
+                    loadDepartments()
                     loadEntries()
                 }
                 is Resource.Error -> _uiState.update {
@@ -254,6 +258,30 @@ class ManualAttendanceViewModel(
                 Resource.Loading -> Unit
             }
         }
+    }
+
+    /** All Department first; the smallest department (most staff last) chosen, so the first list is quick. */
+    private suspend fun loadDepartments() {
+        val (departments, _) = (attendanceRepository.departmentsAndGrades() as? Resource.Success)?.data ?: return
+        if (departments.isEmpty()) return
+        val counts = (attendanceRepository.gradePayRule() as? Resource.Success)?.data?.departmentCounts.orEmpty()
+        val options = listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", "All Department")) +
+            departments.map { com.example.cashbookbd.ui.reports.model.SelectorOption(it.id, it.name) }
+        val smallest = departments
+            .filter { (counts[it.id] ?: 0) > 0 }
+            .sortedWith(compareBy({ counts[it.id] ?: 0 }, { it.id.toLongOrNull() ?: Long.MAX_VALUE }))
+            .firstOrNull()
+        _uiState.update { s ->
+            s.copy(
+                listDepartments = options,
+                listDepartment = s.listDepartment ?: options.firstOrNull { it.id == smallest?.id } ?: options.first(),
+            )
+        }
+    }
+
+    fun onListDepartmentSelected(option: com.example.cashbookbd.ui.reports.model.SelectorOption) {
+        _uiState.update { it.copy(listDepartment = option) }
+        loadEntries()
     }
 
     private fun loadShifts() {
@@ -278,6 +306,7 @@ class ManualAttendanceViewModel(
                     branchId = branch.id,
                     dateFrom = state.listFrom.toApi(),
                     dateTo = state.listTo.toApi(),
+                    departmentId = state.listDepartment?.id.orEmpty(),
                 )
             )
         }
@@ -1292,6 +1321,15 @@ fun ManualAttendanceScreen(
                             onClick = viewModel::loadEntries,
                             enabled = !state.isEntriesLoading,
                             icon = Icons.Filled.Search,
+                        )
+                    }
+                    if (state.listDepartments.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        com.example.cashbookbd.ui.components.AppSelectDropdown(
+                            label = "Department",
+                            options = state.listDepartments,
+                            selected = state.listDepartment,
+                            onSelected = viewModel::onListDepartmentSelected,
                         )
                     }
                     // Approve Range and Bulk Approve only for hrm.attendance.approve

@@ -190,7 +190,7 @@ private fun PeopleSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(p.local("name", bangla), fontWeight = AppFontWeight.SemiBold)
+                    Text(p.withCode(bangla), fontWeight = AppFontWeight.SemiBold)
                     Muted(p.local("designation", bangla))
                 }
                 Muted(detail(p))
@@ -225,7 +225,7 @@ private fun NotInSection(d: com.google.gson.JsonObject, date: SimpleDate, bangla
             ) {
                 Muted("${i + 1}.")
                 Column(Modifier.weight(1f)) {
-                    Text(p.local("name", bangla), fontWeight = AppFontWeight.SemiBold)
+                    Text(p.withCode(bangla), fontWeight = AppFontWeight.SemiBold)
                     Muted(p.local("designation", bangla))
                 }
                 Muted(p.local("department", bangla))
@@ -246,6 +246,14 @@ private fun NotInSection(d: com.google.gson.JsonObject, date: SimpleDate, bangla
             }
         }) { Text(if (busy) "Loading more…" else "Show more") }
     }
+}
+
+/** The name, then the terminal's ID in brackets when it has one (web HrmDashboard personRow). */
+private fun com.google.gson.JsonObject.withCode(bangla: Boolean): String {
+    val code = jStr("device_code").trim()
+    val name = local("name", bangla)
+    if (code.isBlank()) return name
+    return "$name (${if (bangla) com.example.cashbookbd.core.LocalDigits.banglaDigits(code) else code})"
 }
 
 /** "2026-12-30 09:05:00" or "09:05:00" → "09:05". */
