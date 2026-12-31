@@ -1187,5 +1187,14 @@
   "Description (Bangla)": "বিবরণ (বাংলা)",
   "Father's name": "বাবার নাম",
   "Date of birth (yyyy-mm-dd)": "জন্মতারিখ (yyyy-mm-dd)",
-  "* Manual entry: tap the day to see who entered it and when.": "* হাতে দেওয়া এন্ট্রি: কে কখন দিয়েছেন দেখতে দিনটিতে চাপুন।"
+  "* Manual entry: tap the day to see who entered it and when.": "* হাতে দেওয়া এন্ট্রি: কে কখন দিয়েছেন দেখতে দিনটিতে চাপুন।",
+  "Rotation Roster": "ঘুরতি রোস্টার",
+  "Shifts in turn for weeks at once": "কয়েক সপ্তাহের শিফট একবারে, পালা করে",
+  "Make a section's rosters for weeks at once: each shift for the days given, then the next, and round again. Split puts the employees in one group per shift, so every hour is covered. A single day can still be changed in Shift Rosters.": "একটি বিভাগের কয়েক সপ্তাহের রোস্টার একবারে তৈরি করুন: প্রতিটি শিফট দেওয়া দিন পর্যন্ত, তারপর পরের শিফট, এভাবে ঘুরে ঘুরে। দলে ভাগ করলে প্রতি শিফটে একটি করে দল থাকবে, তাই ২৪ ঘণ্টাই কেউ না কেউ ডিউটিতে থাকবে। কোনো একটি দিন শিফট রোস্টারে আলাদা করে বদলানো যাবে।",
+  "Shift 1": "শিফট ১",
+  "Shift 2": "শিফট ২",
+  "Shift 3": "শিফট ৩",
+  "Everyone starts on": "সবাই শুরু করবে",
+  "Kept": "অপরিবর্তিত",
+  "Delete permanently?": "স্থায়ীভাবে ডিলিট করবেন?"
 }

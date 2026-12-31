@@ -2491,11 +2491,13 @@ object ReportMenu {
                 ),
             ),
             section = ReportConfig.SECTION_HRM,
-            hiddenColumns = listOf("employee_id", "leave_type_id"),
+            // The card number leads, as the web's Leave Balance (2026-12-31); the serial stays out.
+            hiddenColumns = listOf("employee_id", "leave_type_id", "employee_serial", "employee_name_local"),
             columnOrder = listOf(
-                "employee_serial", "employee_name", "leave_type_name", "quota", "taken", "remaining",
+                "card_no", "employee_name", "leave_type_name", "quota", "taken", "remaining",
             ),
             columnLabels = mapOf(
+                "card_no" to "Card No",
                 "employee_serial" to "ID",
                 "employee_name" to "Employee",
                 "leave_type_name" to "Leave Type",
@@ -2503,7 +2505,7 @@ object ReportMenu {
                 "taken" to "Taken",
                 "remaining" to "Remaining",
             ),
-            textColumns = listOf("employee_serial"),
+            textColumns = listOf("employee_serial", "card_no"),
         ),
         // The web's DepartmentSalaryCost: one month's live monthly + overtime
         // sheets per department. GET month_id "MM-YYYY" (server regex), branch

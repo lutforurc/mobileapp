@@ -86,6 +86,7 @@ fun HrmFormScreen(
 
 /** The Setup entry that opens the OT & Pay Rules form in place. */
 private const val RULES_ENTRY = "attendanceRules"
+private const val ROTATION_ENTRY = "rotationRoster"
 
 /** One entry of the Attendance Setup submenu: the setup list it opens. */
 private data class SetupEntry(val listKey: String, val title: String, val subtitle: String)
@@ -104,6 +105,8 @@ fun AttendanceSetupScreen(
         SetupEntry("hrmShifts", "Shifts", "Working shifts and timings"),
         SetupEntry("hrmPolicies", "Attendance Policies", "Rules per employment type"),
         SetupEntry("hrmRosters", "Shift Rosters", "Per-day shift assignments"),
+        // Web 2026-12-31: a section's rosters for weeks at once, shifts in turn.
+        SetupEntry(ROTATION_ENTRY, "Rotation Roster", "Shifts in turn for weeks at once"),
         SetupEntry("hrmWeeklyHolidays", "Weekly Holidays", "Weekly off-day policies"),
         SetupEntry("hrmHolidaysList", "Holidays", "Holiday calendar entries"),
         SetupEntry("hrmLeaveTypes", "Leave Types", "Leave categories and quotas"),
@@ -112,10 +115,11 @@ fun AttendanceSetupScreen(
         SetupEntry(RULES_ENTRY, "OT & Pay Rules", "Overtime counting and pay deductions"),
     )
     var showRules by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    androidx.activity.compose.BackHandler(enabled = showRules) { showRules = false }
+    var showRotation by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = showRules || showRotation) { showRules = false; showRotation = false }
 
     AuthenticatedShell(
-        title = if (showRules) "OT & Pay Rules" else "Attendance Setup",
+        title = when { showRules -> "OT & Pay Rules"; showRotation -> "Rotation Roster"; else -> "Attendance Setup" },
         currentRoute = Routes.HRM,
         navController = navController,
         onLogout = onLogout,
@@ -123,6 +127,10 @@ fun AttendanceSetupScreen(
     ) {
         if (showRules) {
             com.example.cashbookbd.ui.hrm.attendance.AttendanceRulesContent(onLogout = onLogout)
+            return@AuthenticatedShell
+        }
+        if (showRotation) {
+            com.example.cashbookbd.ui.hrm.attendance.RotationRosterContent(onLogout = onLogout)
             return@AuthenticatedShell
         }
         LazyColumn(
@@ -135,8 +143,11 @@ fun AttendanceSetupScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            if (entry.listKey == RULES_ENTRY) showRules = true
-                            else navController.navigate(Routes.appListView(entry.listKey))
+                            when (entry.listKey) {
+                                RULES_ENTRY -> showRules = true
+                                ROTATION_ENTRY -> showRotation = true
+                                else -> navController.navigate(Routes.appListView(entry.listKey))
+                            }
                         },
                 ) {
                     Row(

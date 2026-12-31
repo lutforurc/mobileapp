@@ -514,6 +514,25 @@ private val STOCK_ALERT_FILTERS = listOf(
     ListSelectorFilter("brand_id", "Brand", com.example.cashbookbd.report.ReportSelectorSource.BRAND, "All Brands"),
 )
 
+/**
+ * Attendance Setup rows (web 2026-12-31): a bin only on a row the API says
+ * nothing uses (`in_use: false`); the server refuses one in use all the same.
+ */
+private fun setupDelete(path: String, nameKey: String) = ListConfirmAction(
+    label = "Delete",
+    icon = androidx.compose.material.icons.Icons.Rounded.DeleteForever,
+    endpoint = "hrms/attendance/$path/delete/{id}",
+    body = { row ->
+        val inUse = row.get("in_use")?.takeIf { it.isJsonPrimitive }?.asBoolean
+        if (inUse == false && row.text("id").isNotBlank()) emptyMap() else null
+    },
+    confirmTitle = "Delete permanently?",
+    confirmMessage = { row -> row.text(nameKey) },
+    confirmText = "Delete",
+    destructive = true,
+    successMessage = "Deleted",
+)
+
 /** The employee settings payload (`hrms/employee/settings`) the Employees filters read their options from. */
 private fun employeeSettings(arrayPath: String) =
     ListRemoteOptions(endpoint = "hrms/employee/settings", arrayPath = arrayPath)
@@ -1585,6 +1604,8 @@ object AppLists {
             ),
             anyOf = listOf("employee.view"),
             paginated = true,
+            // Web 2026-12-31: name, Bangla name, Sal. Sl No, mobile or card no.
+            searchable = true,
             // The name opens the employee's profile, as on the web (2026-12-30).
             cellLink = ListCellLink(columnKey = "name", routePrefix = com.example.cashbookbd.ui.hrm.plus.HrmPlusRoutes.PROFILE_PREFIX, idKey = "id", labelKey = "name"),
             statusToggle = ListStatusToggle(endpoint = "hrms/employee/status"),
@@ -2000,6 +2021,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Shift", route = Routes.hrmCrudAdd("hrmShifts")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmShifts"), idKey = "id"),
+            confirmActions = listOf(setupDelete("shifts", "name")),
         ),
         AppListSpec(
             key = "hrmPolicies",
@@ -2017,6 +2039,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Policy", route = Routes.hrmCrudAdd("hrmPolicies")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmPolicies"), idKey = "id"),
+            confirmActions = listOf(setupDelete("policies", "name")),
         ),
         AppListSpec(
             key = "hrmRosters",
@@ -2034,6 +2057,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Roster", route = Routes.hrmCrudAdd("hrmRosters")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmRosters"), idKey = "id"),
+            confirmActions = listOf(setupDelete("shift-rosters", "employee_name")),
         ),
         AppListSpec(
             key = "hrmWeeklyHolidays",
@@ -2051,6 +2075,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Weekly Holiday", route = Routes.hrmCrudAdd("hrmWeeklyHolidays")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmWeeklyHolidays"), idKey = "id"),
+            confirmActions = listOf(setupDelete("weekly-holidays", "day_of_week")),
         ),
         AppListSpec(
             key = "hrmHolidaysList",
@@ -2068,6 +2093,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Holiday", route = Routes.hrmCrudAdd("hrmHolidaysList")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmHolidaysList"), idKey = "id"),
+            confirmActions = listOf(setupDelete("holidays", "holiday_name")),
         ),
         AppListSpec(
             key = "hrmLeaveTypes",
@@ -2084,6 +2110,7 @@ object AppLists {
             paginated = true,
             addAction = ListAddAction(label = "Add Leave Type", route = Routes.hrmCrudAdd("hrmLeaveTypes")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmLeaveTypes"), idKey = "id"),
+            confirmActions = listOf(setupDelete("leave-types", "name")),
         ),
 
         // ---- Hotel setup (the master data the booking screens hang off:

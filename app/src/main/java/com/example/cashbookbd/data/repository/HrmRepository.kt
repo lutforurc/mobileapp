@@ -756,6 +756,7 @@ class HrmRepository(
         branchId: Long,
         month: Int,
         year: Int,
+        departmentId: String = "",
     ): Resource<List<MonthlySummaryRow>> = request {
         val response = api.get(
             "hrms/attendance/monthly-summary",
@@ -763,7 +764,7 @@ class HrmRepository(
                 "branch_id" to branchId.toString(),
                 "month" to month.toString(),
                 "year" to year.toString(),
-            ),
+            ) + departmentParam(departmentId),
         )
         parseEnvelope(response) { payload ->
             rowsOf(payload).mapNotNull { row ->
@@ -795,6 +796,7 @@ class HrmRepository(
         branchId: Long,
         dateFrom: String,
         dateTo: String,
+        departmentId: String = "",
     ): Resource<List<AttendanceDayRow>> = request {
         val response = api.get(
             "hrms/attendance/entries/report",
@@ -805,7 +807,7 @@ class HrmRepository(
                 "status" to "",
                 "approval_status" to "",
                 "per_page" to "1000",
-            ),
+            ) + departmentParam(departmentId),
         )
         parseEnvelope(response) { payload ->
             rowsOf(payload).mapNotNull { row ->
@@ -1292,6 +1294,10 @@ class HrmRepository(
     private fun levelIdArray(ids: List<String>): JsonArray = JsonArray().apply {
         ids.forEach { id -> id.toLongOrNull()?.let { add(it) } ?: add(id) }
     }
+
+    /** One department (web 2026-12-31); blank = every department. */
+    private fun departmentParam(departmentId: String): Map<String, String> =
+        if (departmentId.isBlank()) emptyMap() else mapOf("department_id" to departmentId)
 
     /** Department + designation-level choices from `hrms/employee/settings`. */
     suspend fun payrollFilterOptions(): Resource<com.example.cashbookbd.ui.hrm.payroll.PayrollFilterOptions> = request {

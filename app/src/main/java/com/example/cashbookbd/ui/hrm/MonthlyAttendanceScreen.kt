@@ -90,6 +90,9 @@ data class MonthlyAttendanceUiState(
     val isBranchesLoading: Boolean = false,
 
     val monthYear: MonthYear = MonthYear.current(),
+    /** Departments to pick from; blank id = All Department (web 2026-12-31). */
+    val departments: List<com.example.cashbookbd.ui.reports.model.SelectorOption> = emptyList(),
+    val departmentId: String = "",
     /** 0 = Matrix (opens first, as on the web since 66ed1d6f), 1 = Summary. */
     val tab: Int = 0,
 
@@ -115,7 +118,22 @@ class MonthlyAttendanceViewModel(
 
     init {
         loadBranches()
+        loadDepartments()
     }
+
+    /** Opens on the department with the lowest id, as the web does: a big branch's whole month is slow. */
+    private fun loadDepartments() {
+        viewModelScope.launch {
+            val result = hrmRepository.payrollFilterOptions()
+            if (result is Resource.Success) {
+                val list = result.data.departments
+                val first = list.minByOrNull { it.id.toLongOrNull() ?: Long.MAX_VALUE }
+                _uiState.update { it.copy(departments = list, departmentId = it.departmentId.ifBlank { first?.id.orEmpty() }) }
+            }
+        }
+    }
+
+    fun onDepartmentSelected(id: String) = _uiState.update { it.copy(departmentId = id, loaded = false) }
 
     private fun loadBranches() {
         _uiState.update { it.copy(isBranchesLoading = true) }
@@ -167,6 +185,7 @@ class MonthlyAttendanceViewModel(
                 branchId = branch.id,
                 month = state.monthYear.month,
                 year = state.monthYear.year,
+                departmentId = state.departmentId,
             )
             if (summary is Resource.Error) {
                 _uiState.update {
@@ -183,6 +202,7 @@ class MonthlyAttendanceViewModel(
                 branchId = branch.id,
                 dateFrom = dateFrom,
                 dateTo = dateTo,
+                departmentId = state.departmentId,
             )
             if (cells is Resource.Error) {
                 _uiState.update {
@@ -311,6 +331,16 @@ fun MonthlyAttendanceScreen(
                     isLoading = state.isBranchesLoading,
                     onSelected = viewModel::onBranchSelected,
                 )
+                if (state.departments.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    val departments = listOf(com.example.cashbookbd.ui.reports.model.SelectorOption("", "All Department")) + state.departments
+                    com.example.cashbookbd.ui.components.AppSelectDropdown(
+                        label = "Department",
+                        options = departments,
+                        selected = departments.firstOrNull { it.id == state.departmentId },
+                        onSelected = { viewModel.onDepartmentSelected(it.id) },
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
