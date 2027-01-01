@@ -204,15 +204,21 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                         }
                     }
                     d.jObj("faces")?.let { f ->
-                        Line("Face taken", "${f.jInt("taken") ?: 0}")
-                        Line("No face yet", "${f.jInt("pending") ?: 0}")
+                        // Coloured by meaning: faces on the terminal green, still missing red (grey when none).
+                        val pendingFaces = f.jInt("pending") ?: 0
+                        Line("Face taken", "${f.jInt("taken") ?: 0}", colors.success, labelColor = colors.success)
+                        Line(
+                            "No face yet", "$pendingFaces",
+                            if (pendingFaces > 0) colors.danger else androidx.compose.ui.graphics.Color.Unspecified,
+                            labelColor = if (pendingFaces > 0) colors.danger else androidx.compose.ui.graphics.Color.Unspecified,
+                        )
                     }
                 }
 
                 val incomplete = d.jInt("incomplete_info") ?: 0
                 if (incomplete > 0) {
                     Section("Information incomplete") {
-                        Line("Employees", "$incomplete", colors.warning, bold = true) { navController.navigate(Routes.appListView("hrmEmployees")) }
+                        Line("Employees", "$incomplete", colors.warning, bold = true, labelColor = colors.warning) { navController.navigate(Routes.appListView("hrmEmployees")) }
                     }
                 }
 

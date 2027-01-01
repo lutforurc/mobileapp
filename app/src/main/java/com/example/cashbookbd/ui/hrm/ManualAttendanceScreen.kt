@@ -1644,7 +1644,10 @@ private fun AttendanceTable(
                 }
                 val label = if (corrected) {
                     word + " · " + L("corrected by hand") + " — " + e.correctedBy.ifBlank { "-" } + ", " +
-                        (SimpleDate.fromApi(e.correctedAt.take(10))?.toDisplay() ?: e.correctedAt.take(10)) + " " + e.correctedAt.drop(11).take(5)
+                        (SimpleDate.fromApi(e.correctedAt.take(10))?.toDisplay() ?: e.correctedAt.take(10)) + " " + e.correctedAt.drop(11).take(5) +
+                        // What the terminal recorded, then the day now.
+                        "\n" + L("Machine") + ": " + e.machineTimes.ifBlank { L("machine time not recorded") } +
+                        "\n" + L("Now") + ": " + com.example.cashbookbd.ui.hrm.model.dayTimes(e.inTime, e.outTime)
                 } else word
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     SourceIcon(e.source, label, corrected)

@@ -470,6 +470,7 @@ class HrmRepository(
                 source = obj.text("attendance_source").orEmpty(),
                 correctedAt = obj.text("corrected_at").orEmpty(),
                 correctedBy = obj.text("corrected_by_name").orEmpty(),
+                machineTimes = com.example.cashbookbd.ui.hrm.model.snapshotTimes(obj.text("machine_data")),
             )
         }
 
@@ -874,6 +875,8 @@ class HrmRepository(
                             changedBy = it.text("corrected_by_name").orEmpty().ifBlank { "-" },
                             changedAt = it.text("corrected_at").orEmpty(),
                             corrected = true,
+                            machineTimes = com.example.cashbookbd.ui.hrm.model.snapshotTimes(it.text("machine_data")),
+                            nowTimes = com.example.cashbookbd.ui.hrm.model.dayTimes(it.text("in_time").orEmpty(), it.text("out_time").orEmpty()),
                         )
                     },
                 )

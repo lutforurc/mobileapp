@@ -2250,6 +2250,8 @@ object ReportMenu {
             section = ReportConfig.SECTION_HRM,
             hiddenColumns = listOf(
                 "id", "attendance_entry_id", "employee_id", "branch_id", "action_by", "created_at",
+                // Raw before/after JSON; the server's "change" says it in words.
+                "previous_data", "new_data",
             ),
             columnLabels = mapOf(
                 "employee_serial" to "ID",
@@ -2260,6 +2262,7 @@ object ReportMenu {
                 "approval_status" to "Approval",
                 "action_by_name" to "Action By",
                 "action_at" to "Action Time",
+                "change" to "Change",
             ),
             textColumns = listOf("employee_serial"),
         ),

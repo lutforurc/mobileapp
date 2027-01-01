@@ -539,6 +539,12 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                         Text(note.enteredBy, fontWeight = AppFontWeight.SemiBold)
                         if (note.enteredAt.isNotBlank()) Text(com.example.cashbookbd.core.DateFormat.auto(note.enteredAt) ?: note.enteredAt)
                     }
+                    if (note.corrected) {
+                        Text("Machine", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                        Text(note.machineTimes.ifBlank { "machine time not recorded" }, fontWeight = AppFontWeight.SemiBold)
+                        Text("Now", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                        Text(note.nowTimes, fontWeight = AppFontWeight.SemiBold)
+                    }
                     if (note.changedBy.isNotBlank()) {
                         Text("Last changed by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
                         Text(note.changedBy, fontWeight = AppFontWeight.SemiBold)

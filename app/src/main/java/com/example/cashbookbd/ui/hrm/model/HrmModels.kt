@@ -33,6 +33,8 @@ data class AttendanceEntry(
     /** The last hand correction ('corrected' log line): when and by whom; blank when none. */
     val correctedAt: String = "",
     val correctedBy: String = "",
+    /** What the terminal recorded before the first hand edit: "In 08:12 · Out 17:05", blank when unknown. */
+    val machineTimes: String = "",
 ) {
     val isPendingApproval: Boolean get() = approvalStatus.equals("pending", ignoreCase = true)
 
@@ -213,6 +215,9 @@ data class ManualEntryNote(
     val changedAt: String = "",
     /** A face-device day someone changed by hand: changedBy/changedAt say who and when. */
     val corrected: Boolean = false,
+    /** For a corrected day: the terminal's times ("In 08:12 · Out 17:05", blank when unknown) and the day's times now. */
+    val machineTimes: String = "",
+    val nowTimes: String = "",
 )
 
 /**
@@ -366,3 +371,25 @@ data class YearEmployee(
     val loanOpening: Double,
     val loans: Map<Int, YearLoan>,
 )
+
+/**
+ * A correction snapshot (the server's machine_data / previous_data JSON:
+ * in_time, out_time, status) as "In 08:12 · Out 17:05"; blank when absent.
+ */
+fun snapshotTimes(json: String?): String {
+    if (json.isNullOrBlank()) return ""
+    val obj = runCatching { com.google.gson.JsonParser.parseString(json).asJsonObject }.getOrNull() ?: return ""
+    fun clock(key: String): String {
+        val v = obj.get(key)?.takeIf { !it.isJsonNull }?.asString.orEmpty()
+        return Regex("""(\d{1,2}:\d{2})""").find(v)?.groupValues?.get(1)?.padStart(5, '0') ?: "-"
+    }
+    val L = com.example.cashbookbd.core.NavigationLabels::of
+    return "${L("In")} ${clock("in_time")} · ${L("Out")} ${clock("out_time")}"
+}
+
+/** The day's own times, in the same words. */
+fun dayTimes(inTime: String, outTime: String): String {
+    fun clock(v: String) = Regex("""(\d{1,2}:\d{2})""").find(v)?.groupValues?.get(1)?.padStart(5, '0') ?: "-"
+    val L = com.example.cashbookbd.core.NavigationLabels::of
+    return "${L("In")} ${clock(inTime)} · ${L("Out")} ${clock(outTime)}"
+}

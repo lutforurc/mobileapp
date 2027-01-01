@@ -174,13 +174,17 @@ internal fun Section(
 
 /** Label on the left, value on the right. */
 @Composable
-internal fun Line(label: String, value: String, valueColor: Color = Color.Unspecified, bold: Boolean = false, onClick: (() -> Unit)? = null) {
+internal fun Line(label: String, value: String, valueColor: Color = Color.Unspecified, bold: Boolean = false, labelColor: Color = Color.Unspecified, onClick: (() -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(label, Modifier.weight(1f), color = MaterialTheme.appColors.textMuted)
+        Text(
+            label, Modifier.weight(1f),
+            color = if (labelColor == Color.Unspecified) MaterialTheme.appColors.textMuted else labelColor,
+            fontWeight = if (labelColor == Color.Unspecified) null else AppFontWeight.SemiBold,
+        )
         Text(value.ifBlank { "—" }, color = valueColor, fontWeight = if (bold) AppFontWeight.Bold else AppFontWeight.SemiBold, textAlign = TextAlign.End)
     }
 }
