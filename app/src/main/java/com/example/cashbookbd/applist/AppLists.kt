@@ -1887,6 +1887,8 @@ object AppLists {
             anyOf = listOf("hrm.department.view"),
             paginated = true,
             perPage = 10,
+            // Totals over every matched row, not the page (web 64375b5e: total row).
+            summaryTiles = listOf(ListSummaryTile("Departments", listOf("total")), ListSummaryTile("Employees", listOf("total_employees"))),
             searchable = true,
             addAction = ListAddAction(label = "New Department", route = Routes.hrmCrudAdd("hrmDepartments")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmDepartments"), idKey = "id"),
@@ -1909,6 +1911,8 @@ object AppLists {
             anyOf = listOf("hrm.grade.view"),
             paginated = true,
             perPage = 10,
+            // Totals over every matched row, not the page (web 64375b5e: total row).
+            summaryTiles = listOf(ListSummaryTile("Grades", listOf("total")), ListSummaryTile("Employees", listOf("total_employees"))),
             searchable = true,
             addAction = ListAddAction(label = "New Grade", route = Routes.hrmCrudAdd("hrmGrades")),
             editAction = ListEditAction(route = Routes.hrmCrudEditBase("hrmGrades"), idKey = "id"),

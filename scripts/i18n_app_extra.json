@@ -1203,5 +1203,13 @@
   "Basic, house rent, medical and the other pay heads are taken from this grade's salary structure. Choose \"No grade\" to enter this employee's own salary.": "মূল বেতন, বাড়ি ভাড়া, চিকিৎসা ও অন্য সব খাত এই গ্রেডের বেতন কাঠামো থেকে নেওয়া হয়। কর্মচারীর নিজের বেতন লিখতে \"No grade\" বাছুন।",
   "Leave blank to use the grade's overtime rate. A figure here replaces it for this employee only.": "খালি রাখলে গ্রেডের ওভারটাইম হার চলবে। এখানে লিখলে শুধু এই কর্মচারীর জন্য সেটাই চলবে।",
   "This grade pays a monthly salary. A Daily employee is not on the monthly salary sheet.": "এই গ্রেড মাসিক বেতনের। দৈনিক কর্মচারী মাসিক বেতন শিটে আসেন না।",
-  "\"No\": this employee is left out of the attendance register and the salary sheet.": "\"No\" দিলে এই কর্মচারী হাজিরা রেজিস্টার ও বেতন শিটে আসবেন না।"
+  "\"No\": this employee is left out of the attendance register and the salary sheet.": "\"No\" দিলে এই কর্মচারী হাজিরা রেজিস্টার ও বেতন শিটে আসবেন না।",
+  "Could not load the list.": "তালিকা লোড করা যায়নি।",
+  "No one has come in yet.": "এখনো কেউ আসেনি।",
+  "No one is on leave.": "কেউ ছুটিতে নেই।",
+  "No one is absent.": "কেউ অনুপস্থিত নেই।",
+  "You do not have permission to approve attendance.": "হাজিরা অনুমোদনের অনুমতি আপনার নেই।",
+  "Not saved yet: save the entry first, then approve it.": "এখনো সেভ হয়নি: আগে এন্ট্রি সেভ করুন, তারপর অনুমোদন দিন।",
+  "Face device": "ফেস মেশিন",
+  "corrected by hand": "হাতে সংশোধিত"
 }

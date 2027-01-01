@@ -462,6 +462,8 @@ class HrmAttendanceRepository(private val api: WebApi) {
             "ot_basis", "ot_count_early_arrival", "ot_rounding", "ot_round_threshold",
             "ot_round_at_threshold", "ot_holiday_all", "ot_holiday_multiplier",
             "pay_late_deduction", "pay_absent_deduction",
+            // OT rate from basic (web 64375b5e); an older server ignores them.
+            "ot_rate_basis", "ot_hours_divisor", "ot_basic_multiple", "ot_holiday_basic_multiple",
         )
 
         /** 1500.0 -> "1500", 12.5 -> "12.5". */

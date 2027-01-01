@@ -28,6 +28,11 @@ data class AttendanceEntry(
      * API's `is_leave_day`, absent on most rows.
      */
     val isLeaveDay: Boolean = false,
+    /** Where the row came from: "biometric" (face device), "manual", or blank for a roster row. */
+    val source: String = "",
+    /** The last hand correction ('corrected' log line): when and by whom; blank when none. */
+    val correctedAt: String = "",
+    val correctedBy: String = "",
 ) {
     val isPendingApproval: Boolean get() = approvalStatus.equals("pending", ignoreCase = true)
 

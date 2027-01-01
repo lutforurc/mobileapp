@@ -186,7 +186,8 @@ internal fun Line(label: String, value: String, valueColor: Color = Color.Unspec
 }
 
 @Composable
-internal fun Muted(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
+internal fun Muted(text: String, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) =
+    Text(text, modifier = modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textMuted)
 
 /** A JSON array of objects under [key] (`[]` when absent). */
 internal fun JsonObject.list(key: String): List<JsonObject> = get(key)?.takeIf { it.isJsonArray }?.asJsonArray?.mapNotNull { it.jAsObj() }.orEmpty()

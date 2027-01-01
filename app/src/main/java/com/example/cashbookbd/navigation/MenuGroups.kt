@@ -155,7 +155,7 @@ object MenuGroups {
         ),
         Group(
             "Attendance",
-            listOf("manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmUnmatchedPunches"),
+            listOf("attendanceEntry", "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmUnmatchedPunches"),
             section = "Attendance",
         ),
         Group(

@@ -119,7 +119,7 @@ object WebMenuIds {
         "hrms_separation_list" to listOf("hrmSeparations"),
         "hrms_designation_list" to listOf("hrmDesignations", "hrmDesignationLevels", "hrmDepartments", "hrmGrades"),
         "hrms_attendance_entries" to listOf(
-            "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmEarnedLeave", "hrmUnmatchedPunches",
+            "attendanceEntry", "manualAttendance", "leaveApplications", "hrmLeaveBalance", "hrmEarnedLeave", "hrmUnmatchedPunches",
         ),
         "hrms_attendance_report" to listOf(
             "hrmAttendanceReport", "hrmMonthlyAttendance", "hrmOvertimeReport",

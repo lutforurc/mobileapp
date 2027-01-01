@@ -494,11 +494,11 @@ private fun LeaveApplicationRow(
                     fontWeight = AppFontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    text = application.approvalStatus,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                // An icon, as on the web (StateIcon, 64375b5e); a tap says the word.
+                application.approvalStatus.lowercase().let { v ->
+                    val shown = if (v == "approved" || v == "rejected") v else "pending"
+                    StateIcon(shown, stateWord(shown))
+                }
             }
             Spacer(Modifier.height(4.dp))
             Row {

@@ -447,8 +447,17 @@ fun AttendanceReportScreen(
                                     ReportColumn<AttendanceRow>("IN", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.inTime)) },
                                     ReportColumn<AttendanceRow>("OUT", ReportColWidth.Fixed(64.dp)) { r, _ -> cellText(timeOnly(r.outTime)) },
                                     ReportColumn<AttendanceRow>("MINUTES", ReportColWidth.Fixed(76.dp), TextAlign.End) { r, _ -> cellText(r.minutes.takeUnless { it.isBlank() || it.toDoubleOrNull() == 0.0 } ?: "-") },
-                                    ReportColumn<AttendanceRow>("STATUS", ReportColWidth.Fixed(100.dp)) { r, _ -> cellText(normalizeStatus(r.status)) },
-                                    ReportColumn<AttendanceRow>("APPROVAL", ReportColWidth.Fixed(96.dp)) { r, _ -> cellText(normalizeStatus(r.approval)) },
+                                    // Icons, as on the web (StateIcon, 64375b5e); a tap says the word.
+                                    ReportColumn<AttendanceRow>("STATUS", ReportColWidth.Fixed(64.dp), TextAlign.Center) { r, _ ->
+                                        com.example.cashbookbd.ui.reports.ReportTableCell.Slot {
+                                            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) { StateIcon(r.status, normalizeStatus(r.status)) }
+                                        }
+                                    },
+                                    ReportColumn<AttendanceRow>("APPROVAL", ReportColWidth.Fixed(80.dp), TextAlign.Center) { r, _ ->
+                                        com.example.cashbookbd.ui.reports.ReportTableCell.Slot {
+                                            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) { StateIcon(r.approval, normalizeStatus(r.approval)) }
+                                        }
+                                    },
                                 ),
                                 data = rows,
                                 scrollable = false,

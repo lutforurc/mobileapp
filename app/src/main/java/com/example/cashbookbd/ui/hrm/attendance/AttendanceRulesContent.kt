@@ -53,6 +53,11 @@ private val RULE_DEFAULTS = mapOf(
     "ot_round_at_threshold" to "up",
     "ot_holiday_all" to "0",
     "ot_holiday_multiplier" to "1",
+    // 'fixed' = the OT Rate / pay line, as before; 'basic' = basic / hours x multiple.
+    "ot_rate_basis" to "fixed",
+    "ot_hours_divisor" to "208",
+    "ot_basic_multiple" to "2",
+    "ot_holiday_basic_multiple" to "",
     "pay_late_deduction" to "1",
     "pay_absent_deduction" to "1",
 )
@@ -69,6 +74,10 @@ private val ROUNDING = listOf(
 private val ROUND_AT = listOf(
     SelectorOption("up", "Round up"),
     SelectorOption("down", "Round down"),
+)
+private val RATE_BASIS = listOf(
+    SelectorOption("fixed", "Fixed amount (OT Rate / pay line)"),
+    SelectorOption("basic", "Basic salary"),
 )
 private val YES_NO = listOf(
     SelectorOption("1", "Yes"),
@@ -125,7 +134,16 @@ class AttendanceRulesViewModel(
         _uiState.update { it.copy(isLoading = true, error = null, message = null) }
         viewModelScope.launch {
             when (val r = repository.attendanceRules(branchId.toLongOrNull())) {
-                is Resource.Success -> _uiState.update { it.copy(isLoading = false, values = RULE_DEFAULTS + r.data) }
+                is Resource.Success -> _uiState.update {
+                    val values = RULE_DEFAULTS + r.data
+                    // Unset holiday multiple = normal x the old Holiday OT Rate (what the server uses).
+                    val holiday = values["ot_holiday_basic_multiple"].orEmpty().ifBlank {
+                        HrmAttendanceRepository.plain(
+                            (values["ot_basic_multiple"]?.toDoubleOrNull() ?: 0.0) * (values["ot_holiday_multiplier"]?.toDoubleOrNull() ?: 1.0),
+                        )
+                    }
+                    it.copy(isLoading = false, values = values + ("ot_holiday_basic_multiple" to holiday))
+                }
                 is Resource.Error -> _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -258,12 +276,39 @@ fun AttendanceRulesContent(onLogout: () -> Unit, modifier: Modifier = Modifier) 
                 )
             }
             item {
-                FieldFrame(label = "Holiday OT Rate (x)") {
-                    FieldTextInput(
-                        value = state.values["ot_holiday_multiplier"].orEmpty(),
-                        onValueChange = { v -> viewModel.onValue("ot_holiday_multiplier", v.filter { it.isDigit() || it == '.' }) },
-                        placeholder = "1",
-                    )
+                AppSelectDropdown(
+                    label = "OT Rate From",
+                    options = RATE_BASIS,
+                    selected = pick(RATE_BASIS, "ot_rate_basis"),
+                    onSelected = { viewModel.onValue("ot_rate_basis", it.id) },
+                )
+            }
+            if (state.values["ot_rate_basis"] == "basic") {
+                // Both multiples count from the basic hour, never one on top of the other.
+                listOf(
+                    Triple("ot_hours_divisor", "Monthly Working Hours", "208"),
+                    Triple("ot_basic_multiple", "Normal Day OT (x basic hour)", "2"),
+                    Triple("ot_holiday_basic_multiple", "Holiday OT (x basic hour)", "2"),
+                ).forEach { (key, label, hint) ->
+                    item(key = key) {
+                        FieldFrame(label = label) {
+                            FieldTextInput(
+                                value = state.values[key].orEmpty(),
+                                onValueChange = { v -> viewModel.onValue(key, v.filter { it.isDigit() || it == '.' }) },
+                                placeholder = hint,
+                            )
+                        }
+                    }
+                }
+            } else {
+                item {
+                    FieldFrame(label = "Holiday OT Rate (x)") {
+                        FieldTextInput(
+                            value = state.values["ot_holiday_multiplier"].orEmpty(),
+                            onValueChange = { v -> viewModel.onValue("ot_holiday_multiplier", v.filter { it.isDigit() || it == '.' }) },
+                            placeholder = "1",
+                        )
+                    }
                 }
             }
             item {
@@ -288,7 +333,7 @@ fun AttendanceRulesContent(onLogout: () -> Unit, modifier: Modifier = Modifier) 
                         "Example: the shift ends at 5:00; with Only after shift end + Whole hour + 30, leaving at 5:40 gives 1 hour and leaving at 5:25 gives 0.",
                         "Work on a holiday (weekly or listed) is all overtime, multiplied by the rate.",
                         "New rules apply from the next save or punch. To change past days, use Rebuild Days on the Devices screen.",
-                    ).forEach { hint ->
+                    ).plus(basicHint(state.values)).forEach { hint ->
                         Text(
                             "• $hint",
                             style = MaterialTheme.typography.bodySmall,
@@ -318,4 +363,19 @@ fun AttendanceRulesContent(onLogout: () -> Unit, modifier: Modifier = Modifier) 
         }
         LoadingOverlay(state.isLoading)
     }
+}
+
+/** The worked example under the basic-basis fields (web otBasicHint), or nothing on the fixed basis. */
+private fun basicHint(values: Map<String, String>): List<String> {
+    if (values["ot_rate_basis"] != "basic") return emptyList()
+    val divisor = values["ot_hours_divisor"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0
+    val normal = values["ot_basic_multiple"]?.toDoubleOrNull() ?: 0.0
+    val holiday = values["ot_holiday_basic_multiple"]?.toDoubleOrNull() ?: 0.0
+    val hour = 10400 / divisor
+    fun m(v: Double) = "%.2f".format(v)
+    return listOf(
+        "Basic ÷ ${values["ot_hours_divisor"].orEmpty()} = basic hour; OT = basic hour × ${values["ot_basic_multiple"].orEmpty()}, " +
+            "holiday OT = basic hour × ${values["ot_holiday_basic_multiple"].orEmpty()} (not on top of each other). " +
+            "Basic 10,400 → hour ${m(hour)}, OT ${m(hour * normal)}, holiday OT ${m(hour * holiday)}. An employee's own OT Rate still wins.",
+    )
 }

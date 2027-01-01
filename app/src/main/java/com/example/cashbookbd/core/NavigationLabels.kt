@@ -139,6 +139,7 @@ object NavigationLabels {
         "Salary Reports" to "বেতন রিপোর্ট",
         "Monthly Wage Sheet" to "মাসিক বেতন শীট",
         "Attendance Register" to "হাজিরা খাতা",
+        "Attendance Entry" to "হাজিরা এন্ট্রি",
         "Daily" to "দৈনিক",
         "Monthly" to "মাসিক",
         "Overtime" to "ওভারটাইম",

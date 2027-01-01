@@ -467,6 +467,9 @@ class HrmRepository(
                 remarks = obj.text("remarks").orEmpty(),
                 overtimeMinutes = obj.number("overtime_minutes"),
                 isLeaveDay = obj.boolean("is_leave_day"),
+                source = obj.text("attendance_source").orEmpty(),
+                correctedAt = obj.text("corrected_at").orEmpty(),
+                correctedBy = obj.text("corrected_by_name").orEmpty(),
             )
         }
 

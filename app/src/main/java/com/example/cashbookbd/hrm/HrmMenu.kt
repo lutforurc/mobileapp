@@ -31,6 +31,7 @@ object HrmMenu {
         HrmItem("hrmDepartments", "Departments", listOf("hrm.department.view")),
         HrmItem("hrmGrades", "Grades", listOf("hrm.grade.view")),
         // Attendance
+        HrmItem("attendanceEntry", "Attendance Entry", listOf("hrm.attendance.view")),
         HrmItem("manualAttendance", "Attendance Register", listOf("hrm.attendance.view")),
         HrmItem("leaveApplications", "Leave Applications", listOf("hrm.leave.view")),
         HrmItem("hrmLeaveBalance", "Leave Balance", listOf("hrm.leave.view")),

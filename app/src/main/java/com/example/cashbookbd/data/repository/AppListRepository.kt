@@ -463,8 +463,10 @@ class AppListRepository(
      */
     private fun summaryValues(payload: JsonElement, spec: AppListSpec): List<AppListSummaryValue> {
         if (spec.summaryTiles.isEmpty()) return emptyList()
-        val summary = payload.takeIf { it.isJsonObject }?.asJsonObject
-            ?.get("summary")?.takeIf { it.isJsonObject }?.asJsonObject
+        val root = payload.takeIf { it.isJsonObject }?.asJsonObject
+        // A `summary` object where the server sends one; otherwise figures that sit
+        // on the paginator itself (Department/Grade lists: total, total_employees).
+        val summary = root?.get("summary")?.takeIf { it.isJsonObject }?.asJsonObject ?: root
         fun figure(key: String): Double =
             summary?.get(key)?.takeUnless { it.isJsonNull }?.takeIf { it.isJsonPrimitive }
                 ?.asString?.replace(",", "")?.toDoubleOrNull() ?: 0.0

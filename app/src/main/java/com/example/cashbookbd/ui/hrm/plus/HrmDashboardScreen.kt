@@ -51,6 +51,8 @@ import com.example.cashbookbd.ui.theme.appColors
 fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
     val bangla = isBangla()
     var date by remember { mutableStateOf(SimpleDate.today()) }
+    // A figure tapped: the server list name and the card's label (web 64375b5e).
+    var tile by remember { mutableStateOf<Pair<String, String>?>(null) }
     val (load, reload) = rememberLoad(date, onLogout = onLogout) { get("hrms/dashboard", mapOf("date" to date.toApi())) }
 
     AuthenticatedShell(
@@ -70,15 +72,17 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                 val colors = MaterialTheme.appColors
                 val t = d.jObj("totals")
                 if (t != null) {
+                    // Each figure opens the people behind it (web: tile -> side drawer).
+                    fun open(list: String, label: String) = Modifier.clickable { tile = list to label }
                     FigureRow {
-                        FigureCard("Employees", "${t.jInt("employees") ?: 0}", Modifier.weight(1f), lead = true)
-                        FigureCard("Present", "${t.jInt("in") ?: 0}", Modifier.weight(1f), tone = colors.success)
-                        FigureCard("Late", "${t.jInt("late") ?: 0}", Modifier.weight(1f), tone = colors.warning)
+                        FigureCard("Employees", "${t.jInt("employees") ?: 0}", Modifier.weight(1f).then(open("employees", "Employees")), lead = true)
+                        FigureCard("Present", "${t.jInt("in") ?: 0}", Modifier.weight(1f).then(open("in", "Present")), tone = colors.success)
+                        FigureCard("Late", "${t.jInt("late") ?: 0}", Modifier.weight(1f).then(open("late", "Late")), tone = colors.warning)
                     }
                     FigureRow {
-                        FigureCard("On leave", "${t.jInt("leave") ?: 0}", Modifier.weight(1f))
-                        FigureCard("Not in yet", "${t.jInt("not_in") ?: 0}", Modifier.weight(1f), tone = colors.warning)
-                        FigureCard("Absent", "${t.jInt("absent") ?: 0}", Modifier.weight(1f), tone = colors.danger)
+                        FigureCard("On leave", "${t.jInt("leave") ?: 0}", Modifier.weight(1f).then(open("leave", "On leave")))
+                        FigureCard("Not in yet", "${t.jInt("not_in") ?: 0}", Modifier.weight(1f).then(open("not_in", "Not in yet")), tone = colors.warning)
+                        FigureCard("Absent", "${t.jInt("absent") ?: 0}", Modifier.weight(1f).then(open("absent", "Absent")), tone = colors.danger)
                     }
                 }
 
@@ -168,6 +172,104 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
             }
             load.loading -> LoadingState()
             else -> ErrorState(load.error.orEmpty(), onRetry = reload)
+        }
+        tile?.let { (list, label) -> TileListSheet(list, label, date, bangla, navController) { tile = null } }
+    }
+}
+
+/** Each list's own "nobody" line (web HrmDashboard EMPTY_TEXT). */
+private val TILE_EMPTY = mapOf(
+    "employees" to "No active employees in this branch.",
+    "in" to "No one has come in yet.",
+    "late" to "Nobody is late.",
+    "leave" to "No one is on leave.",
+    "not_in" to "Everyone is in.",
+    "absent" to "No one is absent.",
+)
+
+/**
+ * The people behind a dashboard figure, ten at a time (web 64375b5e): the
+ * server's `list` + `list_offset`, the next ten when the end scrolls into view.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun TileListSheet(
+    list: String,
+    label: String,
+    date: SimpleDate,
+    bangla: Boolean,
+    navController: NavHostController,
+    onDismiss: () -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var people by remember(list) { mutableStateOf<List<com.google.gson.JsonObject>>(emptyList()) }
+    var total by remember(list) { mutableStateOf(-1) }
+    var busy by remember(list) { mutableStateOf(false) }
+    var failed by remember(list) { mutableStateOf(false) }
+
+    suspend fun next() {
+        if (busy) return
+        busy = true
+        val r = com.example.cashbookbd.di.ServiceLocator.provideWebApi(context)
+            .get("hrms/dashboard", mapOf("date" to date.toApi(), "list" to list, "list_offset" to "${people.size}"))
+        val body = (r as? com.example.cashbookbd.core.Resource.Success)?.data?.payload()
+        val rows = body?.takeIf { it.has("people") }?.list("people")
+        if (rows == null) {
+            failed = true
+        } else {
+            val have = people.mapNotNull { it.jLong("id") }.toSet()
+            val fresh = rows.filter { it.jLong("id") !in have }
+            people = people + fresh
+            // A batch with nobody new ends the list, so it never asks forever.
+            total = if (fresh.isEmpty()) people.size else (body.jInt("total") ?: people.size)
+        }
+        busy = false
+    }
+
+    androidx.compose.runtime.LaunchedEffect(list) { next() }
+
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, shape = androidx.compose.ui.graphics.RectangleShape) {
+        Text(
+            if (total >= 0) "$label ($total)" else label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = AppFontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        when {
+            failed && people.isEmpty() -> Muted("Could not load the list.", Modifier.padding(16.dp))
+            total == 0 -> Muted(TILE_EMPTY[list] ?: "—", Modifier.padding(16.dp))
+            else -> androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                items(people.size) { i ->
+                    val p = people[i]
+                    // Near the end: fetch the next ten.
+                    if (i >= people.size - 2 && people.size < total && !busy && !failed) {
+                        androidx.compose.runtime.LaunchedEffect(people.size) { next() }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable { p.jLong("id")?.let { navController.navigate(HrmPlusRoutes.profile(it)) } }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Muted("${i + 1}.")
+                        Column(Modifier.weight(1f)) {
+                            Text(p.withCode(bangla), fontWeight = AppFontWeight.SemiBold)
+                            Muted(listOf(p.local("designation", bangla), p.local("department", bangla)).filter { it.isNotBlank() }.joinToString(" · "))
+                        }
+                        when (list) {
+                            "in", "late" -> Column(horizontalAlignment = Alignment.End) {
+                                Text(clock(p.jStr("in_time")), fontWeight = AppFontWeight.SemiBold)
+                                if (list == "late") Text("${p.jInt("late_minutes") ?: 0} min late", color = MaterialTheme.appColors.warning, style = MaterialTheme.typography.bodySmall)
+                            }
+                            else -> Muted(p.jStr("serial"))
+                        }
+                    }
+                }
+                if (busy || people.size < total) item {
+                    Muted(if (busy) "Loading more…" else " ", Modifier.fillMaxWidth().padding(12.dp))
+                }
+            }
         }
     }
 }

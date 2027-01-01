@@ -2,6 +2,8 @@ package com.example.cashbookbd.ui.hrm
 
 import com.example.cashbookbd.ui.components.AppTab
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.example.cashbookbd.ui.components.RowIconButton
@@ -347,8 +349,9 @@ class ManualAttendanceViewModel(
      * way to pull the list back to the entry branch).
      */
     fun onDateSelected(date: SimpleDate) {
-        _uiState.update { it.copy(date = date, listFrom = date, listTo = date, confirmApproved = false) }
-        loadEntries()
+        // The Register's From/To stay on today (face-device punches arrive for today);
+        // only its own From/To fields move them.
+        _uiState.update { it.copy(date = date, confirmApproved = false) }
     }
 
     fun onListFrom(date: SimpleDate) {
@@ -911,6 +914,8 @@ fun ManualAttendanceScreen(
     navController: NavHostController,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    // true: the menu's Attendance Entry page (form only); false: the Register (filter + list).
+    entryOnly: Boolean = false,
 ) {
     val context = LocalContext.current
     val viewModel: ManualAttendanceViewModel =
@@ -1056,7 +1061,7 @@ fun ManualAttendanceScreen(
     }
 
     AuthenticatedShell(
-        title = "Attendance Register",
+        title = if (entryOnly) "Attendance Entry" else "Attendance Register",
         currentRoute = Routes.HRM,
         navController = navController,
         onLogout = onLogout,
@@ -1064,32 +1069,13 @@ fun ManualAttendanceScreen(
     ) {
         // Register = many employees per day; Single = one employee, a month or a day (web 7bfb276f).
         var singleTab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-        Column(modifier = Modifier.fillMaxSize()) {
-        androidx.compose.material3.TabRow(selectedTabIndex = if (singleTab) 1 else 0) {
-            AppTab(
-                selected = !singleTab,
-                onClick = { singleTab = false },
-                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_register)) },
-            )
-            AppTab(
-                selected = singleTab,
-                onClick = { singleTab = true },
-                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_single)) },
-            )
-        }
-        if (singleTab) {
-            SingleEmployeeAttendanceTab(
-                searchEmployees = viewModel::searchEmployees,
-                statuses = ATTENDANCE_STATUSES,
-                onLogout = onLogout,
-            )
-        } else
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-            ) {
-                item {
+        // The entry form is a popup: opened by the Attendance Entry button, or on the Register while a row is edited.
+        var formOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+        // One row's approval popup.
+        var approvalTarget by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<AttendanceEntry?>(null) }
+        if (formOpen) {
+            EntryFormSheet(onDismiss = { formOpen = false }) {
+                Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
                     SectionTitle("Attendance Entry")
                     HrmBranchDropdown(
                         branches = state.branches,
@@ -1205,12 +1191,12 @@ fun ManualAttendanceScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         SecondaryButton(
                             text = "Reset",
-                            onClick = viewModel::reset,
+                            onClick = { viewModel.reset(); if (!entryOnly) formOpen = false },
                             enabled = !state.isSaving && !state.isBulkSaving,
                             icon = Icons.Filled.Refresh,
                             modifier = Modifier.weight(1f),
                         )
-                        SecondaryButton(
+                        if (!entryOnly) SecondaryButton(
                             text = "Load",
                             onClick = viewModel::loadForEntryDate,
                             enabled = state.selectedBranch != null && !state.isEntriesLoading,
@@ -1281,7 +1267,57 @@ fun ManualAttendanceScreen(
                         Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
+        approvalTarget?.let { target ->
+            // The list reloads after a decision: follow the row to its new state.
+            val row = state.entries.firstOrNull { it.id.isNotBlank() && it.id == target.id } ?: target
+            ApprovalDialog(
+                entry = row,
+                canApprove = state.canApprove,
+                busy = state.actingId != null,
+                onDecide = { status, remarks -> viewModel.setApproval(row.id, status, remarks); approvalTarget = null },
+                onEdit = { approvalTarget = null; viewModel.startEdit(row); formOpen = true },
+                onDismiss = { approvalTarget = null },
+            )
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+        if (!entryOnly) androidx.compose.material3.TabRow(selectedTabIndex = if (singleTab) 1 else 0) {
+            AppTab(
+                selected = !singleTab,
+                onClick = { singleTab = false },
+                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_register)) },
+            )
+            AppTab(
+                selected = singleTab,
+                onClick = { singleTab = true },
+                text = { Text(androidx.compose.ui.res.stringResource(com.example.cashbookbd.R.string.hrm_single_tab_single)) },
+            )
+        }
+        if (singleTab) {
+            SingleEmployeeAttendanceTab(
+                searchEmployees = viewModel::searchEmployees,
+                statuses = ATTENDANCE_STATUSES,
+                onLogout = onLogout,
+            )
+        } else
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            ) {
+                item {
+                  if (entryOnly) {
+                    PrimaryButton(
+                        text = "Attendance Entry",
+                        onClick = { formOpen = true },
+                        icon = Icons.Rounded.Edit,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                  }
+                  if (!entryOnly) {
                     // The web's Filter & Approval panel: a badged header, then the
                     // list's own branch + date range, then the three bulk actions.
                     FilterApprovalHeader()
@@ -1374,6 +1410,7 @@ fun ManualAttendanceScreen(
                     Spacer(Modifier.height(20.dp))
                     AttendanceListHeader(count = state.entries.size)
                     Spacer(Modifier.height(8.dp))
+                  }
                 }
 
                 when {
@@ -1401,7 +1438,8 @@ fun ManualAttendanceScreen(
                     else -> item {
                         AttendanceTable(
                             entries = state.entries,
-                            onEdit = viewModel::startEdit,
+                            onEdit = { viewModel.startEdit(it); formOpen = true },
+                            onApprovalTap = { approvalTarget = it },
                             canApprove = state.canApprove,
                             actingId = state.actingId,
                             onApproval = viewModel::setApproval,
@@ -1538,6 +1576,7 @@ private fun AttendanceTable(
     actingId: String?,
     onApproval: (entryId: String, status: String, remarks: String) -> Unit,
     onDelete: (AttendanceEntry) -> Unit,
+    onApprovalTap: (AttendanceEntry) -> Unit = {},
 ) {
     val columns = listOf<ReportColumn<AttendanceEntry>>(
         ReportColumn("#", ReportColWidth.Fixed(36.dp), TextAlign.Center) { _, index -> cellText("${index + 1}", align = TextAlign.Center) },
@@ -1548,33 +1587,43 @@ private fun AttendanceTable(
         },
         ReportColumn("Type", ReportColWidth.Fixed(72.dp)) { e, _ -> cellText(e.employmentType.ifBlank { "-" }) },
         ReportColumn("Shift", ReportColWidth.Fixed(72.dp)) { e, _ -> cellText(e.shiftName.ifBlank { "-" }) },
+        // Face / hand / face corrected by hand (web SourceIcon); a tap says which.
+        ReportColumn("Source", ReportColWidth.Fixed(60.dp), TextAlign.Center) { e, _ ->
+            ReportTableCell.Slot {
+                val corrected = e.source.equals("biometric", ignoreCase = true) && e.correctedAt.isNotBlank()
+                val L = com.example.cashbookbd.core.NavigationLabels::of
+                val word = when {
+                    e.source.equals("biometric", ignoreCase = true) -> L("Face device")
+                    e.source.equals("manual", ignoreCase = true) -> L("Manual")
+                    else -> e.source
+                }
+                val label = if (corrected) {
+                    word + " · " + L("corrected by hand") + " — " + e.correctedBy.ifBlank { "-" } + ", " +
+                        (SimpleDate.fromApi(e.correctedAt.take(10))?.toDisplay() ?: e.correctedAt.take(10)) + " " + e.correctedAt.drop(11).take(5)
+                } else word
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    SourceIcon(e.source, label, corrected)
+                }
+            }
+        },
         ReportColumn("In", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.inTime)) },
         ReportColumn("Out", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.outTime)) },
         ReportColumn("OT Hr.", ReportColWidth.Fixed(60.dp), TextAlign.End) { e, _ ->
             cellText(if (e.overtimeMinutes > 0) String.format(java.util.Locale.US, "%.2f", e.overtimeMinutes / 60.0) else "-")
         },
-        ReportColumn("Status", ReportColWidth.Fixed(96.dp)) { e, _ ->
+        // Icons, as on the web (StateIcon, 64375b5e); a tap says the word.
+        ReportColumn("Status", ReportColWidth.Fixed(64.dp), TextAlign.Center) { e, _ ->
             ReportTableCell.Slot {
-                TableChip(
-                    e.status.replace('_', ' '),
-                    when (e.status.lowercase()) {
-                        "present", "late" -> StatusTone.Success
-                        "absent" -> StatusTone.Danger
-                        else -> StatusTone.Neutral
-                    },
-                )
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { StateIcon(e.status, stateWord(e.status)) }
             }
         },
-        ReportColumn("Approval", ReportColWidth.Fixed(96.dp)) { e, _ ->
+        ReportColumn("Approval", ReportColWidth.Fixed(72.dp), TextAlign.Center) { e, _ ->
             ReportTableCell.Slot {
-                TableChip(
-                    e.approvalStatus,
-                    when (e.approvalStatus.lowercase()) {
-                        "approved" -> StatusTone.Success
-                        "rejected" -> StatusTone.Danger
-                        else -> StatusTone.Primary
-                    },
-                )
+                // A tap opens the row's approval popup (not the word toast).
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth().then(if (e.isLeaveDay) Modifier else Modifier.clickable { onApprovalTap(e) }),
+                    contentAlignment = Alignment.Center,
+                ) { StateIcon(e.approvalStatus, stateWord(e.approvalStatus), tappable = e.isLeaveDay) }
             }
         },
         // The web's row actions (AttendanceEntries.tsx:1093-1150): a leave day
@@ -1639,14 +1688,80 @@ private fun AttendanceTable(
 }
 
 /** A status in a table cell; "-" where a roster row has none yet. */
-@Composable
-private fun TableChip(text: String, tone: StatusTone) {
-    Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
-        if (text.isBlank()) Text("-", style = MaterialTheme.typography.bodySmall)
-        else StatusChip(text.replaceFirstChar { it.uppercase() }, tone = tone, compact = true)
-    }
-}
 
 /** The clock time of a punch: the API sends "2026-12-07 09:02:11", the cell wants "09:02". */
 private fun clockOf(stamp: String): String =
     Regex("""(\d{1,2}:\d{2})""").find(stamp)?.groupValues?.get(1) ?: stamp.ifBlank { "-" }
+
+/** The entry form as a popup sheet over the page. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun EntryFormSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) { content() }
+    }
+}
+
+/** One row's approval: what the day is, then Approve / Reject / Cancel approval. */
+@Composable
+private fun ApprovalDialog(
+    entry: AttendanceEntry,
+    canApprove: Boolean,
+    busy: Boolean,
+    onDecide: (status: String, remarks: String) -> Unit,
+    onEdit: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val approval = entry.approvalStatus.lowercase()
+    val L = com.example.cashbookbd.core.NavigationLabels::of
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L("Approval")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "Employee" to entry.employeeName,
+                    "Date" to (SimpleDate.fromApi(entry.date)?.toDisplay() ?: entry.date),
+                    "In Time" to clockOf(entry.inTime),
+                    "Out Time" to clockOf(entry.outTime),
+                    "Status" to L(stateWord(entry.status)),
+                    "Approval" to L(stateWord(entry.approvalStatus)),
+                ).forEach { (label, value) ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(L(label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.appColors.textOnScreenMuted)
+                        Text(value.ifBlank { "-" }, style = MaterialTheme.typography.bodyMedium, fontWeight = AppFontWeight.SemiBold)
+                    }
+                }
+                when {
+                    entry.id.isBlank() -> Text(L("Not saved yet: save the entry first, then approve it."), style = MaterialTheme.typography.bodySmall)
+                    !canApprove -> Text(L("You do not have permission to approve attendance."), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                entry.id.isBlank() -> androidx.compose.material3.TextButton(onClick = onEdit) { Text(L("Edit")) }
+                canApprove && approval != "approved" -> androidx.compose.material3.Button(
+                    onClick = { onDecide("approved", "Approved from attendance list") }, enabled = !busy,
+                ) { Text(L("Approve")) }
+                else -> {}
+            }
+        },
+        dismissButton = {
+            Row {
+                if (canApprove && entry.id.isNotBlank() && approval != "rejected") {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            onDecide("rejected", if (approval == "approved") "Attendance approval cancelled" else "Attendance rejected from list")
+                        },
+                        enabled = !busy,
+                    ) { Text(L(if (approval == "approved") "Cancel approval" else "Reject"), color = MaterialTheme.colorScheme.error) }
+                }
+                androidx.compose.material3.TextButton(onClick = onDismiss) { Text(L("Close")) }
+            }
+        },
+    )
+}
