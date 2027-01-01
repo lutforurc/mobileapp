@@ -1211,5 +1211,8 @@
   "You do not have permission to approve attendance.": "হাজিরা অনুমোদনের অনুমতি আপনার নেই।",
   "Not saved yet: save the entry first, then approve it.": "এখনো সেভ হয়নি: আগে এন্ট্রি সেভ করুন, তারপর অনুমোদন দিন।",
   "Face device": "ফেস মেশিন",
-  "corrected by hand": "হাতে সংশোধিত"
+  "corrected by hand": "হাতে সংশোধিত",
+  "Refreshes itself every 2 minutes.": "প্রতি ২ মিনিটে নিজে থেকে হালনাগাদ হয়।",
+  "Face · corrected by hand": "ফেস · হাতে সংশোধিত",
+  "* Manual entry, ✎ face day corrected by hand: tap the day to see who and when.": "* হাতে দেওয়া এন্ট্রি, ✎ ফেসের দিন হাতে সংশোধিত: কে কখন করেছেন দেখতে দিনটিতে চাপুন।"
 }

@@ -243,8 +243,10 @@ class ManualAttendanceViewModel(
                             listBranch = it.listBranch ?: firstBranch,
                             date = today,
                             fillTo = today,
-                            listFrom = today,
-                            listTo = today,
+                            // The Register always opens on the real today (face-device punches
+                            // arrive for today, web today()), not the transaction date.
+                            listFrom = SimpleDate.today(),
+                            listTo = SimpleDate.today(),
                         )
                     }
                     loadDepartments()
@@ -748,10 +750,10 @@ class ManualAttendanceViewModel(
      */
     fun approveRange() {
         val state = _uiState.value
-        val branch = state.listBranch ?: state.selectedBranch ?: return
+        val branch = state.selectedBranch ?: state.listBranch ?: return
         if (state.isRangeApproving || !state.canApprove) return
-        val from = state.listFrom
-        val to = state.listTo
+        val from = state.date
+        val to = state.fillTo
         if (to.toApi() < from.toApi()) {
             _uiState.update { it.copy(showRangeApproveConfirm = false, saveError = "The last day cannot be before the first.") }
             return
@@ -1006,8 +1008,8 @@ fun ManualAttendanceScreen(
             title = "Confirm Range Approval",
             message = androidx.compose.ui.res.stringResource(
                 com.example.cashbookbd.R.string.hrm_range_approve_confirm,
-                state.listFrom.toDisplay(),
-                state.listTo.toDisplay(),
+                state.date.toDisplay(),
+                state.fillTo.toDisplay(),
             ),
             confirmText = "Approve Range",
             onConfirm = viewModel::approveRange,
@@ -1072,6 +1074,28 @@ fun ManualAttendanceScreen(
         // The entry form is a popup: opened by the Attendance Entry button, or on the Register while a row is edited.
         var formOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
         // One row's approval popup.
+        // Columns the user hid (web Table's Columns menu), kept in the phone's preferences.
+        val columnPrefs = androidx.compose.runtime.remember { context.getSharedPreferences("attendance_register", android.content.Context.MODE_PRIVATE) }
+        var hiddenColumns by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(columnPrefs.getStringSet("hidden_columns", emptySet()).orEmpty().toSet())
+        }
+        var columnsOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (columnsOpen) {
+            ColumnsDialog(
+                hidden = hiddenColumns,
+                onToggle = { header ->
+                    val next = if (header in hiddenColumns) hiddenColumns - header else hiddenColumns + header
+                    // A table needs at least one column (web).
+                    if (ATTENDANCE_COLUMNS.any { it !in next }) {
+                        hiddenColumns = next
+                        columnPrefs.edit().putStringSet("hidden_columns", next).apply()
+                    }
+                },
+                onDismiss = { columnsOpen = false },
+            )
+        }
+        // The web's Advanced drawer: Fill Range and Approve Range.
+        var advancedOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
         var approvalTarget by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<AttendanceEntry?>(null) }
         if (formOpen) {
             EntryFormSheet(onDismiss = { formOpen = false }) {
@@ -1204,6 +1228,34 @@ fun ManualAttendanceScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
+                    if (state.isBulkSaving) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
+                            Spacer(Modifier.height(0.dp))
+                            Text(
+                                "  " + com.example.cashbookbd.core.NavigationLabels.of("Saving bulk attendance…"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.appColors.textOnScreenMuted,
+                            )
+                        }
+                    }
+
+                    state.saveMessage?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                    }
+                    state.saveError?.let {
+                        Spacer(Modifier.height(10.dp))
+                        Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
+                    }
+
+                }
+            }
+        }
+        if (advancedOpen) {
+            EntryFormSheet(onDismiss = { advancedOpen = false }) {
+                Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
                     // The web's Advanced > Fill Date Range (AttendanceEntries.tsx:1282-1335):
                     // the Date above is the first day; type, shift, times and
                     // status come from the entry fields above.
@@ -1241,32 +1293,22 @@ fun ManualAttendanceScreen(
                     Text(
                         text = "Every day from the first to the last, at most 31 days and never past today. " +
                             "Holidays are written as holidays, and a day that already has an entry keeps it. " +
-                            "Employee type, shift, times and status come from the Attendance Entry fields above.",
+                            "Employee type, shift, times and status come from the Attendance Entry form.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.appColors.textOnScreenMuted,
                     )
-                    if (state.isBulkSaving) {
+                    // Approve Range beside Fill Range, on the same Fill From/To days (web Advanced drawer).
+                    if (state.canApprove) {
                         Spacer(Modifier.height(10.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            AppLoader(modifier = Modifier.height(18.dp), color = MaterialTheme.colorScheme.onBackground)
-                            Spacer(Modifier.height(0.dp))
-                            Text(
-                                "  " + com.example.cashbookbd.core.NavigationLabels.of("Saving bulk attendance…"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.appColors.textOnScreenMuted,
-                            )
-                        }
+                        PrimaryButton(
+                            text = "Approve Range",
+                            onClick = viewModel::onRangeApproveClick,
+                            enabled = !state.isRangeApproving && state.fillTo.toApi() >= state.date.toApi(),
+                            isLoading = state.isRangeApproving,
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
-
-                    state.saveMessage?.let {
-                        Spacer(Modifier.height(10.dp))
-                        Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-                    }
-                    state.saveError?.let {
-                        Spacer(Modifier.height(10.dp))
-                        Text(it, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.bodySmall)
-                    }
-
                 }
             }
         }
@@ -1309,12 +1351,20 @@ fun ManualAttendanceScreen(
             ) {
                 item {
                   if (entryOnly) {
-                    PrimaryButton(
-                        text = "Attendance Entry",
-                        onClick = { formOpen = true },
-                        icon = Icons.Rounded.Edit,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
+                        SecondaryButton(
+                            text = "Advanced",
+                            onClick = { advancedOpen = true },
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PrimaryButton(
+                            text = "Attendance Entry",
+                            onClick = { formOpen = true },
+                            icon = Icons.Rounded.Edit,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     Spacer(Modifier.height(16.dp))
                   }
                   if (!entryOnly) {
@@ -1368,24 +1418,6 @@ fun ManualAttendanceScreen(
                             onSelected = viewModel::onListDepartmentSelected,
                         )
                     }
-                    // Approve Range and Bulk Approve only for hrm.attendance.approve
-                    // (web AttendanceEntries.tsx:1319, 1397).
-                    if (state.canApprove) {
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
-                            // The web's Approve Range sits beside the Load: it reads each
-                            // day of the Fill From/To range and approves what is still
-                            // pending (web d236bd59).
-                            PrimaryButton(
-                                text = "Approve Range",
-                                onClick = viewModel::onRangeApproveClick,
-                                enabled = !state.isRangeApproving && state.listTo.toApi() >= state.listFrom.toApi(),
-                                isLoading = state.isRangeApproving,
-                                icon = Icons.Filled.Check,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.field)) {
                         if (state.canApprove) {
@@ -1407,6 +1439,13 @@ fun ManualAttendanceScreen(
                         )
                     }
 
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton(
+                        text = "Advanced",
+                        onClick = { advancedOpen = true },
+                        icon = Icons.Filled.Check,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Spacer(Modifier.height(20.dp))
                     AttendanceListHeader(count = state.entries.size)
                     Spacer(Modifier.height(8.dp))
@@ -1436,7 +1475,12 @@ fun ManualAttendanceScreen(
                     // horizontal scroll so their columns stay aligned, and the outer
                     // LazyColumn keeps handling the vertical scroll.
                     else -> item {
+                        // The web table's Columns switch: hide what you do not need; remembered on this phone.
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                            androidx.compose.material3.TextButton(onClick = { columnsOpen = true }) { Text("Columns") }
+                        }
                         AttendanceTable(
+                            hidden = hiddenColumns,
                             entries = state.entries,
                             onEdit = { viewModel.startEdit(it); formOpen = true },
                             onApprovalTap = { approvalTarget = it },
@@ -1570,6 +1614,7 @@ private fun AttendanceListHeader(count: Int) {
  */
 @Composable
 private fun AttendanceTable(
+    hidden: Set<String> = emptySet(),
     entries: List<AttendanceEntry>,
     onEdit: (AttendanceEntry) -> Unit,
     canApprove: Boolean,
@@ -1684,7 +1729,7 @@ private fun AttendanceTable(
             }
         },
     )
-    ReportTable(columns = columns, data = entries, scrollable = false)
+    ReportTable(columns = columns.filter { it.header !in hidden }, data = entries, scrollable = false)
 }
 
 /** A status in a table cell; "-" where a roster row has none yet. */
@@ -1763,5 +1808,32 @@ private fun ApprovalDialog(
                 androidx.compose.material3.TextButton(onClick = onDismiss) { Text(L("Close")) }
             }
         },
+    )
+}
+
+/** The register's columns the user can hide ("#" always stays). */
+private val ATTENDANCE_COLUMNS = listOf("Date", "Employee", "Type", "Shift", "Source", "In", "Out", "OT Hr.", "Status", "Approval", "Action")
+
+/** The web Table's Columns menu: a switch per column, on = shown. */
+@Composable
+private fun ColumnsDialog(hidden: Set<String>, onToggle: (String) -> Unit, onDismiss: () -> Unit) {
+    val L = com.example.cashbookbd.core.NavigationLabels::of
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L("Columns")) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                ATTENDANCE_COLUMNS.forEach { header ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onToggle(header) }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(L(header), modifier = Modifier.weight(1f))
+                        androidx.compose.material3.Switch(checked = header !in hidden, onCheckedChange = { onToggle(header) })
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(L("Close")) } },
     )
 }

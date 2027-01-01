@@ -864,6 +864,17 @@ class HrmRepository(
                             changedBy = if (changed) it.text("changed_by_name").orEmpty() else "",
                             changedAt = if (changed) changedAt else "",
                         )
+                    } ?: obj.takeIf {
+                        // A face day with a hand correction (web: pencil on the cell).
+                        it.text("attendance_source") == "biometric" && !it.text("corrected_at").isNullOrBlank()
+                    }?.let {
+                        com.example.cashbookbd.ui.hrm.model.ManualEntryNote(
+                            enteredBy = "",
+                            enteredAt = "",
+                            changedBy = it.text("corrected_by_name").orEmpty().ifBlank { "-" },
+                            changedAt = it.text("corrected_at").orEmpty(),
+                            corrected = true,
+                        )
                     },
                 )
             }

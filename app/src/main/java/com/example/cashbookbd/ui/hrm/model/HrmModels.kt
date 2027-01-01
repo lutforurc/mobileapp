@@ -211,6 +211,8 @@ data class ManualEntryNote(
     val enteredAt: String,
     val changedBy: String = "",
     val changedAt: String = "",
+    /** A face-device day someone changed by hand: changedBy/changedAt say who and when. */
+    val corrected: Boolean = false,
 )
 
 /**

@@ -11,6 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +55,33 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
     var date by remember { mutableStateOf(SimpleDate.today()) }
     // A figure tapped: the server list name and the card's label (web 64375b5e).
     var tile by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val (load, reload) = rememberLoad(date, onLogout = onLogout) { get("hrms/dashboard", mapOf("date" to date.toApi())) }
+    // Branch/Project, as on the web: the user's branches, the first one to start.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var branches by remember { mutableStateOf<List<com.example.cashbookbd.ui.reports.model.BranchOption>>(emptyList()) }
+    var branch by remember { mutableStateOf<com.example.cashbookbd.ui.reports.model.BranchOption?>(null) }
+    var branchesLoading by remember { mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val r = com.example.cashbookbd.di.ServiceLocator.provideReportRepository(context).getBranches()
+        if (r is com.example.cashbookbd.core.Resource.Success) {
+            branches = r.data.branches
+            if (branch == null) branch = r.data.branches.firstOrNull()
+        }
+        branchesLoading = false
+    }
+    // What every dashboard call sends: the day and, once chosen, the branch.
+    val base = buildMap {
+        put("date", date.toApi())
+        branch?.let { put("branch_id", "${it.id}") }
+    }
+    val (load, reload) = rememberLoad(date, branch, onLogout = onLogout) { get("hrms/dashboard", base) }
+    // Today's board keeps itself current, every 2 minutes as on the web; a past day does not change.
+    androidx.compose.runtime.LaunchedEffect(date, branch) {
+        if (date.toApi() != SimpleDate.today().toApi()) return@LaunchedEffect
+        while (true) {
+            kotlinx.coroutines.delay(120_000)
+            reload()
+        }
+    }
 
     AuthenticatedShell(
         title = "HRM Dashboard",
@@ -68,7 +96,14 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenGutter),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                com.example.cashbookbd.ui.hrm.HrmBranchDropdown(
+                    branches = branches,
+                    selected = branch,
+                    isLoading = branchesLoading,
+                    onSelected = { branch = it },
+                )
                 AppDateField("Date", date, { date = it })
+                if (date.toApi() == SimpleDate.today().toApi()) Muted("Refreshes itself every 2 minutes.")
                 val colors = MaterialTheme.appColors
                 val t = d.jObj("totals")
                 if (t != null) {
@@ -84,12 +119,45 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                         FigureCard("Not in yet", "${t.jInt("not_in") ?: 0}", Modifier.weight(1f).then(open("not_in", "Not in yet")), tone = colors.warning)
                         FigureCard("Absent", "${t.jInt("absent") ?: 0}", Modifier.weight(1f).then(open("absent", "Absent")), tone = colors.danger)
                     }
+                    // Attendance (today): in / employees as a bar (web).
+                    val staff = t.jInt("employees") ?: 0
+                    val inNow = t.jInt("in") ?: 0
+                    val share = if (staff > 0) inNow.toFloat() / staff else 0f
+                    Section("Attendance", trailing = {
+                        Text("$inNow / $staff · ${(share * 100).toInt()}%", color = colors.success, fontWeight = AppFontWeight.SemiBold)
+                    }) {
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { share },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            color = colors.success,
+                        )
+                    }
                 }
 
+                // A terminal gone quiet comes first (web): each name with how long
+                // since it last called in; a tap opens Attendance Devices.
                 val offline = d.list("devices").filter { it.jBool("on") && it.jBool("offline") }
                 if (offline.isNotEmpty()) {
-                    Section("Offline") {
-                        offline.forEach { Text("• " + it.jStr("name"), color = colors.dangerText, fontWeight = AppFontWeight.SemiBold) }
+                    androidx.compose.material3.Surface(
+                        onClick = { navController.navigate(Routes.hrmView("hrmAttendanceDevices")) },
+                        color = colors.dangerText.copy(alpha = 0.12f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.dangerText.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(Icons.Filled.WifiOff, null, tint = colors.dangerText)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (bangla) "${offline.size}টি ডিভাইস সাড়া দিচ্ছে না:" else "${offline.size} terminal(s) not responding:",
+                                    color = colors.dangerText, fontWeight = AppFontWeight.Bold,
+                                )
+                                Text(
+                                    offline.joinToString(", ") { "${it.jStr("name")} (${sinceText(it.jStr("last_seen_at"), bangla)})" },
+                                    color = colors.dangerText,
+                                )
+                            }
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.dangerText)
+                        }
                     }
                 }
 
@@ -115,7 +183,7 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
                 PeopleSection("Late today", d.list("late"), "Nobody is late.", bangla, navController) { p ->
                     "${p.jInt("late_minutes") ?: 0}′ · " + clock(p.jStr("in_time"))
                 }
-                NotInSection(d, date, bangla, navController)
+                NotInSection(d, base, bangla, navController)
 
                 Section("Face terminals", trailing = {
                     androidx.compose.material3.TextButton(onClick = { navController.navigate(Routes.hrmView("hrmAttendanceDevices")) }) { Text("Open") }
@@ -173,7 +241,7 @@ fun HrmDashboardScreen(navController: NavHostController, onLogout: () -> Unit) {
             load.loading -> LoadingState()
             else -> ErrorState(load.error.orEmpty(), onRetry = reload)
         }
-        tile?.let { (list, label) -> TileListSheet(list, label, date, bangla, navController) { tile = null } }
+        tile?.let { (list, label) -> TileListSheet(list, label, base, bangla, navController) { tile = null } }
     }
 }
 
@@ -196,7 +264,7 @@ private val TILE_EMPTY = mapOf(
 private fun TileListSheet(
     list: String,
     label: String,
-    date: SimpleDate,
+    base: Map<String, String>,
     bangla: Boolean,
     navController: NavHostController,
     onDismiss: () -> Unit,
@@ -211,7 +279,7 @@ private fun TileListSheet(
         if (busy) return
         busy = true
         val r = com.example.cashbookbd.di.ServiceLocator.provideWebApi(context)
-            .get("hrms/dashboard", mapOf("date" to date.toApi(), "list" to list, "list_offset" to "${people.size}"))
+            .get("hrms/dashboard", base + mapOf("list" to list, "list_offset" to "${people.size}"))
         val body = (r as? com.example.cashbookbd.core.Resource.Success)?.data?.payload()
         val rows = body?.takeIf { it.has("people") }?.list("people")
         if (rows == null) {
@@ -307,7 +375,7 @@ private fun PeopleSection(
  * sends the first 10; More asks for the next 10 with `not_in_offset`.
  */
 @Composable
-private fun NotInSection(d: com.google.gson.JsonObject, date: SimpleDate, bangla: Boolean, navController: NavHostController) {
+private fun NotInSection(d: com.google.gson.JsonObject, base: Map<String, String>, bangla: Boolean, navController: NavHostController) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val first = d.list("not_in")
@@ -337,7 +405,7 @@ private fun NotInSection(d: com.google.gson.JsonObject, date: SimpleDate, bangla
             busy = true
             scope.launch {
                 val r = com.example.cashbookbd.di.ServiceLocator.provideWebApi(context)
-                    .get("hrms/dashboard", mapOf("date" to date.toApi(), "not_in_offset" to "${people.size}"))
+                    .get("hrms/dashboard", base + mapOf("not_in_offset" to "${people.size}"))
                 if (r is com.example.cashbookbd.core.Resource.Success) {
                     val have = people.mapNotNull { it.jLong("id") }.toSet()
                     val fresh = r.data.payload()?.list("not_in").orEmpty().filter { it.jLong("id") !in have }
@@ -360,3 +428,18 @@ private fun com.google.gson.JsonObject.withCode(bangla: Boolean): String {
 
 /** "2026-12-30 09:05:00" or "09:05:00" → "09:05". */
 internal fun clock(value: String): String = Regex("""(\d{2}:\d{2})""").find(value)?.value.orEmpty()
+
+/** "12 min ago" from the server's "yyyy-MM-dd HH:mm:ss" (web sinceText). */
+private fun sinceText(value: String, bangla: Boolean): String {
+    // SimpleDateFormat, not java.time: the app still runs on Android 7 (minSdk 24).
+    val at = runCatching {
+        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).parse(value.trim().replace('T', ' ').take(19))
+    }.getOrNull() ?: return if (bangla) "কখনো নয়" else "never"
+    val minutes = maxOf(0L, (System.currentTimeMillis() - at.time) / 60_000)
+    return when {
+        minutes < 1 -> if (bangla) "এইমাত্র" else "just now"
+        minutes < 60 -> if (bangla) "$minutes মিনিট আগে" else "$minutes min ago"
+        minutes < 1440 -> if (bangla) "${minutes / 60} ঘণ্টা আগে" else "${minutes / 60} h ago"
+        else -> if (bangla) "${minutes / 1440} দিন আগে" else "${minutes / 1440} day(s) ago"
+    }
+}

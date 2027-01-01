@@ -533,10 +533,12 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
             title = { Text(title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Manual entry", fontWeight = AppFontWeight.Bold)
-                    Text("Entered by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
-                    Text(note.enteredBy, fontWeight = AppFontWeight.SemiBold)
-                    if (note.enteredAt.isNotBlank()) Text(com.example.cashbookbd.core.DateFormat.auto(note.enteredAt) ?: note.enteredAt)
+                    Text(if (note.corrected) "Face · corrected by hand" else "Manual entry", fontWeight = AppFontWeight.Bold)
+                    if (!note.corrected) {
+                        Text("Entered by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
+                        Text(note.enteredBy, fontWeight = AppFontWeight.SemiBold)
+                        if (note.enteredAt.isNotBlank()) Text(com.example.cashbookbd.core.DateFormat.auto(note.enteredAt) ?: note.enteredAt)
+                    }
                     if (note.changedBy.isNotBlank()) {
                         Text("Last changed by", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.appColors.textMuted)
                         Text(note.changedBy, fontWeight = AppFontWeight.SemiBold)
@@ -618,8 +620,12 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    // "*" marks a manual day; tap it for who entered it.
-                                    text = if (manual != null) "$glyph*" else glyph,
+                                    // "*" marks a manual day, "✎" a face day corrected by hand; tap for who and when.
+                                    text = when {
+                                        manual == null -> glyph
+                                        manual.corrected -> "$glyph✎"
+                                        else -> "$glyph*"
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     textAlign = TextAlign.Center,
                                     color = when (glyph) {
@@ -713,7 +719,7 @@ private fun MatrixTab(state: MonthlyAttendanceUiState) {
                 )
                 if (state.matrixRows.any { it.manualDays.isNotEmpty() }) {
                     Text(
-                        text = "* Manual entry: tap the day to see who entered it and when.",
+                        text = "* Manual entry, ✎ face day corrected by hand: tap the day to see who and when.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.appColors.textOnScreenMuted,
                         modifier = Modifier.padding(horizontal = 16.dp),

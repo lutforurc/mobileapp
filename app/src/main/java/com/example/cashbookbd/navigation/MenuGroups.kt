@@ -147,7 +147,8 @@ object MenuGroups {
      * headings under them, each entry's tabs (tabGroups.ts) as the rows.
      */
     private val HRM = listOf(
-        Group("Employees", listOf("hrmEmployees"), section = "Employees"),
+        // Web order: HRM Dashboard, Employees, Separation under the Employees divider.
+        Group("Employees", listOf("hrmDashboard", "hrmEmployees", "hrmSeparations"), section = "Employees"),
         Group(
             "Structure",
             listOf("hrmDesignations", "hrmDesignationLevels", "hrmDepartments", "hrmGrades"),

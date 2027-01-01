@@ -253,6 +253,24 @@ object WebMenuIds {
      * is false the section shows the web's grouped default; once it is true the
      * section shows the user's flat order as saved.
      */
+    /**
+     * The saved order with every entry it never saw (one added after the user
+     * arranged the menu) put back beside its declared neighbour: right after
+     * the nearest earlier entry already placed, or first when there is none.
+     * Without this a new entry -- HRM Dashboard -- sank to the bottom.
+     */
+    private fun savedOrder(menuId: String, sub: MenuPreferences, declared: List<String>): List<String> {
+        val prefix = "$menuId/"
+        val merged = sub.order.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.toMutableList()
+        val ids = declared.distinct()
+        ids.forEachIndexed { i, id ->
+            if (id in merged) return@forEachIndexed
+            val prev = ids.subList(0, i).lastOrNull { it in merged }
+            merged.add(if (prev == null) 0 else merged.indexOf(prev) + 1, id)
+        }
+        return merged
+    }
+
     fun isArranged(menuId: String, sub: MenuPreferences): Boolean =
         sub.order.any { it.startsWith("$menuId/") }
 
@@ -284,9 +302,7 @@ object WebMenuIds {
         val byWebId = LinkedHashMap<String, MutableList<T>>()
         visible.forEach { item -> webIdByKey[keyOf(item)]?.let { byWebId.getOrPut(it) { mutableListOf() } += item } }
         val placed = mutableListOf<T>()
-        sub.order.asSequence()
-            .filter { it.startsWith(prefix) }
-            .map { it.removePrefix(prefix) }
+        savedOrder(menuId, sub, visible.mapNotNull { webIdByKey[keyOf(it)] })
             .forEach { id -> byWebId.remove(id)?.let { placed.addAll(it) } }
         // Whatever the saved order never saw keeps its declared position.
         visible.forEach { item ->
@@ -323,8 +339,7 @@ object WebMenuIds {
             pending?.let { out += MenuGroups.Row.Heading(it, major = major) }
             pending = null
         }
-        val prefix = "$menuId/"
-        sub.order.asSequence().filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.forEach { id ->
+        savedOrder(menuId, sub, items.mapNotNull { table[keyOf(it)] }).forEach { id ->
             if (com.example.cashbookbd.data.repository.isMenuDivider(id)) {
                 pending = com.example.cashbookbd.data.repository.menuDividerLabel(id)
                 return@forEach
