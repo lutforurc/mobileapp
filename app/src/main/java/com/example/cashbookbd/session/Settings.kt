@@ -238,6 +238,8 @@ data class Settings(
     val needCustomerHandleByEmployee: Boolean = false,
     /** Branch switch (Feature Controls): warn once the calendar passes the transaction date. */
     val dayCloseReminder: Boolean = false,
+    /** Branch switch (Feature Controls): the server closes the day at midnight, so no reminder. */
+    val dayCloseAuto: Boolean = false,
     /** The server's clock when settings arrived (epoch ms), so "today" never trusts the phone's date. */
     val serverTimeMs: Long? = null,
     /** The server's offset from UTC, in minutes. */

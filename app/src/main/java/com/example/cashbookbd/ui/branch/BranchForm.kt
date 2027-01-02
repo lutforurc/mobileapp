@@ -817,6 +817,10 @@ object BranchForm {
                     "day_close_reminder", "Day Close reminder",
                     description = "After midnight, a strip at the top says the day has not been closed yet.",
                 ),
+                BranchField.Toggle(
+                    "day_close_auto", "Automatic day close",
+                    description = "Just after midnight the transaction date moves to today by itself. The Day Close button still works.",
+                ),
                 // Clear Opening / Clear Transactions sit here, beside the
                 // opening switches, as on the web.
                 BranchField.ClearActions,

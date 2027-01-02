@@ -93,6 +93,7 @@ class SettingsRepository(
                     formVariantBankPayment = payload?.branch?.formVariantBankPayment.formVariant(),
                     needCustomerHandleByEmployee = payload?.branch?.needCustomerHandleByEmployee?.trim() == "1",
                     dayCloseReminder = payload?.dayCloseReminder?.takeIf { it.isJsonPrimitive }?.asString.isOnFlag(),
+                    dayCloseAuto = payload?.dayCloseAuto?.takeIf { it.isJsonPrimitive }?.asString.isOnFlag(),
                     serverTimeMs = payload?.serverTime?.takeIf { it.isJsonPrimitive }?.asString?.trim()
                         ?.toDoubleOrNull()?.toLong(),
                     serverTzOffsetMinutes = payload?.serverTzOffset?.takeIf { it.isJsonPrimitive }?.asString?.trim()
