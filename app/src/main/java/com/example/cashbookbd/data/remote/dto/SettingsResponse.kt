@@ -75,6 +75,8 @@ data class SettingsPayload(
     @SerializedName("can_manage_dashboard_cards") val canManageDashboardCards: com.google.gson.JsonElement? = null,
     /** Branch switch: warn once the calendar passes trx_dt. true/1, either. */
     @SerializedName("day_close_reminder") val dayCloseReminder: com.google.gson.JsonElement? = null,
+    /** Branch switch: the server moves trx_dt to today at midnight. true/1, either. */
+    @SerializedName("day_close_auto") val dayCloseAuto: com.google.gson.JsonElement? = null,
     /** The server's clock (epoch ms) and its UTC offset (minutes). */
     @SerializedName("server_time") val serverTime: com.google.gson.JsonElement? = null,
     @SerializedName("server_tz_offset") val serverTzOffset: com.google.gson.JsonElement? = null,

@@ -78,7 +78,7 @@ fun DayCloseReminder(
     val session by remember { ServiceLocator.provideSessionManager(context) }
         .state.collectAsStateWithLifecycle()
     val settings = session.settings ?: return
-    if (!settings.dayCloseReminder) return
+    if (!settings.dayCloseReminder || settings.dayCloseAuto) return
 
     // How far this phone's clock is from the server's, taken when settings arrive.
     val skew = remember(settings.serverTimeMs) {
