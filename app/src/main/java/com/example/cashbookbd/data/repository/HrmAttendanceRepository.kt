@@ -261,6 +261,7 @@ class HrmAttendanceRepository(private val api: WebApi) {
                 addProperty("auto_approve", if (value.autoApprove) 1 else 0)
                 addProperty("retention_days", value.retentionDays)
                 addProperty("commands_per_call", value.commandsPerCall.coerceIn(1, 100))
+                addProperty("missing_out_approval", if (value.missingOutApproval) 1 else 0)
             },
         ).map { it.jPayload().toDeviceSettings() }
 
@@ -268,6 +269,7 @@ class HrmAttendanceRepository(private val api: WebApi) {
         autoApprove = jBool("auto_approve"),
         retentionDays = jInt("retention_days") ?: 0,
         commandsPerCall = jInt("commands_per_call") ?: 10,
+        missingOutApproval = jBool("missing_out_approval"),
     )
 
     /**
@@ -485,6 +487,8 @@ data class DeviceSettings(
     val autoApprove: Boolean = false,
     val retentionDays: Int = 0,
     val commandsPerCall: Int = 10,
+    /** A machine-approved day with an In and no Out goes back to Pending after its shift (api 88040c1e). */
+    val missingOutApproval: Boolean = false,
 )
 
 /** One leave application with the approved paid/unpaid split. */

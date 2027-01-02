@@ -701,7 +701,7 @@ private fun FolioBody(
         if (booking.status == "checked_out" && folio.balance > 0 && bill?.carried != true) {
             item {
                 HotelBanner(
-                    text = "${hotelMoney(folio.balance)} is still owing on this booking. Take the money, bill it to a party" +
+                    text = "${hotelMoney(folio.balance)} is still owing on this booking. Take it with Receive / Refund, bill it to a party" +
                         (if (folio.canWriteOff) ", or write it off." else "."),
                     color = MaterialTheme.appColors.warning,
                 )
@@ -750,7 +750,7 @@ private fun FolioBody(
                         compact = true,
                     )
                     SecondaryButton(
-                        text = "Take money",
+                        text = "Receive / Refund", // web 46c0f945: it takes money in and gives it back
                         onClick = { onOpen(FolioDialog.MONEY) },
                         enabled = !isWorking && chartReady,
                         compact = true,
@@ -1168,7 +1168,7 @@ private fun FolioDialogs(state: HotelFolioUiState, viewModel: HotelFolioViewMode
             val d = state.money
             val tillOptions = state.tills.map { SelectorOption(it.id.toString(), it.label) }
             AppDialog(
-                title = "Take money",
+                title = "Receive / Refund",
                 confirmText = if (d.purpose == "refund") "Refund" else "Receive",
                 onConfirm = viewModel::saveMoney,
                 onDismiss = viewModel::close,

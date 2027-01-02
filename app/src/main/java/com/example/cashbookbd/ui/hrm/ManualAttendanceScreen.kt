@@ -167,6 +167,8 @@ data class ManualAttendanceUiState(
     val listDepartment: com.example.cashbookbd.ui.reports.model.SelectorOption? = null,
     val listFrom: SimpleDate = SimpleDate.today(),
     val listTo: SimpleDate = SimpleDate.today(),
+    /** "No Out only" pressed: the list holds just the days with an In and no Out (web 53a4fd00). */
+    val listMissingOut: Boolean = false,
     val entries: List<AttendanceEntry> = emptyList(),
     val isEntriesLoading: Boolean = false,
     val entriesError: String? = null,
@@ -311,9 +313,16 @@ class ManualAttendanceViewModel(
                     dateFrom = state.listFrom.toApi(),
                     dateTo = state.listTo.toApi(),
                     departmentId = state.listDepartment?.id.orEmpty(),
+                    missingOut = state.listMissingOut,
                 )
             )
         }
+    }
+
+    /** "No Out only": pressed, just those days; pressed again, every day. */
+    fun toggleMissingOut() {
+        _uiState.update { it.copy(listMissingOut = !it.listMissingOut) }
+        loadEntries()
     }
 
     /** Success/error handling shared by both loads. */
@@ -1440,12 +1449,20 @@ fun ManualAttendanceScreen(
                     }
 
                     Spacer(Modifier.height(10.dp))
-                    SecondaryButton(
-                        text = "Advanced",
-                        onClick = { advancedOpen = true },
-                        icon = Icons.Filled.Check,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SecondaryButton(
+                            text = "Advanced",
+                            onClick = { advancedOpen = true },
+                            icon = Icons.Filled.Check,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // Web 53a4fd00: only the days with an In and no Out; pressed again, every day.
+                        if (state.listMissingOut) {
+                            PrimaryButton(text = "No Out only", onClick = viewModel::toggleMissingOut, modifier = Modifier.weight(1f))
+                        } else {
+                            SecondaryButton(text = "No Out only", onClick = viewModel::toggleMissingOut, modifier = Modifier.weight(1f))
+                        }
+                    }
                     Spacer(Modifier.height(20.dp))
                     AttendanceListHeader(count = state.entries.size)
                     Spacer(Modifier.height(8.dp))
@@ -1655,7 +1672,10 @@ private fun AttendanceTable(
             }
         },
         ReportColumn("In", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.inTime)) },
-        ReportColumn("Out", ReportColWidth.Fixed(56.dp)) { e, _ -> cellText(clockOf(e.outTime)) },
+        // Web 53a4fd00: an In, no Out and the shift long over reads "No Out"; a tap says why.
+        ReportColumn("Out", ReportColWidth.Fixed(64.dp)) { e, _ ->
+            if (e.missingOut) ReportTableCell.Slot { NoOutBadge() } else cellText(clockOf(e.outTime))
+        },
         ReportColumn("OT Hr.", ReportColWidth.Fixed(60.dp), TextAlign.End) { e, _ ->
             cellText(if (e.overtimeMinutes > 0) String.format(java.util.Locale.US, "%.2f", e.overtimeMinutes / 60.0) else "-")
         },
@@ -1838,5 +1858,23 @@ private fun ColumnsDialog(hidden: Set<String>, onToggle: (String) -> Unit, onDis
             }
         },
         confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(L("Close")) } },
+    )
+}
+
+/** The register's amber "No Out" chip (web AttendanceEntries.tsx Out column); a tap gives the hint. */
+@Composable
+private fun NoOutBadge() {
+    val context = LocalContext.current
+    val L = com.example.cashbookbd.core.NavigationLabels::of
+    val hint = L("Came in, no way out was punched, and the shift ended over two hours ago. The day reads Present without the Out; correct the Out time, or approve or reject the day.")
+    Text(
+        text = L("No Out"),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.appColors.warning,
+        maxLines = 1,
+        modifier = Modifier
+            .background(MaterialTheme.appColors.warningTint, androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .clickable { android.widget.Toast.makeText(context, hint, android.widget.Toast.LENGTH_LONG).show() }
+            .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

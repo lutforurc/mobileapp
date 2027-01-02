@@ -302,22 +302,8 @@ fun HotelDashboardScreen(
                             working = "${totals.roomNightsSold} of ${totals.roomNightsAvailable} room-nights",
                             modifier = Modifier.weight(1f),
                         )
-                        if (allows("performance-adr")) HotelOpsFigure(
-                            label = "ADR",
-                            value = hotelOpsMoney(totals.adr),
-                            working = "per room-night SOLD",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    HotelOpsFigureRow {
-                        if (allows("performance-revpar")) HotelOpsFigure(
-                            label = "RevPAR",
-                            value = hotelOpsMoney(totals.revpar),
-                            working = "per room the property HAS",
-                            tone = MaterialTheme.colorScheme.primary,
-                            lead = true,
-                            modifier = Modifier.weight(1f),
-                        )
+                        // Web 36689255: the month band is Occupancy and Room revenue only;
+                        // ADR and RevPAR stay on the calendar and in Hotel → Reports' tables.
                         if (allows("performance-revenue")) HotelOpsFigure(
                             label = "Room revenue",
                             value = hotelOpsMoney(totals.revenue),

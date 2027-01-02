@@ -388,6 +388,8 @@ class HrmRepository(
         dateFrom: String,
         dateTo: String,
         departmentId: String = "",
+        /** Only the days with an In and no Out (web "No Out only"). */
+        missingOut: Boolean = false,
     ): Resource<List<AttendanceEntry>> = request {
         // date_from first, matching the web's `filters` object — the range Load's
         // URL reads `?date_from=…`, distinct from the roster Load's `?branch_id=…`.
@@ -403,7 +405,8 @@ class HrmRepository(
                     "branch_id" to branchId.toString(),
                     "per_page" to "100",
                     "page" to page.toString(),
-                ) + (if (departmentId.isNotBlank()) mapOf("department_id" to departmentId) else emptyMap()),
+                ) + (if (departmentId.isNotBlank()) mapOf("department_id" to departmentId) else emptyMap()) +
+                    (if (missingOut) mapOf("missing_out" to "1") else emptyMap()),
             )
             val rows = when (val r = parseEnvelope(response) { payload -> mapAttendanceRows(payload) }) {
                 is Resource.Success -> r.data
@@ -471,6 +474,7 @@ class HrmRepository(
                 correctedAt = obj.text("corrected_at").orEmpty(),
                 correctedBy = obj.text("corrected_by_name").orEmpty(),
                 machineTimes = com.example.cashbookbd.ui.hrm.model.snapshotTimes(obj.text("machine_data")),
+                missingOut = obj.boolean("missing_out"),
             )
         }
 

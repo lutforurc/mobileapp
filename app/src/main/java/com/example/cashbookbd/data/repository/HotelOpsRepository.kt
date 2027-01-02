@@ -373,6 +373,36 @@ data class HotelVatSummary(
     val note: String,
 )
 
+/** One room's column on the month's room chart (api e94b85e6). */
+data class HotelRoomChartRoom(
+    val id: Long,
+    val code: String,
+    val ac: Boolean,
+    val rent: Double,
+    val beds: Int,
+    val nights: Int,
+    val use: Int,
+)
+
+/** One night's row: the rooms let that night, how many, and the use %. */
+data class HotelRoomChartNight(val day: Int, val rooms: Set<Long>, val total: Int, val use: Int)
+
+/** The month's room chart (`hotel-setup/reports/room-chart?month=YYYY-MM`): a mark per room per night. */
+data class HotelRoomChart(
+    val month: String,
+    val branchName: String,
+    val rooms: List<HotelRoomChartRoom>,
+    val nights: List<HotelRoomChartNight>,
+    val acRooms: Int,
+    val nonAcRooms: Int,
+    val acBooked: Int,
+    val nonAcBooked: Int,
+    val booked: Int,
+    val use: Int,
+    val rent: Double,
+    val beds: Int,
+)
+
 /**
  * The hotel's OPERATIONS reads — the board, the calendar, the three reports.
  *
@@ -936,6 +966,54 @@ class HotelOpsRepository(
      * VAT collected at each rate between two dates (`reports/vat-summary`) —
      * both ends inclusive, grouped by the rate recorded on each bill line.
      */
+    /** The month's room chart, rooms let by the night (web HotelReports.tsx Room chart tab). */
+    suspend fun fetchRoomChart(month: String, branchId: Long?): Resource<HotelRoomChart> = withContext(ioDispatcher) {
+        guarded {
+            val payload = read(
+                path = "hotel-setup/reports/room-chart",
+                params = branchParams(branchId) + mapOf("month" to month),
+                denied = "You do not have permission to see hotel reports.",
+                fallback = "The room chart could not be read.",
+            ).let { if (it is Resource.Error) return@guarded it else (it as Resource.Success).data }
+            val t = payload.obj("totals")
+            Resource.Success(
+                HotelRoomChart(
+                    month = payload.text("month"),
+                    branchName = payload.obj("branch")?.text("name").orEmpty(),
+                    rooms = payload.arr("rooms").map { o ->
+                        HotelRoomChartRoom(
+                            id = o.long("id") ?: 0L,
+                            code = o.text("code"),
+                            ac = o.flag("ac"),
+                            rent = o.num("rent") ?: 0.0,
+                            beds = o.int("beds") ?: 0,
+                            nights = o.int("nights") ?: 0,
+                            use = o.int("use") ?: 0,
+                        )
+                    },
+                    nights = payload.arr("nights").map { o ->
+                        HotelRoomChartNight(
+                            day = o.int("day") ?: 0,
+                            rooms = o.get("rooms")?.takeIf { it.isJsonArray }?.asJsonArray
+                                ?.mapNotNull { it.takeIf { e -> e.isJsonPrimitive }?.asString?.toDoubleOrNull()?.toLong() }
+                                .orEmpty().toSet(),
+                            total = o.int("total") ?: 0,
+                            use = o.int("use") ?: 0,
+                        )
+                    },
+                    acRooms = t?.int("ac_rooms") ?: 0,
+                    nonAcRooms = t?.int("non_ac_rooms") ?: 0,
+                    acBooked = t?.int("ac_booked") ?: 0,
+                    nonAcBooked = t?.int("non_ac_booked") ?: 0,
+                    booked = t?.int("booked") ?: 0,
+                    use = t?.int("use") ?: 0,
+                    rent = t?.num("rent") ?: 0.0,
+                    beds = t?.int("beds") ?: 0,
+                )
+            )
+        }
+    }
+
     suspend fun fetchVatSummary(
         from: String,
         to: String,

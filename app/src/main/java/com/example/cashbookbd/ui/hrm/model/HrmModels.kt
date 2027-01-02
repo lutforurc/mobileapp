@@ -35,6 +35,8 @@ data class AttendanceEntry(
     val correctedBy: String = "",
     /** What the terminal recorded before the first hand edit: "In 08:12 · Out 17:05", blank when unknown. */
     val machineTimes: String = "",
+    /** An In, no Out, and the shift long over (api `missing_out`, web "No Out" badge). */
+    val missingOut: Boolean = false,
 ) {
     val isPendingApproval: Boolean get() = approvalStatus.equals("pending", ignoreCase = true)
 

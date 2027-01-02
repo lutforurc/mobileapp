@@ -16,6 +16,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -88,7 +92,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-private val TABS = listOf("Register", "Money taken", "Performance", "Due", "VAT by rate", "Amenity & issues")
+private val TABS = listOf("Register", "Money taken", "Performance", "Due", "VAT by rate", "Amenity & issues", "Room chart")
 
 /** The tab index of "Booking-wise due" (bill-wise due). */
 private const val TAB_DUE = 3
@@ -98,6 +102,9 @@ private const val TAB_VAT = 4
 
 /** The tab index of the kits against the issues (web HotelReports.tsx:782, tab 'amenity'). */
 private const val TAB_AMENITY = 5
+
+/** The month's room chart, a mark per room per night (web 1f719f7b, tab 'roomChart'). */
+private const val TAB_ROOM_CHART = 6
 
 /** The three questions the register answers, in the order the morning asks them. */
 private val MODES = listOf(
@@ -160,6 +167,11 @@ data class HotelReportsUiState(
     val amenity: com.example.cashbookbd.data.repository.HotelAmenityVariance? = null,
     val amenityLoading: Boolean = false,
     val amenityError: String? = null,
+    // Room chart: always one whole month
+    val chartMonth: SimpleDate = HotelOpsDates.monthStart(SimpleDate.today()),
+    val roomChart: com.example.cashbookbd.data.repository.HotelRoomChart? = null,
+    val roomChartLoading: Boolean = false,
+    val roomChartError: String? = null,
     val sessionExpired: Boolean = false,
 )
 
@@ -196,6 +208,7 @@ class HotelReportsViewModel(
             TAB_DUE -> if (force || state.due == null) loadDue()
             TAB_VAT -> if (force || state.vat == null) loadVat()
             TAB_AMENITY -> if (force || state.amenity == null) loadAmenity()
+            TAB_ROOM_CHART -> if (force || state.roomChart == null) loadRoomChart()
             else -> if (force || (state.performance == null && state.notLodging == null)) loadPerformance()
         }
     }
@@ -215,6 +228,7 @@ class HotelReportsViewModel(
                 due = null, dueError = null,
                 vat = null, vatError = null,
                 amenity = null, amenityError = null,
+                roomChart = null, roomChartError = null,
             )
             // The tab on screen keeps its last answer (dimmed) while the new
             // branch loads; the hidden tabs are dropped, to read when opened.
@@ -224,6 +238,7 @@ class HotelReportsViewModel(
                 TAB_DUE -> cleared.copy(due = it.due)
                 TAB_VAT -> cleared.copy(vat = it.vat)
                 TAB_AMENITY -> cleared.copy(amenity = it.amenity)
+                TAB_ROOM_CHART -> cleared.copy(roomChart = it.roomChart)
                 else -> cleared.copy(performance = it.performance)
             }
         }
@@ -448,6 +463,33 @@ class HotelReportsViewModel(
         }
     }
 
+    // ---- Room chart ----
+
+    fun onChartMonth(by: Int) {
+        _uiState.update { it.copy(chartMonth = HotelOpsDates.shiftMonth(it.chartMonth, by)) }
+        loadRoomChart()
+    }
+
+    fun loadRoomChart() {
+        val state = _uiState.value
+        _uiState.update { it.copy(roomChartLoading = true, roomChartError = null) }
+        viewModelScope.launch {
+            val month = "%04d-%02d".format(state.chartMonth.year, state.chartMonth.month)
+            when (val result = repository.fetchRoomChart(month, state.branch?.id)) {
+                is Resource.Success -> _uiState.update { it.copy(roomChartLoading = false, roomChart = result.data) }
+                is Resource.Error -> _uiState.update {
+                    it.copy(
+                        roomChartLoading = false,
+                        roomChart = null,
+                        roomChartError = result.message,
+                        sessionExpired = it.sessionExpired || result.isUnauthorized,
+                    )
+                }
+                Resource.Loading -> Unit
+            }
+        }
+    }
+
     fun onSessionExpiredHandled() = _uiState.update { it.copy(sessionExpired = false) }
 
     companion object {
@@ -575,6 +617,11 @@ fun HotelReportsScreen(
                         onFrom = { hotelOpsPickDate(context, state.amenityFrom, viewModel::onAmenityFrom) },
                         onTo = { hotelOpsPickDate(context, state.amenityTo, viewModel::onAmenityTo) },
                         onRetry = viewModel::loadAmenity,
+                    )
+                    TAB_ROOM_CHART -> RoomChartTab(
+                        state = state,
+                        onShift = viewModel::onChartMonth,
+                        onRetry = viewModel::loadRoomChart,
                     )
                     else -> PerformanceTab(
                         state = state,
@@ -797,6 +844,78 @@ private fun CollectionBody(
         )
     }
     openVoucher?.let { com.example.cashbookbd.ui.components.VoucherViewDialog(voucherNo = it, onDismiss = { openVoucher = null }) }
+}
+
+// ---------------------------------------------------------------------------
+//  Room chart — the sheet the desk kept by hand (web RoomChartPrint.tsx; no print on the phone)
+// ---------------------------------------------------------------------------
+
+/** One line of the chart: a night, or one of the four foot rows. */
+private data class RoomChartLine(val label: String, val cells: Map<Long, String>, val total: String, val end: String, val foot: Boolean)
+
+@Composable
+private fun RoomChartTab(state: HotelReportsUiState, onShift: (Int) -> Unit, onRetry: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onShift(-1) }, enabled = !state.roomChartLoading) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "The month before", tint = MaterialTheme.appColors.actionInk)
+        }
+        Text(
+            text = HotelOpsDates.monthTitle(state.chartMonth),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = AppFontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = { onShift(1) }, enabled = !state.roomChartLoading) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "The month after", tint = MaterialTheme.appColors.actionInk)
+        }
+    }
+    val chart = state.roomChart
+    when {
+        state.roomChartError != null -> HotelOpsProblem(text = state.roomChartError, onRetry = onRetry)
+        state.roomChartLoading && chart == null -> HotelOpsLoading()
+        chart != null -> Column(
+            modifier = Modifier.alpha(if (state.roomChartLoading) 0.6f else 1f),
+            verticalArrangement = Arrangement.spacedBy(Spacing.field),
+        ) {
+            Text(
+                "AC rooms: ${chart.acRooms} · Non AC rooms: ${chart.nonAcRooms} · AC booked: ${chart.acBooked} · Non AC booked: ${chart.nonAcBooked}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.appColors.textOnScreenMuted,
+            )
+            if (chart.rooms.isEmpty()) {
+                Text("This branch has no rooms to chart.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                // A nought is a dash on this chart, as on the paper it replaces.
+                fun dash(n: Int) = if (n == 0) "-" else n.toString()
+                val lines = chart.nights.map { n ->
+                    RoomChartLine(n.day.toString(), chart.rooms.associate { it.id to if (it.id in n.rooms) "1" else "" }, dash(n.total), dash(n.use), false)
+                } + listOf(
+                    RoomChartLine("Total", chart.rooms.associate { it.id to dash(it.nights) }, dash(chart.booked), if (chart.use == 0) "-" else "${chart.use}%", true),
+                    RoomChartLine("Use %", chart.rooms.associate { it.id to dash(it.use) }, "", "", true),
+                    RoomChartLine("Rent", chart.rooms.associate { it.id to AmountFormat.format(it.rent, 0) }, AmountFormat.format(chart.rent, 0), "", true),
+                    RoomChartLine("Bed", chart.rooms.associate { it.id to dash(it.beds) }, dash(chart.beds), "", true),
+                )
+                val columns = listOf(
+                    ReportColumn<RoomChartLine>("Day", ReportColWidth.Fixed(56.dp), TextAlign.Center) { l, _ -> cellText(l.label, bold = true) },
+                ) + chart.rooms.map { room ->
+                    ReportColumn<RoomChartLine>(room.code + "\n" + (if (room.ac) "AC" else "Non AC"), ReportColWidth.Fixed(52.dp), TextAlign.Center) { l, _ ->
+                        cellText(l.cells[room.id].orEmpty(), bold = l.foot)
+                    }
+                } + listOf(
+                    ReportColumn<RoomChartLine>("Total", ReportColWidth.Fixed(56.dp), TextAlign.Center) { l, _ -> cellText(l.total, bold = true) },
+                    ReportColumn<RoomChartLine>("Use %", ReportColWidth.Fixed(56.dp), TextAlign.Center) { l, _ -> cellText(l.end, bold = l.foot) },
+                )
+                val footBand = MaterialTheme.appColors.infoTint
+                ReportTable(
+                    columns = columns,
+                    data = lines,
+                    rowBackground = { l, _ -> if (l.foot) footBand else null },
+                    scrollable = false,
+                )
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1283,25 +1402,7 @@ private fun PerformanceBody(run: HotelPerformance, dimmed: Boolean) {
                 working = "${totals.roomNightsSold} of ${totals.roomNightsAvailable} room-nights",
                 modifier = Modifier.weight(1f),
             )
-            HotelOpsFigure(
-                label = "ADR",
-                value = hotelOpsMoney(totals.adr),
-                working = "per room-night SOLD",
-                modifier = Modifier.weight(1f),
-            )
-        }
-        HotelOpsFigureRow {
-            // The lead figure. Occupancy can be bought with discounts and ADR
-            // can be had by selling three rooms at a high rate; RevPAR is the
-            // only one of the three that both of those show up in.
-            HotelOpsFigure(
-                label = "RevPAR",
-                value = hotelOpsMoney(totals.revpar),
-                working = "per room the property HAS",
-                tone = MaterialTheme.colorScheme.primary,
-                lead = true,
-                modifier = Modifier.weight(1f),
-            )
+            // Web ee25542a: no ADR/RevPAR tiles; the tables below keep their columns.
             HotelOpsFigure(
                 label = "Room revenue",
                 value = hotelOpsMoney(totals.revenue),

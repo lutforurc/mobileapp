@@ -8,17 +8,39 @@ place to resume.
 
 | | |
 |---|---|
-| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `b371a24e` (2026-12-30). Previous: `76504ede` (2026-12-24), `af3f7070` (2026-12-23), `245035d9` (2026-12-22), `e7528fbc` (2026-12-21), `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
-| **API reviewed** | `cashbook_api` branch `Reseller` @ `b5bc5fd2` (2026-12-30). Previous: `77c6f00e` (2026-12-23), `efa1ffd4` (2026-12-23), `86824a7f` (2026-12-22), `618c153f` (2026-12-22), `295c7665` (2026-12-21), `edda8aa0` (2026-12-19), `a8eee657` |
+| **Web UI reviewed** | `cashbookbd_react` branch `Reseller-ui` @ `e8a3025e` (2027-01-02). Previous: `5c83ae14` (2027-01-01, the HRM passes tagged `parity-2026-12-31` … `parity-2027-01-01c` and commit `0cd0b2c`), `b371a24e` (2026-12-30), `76504ede` (2026-12-24), `af3f7070` (2026-12-23), `245035d9` (2026-12-22), `e7528fbc` (2026-12-21), `0faefd64` (2026-12-19; the same content is on `react-staging` @ `e685cc14` and `react-live` @ `19f041ea`). Previous checkpoints: `441e1228` (2026-12-17), `475c6ce5` (2026-11-19) |
+| **API reviewed** | `cashbook_api` branch `Reseller` @ `37642ef8` (2027-01-02). Previous: `2fcdb221` (2027-01-01), `b5bc5fd2` (2026-12-30), `77c6f00e` (2026-12-23), `efa1ffd4` (2026-12-23), `86824a7f` (2026-12-22), `618c153f` (2026-12-22), `295c7665` (2026-12-21), `edda8aa0` (2026-12-19), `a8eee657` |
 | **Android baseline** | working tree on `Lutfor-Rahman` (1.0.8) plus the 2026-11-19 pass: Tiles purchase charges, Product Stock/Stock Details/Closing Stock strict Product filter, Purchase Ledger bill total, Ledger Details footer opening row, Attendance Approve Range, Customer list page size + Enter-to-search, Hotel folio "Generate Bill", Advance Payment wording |
-| **Pass date** | 2026-12-23 (git tag `parity-2026-12-23`, to be put on the Android commit of this pass) |
+| **Pass date** | 2027-01-02 (git tag `parity-2027-01-02`, on the Android commit of this pass) |
 | **Last verified on a device** | 2026-12-22 pass: see the end of its section. Before that: nothing from the 2026-11-19 or 2026-11-17 passes has been tapped through. The last device checks remain the 2026-11-14 rows 16–19 (Tiles labels, product search, account menu, My Devices dates) |
 | **Work in progress** | **None half-finished.** All 20 web commits in `9698fc1b..475c6ce5` that carry mobile behaviour are ported; the rest are print-designer or web-layout only (see rows 36–40) |
 | **Next step** | Device pass: Tiles **Purchase** invoice (the three charge boxes and the counter's auto payment), Product Stock / Stock Details / Closing Stock (no Branch box, Product narrows), Purchase Ledger (a charged bill reads a nought balance), Ledger Details footer, Manual Attendance → Approve Range, Customers → Rows: All. Also tap through the two new delivery reports (rows 41–42) |
 
+### Web catch-up to 2027-01-02
+
+**This is the flag to resume from.** To catch up next time, list the web commits after `e8a3025e` (`git log --no-merges e8a3025e..Reseller-ui` in `cashbookbd_react`) and the API commits after `37642ef8` (`git log --no-merges 37642ef8..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward.
+
+The 2026-12-31 … 2027-01-01 HRM passes (tags `parity-2026-12-31`, `-31b`, `parity-2027-01-01`, `-01b`, `-01c`, then `0cd0b2c`, 1.0.24) did not write a section here; they carried the web to `5c83ae14` and the API to `2fcdb221`. This pass read web `5c83ae14..e8a3025e` (14 non-merge commits) and API `2fcdb221..37642ef8` (7).
+
+| Web / API change | Android |
+|---|---|
+| **"No Out" badge and filter** (web `53a4fd00` AttendanceEntries.tsx; API `88040c1e` `missing_out` per row, `missing_out=1` filter) | **Ported.** Attendance Register: the Out cell reads an amber "No Out" chip (tap: the hint); a "No Out only" button beside Advanced lists just those days, pressed again every day (`ManualAttendanceScreen.kt`, `AttendanceEntry.missingOut`, `getAttendanceEntries(missingOut)`) |
+| **"No Out needs approval"** (web AttendanceDevices.tsx settings; API `missing_out_approval`, off by default) | **Ported.** Attendance Devices → Settings: Yes/No card, saved with the other settings (`DeviceSettings.missingOutApproval`) |
+| Hourly `hrm:missing-out-pending` and the hold on each register load (API) | Server only |
+| **Hotel → Reports: Room chart** (web `1f719f7b`, `ee25542a`; API `e94b85e6` `hotel-setup/reports/room-chart?month=`) | **Ported.** New last tab "Room chart": ‹ › month, AC / Non AC counts, a row per night and a column per room ("1" where let), Total and Use % at the right, Total / Use % / Rent / Bed foot rows; a nought reads "-" (`fetchRoomChart`, `RoomChartTab`). No print (the app has none) |
+| **ADR and RevPAR tiles gone** (web `36689255` dashboard, `ee25542a` reports) | **Ported.** Hotel dashboard month band and Reports → Performance show Occupancy and Room revenue; the tables keep their ADR/RevPAR columns; the calendar keeps its figures, as on the web |
+| **Folio "Receive Money" → "Receive / Refund"** (web `46c0f945`) | **Ported.** The folio button, its dialog title and the still-owing banner; help `hotel.json` |
+| **Bookings list room numbers** (web `8fcb20ee`, `281cb0a4`; API `32f453f9`, `37642ef8` `room_numbers`) | **Ported.** The card reads "MB-207, MB-208 (2)", the count alone on an older server |
+| Bookings list status as an icon, narrower columns (web `e8a3025e`) | Not carried: web-table width only; the app's card already shows a status chip in its colours |
+| **Delete Hotel Data** (web `68ed7b01`, `47a8a6a3`, `dbcd4176`; API `54aac2ee`, `d5d6ceb6`, `2872673c` `branch/hotel-reset/preview|run`) | **Skipped:** platform-owner-only permanent delete from the SaaS Setup step; kept on the web like the HRM data delete (`b3428d86`), so nothing that wipes a branch can be done from a phone |
+| Attendance correction tooltip as a table (web `adf29ad1`), holiday-swap plan doc (`f6ca6da5`), `vite.config.js` (`12b978df`) | Web look / docs / build only |
+| Help topics `manual-attendance`, `attendance-devices`, `hotel-reports` | The new steps, in the app's own wording |
+
+Bangla: `i18n_bn.json` resynced (+ the No Out hint in `scripts/i18n_app_extra.json`). Version 25 / 1.0.25. Built with `assembleDebug`. **Not opened on a device or emulator.**
+
 ### Web catch-up to 2026-12-23
 
-**This is the flag to resume from.** To catch up next time, list the web commits after `b371a24e` (`git log --no-merges b371a24e..Reseller-ui` in `cashbookbd_react`) and the API commits after `b5bc5fd2` (`git log --no-merges b5bc5fd2..Reseller` in `cashbook_api`), port what carries mobile behaviour, then move this checkpoint and the tag `parity-<date>` forward.
+Previous flag (superseded by the sections above and row 67).
 
 | Web / API change | Android |
 |---|---|

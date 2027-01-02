@@ -35,6 +35,8 @@ data class HotelBookingRow(
     val bookingDate: String = "",
     /** Rooms and hall sittings held, said separately as the web does. */
     val roomsHeld: Int = 0,
+    /** The rooms by number, building code first: "MB-207, MB-208" (api 37642ef8); blank on an older server. */
+    val roomNumbers: String = "",
     val sittingsHeld: Int = 0,
     val hallSeats: Int = 0,
     /** paid / complimentary / house_use. */
@@ -1037,6 +1039,7 @@ class HotelRepository(
             serialNo = int("serial_no") ?: 0,
             bookingDate = text("booking_date").take(10),
             roomsHeld = int("rooms_held") ?: int("stated_rooms") ?: 0,
+            roomNumbers = text("room_numbers"),
             sittingsHeld = int("sittings_held") ?: 0,
             hallSeats = int("hall_seats") ?: 0,
             stayKind = text("stay_kind"),

@@ -714,7 +714,9 @@ private fun BookingCard(
                         Column(modifier = Modifier.padding(start = 8.dp), horizontalAlignment = Alignment.Start) {
                             if (rooms > 0) {
                                 Text(
-                                    "$rooms ${if (rooms == 1) "Room" else "Rooms"}",
+                                    // Web 8fcb20ee: "MB-207, MB-208 (2)"; the count alone when the server sends no numbers.
+                                    if (r.roomNumbers.isNotBlank()) "${r.roomNumbers} ($rooms)"
+                                    else "$rooms ${if (rooms == 1) "Room" else "Rooms"}",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = AppFontWeight.SemiBold,
                                 )

@@ -259,6 +259,7 @@ class AttendanceDevicesViewModel(
     }
 
     fun onAutoApprove(on: Boolean) = _uiState.update { it.copy(settings = it.settings.copy(autoApprove = on)) }
+    fun onMissingOutApproval(on: Boolean) = _uiState.update { it.copy(settings = it.settings.copy(missingOutApproval = on)) }
     fun onRetention(value: String) = _uiState.update { it.copy(retentionText = value.filter(Char::isDigit).take(4)) }
     fun onPerCall(value: String) = _uiState.update { it.copy(perCallText = value.filter(Char::isDigit).take(3)) }
 
@@ -1307,6 +1308,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.settingsTab(
                 Muted(
                     "On: a punch is approved the moment the terminal sends it, carrying its real status (present / late / half day). " +
                         "Off: every device row waits in the Attendance Register for an admin, as it does now.",
+                )
+            }
+        }
+    }
+    // Web 53a4fd00: a day with an In and no Out waits for approval once its shift is over.
+    item {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val choices = listOf(SelectorOption("1", "Yes — hold it as Pending"), SelectorOption("0", "No — paid as Present"))
+                AppSelectDropdown(
+                    label = "No Out needs approval",
+                    options = choices,
+                    selected = choices.first { it.id == if (state.settings.missingOutApproval) "1" else "0" },
+                    onSelected = { viewModel.onMissingOutApproval(it.id == "1") },
+                )
+                Muted(
+                    "On: a machine-approved day with an In and no Out goes back to Pending two hours after its shift ends, and payroll " +
+                        "does not count it until someone approves or corrects it. Off: the day stays Present and is paid in full, as before.",
                 )
             }
         }
