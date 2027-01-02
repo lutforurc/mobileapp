@@ -2603,6 +2603,8 @@ object ReportMenu {
                 "material_cost", "allocated_cost", "production_cost", "total_cost", "output_qty",
             ),
             totalRowLabel = "Grand Total",
+            // A zero count reads as "-", as on the web.
+            zeroDashColumns = listOf("present", "absent", "batches"),
         ),
 
         // The web's Monthly Wage Sheet (the Jibika paper, web WageSheet.tsx; API
