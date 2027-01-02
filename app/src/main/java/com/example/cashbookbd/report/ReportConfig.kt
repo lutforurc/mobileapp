@@ -2549,6 +2549,64 @@ object ReportMenu {
             replaceValues = mapOf("" to "No Department"),
         ),
 
+        // The web's DailyCostVsProduction (HRM > Salary Reports): each day's
+        // payroll cost, accrued from attendance, beside that day's posted
+        // Production Entry batches. GET from_date / to_date (Y-m-d, at most 93
+        // days), department and product optional; rows at data.days, totals at
+        // data.totals. Quantity and per-unit cost come only for one product.
+        // The web's day detail and chart stay on the web.
+        ReportConfig(
+            key = "hrmDailyCostVsProduction",
+            title = "Daily Cost vs Production",
+            routeName = "HrmDailyCostVsProduction",
+            webPath = "/hrms/daily-cost-vs-production",
+            anyOf = listOf("salary.sheet.view"),
+            endpointKey = "hrmDailyCostVsProduction",
+            method = ReportMethod.GET,
+            filterType = ReportFilterType.BRANCH_DATE_RANGE,
+            startParam = "from_date",
+            endParam = "to_date",
+            dateStyle = ReportDateStyle.API,
+            startDateDefault = ReportConfig.StartDateDefault.MONTH_FIRST,
+            selectors = listOf(
+                ReportSelector("department_id", "All Department", ReportSelectorSource.DEPARTMENT, required = false),
+                ReportSelector("product_id", "Product (optional)", ReportSelectorSource.PRODUCT, required = false),
+            ),
+            section = ReportConfig.SECTION_HRM,
+            hiddenColumns = listOf("leave", "holiday"),
+            columnOrder = listOf(
+                "date", "present", "absent", "salary", "overtime", "absence_cut", "labour_cost",
+                "batches", "material_cost", "allocated_cost", "production_cost", "total_cost",
+                "output_qty", "unit_cost", "labour_per_unit", "labour_pct",
+            ),
+            columnLabels = mapOf(
+                "date" to "Date",
+                "present" to "Present",
+                "absent" to "Absent",
+                "salary" to "Salary",
+                "overtime" to "Overtime",
+                "absence_cut" to "Absence Cut",
+                "labour_cost" to "Labour Cost",
+                "batches" to "Batches",
+                "material_cost" to "Material",
+                "allocated_cost" to "Other (allocated)",
+                "production_cost" to "Production Cost",
+                "total_cost" to "Total Cost",
+                "output_qty" to "Produced",
+                "unit_cost" to "Cost per Unit",
+                "labour_per_unit" to "Labour per Unit",
+                "labour_pct" to "Labour %",
+            ),
+            dateColumns = listOf("date"),
+            totalColumns = listOf(
+                "salary", "overtime", "absence_cut", "labour_cost", "batches",
+                "material_cost", "allocated_cost", "production_cost", "total_cost", "output_qty",
+            ),
+            totalRowLabel = "Grand Total",
+            // A zero count reads as "-", as on the web.
+            zeroDashColumns = listOf("present", "absent", "batches"),
+        ),
+
         // The web's Monthly Wage Sheet (the Jibika paper, web WageSheet.tsx; API
         // WageSheetController): one row per worker for a month, read live from
         // attendance. Drawn by its own screen (ui/hrm/payroll/WageSheetScreen: the

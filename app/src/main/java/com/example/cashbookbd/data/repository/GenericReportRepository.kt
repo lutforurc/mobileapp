@@ -49,7 +49,8 @@ class GenericReportRepository(
 
         // Response wrappers we unwrap, and the arrays/summary keys we look for.
         private val ROW_ARRAY_KEYS =
-            listOf("rows", "items", "details", "data", "transactions", "list", "installments")
+            // "days": Daily Cost vs Production, one row per date.
+            listOf("rows", "items", "details", "data", "transactions", "list", "installments", "days")
         private val SUMMARY_KEYS = listOf("summary", "totals", "total", "opening", "closing", "grand_total")
     }
 
