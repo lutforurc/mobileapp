@@ -61,6 +61,7 @@ object HrmMenu {
         HrmItem("hrmSalarySheet", "Salary Reports", listOf("salary.sheet.view")),
         HrmItem("hrmBonusReports", "Bonus Reports", listOf("festival.bonus.view")),
         HrmItem("hrmDepartmentSalaryCost", "Department Salary Cost", listOf("salary.sheet.view")),
+        HrmItem("hrmDailyCostVsProduction", "Daily Cost vs Production", listOf("salary.sheet.view")),
         HrmItem("hrmWageSheet", "Monthly Wage Sheet", listOf("salary.sheet.view")),
         HrmItem("hrmSalaryMismatch", "Salary Mismatch", listOf("hrm.mismatch.payment.view")),
         // Loan

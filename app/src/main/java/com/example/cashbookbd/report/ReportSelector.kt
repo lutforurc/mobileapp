@@ -21,6 +21,8 @@ enum class ReportSelectorSource(val searchable: Boolean) {
     WAREHOUSE(searchable = false),
     /** Product groups (`product-group/product-group-ddl`), the level above Category. */
     PRODUCT_GROUP(searchable = false),
+    /** HRM departments (`hrms/employee/settings` -> `departments`). */
+    DEPARTMENT(searchable = false),
 }
 
 /**

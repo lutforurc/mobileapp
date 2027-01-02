@@ -96,6 +96,7 @@ object ReportEndpoints {
         "hrmBonusSheet" to "hrms/festival-bonus-sheet",
         "hrmLeaveBalance" to "hrms/attendance/leave-balances",
         "hrmDepartmentSalaryCost" to "hrms/salary-department-cost",
+        "hrmDailyCostVsProduction" to "hrms/reports/daily-cost-vs-production",
         "hrmWageSheet" to "hrms/salary-wage-sheet",
     )
 

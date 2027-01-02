@@ -102,6 +102,12 @@ class SelectorRepository(
             idKey = "id", labelKey = "name", sublabelKey = null,
             searchParam = null,
         )
+        ReportSelectorSource.DEPARTMENT -> SourceSpec(
+            path = "hrms/employee/settings",
+            objectKey = "departments",
+            idKey = "id", labelKey = "name", sublabelKey = "name_local",
+            searchParam = null,
+        )
         ReportSelectorSource.PRODUCT_GROUP -> SourceSpec(
             path = "product-group/product-group-ddl",
             objectKey = null,
