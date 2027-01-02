@@ -736,8 +736,11 @@ object HrmCrudForms {
             fields = listOf(
                 CrudField("name", "Charge Name", CrudFieldKind.TEXT, required = true),
                 // Normalised server-side into a slug, because this string is
-                // what a folio line and a tax rate are matched on.
-                CrudField("code", "Code", CrudFieldKind.TEXT, required = true),
+                // what a folio line and a tax rate are matched on. Locked on an
+                // existing type, as on the web (ChargeTypesTab codeLocked): store()
+                // upserts on the code, so a changed code wrote a second type
+                // instead of editing this one.
+                CrudField("code", "Code", CrudFieldKind.TEXT, required = true, lockedOnEdit = true),
                 // The income head it earns into. store() writes `coa4_id ?: null`
                 // and `vat_rate ?? 0` on every save, so leaving either off the
                 // form wiped them. The heads ride inside the charge-type list
